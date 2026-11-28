@@ -574,6 +574,96 @@
       text-decoration: none;
     }
 
+    .net-param-group {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(8, 12, 20, 0.58);
+      border: 1px solid rgba(124, 145, 200, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .net-param-group.is-mainnet {
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .net-param-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .net-badge-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(29, 211, 248, 0.14);
+      border: 1px solid rgba(29, 211, 248, 0.36);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .net-badge-pill.is-mainnet {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .net-param-group .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .net-links-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .net-links-inline a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .jalur2-net-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 9px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(8, 12, 20, 0.85);
+      border: 1px solid rgba(124, 145, 200, 0.2);
+    }
+
+    .jalur2-net-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .jalur2-net-btn.active {
+      background: rgba(29, 211, 248, 0.18);
+      color: #7ee8ff;
+      border: 1px solid rgba(29, 211, 248, 0.42);
+    }
+
+    .jalur2-net-btn.active.is-mainnet {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
     input:focus, select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(29, 211, 248, 0.16);
@@ -1230,85 +1320,6 @@
       color: #fde68a;
     }
 
-    .tx-monitor-card {
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: rgba(8, 12, 20, 0.72);
-      border: 1px solid rgba(29, 211, 248, 0.32);
-      font-size: 11.5px;
-      line-height: 1.52;
-      color: #cbd5e1;
-      overflow-wrap: anywhere;
-    }
-
-    .tx-monitor-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .tx-monitor-heading {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .tx-monitor-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(29, 211, 248, 0.14);
-      border: 1px solid rgba(29, 211, 248, 0.36);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .tx-monitor-badge.is-done {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.42);
-      color: #6ee7b7;
-    }
-
-    .tx-monitor-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .tx-monitor-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      font-size: 11px;
-    }
-
-    .tx-monitor-row span:first-child {
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .tx-monitor-row strong,
-    .tx-monitor-row code {
-      text-align: right;
-      color: #f8fafc;
-      word-break: break-all;
-    }
-
-    .tx-monitor-hash-box {
-      margin-top: 4px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(17, 25, 43, 0.85);
-      border: 1px solid rgba(124, 145, 200, 0.18);
-      font-size: 10.5px;
-      color: #7ee8ff;
-      word-break: break-all;
-    }
-
     a.playstore-note {
       margin-top: auto;
       padding: 11px 12px;
@@ -1822,13 +1833,13 @@
           </div>
 
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
-            <label>Metode Penukaran MEC (Mepass Internal &amp; Web3 / Testnet)</label>
+            <label>Metode Penukaran MEC (ME Pass Internal &amp; Web3 On-Chain)</label>
             <div class="method-tabs">
               <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
                 ME Pass QR / Internal
               </button>
               <button type="button" id="tabWeb3" class="method-btn" onclick="setPaymentMethod('web3')">
-                Jalur 2 (Testnet / Web3)
+                Jalur 2 (Web3 / Testnet &amp; Mainnet)
               </button>
             </div>
 
@@ -1853,12 +1864,22 @@
             </div>
 
             <div id="jalur2Panel" class="qr-panel" style="display: none;">
-              <strong style="color: var(--text); display: block; margin-bottom: 4px;">
+              <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
                 Jalur 2 — Mode Pengujian ME Hub Testnet
               </strong>
+              <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2">
+                <button type="button" id="btnJalur2Testnet" class="jalur2-net-btn active" onclick="setJalur2Network('testnet')">
+                  Testnet (mechain_400-1)
+                </button>
+                <button type="button" id="btnJalur2Mainnet" class="jalur2-net-btn" onclick="setJalur2Network('mainnet')">
+                  Mainnet (me-chain)
+                </button>
+              </div>
               <div class="jalur2-box">
-                Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
-                <div class="testnet-meta-grid">
+                <div id="jalur2Desc">
+                  Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
+                </div>
+                <div id="jalur2MetaGrid" class="testnet-meta-grid">
                   <div class="testnet-meta-item">
                     <span>Chain ID</span>
                     <code>mechain_400-1</code>
@@ -1873,10 +1894,10 @@
                   </div>
                 </div>
                 <div class="testnet-actions-row">
-                  <button type="button" class="btn-testnet-sim" onclick="generateTestnetDemoHash()">
+                  <button type="button" id="btnTestnetSim" class="btn-testnet-sim" onclick="generateTestnetDemoHash()">
                     <i class="fa-solid fa-flask-vial"></i> Buat Tx Hash Simulasi Testnet
                   </button>
-                  <span class="testnet-links">
+                  <span id="jalur2Links" class="testnet-links">
                     <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
                     <a href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
                   </span>
@@ -1916,7 +1937,7 @@
       <div class="card">
         <h2>2. Parameter Jaringan &amp; Kurs</h2>
         <p class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
-          Parameter jaringan <strong>Meta Earth Testnet</strong> dikonfigurasi untuk pengujian alur pengiriman &amp; penukaran <strong>MEC</strong>, sedangkan kurs <strong>USD–IDR</strong> (multi-sumber harian) dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
+          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
         <div class="field">
@@ -1952,22 +1973,51 @@
           <input id="bufferPercent" type="text" value="6%" readonly aria-readonly="true" />
         </div>
 
-        <div class="field">
-          <label for="rpcUrl">RPC URL Testnet</label>
-          <input id="rpcUrl" type="text" value="https://beta-hub-26657.explorer-testnet.me" readonly aria-readonly="true" />
+        <div class="net-param-group is-mainnet">
+          <div class="net-param-group-head">
+            <span>Meta Earth Mainnet</span>
+            <span class="net-badge-pill is-mainnet">MAINNET</span>
+          </div>
+          <div class="field">
+            <label for="mainnetChainId">Chain ID Mainnet</label>
+            <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
+          </div>
+          <div class="field">
+            <label for="mainnetExplorerUrl">Block Explorer Mainnet</label>
+            <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
+              <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="net-links-inline">
+            <a href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <span>•</span>
+            <a href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="chainId">Chain ID Testnet</label>
-          <input id="chainId" type="text" value="mechain_400-1" readonly aria-readonly="true" />
-        </div>
+        <div class="net-param-group">
+          <div class="net-param-group-head">
+            <span>Meta Earth Testnet (Simulasi)</span>
+            <span class="net-badge-pill">TESTNET</span>
+          </div>
+          <div class="field">
+            <label for="rpcUrl">RPC URL Testnet</label>
+            <input id="rpcUrl" type="text" value="https://beta-hub-26657.explorer-testnet.me" readonly aria-readonly="true" />
+          </div>
 
-        <div class="field">
-          <label for="explorerUrl">Block Explorer Testnet</label>
-          <a id="explorerUrl" class="explorer-link-box" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
-            <span id="explorerUrlText">https://www.explorer-testnet.me</span>
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
+          <div class="field">
+            <label for="chainId">Chain ID Testnet</label>
+            <input id="chainId" type="text" value="mechain_400-1" readonly aria-readonly="true" />
+          </div>
+
+          <div class="field">
+            <label for="explorerUrl">Block Explorer Testnet</label>
+            <a id="explorerUrl" class="explorer-link-box" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
+              <span id="explorerUrlText">https://www.explorer-testnet.me</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
         </div>
 
         <div class="field">
@@ -1995,28 +2045,6 @@
           <div class="community-card">
             <span class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
             Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.
-          </div>
-
-          <div id="rightTxMonitorCard" class="tx-monitor-card">
-            <div class="tx-monitor-header">
-              <span class="tx-monitor-heading">Monitor Verifikasi Transaksi</span>
-              <span id="rightTxStatusBadge" class="tx-monitor-badge">Siap Uji</span>
-            </div>
-            <div class="tx-monitor-grid">
-              <div class="tx-monitor-row">
-                <span>Order ID</span>
-                <strong id="rightTxOrderId">-</strong>
-              </div>
-              <div class="tx-monitor-row">
-                <span>Metode / Jaringan</span>
-                <strong id="rightTxMethod">mechain_400-1 (TEST)</strong>
-              </div>
-              <div class="tx-monitor-row">
-                <span>Produk &amp; Nominal</span>
-                <strong id="rightTxProduct">-</strong>
-              </div>
-            </div>
-            <div id="rightTxHashDisplay" class="tx-monitor-hash-box">Ref Tx: Belum ada transaksi diproses pada sesi ini.</div>
           </div>
 
           <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
@@ -2102,6 +2130,12 @@
     const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
     const LOCKED_CHAIN_ID = "mechain_400-1";
     const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
+
+    const LOCKED_MAINNET_CHAIN_ID = "me-chain";
+    const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
+    const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
+    const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
+
     const LOCKED_SYMBOL = "MEC";
 
     // Titik acuan kenaikan harian MEC berbasis 00:00 UTC (28 Nov 2026 00:00 UTC = $9.95)
@@ -2121,6 +2155,7 @@
     let isFetchingUsdIdr = false;
     let connectedAccount = null;
     let activePaymentMethod = "mepass";
+    let activeJalur2Network = "testnet";
     let statusPollTimer = null;
     let currentOrderContext = null;
     let lastRenderedMecUsd = null;
@@ -2353,6 +2388,7 @@
         merchantAddress: LOCKED_MERCHANT_ADDRESS,
         rpcUrl: LOCKED_RPC_URL,
         chainId: LOCKED_CHAIN_ID,
+        mainnetChainId: LOCKED_MAINNET_CHAIN_ID,
         symbol: LOCKED_SYMBOL,
         bufferPercent: "6%",
         mecBaseUsd: `USD ${FIXED_MEC_BASE_USD.toFixed(2)}`,
@@ -2375,6 +2411,15 @@
       }
       if (explorerTextEl) {
         explorerTextEl.textContent = LOCKED_EXPLORER_URL.replace(/\/+$/, "");
+      }
+
+      const mainnetExplorerEl = document.getElementById("mainnetExplorerUrl");
+      const mainnetExplorerTextEl = document.getElementById("mainnetExplorerUrlText");
+      if (mainnetExplorerEl) {
+        mainnetExplorerEl.href = LOCKED_MAINNET_EXPLORER_URL;
+      }
+      if (mainnetExplorerTextEl) {
+        mainnetExplorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
       }
 
       const rateInput = document.getElementById("usdIdrOverride");
@@ -2540,6 +2585,99 @@
       cleanUrlQueryParams();
     }
 
+    function setJalur2Network(netMode) {
+      activeJalur2Network = netMode === "mainnet" ? "mainnet" : "testnet";
+      const isMainnet = activeJalur2Network === "mainnet";
+
+      const btnTest = document.getElementById("btnJalur2Testnet");
+      const btnMain = document.getElementById("btnJalur2Mainnet");
+      if (btnTest) btnTest.classList.toggle("active", !isMainnet);
+      if (btnMain) {
+        btnMain.classList.toggle("active", isMainnet);
+        btnMain.classList.toggle("is-mainnet", isMainnet);
+      }
+
+      const titleEl = document.getElementById("jalur2Title");
+      const descEl = document.getElementById("jalur2Desc");
+      const metaGridEl = document.getElementById("jalur2MetaGrid");
+      const simBtnEl = document.getElementById("btnTestnetSim");
+      const linksEl = document.getElementById("jalur2Links");
+      const hashInputEl = document.getElementById("jalur2TxHash");
+
+      if (isMainnet) {
+        if (titleEl) titleEl.textContent = "Jalur 2 — Jaringan Utama Meta Earth Mainnet";
+        if (descEl) {
+          descEl.innerHTML = `Mode <strong>Mainnet (${escapeHtml(LOCKED_MAINNET_CHAIN_ID)})</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant <code>${escapeHtml(LOCKED_MERCHANT_ADDRESS)}</code> lalu tempel <strong>Tx Hash asli (64 hex)</strong> untuk verifikasi.`;
+        }
+        if (metaGridEl) {
+          metaGridEl.innerHTML = `
+            <div class="testnet-meta-item">
+              <span>Chain ID Mainnet</span>
+              <code>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</code>
+            </div>
+            <div class="testnet-meta-item">
+              <span>Block Explorer</span>
+              <code>${escapeHtml(LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, ""))}</code>
+            </div>
+            <div class="testnet-meta-item">
+              <span>Bridge Resmi</span>
+              <code>${escapeHtml(LOCKED_MAINNET_BRIDGE_URL.replace(/\/+$/, ""))}</code>
+            </div>
+          `;
+        }
+        if (simBtnEl) simBtnEl.style.display = "none";
+        if (linksEl) {
+          linksEl.style.marginLeft = "0";
+          linksEl.innerHTML = `
+            <a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer Mainnet</a>
+            <a href="${LOCKED_MAINNET_BRIDGE_URL}" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <a href="${LOCKED_MAINNET_PORTAL_URL}" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+          `;
+        }
+        if (hashInputEl) {
+          hashInputEl.placeholder = "Tempel Tx Hash Mainnet asli (64 karakter hex)";
+        }
+      } else {
+        if (titleEl) titleEl.textContent = "Jalur 2 — Mode Pengujian ME Hub Testnet";
+        if (descEl) {
+          descEl.innerHTML = `Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.`;
+        }
+        if (metaGridEl) {
+          metaGridEl.innerHTML = `
+            <div class="testnet-meta-item">
+              <span>Chain ID</span>
+              <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
+            </div>
+            <div class="testnet-meta-item">
+              <span>RPC Endpoint</span>
+              <code>${escapeHtml(LOCKED_RPC_URL)}</code>
+            </div>
+            <div class="testnet-meta-item">
+              <span>REST API</span>
+              <code>https://beta-hub-1317.explorer-testnet.me</code>
+            </div>
+          `;
+        }
+        if (simBtnEl) simBtnEl.style.display = "inline-flex";
+        if (linksEl) {
+          linksEl.style.marginLeft = "auto";
+          linksEl.innerHTML = `
+            <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
+            <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
+          `;
+        }
+        if (hashInputEl) {
+          hashInputEl.placeholder = "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)";
+        }
+      }
+
+      if (activePaymentMethod === "web3") {
+        document.getElementById("payBtn").textContent = isMainnet
+          ? `Konfirmasi & Proses Pesanan (${LOCKED_MAINNET_CHAIN_ID})`
+          : "Konfirmasi & Proses Pesanan (Testnet)";
+      }
+    }
+
     function setPaymentMethod(method) {
       activePaymentMethod = method === "web3" ? "web3" : "mepass";
       const isMepass = activePaymentMethod === "mepass";
@@ -2547,9 +2685,11 @@
       document.getElementById("tabWeb3").classList.toggle("active", !isMepass);
       document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
       document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
-      document.getElementById("payBtn").textContent = isMepass
-        ? "Konfirmasi & Proses Pesanan MEC"
-        : "Konfirmasi & Proses Pesanan (Testnet)";
+      if (isMepass) {
+        document.getElementById("payBtn").textContent = "Konfirmasi & Proses Pesanan MEC";
+      } else {
+        setJalur2Network(activeJalur2Network);
+      }
     }
 
     function syncTxHashFromJalur2(val) {
@@ -2571,8 +2711,8 @@
       }
 
       showElsAlert(
-        "Siap Tempel Tx Hash Testnet",
-        "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash Testnet</strong> di Jalur 2 lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
+        "Siap Tempel Tx Hash",
+        "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash</strong> di Jalur 2 lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
         {
           type: "info",
           okLabel: "Lanjutkan",
@@ -2680,8 +2820,8 @@
       const ok = await copyTextSafe(tokenText);
       if (btnEl) {
         const prevText = btnEl.textContent;
-        btn.textContent = ok ? "Tersalin!" : "Gagal Salin";
-        setTimeout(() => { btn.textContent = prevText; }, 1800);
+        btnEl.textContent = ok ? "Tersalin!" : "Gagal Salin";
+        setTimeout(() => { btnEl.textContent = prevText; }, 1800);
       }
     }
 
@@ -2871,7 +3011,7 @@
       if (!account || !statusEl) return;
       connectedAccount = account;
       const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-      statusEl.textContent = `Terhubung: ${shortAddr} (${LOCKED_CHAIN_ID})`;
+      statusEl.textContent = `Terhubung: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
       statusEl.classList.add("connected");
     }
 
@@ -2893,7 +3033,7 @@
       if (!window.ethereum) {
         showElsAlert(
           "Wallet Web3 Tidak Terdeteksi",
-          `Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3, atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet / Web3)</strong> untuk menguji alur pengiriman &amp; penukaran MEC.`,
+          `Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3, atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet &amp; Mainnet)</strong> untuk pengiriman &amp; penukaran MEC.`,
           { type: "info", okLabel: "Mengerti" }
         );
         return;
@@ -2961,7 +3101,7 @@
         mecAmount: (item.mecPaid || "").split(" ")[0] || "-",
         sym: (item.mecPaid || "").split(" ")[1] || getTokenSymbol(),
         merchantAddr: getMerchantAddress(),
-        explorerUrl: LOCKED_EXPLORER_URL,
+        explorerUrl: LOCKED_MAINNET_EXPLORER_URL,
         txHash: "-"
       };
 
@@ -3017,7 +3157,7 @@
             mecAmount: String(data.nominalMec || existing.mecPaid || "-").replace(/\s+[A-Z0-9]+$/i, ""),
             sym: String(data.nominalMec || "").split(/\s+/)[1] || existing.ctx?.sym || getTokenSymbol(),
             merchantAddr: getMerchantAddress(),
-            explorerUrl: LOCKED_EXPLORER_URL,
+            explorerUrl: existing.ctx?.explorerUrl || LOCKED_MAINNET_EXPLORER_URL,
             txHash: data.txHash || existing.ctx?.txHash || "-"
           };
 
@@ -3093,46 +3233,6 @@
       }
     }
 
-    function updateRightTxMonitor(ctx, orderStatus) {
-      const badgeEl = document.getElementById("rightTxStatusBadge");
-      const orderEl = document.getElementById("rightTxOrderId");
-      const methodEl = document.getElementById("rightTxMethod");
-      const productEl = document.getElementById("rightTxProduct");
-      const hashEl = document.getElementById("rightTxHashDisplay");
-      if (!badgeEl || !orderEl || !methodEl || !productEl || !hashEl) return;
-
-      if (!ctx) {
-        const history = getOrderHistoryList();
-        if (history.length > 0) {
-          const latest = history[0];
-          const latestCtx = latest.ctx || {};
-          const isDone = String(latest.orderStatus || latest.statusLabel || "").toUpperCase() === "SELESAI";
-          badgeEl.textContent = isDone ? "SELESAI" : (latest.statusLabel || "Diproses");
-          badgeEl.classList.toggle("is-done", isDone);
-          orderEl.textContent = latest.orderId || "-";
-          methodEl.textContent = latestCtx.methodLabel || `${LOCKED_CHAIN_ID} (TEST)`;
-          productEl.textContent = `${latest.product || "-"} (${latest.mecPaid || "-"})`;
-          hashEl.textContent = `Ref Tx: ${latestCtx.txHash || "-"}`;
-        } else {
-          badgeEl.textContent = "Siap Uji";
-          badgeEl.classList.remove("is-done");
-          orderEl.textContent = "-";
-          methodEl.textContent = `${LOCKED_CHAIN_ID} (TEST)`;
-          productEl.textContent = "-";
-          hashEl.textContent = "Ref Tx: Belum ada transaksi diproses pada sesi ini.";
-        }
-        return;
-      }
-
-      const isCompleted = String(orderStatus || "").toUpperCase() === "SELESAI";
-      badgeEl.textContent = isCompleted ? "SELESAI" : "Verifikasi";
-      badgeEl.classList.toggle("is-done", isCompleted);
-      orderEl.textContent = ctx.orderId || "-";
-      methodEl.textContent = ctx.methodLabel || `${LOCKED_CHAIN_ID} (TEST)`;
-      productEl.textContent = `${ctx.productName || "-"} (${ctx.mecAmount || "-"} ${ctx.sym || getTokenSymbol()})`;
-      hashEl.textContent = `Ref Tx: ${ctx.txHash || "-"}`;
-    }
-
     function resetCheckoutForm() {
       stopStatusPolling();
       currentOrderContext = null;
@@ -3152,12 +3252,10 @@
       const receiptBox = document.getElementById("receiptBox");
       receiptBox.classList.remove("show", "sim-mode");
       receiptBox.innerHTML = "";
-      updateRightTxMonitor(null);
       updateSummary();
     }
 
     function renderReceiptCard(ctx, orderStatus, kodeToken, syncLabel) {
-      updateRightTxMonitor(ctx, orderStatus);
       const isCompleted = String(orderStatus || "").toUpperCase() === "SELESAI";
       const receiptBox = document.getElementById("receiptBox");
       receiptBox.classList.add("show");
@@ -3178,6 +3276,11 @@
         ? `<button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(cleanToken)}', this)">Salin Token</button>`
         : "";
 
+      const explorerBase = String(ctx.explorerUrl || LOCKED_MAINNET_EXPLORER_URL).replace(/\/+$/, "");
+      const cleanHexForLink = String(ctx.txHash || "").replace(/^0x/i, "");
+      const isExplorerLinkable = /^[0-9A-Fa-f]{64}$/.test(cleanHexForLink);
+      const explorerHref = isExplorerLinkable ? `${explorerBase}/tx/${encodeURIComponent(cleanHexForLink)}` : explorerBase;
+
       const tokenBlockHtml = isCompleted
         ? `<div class="token-highlight">
              <div class="token-header">
@@ -3197,7 +3300,7 @@
         ${priceText}
         <span>Nominal Penukaran: <strong>${escapeHtml(ctx.mecAmount)} ${escapeHtml(ctx.sym)}</strong></span><br/>
         <span>Merchant Tujuan: <code style="word-break: break-all;">${escapeHtml(ctx.merchantAddr)}</code></span><br/>
-        <span>Ref Tx: <code style="word-break: break-all;">${escapeHtml(ctx.txHash)}</code></span>
+        <span>Ref Tx: <code style="word-break: break-all;">${escapeHtml(ctx.txHash)}</code> (<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer">Cek Explorer</a>)</span>
         ${tokenBlockHtml}
         <button type="button" class="btn-reset" onclick="resetCheckoutForm()">Buat Pesanan Baru</button>
       `;
@@ -3253,10 +3356,10 @@
       }, 5000);
     }
 
-    function isValidTxHashFormat(tx) {
+    function isValidTxHashFormat(tx, allowSimulated = true) {
       const clean = String(tx || "").trim();
       if (!clean || /\s/.test(clean)) return false;
-      if (/^TESTNET_TX_[0-9A-Fa-f]{64}$/.test(clean)) return true;
+      if (allowSimulated && /^TESTNET_TX_[0-9A-Fa-f]{64}$/.test(clean)) return true;
       if (/^(0x)?[0-9A-Fa-f]{64}$/.test(clean)) return true;
       return false;
     }
@@ -3330,10 +3433,14 @@
         txHashInput.value = jalur2Input.value.trim();
       }
       const manualTx = (txHashInput ? txHashInput.value : "").trim();
+      const isMainnetWeb3 = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+
       if (!manualTx) {
         showElsAlert(
           "Tx Hash / ID Transfer Wajib Diisi",
-          "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
+          isMainnetWeb3
+            ? "Silakan kirim MEC Mainnet ke alamat merchant lalu tempel <strong>Tx Hash Mainnet (64 hex)</strong> sebelum konfirmasi."
+            : "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
           {
             type: "warning",
             okLabel: "Isi Tx Hash",
@@ -3346,10 +3453,12 @@
         return;
       }
 
-      if (!isValidTxHashFormat(manualTx)) {
+      if (!isValidTxHashFormat(manualTx, !isMainnetWeb3)) {
         showElsAlert(
-          "Tx Hash Tidak Valid / Asal-Asalan",
-          "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
+          "Tx Hash Tidak Valid",
+          isMainnetWeb3
+            ? "Pada mode <strong>Mainnet (me-chain)</strong>, masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Mainnet. Hash simulasi Testnet tidak dapat dipakai di Mainnet."
+            : "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
           {
             type: "warning",
             okLabel: "Perbaiki",
@@ -3366,7 +3475,7 @@
       payBtn.disabled = true;
       payBtn.textContent = "Memverifikasi Tx Hash...";
 
-      if (activePaymentMethod === "web3") {
+      if (activePaymentMethod === "web3" && activeJalur2Network === "testnet") {
         const onChainCheck = await verifyTestnetOnChainTx(manualTx);
         if (!onChainCheck.ok) {
           payBtn.disabled = false;
@@ -3399,8 +3508,14 @@
       const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
 
       const methodLabel = activePaymentMethod === "web3"
-        ? `Jalur 2 (Testnet ${LOCKED_CHAIN_ID})`
-        : "ME Pass QR / Transfer ME Network";
+        ? (isMainnetWeb3
+            ? `Jalur 2 (Mainnet ${LOCKED_MAINNET_CHAIN_ID})`
+            : `Jalur 2 (Testnet ${LOCKED_CHAIN_ID})`)
+        : `ME Pass QR / Transfer ME Network (${LOCKED_MAINNET_CHAIN_ID})`;
+
+      const activeExplorerUrl = (activePaymentMethod === "web3" && !isMainnetWeb3)
+        ? LOCKED_EXPLORER_URL
+        : LOCKED_MAINNET_EXPLORER_URL;
 
       const txHash = manualTx;
 
@@ -3436,7 +3551,7 @@
         mecAmount: calc.mecAmount,
         sym,
         merchantAddr,
-        explorerUrl: LOCKED_EXPLORER_URL,
+        explorerUrl: activeExplorerUrl,
         txHash
       };
 
@@ -3496,7 +3611,6 @@
     updateSummary();
     updateSavedTargetCaption();
     renderOrderHistory();
-    updateRightTxMonitor(null);
     fetchLiveUsdToIdr(true);
     scheduleAutomaticRateSync();
   </script>
