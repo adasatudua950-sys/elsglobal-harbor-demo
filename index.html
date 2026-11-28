@@ -1993,6 +1993,8 @@
             <a href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
             <span>•</span>
             <a href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <span>•</span>
+            <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
           </div>
         </div>
 
@@ -2135,6 +2137,7 @@
     const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
     const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
     const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
+    const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 
     const LOCKED_SYMBOL = "MEC";
 
@@ -2422,6 +2425,11 @@
         mainnetExplorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
       }
 
+      const mainnetCommunityEl = document.getElementById("mainnetCommunityLink");
+      if (mainnetCommunityEl) {
+        mainnetCommunityEl.href = LOCKED_MAINNET_COMMUNITY_URL;
+      }
+
       const rateInput = document.getElementById("usdIdrOverride");
       if (rateInput) {
         const { rate } = getActiveUsdIdr();
@@ -2632,6 +2640,7 @@
             <a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer Mainnet</a>
             <a href="${LOCKED_MAINNET_BRIDGE_URL}" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
             <a href="${LOCKED_MAINNET_PORTAL_URL}" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <a href="${LOCKED_MAINNET_COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
           `;
         }
         if (hashInputEl) {
@@ -2821,7 +2830,7 @@
       if (btnEl) {
         const prevText = btnEl.textContent;
         btnEl.textContent = ok ? "Tersalin!" : "Gagal Salin";
-        setTimeout(() => { btnEl.textContent = prevText; }, 1800);
+        setTimeout(() => { btn.textContent = prevText; }, 1800);
       }
     }
 
