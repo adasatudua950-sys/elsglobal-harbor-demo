@@ -2799,13 +2799,13 @@
       }
 
       if (activePaymentMethod === "web3") {
-        document.getElementById("payBtn").textContent = isMainnet
-          ? `Konfirmasi & Proses Pesanan (${LOCKED_MAINNET_CHAIN_ID})`
-          : "Konfirmasi & Proses Pesanan (Testnet)";
-      }
+      document.getElementById("payBtn").textContent = isMainnet
+        ? "Konfirmasi & Proses (Mainnet)"
+        : "Konfirmasi & Proses (Testnet)";
     }
+  }
 
-    function setPaymentMethod(method) {
+  function setPaymentMethod(method) {
       activePaymentMethod = method === "web3" ? "web3" : "mepass";
       const isMepass = activePaymentMethod === "mepass";
       document.getElementById("tabMepass").classList.toggle("active", isMepass);
