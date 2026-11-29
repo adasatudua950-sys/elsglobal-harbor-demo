@@ -12,17 +12,14 @@
       --surface-3: #172740;
       --border: rgba(34, 211, 238, 0.22);
       --border-strong: rgba(34, 211, 238, 0.52);
-      --border-glow: rgba(34, 211, 238, 0.24);
       --text: #f1f5f9;
       --text-soft: #cbd5e1;
       --muted: #8fa3bd;
       --cyan: #22d3ee;
       --cyan-bright: #67e8f9;
-      --cyan-dim: rgba(34, 211, 238, 0.14);
       --blue: #38bdf8;
       --emerald: #34d399;
       --amber: #fbbf24;
-      --rose: #fb7185;
       --radius: 16px;
       --radius-sm: 12px;
       --shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(34, 211, 238, 0.08);
@@ -51,6 +48,18 @@
       min-height: 100vh;
       padding: 20px 14px 64px;
       overflow-x: hidden;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .input, .select, code.addr {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
     }
 
     .page {
@@ -375,7 +384,7 @@
       margin-bottom: 0;
     }
 
-    /* Step List — Refined for both Mobile & Desktop */
+    /* Step List */
     .steps-stack {
       display: grid;
       gap: 12px;
@@ -720,7 +729,7 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;" ondragstart="return false;">
   <div class="page">
     <!-- Header & Language Switch -->
     <div class="topbar">
@@ -985,6 +994,20 @@
   </div>
 
   <script>
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
+        (e.ctrlKey && ["U", "u"].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+
     const DICT = {
       id: {
         brandSub: "Panduan MEC → USDT / USDC",
