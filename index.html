@@ -654,13 +654,23 @@
     }
 
     .jalur2-net-btn {
-      padding: 6px 8px;
+      padding: 6px 6px;
       border-radius: 8px;
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 380px) {
+      .jalur2-net-btn {
+        font-size: 9px;
+        padding: 6px 4px;
+      }
     }
 
     .jalur2-net-btn.active {
@@ -960,43 +970,6 @@
       min-width: 0;
       max-width: 100%;
       overflow-wrap: anywhere;
-    }
-
-    .jalur2-merchant-box {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: rgba(8, 12, 20, 0.78);
-      border: 1px solid rgba(29, 211, 248, 0.26);
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .jalur2-merchant-label {
-      display: block;
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .jalur2-merchant-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .jalur2-merchant-code {
-      flex: 1 1 auto;
-      min-width: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.4;
-      color: #6ee7b7;
-      word-break: break-all;
-      overflow-wrap: anywhere;
-      user-select: all;
     }
 
     .jalur2-merchant-box {
@@ -1815,7 +1788,7 @@
     <div class="grid">
       <div class="card" id="kasirCard">
         <h2>
-          1. Kasir Digital ElsGlobal
+          Kasir Digital ElsGlobal
           <span class="live-badge" id="rateSourceBadge">USD-IDR: Memuat...</span>
         </h2>
 
@@ -1951,7 +1924,7 @@
           </div>
 
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
-            <label>Metode Penukaran MEC (ME Pass Internal &amp; Web3 On-Chain)</label>
+            <label>Metode Penukaran MEC (Internal &amp; Web3 On-Chain)</label>
             <div class="method-tabs">
               <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
                 ME Pass QR / Internal
@@ -2053,7 +2026,7 @@
       </div>
 
       <div class="card">
-        <h2>2. Parameter Jaringan &amp; Kurs</h2>
+        <h2>Parameter Jaringan &amp; Kurs</h2>
         <p class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
@@ -2542,7 +2515,6 @@
       if (mainnetExplorerTextEl) {
         mainnetExplorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
       }
-
       const mainnetCommunityEl = document.getElementById("mainnetCommunityLink");
       if (mainnetCommunityEl) {
         mainnetCommunityEl.href = LOCKED_MAINNET_COMMUNITY_URL;
@@ -2754,12 +2726,7 @@
         if (simBtnEl) simBtnEl.style.display = "none";
         if (linksEl) {
           linksEl.style.marginLeft = "0";
-          linksEl.innerHTML = `
-            <a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer Mainnet</a>
-            <a href="${LOCKED_MAINNET_BRIDGE_URL}" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
-            <a href="${LOCKED_MAINNET_PORTAL_URL}" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
-            <a href="${LOCKED_MAINNET_COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
-          `;
+          linksEl.innerHTML = "";
         }
         if (hashInputEl) {
           hashInputEl.placeholder = "Tempel Tx Hash Mainnet asli (64 karakter hex)";
@@ -2799,13 +2766,13 @@
       }
 
       if (activePaymentMethod === "web3") {
-      document.getElementById("payBtn").textContent = isMainnet
-        ? "Konfirmasi & Proses (Mainnet)"
-        : "Konfirmasi & Proses (Testnet)";
+        document.getElementById("payBtn").textContent = isMainnet
+          ? "Konfirmasi & Proses (Mainnet)"
+          : "Konfirmasi & Proses (Testnet)";
+      }
     }
-  }
 
-  function setPaymentMethod(method) {
+    function setPaymentMethod(method) {
       activePaymentMethod = method === "web3" ? "web3" : "mepass";
       const isMepass = activePaymentMethod === "mepass";
       document.getElementById("tabMepass").classList.toggle("active", isMepass);
