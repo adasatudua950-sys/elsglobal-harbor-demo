@@ -69,7 +69,6 @@
       overflow-x: clip;
     }
 
-    /* Splash screen berbingkai bercahaya */
     .els-splash-screen {
       position: fixed;
       inset: 0;
@@ -552,6 +551,18 @@
       overflow-wrap: anywhere;
     }
 
+    select option:disabled {
+      color: #64748b;
+      background-color: #0b101b;
+    }
+
+    .net-notice-caption {
+      margin-top: 5px;
+      font-size: 11px;
+      color: #fcd34d;
+      line-height: 1.4;
+    }
+
     input, select {
       width: 100%;
       max-width: 100%;
@@ -762,6 +773,162 @@
       justify-content: space-between;
       color: var(--text);
       min-width: 0;
+    }
+
+    a.menu-card.menu-card-compact {
+      background: linear-gradient(135deg, rgba(21, 30, 51, 0.96), rgba(16, 185, 129, 0.12));
+      border: 1.5px solid rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.2), inset 0 0 8px rgba(29, 211, 248, 0.08);
+      padding: 10px 11px;
+    }
+
+    a.menu-card.menu-card-compact:hover {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.36), inset 0 0 10px rgba(29, 211, 248, 0.12);
+    }
+
+    a.menu-card.menu-card-compact .menu-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    a.menu-card.menu-card-compact .menu-title {
+      font-size: 12px;
+    }
+
+    a.menu-card.menu-card-compact .menu-sub {
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .menu-badge.coming-soon {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
+    .menu-ready.coming-soon {
+      color: #fcd34d;
+    }
+
+    a.menu-card.is-coming-soon {
+      opacity: 0.92;
+      border-style: dashed;
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.14), inset 0 0 8px rgba(245, 158, 11, 0.05);
+    }
+
+    a.menu-card.is-coming-soon:hover {
+      border-color: #fbbf24;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28), inset 0 0 10px rgba(245, 158, 11, 0.08);
+    }
+
+    a.menu-card.menu-card-compact .menu-foot {
+      padding-top: 6px;
+      font-size: 10px;
+    }
+
+    .stablecoin-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(8, 12, 20, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+
+    .stablecoin-box.show {
+      display: block;
+    }
+
+    .stablecoin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(124, 145, 200, 0.18);
+    }
+
+    .stablecoin-head-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-close-swap {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(21, 30, 51, 0.9);
+      border: 1px solid rgba(124, 145, 200, 0.3);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .btn-close-swap:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .coin-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .coin-toggle-btn {
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .coin-toggle-btn.active {
+      border-color: #10b981;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(29, 211, 248, 0.14));
+      color: #ecfdf5;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .swap-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .swap-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .swap-calc-pill {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      font-size: 12px;
+      color: #d1fae5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     a.menu-card:hover,
@@ -996,6 +1163,95 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
+    }
+
+    /* Auto On-Chain Watcher Box */
+    .onchain-watcher-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(29, 211, 248, 0.34);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .onchain-watcher-box.is-matched {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(16, 185, 129, 0.58);
+      color: #ecfdf5;
+    }
+
+    .onchain-watcher-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .onchain-watcher-box.is-matched .onchain-watcher-head {
+      color: #6ee7b7;
+    }
+
+    .onchain-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10.5px;
+      min-width: 0;
+    }
+
+    .onchain-kv code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #7ee8ff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .btn-mini-action {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(29, 211, 248, 0.14);
+      border: 1px solid rgba(29, 211, 248, 0.36);
+      color: var(--accent);
+      font-size: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-wallet-send {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(29, 211, 248, 0.22));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-wallet-send:hover {
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
+    .btn-wallet-send:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
 
     .jalur2-box {
@@ -1847,47 +2103,17 @@
         <div id="serviceMenuSection" class="field">
           <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
           <div class="service-grid">
-            <a href="pulsa.html" class="menu-card featured">
+            <a href="#stablecoinSwapBox" id="cardStablecoin" class="menu-card menu-card-compact" onclick="activateStablecoinMode(event)">
               <div>
                 <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
-                  <span id="badgePulsa" class="menu-badge">Pulsa</span>
+                  <div class="menu-icon" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;"><i class="fa-solid fa-arrows-rotate"></i></div>
+                  <span id="badgeStablecoin" class="menu-badge">USDT / USDC</span>
                 </div>
-                <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
-                <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
+                <div id="titleStablecoin" class="menu-title">Tukar MEC → USDT / USDC</div>
+                <div id="subStablecoin" class="menu-sub">Terima USDT/USDC</div>
               </div>
               <div class="menu-foot">
-                <span class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="paket-data.html" class="menu-card">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
-                  <span id="badgeData" class="menu-badge">Data</span>
-                </div>
-                <div id="titleData" class="menu-title">Paket Data</div>
-                <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
-              </div>
-              <div class="menu-foot">
-                <span class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="token-listrik.html" class="menu-card">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
-                  <span id="badgePln" class="menu-badge">PLN</span>
-                </div>
-                <div id="titlePln" class="menu-title">Token Listrik</div>
-                <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
-              </div>
-              <div class="menu-foot">
-                <span class="menu-ready">● Ready</span>
+                <span id="readyStablecoin" class="menu-ready">● Ready</span>
                 <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
@@ -1902,7 +2128,67 @@
                 <div id="subEwallet" class="menu-sub">Tukar MEC menjadi saldo e-wallet</div>
               </div>
               <div class="menu-foot">
-                <span class="menu-ready">● Ready</span>
+                <span id="readyEwallet" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="pulsa.html" class="menu-card featured">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
+                  <span id="badgePulsa" class="menu-badge">Pulsa</span>
+                </div>
+                <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
+                <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyPulsa" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="paket-data.html" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
+                  <span id="badgeData" class="menu-badge">Data</span>
+                </div>
+                <div id="titleData" class="menu-title">Paket Data</div>
+                <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyData" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="token-listrik.html" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                  <span id="badgePln" class="menu-badge">PLN</span>
+                </div>
+                <div id="titlePln" class="menu-title">Token Listrik</div>
+                <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyPln" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="#comingSoonProduct" id="cardComingSoon" class="menu-card is-coming-soon" onclick="handleComingSoonClick(event)">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon" style="background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;"><i class="fa-solid fa-hourglass-half"></i></div>
+                  <span id="badgeComingSoon" class="menu-badge coming-soon">Coming Soon</span>
+                </div>
+                <div id="titleComingSoon" class="menu-title">Layanan Berikutnya</div>
+                <div id="subComingSoon" class="menu-sub">Segera hadir di ekosistem MEC</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyComingSoon" class="menu-ready coming-soon">◐ Coming Soon</span>
                 <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
@@ -1923,6 +2209,52 @@
         <div id="checkoutActiveArea">
           <div id="selectedFromCatalogBanner" class="selected-banner"></div>
 
+          <div id="stablecoinSwapBox" class="stablecoin-box">
+            <div class="stablecoin-head">
+              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> Penukaran MEC → USDT / USDC</span>
+              <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup Mode Swap</button>
+            </div>
+
+            <label id="lblSelectStablecoin">Pilih Koin Penerima (Stablecoin)</label>
+            <div class="coin-toggle-row">
+              <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">
+                <i class="fa-solid fa-dollar-sign"></i> USDT (Tether)
+              </button>
+              <button type="button" id="btnCoinUsdc" class="coin-toggle-btn" onclick="setStablecoinAsset('USDC')">
+                <i class="fa-solid fa-circle-dollar-to-slot"></i> USDC (USD Coin)
+              </button>
+            </div>
+
+            <div class="swap-grid-2">
+              <div class="field" style="margin-bottom: 8px;">
+                <label id="lblSwapNetwork" for="stablecoinNetwork">Jaringan Penerima</label>
+                <select id="stablecoinNetwork" onchange="handleStablecoinNetworkChange()">
+                  <option value="BEP-20 (BSC)" selected>BEP-20 (BNB Smart Chain) — Aktif</option>
+                  <option value="TRC-20 (TRON)" disabled>TRC-20 (TRON) — Segera Hadir</option>
+                  <option value="Polygon (POS)" disabled>Polygon (POS) — Segera Hadir</option>
+                  <option value="Arbitrum One" disabled>Arbitrum One — Segera Hadir</option>
+                  <option value="Solana (SPL)" disabled>Solana (SPL) — Segera Hadir</option>
+                </select>
+                <div id="stablecoinNetNotice" class="net-notice-caption">Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.</div>
+              </div>
+
+              <div class="field" style="margin-bottom: 8px;">
+                <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC Dikirim (Min. 0.1 MEC)</label>
+                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.1" oninput="updateSummary()" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 4px;">
+              <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
+              <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)" oninput="updateSummary()" />
+            </div>
+
+            <div class="swap-calc-pill">
+              <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
+              <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
+            </div>
+          </div>
+
           <div id="checkoutSummary" class="summary-box">
             <div class="summary-row">
               <span id="lblSumProduct">Produk Dipilih:</span>
@@ -1942,7 +2274,7 @@
               <span id="sumEffectiveIdr">Rp48.230</span>
             </div>
 
-            <div class="summary-row">
+            <div id="rowSumPriceIdr" class="summary-row">
               <span id="lblSumPriceIdr">Harga Produk (IDR):</span>
               <strong id="sumDisplayPriceIdr">Rp45.500</strong>
             </div>
@@ -1952,17 +2284,31 @@
               <strong id="sumMecUsd">USD 9.95</strong>
             </div>
 
-            <div class="summary-row">
+            <div id="rowSumGrossUsd" class="summary-row hidden-ui">
+              <span id="lblSumGrossUsd">Nilai Kotor MEC (USD):</span>
+              <span id="sumGrossUsd">$9.9600</span>
+            </div>
+
+            <div id="rowSumFee6" class="summary-row hidden-ui">
+              <span id="lblSumFee6">Potongan Otomatis (6%):</span>
+              <span id="sumFee6" style="color: #fde68a;">-$0.5976</span>
+            </div>
+
+            <div id="rowSumUsdIdr" class="summary-row">
               <span id="lblSumUsdIdr" style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
               <span id="sumUsdIdr" style="white-space: nowrap;">Memuat...</span>
             </div>
-            <div class="summary-row">
+            <div id="rowSumMecIdr" class="summary-row">
               <span id="lblSumMecIdr">Harga 1 MEC (IDR):</span>
               <span id="sumMecIdr">-</span>
             </div>
-            <div class="summary-row">
+            <div id="rowSumToken" class="summary-row">
               <span id="lblSumToken">Jumlah Penukaran MEC:</span>
               <strong id="sumToken" style="color: var(--accent);">-</strong>
+            </div>
+            <div id="rowSumNetStablecoin" class="summary-row hidden-ui">
+              <span id="lblSumNetStablecoin">Estimasi Terima Bersih:</span>
+              <strong id="sumNetStablecoin" style="color: #6ee7b7;">9.3624 USDT</strong>
             </div>
             <div id="utilityNoteText" class="utility-note">
               ✓ Harga mengikuti pembaruan harian 00:00 UTC &amp; real-time pasar serta pergerakan kurs yang berlaku.
@@ -1993,9 +2339,32 @@
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
                   </div>
                   <div class="hash-row">
-                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (wajib diisi)" />
+                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" />
                     <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
                   </div>
+                  <button type="button" id="btnSendViaWalletMepass" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('manualTxHash')">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span id="btnSendWalletMepassLabel">Kirim dari OKX / MetaMask (Auto Hash)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="onchainWatcherBox" class="onchain-watcher-box" aria-live="polite">
+                <div class="onchain-watcher-head">
+                  <span><i class="fa-solid fa-satellite-dish"></i> <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span></span>
+                  <button type="button" id="btnScanNow" class="btn-mini-action" onclick="scanIncomingMecNow()">Cek Sekarang</button>
+                </div>
+                <div id="watcherStatusDetail">Memantau transaksi masuk ke alamat merchant di jaringan Meta Earth...</div>
+                <div id="watcherSenderRow" class="onchain-kv hidden-ui">
+                  <span id="watcherSenderLabel">Alamat Pengirim:</span>
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <code id="watcherSenderAddr">-</code>
+                    <button type="button" class="btn-mini-action" onclick="copyDetectedSender()">Salin</button>
+                  </div>
+                </div>
+                <div id="watcherHashRow" class="onchain-kv hidden-ui">
+                  <span id="watcherHashLabel">Tx Hash Terdeteksi:</span>
+                  <code id="watcherDetectedHash">-</code>
                 </div>
               </div>
             </div>
@@ -2043,6 +2412,10 @@
                   <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
                   <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
                 </div>
+                <button type="button" id="btnSendViaWalletJalur2" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('jalur2TxHash')">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span id="btnSendWalletJalur2Label">Kirim dari OKX / MetaMask (Auto Hash)</span>
+                </button>
               </div>
             </div>
           </div>
@@ -2230,7 +2603,6 @@
     </nav>
   </div>
 
-  <!-- Custom Pop-up Modal (bukan bawaan browser) -->
   <div id="elsModalOverlay" class="els-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="elsModalTitle">
     <div class="els-modal-card" onclick="event.stopPropagation()">
       <div class="els-modal-head">
@@ -2278,7 +2650,6 @@
 
     const LOCKED_SYMBOL = "MEC";
 
-    // Titik acuan kenaikan harian MEC berbasis 00:00 UTC (28 Nov 2026 00:00 UTC = $9.95)
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 28, 0, 0, 0, 0);
     const FALLBACK_USD_IDR = 18292;
     const FIXED_BUFFER_RATE = 0.06;
@@ -2332,6 +2703,45 @@
         badgeEwallet: "E-Wallet",
         titleEwallet: "Dompet Digital",
         subEwallet: "Tukar MEC menjadi saldo e-wallet",
+        badgeStablecoin: "USDT / USDC",
+        titleStablecoin: "Tukar MEC → USDT / USDC",
+        subStablecoin: "Terima USDT/USDC",
+        readyStablecoin: "● Ready",
+        readyEwallet: "● Ready",
+        readyPulsa: "● Ready",
+        readyData: "● Ready",
+        readyPln: "● Ready",
+        badgeComingSoon: "Coming Soon",
+        titleComingSoon: "Layanan Berikutnya",
+        subComingSoon: "Segera hadir di ekosistem MEC",
+        readyComingSoon: "◐ Coming Soon",
+        comingSoonModalTitle: "Segera Hadir (Coming Soon)",
+        comingSoonModalBody: "Kartu produk ke-6 ini sedang dalam tahap persiapan integrasi layanan berikutnya di <strong>ElsGlobal × Meta Earth</strong>. Pantau pembaruan resminya.",
+        swapBoxTitle: "Penukaran MEC → USDT / USDC",
+        btnCloseSwap: "Tutup Mode Swap",
+        lblSelectStablecoin: "Pilih Koin Penerima (Stablecoin)",
+        lblSwapNetwork: "Jaringan Penerima",
+        lblSwapMecInput: "Jumlah MEC Dikirim (Min. 0.1 MEC)",
+        lblDestAddrPrefix: "Alamat Wallet Penerima",
+        lblDestAddrSuffix: "Anda",
+        swapFeeCaption: "Konversi otomatis berbasis harga MEC harian",
+        swapBep20OnlyNotice: "Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.",
+        swapOptBep20: "BEP-20 (BNB Smart Chain) — Aktif",
+        swapOptDisabledSuffix: "— Segera Hadir",
+        swapDestPlaceholderBep20: "Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)",
+        swapLockedNetTitle: "Jaringan Belum Aktif",
+        swapLockedNetBody: "Saat ini untuk <strong>USDT &amp; USDC</strong> baru jaringan <strong>BEP-20</strong> yang diaktifkan. Jaringan lain belum tersedia dan otomatis dikembalikan ke <strong>BEP-20</strong>.",
+        swapInvalidBep20AddrTitle: "Alamat BEP-20 Tidak Valid",
+        swapInvalidBep20AddrBody: "Untuk jaringan <strong>BEP-20</strong>, masukkan alamat wallet EVM yang valid diawali <strong>0x</strong> (42 karakter hex).",
+        swapReceivePrefix: "Terima Bersih",
+        lblSumGrossUsd: "Nilai Kotor MEC (USD):",
+        lblSumFee6: "Potongan Otomatis (6%):",
+        lblSumNetStablecoin: "Estimasi Terima Bersih:",
+        swapOrderPrefix: "Tukar",
+        swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
+        swapMissingMecBody: "Minimal penukaran MEC ke USDT / USDC adalah <strong>0.1 MEC</strong>. Silakan sesuaikan jumlah MEC yang dikirim.",
+        swapMissingAddrTitle: "Alamat Wallet Penerima Wajib Diisi",
+        swapMissingAddrBody: "Silakan masukkan alamat wallet <strong>USDT / USDC</strong> tujuan Anda pada jaringan yang dipilih sebelum melanjutkan transaksi.",
         goLabel: "Pilih",
         mepassRegTitle: "Daftar Meta Earth ME Pass",
         mepassRegSub: "Belum punya akun ME Pass? Daftar lewat tautan referral resmi",
@@ -2355,7 +2765,18 @@
         copiedBtn: "Tersalin!",
         copyFailedBtn: "Gagal Salin",
         pasteBtn: "Tempel",
-        manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (wajib diisi)",
+        sendViaWalletLabel: "Kirim dari OKX / MetaMask (Auto Hash)",
+        evmRecipientMissingTitle: "Alamat Penerima EVM Belum Diatur",
+        evmRecipientMissingBody: "Pengiriman langsung EVM (<code>eth_sendTransaction</code>) membutuhkan alamat penerima berformat <code>0x...</code>. Untuk alamat <code>me1...</code>, kirim lewat ME Pass / wallet Meta Earth lalu tempel hash atau tunggu deteksi otomatis.",
+        walletTxRejectedTitle: "Transaksi Dibatalkan / Gagal",
+        manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)",
+        watcherTitleScanning: "Auto-Deteksi Transfer Masuk On-Chain",
+        watcherTitleMatched: "Transfer MEC Masuk Terdeteksi On-Chain",
+        watcherScanningDetail: "Memantau transaksi masuk ke alamat merchant untuk nominal",
+        watcherMatchedDetail: "Tx Hash & alamat pengirim otomatis diisikan ke form.",
+        watcherSenderLabel: "Alamat Pengirim:",
+        watcherHashLabel: "Tx Hash Terdeteksi:",
+        watcherCheckNowBtn: "Cek Sekarang",
         jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
         btnJalur2Testnet: "Testnet (mechain_400-1)",
         btnJalur2Mainnet: "Mainnet (me-chain)",
@@ -2404,6 +2825,7 @@
         copyTokenBtn: "Salin Token",
         receiptPendingNote: "Pesanan tercatat ke sistem dan status dicek berkala setiap 5 detik.",
         receiptOrderId: "Order ID:",
+        receiptSender: "Pengirim On-Chain:",
         receiptMethod: "Metode:",
         receiptTarget: "Tujuan:",
         receiptProduct: "Produk:",
@@ -2450,7 +2872,7 @@
         communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
         playstoreNote: "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.",
         playstoreBadge: "ELSGLOBAL di Play Store",
-        playstoreTitle: "Buka aplikasi ELSGLOBAL di Google Play Store",
+        playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
         modalBrandSub: "Notifikasi Kasir Digital",
         modalCloseLabel: "Tutup",
         modalDefaultTitle: "Perhatian",
@@ -2528,6 +2950,45 @@
         badgeEwallet: "E-Wallet",
         titleEwallet: "Digital Wallet",
         subEwallet: "Redeem MEC for e-wallet balance",
+        badgeStablecoin: "USDT / USDC",
+        titleStablecoin: "Swap MEC → USDT / USDC",
+        subStablecoin: "Receive USDT/USDC",
+        readyStablecoin: "● Ready",
+        readyEwallet: "● Ready",
+        readyPulsa: "● Ready",
+        readyData: "● Ready",
+        readyPln: "● Ready",
+        badgeComingSoon: "Coming Soon",
+        titleComingSoon: "Upcoming Service",
+        subComingSoon: "Coming soon to MEC ecosystem",
+        readyComingSoon: "◐ Coming Soon",
+        comingSoonModalTitle: "Coming Soon",
+        comingSoonModalBody: "This 6th product card is currently being prepared for the next service integration on <strong>ElsGlobal × Meta Earth</strong>. Stay tuned for official updates.",
+        swapBoxTitle: "Swap MEC → USDT / USDC",
+        btnCloseSwap: "Close Swap Mode",
+        lblSelectStablecoin: "Select Receiving Coin (Stablecoin)",
+        lblSwapNetwork: "Receiving Network",
+        lblSwapMecInput: "MEC Sent Amount (Min. 0.1 MEC)",
+        lblDestAddrPrefix: "Recipient",
+        lblDestAddrSuffix: "Wallet Address",
+        swapFeeCaption: "Automatic conversion based on daily MEC price",
+        swapBep20OnlyNotice: "Currently only the <strong>BEP-20</strong> network is enabled.",
+        swapOptBep20: "BEP-20 (BNB Smart Chain) — Active",
+        swapOptDisabledSuffix: "— Coming Soon",
+        swapDestPlaceholderBep20: "Paste your BEP-20 USDT/USDC recipient wallet address (0x...)",
+        swapLockedNetTitle: "Network Not Yet Active",
+        swapLockedNetBody: "Currently for <strong>USDT &amp; USDC</strong>, only the <strong>BEP-20</strong> network is enabled. Other networks are locked and automatically reset to <strong>BEP-20</strong>.",
+        swapInvalidBep20AddrTitle: "Invalid BEP-20 Address",
+        swapInvalidBep20AddrBody: "For the <strong>BEP-20</strong> network, enter a valid EVM wallet address starting with <strong>0x</strong> (42 hex characters).",
+        swapReceivePrefix: "Net Receive",
+        lblSumGrossUsd: "Gross MEC Value (USD):",
+        lblSumFee6: "Automatic Deduction (6%):",
+        lblSumNetStablecoin: "Estimated Net Receive:",
+        swapOrderPrefix: "Swap",
+        swapMissingMecTitle: "Minimum Swap 0.1 MEC",
+        swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
+        swapMissingAddrTitle: "Recipient Wallet Address Required",
+        swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network before continuing.",
         goLabel: "Select",
         mepassRegTitle: "Register Meta Earth ME Pass",
         mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
@@ -2551,7 +3012,18 @@
         copiedBtn: "Copied!",
         copyFailedBtn: "Copy Failed",
         pasteBtn: "Paste",
-        manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (required)",
+        sendViaWalletLabel: "Send from OKX / MetaMask (Auto Hash)",
+        evmRecipientMissingTitle: "EVM Recipient Not Configured",
+        evmRecipientMissingBody: "Direct EVM <code>eth_sendTransaction</code> requires a <code>0x...</code> recipient address. For <code>me1...</code> addresses, send via ME Pass / Meta Earth wallet and paste or wait for auto-detection.",
+        walletTxRejectedTitle: "Transaction Cancelled / Failed",
+        manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (or auto-detected)",
+        watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
+        watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain",
+        watcherScanningDetail: "Watching incoming transfers to merchant address for",
+        watcherMatchedDetail: "Tx Hash & sender address auto-filled into the form.",
+        watcherSenderLabel: "Sender Address:",
+        watcherHashLabel: "Detected Tx Hash:",
+        watcherCheckNowBtn: "Check Now",
         jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
         btnJalur2Testnet: "Testnet (mechain_400-1)",
         btnJalur2Mainnet: "Mainnet (me-chain)",
@@ -2600,6 +3072,7 @@
         copyTokenBtn: "Copy Token",
         receiptPendingNote: "Order logged to queue and status is polled every 5 seconds.",
         receiptOrderId: "Order ID:",
+        receiptSender: "On-Chain Sender:",
         receiptMethod: "Method:",
         receiptTarget: "Target:",
         receiptProduct: "Product:",
@@ -2703,8 +3176,16 @@
     let activePaymentMethod = "mepass";
     let activeJalur2Network = "testnet";
     let statusPollTimer = null;
+    let incomingWatcherTimer = null;
     let currentOrderContext = null;
     let lastRenderedMecUsd = null;
+    let isStablecoinMode = false;
+    let selectedStablecoinAsset = "USDT";
+    let currentExpectedMecAmount = 0;
+    let watcherSessionStartedAt = Date.now();
+    let seenIncomingTxSet = new Set();
+    let detectedSenderAddress = "";
+    let detectedIncomingTxHash = "";
 
     let selectedProduct = {
       id: "paket-demo",
@@ -3154,6 +3635,93 @@
       cleanUrlQueryParams();
     }
 
+    function handleComingSoonClick(e) {
+      if (e) e.preventDefault();
+      showElsAlert(
+        t("comingSoonModalTitle"),
+        t("comingSoonModalBody"),
+        { type: "info", okLabel: t("modalOkLabel") }
+      );
+    }
+
+    function activateStablecoinMode(e) {
+      if (e) e.preventDefault();
+      isStablecoinMode = true;
+      const swapBox = document.getElementById("stablecoinSwapBox");
+      if (swapBox) swapBox.classList.add("show");
+      setCheckoutPlacement(true);
+      resetIncomingWatcherBaseline();
+      updateSummary();
+      if (swapBox) {
+        swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function exitStablecoinMode() {
+      isStablecoinMode = false;
+      const swapBox = document.getElementById("stablecoinSwapBox");
+      if (swapBox) swapBox.classList.remove("show");
+      setCheckoutPlacement(false);
+      resetIncomingWatcherBaseline();
+      updateSummary();
+    }
+
+    const ALLOWED_STABLECOIN_NETWORK = "BEP-20 (BSC)";
+
+    function enforceBep20OnlyNetwork() {
+      const netSelect = document.getElementById("stablecoinNetwork");
+      if (!netSelect) return ALLOWED_STABLECOIN_NETWORK;
+      Array.from(netSelect.options).forEach((opt) => {
+        const isAllowed = opt.value === ALLOWED_STABLECOIN_NETWORK;
+        opt.disabled = !isAllowed;
+      });
+      if (netSelect.value !== ALLOWED_STABLECOIN_NETWORK) {
+        netSelect.value = ALLOWED_STABLECOIN_NETWORK;
+      }
+      return ALLOWED_STABLECOIN_NETWORK;
+    }
+
+    function handleStablecoinNetworkChange() {
+      const netSelect = document.getElementById("stablecoinNetwork");
+      const chosen = netSelect ? netSelect.value : "";
+      if (chosen !== ALLOWED_STABLECOIN_NETWORK) {
+        enforceBep20OnlyNetwork();
+        updateSummary();
+        showElsAlert(
+          t("swapLockedNetTitle"),
+          t("swapLockedNetBody"),
+          { type: "info", okLabel: t("modalOkLabel") }
+        );
+        return;
+      }
+      updateSummary();
+    }
+
+    function setStablecoinAsset(asset) {
+      selectedStablecoinAsset = asset === "USDC" ? "USDC" : "USDT";
+      const btnUsdt = document.getElementById("btnCoinUsdt");
+      const btnUsdc = document.getElementById("btnCoinUsdc");
+      if (btnUsdt) btnUsdt.classList.toggle("active", selectedStablecoinAsset === "USDT");
+      if (btnUsdc) btnUsdc.classList.toggle("active", selectedStablecoinAsset === "USDC");
+      const tagEl = document.getElementById("lblDestCoinTag");
+      if (tagEl) tagEl.textContent = selectedStablecoinAsset;
+      enforceBep20OnlyNetwork();
+      updateSummary();
+    }
+
+    function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
+      const mecQty = Math.max(0, Number(mecAmountInput) || 0);
+      const grossUsd = mecQty * mecUsdPrice;
+      const feeUsd = grossUsd * bufferRate;
+      const netStablecoin = Math.max(0, grossUsd - feeUsd);
+      return {
+        mecQty: Number(mecQty.toFixed(4)).toString(),
+        grossUsd: grossUsd.toFixed(4),
+        feeUsd: feeUsd.toFixed(4),
+        netStablecoin: netStablecoin.toFixed(4)
+      };
+    }
+
     function setJalur2Network(netMode) {
       activeJalur2Network = netMode === "mainnet" ? "mainnet" : "testnet";
       const isMainnet = activeJalur2Network === "mainnet";
@@ -3252,7 +3820,9 @@
       document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
       if (isMepass) {
         document.getElementById("payBtn").textContent = t("payBtnDefault");
+        startIncomingMecWatcher();
       } else {
+        stopIncomingMecWatcher();
         setJalur2Network(activeJalur2Network);
       }
     }
@@ -3354,6 +3924,11 @@
       }
     }
 
+    async function copyDetectedSender() {
+      if (!detectedSenderAddress) return;
+      await copyTextSafe(detectedSenderAddress);
+    }
+
     function pasteTxHash() {
       const inputEl = document.getElementById("manualTxHash");
       if (!inputEl) return;
@@ -3401,6 +3976,333 @@
       }
     }
 
+    function getPreferredEvmProvider() {
+      if (window.okxwallet && typeof window.okxwallet.request === "function") {
+        return { provider: window.okxwallet, label: "OKX Wallet" };
+      }
+      if (window.ethereum && Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+        const okxProv = window.ethereum.providers.find(p => p && p.isOkxWallet);
+        if (okxProv && typeof okxProv.request === "function") {
+          return { provider: okxProv, label: "OKX Wallet" };
+        }
+        const mmProv = window.ethereum.providers.find(p => p && p.isMetaMask);
+        if (mmProv && typeof mmProv.request === "function") {
+          return { provider: mmProv, label: "MetaMask" };
+        }
+      }
+      if (window.ethereum && typeof window.ethereum.request === "function") {
+        return {
+          provider: window.ethereum,
+          label: window.ethereum.isOkxWallet ? "OKX Wallet" : "MetaMask / Web3"
+        };
+      }
+      return null;
+    }
+
+    function decimalToHexWei(amountStr, decimals = 18) {
+      const clean = String(amountStr || "0").trim();
+      const [intPartRaw, fracPartRaw = ""] = clean.split(".");
+      const intPart = intPartRaw.replace(/\D/g, "") || "0";
+      const fracPart = fracPartRaw.replace(/\D/g, "").padEnd(decimals, "0").slice(0, decimals);
+      const weiBigInt = BigInt(intPart + fracPart);
+      return "0x" + weiBigInt.toString(16);
+    }
+
+    function applyAutoCapturedTxHash(txHash, targetInputId, senderAddr = "") {
+      const cleanHash = String(txHash || "").trim();
+      if (!cleanHash) return;
+
+      const manualInput = document.getElementById("manualTxHash");
+      const jalur2Input = document.getElementById("jalur2TxHash");
+      const targetEl = document.getElementById(targetInputId);
+
+      if (manualInput) {
+        manualInput.value = cleanHash;
+        manualInput.dataset.autoDetected = "1";
+      }
+      if (jalur2Input) {
+        jalur2Input.value = cleanHash;
+      }
+      if (targetEl) {
+        targetEl.value = cleanHash;
+        targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      if (senderAddr) {
+        detectedSenderAddress = senderAddr;
+      }
+      detectedIncomingTxHash = cleanHash;
+      renderWatcherState(true);
+    }
+
+    async function sendMecViaConnectedWallet(targetInputId = "manualTxHash") {
+      const walletInfo = getPreferredEvmProvider();
+      if (!walletInfo) {
+        showElsAlert(
+          t("walletNotFoundTitle"),
+          t("walletNotFoundBody"),
+          { type: "info", okLabel: t("modalOkLabel") }
+        );
+        return;
+      }
+
+      const merchantAddr = getMerchantAddress();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(merchantAddr)) {
+        showElsAlert(
+          t("evmRecipientMissingTitle"),
+          t("evmRecipientMissingBody"),
+          { type: "info", okLabel: t("modalOkLabel") }
+        );
+        return;
+      }
+
+      const buttons = [
+        document.getElementById("btnSendViaWalletMepass"),
+        document.getElementById("btnSendViaWalletJalur2")
+      ].filter(Boolean);
+
+      buttons.forEach(btn => { btn.disabled = true; });
+
+      try {
+        let accounts = await walletInfo.provider.request({ method: "eth_accounts" });
+        if (!Array.isArray(accounts) || accounts.length === 0) {
+          accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
+        }
+        const fromAccount = Array.isArray(accounts) && accounts[0] ? accounts[0] : connectedAccount;
+        if (!fromAccount) return;
+
+        applyConnectedWalletUi(fromAccount);
+
+        const mecAmount = Number(currentExpectedMecAmount || 0);
+        const valueHex = decimalToHexWei(mecAmount > 0 ? mecAmount.toFixed(6) : "0.01", 18);
+
+        const txHash = await walletInfo.provider.request({
+          method: "eth_sendTransaction",
+          params: [{
+            from: fromAccount,
+            to: merchantAddr,
+            value: valueHex
+          }]
+        });
+
+        if (txHash) {
+          applyAutoCapturedTxHash(txHash, targetInputId, fromAccount);
+        }
+      } catch (err) {
+        const msg = err && err.message ? escapeHtml(err.message) : t("verifyErrGeneric");
+        showElsAlert(
+          t("walletTxRejectedTitle"),
+          `<strong>${escapeHtml(walletInfo.label)}:</strong> ${msg}`,
+          { type: "warning", okLabel: t("modalCloseBtn") }
+        );
+      } finally {
+        buttons.forEach(btn => { btn.disabled = false; });
+      }
+    }
+
+    // Auto-deteksi transaksi masuk ke alamat merchant via RPC / Explorer
+    function renderWatcherState(isMatched) {
+      const boxEl = document.getElementById("onchainWatcherBox");
+      const titleEl = document.getElementById("watcherStatusTitle");
+      const detailEl = document.getElementById("watcherStatusDetail");
+      const senderRow = document.getElementById("watcherSenderRow");
+      const senderCode = document.getElementById("watcherSenderAddr");
+      const hashRow = document.getElementById("watcherHashRow");
+      const hashCode = document.getElementById("watcherDetectedHash");
+      const checkBtn = document.getElementById("btnScanNow");
+      const sym = getTokenSymbol();
+
+      if (!boxEl || !titleEl || !detailEl) return;
+      if (checkBtn) checkBtn.textContent = t("watcherCheckNowBtn");
+      const sLbl = document.getElementById("watcherSenderLabel");
+      const hLbl = document.getElementById("watcherHashLabel");
+      if (sLbl) sLbl.textContent = t("watcherSenderLabel");
+      if (hLbl) hLbl.textContent = t("watcherHashLabel");
+
+      boxEl.classList.toggle("is-matched", Boolean(isMatched));
+
+      if (isMatched && (detectedSenderAddress || detectedIncomingTxHash)) {
+        titleEl.textContent = t("watcherTitleMatched");
+        detailEl.textContent = t("watcherMatchedDetail");
+        if (senderRow && senderCode && detectedSenderAddress) {
+          senderRow.classList.remove("hidden-ui");
+          senderCode.textContent = detectedSenderAddress;
+        }
+        if (hashRow && hashCode && detectedIncomingTxHash) {
+          hashRow.classList.remove("hidden-ui");
+          hashCode.textContent = detectedIncomingTxHash;
+        }
+      } else {
+        titleEl.textContent = t("watcherTitleScanning");
+        detailEl.textContent = `${t("watcherScanningDetail")} ${Number(currentExpectedMecAmount || 0).toFixed(4)} ${sym}...`;
+        if (senderRow) senderRow.classList.add("hidden-ui");
+        if (hashRow) hashRow.classList.add("hidden-ui");
+      }
+    }
+
+    function resetIncomingWatcherBaseline() {
+      watcherSessionStartedAt = Date.now();
+      detectedSenderAddress = "";
+      detectedIncomingTxHash = "";
+      const manualInput = document.getElementById("manualTxHash");
+      if (manualInput && manualInput.dataset.autoDetected === "1") {
+        manualInput.value = "";
+        manualInput.dataset.autoDetected = "0";
+      }
+      renderWatcherState(false);
+    }
+
+    function extractSenderAndAmountFromTx(txObj, merchantAddr) {
+      if (!txObj || typeof txObj !== "object") return null;
+      const lowerMerchant = String(merchantAddr || "").toLowerCase();
+      let sender = "";
+      let matchedAmount = 0;
+
+      const msgs = txObj?.tx?.body?.messages || txObj?.body?.messages || [];
+      if (Array.isArray(msgs)) {
+        for (const msg of msgs) {
+          const toAddr = String(msg?.to_address || msg?.recipient || msg?.to || "").toLowerCase();
+          const fromAddr = String(msg?.from_address || msg?.sender || msg?.from || "").trim();
+          if (toAddr && toAddr === lowerMerchant) {
+            sender = fromAddr;
+            if (Array.isArray(msg?.amount) && msg.amount.length > 0) {
+              const rawAmt = Number(msg.amount[0]?.amount || 0);
+              matchedAmount = rawAmt > 1e9 ? rawAmt / 1e18 : rawAmt / 1e6;
+            }
+            break;
+          }
+        }
+      }
+
+      if (!sender) {
+        const events = txObj?.tx_response?.events || txObj?.events || [];
+        for (const ev of events) {
+          if (ev?.type === "transfer" && Array.isArray(ev?.attributes)) {
+            let evSender = "";
+            let evRecipient = "";
+            let evAmount = 0;
+            for (const attr of ev.attributes) {
+              if (attr.key === "sender") evSender = String(attr.value || "").trim();
+              if (attr.key === "recipient") evRecipient = String(attr.value || "").trim().toLowerCase();
+              if (attr.key === "amount") {
+                const numMatch = String(attr.value || "").match(/([\d.]+)/);
+                if (numMatch) {
+                  const rawNum = Number(numMatch[1]);
+                  evAmount = rawNum > 1e9 ? rawNum / 1e18 : rawNum / 1e6;
+                }
+              }
+            }
+            if (evRecipient === lowerMerchant && evSender) {
+              sender = evSender;
+              matchedAmount = evAmount;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!sender && !matchedAmount) return null;
+      return { sender, amount: matchedAmount };
+    }
+
+    async function fetchRecentIncomingTransfers() {
+      const merchantAddr = getMerchantAddress();
+      const endpoints = [
+        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?events=transfer.recipient%3D%27${encodeURIComponent(merchantAddr)}%27&order_by=ORDER_BY_DESC&pagination.limit=5`,
+        `https://explorer.mec.me/api/v2/addresses/${encodeURIComponent(merchantAddr)}/transactions`
+      ];
+
+      for (const ep of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        try {
+          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+
+          if (Array.isArray(data?.tx_responses)) {
+            for (let i = 0; i < data.tx_responses.length; i++) {
+              const resp = data.tx_responses[i];
+              const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
+              const hash = String(resp?.txhash || "").trim();
+              if (!hash) continue;
+
+              const tsMs = resp?.timestamp ? Date.parse(resp.timestamp) : 0;
+              if (tsMs && tsMs < watcherSessionStartedAt - 15000) continue;
+
+              const parsed = extractSenderAndAmountFromTx({ tx: txItem, tx_response: resp }, merchantAddr);
+              const expected = Number(currentExpectedMecAmount || 0);
+              const tolerance = Math.max(0.01, expected * 0.03);
+              const amountOk = expected <= 0 || !parsed?.amount || Math.abs(parsed.amount - expected) <= tolerance;
+
+              if (amountOk && !seenIncomingTxSet.has(hash)) {
+                seenIncomingTxSet.add(hash);
+                return {
+                  txHash: hash,
+                  sender: parsed?.sender || ""
+                };
+              }
+            }
+          }
+
+          if (Array.isArray(data?.items)) {
+            for (const item of data.items) {
+              const hash = String(item?.hash || "").trim();
+              const fromAddr = String(item?.from?.hash || "").trim();
+              const toAddr = String(item?.to?.hash || "").trim().toLowerCase();
+              const tsMs = item?.timestamp ? Date.parse(item.timestamp) : 0;
+              if (!hash || toAddr !== merchantAddr.toLowerCase()) continue;
+              if (tsMs && tsMs < watcherSessionStartedAt - 15000) continue;
+
+              if (!seenIncomingTxSet.has(hash)) {
+                seenIncomingTxSet.add(hash);
+                return {
+                  txHash: hash,
+                  sender: fromAddr
+                };
+              }
+            }
+          }
+        } catch (e) {
+          // lanjut ke endpoint berikutnya
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    }
+
+    async function scanIncomingMecNow() {
+      if (activePaymentMethod !== "mepass") return;
+      const found = await fetchRecentIncomingTransfers();
+      if (found && found.txHash) {
+        detectedIncomingTxHash = found.txHash;
+        detectedSenderAddress = found.sender || "";
+        const manualInput = document.getElementById("manualTxHash");
+        if (manualInput && !manualInput.value.trim()) {
+          manualInput.value = found.txHash;
+          manualInput.dataset.autoDetected = "1";
+        }
+        renderWatcherState(true);
+      }
+    }
+
+    function startIncomingMecWatcher() {
+      stopIncomingMecWatcher();
+      renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      scanIncomingMecNow();
+      incomingWatcherTimer = setInterval(() => {
+        scanIncomingMecNow();
+      }, 7000);
+    }
+
+    function stopIncomingMecWatcher() {
+      if (incomingWatcherTimer) {
+        clearInterval(incomingWatcherTimer);
+        incomingWatcherTimer = null;
+      }
+    }
+
     function updateSummary() {
       enforceLockedInputs();
 
@@ -3418,22 +4320,71 @@
         year: "numeric"
       });
 
-      const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
-
       document.getElementById("rateSourceBadge").textContent = `${t("rateBadgePrefix")}: ${source}`;
-      document.getElementById("sumProduct").textContent = selectedProduct.name;
-      document.getElementById("sumBaseIdr").textContent = formatIdr(calc.displayPriceIdr);
-      document.getElementById("sumBufferLabel").textContent = "6%";
-      document.getElementById("sumBufferIdr").textContent = formatIdr(calc.bufferIdr);
-      document.getElementById("sumEffectiveIdr").textContent = formatIdr(calc.effectiveIdr);
-      document.getElementById("sumDisplayPriceIdr").textContent = formatIdr(calc.displayPriceIdr);
       document.getElementById("sumMecDate").textContent = formattedToday;
       document.getElementById("mecDailyDateLabel").textContent = formattedToday;
       document.getElementById("mecDailyIdrValue").value = formatIdr(mecIdrRate);
       document.getElementById("sumMecUsd").textContent = `USD ${mecUsd.toFixed(2)}`;
       document.getElementById("sumUsdIdr").textContent = `${formatIdr(usdIdr)} (${source})`;
       document.getElementById("sumMecIdr").textContent = `≈ ${formatIdr(mecIdrRate)} / ${sym}`;
-      document.getElementById("sumToken").textContent = `${calc.mecAmount} ${sym}`;
+
+      const toggleRow = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden-ui", !show);
+      };
+
+      let finalMecToSend = "0";
+
+      if (isStablecoinMode) {
+        const netName = enforceBep20OnlyNetwork();
+        const mecInputEl = document.getElementById("swapMecAmountInput");
+        const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
+        const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, bufferRate);
+
+        toggleRow("rowSumPriceIdr", false);
+        toggleRow("rowSumUsdIdr", false);
+        toggleRow("rowSumMecIdr", false);
+        toggleRow("rowSumGrossUsd", false);
+        toggleRow("rowSumFee6", false);
+        toggleRow("rowSumToken", true);
+        toggleRow("rowSumNetStablecoin", true);
+
+        document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset} (${netName})`;
+        document.getElementById("sumGrossUsd").textContent = `$${swapCalc.grossUsd}`;
+        document.getElementById("sumFee6").textContent = `-$${swapCalc.feeUsd}`;
+        document.getElementById("sumToken").textContent = `${swapCalc.mecQty} ${sym}`;
+        document.getElementById("sumNetStablecoin").textContent = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+
+        const previewEl = document.getElementById("swapNetReceivePreview");
+        if (previewEl) {
+          previewEl.textContent = `${t("swapReceivePrefix")}: ${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+        }
+        finalMecToSend = swapCalc.mecQty;
+      } else {
+        const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
+
+        toggleRow("rowSumPriceIdr", true);
+        toggleRow("rowSumUsdIdr", true);
+        toggleRow("rowSumMecIdr", true);
+        toggleRow("rowSumGrossUsd", false);
+        toggleRow("rowSumFee6", false);
+        toggleRow("rowSumToken", true);
+        toggleRow("rowSumNetStablecoin", false);
+
+        document.getElementById("sumProduct").textContent = selectedProduct.name;
+        document.getElementById("sumBaseIdr").textContent = formatIdr(calc.displayPriceIdr);
+        document.getElementById("sumBufferLabel").textContent = "6%";
+        document.getElementById("sumBufferIdr").textContent = formatIdr(calc.bufferIdr);
+        document.getElementById("sumEffectiveIdr").textContent = formatIdr(calc.effectiveIdr);
+        document.getElementById("sumDisplayPriceIdr").textContent = formatIdr(calc.displayPriceIdr);
+        document.getElementById("sumToken").textContent = `${calc.mecAmount} ${sym}`;
+        finalMecToSend = calc.mecAmount;
+      }
+
+      currentExpectedMecAmount = Number(finalMecToSend) || 0;
+      if (activePaymentMethod === "mepass") {
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      }
 
       const syncInfoEl = document.getElementById("rateLastSyncText");
       if (syncInfoEl) {
@@ -3447,7 +4398,7 @@
         }
       }
 
-      document.getElementById("qrAmountLabel").textContent = `${calc.mecAmount} ${sym}`;
+      document.getElementById("qrAmountLabel").textContent = `${finalMecToSend} ${sym}`;
       document.getElementById("merchantAddrDisplay").textContent = merchantAddr;
       const qrPayload = encodeURIComponent(merchantAddr);
       document.getElementById("merchantQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${qrPayload}`;
@@ -3568,6 +4519,9 @@
         if (document.visibilityState === "visible") {
           syncMecPriceByUtc();
           fetchLiveUsdToIdr(true);
+          if (activePaymentMethod === "mepass") {
+            scanIncomingMecNow();
+          }
         }
       });
     }
@@ -3587,9 +4541,15 @@
       const statusEl = document.getElementById("walletStatus");
       if (!account || !statusEl) return;
       connectedAccount = account;
+      if (!detectedSenderAddress) {
+        detectedSenderAddress = account;
+      }
       const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
       statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
       statusEl.classList.add("connected");
+      if (activePaymentMethod === "mepass") {
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      }
     }
 
     async function restoreConnectedWallet() {
@@ -3607,7 +4567,8 @@
     }
 
     async function connectWallet() {
-      if (!window.ethereum) {
+      const walletInfo = getPreferredEvmProvider();
+      if (!walletInfo) {
         showElsAlert(
           t("walletNotFoundTitle"),
           t("walletNotFoundBody"),
@@ -3617,14 +4578,14 @@
       }
 
       try {
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
         if (accounts && accounts.length > 0) {
           applyConnectedWalletUi(accounts[0]);
 
           const hexChainId = toEvmHexChainId(LOCKED_CHAIN_ID);
           if (LOCKED_RPC_URL && hexChainId) {
             try {
-              await window.ethereum.request({
+              await walletInfo.provider.request({
                 method: "wallet_addEthereumChain",
                 params: [{
                   chainId: hexChainId,
@@ -3673,6 +4634,7 @@
         orderId: item.orderId,
         methodLabel: "ME Pass QR / Transfer ME Network",
         customerId: item.customerId || "-",
+        senderAddress: item.ctx?.senderAddress || detectedSenderAddress || "-",
         productName: item.product || t("defaultProductCategory"),
         displayPriceIdr: 0,
         mecAmount: (item.mecPaid || "").split(" ")[0] || "-",
@@ -3729,6 +4691,7 @@
             orderId: data.orderId || orderId,
             methodLabel: data.metodePembayaran || existing.ctx?.methodLabel || "ME Pass QR / Transfer ME Network",
             customerId: data.nomorTujuan || existing.customerId || "-",
+            senderAddress: data.alamatPengirim || existing.ctx?.senderAddress || "-",
             productName: data.produk || existing.product || t("defaultProductCategory"),
             displayPriceIdr: Number(data.hargaTagihanIdr || existing.ctx?.displayPriceIdr || 0),
             mecAmount: String(data.nominalMec || existing.mecPaid || "-").replace(/\s+[A-Z0-9]+$/i, ""),
@@ -3817,6 +4780,9 @@
       stopStatusPolling();
       currentOrderContext = null;
       clearSavedSelection();
+      isStablecoinMode = false;
+      const swapBox = document.getElementById("stablecoinSwapBox");
+      if (swapBox) swapBox.classList.remove("show");
       selectedProduct = {
         id: "paket-demo",
         name: "PAKET DEMO (Live API)",
@@ -3829,6 +4795,7 @@
       document.getElementById("manualTxHash").value = "";
       const jalur2Input = document.getElementById("jalur2TxHash");
       if (jalur2Input) jalur2Input.value = "";
+      resetIncomingWatcherBaseline();
       const receiptBox = document.getElementById("receiptBox");
       receiptBox.classList.remove("show", "sim-mode");
       receiptBox.innerHTML = "";
@@ -3849,6 +4816,10 @@
 
       const priceText = (typeof ctx.displayPriceIdr === "number" && ctx.displayPriceIdr > 0)
         ? `<span>${escapeHtml(t("receiptProductLabel"))} <strong>${formatIdr(ctx.displayPriceIdr)}</strong></span><br/>`
+        : "";
+
+      const senderText = (ctx.senderAddress && ctx.senderAddress !== "-")
+        ? `<span>${escapeHtml(t("receiptSender"))} <code style="word-break: break-all;">${escapeHtml(ctx.senderAddress)}</code></span><br/>`
         : "";
 
       const cleanToken = kodeToken && kodeToken !== "-" ? String(kodeToken).trim() : "";
@@ -3877,6 +4848,7 @@
         <span>${escapeHtml(t("receiptOrderId"))} <strong>${escapeHtml(ctx.orderId)}</strong> (${escapeHtml(syncLabel)})</span><br/>
         <span>${escapeHtml(t("receiptMethod"))} <strong>${escapeHtml(ctx.methodLabel)}</strong></span><br/>
         <span>${escapeHtml(t("receiptTarget"))} <strong>${escapeHtml(ctx.customerId)}</strong></span><br/>
+        ${senderText}
         <span>${escapeHtml(t("receiptProduct"))} <strong>${escapeHtml(ctx.productName)}</strong></span><br/>
         ${priceText}
         <span>${escapeHtml(t("receiptAmount"))} <strong>${escapeHtml(ctx.mecAmount)} ${escapeHtml(ctx.sym)}</strong></span><br/>
@@ -3994,18 +4966,81 @@
     }
 
     async function processPayment() {
-      const customerInput = document.getElementById("customerId");
-      const customerId = customerInput.value.trim();
-      if (customerId.length < 5) {
-        showElsAlert(
-          t("missingTargetTitle"),
-          t("missingTargetBody"),
-          {
-            type: "warning",
-            okLabel: t("modalCloseBtn")
-          }
-        );
-        return;
+      const sym = getTokenSymbol();
+      const bufferRate = getBufferRate();
+      const mecUsd = getMecUsdPrice();
+      const { rate: usdIdr } = getActiveUsdIdr();
+      const mecIdrRate = mecUsd * usdIdr;
+      const merchantAddr = getMerchantAddress();
+
+      let customerId = "";
+      let calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
+      let orderProductName = selectedProduct.name;
+
+      if (isStablecoinMode) {
+        const destInput = document.getElementById("stablecoinDestAddress");
+        const mecInputEl = document.getElementById("swapMecAmountInput");
+        const mecVal = mecInputEl ? Number(mecInputEl.value) : 0;
+        if (!Number.isFinite(mecVal) || mecVal < 0.1) {
+          showElsAlert(
+            t("swapMissingMecTitle"),
+            t("swapMissingMecBody"),
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => { if (mecInputEl) mecInputEl.focus(); }
+            }
+          );
+          return;
+        }
+        customerId = destInput ? destInput.value.trim() : "";
+        if (customerId.length < 15) {
+          showElsAlert(
+            t("swapMissingAddrTitle"),
+            t("swapMissingAddrBody"),
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => { if (destInput) destInput.focus(); }
+            }
+          );
+          return;
+        }
+        const netName = enforceBep20OnlyNetwork();
+        if (!/^0x[a-fA-F0-9]{40}$/.test(customerId)) {
+          showElsAlert(
+            t("swapInvalidBep20AddrTitle"),
+            t("swapInvalidBep20AddrBody"),
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => { if (destInput) destInput.focus(); }
+            }
+          );
+          return;
+        }
+        const swapCalc = calculateStablecoinPayout(mecVal, mecUsd, bufferRate);
+        orderProductName = `${t("swapOrderPrefix")} ${swapCalc.mecQty} ${sym} → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} (${netName})`;
+        calc = {
+          displayPriceIdr: 0,
+          effectiveIdr: 0,
+          bufferIdr: 0,
+          mecAmount: swapCalc.mecQty
+        };
+      } else {
+        const customerInput = document.getElementById("customerId");
+        customerId = customerInput.value.trim();
+        if (customerId.length < 5) {
+          showElsAlert(
+            t("missingTargetTitle"),
+            t("missingTargetBody"),
+            {
+              type: "warning",
+              okLabel: t("modalCloseBtn")
+            }
+          );
+          return;
+        }
       }
 
       const jalur2Input = document.getElementById("jalur2TxHash");
@@ -4075,15 +5110,6 @@
 
       payBtn.textContent = t("sendingOrderBtn");
 
-      const sym = getTokenSymbol();
-      const bufferRate = getBufferRate();
-      const mecUsd = getMecUsdPrice();
-      const { rate: usdIdr } = getActiveUsdIdr();
-      const mecIdrRate = mecUsd * usdIdr;
-      const merchantAddr = getMerchantAddress();
-
-      const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
-
       const methodLabel = activePaymentMethod === "web3"
         ? (isMainnetWeb3
             ? `Jalur 2 (Mainnet ${LOCKED_MAINNET_CHAIN_ID})`
@@ -4095,6 +5121,7 @@
         : LOCKED_MAINNET_EXPLORER_URL;
 
       const txHash = manualTx;
+      const senderAddr = detectedSenderAddress || connectedAccount || "-";
 
       const refOrderId = "ORD-" + Date.now().toString().slice(-8);
       const waktuStr = new Date().toLocaleString(getDateLocale(), {
@@ -4106,7 +5133,8 @@
         orderId: refOrderId,
         waktu: waktuStr,
         nomorTujuan: customerId,
-        produk: selectedProduct.name,
+        alamatPengirim: senderAddr,
+        produk: orderProductName,
         hargaTagihanIdr: calc.displayPriceIdr,
         totalEfektifIdr: calc.effectiveIdr,
         hargaMecUsd: mecUsd,
@@ -4122,7 +5150,8 @@
         orderId: refOrderId,
         methodLabel,
         customerId,
-        productName: selectedProduct.name,
+        senderAddress: senderAddr,
+        productName: orderProductName,
         displayPriceIdr: calc.displayPriceIdr,
         effectiveIdr: calc.effectiveIdr,
         mecAmount: calc.mecAmount,
@@ -4140,7 +5169,7 @@
 
       saveOrderHistory({
         orderId: refOrderId,
-        product: selectedProduct.name,
+        product: orderProductName,
         mecPaid: `${calc.mecAmount} ${sym}`,
         customerId,
         statusLabel: sentToSheets ? t("statusProcessingShort") : t("statusLocalShort"),
@@ -4206,9 +5235,45 @@
       setText("badgeEwallet", t("badgeEwallet"));
       setText("titleEwallet", t("titleEwallet"));
       setText("subEwallet", t("subEwallet"));
+      setText("badgeStablecoin", t("badgeStablecoin"));
+      setText("titleStablecoin", t("titleStablecoin"));
+      setText("subStablecoin", t("subStablecoin"));
+      setText("readyStablecoin", t("readyStablecoin"));
+      setText("readyEwallet", t("readyEwallet"));
+      setText("readyPulsa", t("readyPulsa"));
+      setText("readyData", t("readyData"));
+      setText("readyPln", t("readyPln"));
+      setText("badgeComingSoon", t("badgeComingSoon"));
+      setText("titleComingSoon", t("titleComingSoon"));
+      setText("subComingSoon", t("subComingSoon"));
+      setText("readyComingSoon", t("readyComingSoon"));
       document.querySelectorAll(".menu-go .go-label").forEach(el => {
         el.textContent = t("goLabel");
       });
+
+      setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
+      setText("btnCloseSwap", t("btnCloseSwap"));
+      setText("lblSelectStablecoin", t("lblSelectStablecoin"));
+      setText("lblSwapNetwork", t("lblSwapNetwork"));
+      setText("lblSwapMecInput", t("lblSwapMecInput"));
+      setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
+      setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
+      const netSelect = document.getElementById("stablecoinNetwork");
+      if (netSelect && netSelect.options.length >= 5) {
+        netSelect.options[0].text = t("swapOptBep20");
+        netSelect.options[1].text = `TRC-20 (TRON) ${t("swapOptDisabledSuffix")}`;
+        netSelect.options[2].text = `Polygon (POS) ${t("swapOptDisabledSuffix")}`;
+        netSelect.options[3].text = `Arbitrum One ${t("swapOptDisabledSuffix")}`;
+        netSelect.options[4].text = `Solana (SPL) ${t("swapOptDisabledSuffix")}`;
+      }
+      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
+      enforceBep20OnlyNetwork();
+      const destInput = document.getElementById("stablecoinDestAddress");
+      if (destInput) destInput.placeholder = t("swapDestPlaceholderBep20");
+      setText("swapFeeCaption", t("swapFeeCaption"));
+      setText("lblSumGrossUsd", t("lblSumGrossUsd"));
+      setText("lblSumFee6", t("lblSumFee6"));
+      setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
 
       setText("mepassRegTitle", t("mepassRegTitle"));
       setText("mepassRegSub", t("mepassRegSub"));
@@ -4233,10 +5298,13 @@
       const manualHashInput = document.getElementById("manualTxHash");
       if (manualHashInput) manualHashInput.placeholder = t("manualTxPlaceholder");
       setText("pasteHashBtn", t("pasteBtn"));
+      setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
+      setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
+      renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
-      setText("btnTestnetSimLabel", t("btnTestnetSim"));
+      setText("btnTestnetSim", t("btnTestnetSim"));
       setText("pasteJalur2HashBtn", t("pasteBtn"));
 
       setText("historyHeadingText", t("historyHeading"));
@@ -4329,10 +5397,14 @@
       syncMecPriceByUtc();
       updateSummary();
       fetchLiveUsdToIdr(true);
+      if (activePaymentMethod === "mepass") {
+        startIncomingMecWatcher();
+      }
     });
 
     window.addEventListener("pagehide", () => {
       stopStatusPolling();
+      stopIncomingMecWatcher();
     });
 
     updateSummary();
@@ -4340,6 +5412,9 @@
     renderOrderHistory();
     fetchLiveUsdToIdr(true);
     scheduleAutomaticRateSync();
+    if (activePaymentMethod === "mepass") {
+      startIncomingMecWatcher();
+    }
   </script>
   <script>
     document.addEventListener("contextmenu", (e) => {
