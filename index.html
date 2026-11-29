@@ -1749,6 +1749,42 @@
       white-space: nowrap;
     }
 
+    a.guide-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(21, 30, 51, 0.88), rgba(29, 211, 248, 0.08));
+      border: 1px solid rgba(29, 211, 248, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    a.guide-card:hover,
+    a.guide-card:focus-visible {
+      border-color: var(--accent);
+      background: rgba(21, 30, 51, 0.98);
+      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.16);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .guide-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
     .bottom-social-bar {
       margin-top: 20px;
       padding: 12px 14px;
@@ -2610,6 +2646,11 @@
             <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
           </div>
 
+          <a href="./panduan%20tukar%20mec%20usdt%20usdc.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="guideLinkCard" title="Buka halaman panduan alur tukar MEC ke USDT / USDC">
+            <span id="guideCardText">Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.</span>
+            <span class="guide-card-badge"><i class="fa-solid fa-book-open"></i> <span id="guideCardBadgeLabel">Buka Panduan</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+          </a>
+
           <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
             <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
             <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> <span id="playstoreBadgeLabel">ELSGLOBAL di Play Store</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
@@ -2924,6 +2965,9 @@
         ],
         communityHeading: "Komitmen Ekosistem Jangka Panjang",
         communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
+        guideCardText: "Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.",
+        guideCardBadge: "Buka Panduan",
+        guideCardTitle: "Buka halaman panduan alur tukar MEC ke USDT / USDC",
         playstoreNote: "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.",
         playstoreBadge: "ELSGLOBAL di Play Store",
         playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
@@ -3174,6 +3218,9 @@
         ],
         communityHeading: "Long-Term Ecosystem Commitment",
         communityBody: "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows.",
+        guideCardText: "Read the complete step-by-step guide for swapping <strong>MEC → USDT / USDC</strong> on <strong>BEP-20</strong>.",
+        guideCardBadge: "Open Guide",
+        guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
         playstoreNote: "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services running on Android (Play Store) and referral tracks.",
         playstoreBadge: "ELSGLOBAL on Play Store",
         playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
@@ -5455,6 +5502,11 @@
 
       setText("communityHeading", t("communityHeading"));
       setHtml("communityBodyText", t("communityBody"));
+
+      setHtml("guideCardText", t("guideCardText"));
+      setText("guideCardBadgeLabel", t("guideCardBadge"));
+      const guideCardEl = document.getElementById("guideLinkCard");
+      if (guideCardEl) guideCardEl.title = t("guideCardTitle");
 
       setHtml("playstoreNoteText", t("playstoreNote"));
       setText("playstoreBadgeLabel", t("playstoreBadge"));
