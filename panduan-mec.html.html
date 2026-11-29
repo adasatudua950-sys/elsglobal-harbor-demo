@@ -96,6 +96,7 @@
       font-size: 0.96rem;
       letter-spacing: -0.01em;
       min-width: 0;
+      flex: 1 1 200px;
     }
 
     .brand-dot {
@@ -126,6 +127,7 @@
       padding: 3px;
       gap: 3px;
       flex-shrink: 0;
+      margin-left: auto;
     }
 
     .lang-btn {
@@ -675,11 +677,32 @@
         padding: 14px 12px 56px;
       }
       .topbar {
-        position: static;
-        padding: 11px 13px;
+        position: sticky;
+        top: 8px;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
       }
       .brand {
-        font-size: 0.92rem;
+        font-size: 0.82rem;
+        gap: 5px 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .lang-switch {
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-btn {
+        font-size: 0.75rem;
+        padding: 5px 9px;
       }
       .hero, .card {
         padding: 18px 15px;
@@ -1068,8 +1091,8 @@
       },
       en: {
         brandSub: "MEC → USDT / USDC Guide",
-        pillStandalone: "Guide Page",
-        pillNetwork: "Receiving Network: BEP-20 (BSC)",
+        pillStandalone: "Halaman Panduan",
+        pillNetwork: "Jaringan Penerima: BEP-20 (BSC)",
         heroTitle: "How to Swap MEC to USDT / USDC — Step-by-Step Flow",
         heroDesc: "This guide explains the complete flow for swapping Meta Earth Coin (MEC) into USDT or USDC on BEP-20 (BNB Smart Chain) — from choosing the asset, entering amount & receiving address, sending MEC, to submitting the Tx Hash.",
         navOverview: "Flow Overview",
