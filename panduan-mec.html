@@ -34,6 +34,7 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: hidden;
     }
 
     body {
@@ -47,7 +48,7 @@
       line-height: 1.65;
       min-height: 100vh;
       padding: 20px 14px 64px;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
@@ -64,7 +65,9 @@
 
     .page {
       max-width: 980px;
+      width: 100%;
       margin: 0 auto;
+      min-width: 0;
     }
 
     /* Top Bar */
@@ -162,6 +165,7 @@
       box-shadow: var(--shadow-cyan);
       margin-bottom: 18px;
       position: relative;
+      min-width: 0;
     }
 
     .pill-row {
@@ -199,12 +203,14 @@
       letter-spacing: -0.02em;
       margin-bottom: 10px;
       color: #ffffff;
+      overflow-wrap: anywhere;
     }
 
     .hero p {
       color: var(--text-soft);
       font-size: 0.98rem;
       max-width: 74ch;
+      overflow-wrap: anywhere;
     }
 
     /* Quick jump & summary strip */
@@ -229,6 +235,7 @@
       font-weight: 600;
       transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .quick-link:hover {
@@ -261,6 +268,8 @@
       padding: 22px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card-header {
@@ -270,6 +279,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+      min-width: 0;
     }
 
     .card-title-wrap {
@@ -300,18 +310,21 @@
       line-height: 1.3;
       letter-spacing: -0.01em;
       color: #ffffff;
+      overflow-wrap: anywhere;
     }
 
     h3 {
       font-size: 0.98rem;
       line-height: 1.35;
       color: var(--cyan-bright);
+      overflow-wrap: anywhere;
     }
 
     .desc {
       color: var(--text-soft);
       font-size: 0.94rem;
       margin-bottom: 14px;
+      overflow-wrap: anywhere;
     }
 
     /* Interactive Flow Stepper */
@@ -359,6 +372,7 @@
       line-height: 1.32;
       display: block;
       color: #ffffff;
+      overflow-wrap: anywhere;
     }
 
     .step-detail {
@@ -366,6 +380,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 18px;
+      min-width: 0;
     }
 
     .step-detail h3 {
@@ -376,6 +391,7 @@
       margin-left: 18px;
       color: #e2e8f0;
       font-size: 0.93rem;
+      overflow-wrap: anywhere;
     }
 
     .step-detail li {
@@ -390,6 +406,7 @@
     .steps-stack {
       display: grid;
       gap: 12px;
+      min-width: 0;
     }
 
     .step-item {
@@ -398,6 +415,7 @@
       border-radius: 14px;
       padding: 16px 18px;
       transition: border-color 0.2s ease;
+      min-width: 0;
     }
 
     .step-item:hover {
@@ -409,6 +427,7 @@
       align-items: flex-start;
       gap: 12px;
       margin-bottom: 8px;
+      min-width: 0;
     }
 
     .step-tag {
@@ -441,6 +460,7 @@
       color: var(--text-soft);
       font-size: 0.92rem;
       line-height: 1.62;
+      overflow-wrap: anywhere;
     }
 
     .step-item p strong {
@@ -466,10 +486,20 @@
       font-size: 0.82rem;
       font-weight: 700;
       color: #e2e8f0;
+      overflow-wrap: anywhere;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
     }
 
     .input, .select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -478,6 +508,11 @@
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input::placeholder {
+      color: #7d93b0;
+      font-size: 0.84rem;
     }
 
     .input:focus, .select:focus {
@@ -490,6 +525,8 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 14px;
+      width: 100%;
+      min-width: 0;
     }
 
     .preset-btn {
@@ -497,11 +534,13 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 9px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
 
     .preset-btn:hover {
@@ -524,18 +563,25 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+      min-width: 0;
+    }
+
+    .result-box > div {
+      min-width: 0;
     }
 
     .stat-label {
       font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 3px;
+      overflow-wrap: anywhere;
     }
 
     .stat-val {
       font-size: 1.1rem;
       font-weight: 800;
       color: #ffffff;
+      overflow-wrap: anywhere;
     }
 
     .stat-val.emerald,
@@ -555,11 +601,12 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 12px;
+      min-width: 0;
     }
 
     .addr-box > div {
       min-width: 0;
-      flex: 1 1 240px;
+      flex: 1 1 220px;
     }
 
     code.addr {
@@ -567,6 +614,7 @@
       font-size: 0.84rem;
       color: var(--cyan-bright);
       word-break: break-all;
+      overflow-wrap: anywhere;
     }
 
     .copy-btn {
@@ -590,24 +638,28 @@
 
     /* Table */
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface-2);
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
-      min-width: 560px;
+      min-width: 480px;
     }
 
     th, td {
-      padding: 12px 14px;
+      padding: 11px 12px;
       text-align: left;
       border-bottom: 1px solid rgba(34, 211, 238, 0.14);
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
 
     th {
@@ -635,6 +687,7 @@
       padding: 13px 15px;
       font-size: 0.9rem;
       margin-top: 14px;
+      overflow-wrap: anywhere;
     }
 
     .callout.warn {
@@ -656,6 +709,7 @@
       margin-top: 28px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
     }
 
     /* Tablet Breakpoint */
@@ -674,7 +728,7 @@
     /* Mobile Breakpoint */
     @media (max-width: 600px) {
       body {
-        padding: 14px 12px 56px;
+        padding: 12px 10px 56px;
       }
       .topbar {
         position: sticky;
@@ -705,7 +759,7 @@
         padding: 5px 9px;
       }
       .hero, .card {
-        padding: 18px 15px;
+        padding: 16px 13px;
         border-radius: 14px;
       }
       .quick-nav {
@@ -713,21 +767,21 @@
         gap: 8px;
       }
       .quick-link {
-        padding: 10px 11px;
-        font-size: 0.82rem;
+        padding: 9px 10px;
+        font-size: 0.8rem;
       }
       .stepper {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
       .step-tab {
-        padding: 10px 11px;
+        padding: 10px 10px;
       }
       .step-tab strong {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
       }
       .step-item {
-        padding: 14px;
+        padding: 13px;
       }
       .step-item-head {
         flex-direction: column;
@@ -739,11 +793,29 @@
         font-size: 0.72rem;
       }
       .step-item-head h3 {
-        font-size: 0.96rem;
+        font-size: 0.94rem;
         line-height: 1.35;
+      }
+      .preset-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .preset-btn {
+        padding: 7px 6px;
+        font-size: 0.78rem;
+        text-align: center;
+        white-space: normal;
       }
       .result-box {
         grid-template-columns: 1fr;
+      }
+      table {
+        min-width: 100%;
+        font-size: 0.8rem;
+      }
+      th, td {
+        padding: 9px 8px;
       }
       .copy-btn {
         width: 100%;
@@ -930,12 +1002,13 @@
       <div class="calc-grid">
         <div class="field">
           <label for="simMec" data-i18n="lblMecAmount">Jumlah MEC yang Ditukar</label>
-          <input id="simMec" class="input" type="number" min="0" step="0.01" value="0.5" oninput="recalcSim()" />
+          <input id="simMec" class="input" type="number" min="0" step="0.01" value="0.5" placeholder="Misal: masukkan jumlah MEC" oninput="recalcSim()" />
         </div>
 
         <div class="field">
           <label for="simRateUsd" data-i18n="lblRateUsd">Acuan Nilai 1 MEC (USD)</label>
-          <input id="simRateUsd" class="input" type="number" min="0" step="0.01" value="1.00" oninput="recalcSim()" />
+          <input id="simRateUsd" class="input" type="number" min="0" step="0.01" value="0" placeholder="Misal: masukkan nilai 1 MEC (USD)" oninput="recalcSim()" />
+          <span class="field-hint" data-i18n="rateHint">Misal: masukkan nilai acuan 1 MEC dalam USD (contoh: 9.95).</span>
         </div>
 
         <div class="field">
@@ -954,7 +1027,7 @@
         </div>
         <div>
           <div class="stat-label" data-i18n="statEst">Perkiraan Terima</div>
-          <div class="stat-val emerald" id="outNet">0.5000 USDT</div>
+          <div class="stat-val emerald" id="outNet">0.0000 USDT</div>
         </div>
       </div>
 
@@ -1067,6 +1140,7 @@
         calcDesc: "Masukkan jumlah MEC dan acuan kurs/nilai per MEC untuk melihat gambaran perkiraan USDT atau USDC yang akan diterima.",
         lblMecAmount: "Jumlah MEC yang Ditukar",
         lblRateUsd: "Acuan Nilai 1 MEC (USD)",
+        rateHint: "Misal: masukkan nilai acuan 1 MEC dalam USD (contoh: 9.95).",
         lblTokenOut: "Stablecoin Tujuan (BEP-20)",
         lblBuffer: "Buffer Keamanan & Biaya (%)",
         statMec: "MEC Ditukar",
@@ -1124,6 +1198,7 @@
         calcDesc: "Enter your MEC amount and reference value per MEC to preview an approximate USDT or USDC payout.",
         lblMecAmount: "MEC Amount to Swap",
         lblRateUsd: "Reference Value per 1 MEC (USD)",
+        rateHint: "For example: enter a reference value per 1 MEC in USD (e.g. 9.95).",
         lblTokenOut: "Target Stablecoin (BEP-20)",
         lblBuffer: "Safety Buffer & Fee (%)",
         statMec: "MEC Swapped",
