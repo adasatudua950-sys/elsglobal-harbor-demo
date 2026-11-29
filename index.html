@@ -2043,6 +2043,47 @@
       font-weight: 800;
       box-shadow: 0 6px 18px rgba(29, 211, 248, 0.25);
     }
+  
+    .quick-mec-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .btn-quick-mec {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(21, 30, 51, 0.9);
+      border: 1px solid rgba(29, 211, 248, 0.28);
+      color: #bae6fd;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .btn-quick-mec:hover,
+    .btn-quick-mec.is-active {
+      border-color: var(--accent);
+      background: rgba(29, 211, 248, 0.18);
+      color: #ffffff;
+    }
+
+    .addr-live-hint {
+      margin-top: 5px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .addr-live-hint.is-valid {
+      color: #6ee7b7;
+    }
+
+    .addr-live-hint.is-invalid {
+      color: #fcd34d;
+    }
+
   </style>
 </head>
 <body>
@@ -2241,12 +2282,19 @@
               <div class="field" style="margin-bottom: 8px;">
                 <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC Dikirim (Min. 0.1 MEC)</label>
                 <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.1" oninput="updateSummary()" />
+                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
+                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
+                </div>
               </div>
             </div>
 
             <div class="field" style="margin-bottom: 4px;">
               <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
-              <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)" oninput="updateSummary()" />
+              <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)" oninput="handleStablecoinDestInput()" />
+              <div id="stablecoinDestHint" class="addr-live-hint">Format BEP-20 (EVM): diawali 0x + 40 karakter hex</div>
             </div>
 
             <div class="swap-calc-pill">
@@ -2364,7 +2412,10 @@
                 </div>
                 <div id="watcherHashRow" class="onchain-kv hidden-ui">
                   <span id="watcherHashLabel">Tx Hash Terdeteksi:</span>
-                  <code id="watcherDetectedHash">-</code>
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <code id="watcherDetectedHash">-</code>
+                    <button type="button" class="btn-mini-action" onclick="copyDetectedHash()">Salin</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2733,6 +2784,9 @@
         swapLockedNetBody: "Saat ini untuk <strong>USDT &amp; USDC</strong> baru jaringan <strong>BEP-20</strong> yang diaktifkan. Jaringan lain belum tersedia dan otomatis dikembalikan ke <strong>BEP-20</strong>.",
         swapInvalidBep20AddrTitle: "Alamat BEP-20 Tidak Valid",
         swapInvalidBep20AddrBody: "Untuk jaringan <strong>BEP-20</strong>, masukkan alamat wallet EVM yang valid diawali <strong>0x</strong> (42 karakter hex).",
+        swapDestHintIdle: "Format BEP-20 (EVM): diawali 0x + 40 karakter hex",
+        swapDestHintValid: "✓ Alamat wallet BEP-20 valid (0x...40 hex)",
+        swapDestHintInvalid: "⚠ Format harus diawali 0x dan terdiri dari 42 karakter hex",
         swapReceivePrefix: "Terima Bersih",
         lblSumGrossUsd: "Nilai Kotor MEC (USD):",
         lblSumFee6: "Potongan Otomatis (6%):",
@@ -2980,6 +3034,9 @@
         swapLockedNetBody: "Currently for <strong>USDT &amp; USDC</strong>, only the <strong>BEP-20</strong> network is enabled. Other networks are locked and automatically reset to <strong>BEP-20</strong>.",
         swapInvalidBep20AddrTitle: "Invalid BEP-20 Address",
         swapInvalidBep20AddrBody: "For the <strong>BEP-20</strong> network, enter a valid EVM wallet address starting with <strong>0x</strong> (42 hex characters).",
+        swapDestHintIdle: "BEP-20 (EVM) format: starts with 0x + 40 hex chars",
+        swapDestHintValid: "✓ Valid BEP-20 wallet address (0x...40 hex)",
+        swapDestHintInvalid: "⚠ Must start with 0x and contain 42 hex characters",
         swapReceivePrefix: "Net Receive",
         lblSumGrossUsd: "Gross MEC Value (USD):",
         lblSumFee6: "Automatic Deduction (6%):",
@@ -3697,6 +3754,54 @@
       updateSummary();
     }
 
+    function setSwapMecPreset(amount) {
+      const mecInputEl = document.getElementById("swapMecAmountInput");
+      if (!mecInputEl) return;
+      const numeric = Math.max(0.1, Number(amount) || 0.1);
+      mecInputEl.value = String(numeric);
+      syncMecPresetButtons(numeric);
+      updateSummary();
+    }
+
+    function syncMecPresetButtons(currentVal) {
+      const val = Number(currentVal);
+      document.querySelectorAll(".btn-quick-mec[data-mec-preset]").forEach((btn) => {
+        const preset = Number(btn.getAttribute("data-mec-preset"));
+        btn.classList.toggle("is-active", Math.abs(val - preset) < 1e-6);
+      });
+    }
+
+    function updateStablecoinDestHint() {
+      const hintEl = document.getElementById("stablecoinDestHint");
+      const destInput = document.getElementById("stablecoinDestAddress");
+      if (!hintEl || !destInput) return;
+      const raw = destInput.value.trim();
+      hintEl.classList.remove("is-valid", "is-invalid");
+
+      if (!raw) {
+        hintEl.textContent = t("swapDestHintIdle");
+        return;
+      }
+      if (/^0x[a-fA-F0-9]{40}$/.test(raw)) {
+        hintEl.classList.add("is-valid");
+        hintEl.textContent = t("swapDestHintValid");
+      } else {
+        hintEl.classList.add("is-invalid");
+        hintEl.textContent = t("swapDestHintInvalid");
+      }
+    }
+
+    function handleStablecoinDestInput() {
+      updateStablecoinDestHint();
+      updateSummary();
+    }
+
+    async function copyDetectedHash() {
+      const hashToCopy = detectedIncomingTxHash || (document.getElementById("manualTxHash")?.value || "").trim();
+      if (!hashToCopy || hashToCopy === "-") return;
+      await copyTextSafe(hashToCopy);
+    }
+
     function setStablecoinAsset(asset) {
       selectedStablecoinAsset = asset === "USDC" ? "USDC" : "USDT";
       const btnUsdt = document.getElementById("btnCoinUsdt");
@@ -4339,6 +4444,8 @@
         const netName = enforceBep20OnlyNetwork();
         const mecInputEl = document.getElementById("swapMecAmountInput");
         const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
+        syncMecPresetButtons(rawMecVal);
+        updateStablecoinDestHint();
         const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, bufferRate);
 
         toggleRow("rowSumPriceIdr", false);
@@ -5270,6 +5377,10 @@
       enforceBep20OnlyNetwork();
       const destInput = document.getElementById("stablecoinDestAddress");
       if (destInput) destInput.placeholder = t("swapDestPlaceholderBep20");
+      updateStablecoinDestHint();
+      document.querySelectorAll(".btn-mini-action").forEach(btn => {
+        if (btn.id !== "btnScanNow") btn.textContent = t("copyBtn");
+      });
       setText("swapFeeCaption", t("swapFeeCaption"));
       setText("lblSumGrossUsd", t("lblSumGrossUsd"));
       setText("lblSumFee6", t("lblSumFee6"));
