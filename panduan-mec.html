@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Alur Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth</title>
+  <style>
+    :root {
+      --bg: #070c14;
+      --surface: #0d1624;
+      --surface-2: #121f33;
+      --surface-3: #172740;
+      --border: rgba(34, 211, 238, 0.22);
+      --border-strong: rgba(34, 211, 238, 0.52);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #8fa3bd;
+      --cyan: #22d3ee;
+      --cyan-bright: #67e8f9;
+      --blue: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(34, 211, 238, 0.08);
+      --shadow-cyan: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 20px rgba(34, 211, 238, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.08), transparent 44%),
+        radial-gradient(circle at 50% 96%, rgba(14, 165, 233, 0.09), transparent 52%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 20px 14px 64px;
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .input, .select, code.addr {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(11, 19, 32, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      box-shadow: var(--shadow-cyan);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .lang-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      color: #ffffff;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(145deg, rgba(16, 31, 52, 0.96), rgba(11, 20, 35, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-cyan);
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan-bright);
+    }
+
+    .pill.green {
+      border-color: rgba(34, 211, 238, 0.42);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+    }
+
+    .pill.amber {
+      border-color: rgba(34, 211, 238, 0.35);
+      background: rgba(14, 165, 233, 0.14);
+      color: #bae6fd;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      max-width: 74ch;
+    }
+
+    /* Quick jump & summary strip */
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      min-width: 0;
+    }
+
+    .quick-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.12);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      flex-shrink: 0;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .num-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-size: clamp(1.08rem, 2.2vw, 1.26rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    h3 {
+      font-size: 0.98rem;
+      line-height: 1.35;
+      color: var(--cyan-bright);
+    }
+
+    .desc {
+      color: var(--text-soft);
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    /* Interactive Flow Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .step-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .step-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .step-tab.active {
+      background: linear-gradient(155deg, rgba(34, 211, 238, 0.18), rgba(18, 31, 51, 0.95));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 8px 20px rgba(34, 211, 238, 0.12);
+    }
+
+    .step-tab small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .step-tab strong {
+      font-size: 0.86rem;
+      line-height: 1.32;
+      display: block;
+      color: #ffffff;
+    }
+
+    .step-detail {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .step-detail h3 {
+      margin-bottom: 10px;
+    }
+
+    .step-detail ul {
+      margin-left: 18px;
+      color: #e2e8f0;
+      font-size: 0.93rem;
+    }
+
+    .step-detail li {
+      margin-bottom: 7px;
+    }
+
+    .step-detail li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Step List */
+    .steps-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 0.2s ease;
+    }
+
+    .step-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .step-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item-head h3 {
+      margin-bottom: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1rem;
+      line-height: 1.38;
+      color: var(--cyan-bright);
+    }
+
+    .step-item p {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      line-height: 1.62;
+    }
+
+    .step-item p strong {
+      color: #ffffff;
+    }
+
+    /* Calculator Box */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--cyan-bright);
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.14);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.14);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(14, 165, 233, 0.08));
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stat-val.emerald,
+    .stat-val.cyan {
+      color: var(--cyan-bright);
+    }
+
+    /* Address & Copy Box */
+    .addr-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--surface-3);
+      border: 1px dashed rgba(34, 211, 238, 0.52);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .addr-box > div {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    code.addr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--cyan-bright);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.14);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-3);
+      color: var(--cyan-bright);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      color: var(--text-soft);
+    }
+
+    td strong {
+      color: #ffffff;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+
+    .callout.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+    }
+
+    .callout.info {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #cffafe;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Tablet Breakpoint */
+    @media (max-width: 860px) {
+      .quick-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 12px 56px;
+      }
+      .topbar {
+        position: sticky;
+        top: 8px;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+      }
+      .brand {
+        font-size: 0.82rem;
+        gap: 5px 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .lang-switch {
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-btn {
+        font-size: 0.75rem;
+        padding: 5px 9px;
+      }
+      .hero, .card {
+        padding: 18px 15px;
+        border-radius: 14px;
+      }
+      .quick-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .quick-link {
+        padding: 10px 11px;
+        font-size: 0.82rem;
+      }
+      .stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .step-tab {
+        padding: 10px 11px;
+      }
+      .step-tab strong {
+        font-size: 0.82rem;
+      }
+      .step-item {
+        padding: 14px;
+      }
+      .step-item-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+      }
+      .step-tag {
+        padding: 4px 10px;
+        font-size: 0.72rem;
+      }
+      .step-item-head h3 {
+        font-size: 0.96rem;
+        line-height: 1.35;
+      }
+      .result-box {
+        grid-template-columns: 1fr;
+      }
+      .copy-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+  <div class="page">
+    <!-- Header & Language Switch -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ElsGlobal × Meta Earth</span>
+        <span class="brand-sub" data-i18n="brandSub">Panduan MEC → USDT / USDC</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language Selector">
+        <button type="button" id="btnId" class="lang-btn active" onclick="setLang('id')">ID</button>
+        <button type="button" id="btnEn" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="pill-row">
+        <span class="pill" data-i18n="pillStandalone">Halaman Panduan</span>
+        <span class="pill green">MEC → USDT / USDC</span>
+        <span class="pill amber" data-i18n="pillNetwork">Jaringan Penerima: BEP-20 (BSC)</span>
+      </div>
+      <h1 data-i18n="heroTitle">Alur Cara Menukar MEC ke USDT / USDC</h1>
+      <p data-i18n="heroDesc">
+        Halaman panduan ini menjelaskan urutan lengkap menukar Meta Earth Coin (MEC) menjadi stablecoin USDT atau USDC di jaringan BEP-20 (BNB Smart Chain) — mulai dari pemilihan aset, pengisian nominal &amp; alamat penerima, pengiriman MEC, hingga verifikasi Tx Hash.
+      </p>
+    </header>
+
+    <!-- Quick Jump -->
+    <nav class="quick-nav" aria-label="Navigasi Cepat">
+      <a class="quick-link" href="#sec-overview">
+        <span class="step-badge">1</span>
+        <span data-i18n="navOverview">Ringkasan Alur</span>
+      </a>
+      <a class="quick-link" href="#sec-steps">
+        <span class="step-badge">2</span>
+        <span data-i18n="navSteps">Langkah Detail</span>
+      </a>
+      <a class="quick-link" href="#sec-calc">
+        <span class="step-badge">3</span>
+        <span data-i18n="navCalc">Simulasi Estimasi</span>
+      </a>
+      <a class="quick-link" href="#sec-checklist">
+        <span class="step-badge">4</span>
+        <span data-i18n="navCheck">Checklist &amp; Catatan</span>
+      </a>
+    </nav>
+
+    <!-- Section 1: Interactive Flow Overview -->
+    <section id="sec-overview" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">1</span>
+          <h2 data-i18n="ovTitle">Ringkasan Alur Interaktif (5 Tahap)</h2>
+        </div>
+      </div>
+      <p class="desc" data-i18n="ovDesc">
+        Klik setiap tahap di bawah ini untuk melihat poin utama yang perlu diperhatikan sebelum melanjutkan ke transaksi.
+      </p>
+
+      <div class="stepper" id="stepperTabs">
+        <button type="button" class="step-tab active" data-step="0" onclick="selectStep(0)">
+          <small data-i18n="tab1Small">TAHAP 1</small>
+          <strong data-i18n="tab1Title">Pilih Token &amp; Jaringan</strong>
+        </button>
+        <button type="button" class="step-tab" data-step="1" onclick="selectStep(1)">
+          <small data-i18n="tab2Small">TAHAP 2</small>
+          <strong data-i18n="tab2Title">Nominal MEC &amp; Alamat 0x</strong>
+        </button>
+        <button type="button" class="step-tab" data-step="2" onclick="selectStep(2)">
+          <small data-i18n="tab3Small">TAHAP 3</small>
+          <strong data-i18n="tab3Title">Kirim MEC ke Merchant</strong>
+        </button>
+        <button type="button" class="step-tab" data-step="3" onclick="selectStep(3)">
+          <small data-i18n="tab4Small">TAHAP 4</small>
+          <strong data-i18n="tab4Title">Input / Tempel Tx Hash</strong>
+        </button>
+        <button type="button" class="step-tab" data-step="4" onclick="selectStep(4)">
+          <small data-i18n="tab5Small">TAHAP 5</small>
+          <strong data-i18n="tab5Title">Konfirmasi &amp; Terima</strong>
+        </button>
+      </div>
+
+      <div class="step-detail" id="stepDetailBox"></div>
+    </section>
+
+    <!-- Section 2: Detailed Step-by-Step Guide -->
+    <section id="sec-steps" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">2</span>
+          <h2 data-i18n="stepsTitle">Urutan Langkah Penukaran MEC → USDT / USDC</h2>
+        </div>
+      </div>
+
+      <div class="steps-stack">
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s1Tag">Langkah 1</span>
+            <h3 data-i18n="s1Title">Pilih Stablecoin Tujuan (USDT atau USDC) &amp; Jaringan BEP-20</h3>
+          </div>
+          <p data-i18n="s1Body">
+            Tentukan aset stablecoin yang ingin diterima (<strong>USDT</strong> atau <strong>USDC</strong>) pada jaringan <strong>BEP-20 (BNB Smart Chain)</strong>. Pastikan wallet tujuan Anda mendukung token tersebut di jaringan BEP-20.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s2Tag">Langkah 2</span>
+            <h3 data-i18n="s2Title">Masukkan Nominal MEC &amp; Alamat Penerima BEP-20 (0x...)</h3>
+          </div>
+          <p data-i18n="s2Body">
+            Isi jumlah <strong>MEC</strong> yang akan ditukarkan dan periksa estimasi jumlah bersih USDT/USDC yang akan diterima. Masukkan alamat wallet penerima format <strong>0x...</strong> (40 karakter heksadesimal) dengan teliti tanpa spasi berlebih.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s3Tag">Langkah 3</span>
+            <h3 data-i18n="s3Title">Kirim MEC ke Alamat Wallet Merchant</h3>
+          </div>
+          <p data-i18n="s3Body">
+            Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi (melalui scan QR / salin alamat di ME Pass atau wallet yang Anda gunakan). Pastikan jumlah MEC yang dikirim sesuai dengan nominal pada form agar proses tidak tertunda.
+          </p>
+          <div class="addr-box">
+            <div>
+              <div class="stat-label" data-i18n="merchantAddrLabel">Alamat Wallet Merchant MEC (Contoh / Referensi)</div>
+              <code class="addr" id="merchantAddr">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
+            </div>
+            <button type="button" class="copy-btn" onclick="copyMerchantAddr()" data-i18n="copyBtn">Salin Alamat</button>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s4Tag">Langkah 4</span>
+            <h3 data-i18n="s4Title">Salin &amp; Masukkan Tx Hash Transaksi Pengiriman MEC</h3>
+          </div>
+          <p data-i18n="s4Body">
+            Setelah pengiriman MEC berhasil disiarkan ke jaringan, salin <strong>Tx Hash</strong> dari riwayat transaksi / explorer lalu tempelkan ke kolom Tx Hash sebelum menekan tombol konfirmasi.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s5Tag">Langkah 5</span>
+            <h3 data-i18n="s5Title">Klik Konfirmasi &amp; Tunggu Penyaluran USDT / USDC</h3>
+          </div>
+          <p data-i18n="s5Body">
+            Tekan tombol konfirmasi transaksi dan simpan bukti/struk transaksi. Penyaluran USDT/USDC ke alamat BEP-20 dilakukan setelah transaksi MEC terverifikasi di jaringan.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Swap Preview (Beginner-Friendly) -->
+    <section id="sec-calc" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">3</span>
+          <h2 data-i18n="calcTitle">Perkiraan Hasil Penukaran</h2>
+        </div>
+      </div>
+      <p class="desc" data-i18n="calcDesc">
+        Masukkan jumlah MEC dan acuan kurs/nilai per MEC untuk melihat gambaran perkiraan USDT atau USDC yang akan diterima.
+      </p>
+
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="setMecPreset(0.1, this)">0.1 MEC</button>
+        <button type="button" class="preset-btn active" onclick="setMecPreset(0.5, this)">0.5 MEC</button>
+        <button type="button" class="preset-btn" onclick="setMecPreset(1, this)">1 MEC</button>
+        <button type="button" class="preset-btn" onclick="setMecPreset(5, this)">5 MEC</button>
+        <button type="button" class="preset-btn" onclick="setMecPreset(10, this)">10 MEC</button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label for="simMec" data-i18n="lblMecAmount">Jumlah MEC yang Ditukar</label>
+          <input id="simMec" class="input" type="number" min="0" step="0.01" value="0.5" oninput="recalcSim()" />
+        </div>
+
+        <div class="field">
+          <label for="simRateUsd" data-i18n="lblRateUsd">Acuan Nilai 1 MEC (USD)</label>
+          <input id="simRateUsd" class="input" type="number" min="0" step="0.01" value="1.00" oninput="recalcSim()" />
+        </div>
+
+        <div class="field">
+          <label for="simToken" data-i18n="lblTokenOut">Stablecoin Tujuan (BEP-20)</label>
+          <select id="simToken" class="select" onchange="recalcSim()">
+            <option value="USDT">USDT (BEP-20)</option>
+            <option value="USDC">USDC (BEP-20)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div>
+          <div class="stat-label" data-i18n="statMec">MEC Ditukar</div>
+          <div class="stat-val cyan" id="outMec">0.5 MEC</div>
+        </div>
+        <div>
+          <div class="stat-label" data-i18n="statEst">Perkiraan Terima</div>
+          <div class="stat-val emerald" id="outNet">0.5000 USDT</div>
+        </div>
+      </div>
+
+      <div class="callout info" data-i18n="calcNote">
+        Catatan: Hasil perhitungan di atas hanya gambaran perkiraan awal. Jumlah aktual yang diterima menyesuaikan kurs dan ketentuan yang berlaku saat transaksi diproses.
+      </div>
+    </section>
+
+    <!-- Section 4: Checklist & Troubleshooting -->
+    <section id="sec-checklist" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">4</span>
+          <h2 data-i18n="checkTitle">Checklist Keamanan &amp; Kendala Umum</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thAspect">Aspek</th>
+              <th data-i18n="thRule">Hal yang Harus Diperhatikan</th>
+              <th data-i18n="thRisk">Risiko Jika Terlewat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="r1Col1"><strong>Jaringan Penerima</strong></td>
+              <td data-i18n="r1Col2">Pastikan menerima USDT / USDC melalui <strong>BEP-20 (BNB Smart Chain)</strong>.</td>
+              <td data-i18n="r1Col3">Token bisa tidak muncul atau butuh pemulihan jaringan berbeda.</td>
+            </tr>
+            <tr>
+              <td data-i18n="r2Col1"><strong>Alamat 0x...</strong></td>
+              <td data-i18n="r2Col2">Periksa awalan <code>0x</code> dan seluruh karakter alamat penerima sebelum kirim.</td>
+              <td data-i18n="r2Col3">Dana terkirim ke alamat yang salah dan sulit dikembalikan.</td>
+            </tr>
+            <tr>
+              <td data-i18n="r3Col1"><strong>Nominal MEC</strong></td>
+              <td data-i18n="r3Col2">Kirim jumlah MEC sesuai input agar nominal cocok saat diverifikasi.</td>
+              <td data-i18n="r3Col3">Verifikasi manual memerlukan pengecekan ulang selisih nominal.</td>
+            </tr>
+            <tr>
+              <td data-i18n="r4Col1"><strong>Tx Hash</strong></td>
+              <td data-i18n="r4Col2">Tempelkan Tx Hash yang valid setelah status transaksi terkirim.</td>
+              <td data-i18n="r4Col3">Proses konfirmasi tidak dapat ditautkan ke bukti on-chain.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn" data-i18n="warnFooter">
+        Peringatan: Selalu pastikan Anda mengirim MEC ke alamat merchant resmi dan tidak membagikan seed phrase / private key kepada siapa pun.
+      </div>
+    </section>
+
+    <footer data-i18n="footerText">
+      Panduan Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
+        (e.ctrlKey && ["U", "u"].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    const DICT = {
+      id: {
+        brandSub: "Panduan MEC → USDT / USDC",
+        pillStandalone: "Halaman Panduan",
+        pillNetwork: "Jaringan Penerima: BEP-20 (BSC)",
+        heroTitle: "Alur Cara Menukar MEC ke USDT / USDC",
+        heroDesc: "Halaman panduan ini menjelaskan urutan lengkap menukar Meta Earth Coin (MEC) menjadi stablecoin USDT atau USDC di jaringan BEP-20 (BNB Smart Chain) — mulai dari pemilihan aset, pengisian nominal & alamat penerima, pengiriman MEC, hingga verifikasi Tx Hash.",
+        navOverview: "Ringkasan Alur",
+        navSteps: "Langkah Detail",
+        navCalc: "Simulasi Estimasi",
+        navCheck: "Checklist & Catatan",
+        ovTitle: "Ringkasan Alur Interaktif (5 Tahap)",
+        ovDesc: "Klik setiap tahap di bawah ini untuk melihat poin utama yang perlu diperhatikan sebelum melanjutkan ke transaksi.",
+        tab1Small: "TAHAP 1", tab1Title: "Pilih Token & Jaringan",
+        tab2Small: "TAHAP 2", tab2Title: "Nominal MEC & Alamat 0x",
+        tab3Small: "TAHAP 3", tab3Title: "Kirim MEC ke Merchant",
+        tab4Small: "TAHAP 4", tab4Title: "Input / Tempel Tx Hash",
+        tab5Small: "TAHAP 5", tab5Title: "Konfirmasi & Terima",
+        stepsTitle: "Urutan Langkah Penukaran MEC → USDT / USDC",
+        s1Tag: "Langkah 1", s1Title: "Pilih Stablecoin Tujuan (USDT atau USDC) & Jaringan BEP-20",
+        s1Body: "Tentukan aset stablecoin yang ingin diterima (<strong>USDT</strong> atau <strong>USDC</strong>) pada jaringan <strong>BEP-20 (BNB Smart Chain)</strong>. Pastikan wallet tujuan Anda mendukung token tersebut di jaringan BEP-20.",
+        s2Tag: "Langkah 2", s2Title: "Masukkan Nominal MEC & Alamat Penerima BEP-20 (0x...)",
+        s2Body: "Isi jumlah <strong>MEC</strong> yang akan ditukarkan dan periksa estimasi jumlah bersih USDT/USDC yang akan diterima. Masukkan alamat wallet penerima format <strong>0x...</strong> (40 karakter heksadesimal) dengan teliti tanpa spasi berlebih.",
+        s3Tag: "Langkah 3", s3Title: "Kirim MEC ke Alamat Wallet Merchant",
+        s3Body: "Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi (melalui scan QR / salin alamat di ME Pass atau wallet yang Anda gunakan). Pastikan jumlah MEC yang dikirim sesuai dengan nominal pada form agar proses tidak tertunda.",
+        merchantAddrLabel: "Alamat Wallet Merchant MEC (Referensi)",
+        copyBtn: "Salin Alamat",
+        copiedBtn: "Tersalin!",
+        s4Tag: "Langkah 4", s4Title: "Salin & Masukkan Tx Hash Transaksi Pengiriman MEC",
+        s4Body: "Setelah pengiriman MEC berhasil disiarkan ke jaringan, salin <strong>Tx Hash</strong> dari riwayat transaksi / explorer lalu tempelkan ke kolom Tx Hash sebelum menekan tombol konfirmasi.",
+        s5Tag: "Langkah 5", s5Title: "Klik Konfirmasi & Tunggu Penyaluran USDT / USDC",
+        s5Body: "Tekan tombol konfirmasi transaksi dan simpan bukti/struk transaksi. Penyaluran USDT/USDC ke alamat BEP-20 dilakukan setelah transaksi MEC terverifikasi di jaringan.",
+        calcTitle: "Perkiraan Hasil Penukaran",
+        calcDesc: "Masukkan jumlah MEC dan acuan kurs/nilai per MEC untuk melihat gambaran perkiraan USDT atau USDC yang akan diterima.",
+        lblMecAmount: "Jumlah MEC yang Ditukar",
+        lblRateUsd: "Acuan Nilai 1 MEC (USD)",
+        lblTokenOut: "Stablecoin Tujuan (BEP-20)",
+        lblBuffer: "Buffer Keamanan & Biaya (%)",
+        statMec: "MEC Ditukar",
+        statEst: "Perkiraan Terima",
+        calcNote: "Catatan: Hasil perhitungan di atas hanya gambaran perkiraan awal. Jumlah aktual yang diterima menyesuaikan kurs dan ketentuan yang berlaku saat transaksi diproses.",
+        checkTitle: "Checklist Keamanan & Kendala Umum",
+        thAspect: "Aspek", thRule: "Hal yang Harus Diperhatikan", thRisk: "Risiko Jika Terlewat",
+        r1Col1: "<strong>Jaringan Penerima</strong>",
+        r1Col2: "Pastikan menerima USDT / USDC melalui <strong>BEP-20 (BNB Smart Chain)</strong>.",
+        r1Col3: "Token bisa tidak muncul atau butuh pemulihan jaringan berbeda.",
+        r2Col1: "<strong>Alamat 0x...</strong>",
+        r2Col2: "Periksa awalan <code>0x</code> dan seluruh karakter alamat penerima sebelum kirim.",
+        r2Col3: "Dana terkirim ke alamat yang salah dan sulit dikembalikan.",
+        r3Col1: "<strong>Nominal MEC</strong>",
+        r3Col2: "Kirim jumlah MEC sesuai input agar nominal cocok saat diverifikasi.",
+        r3Col3: "Verifikasi manual memerlukan pengecekan ulang selisih nominal.",
+        r4Col1: "<strong>Tx Hash</strong>",
+        r4Col2: "Tempelkan Tx Hash yang valid setelah status transaksi terkirim.",
+        r4Col3: "Proses konfirmasi tidak dapat ditautkan ke bukti on-chain.",
+        warnFooter: "Peringatan: Selalu pastikan Anda mengirim MEC ke alamat merchant resmi dan tidak membagikan seed phrase / private key kepada siapa pun.",
+        footerText: "Panduan Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth"
+      },
+      en: {
+        brandSub: "MEC → USDT / USDC Guide",
+        pillStandalone: "Halaman Panduan",
+        pillNetwork: "Jaringan Penerima: BEP-20 (BSC)",
+        heroTitle: "How to Swap MEC to USDT / USDC — Step-by-Step Flow",
+        heroDesc: "This guide explains the complete flow for swapping Meta Earth Coin (MEC) into USDT or USDC on BEP-20 (BNB Smart Chain) — from choosing the asset, entering amount & receiving address, sending MEC, to submitting the Tx Hash.",
+        navOverview: "Flow Overview",
+        navSteps: "Detailed Steps",
+        navCalc: "Payout Estimator",
+        navCheck: "Checklist & Notes",
+        ovTitle: "Interactive 5-Stage Flow Overview",
+        ovDesc: "Click any stage below to review key details before proceeding with a swap.",
+        tab1Small: "STAGE 1", tab1Title: "Select Token & Network",
+        tab2Small: "STAGE 2", tab2Title: "MEC Amount & 0x Address",
+        tab3Small: "STAGE 3", tab3Title: "Send MEC to Merchant",
+        tab4Small: "STAGE 4", tab4Title: "Paste / Enter Tx Hash",
+        tab5Small: "STAGE 5", tab5Title: "Confirm & Receive",
+        stepsTitle: "Step-by-Step MEC → USDT / USDC Flow",
+        s1Tag: "Step 1", s1Title: "Choose Target Stablecoin (USDT or USDC) & BEP-20 Network",
+        s1Body: "Select the stablecoin you want to receive (<strong>USDT</strong> or <strong>USDC</strong>) on <strong>BEP-20 (BNB Smart Chain)</strong>. Make sure your destination wallet supports that token on BEP-20.",
+        s2Tag: "Step 2", s2Title: "Enter MEC Amount & BEP-20 Receiving Address (0x...)",
+        s2Body: "Enter the <strong>MEC</strong> amount to swap and review the estimated net USDT/USDC payout. Carefully enter your <strong>0x...</strong> receiving address (40 hex characters) without extra spaces.",
+        s3Tag: "Step 3", s3Title: "Send MEC to the Merchant Wallet Address",
+        s3Body: "Send the exact MEC amount to the official merchant wallet address (via QR scan / copy address in ME Pass or your wallet). Matching the sent MEC amount avoids verification delays.",
+        merchantAddrLabel: "Merchant MEC Wallet Address (Reference)",
+        copyBtn: "Copy Address",
+        copiedBtn: "Copied!",
+        s4Tag: "Step 4", s4Title: "Copy & Paste the MEC Transfer Tx Hash",
+        s4Body: "Once your MEC transfer is broadcast on-chain, copy the <strong>Tx Hash</strong> from your wallet history or explorer and paste it into the Tx Hash field before confirming.",
+        s5Tag: "Step 5", s5Title: "Click Confirm & Wait for USDT / USDC Payout",
+        s5Body: "Submit confirmation and keep your transaction receipt/details. USDT/USDC is sent to your BEP-20 address after the MEC transfer is verified.",
+        calcTitle: "Swap Output Preview",
+        calcDesc: "Enter your MEC amount and reference value per MEC to preview an approximate USDT or USDC payout.",
+        lblMecAmount: "MEC Amount to Swap",
+        lblRateUsd: "Reference Value per 1 MEC (USD)",
+        lblTokenOut: "Target Stablecoin (BEP-20)",
+        lblBuffer: "Safety Buffer & Fee (%)",
+        statMec: "MEC Swapped",
+        statEst: "Estimated Payout",
+        calcNote: "Note: This preview is for rough reference only. Final received amounts follow active rates and terms when processed.",
+        checkTitle: "Safety Checklist & Common Issues",
+        thAspect: "Aspect", thRule: "What to Check", thRisk: "Risk If Missed",
+        r1Col1: "<strong>Receiving Network</strong>",
+        r1Col2: "Ensure USDT / USDC is received via <strong>BEP-20 (BNB Smart Chain)</strong>.",
+        r1Col3: "Tokens may not display or require cross-network recovery.",
+        r2Col1: "<strong>0x... Address</strong>",
+        r2Col2: "Verify the <code>0x</code> prefix and all characters before sending.",
+        r2Col3: "Funds sent to a wrong address are difficult to recover.",
+        r3Col1: "<strong>MEC Amount</strong>",
+        r3Col2: "Send the MEC amount matching your request for smooth verification.",
+        r3Col3: "Amount mismatches may require manual re-checking.",
+        r4Col1: "<strong>Tx Hash</strong>",
+        r4Col2: "Paste a valid Tx Hash once the transfer is submitted.",
+        r4Col3: "Confirmation cannot be linked to an on-chain transaction hash.",
+        warnFooter: "Warning: Always verify you send MEC to the official merchant address and never share your seed phrase or private key with anyone.",
+        footerText: "MEC to USDT / USDC Guide — ElsGlobal × Meta Earth"
+      }
+    };
+
+    const STEP_DETAILS = {
+      id: [
+        {
+          heading: "Tahap 1 — Pilih Token Tujuan (USDT / USDC) & Jaringan BEP-20",
+          bullets: [
+            "Pilih antara USDT atau USDC sebagai aset stablecoin yang ingin diterima.",
+            "Gunakan jaringan BEP-20 (BNB Smart Chain) untuk alamat penerima.",
+            "Pastikan Anda memasukkan alamat BEP-20 yang benar agar USDT/USDC masuk tidak salah dan berisiko hilang."
+          ]
+        },
+        {
+          heading: "Tahap 2 — Masukkan Nominal MEC & Alamat Penerima (0x...)",
+          bullets: [
+            "Masukkan nominal MEC yang akan ditukar dan cek estimasi terima bersih.",
+            "Isi alamat penerima BEP-20 berformat 0x diikuti 40 karakter hex (contoh: 0x1234...abcd).",
+            "Hindari copy-paste yang menyisakan spasi di awal atau akhir alamat."
+          ]
+        },
+        {
+          heading: "Tahap 3 — Kirim MEC ke Alamat Merchant",
+          bullets: [
+            "Salin alamat wallet merchant MEC atau pindai kode QR pada halaman transaksi.",
+            "Kirimkan jumlah MEC sesuai dengan nominal pesanan.",
+            "Simpan bukti transaksi setelah pengiriman berhasil."
+          ]
+        },
+        {
+          heading: "Tahap 4 — Input / Tempel Tx Hash Pengiriman MEC",
+          bullets: [
+            "Ambil Tx Hash dari riwayat transaksi wallet atau blockchain explorer.",
+            "Tempelkan Tx Hash ke kolom yang tersedia agar transaksi dapat dilacak dan diverifikasi."
+          ]
+        },
+        {
+          heading: "Tahap 5 — Konfirmasi & Terima USDT / USDC",
+          bullets: [
+            "Klik tombol konfirmasi transaksi setelah data dan Tx Hash terisi.",
+            "Tunggu proses verifikasi MEC dan pengiriman USDT / USDC ke alamat BEP-20 Anda."
+          ]
+        }
+      ],
+      en: [
+        {
+          heading: "Stage 1 — Select Target Token (USDT / USDC) & BEP-20 Network",
+          bullets: [
+            "Choose either USDT or USDC as your target stablecoin.",
+            "Use BEP-20 (BNB Smart Chain) for your receiving wallet address.",
+            "Ensure you enter the correct BEP-20 address so USDT/USDC arrives safely and does not risk being lost."
+          ]
+        },
+        {
+          heading: "Stage 2 — Enter MEC Amount & Receiving Address (0x...)",
+          bullets: [
+            "Enter the MEC amount to swap and check the estimated net output.",
+            "Enter a valid 0x receiving address (0x + 40 hex characters).",
+            "Double-check there are no leading or trailing spaces."
+          ]
+        },
+        {
+          heading: "Stage 3 — Send MEC to the Merchant Address",
+          bullets: [
+            "Copy the merchant MEC address or scan the QR code shown during checkout.",
+            "Send the exact MEC amount matching your swap request.",
+            "Keep your transfer record ready."
+          ]
+        },
+        {
+          heading: "Stage 4 — Paste / Enter MEC Transfer Tx Hash",
+          bullets: [
+            "Copy the Tx Hash from your wallet activity or block explorer.",
+            "Paste it into the Tx Hash field so the transfer can be verified."
+          ]
+        },
+        {
+          heading: "Stage 5 — Confirm & Receive USDT / USDC",
+          bullets: [
+            "Click confirm once all fields and Tx Hash are filled.",
+            "Wait for MEC verification and USDT / USDC delivery to your BEP-20 address."
+          ]
+        }
+      ]
+    };
+
+    let currentLang = "id";
+    let currentStep = 0;
+
+    function setLang(lang) {
+      currentLang = lang === "en" ? "en" : "id";
+      document.documentElement.lang = currentLang;
+      document.getElementById("btnId").classList.toggle("active", currentLang === "id");
+      document.getElementById("btnEn").classList.toggle("active", currentLang === "en");
+
+      const dict = DICT[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      renderStepDetail();
+      recalcSim();
+    }
+
+    function selectStep(index) {
+      currentStep = index;
+      document.querySelectorAll(".step-tab").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+      renderStepDetail();
+    }
+
+    function renderStepDetail() {
+      const item = STEP_DETAILS[currentLang][currentStep];
+      const box = document.getElementById("stepDetailBox");
+      if (!item || !box) return;
+      box.innerHTML = `
+        <h3>${item.heading}</h3>
+        <ul>${item.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+      `;
+    }
+
+    function setMecPreset(val, btnEl) {
+      document.getElementById("simMec").value = val;
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      recalcSim();
+    }
+
+    function recalcSim() {
+      const mec = Math.max(0, parseFloat(document.getElementById("simMec").value) || 0);
+      const rate = Math.max(0, parseFloat(document.getElementById("simRateUsd").value) || 0);
+      const token = document.getElementById("simToken").value || "USDT";
+
+      const est = Math.max(0, mec * rate);
+
+      const mecEl = document.getElementById("outMec");
+      if (mecEl) mecEl.textContent = `${mec} MEC`;
+      document.getElementById("outNet").textContent = `${est.toFixed(4)} ${token}`;
+    }
+
+    async function copyMerchantAddr() {
+      const addr = document.getElementById("merchantAddr").textContent.trim();
+      const btn = document.querySelector(".copy-btn");
+      const dict = DICT[currentLang];
+      try {
+        await navigator.clipboard.writeText(addr);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = addr;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (btn) {
+        btn.textContent = dict.copiedBtn;
+        setTimeout(() => {
+          btn.textContent = DICT[currentLang].copyBtn;
+        }, 1600);
+      }
+    }
+
+    // Initialize
+    renderStepDetail();
+    recalcSim();
+  </script>
+</body>
+</html>
