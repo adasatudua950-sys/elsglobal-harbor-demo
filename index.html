@@ -174,6 +174,16 @@
       margin: 0 auto;
       padding: 0;
       min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .greeting-block {
+      flex: 1 1 260px;
+      min-width: 0;
     }
 
     .greeting-title {
@@ -194,6 +204,36 @@
       color: #cbd5e1;
       line-height: 1.45;
       overflow-wrap: anywhere;
+    }
+
+    .lang-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(17, 25, 43, 0.92);
+      border: 1px solid rgba(29, 211, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #050b14;
+      box-shadow: 0 2px 10px rgba(29, 211, 248, 0.28);
     }
 
     .container {
@@ -1755,14 +1795,20 @@
       <img src="./logo-els.jpg" alt="Logo ElsGlobal" />
     </div>
     <div class="els-splash-title">ELSGLOBAL × META EARTH</div>
-    <div class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
+    <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
     <div class="els-splash-progress"></div>
   </div>
 
   <header class="top-status-header" aria-label="Salam waktu lokal">
     <div class="top-status-inner">
-      <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
-      <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+        <button type="button" id="btnLangId" class="lang-btn active" onclick="setLanguage('id')">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
+      </div>
     </div>
   </header>
 
@@ -1774,8 +1820,8 @@
         </div>
         <div class="brand-text">
           <h1>ElsGlobal × Meta Earth</h1>
-          <p>Layanan Digital, PPOB &amp; Penukaran MEC</p>
-          <span class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+          <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
+          <span id="earlyBadgeText" class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
         </div>
       </div>
 
@@ -1788,31 +1834,31 @@
     <div class="grid">
       <div class="card" id="kasirCard">
         <h2>
-          Kasir Digital ElsGlobal
+          <span id="kasirHeadingText">Kasir Digital ElsGlobal</span>
           <span class="live-badge" id="rateSourceBadge">USD-IDR: Memuat...</span>
         </h2>
 
         <div id="customerIdField" class="field">
-          <label for="customerId">Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan</label>
+          <label id="customerIdLabel" for="customerId">Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan</label>
           <input id="customerId" name="els_target_no_autofill" type="text" value="" placeholder="Terisi otomatis dari kategori produk" autocomplete="off" data-lpignore="true" readonly aria-readonly="true" />
           <div id="savedTargetCaption" class="saved-target-caption"></div>
         </div>
 
         <div id="serviceMenuSection" class="field">
-          <label>Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
+          <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
           <div class="service-grid">
             <a href="pulsa.html" class="menu-card featured">
               <div>
                 <div class="menu-top">
                   <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
-                  <span class="menu-badge">Pulsa</span>
+                  <span id="badgePulsa" class="menu-badge">Pulsa</span>
                 </div>
-                <div class="menu-title">Pulsa Reguler</div>
-                <div class="menu-sub">Tukar MEC menjadi pulsa</div>
+                <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
+                <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
               </div>
               <div class="menu-foot">
                 <span class="menu-ready">● Ready</span>
-                <span class="menu-go">Pilih ›</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
 
@@ -1820,14 +1866,14 @@
               <div>
                 <div class="menu-top">
                   <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
-                  <span class="menu-badge">Data</span>
+                  <span id="badgeData" class="menu-badge">Data</span>
                 </div>
-                <div class="menu-title">Paket Data</div>
-                <div class="menu-sub">Tukar MEC menjadi paket data</div>
+                <div id="titleData" class="menu-title">Paket Data</div>
+                <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
               </div>
               <div class="menu-foot">
                 <span class="menu-ready">● Ready</span>
-                <span class="menu-go">Pilih ›</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
 
@@ -1835,14 +1881,14 @@
               <div>
                 <div class="menu-top">
                   <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
-                  <span class="menu-badge">PLN</span>
+                  <span id="badgePln" class="menu-badge">PLN</span>
                 </div>
-                <div class="menu-title">Token Listrik</div>
-                <div class="menu-sub">Tukar MEC menjadi token listrik</div>
+                <div id="titlePln" class="menu-title">Token Listrik</div>
+                <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
               </div>
               <div class="menu-foot">
                 <span class="menu-ready">● Ready</span>
-                <span class="menu-go">Pilih ›</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
 
@@ -1850,14 +1896,14 @@
               <div>
                 <div class="menu-top">
                   <div class="menu-icon"><i class="fa-solid fa-wallet"></i></div>
-                  <span class="menu-badge">E-Wallet</span>
+                  <span id="badgeEwallet" class="menu-badge">E-Wallet</span>
                 </div>
-                <div class="menu-title">Dompet Digital</div>
-                <div class="menu-sub">Tukar MEC menjadi saldo e-wallet</div>
+                <div id="titleEwallet" class="menu-title">Dompet Digital</div>
+                <div id="subEwallet" class="menu-sub">Tukar MEC menjadi saldo e-wallet</div>
               </div>
               <div class="menu-foot">
                 <span class="menu-ready">● Ready</span>
-                <span class="menu-go">Pilih ›</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
               </div>
             </a>
           </div>
@@ -1866,11 +1912,11 @@
             <div class="mepass-reg-left">
               <div class="mepass-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
               <div class="mepass-reg-text">
-                <span class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
-                <span class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
+                <span id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
+                <span id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
               </div>
             </div>
-            <span class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
           </a>
         </div>
 
@@ -1879,7 +1925,7 @@
 
           <div id="checkoutSummary" class="summary-box">
             <div class="summary-row">
-              <span>Produk Dipilih:</span>
+              <span id="lblSumProduct">Produk Dipilih:</span>
               <strong id="sumProduct">Pulsa Reguler</strong>
             </div>
 
@@ -1897,34 +1943,34 @@
             </div>
 
             <div class="summary-row">
-              <span>Harga Produk (IDR):</span>
+              <span id="lblSumPriceIdr">Harga Produk (IDR):</span>
               <strong id="sumDisplayPriceIdr">Rp45.500</strong>
             </div>
 
             <div class="summary-row">
-              <span>Harga MEC (<span id="sumMecDate">-</span>):</span>
+              <span><span id="lblSumMecPrice">Harga MEC</span> (<span id="sumMecDate">-</span>):</span>
               <strong id="sumMecUsd">USD 9.95</strong>
             </div>
 
             <div class="summary-row">
-              <span style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
+              <span id="lblSumUsdIdr" style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
               <span id="sumUsdIdr" style="white-space: nowrap;">Memuat...</span>
             </div>
             <div class="summary-row">
-              <span>Harga 1 MEC (IDR):</span>
+              <span id="lblSumMecIdr">Harga 1 MEC (IDR):</span>
               <span id="sumMecIdr">-</span>
             </div>
             <div class="summary-row">
-              <span>Jumlah Penukaran MEC:</span>
+              <span id="lblSumToken">Jumlah Penukaran MEC:</span>
               <strong id="sumToken" style="color: var(--accent);">-</strong>
             </div>
-            <div class="utility-note">
+            <div id="utilityNoteText" class="utility-note">
               ✓ Harga mengikuti pembaruan harian 00:00 UTC &amp; real-time pasar serta pergerakan kurs yang berlaku.
             </div>
           </div>
 
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
-            <label>Metode Penukaran MEC (Internal &amp; Web3 On-Chain)</label>
+            <label id="paymentMethodLabel">Metode Penukaran MEC (Internal &amp; Web3 On-Chain)</label>
             <div class="method-tabs">
               <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
                 ME Pass QR / Internal
@@ -1940,8 +1986,8 @@
                   <img id="merchantQrImg" alt="MEC payment address QR" />
                 </div>
                 <div class="qr-info">
-                  <strong style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
-                  <span>Kirim tepat <strong id="qrAmountLabel" style="color: var(--accent);">0.5850 MEC</strong> ke alamat merchant ElsGlobal di jaringan ME Network:</span>
+                  <strong id="qrTitleText" style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
+                  <span><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel" style="color: var(--accent);">0.5850 MEC</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal di jaringan ME Network:</span></span>
                   <div class="addr-row">
                     <code id="merchantAddrDisplay" class="addr-code">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
@@ -1956,7 +2002,7 @@
 
             <div id="jalur2Panel" class="qr-panel" style="display: none;">
               <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
-                Jalur 2 — Mode Pengujian ME Hub Testnet
+                Mode Pengujian ME Hub Testnet
               </strong>
               <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2">
                 <button type="button" id="btnJalur2Testnet" class="jalur2-net-btn active" onclick="setJalur2Network('testnet')">
@@ -1986,7 +2032,7 @@
                 </div>
                 <div class="testnet-actions-row">
                   <button type="button" id="btnTestnetSim" class="btn-testnet-sim" onclick="generateTestnetDemoHash()">
-                    <i class="fa-solid fa-flask-vial"></i> Buat Tx Hash Simulasi Testnet
+                    <i class="fa-solid fa-flask-vial"></i> <span id="btnTestnetSimLabel">Buat Tx Hash Simulasi Testnet</span>
                   </button>
                   <span id="jalur2Links" class="testnet-links">
                     <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
@@ -2010,11 +2056,11 @@
 
         <div class="history-box">
           <div class="history-header">
-            <span>Riwayat Pesanan Terbaru</span>
-            <button type="button" class="history-clear" onclick="clearOrderHistory()">Bersihkan</button>
+            <span id="historyHeadingText">Riwayat Pesanan Terbaru</span>
+            <button type="button" id="historyClearBtn" class="history-clear" onclick="clearOrderHistory()">Bersihkan</button>
           </div>
           <div id="historyList" class="history-list">
-            <div class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>
+            <div id="historyEmptyText" class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>
           </div>
 
           <div class="lookup-row">
@@ -2026,13 +2072,13 @@
       </div>
 
       <div class="card">
-        <h2>Parameter Jaringan &amp; Kurs</h2>
-        <p class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
+        <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
+        <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
         <div class="field">
-          <label id="mecDailyIdrLabel" for="mecDailyIdrValue">Harga MEC hari ini (<span id="mecDailyDateLabel">-</span>)</label>
+          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
           <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
         </div>
 
@@ -2052,7 +2098,7 @@
         </div>
 
         <div class="field">
-          <label for="usdIdrOverride">Kurs USD–IDR (Auto Harian Multi-API)</label>
+          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR (Auto Harian Multi-API)</label>
           <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
           <div class="rate-meta-caption">
             <span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span>
@@ -2066,24 +2112,24 @@
 
         <div class="net-param-group is-mainnet">
           <div class="net-param-group-head">
-            <span>Meta Earth Mainnet</span>
+            <span id="mainnetGroupTitle">Meta Earth Mainnet</span>
             <span class="net-badge-pill is-mainnet">MAINNET</span>
           </div>
           <div class="field">
-            <label for="mainnetChainId">Chain ID Mainnet</label>
+            <label id="mainnetChainIdLabel" for="mainnetChainId">Chain ID Mainnet</label>
             <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
           </div>
           <div class="field">
-            <label for="mainnetExplorerUrl">Block Explorer Mainnet</label>
+            <label id="mainnetExplorerLabel" for="mainnetExplorerUrl">Block Explorer Mainnet</label>
             <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
               <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
           </div>
           <div class="net-links-inline">
-            <a href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <a id="linkMainnetPortal" href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
             <span>•</span>
-            <a href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
             <span>•</span>
             <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
           </div>
@@ -2091,21 +2137,21 @@
 
         <div class="net-param-group">
           <div class="net-param-group-head">
-            <span>Meta Earth Testnet (Simulasi)</span>
+            <span id="testnetGroupTitle">Meta Earth Testnet (Simulasi)</span>
             <span class="net-badge-pill">TESTNET</span>
           </div>
           <div class="field">
-            <label for="rpcUrl">RPC URL Testnet</label>
+            <label id="testnetRpcLabel" for="rpcUrl">RPC URL Testnet</label>
             <input id="rpcUrl" type="text" value="https://beta-hub-26657.explorer-testnet.me" readonly aria-readonly="true" />
           </div>
 
           <div class="field">
-            <label for="chainId">Chain ID Testnet</label>
+            <label id="testnetChainIdLabel" for="chainId">Chain ID Testnet</label>
             <input id="chainId" type="text" value="mechain_400-1" readonly aria-readonly="true" />
           </div>
 
           <div class="field">
-            <label for="explorerUrl">Block Explorer Testnet</label>
+            <label id="testnetExplorerLabel" for="explorerUrl">Block Explorer Testnet</label>
             <a id="explorerUrl" class="explorer-link-box" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
               <span id="explorerUrlText">https://www.explorer-testnet.me</span>
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
@@ -2114,7 +2160,7 @@
         </div>
 
         <div class="field">
-          <label for="symbol">Simbol Koin</label>
+          <label id="symbolLabel" for="symbol">Simbol Koin</label>
           <input id="symbol" type="text" value="MEC" readonly aria-readonly="true" />
         </div>
 
@@ -2127,22 +2173,22 @@
 
         <div class="right-stack">
           <div class="security-card">
-            <span class="security-heading">Keamanan &amp; Verifikasi Transaksi</span>
-            <ul class="security-list">
+            <span id="securityHeading" class="security-heading">Keamanan &amp; Verifikasi Transaksi</span>
+            <ul id="securityList" class="security-list">
               <li>Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.</li>
               <li>Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.</li>
               <li><strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun.</li>
             </ul>
           </div>
 
-          <div class="community-card">
-            <span class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
-            Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.
+          <div id="communityCard" class="community-card">
+            <span id="communityHeading" class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
+            <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
           </div>
 
           <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
-            <span>Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
-            <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> ELSGLOBAL di Play Store <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
+            <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> <span id="playstoreBadgeLabel">ELSGLOBAL di Play Store</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
           </a>
         </div>
       </div>
@@ -2192,7 +2238,7 @@
           <img src="./logo-els.jpg" alt="ElsGlobal" />
           <div>
             <div class="els-modal-brand-title">ELSGLOBAL × META EARTH</div>
-            <div class="els-modal-brand-sub">Notifikasi Kasir Digital</div>
+            <div id="modalBrandSub" class="els-modal-brand-sub">Notifikasi Kasir Digital</div>
           </div>
         </div>
         <button type="button" class="els-modal-close" aria-label="Tutup" onclick="closeElsModal()">
@@ -2241,6 +2287,412 @@
     const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
     const HISTORY_KEY = "elsglobal_checkout_history_v1";
     const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
+    const LANG_KEY = "elsglobal_ui_lang_v1";
+
+    const I18N = {
+      id: {
+        htmlLang: "id",
+        splashSub: "Kasir Digital & Penukaran MEC",
+        greetingFallbackTitle: "Selamat Datang",
+        greetingFallbackSub: "Menyiapkan sapaan sesuai waktu perangkat Anda...",
+        morningTitle: "Selamat Pagi",
+        morningSub: "Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.",
+        afternoonTitle: "Selamat Siang",
+        afternoonSub: "Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.",
+        eveningTitle: "Selamat Sore",
+        eveningSub: "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.",
+        nightTitle: "Selamat Malam",
+        nightSub: "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.",
+        brandSubtitle: "Layanan Digital, PPOB & Penukaran MEC",
+        earlyBadge: "✦ Built by Early ME Pass & MEC Community",
+        walletDisconnected: "Wallet Belum Terhubung",
+        walletConnectedPrefix: "Terhubung",
+        connectBtn: "Hubungkan Wallet",
+        kasirHeading: "Kasir Digital ElsGlobal",
+        rateBadgePrefix: "USD-IDR",
+        rateLoading: "Memuat...",
+        sourceFallback: "Cadangan",
+        sourceFallbackShort: "Fallback",
+        sourceLive: "Live API",
+        sourceYesterdayCache: "Cache Kemarin",
+        customerIdLabel: "Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan",
+        customerIdPlaceholder: "Terisi otomatis dari kategori produk",
+        savedTargetLastTx: "Nomor transaksi terakhir",
+        savedTargetSavedHistory: "Riwayat Tersimpan",
+        serviceMenuLabel: "Layanan Digital & PPOB ElsGlobal X Meta Earth",
+        badgePulsa: "Pulsa",
+        titlePulsa: "Pulsa Reguler",
+        subPulsa: "Tukar MEC menjadi pulsa",
+        badgeData: "Data",
+        titleData: "Paket Data",
+        subData: "Tukar MEC menjadi paket data",
+        badgePln: "PLN",
+        titlePln: "Token Listrik",
+        subPln: "Tukar MEC menjadi token listrik",
+        badgeEwallet: "E-Wallet",
+        titleEwallet: "Dompet Digital",
+        subEwallet: "Tukar MEC menjadi saldo e-wallet",
+        goLabel: "Pilih",
+        mepassRegTitle: "Daftar Meta Earth ME Pass",
+        mepassRegSub: "Belum punya akun ME Pass? Daftar lewat tautan referral resmi",
+        mepassRegCta: "Daftar",
+        activeProductPrefix: "Produk aktif",
+        activeTargetPrefix: "Tujuan",
+        lblSumProduct: "Produk Dipilih:",
+        lblSumPriceIdr: "Harga Produk (IDR):",
+        lblSumMecPrice: "Harga MEC",
+        lblSumUsdIdr: "Kurs USD–IDR Acuan:",
+        lblSumMecIdr: "Harga 1 MEC (IDR):",
+        lblSumToken: "Jumlah Penukaran MEC:",
+        utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
+        paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
+        tabMepass: "ME Pass QR / Internal",
+        tabWeb3: "Jalur 2 (Web3 / Testnet & Mainnet)",
+        qrTitle: "MEC payment address (ME Pass)",
+        qrSendPrefix: "Kirim tepat",
+        qrSendSuffix: "ke alamat merchant ElsGlobal di jaringan ME Network:",
+        copyBtn: "Salin",
+        copiedBtn: "Tersalin!",
+        copyFailedBtn: "Gagal Salin",
+        pasteBtn: "Tempel",
+        manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (wajib diisi)",
+        jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
+        btnJalur2Testnet: "Testnet (mechain_400-1)",
+        btnJalur2Mainnet: "Mainnet (me-chain)",
+        jalur2TestnetDesc: "Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.",
+        jalur2MetaChainId: "Chain ID",
+        jalur2MetaRpc: "RPC Endpoint",
+        jalur2MetaRest: "REST API",
+        btnTestnetSim: "Buat Tx Hash Simulasi Testnet",
+        faucetLink: "Faucet Testnet",
+        explorerTestnetLink: "Explorer Testnet",
+        jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
+        jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
+        jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
+        jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu tempel <strong>Tx Hash asli (64 hex)</strong> untuk verifikasi.",
+        jalur2MerchantLabel: "Alamat Merchant Mainnet",
+        jalur2MainnetChainId: "Chain ID Mainnet",
+        jalur2MainnetExplorer: "Block Explorer",
+        jalur2MainnetBridge: "Bridge Resmi",
+        jalur2MainnetHashPlaceholder: "Tempel Tx Hash Mainnet asli (64 karakter hex)",
+        payBtnDefault: "Konfirmasi & Proses Transaksi",
+        payBtnMainnet: "Konfirmasi & Proses (Mainnet)",
+        payBtnTestnet: "Konfirmasi & Proses (Testnet)",
+        historyHeading: "Riwayat Pesanan Terbaru",
+        historyClear: "Bersihkan",
+        historyEmpty: "Belum ada transaksi tercatat di sesi ini.",
+        lookupPlaceholder: "Cek / Pulihkan Order ID (contoh: ORD-65894260)",
+        lookupBtn: "Cek / Pulihkan",
+        lookupNeedId: "Masukkan Order ID terlebih dahulu (contoh: ORD-65894260).",
+        lookupNoWebhook: "Webhook verifikasi pesanan belum dikonfigurasi.",
+        lookupChecking: "Mengambil status & kode token untuk",
+        lookupFoundPrefix: "Status",
+        lookupFoundToken: "Kode Token/SN ditemukan",
+        lookupNotFoundPrefix: "Order ID",
+        lookupNotFoundSuffix: "belum ditemukan atau belum berstatus SELESAI.",
+        lookupError: "Gagal mengambil data pesanan. Coba beberapa saat lagi.",
+        historyStatusLabel: "Status",
+        historyViewReceipt: "Lihat Struk",
+        historyViewToken: "& Token",
+        defaultProductName: "PAKET DEMO (Live API)",
+        defaultProductCategory: "Produk Digital",
+        receiptCompletedTitle: "✓ ORDER SELESAI & PRODUK DIGITAL TERKIRIM",
+        receiptPendingTitle: "⏳ Memverifikasi Transaksi & Memproses Pesanan",
+        receiptProductLabel: "Harga Produk:",
+        receiptTokenLabel: "Kode Token / SN Pengisian:",
+        receiptTokenFallback: "BERHASIL DIPROSES",
+        copyTokenBtn: "Salin Token",
+        receiptPendingNote: "Pesanan tercatat ke sistem dan status dicek berkala setiap 5 detik.",
+        receiptOrderId: "Order ID:",
+        receiptMethod: "Metode:",
+        receiptTarget: "Tujuan:",
+        receiptProduct: "Produk:",
+        receiptAmount: "Nominal Penukaran:",
+        receiptMerchant: "Merchant Tujuan:",
+        receiptRefTx: "Ref Tx:",
+        receiptCheckExplorer: "Cek Explorer",
+        btnResetOrder: "Buat Pesanan Baru",
+        syncQueue: "Terkirim ke Antrean Proses",
+        syncLocal: "Mode Lokal",
+        syncVerified: "Terverifikasi",
+        syncVerifiedSent: "Terverifikasi & Terkirim",
+        syncSavedHistory: "Riwayat Tersimpan",
+        statusDone: "SELESAI",
+        statusPending: "MENUNGGU_VERIFIKASI",
+        statusProcessingShort: "Diproses",
+        statusLocalShort: "Lokal",
+        netParamsHeading: "Parameter Jaringan & Kurs",
+        netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
+        mecDailyIdrPrefix: "Harga MEC hari ini",
+        usdIdrLabel: "Kurs USD–IDR (Auto Harian Multi-API)",
+        rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
+        rateSyncAutoPrefix: "Otomatis",
+        mainnetGroupTitle: "Meta Earth Mainnet",
+        mainnetChainIdLabel: "Chain ID Mainnet",
+        mainnetExplorerLabel: "Block Explorer Mainnet",
+        mainnetExplorerTitle: "Buka Block Explorer Mainnet Meta Earth",
+        linkMainnetPortal: "Portal Meta Earth",
+        linkMainnetBridge: "Bridge MEC",
+        mainnetCommunityLink: "Komunitas Meta Earth",
+        testnetGroupTitle: "Meta Earth Testnet (Simulasi)",
+        testnetRpcLabel: "RPC URL Testnet",
+        testnetChainIdLabel: "Chain ID Testnet",
+        testnetExplorerLabel: "Block Explorer Testnet",
+        testnetExplorerTitle: "Buka Block Explorer Testnet Meta Earth",
+        symbolLabel: "Simbol Koin",
+        securityHeading: "Keamanan & Verifikasi Transaksi",
+        securityItems: [
+          "Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.",
+          "Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.",
+          "<strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun."
+        ],
+        communityHeading: "Komitmen Ekosistem Jangka Panjang",
+        communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
+        playstoreNote: "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.",
+        playstoreBadge: "ELSGLOBAL di Play Store",
+        playstoreTitle: "Buka aplikasi ELSGLOBAL di Google Play Store",
+        modalBrandSub: "Notifikasi Kasir Digital",
+        modalCloseLabel: "Tutup",
+        modalDefaultTitle: "Perhatian",
+        modalOkLabel: "Mengerti",
+        modalCloseBtn: "Tutup",
+        modalFixBtn: "Perbaiki",
+        modalReadyBtn: "Siap",
+        modalContinueBtn: "Lanjutkan",
+        modalFillHashBtn: "Isi Tx Hash",
+        walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi",
+        walletNotFoundBody: "Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3, atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet &amp; Mainnet)</strong> untuk pengiriman &amp; penukaran MEC.",
+        pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
+        pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
+        pasteJalur2Title: "Siap Tempel Tx Hash",
+        pasteJalur2Body: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash</strong> di Jalur 2 lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
+        simHashTitle: "Tx Hash Simulasi Testnet Dibuat",
+        simHashBodyPrefix: "Hash uji coba",
+        simHashBodyMiddle: "telah diisikan ke kolom Tx Hash untuk kebutuhan perekaman tutorial di jaringan",
+        simHashBodySuffix: ". Klik tombol konfirmasi di bawah untuk memproses.",
+        missingTargetTitle: "Nomor Tujuan Belum Dipilih",
+        missingTargetBody: "Silakan pilih salah satu kategori produk pada menu di beranda terlebih dahulu untuk menentukan <strong>Nomor HP / ID Pelanggan PLN / Nomor E-Wallet</strong> tujuan.",
+        missingHashTitle: "Tx Hash / ID Transfer Wajib Diisi",
+        missingHashMainnet: "Silakan kirim MEC Mainnet ke alamat merchant lalu tempel <strong>Tx Hash Mainnet (64 hex)</strong> sebelum konfirmasi.",
+        missingHashTestnet: "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
+        invalidHashTitle: "Tx Hash Tidak Valid",
+        invalidHashMainnet: "Pada mode <strong>Mainnet (me-chain)</strong>, masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Mainnet. Hash simulasi Testnet tidak dapat dipakai di Mainnet.",
+        invalidHashTestnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
+        verifyingHashBtn: "Memverifikasi Tx Hash...",
+        sendingOrderBtn: "Mengirim Data Pesanan...",
+        verifyFailedTitle: "Verifikasi Tx Hash Testnet Gagal",
+        verifyErrFormat: "Format Tx Hash harus berupa 64 karakter heksadesimal (atau Tx Hash simulasi resmi).",
+        verifyErrChainError: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain.",
+        verifyErrNotFound: "Tx Hash tidak ditemukan di jaringan ME Hub Testnet (mechain_400-1). Pastikan hash transaksi sudah terkirim & terkonfirmasi.",
+        verifyErrGeneric: "Tx Hash tidak valid pada jaringan Testnet."
+      },
+      en: {
+        htmlLang: "en",
+        splashSub: "Digital Cashier & MEC Redemption",
+        greetingFallbackTitle: "Welcome",
+        greetingFallbackSub: "Preparing greeting based on your device time...",
+        morningTitle: "Good Morning",
+        morningSub: "Start your morning light—MEC utility is ready to support your everyday digital needs.",
+        afternoonTitle: "Good Afternoon",
+        afternoonSub: "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.",
+        eveningTitle: "Good Evening",
+        eveningSub: "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.",
+        nightTitle: "Good Night",
+        nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
+        brandSubtitle: "Digital Services, PPOB & MEC Redemption",
+        earlyBadge: "✦ Built by Early ME Pass & MEC Community",
+        walletDisconnected: "Wallet Not Connected",
+        walletConnectedPrefix: "Connected",
+        connectBtn: "Connect Wallet",
+        kasirHeading: "ElsGlobal Digital Cashier",
+        rateBadgePrefix: "USD-IDR",
+        rateLoading: "Loading...",
+        sourceFallback: "Fallback",
+        sourceFallbackShort: "Fallback",
+        sourceLive: "Live API",
+        sourceYesterdayCache: "Yesterday Cache",
+        customerIdLabel: "Phone Number / PLN Customer ID / Destination E-Wallet Number",
+        customerIdPlaceholder: "Auto-filled from selected product category",
+        savedTargetLastTx: "Last transaction target",
+        savedTargetSavedHistory: "Saved History",
+        serviceMenuLabel: "ElsGlobal X Meta Earth Digital & PPOB Services",
+        badgePulsa: "Credit",
+        titlePulsa: "Regular Mobile Credit",
+        subPulsa: "Redeem MEC for mobile credit",
+        badgeData: "Data",
+        titleData: "Data Packages",
+        subData: "Redeem MEC for mobile data",
+        badgePln: "PLN",
+        titlePln: "Electricity Token",
+        subPln: "Redeem MEC for PLN power token",
+        badgeEwallet: "E-Wallet",
+        titleEwallet: "Digital Wallet",
+        subEwallet: "Redeem MEC for e-wallet balance",
+        goLabel: "Select",
+        mepassRegTitle: "Register Meta Earth ME Pass",
+        mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
+        mepassRegCta: "Sign Up",
+        activeProductPrefix: "Active product",
+        activeTargetPrefix: "Target",
+        lblSumProduct: "Selected Product:",
+        lblSumPriceIdr: "Product Price (IDR):",
+        lblSumMecPrice: "MEC Price",
+        lblSumUsdIdr: "Reference USD–IDR Rate:",
+        lblSumMecIdr: "1 MEC Price (IDR):",
+        lblSumToken: "MEC Redemption Amount:",
+        utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
+        paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
+        tabMepass: "ME Pass QR / Internal",
+        tabWeb3: "Track 2 (Web3 / Testnet & Mainnet)",
+        qrTitle: "MEC payment address (ME Pass)",
+        qrSendPrefix: "Send exact",
+        qrSendSuffix: "to ElsGlobal merchant address on ME Network:",
+        copyBtn: "Copy",
+        copiedBtn: "Copied!",
+        copyFailedBtn: "Copy Failed",
+        pasteBtn: "Paste",
+        manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (required)",
+        jalur2TestnetTitle: "Track 2 — ME Hub Testnet Testing Mode",
+        btnJalur2Testnet: "Testnet (mechain_400-1)",
+        btnJalur2Mainnet: "Mainnet (me-chain)",
+        jalur2TestnetDesc: "<strong>Testnet</strong> mode is active to simulate sending &amp; redeeming <strong>Testnet MEC</strong> with zero real-fund risk. Claim test tokens via Faucet then paste or generate a Tx Hash for walkthrough testing.",
+        jalur2MetaChainId: "Chain ID",
+        jalur2MetaRpc: "RPC Endpoint",
+        jalur2MetaRest: "REST API",
+        btnTestnetSim: "Generate Testnet Simulated Tx Hash",
+        faucetLink: "Testnet Faucet",
+        explorerTestnetLink: "Testnet Explorer",
+        jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
+        jalur2MainnetTitle: "Track 2 — Meta Earth Mainnet",
+        jalur2MainnetDescPrefix: "<strong>Mainnet (",
+        jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and paste a <strong>real Tx Hash (64 hex)</strong> for verification.",
+        jalur2MerchantLabel: "Mainnet Merchant Address",
+        jalur2MainnetChainId: "Mainnet Chain ID",
+        jalur2MainnetExplorer: "Block Explorer",
+        jalur2MainnetBridge: "Official Bridge",
+        jalur2MainnetHashPlaceholder: "Paste real Mainnet Tx Hash (64 hex characters)",
+        payBtnDefault: "Confirm & Process Transaction",
+        payBtnMainnet: "Confirm & Process (Mainnet)",
+        payBtnTestnet: "Confirm & Process (Testnet)",
+        historyHeading: "Recent Order History",
+        historyClear: "Clear",
+        historyEmpty: "No transactions recorded in this session yet.",
+        lookupPlaceholder: "Check / Restore Order ID (e.g., ORD-65894260)",
+        lookupBtn: "Check / Restore",
+        lookupNeedId: "Please enter an Order ID first (e.g., ORD-65894260).",
+        lookupNoWebhook: "Order verification webhook is not configured.",
+        lookupChecking: "Fetching status & token code for",
+        lookupFoundPrefix: "Status",
+        lookupFoundToken: "Token/SN code found",
+        lookupNotFoundPrefix: "Order ID",
+        lookupNotFoundSuffix: "was not found or is not yet COMPLETED.",
+        lookupError: "Failed to fetch order data. Please try again later.",
+        historyStatusLabel: "Status",
+        historyViewReceipt: "View Receipt",
+        historyViewToken: "& Token",
+        defaultProductName: "DEMO PACKAGE (Live API)",
+        defaultProductCategory: "Digital Product",
+        receiptCompletedTitle: "✓ ORDER COMPLETED & DIGITAL PRODUCT DELIVERED",
+        receiptPendingTitle: "⏳ Verifying Transaction & Processing Order",
+        receiptProductLabel: "Product Price:",
+        receiptTokenLabel: "Top-Up Token / SN Code:",
+        receiptTokenFallback: "PROCESSED SUCCESSFULLY",
+        copyTokenBtn: "Copy Token",
+        receiptPendingNote: "Order logged to queue and status is polled every 5 seconds.",
+        receiptOrderId: "Order ID:",
+        receiptMethod: "Method:",
+        receiptTarget: "Target:",
+        receiptProduct: "Product:",
+        receiptAmount: "Redemption Amount:",
+        receiptMerchant: "Merchant Address:",
+        receiptRefTx: "Tx Ref:",
+        receiptCheckExplorer: "Check Explorer",
+        btnResetOrder: "Create New Order",
+        syncQueue: "Queued for Processing",
+        syncLocal: "Local Mode",
+        syncVerified: "Verified",
+        syncVerifiedSent: "Verified & Delivered",
+        syncSavedHistory: "Saved History",
+        statusDone: "COMPLETED",
+        statusPending: "PENDING_VERIFICATION",
+        statusProcessingShort: "Processing",
+        statusLocalShort: "Local",
+        netParamsHeading: "Network Parameters & Rates",
+        netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> and <strong>Meta Earth Testnet (mechain_400-1)</strong> parameters for network transparency and <strong>MEC</strong> redemption flow testing. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
+        mecDailyIdrPrefix: "Today's MEC price",
+        usdIdrLabel: "USD–IDR Rate (Daily Multi-API Auto)",
+        rateSyncChecking: "Automatic rate sync: checking...",
+        rateSyncAutoPrefix: "Auto",
+        mainnetGroupTitle: "Meta Earth Mainnet",
+        mainnetChainIdLabel: "Mainnet Chain ID",
+        mainnetExplorerLabel: "Mainnet Block Explorer",
+        mainnetExplorerTitle: "Open Meta Earth Mainnet Block Explorer",
+        linkMainnetPortal: "Meta Earth Portal",
+        linkMainnetBridge: "MEC Bridge",
+        mainnetCommunityLink: "Meta Earth Community",
+        testnetGroupTitle: "Meta Earth Testnet (Simulation)",
+        testnetRpcLabel: "Testnet RPC URL",
+        testnetChainIdLabel: "Testnet Chain ID",
+        testnetExplorerLabel: "Testnet Block Explorer",
+        testnetExplorerTitle: "Open Meta Earth Testnet Block Explorer",
+        symbolLabel: "Coin Symbol",
+        securityHeading: "Security & Transaction Verification",
+        securityItems: [
+          "Verify the merchant address, MEC amount &amp; destination number before sending.",
+          "Save your <strong>Order ID</strong> and <strong>Tx Hash</strong> to track status or restore receipts.",
+          "<strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances."
+        ],
+        communityHeading: "Long-Term Ecosystem Commitment",
+        communityBody: "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows.",
+        playstoreNote: "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services running on Android (Play Store) and referral tracks.",
+        playstoreBadge: "ELSGLOBAL on Play Store",
+        playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
+        modalBrandSub: "Digital Cashier Notice",
+        modalCloseLabel: "Close",
+        modalDefaultTitle: "Notice",
+        modalOkLabel: "Got It",
+        modalCloseBtn: "Close",
+        modalFixBtn: "Fix Input",
+        modalReadyBtn: "Ready",
+        modalContinueBtn: "Continue",
+        modalFillHashBtn: "Enter Tx Hash",
+        walletNotFoundTitle: "Web3 Wallet Not Detected",
+        walletNotFoundBody: "Open this page in a browser with a Web3 extension/wallet, or use <strong>ME Pass QR / Internal</strong> or <strong>Track 2 (Testnet &amp; Mainnet)</strong> to send &amp; redeem MEC.",
+        pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
+        pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
+        pasteJalur2Title: "Ready to Paste Tx Hash",
+        pasteJalur2Body: "After closing this pop-up, press and hold the Track 2 <strong>Tx Hash</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
+        simHashTitle: "Testnet Simulated Tx Hash Generated",
+        simHashBodyPrefix: "Test hash",
+        simHashBodyMiddle: "has been filled into the Tx Hash field for walkthrough recording on network",
+        simHashBodySuffix: ". Click the confirm button below to process.",
+        missingTargetTitle: "Destination Number Not Selected",
+        missingTargetBody: "Please select one of the product categories on the home menu first to set the destination <strong>Phone Number / PLN Customer ID / E-Wallet Number</strong>.",
+        missingHashTitle: "Tx Hash / Transfer ID Required",
+        missingHashMainnet: "Please send Mainnet MEC to the merchant address and paste a <strong>Mainnet Tx Hash (64 hex)</strong> before confirming.",
+        missingHashTestnet: "Please send MEC to the merchant address or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab, and ensure the Tx Hash is filled before confirming.",
+        invalidHashTitle: "Invalid Tx Hash",
+        invalidHashMainnet: "In <strong>Mainnet (me-chain)</strong> mode, enter a <strong>real Tx Hash (64 hex characters)</strong> from the Mainnet Block Explorer. Simulated Testnet hashes cannot be used on Mainnet.",
+        invalidHashTestnet: "Enter a <strong>real Tx Hash (64 hex characters)</strong> from a blockchain transaction or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab. Random placeholder text is rejected automatically.",
+        verifyingHashBtn: "Verifying Tx Hash...",
+        sendingOrderBtn: "Submitting Order Data...",
+        verifyFailedTitle: "Testnet Tx Hash Verification Failed",
+        verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
+        verifyErrChainError: "Transaction was found on Testnet but failed/errored on-chain.",
+        verifyErrNotFound: "Tx Hash was not found on ME Hub Testnet (mechain_400-1). Make sure the transaction has been broadcast & confirmed.",
+        verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
+      }
+    };
+
+    let currentLang = (function() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qLang = (params.get("lang") || "").trim().toLowerCase();
+        if (qLang === "en" || qLang === "id") return qLang;
+      } catch (e) {}
+      const saved = safeStorageGet(window.localStorage, LANG_KEY);
+      return saved === "en" ? "en" : "id";
+    })();
 
     let liveUsdIdr = null;
     let usdIdrSourceLabel = "Cadangan";
@@ -2259,6 +2711,16 @@
       name: "PAKET DEMO (Live API)",
       baseIdr: 45500
     };
+
+    function t(key) {
+      const pack = I18N[currentLang] || I18N.id;
+      if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
+      return I18N.id[key] !== undefined ? I18N.id[key] : key;
+    }
+
+    function getDateLocale() {
+      return currentLang === "en" ? "en-US" : "id-ID";
+    }
 
     function hideElsSplashScreen() {
       const splash = document.getElementById("elsSplashScreen");
@@ -2307,30 +2769,30 @@
       const now = new Date();
       const hour = now.getHours();
 
-      let greeting = "Selamat Pagi";
+      let greeting = t("morningTitle");
       let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
-      let quote = "Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.";
+      let quote = t("morningSub");
       let isMalam = false;
 
       if (hour >= 11 && hour < 15) {
-        greeting = "Selamat Siang";
+        greeting = t("afternoonTitle");
         iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
-        quote = "Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.";
+        quote = t("afternoonSub");
       } else if (hour >= 15 && hour < 18) {
-        greeting = "Selamat Sore";
+        greeting = t("eveningTitle");
         iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
-        quote = "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.";
+        quote = t("eveningSub");
       } else if (hour >= 18 || hour < 4) {
-        greeting = "Selamat Malam";
+        greeting = t("nightTitle");
         isMalam = true;
         iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;"></i>';
-        quote = "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.";
+        quote = t("nightSub");
       }
 
       if (headerEl) {
         headerEl.classList.toggle("is-malam", isMalam);
       }
-      titleEl.innerHTML = `${iconHtml}<span>${greeting}</span>`;
+      titleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
       subEl.textContent = quote;
     }
 
@@ -2349,7 +2811,7 @@
       };
       const chosenIcon = iconMap[type] || iconMap.warning;
 
-      titleEl.textContent = title || "Perhatian";
+      titleEl.textContent = title || t("modalDefaultTitle");
       iconEl.className = chosenIcon.cls;
       iconEl.style.color = chosenIcon.color;
       bodyEl.innerHTML = message || "";
@@ -2366,7 +2828,7 @@
       const okBtn = document.createElement("button");
       okBtn.type = "button";
       okBtn.className = "els-modal-btn-primary";
-      okBtn.textContent = options.okLabel || "Mengerti";
+      okBtn.textContent = options.okLabel || t("modalOkLabel");
       okBtn.onclick = () => {
         closeElsModal();
         if (typeof options.onOk === "function") {
@@ -2403,7 +2865,7 @@
       if (typeof liveUsdIdr === "number" && liveUsdIdr > 0) {
         return { rate: liveUsdIdr, source: usdIdrSourceLabel };
       }
-      return { rate: FALLBACK_USD_IDR, source: "Fallback" };
+      return { rate: FALLBACK_USD_IDR, source: t("sourceFallbackShort") };
     }
 
     function getOrderHistoryList() {
@@ -2442,9 +2904,9 @@
 
       const latest = getLatestSavedTargetInfo();
       if (!latest.isDefault && latest.target) {
-        captionEl.innerHTML = `Nomor transaksi terakhir: <strong>${escapeHtml(latest.target)}</strong>${latest.orderId ? ` (${escapeHtml(latest.orderId)})` : ""}`;
+        captionEl.innerHTML = `${escapeHtml(t("savedTargetLastTx"))}: <strong>${escapeHtml(latest.target)}</strong>${latest.orderId ? ` (${escapeHtml(latest.orderId)})` : ""}`;
       } else {
-        captionEl.innerHTML = `Nomor transaksi terakhir: <strong>Riwayat Tersimpan</strong>`;
+        captionEl.innerHTML = `${escapeHtml(t("savedTargetLastTx"))}: <strong>${escapeHtml(t("savedTargetSavedHistory"))}</strong>`;
       }
     }
 
@@ -2634,6 +3096,15 @@
       safeStorageRemove(window.sessionStorage, ACTIVE_SELECTION_KEY);
     }
 
+    function refreshActiveSelectionBanner() {
+      const banner = document.getElementById("selectedFromCatalogBanner");
+      const activeSelection = readSavedSelection();
+      if (banner && activeSelection && activeSelection.name && Number(activeSelection.baseIdr) > 0) {
+        banner.innerHTML = `${escapeHtml(t("activeProductPrefix"))}: <strong>${escapeHtml(selectedProduct.name)}</strong>${activeSelection.tujuan ? ` • ${escapeHtml(t("activeTargetPrefix"))}: <strong>` + escapeHtml(activeSelection.tujuan) + "</strong>" : ""}`;
+        banner.classList.add("show");
+      }
+    }
+
     function applyUrlCatalogParams() {
       resetCustomerInputState();
 
@@ -2670,7 +3141,7 @@
         if (customerInput && activeSelection.tujuan) {
           customerInput.value = activeSelection.tujuan;
         }
-        banner.innerHTML = `Produk aktif: <strong>${escapeHtml(selectedProduct.name)}</strong>${activeSelection.tujuan ? " • Tujuan: <strong>" + escapeHtml(activeSelection.tujuan) + "</strong>" : ""}`;
+        banner.innerHTML = `${escapeHtml(t("activeProductPrefix"))}: <strong>${escapeHtml(selectedProduct.name)}</strong>${activeSelection.tujuan ? ` • ${escapeHtml(t("activeTargetPrefix"))}: <strong>` + escapeHtml(activeSelection.tujuan) + "</strong>" : ""}`;
         banner.classList.add("show");
       } else {
         banner.classList.remove("show");
@@ -2703,22 +3174,22 @@
       const hashInputEl = document.getElementById("jalur2TxHash");
 
       if (isMainnet) {
-        if (titleEl) titleEl.textContent = "Jalur 2 — Jaringan Utama Meta Earth Mainnet";
+        if (titleEl) titleEl.textContent = t("jalur2MainnetTitle");
         if (descEl) {
-          descEl.innerHTML = `Mode <strong>Mainnet (${escapeHtml(LOCKED_MAINNET_CHAIN_ID)})</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu tempel <strong>Tx Hash asli (64 hex)</strong> untuk verifikasi.<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">Alamat Merchant Mainnet</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(LOCKED_MERCHANT_ADDRESS)}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(LOCKED_MERCHANT_ADDRESS)}', this)">Salin</button></div></div>`;
+          descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(LOCKED_MERCHANT_ADDRESS)}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(LOCKED_MERCHANT_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
         }
         if (metaGridEl) {
           metaGridEl.innerHTML = `
             <div class="testnet-meta-item">
-              <span>Chain ID Mainnet</span>
+              <span>${escapeHtml(t("jalur2MainnetChainId"))}</span>
               <code>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</code>
             </div>
             <div class="testnet-meta-item">
-              <span>Block Explorer</span>
+              <span>${escapeHtml(t("jalur2MainnetExplorer"))}</span>
               <code>${escapeHtml(LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, ""))}</code>
             </div>
             <div class="testnet-meta-item">
-              <span>Bridge Resmi</span>
+              <span>${escapeHtml(t("jalur2MainnetBridge"))}</span>
               <code>${escapeHtml(LOCKED_MAINNET_BRIDGE_URL.replace(/\/+$/, ""))}</code>
             </div>
           `;
@@ -2729,25 +3200,25 @@
           linksEl.innerHTML = "";
         }
         if (hashInputEl) {
-          hashInputEl.placeholder = "Tempel Tx Hash Mainnet asli (64 karakter hex)";
+          hashInputEl.placeholder = t("jalur2MainnetHashPlaceholder");
         }
       } else {
-        if (titleEl) titleEl.textContent = "Jalur 2 — Mode Pengujian ME Hub Testnet";
+        if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
         if (descEl) {
-          descEl.innerHTML = `Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.`;
+          descEl.innerHTML = t("jalur2TestnetDesc");
         }
         if (metaGridEl) {
           metaGridEl.innerHTML = `
             <div class="testnet-meta-item">
-              <span>Chain ID</span>
+              <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
               <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
             </div>
             <div class="testnet-meta-item">
-              <span>RPC Endpoint</span>
+              <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
               <code>${escapeHtml(LOCKED_RPC_URL)}</code>
             </div>
             <div class="testnet-meta-item">
-              <span>REST API</span>
+              <span>${escapeHtml(t("jalur2MetaRest"))}</span>
               <code>https://beta-hub-1317.explorer-testnet.me</code>
             </div>
           `;
@@ -2756,19 +3227,19 @@
         if (linksEl) {
           linksEl.style.marginLeft = "auto";
           linksEl.innerHTML = `
-            <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
-            <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
+            <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
+            <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
           `;
         }
         if (hashInputEl) {
-          hashInputEl.placeholder = "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)";
+          hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
         }
       }
 
       if (activePaymentMethod === "web3") {
         document.getElementById("payBtn").textContent = isMainnet
-          ? "Konfirmasi & Proses (Mainnet)"
-          : "Konfirmasi & Proses (Testnet)";
+          ? t("payBtnMainnet")
+          : t("payBtnTestnet");
       }
     }
 
@@ -2780,7 +3251,7 @@
       document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
       document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
       if (isMepass) {
-        document.getElementById("payBtn").textContent = "Konfirmasi & Proses Transaksi";
+        document.getElementById("payBtn").textContent = t("payBtnDefault");
       } else {
         setJalur2Network(activeJalur2Network);
       }
@@ -2805,11 +3276,11 @@
       }
 
       showElsAlert(
-        "Siap Tempel Tx Hash",
-        "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash</strong> di Jalur 2 lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
+        t("pasteJalur2Title"),
+        t("pasteJalur2Body"),
         {
           type: "info",
-          okLabel: "Lanjutkan",
+          okLabel: t("modalContinueBtn"),
           onOk: () => {
             if (inputEl) {
               inputEl.focus({ preventScroll: true });
@@ -2835,9 +3306,9 @@
         jalur2Input.value = demoHash;
       }
       showElsAlert(
-        "Tx Hash Simulasi Testnet Dibuat",
-        `Hash uji coba <code>${escapeHtml(demoHash)}</code> telah diisikan ke kolom Tx Hash untuk kebutuhan perekaman tutorial di jaringan <strong>${escapeHtml(LOCKED_CHAIN_ID)}</strong>. Klik tombol konfirmasi di bawah untuk memproses.`,
-        { type: "info", okLabel: "Siap" }
+        t("simHashTitle"),
+        `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
+        { type: "info", okLabel: t("modalReadyBtn") }
       );
     }
 
@@ -2877,9 +3348,9 @@
       const btn = document.getElementById("copyAddrBtn");
       const ok = await copyTextSafe(addr);
       if (btn) {
-        const prevText = btn.textContent;
-        btn.textContent = ok ? "Tersalin!" : "Gagal Salin";
-        setTimeout(() => { btn.textContent = prevText || "Salin"; }, 1800);
+        const prevText = t("copyBtn");
+        btn.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
+        setTimeout(() => { btn.textContent = prevText; }, 1800);
       }
     }
 
@@ -2895,11 +3366,11 @@
       }
 
       showElsAlert(
-        "Siap Tempel Tx Hash / ID Transfer",
-        "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
+        t("pasteHashTitle"),
+        t("pasteHashBody"),
         {
           type: "info",
-          okLabel: "Lanjutkan",
+          okLabel: t("modalContinueBtn"),
           onOk: () => {
             if (inputEl) {
               inputEl.focus({ preventScroll: true });
@@ -2914,9 +3385,9 @@
       if (!cleanText) return;
       const ok = await copyTextSafe(cleanText);
       if (btnEl) {
-        const prevText = btnEl.textContent;
-        btnEl.textContent = ok ? "Tersalin!" : "Gagal Salin";
-        setTimeout(() => { btnEl.textContent = prevText || "Salin"; }, 1800);
+        const prevText = t("copyBtn");
+        btnEl.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
+        setTimeout(() => { btnEl.textContent = prevText; }, 1800);
       }
     }
 
@@ -2924,8 +3395,8 @@
       if (!tokenText || tokenText === "-") return;
       const ok = await copyTextSafe(tokenText);
       if (btnEl) {
-        const prevText = btnEl.textContent;
-        btnEl.textContent = ok ? "Tersalin!" : "Gagal Salin";
+        const prevText = t("copyTokenBtn");
+        btnEl.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
         setTimeout(() => { btnEl.textContent = prevText; }, 1800);
       }
     }
@@ -2940,7 +3411,8 @@
       const { rate: usdIdr, source } = getActiveUsdIdr();
       const mecIdrRate = mecUsd * usdIdr;
       const merchantAddr = getMerchantAddress();
-      const formattedToday = new Date().toLocaleDateString("id-ID", {
+      const locale = getDateLocale();
+      const formattedToday = new Date().toLocaleDateString(locale, {
         day: "2-digit",
         month: "short",
         year: "numeric"
@@ -2948,7 +3420,7 @@
 
       const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
 
-      document.getElementById("rateSourceBadge").textContent = `USD-IDR: ${source}`;
+      document.getElementById("rateSourceBadge").textContent = `${t("rateBadgePrefix")}: ${source}`;
       document.getElementById("sumProduct").textContent = selectedProduct.name;
       document.getElementById("sumBaseIdr").textContent = formatIdr(calc.displayPriceIdr);
       document.getElementById("sumBufferLabel").textContent = "6%";
@@ -2967,11 +3439,11 @@
       if (syncInfoEl) {
         if (usdIdrLastUpdatedAt) {
           const dt = new Date(usdIdrLastUpdatedAt);
-          const timeStr = dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-          const dateStr = dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
-          syncInfoEl.innerHTML = `Otomatis • ${escapeHtml(source)} • ${escapeHtml(dateStr)} ${escapeHtml(timeStr)}`;
+          const timeStr = dt.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+          const dateStr = dt.toLocaleDateString(locale, { day: "2-digit", month: "short" });
+          syncInfoEl.innerHTML = `${escapeHtml(t("rateSyncAutoPrefix"))} • ${escapeHtml(source)} • ${escapeHtml(dateStr)} ${escapeHtml(timeStr)}`;
         } else {
-          syncInfoEl.innerHTML = `Otomatis • ${escapeHtml(source)}`;
+          syncInfoEl.innerHTML = `${escapeHtml(t("rateSyncAutoPrefix"))} • ${escapeHtml(source)}`;
         }
       }
 
@@ -3011,7 +3483,7 @@
             usdIdrLastUpdatedAt = parsed.updatedAt || null;
             usdIdrDateKey = parsed.dateKey || "";
             hasTodayCache = parsed.dateKey === todayKey;
-            usdIdrSourceLabel = hasTodayCache ? `${parsed.source || "Live API"}` : "Cache Kemarin";
+            usdIdrSourceLabel = hasTodayCache ? `${parsed.source || t("sourceLive")}` : t("sourceYesterdayCache");
             updateSummary();
           }
         }
@@ -3074,7 +3546,7 @@
         }));
       } else if (!liveUsdIdr) {
         liveUsdIdr = FALLBACK_USD_IDR;
-        usdIdrSourceLabel = "Fallback";
+        usdIdrSourceLabel = t("sourceFallbackShort");
       }
 
       isFetchingUsdIdr = false;
@@ -3116,7 +3588,7 @@
       if (!account || !statusEl) return;
       connectedAccount = account;
       const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-      statusEl.textContent = `Terhubung: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+      statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
       statusEl.classList.add("connected");
     }
 
@@ -3137,9 +3609,9 @@
     async function connectWallet() {
       if (!window.ethereum) {
         showElsAlert(
-          "Wallet Web3 Tidak Terdeteksi",
-          `Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3, atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet &amp; Mainnet)</strong> untuk pengiriman &amp; penukaran MEC.`,
-          { type: "info", okLabel: "Mengerti" }
+          t("walletNotFoundTitle"),
+          t("walletNotFoundBody"),
+          { type: "info", okLabel: t("modalOkLabel") }
         );
         return;
       }
@@ -3201,7 +3673,7 @@
         orderId: item.orderId,
         methodLabel: "ME Pass QR / Transfer ME Network",
         customerId: item.customerId || "-",
-        productName: item.product || "Produk Digital",
+        productName: item.product || t("defaultProductCategory"),
         displayPriceIdr: 0,
         mecAmount: (item.mecPaid || "").split(" ")[0] || "-",
         sym: (item.mecPaid || "").split(" ")[1] || getTokenSymbol(),
@@ -3214,7 +3686,7 @@
       currentOrderContext = ctx;
       const statusToShow = item.orderStatus || ((item.statusLabel || "").toUpperCase() === "SELESAI" ? "SELESAI" : "MENUNGGU_VERIFIKASI");
       const tokenToShow = item.kodeToken && item.kodeToken !== "-" ? item.kodeToken : "-";
-      renderReceiptCard(ctx, statusToShow, tokenToShow, item.syncLabel || "Riwayat Tersimpan");
+      renderReceiptCard(ctx, statusToShow, tokenToShow, item.syncLabel || t("syncSavedHistory"));
       document.getElementById("receiptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -3226,21 +3698,21 @@
 
       if (!orderId) {
         msgEl.style.color = "#fde68a";
-        msgEl.textContent = "Masukkan Order ID terlebih dahulu (contoh: ORD-65894260).";
+        msgEl.textContent = t("lookupNeedId");
         inputEl.focus();
         return;
       }
 
       if (!isSheetsConfigured()) {
         msgEl.style.color = "#fde68a";
-        msgEl.textContent = "Webhook verifikasi pesanan belum dikonfigurasi.";
+        msgEl.textContent = t("lookupNoWebhook");
         return;
       }
 
       btnEl.disabled = true;
-      btnEl.textContent = "Mengecek...";
+      btnEl.textContent = t("rateLoading");
       msgEl.style.color = "var(--muted)";
-      msgEl.textContent = `Mengambil status & kode token untuk ${orderId}...`;
+      msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
 
       try {
         const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
@@ -3257,7 +3729,7 @@
             orderId: data.orderId || orderId,
             methodLabel: data.metodePembayaran || existing.ctx?.methodLabel || "ME Pass QR / Transfer ME Network",
             customerId: data.nomorTujuan || existing.customerId || "-",
-            productName: data.produk || existing.product || "Produk Digital",
+            productName: data.produk || existing.product || t("defaultProductCategory"),
             displayPriceIdr: Number(data.hargaTagihanIdr || existing.ctx?.displayPriceIdr || 0),
             mecAmount: String(data.nominalMec || existing.mecPaid || "-").replace(/\s+[A-Z0-9]+$/i, ""),
             sym: String(data.nominalMec || "").split(/\s+/)[1] || existing.ctx?.sym || getTokenSymbol(),
@@ -3267,32 +3739,32 @@
           };
 
           currentOrderContext = ctx;
-          renderReceiptCard(ctx, st, tok, "Terverifikasi");
+          renderReceiptCard(ctx, st, tok, t("syncVerified"));
           saveOrderHistory({
             orderId: ctx.orderId,
             product: ctx.productName,
             mecPaid: data.nominalMec || existing.mecPaid || `${ctx.mecAmount} ${ctx.sym}`,
             customerId: ctx.customerId,
-            statusLabel: st.toUpperCase() === "SELESAI" ? "SELESAI" : st,
+            statusLabel: st.toUpperCase() === "SELESAI" ? t("statusDone") : st,
             orderStatus: st,
             kodeToken: tok,
-            syncLabel: "Terverifikasi",
-            time: existing.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+            syncLabel: t("syncVerified"),
+            time: existing.time || new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
             ctx
           });
 
           msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = `Status ${ctx.orderId}: ${st}${tok !== "-" ? " • Kode Token/SN ditemukan" : ""}.`;
+          msgEl.textContent = `${t("lookupFoundPrefix")} ${ctx.orderId}: ${st}${tok !== "-" ? ` • ${t("lookupFoundToken")}` : ""}.`;
         } else {
           msgEl.style.color = "#fde68a";
-          msgEl.textContent = `Order ID ${orderId} belum ditemukan atau belum berstatus SELESAI.`;
+          msgEl.textContent = `${t("lookupNotFoundPrefix")} ${orderId} ${t("lookupNotFoundSuffix")}`;
         }
       } catch (e) {
         msgEl.style.color = "#fde68a";
-        msgEl.textContent = "Gagal mengambil data pesanan. Coba beberapa saat lagi.";
+        msgEl.textContent = t("lookupError");
       } finally {
         btnEl.disabled = false;
-        btnEl.textContent = "Cek / Pulihkan";
+        btnEl.textContent = t("lookupBtn");
       }
     }
 
@@ -3301,15 +3773,18 @@
       const list = getOrderHistoryList();
 
       if (!Array.isArray(list) || list.length === 0) {
-        container.innerHTML = `<div class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>`;
+        container.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
         return;
       }
 
       container.innerHTML = list.map(item => {
         const hasToken = item.kodeToken && item.kodeToken !== "-";
+        const isDone = String(item.orderStatus || item.statusLabel || "").toUpperCase() === "SELESAI" ||
+                       String(item.orderStatus || item.statusLabel || "").toUpperCase() === "COMPLETED";
+        const displayStatus = isDone ? t("statusDone") : (item.statusLabel || "-");
         const tokenPreview = hasToken
           ? `<span class="history-token-preview">Token/SN: ${escapeHtml(item.kodeToken)}</span>`
-          : `<span style="color: var(--muted); font-size: 11px;">Status: ${escapeHtml(item.statusLabel || "-")}</span>`;
+          : `<span style="color: var(--muted); font-size: 11px;">${escapeHtml(t("historyStatusLabel"))}: ${escapeHtml(displayStatus)}</span>`;
 
         return `
           <div class="history-item">
@@ -3318,12 +3793,12 @@
               <strong style="color: var(--accent);">${escapeHtml(item.mecPaid)}</strong>
             </div>
             <div style="color: var(--muted);">
-              ID: ${escapeHtml(item.orderId)} • Tujuan: ${escapeHtml(item.customerId)} • ${escapeHtml(item.statusLabel)} • ${escapeHtml(item.time)}
+              ID: ${escapeHtml(item.orderId)} • ${escapeHtml(t("receiptTarget"))} ${escapeHtml(item.customerId)} • ${escapeHtml(displayStatus)} • ${escapeHtml(item.time)}
             </div>
             <div class="history-foot">
               ${tokenPreview}
               <button type="button" class="btn-history-view" onclick="openHistoryReceipt('${escapeHtml(item.orderId)}')">
-                Lihat Struk${hasToken ? " & Token" : ""}
+                ${escapeHtml(t("historyViewReceipt"))}${hasToken ? " " + escapeHtml(t("historyViewToken")) : ""}
               </button>
             </div>
           </div>
@@ -3361,24 +3836,25 @@
     }
 
     function renderReceiptCard(ctx, orderStatus, kodeToken, syncLabel) {
-      const isCompleted = String(orderStatus || "").toUpperCase() === "SELESAI";
+      const upperSt = String(orderStatus || "").toUpperCase();
+      const isCompleted = upperSt === "SELESAI" || upperSt === "COMPLETED";
       const receiptBox = document.getElementById("receiptBox");
       receiptBox.classList.add("show");
       receiptBox.classList.toggle("sim-mode", !isCompleted);
 
       const statusTitle = isCompleted
-        ? "✓ ORDER SELESAI & PRODUK DIGITAL TERKIRIM"
-        : "⏳ Memverifikasi Transaksi & Memproses Pesanan";
+        ? t("receiptCompletedTitle")
+        : t("receiptPendingTitle");
       const titleColor = isCompleted ? "#6ee7b7" : "#fde68a";
 
       const priceText = (typeof ctx.displayPriceIdr === "number" && ctx.displayPriceIdr > 0)
-        ? `<span>Harga Produk: <strong>${formatIdr(ctx.displayPriceIdr)}</strong></span><br/>`
+        ? `<span>${escapeHtml(t("receiptProductLabel"))} <strong>${formatIdr(ctx.displayPriceIdr)}</strong></span><br/>`
         : "";
 
       const cleanToken = kodeToken && kodeToken !== "-" ? String(kodeToken).trim() : "";
-      const tokenDisplay = cleanToken || "BERHASIL DIPROSES";
+      const tokenDisplay = cleanToken || t("receiptTokenFallback");
       const copyTokenBtnHtml = cleanToken
-        ? `<button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(cleanToken)}', this)">Salin Token</button>`
+        ? `<button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(cleanToken)}', this)">${escapeHtml(t("copyTokenBtn"))}</button>`
         : "";
 
       const explorerBase = String(ctx.explorerUrl || LOCKED_MAINNET_EXPLORER_URL).replace(/\/+$/, "");
@@ -3389,25 +3865,25 @@
       const tokenBlockHtml = isCompleted
         ? `<div class="token-highlight">
              <div class="token-header">
-               <strong>Kode Token / SN Pengisian:</strong>
+               <strong>${escapeHtml(t("receiptTokenLabel"))}</strong>
                ${copyTokenBtnHtml}
              </div>
              <code style="font-size:13px; color:#6ee7b7; word-break:break-all;">${escapeHtml(tokenDisplay)}</code>
            </div>`
-        : `<div class="note" style="margin-top:8px; color:#fde68a;">Pesanan tercatat ke sistem dan status dicek berkala setiap 5 detik.</div>`;
+        : `<div class="note" style="margin-top:8px; color:#fde68a;">${escapeHtml(t("receiptPendingNote"))}</div>`;
 
       receiptBox.innerHTML = `
-        <strong style="color: ${titleColor};">${statusTitle}</strong><br/>
-        <span>Order ID: <strong>${escapeHtml(ctx.orderId)}</strong> (${escapeHtml(syncLabel)})</span><br/>
-        <span>Metode: <strong>${escapeHtml(ctx.methodLabel)}</strong></span><br/>
-        <span>Tujuan: <strong>${escapeHtml(ctx.customerId)}</strong></span><br/>
-        <span>Produk: <strong>${escapeHtml(ctx.productName)}</strong></span><br/>
+        <strong style="color: ${titleColor};">${escapeHtml(statusTitle)}</strong><br/>
+        <span>${escapeHtml(t("receiptOrderId"))} <strong>${escapeHtml(ctx.orderId)}</strong> (${escapeHtml(syncLabel)})</span><br/>
+        <span>${escapeHtml(t("receiptMethod"))} <strong>${escapeHtml(ctx.methodLabel)}</strong></span><br/>
+        <span>${escapeHtml(t("receiptTarget"))} <strong>${escapeHtml(ctx.customerId)}</strong></span><br/>
+        <span>${escapeHtml(t("receiptProduct"))} <strong>${escapeHtml(ctx.productName)}</strong></span><br/>
         ${priceText}
-        <span>Nominal Penukaran: <strong>${escapeHtml(ctx.mecAmount)} ${escapeHtml(ctx.sym)}</strong></span><br/>
-        <span>Merchant Tujuan: <code style="word-break: break-all;">${escapeHtml(ctx.merchantAddr)}</code></span><br/>
-        <span>Ref Tx: <code style="word-break: break-all;">${escapeHtml(ctx.txHash)}</code> (<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer">Cek Explorer</a>)</span>
+        <span>${escapeHtml(t("receiptAmount"))} <strong>${escapeHtml(ctx.mecAmount)} ${escapeHtml(ctx.sym)}</strong></span><br/>
+        <span>${escapeHtml(t("receiptMerchant"))} <code style="word-break: break-all;">${escapeHtml(ctx.merchantAddr)}</code></span><br/>
+        <span>${escapeHtml(t("receiptRefTx"))} <code style="word-break: break-all;">${escapeHtml(ctx.txHash)}</code> (<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("receiptCheckExplorer"))}</a>)</span>
         ${tokenBlockHtml}
-        <button type="button" class="btn-reset" onclick="resetCheckoutForm()">Buat Pesanan Baru</button>
+        <button type="button" class="btn-reset" onclick="resetCheckoutForm()">${escapeHtml(t("btnResetOrder"))}</button>
       `;
     }
 
@@ -3441,17 +3917,17 @@
             const rawToken = data.kodeToken ?? data.token ?? data.sn ?? "-";
             const tok = String(rawToken).trim() || "-";
             if (st.toUpperCase() === "SELESAI") {
-              renderReceiptCard(ctx, "SELESAI", tok, "Terverifikasi & Terkirim");
+              renderReceiptCard(ctx, "SELESAI", tok, t("syncVerifiedSent"));
               saveOrderHistory({
                 orderId: ctx.orderId,
                 product: ctx.productName,
                 mecPaid: `${ctx.mecAmount} ${ctx.sym}`,
                 customerId: ctx.customerId,
-                statusLabel: "SELESAI",
+                statusLabel: t("statusDone"),
                 orderStatus: "SELESAI",
                 kodeToken: tok,
-                syncLabel: "Terverifikasi & Terkirim",
-                time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+                syncLabel: t("syncVerifiedSent"),
+                time: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
                 ctx
               });
               stopStatusPolling();
@@ -3476,7 +3952,7 @@
       }
       const hexHash = clean.startsWith("0x") || clean.startsWith("0X") ? clean.slice(2) : clean;
       if (!/^[0-9A-Fa-f]{64}$/.test(hexHash)) {
-        return { ok: false, reason: "Format Tx Hash harus berupa 64 karakter heksadesimal (atau Tx Hash simulasi resmi)." };
+        return { ok: false, reason: t("verifyErrFormat") };
       }
 
       const restUrl = `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${encodeURIComponent(hexHash)}`;
@@ -3502,7 +3978,7 @@
         if (code === 0) {
           return { ok: true, isSimulated: false };
         }
-        return { ok: false, reason: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain." };
+        return { ok: false, reason: t("verifyErrChainError") };
       }
 
       const rpcData = await tryFetchJson(rpcUrl);
@@ -3511,10 +3987,10 @@
         if (txCode === 0) {
           return { ok: true, isSimulated: false };
         }
-        return { ok: false, reason: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain." };
+        return { ok: false, reason: t("verifyErrChainError") };
       }
 
-      return { ok: false, reason: "Tx Hash tidak ditemukan di jaringan ME Hub Testnet (mechain_400-1). Pastikan hash transaksi sudah terkirim & terkonfirmasi." };
+      return { ok: false, reason: t("verifyErrNotFound") };
     }
 
     async function processPayment() {
@@ -3522,11 +3998,11 @@
       const customerId = customerInput.value.trim();
       if (customerId.length < 5) {
         showElsAlert(
-          "Nomor Tujuan Belum Dipilih",
-          "Silakan pilih salah satu kategori produk pada menu di beranda terlebih dahulu untuk menentukan <strong>Nomor HP / ID Pelanggan PLN / Nomor E-Wallet</strong> tujuan.",
+          t("missingTargetTitle"),
+          t("missingTargetBody"),
           {
             type: "warning",
-            okLabel: "Tutup"
+            okLabel: t("modalCloseBtn")
           }
         );
         return;
@@ -3542,13 +4018,11 @@
 
       if (!manualTx) {
         showElsAlert(
-          "Tx Hash / ID Transfer Wajib Diisi",
-          isMainnetWeb3
-            ? "Silakan kirim MEC Mainnet ke alamat merchant lalu tempel <strong>Tx Hash Mainnet (64 hex)</strong> sebelum konfirmasi."
-            : "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
+          t("missingHashTitle"),
+          isMainnetWeb3 ? t("missingHashMainnet") : t("missingHashTestnet"),
           {
             type: "warning",
-            okLabel: "Isi Tx Hash",
+            okLabel: t("modalFillHashBtn"),
             onOk: () => {
               const targetFocus = (activePaymentMethod === "web3" && jalur2Input) ? jalur2Input : txHashInput;
               if (targetFocus) targetFocus.focus();
@@ -3560,13 +4034,11 @@
 
       if (!isValidTxHashFormat(manualTx, !isMainnetWeb3)) {
         showElsAlert(
-          "Tx Hash Tidak Valid",
-          isMainnetWeb3
-            ? "Pada mode <strong>Mainnet (me-chain)</strong>, masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Mainnet. Hash simulasi Testnet tidak dapat dipakai di Mainnet."
-            : "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
+          t("invalidHashTitle"),
+          isMainnetWeb3 ? t("invalidHashMainnet") : t("invalidHashTestnet"),
           {
             type: "warning",
-            okLabel: "Perbaiki",
+            okLabel: t("modalFixBtn"),
             onOk: () => {
               const targetFocus = (activePaymentMethod === "web3" && jalur2Input) ? jalur2Input : txHashInput;
               if (targetFocus) targetFocus.focus();
@@ -3578,7 +4050,7 @@
 
       const payBtn = document.getElementById("payBtn");
       payBtn.disabled = true;
-      payBtn.textContent = "Memverifikasi Tx Hash...";
+      payBtn.textContent = t("verifyingHashBtn");
 
       if (activePaymentMethod === "web3" && activeJalur2Network === "testnet") {
         const onChainCheck = await verifyTestnetOnChainTx(manualTx);
@@ -3586,11 +4058,11 @@
           payBtn.disabled = false;
           setPaymentMethod(activePaymentMethod);
           showElsAlert(
-            "Verifikasi Tx Hash Testnet Gagal",
-            escapeHtml(onChainCheck.reason || "Tx Hash tidak valid pada jaringan Testnet."),
+            t("verifyFailedTitle"),
+            escapeHtml(onChainCheck.reason || t("verifyErrGeneric")),
             {
               type: "warning",
-              okLabel: "Perbaiki",
+              okLabel: t("modalFixBtn"),
               onOk: () => {
                 const targetFocus = (activePaymentMethod === "web3" && jalur2Input) ? jalur2Input : txHashInput;
                 if (targetFocus) targetFocus.focus();
@@ -3601,7 +4073,7 @@
         }
       }
 
-      payBtn.textContent = "Mengirim Data Pesanan...";
+      payBtn.textContent = t("sendingOrderBtn");
 
       const sym = getTokenSymbol();
       const bufferRate = getBufferRate();
@@ -3625,7 +4097,7 @@
       const txHash = manualTx;
 
       const refOrderId = "ORD-" + Date.now().toString().slice(-8);
-      const waktuStr = new Date().toLocaleString("id-ID", {
+      const waktuStr = new Date().toLocaleString(getDateLocale(), {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit"
       });
@@ -3661,8 +4133,8 @@
       };
 
       const syncLabel = sentToSheets
-        ? "Terkirim ke Antrean Proses"
-        : "Mode Lokal";
+        ? t("syncQueue")
+        : t("syncLocal");
 
       renderReceiptCard(currentOrderContext, "MENUNGGU_VERIFIKASI", "-", syncLabel);
 
@@ -3671,11 +4143,11 @@
         product: selectedProduct.name,
         mecPaid: `${calc.mecAmount} ${sym}`,
         customerId,
-        statusLabel: sentToSheets ? "Diproses" : "Lokal",
+        statusLabel: sentToSheets ? t("statusProcessingShort") : t("statusLocalShort"),
         orderStatus: "MENUNGGU_VERIFIKASI",
         kodeToken: "-",
         syncLabel,
-        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
         ctx: currentOrderContext
       });
 
@@ -3687,6 +4159,155 @@
       setPaymentMethod(activePaymentMethod);
     }
 
+    function applyStaticLanguageTexts() {
+      document.documentElement.lang = t("htmlLang");
+
+      const btnId = document.getElementById("btnLangId");
+      const btnEn = document.getElementById("btnLangEn");
+      if (btnId) btnId.classList.toggle("active", currentLang === "id");
+      if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      const setHtml = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+
+      setText("splashSubtitle", t("splashSub"));
+      setText("brandSubtitle", t("brandSubtitle"));
+      setText("earlyBadgeText", t("earlyBadge"));
+
+      if (!connectedAccount) {
+        setText("walletStatus", t("walletDisconnected"));
+      } else {
+        const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+        setText("walletStatus", `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`);
+      }
+      setText("connectBtn", t("connectBtn"));
+
+      setText("kasirHeadingText", t("kasirHeading"));
+      setText("customerIdLabel", t("customerIdLabel"));
+      const custInput = document.getElementById("customerId");
+      if (custInput) custInput.placeholder = t("customerIdPlaceholder");
+
+      setText("serviceMenuLabel", t("serviceMenuLabel"));
+      setText("badgePulsa", t("badgePulsa"));
+      setText("titlePulsa", t("titlePulsa"));
+      setText("subPulsa", t("subPulsa"));
+      setText("badgeData", t("badgeData"));
+      setText("titleData", t("titleData"));
+      setText("subData", t("subData"));
+      setText("badgePln", t("badgePln"));
+      setText("titlePln", t("titlePln"));
+      setText("subPln", t("subPln"));
+      setText("badgeEwallet", t("badgeEwallet"));
+      setText("titleEwallet", t("titleEwallet"));
+      setText("subEwallet", t("subEwallet"));
+      document.querySelectorAll(".menu-go .go-label").forEach(el => {
+        el.textContent = t("goLabel");
+      });
+
+      setText("mepassRegTitle", t("mepassRegTitle"));
+      setText("mepassRegSub", t("mepassRegSub"));
+      setHtml("mepassRegCta", `${escapeHtml(t("mepassRegCta"))} <i class="fa-solid fa-arrow-up-right-from-square"></i>`);
+
+      setText("lblSumProduct", t("lblSumProduct"));
+      setText("lblSumPriceIdr", t("lblSumPriceIdr"));
+      setText("lblSumMecPrice", t("lblSumMecPrice"));
+      setText("lblSumUsdIdr", t("lblSumUsdIdr"));
+      setText("lblSumMecIdr", t("lblSumMecIdr"));
+      setText("lblSumToken", t("lblSumToken"));
+      setHtml("utilityNoteText", t("utilityNote"));
+
+      setText("paymentMethodLabel", t("paymentMethodLabel"));
+      setText("tabMepass", t("tabMepass"));
+      setText("tabWeb3", t("tabWeb3"));
+
+      setText("qrTitleText", t("qrTitle"));
+      setText("qrSendPrefix", t("qrSendPrefix"));
+      setText("qrSendSuffix", t("qrSendSuffix"));
+      setText("copyAddrBtn", t("copyBtn"));
+      const manualHashInput = document.getElementById("manualTxHash");
+      if (manualHashInput) manualHashInput.placeholder = t("manualTxPlaceholder");
+      setText("pasteHashBtn", t("pasteBtn"));
+
+      setText("btnJalur2Testnet", t("btnJalur2Testnet"));
+      setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
+      setText("btnTestnetSimLabel", t("btnTestnetSim"));
+      setText("pasteJalur2HashBtn", t("pasteBtn"));
+
+      setText("historyHeadingText", t("historyHeading"));
+      setText("historyClearBtn", t("historyClear"));
+      const lookupInput = document.getElementById("lookupOrderInput");
+      if (lookupInput) lookupInput.placeholder = t("lookupPlaceholder");
+      setText("lookupOrderBtn", t("lookupBtn"));
+
+      setText("netParamsHeading", t("netParamsHeading"));
+      setHtml("netParamsDesc", t("netParamsDesc"));
+      setText("mecDailyIdrPrefix", t("mecDailyIdrPrefix"));
+      setText("usdIdrLabel", t("usdIdrLabel"));
+
+      setText("mainnetGroupTitle", t("mainnetGroupTitle"));
+      setText("mainnetChainIdLabel", t("mainnetChainIdLabel"));
+      setText("mainnetExplorerLabel", t("mainnetExplorerLabel"));
+      const mainnetExpLink = document.getElementById("mainnetExplorerUrl");
+      if (mainnetExpLink) mainnetExpLink.title = t("mainnetExplorerTitle");
+      setText("linkMainnetPortal", t("linkMainnetPortal"));
+      setText("linkMainnetBridge", t("linkMainnetBridge"));
+      setText("mainnetCommunityLink", t("mainnetCommunityLink"));
+
+      setText("testnetGroupTitle", t("testnetGroupTitle"));
+      setText("testnetRpcLabel", t("testnetRpcLabel"));
+      setText("testnetChainIdLabel", t("testnetChainIdLabel"));
+      setText("testnetExplorerLabel", t("testnetExplorerLabel"));
+      const testnetExpLink = document.getElementById("explorerUrl");
+      if (testnetExpLink) testnetExpLink.title = t("testnetExplorerTitle");
+      setText("symbolLabel", t("symbolLabel"));
+
+      setText("securityHeading", t("securityHeading"));
+      const secList = document.getElementById("securityList");
+      if (secList) {
+        const items = t("securityItems");
+        secList.innerHTML = items.map(htmlStr => `<li>${htmlStr}</li>`).join("");
+      }
+
+      setText("communityHeading", t("communityHeading"));
+      setHtml("communityBodyText", t("communityBody"));
+
+      setHtml("playstoreNoteText", t("playstoreNote"));
+      setText("playstoreBadgeLabel", t("playstoreBadge"));
+      const psLink = document.querySelector("a.playstore-note");
+      if (psLink) psLink.title = t("playstoreTitle");
+
+      setText("modalBrandSub", t("modalBrandSub"));
+      const modalCloseBtn = document.querySelector(".els-modal-close");
+      if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "id";
+      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
+      applyStaticLanguageTexts();
+      updateTimeGreeting();
+      updateSavedTargetCaption();
+      refreshActiveSelectionBanner();
+      updateSummary();
+      setPaymentMethod(activePaymentMethod);
+      renderOrderHistory();
+      if (currentOrderContext) {
+        const list = getOrderHistoryList();
+        const found = list.find(x => x.orderId === currentOrderContext.orderId);
+        const st = found ? (found.orderStatus || found.statusLabel || "MENUNGGU_VERIFIKASI") : "MENUNGGU_VERIFIKASI";
+        const tok = found ? (found.kodeToken || "-") : "-";
+        const syncLbl = found ? (found.syncLabel || t("syncQueue")) : t("syncQueue");
+        renderReceiptCard(currentOrderContext, st, tok, syncLbl);
+      }
+    }
+
+    applyStaticLanguageTexts();
     updateTimeGreeting();
     setInterval(updateTimeGreeting, 60 * 1000);
 
@@ -3701,6 +4322,7 @@
     setTimeout(hideElsSplashScreen, 2500);
 
     window.addEventListener("pageshow", () => {
+      applyStaticLanguageTexts();
       updateTimeGreeting();
       applyUrlCatalogParams();
       restoreConnectedWallet();
