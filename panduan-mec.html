@@ -122,6 +122,30 @@
       white-space: nowrap;
     }
 
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .home-btn:hover {
+      background: rgba(34, 211, 238, 0.24);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    }
+
     .lang-switch {
       display: inline-flex;
       background: var(--surface-2);
@@ -748,6 +772,11 @@
       .brand-sub {
         display: none;
       }
+      .home-btn {
+        font-size: 0.74rem;
+        padding: 5px 8px;
+        gap: 4px;
+      }
       .lang-switch {
         margin-left: auto;
         flex-shrink: 0;
@@ -833,6 +862,7 @@
         <span>ElsGlobal × Meta Earth</span>
         <span class="brand-sub" data-i18n="brandSub">Panduan MEC → USDT / USDC</span>
       </div>
+      <a class="home-btn" href="./index.html" data-i18n="homeBtn">← Beranda</a>
       <div class="lang-switch" role="group" aria-label="Language Selector">
         <button type="button" id="btnId" class="lang-btn active" onclick="setLang('id')">ID</button>
         <button type="button" id="btnEn" class="lang-btn" onclick="setLang('en')">EN</button>
@@ -1087,6 +1117,9 @@
     <footer data-i18n="footerText">
       Panduan Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth
     </footer>
+    <div style="text-align: center; margin-top: 12px;">
+      <a class="home-btn" href="./index.html" data-i18n="homeBtnFooter">← Kembali ke Halaman Beranda (index.html)</a>
+    </div>
   </div>
 
   <script>
@@ -1107,6 +1140,8 @@
     const DICT = {
       id: {
         brandSub: "Panduan MEC → USDT / USDC",
+        homeBtn: "← Beranda",
+        homeBtnFooter: "← Kembali ke Halaman Beranda (index.html)",
         pillStandalone: "Halaman Panduan",
         pillNetwork: "Jaringan Penerima: BEP-20 (BSC)",
         heroTitle: "Alur Cara Menukar MEC ke USDT / USDC",
@@ -1165,6 +1200,8 @@
       },
       en: {
         brandSub: "MEC → USDT / USDC Guide",
+        homeBtn: "← Home",
+        homeBtnFooter: "← Back to Home Page (index.html)",
         pillStandalone: "Guide Page",
         pillNetwork: "Receiving Network: BEP-20 (BSC)",
         heroTitle: "How to Swap MEC to USDT / USDC — Step-by-Step Flow",
