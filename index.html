@@ -2391,7 +2391,7 @@
               <strong id="sumToken" style="color: var(--accent);">-</strong>
             </div>
             <div id="rowSumNetStablecoin" class="summary-row hidden-ui">
-              <span id="lblSumNetStablecoin">Estimasi Terima Bersih:</span>
+              <span id="lblSumNetStablecoin">Terima Bersih:</span>
               <strong id="sumNetStablecoin" style="color: #6ee7b7;">9.3624 USDT</strong>
             </div>
             <div id="utilityNoteText" class="utility-note">
@@ -2471,6 +2471,16 @@
               <div class="jalur2-box">
                 <div id="jalur2Desc">
                   Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
+                </div>
+                <div id="jalur2FaucetSlot">
+                  <div id="jalur2FaucetBox" class="jalur2-merchant-box">
+                    <span id="jalur2FaucetLabel" class="jalur2-merchant-label">Alamat MEC Faucet Uji Coba</span>
+                    <div class="jalur2-merchant-row">
+                      <code id="jalur2FaucetCode" class="jalur2-merchant-code">me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0</code>
+                      <button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0', this)">Salin</button>
+                    </div>
+                    <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Salin alamat faucet ini bila pengunjung atau juri ingin mencoba kirim MEC saat pengujian.</div>
+                  </div>
                 </div>
                 <div id="jalur2MetaGrid" class="testnet-meta-grid">
                   <div class="testnet-meta-item">
@@ -2831,7 +2841,7 @@
         swapReceivePrefix: "Terima Bersih",
         lblSumGrossUsd: "Nilai Kotor MEC (USD):",
         lblSumFee6: "Potongan Otomatis (6%):",
-        lblSumNetStablecoin: "Estimasi Terima Bersih:",
+        lblSumNetStablecoin: "Terima Bersih:",
         swapOrderPrefix: "Tukar",
         swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
         swapMissingMecBody: "Minimal penukaran MEC ke USDT / USDC adalah <strong>0.1 MEC</strong>. Silakan sesuaikan jumlah MEC yang dikirim.",
@@ -2882,6 +2892,8 @@
         btnTestnetSim: "Buat Tx Hash Simulasi Testnet",
         faucetLink: "Faucet Testnet",
         explorerTestnetLink: "Explorer Testnet",
+        jalur2FaucetLabel: "Alamat MEC Faucet Uji Coba",
+        jalur2FaucetHint: "Salin alamat faucet ini bila pengunjung atau juri ingin mencoba kirim MEC saat pengujian.",
         jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
         jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
         jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
@@ -3084,7 +3096,7 @@
         swapReceivePrefix: "Net Receive",
         lblSumGrossUsd: "Gross MEC Value (USD):",
         lblSumFee6: "Automatic Deduction (6%):",
-        lblSumNetStablecoin: "Estimated Net Receive:",
+        lblSumNetStablecoin: "Net Receive:",
         swapOrderPrefix: "Swap",
         swapMissingMecTitle: "Minimum Swap 0.1 MEC",
         swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
@@ -3135,6 +3147,8 @@
         btnTestnetSim: "Generate Testnet Simulated Tx Hash",
         faucetLink: "Testnet Faucet",
         explorerTestnetLink: "Testnet Explorer",
+        jalur2FaucetLabel: "MEC Faucet Test Address",
+        jalur2FaucetHint: "Copy this faucet address if testers or judges want to try sending MEC during testing.",
         jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
         jalur2MainnetTitle: "Meta Earth Mainnet",
         jalur2MainnetDescPrefix: "<strong>Mainnet (",
@@ -3432,7 +3446,10 @@
       }
     }
 
-    document.getElementById("elsModalOverlay").addEventListener("click", closeElsModal);
+    const elsModalOverlayEl = document.getElementById("elsModalOverlay");
+    if (elsModalOverlayEl) {
+      elsModalOverlayEl.addEventListener("click", closeElsModal);
+    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeElsModal();
@@ -3511,7 +3528,8 @@
       const activeArea = document.getElementById("checkoutActiveArea");
       if (!serviceSection || !activeArea) return;
 
-      if (isCatalogSelected) {
+      const shouldShowAbove = Boolean(isCatalogSelected || isStablecoinMode);
+      if (shouldShowAbove) {
         if (activeArea.nextElementSibling !== serviceSection) {
           serviceSection.insertAdjacentElement("beforebegin", activeArea);
         }
@@ -3898,6 +3916,10 @@
         if (descEl) {
           descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(LOCKED_MERCHANT_ADDRESS)}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(LOCKED_MERCHANT_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
         }
+        const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
+        if (faucetSlotEl) {
+          faucetSlotEl.innerHTML = "";
+        }
         if (metaGridEl) {
           metaGridEl.innerHTML = `
             <div class="testnet-meta-item">
@@ -3926,6 +3948,11 @@
         if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
         if (descEl) {
           descEl.innerHTML = t("jalur2TestnetDesc");
+        }
+        const faucetAddr = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+        const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
+        if (faucetSlotEl) {
+          faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(faucetAddr)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(faucetAddr)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
         }
         if (metaGridEl) {
           metaGridEl.innerHTML = `
@@ -4472,13 +4499,22 @@
         year: "numeric"
       });
 
-      document.getElementById("rateSourceBadge").textContent = `${t("rateBadgePrefix")}: ${source}`;
-      document.getElementById("sumMecDate").textContent = formattedToday;
-      document.getElementById("mecDailyDateLabel").textContent = formattedToday;
-      document.getElementById("mecDailyIdrValue").value = formatIdr(mecIdrRate);
-      document.getElementById("sumMecUsd").textContent = `USD ${mecUsd.toFixed(2)}`;
-      document.getElementById("sumUsdIdr").textContent = `${formatIdr(usdIdr)} (${source})`;
-      document.getElementById("sumMecIdr").textContent = `≈ ${formatIdr(mecIdrRate)} / ${sym}`;
+      const safeSetText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      const safeSetVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+
+      safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+      safeSetText("sumMecDate", formattedToday);
+      safeSetText("mecDailyDateLabel", formattedToday);
+      safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
+      safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
+      safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} (${source})`);
+      safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
 
       const toggleRow = (id, show) => {
         const el = document.getElementById(id);
@@ -4552,10 +4588,13 @@
         }
       }
 
-      document.getElementById("qrAmountLabel").textContent = `${finalMecToSend} ${sym}`;
-      document.getElementById("merchantAddrDisplay").textContent = merchantAddr;
+      safeSetText("qrAmountLabel", `${finalMecToSend} ${sym}`);
+      safeSetText("merchantAddrDisplay", merchantAddr);
       const qrPayload = encodeURIComponent(merchantAddr);
-      document.getElementById("merchantQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${qrPayload}`;
+      const qrImgEl = document.getElementById("merchantQrImg");
+      if (qrImgEl) {
+        qrImgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${qrPayload}`;
+      }
     }
 
     async function fetchFromSource(url, parser) {
@@ -5462,6 +5501,9 @@
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
+      setText("jalur2FaucetLabel", t("jalur2FaucetLabel"));
+      setText("jalur2FaucetHint", t("jalur2FaucetHint"));
+      setText("copyFaucetAddrBtn", t("copyBtn"));
       setText("btnTestnetSim", t("btnTestnetSim"));
       setText("pasteJalur2HashBtn", t("pasteBtn"));
 
