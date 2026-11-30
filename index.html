@@ -570,16 +570,188 @@
       overflow-wrap: anywhere;
     }
 
-    select option:disabled {
-      color: #64748b;
-      background-color: #0b101b;
-    }
-
     .net-notice-caption {
       margin-top: 5px;
       font-size: 11px;
       color: #fcd34d;
       line-height: 1.4;
+    }
+
+    /* Custom ElsGlobal Wallet Network Dropdown (PC & Mobile unified, no native select) */
+    .els-custom-dropdown {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      user-select: none;
+    }
+
+    .els-dd-trigger {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(29, 211, 248, 0.42);
+      background: linear-gradient(180deg, rgba(21, 30, 51, 0.96), rgba(12, 18, 32, 0.99));
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .els-dd-trigger:hover,
+    .els-custom-dropdown.is-open .els-dd-trigger {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(29, 211, 248, 0.18), 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .els-dd-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .els-dd-chain-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+      flex-shrink: 0;
+    }
+
+    .els-dd-trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+
+    .els-dd-tag-active {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .els-dd-chevron {
+      color: var(--accent);
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .els-custom-dropdown.is-open .els-dd-chevron {
+      transform: rotate(180deg);
+    }
+
+    .els-dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 250;
+      padding: 6px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(19, 28, 48, 0.99), rgba(9, 14, 25, 0.99));
+      border: 1.5px solid rgba(29, 211, 248, 0.48);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.68), 0 0 18px rgba(29, 211, 248, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .els-custom-dropdown.is-open .els-dd-menu {
+      display: block;
+    }
+
+    .els-dd-option {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 3px;
+    }
+
+    .els-dd-option:last-child {
+      margin-bottom: 0;
+    }
+
+    .els-dd-option.is-active {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #ecfdf5;
+    }
+
+    .els-dd-option.is-active:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #6ee7b7;
+    }
+
+    .els-dd-option.is-disabled {
+      opacity: 0.56;
+      background: rgba(11, 16, 28, 0.55);
+      border-color: rgba(124, 145, 200, 0.12);
+      color: #94a3b8;
+    }
+
+    .els-dd-option.is-disabled:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .els-dd-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .els-dd-opt-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .els-dd-pill-on {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .els-dd-pill-off {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     input, select {
@@ -1184,7 +1356,6 @@
       min-width: 0;
     }
 
-    /* Auto On-Chain Watcher Box */
     .onchain-watcher-box {
       margin-top: 10px;
       padding: 10px 12px;
@@ -2323,14 +2494,57 @@
 
             <div class="swap-grid-2">
               <div class="field" style="margin-bottom: 8px;">
-                <label id="lblSwapNetwork" for="stablecoinNetwork">Jaringan Penerima</label>
-                <select id="stablecoinNetwork" onchange="handleStablecoinNetworkChange()">
-                  <option value="BEP-20 (BSC)" selected>BEP-20 (BNB Smart Chain) — Aktif</option>
-                  <option value="TRC-20 (TRON)" disabled>TRC-20 (TRON) — Segera Hadir</option>
-                  <option value="Polygon (POS)" disabled>Polygon (POS) — Segera Hadir</option>
-                  <option value="Arbitrum One" disabled>Arbitrum One — Segera Hadir</option>
-                  <option value="Solana (SPL)" disabled>Solana (SPL) — Segera Hadir</option>
-                </select>
+                <label id="lblSwapNetwork" for="walletNetDropdownBtn">Jaringan Alamat Wallet</label>
+                <input type="hidden" id="stablecoinNetwork" value="BEP-20 (BSC)" />
+                <div id="walletNetworkDropdown" class="els-custom-dropdown">
+                  <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
+                    <span class="els-dd-trigger-left">
+                      <span class="els-dd-chain-dot"></span>
+                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">BEP-20 (BSC)</span>
+                    </span>
+                    <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      <span id="walletNetSelectedBadge" class="els-dd-tag-active">AKTIF</span>
+                      <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+                    </span>
+                  </button>
+                  <div id="walletNetDropdownMenu" class="els-dd-menu" role="listbox" aria-labelledby="lblSwapNetwork">
+                    <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" data-net-active="1" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
+                        <span class="els-dd-opt-name">BEP-20 (BSC)</span>
+                      </span>
+                      <span class="els-dd-pill-on">AKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="TRC-20 (TRON)" data-net-active="0" onclick="selectCustomWalletNet('TRC-20 (TRON)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">TRC-20 (TRON)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Polygon (POS)" data-net-active="0" onclick="selectCustomWalletNet('Polygon (POS)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Polygon (POS)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Arbitrum One" data-net-active="0" onclick="selectCustomWalletNet('Arbitrum One', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Arbitrum One</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Solana (SPL)" data-net-active="0" onclick="selectCustomWalletNet('Solana (SPL)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Solana (SPL)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                  </div>
+                </div>
                 <div id="stablecoinNetNotice" class="net-notice-caption">Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.</div>
               </div>
 
@@ -2841,14 +3055,15 @@
         swapBoxTitle: "Penukaran MEC → USDT / USDC",
         btnCloseSwap: "Tutup Mode Swap",
         lblSelectStablecoin: "Pilih Koin Penerima (Stablecoin)",
-        lblSwapNetwork: "Jaringan Penerima",
+        lblSwapNetwork: "Jaringan Alamat Wallet",
+        walletNetActiveBadge: "AKTIF",
+        walletNetOffBadge: "NONAKTIF",
         lblSwapMecInput: "Jumlah MEC Dikirim (Min. 0.1 MEC)",
         lblDestAddrPrefix: "Alamat Wallet Penerima",
         lblDestAddrSuffix: "Anda",
         swapFeeCaption: "Konversi otomatis berbasis harga MEC harian",
         swapBep20OnlyNotice: "Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.",
-        swapOptBep20: "BEP-20 (BNB Smart Chain) — Aktif",
-        swapOptDisabledSuffix: "— Segera Hadir",
+        swapOptBep20: "BEP-20 (BSC)",
         swapDestPlaceholderBep20: "Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)",
         swapLockedNetTitle: "Jaringan Belum Aktif",
         swapLockedNetBody: "Saat ini untuk <strong>USDT &amp; USDC</strong> baru jaringan <strong>BEP-20</strong> yang diaktifkan. Jaringan lain belum tersedia dan otomatis dikembalikan ke <strong>BEP-20</strong>.",
@@ -3096,14 +3311,15 @@
         swapBoxTitle: "Swap MEC → USDT / USDC",
         btnCloseSwap: "Close Swap Mode",
         lblSelectStablecoin: "Select Receiving Coin (Stablecoin)",
-        lblSwapNetwork: "Receiving Network",
+        lblSwapNetwork: "Wallet Address Network",
+        walletNetActiveBadge: "ACTIVE",
+        walletNetOffBadge: "DISABLED",
         lblSwapMecInput: "MEC Sent Amount (Min. 0.1 MEC)",
         lblDestAddrPrefix: "Recipient",
         lblDestAddrSuffix: "Wallet Address",
         swapFeeCaption: "Automatic conversion based on daily MEC price",
         swapBep20OnlyNotice: "Currently only the <strong>BEP-20</strong> network is enabled.",
-        swapOptBep20: "BEP-20 (BNB Smart Chain) — Active",
-        swapOptDisabledSuffix: "— Coming Soon",
+        swapOptBep20: "BEP-20 (BSC)",
         swapDestPlaceholderBep20: "Paste your BEP-20 USDT/USDC recipient wallet address (0x...)",
         swapLockedNetTitle: "Network Not Yet Active",
         swapLockedNetBody: "Currently for <strong>USDT &amp; USDC</strong>, only the <strong>BEP-20</strong> network is enabled. Other networks are locked and automatically reset to <strong>BEP-20</strong>.",
@@ -3471,7 +3687,14 @@
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeWalletNetDropdown();
         closeElsModal();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      const ddWrap = document.getElementById("walletNetworkDropdown");
+      if (ddWrap && ddWrap.classList.contains("is-open") && !ddWrap.contains(e.target)) {
+        closeWalletNetDropdown();
       }
     });
 
@@ -3800,6 +4023,7 @@
 
     function exitStablecoinMode() {
       isStablecoinMode = false;
+      closeWalletNetDropdown();
       const swapBox = document.getElementById("stablecoinSwapBox");
       if (swapBox) swapBox.classList.remove("show");
       setCheckoutPlacement(false);
@@ -3809,24 +4033,49 @@
 
     const ALLOWED_STABLECOIN_NETWORK = "BEP-20 (BSC)";
 
-    function enforceBep20OnlyNetwork() {
-      const netSelect = document.getElementById("stablecoinNetwork");
-      if (!netSelect) return ALLOWED_STABLECOIN_NETWORK;
-      Array.from(netSelect.options).forEach((opt) => {
-        const isAllowed = opt.value === ALLOWED_STABLECOIN_NETWORK;
-        opt.disabled = !isAllowed;
-      });
-      if (netSelect.value !== ALLOWED_STABLECOIN_NETWORK) {
-        netSelect.value = ALLOWED_STABLECOIN_NETWORK;
-      }
-      return ALLOWED_STABLECOIN_NETWORK;
+    function toggleWalletNetDropdown(e) {
+      if (e) e.stopPropagation();
+      const ddWrap = document.getElementById("walletNetworkDropdown");
+      const btn = document.getElementById("walletNetDropdownBtn");
+      if (!ddWrap || !btn) return;
+      const nextOpen = !ddWrap.classList.contains("is-open");
+      ddWrap.classList.toggle("is-open", nextOpen);
+      btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
     }
 
-    function handleStablecoinNetworkChange() {
-      const netSelect = document.getElementById("stablecoinNetwork");
-      const chosen = netSelect ? netSelect.value : "";
-      if (chosen !== ALLOWED_STABLECOIN_NETWORK) {
-        enforceBep20OnlyNetwork();
+    function closeWalletNetDropdown() {
+      const ddWrap = document.getElementById("walletNetworkDropdown");
+      const btn = document.getElementById("walletNetDropdownBtn");
+      if (ddWrap) ddWrap.classList.remove("is-open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    function syncCustomWalletNetUi() {
+      const hiddenNet = document.getElementById("stablecoinNetwork");
+      if (hiddenNet && hiddenNet.value !== ALLOWED_STABLECOIN_NETWORK) {
+        hiddenNet.value = ALLOWED_STABLECOIN_NETWORK;
+      }
+      const labelEl = document.getElementById("walletNetSelectedLabel");
+      if (labelEl) labelEl.textContent = t("swapOptBep20");
+      const badgeEl = document.getElementById("walletNetSelectedBadge");
+      if (badgeEl) badgeEl.textContent = t("walletNetActiveBadge");
+
+      document.querySelectorAll("#walletNetworkDropdown .els-dd-option").forEach((optBtn) => {
+        const isAllowed = optBtn.getAttribute("data-net-value") === ALLOWED_STABLECOIN_NETWORK;
+        optBtn.classList.toggle("is-active", isAllowed);
+        optBtn.classList.toggle("is-disabled", !isAllowed);
+        const pill = optBtn.querySelector(".els-dd-pill-on, .els-dd-pill-off");
+        if (pill) {
+          pill.textContent = isAllowed ? t("walletNetActiveBadge") : t("walletNetOffBadge");
+        }
+      });
+    }
+
+    function selectCustomWalletNet(netValue, isActive, e) {
+      if (e) e.stopPropagation();
+      closeWalletNetDropdown();
+      enforceBep20OnlyNetwork();
+      if (!isActive || netValue !== ALLOWED_STABLECOIN_NETWORK) {
         updateSummary();
         showElsAlert(
           t("swapLockedNetTitle"),
@@ -3836,6 +4085,15 @@
         return;
       }
       updateSummary();
+    }
+
+    function enforceBep20OnlyNetwork() {
+      const netInput = document.getElementById("stablecoinNetwork");
+      if (netInput && netInput.value !== ALLOWED_STABLECOIN_NETWORK) {
+        netInput.value = ALLOWED_STABLECOIN_NETWORK;
+      }
+      syncCustomWalletNetUi();
+      return ALLOWED_STABLECOIN_NETWORK;
     }
 
     function setSwapMecPreset(amount) {
@@ -4298,7 +4556,6 @@
       }
     }
 
-    // Auto-deteksi transaksi masuk ke alamat merchant via RPC / Explorer
     function renderWatcherState(isMatched) {
       const boxEl = document.getElementById("onchainWatcherBox");
       const titleEl = document.getElementById("watcherStatusTitle");
@@ -4462,7 +4719,6 @@
             }
           }
         } catch (e) {
-          // lanjut ke endpoint berikutnya
         } finally {
           clearTimeout(timer);
         }
@@ -4993,6 +5249,7 @@
       currentOrderContext = null;
       clearSavedSelection();
       isStablecoinMode = false;
+      closeWalletNetDropdown();
       const swapBox = document.getElementById("stablecoinSwapBox");
       if (swapBox) swapBox.classList.remove("show");
       selectedProduct = {
@@ -5417,79 +5674,75 @@
         if (el) el.innerHTML = val;
       };
 
+      updateTimeGreeting();
       setText("splashSubtitle", t("splashSub"));
       setText("brandSubtitle", t("brandSubtitle"));
       setText("earlyBadgeText", t("earlyBadge"));
 
-      if (!connectedAccount) {
-        setText("walletStatus", t("walletDisconnected"));
-      } else {
-        const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-        setText("walletStatus", `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`);
+      const walletStatusEl = document.getElementById("walletStatus");
+      if (walletStatusEl && !connectedAccount) {
+        walletStatusEl.textContent = t("walletDisconnected");
       }
       setText("connectBtn", t("connectBtn"));
-
       setText("kasirHeadingText", t("kasirHeading"));
+
       setText("customerIdLabel", t("customerIdLabel"));
       const custInput = document.getElementById("customerId");
       if (custInput) custInput.placeholder = t("customerIdPlaceholder");
+      updateSavedTargetCaption();
 
       setText("serviceMenuLabel", t("serviceMenuLabel"));
       setText("badgePulsa", t("badgePulsa"));
       setText("titlePulsa", t("titlePulsa"));
       setText("subPulsa", t("subPulsa"));
+      setText("readyPulsa", t("readyPulsa"));
+
       setText("badgeData", t("badgeData"));
       setText("titleData", t("titleData"));
       setText("subData", t("subData"));
+      setText("readyData", t("readyData"));
+
       setText("badgePln", t("badgePln"));
       setText("titlePln", t("titlePln"));
       setText("subPln", t("subPln"));
+      setText("readyPln", t("readyPln"));
+
       setText("badgeEwallet", t("badgeEwallet"));
       setText("titleEwallet", t("titleEwallet"));
       setText("subEwallet", t("subEwallet"));
+      setText("readyEwallet", t("readyEwallet"));
+
       setText("badgeStablecoin", t("badgeStablecoin"));
       setText("titleStablecoin", t("titleStablecoin"));
       setText("subStablecoin", t("subStablecoin"));
       setText("readyStablecoin", t("readyStablecoin"));
-      setText("readyEwallet", t("readyEwallet"));
-      setText("readyPulsa", t("readyPulsa"));
-      setText("readyData", t("readyData"));
-      setText("readyPln", t("readyPln"));
+
       setText("badgeComingSoon", t("badgeComingSoon"));
       setText("titleComingSoon", t("titleComingSoon"));
       setText("subComingSoon", t("subComingSoon"));
       setText("readyComingSoon", t("readyComingSoon"));
-      document.querySelectorAll(".menu-go .go-label").forEach(el => {
-        el.textContent = t("goLabel");
-      });
 
       setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
       setText("btnCloseSwap", t("btnCloseSwap"));
       setText("lblSelectStablecoin", t("lblSelectStablecoin"));
       setText("lblSwapNetwork", t("lblSwapNetwork"));
+      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
+      syncCustomWalletNetUi();
       setText("lblSwapMecInput", t("lblSwapMecInput"));
       setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
+      setText("lblDestCoinTag", selectedStablecoinAsset);
       setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
-      const netSelect = document.getElementById("stablecoinNetwork");
-      if (netSelect && netSelect.options.length >= 5) {
-        netSelect.options[0].text = t("swapOptBep20");
-        netSelect.options[1].text = `TRC-20 (TRON) ${t("swapOptDisabledSuffix")}`;
-        netSelect.options[2].text = `Polygon (POS) ${t("swapOptDisabledSuffix")}`;
-        netSelect.options[3].text = `Arbitrum One ${t("swapOptDisabledSuffix")}`;
-        netSelect.options[4].text = `Solana (SPL) ${t("swapOptDisabledSuffix")}`;
-      }
-      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
-      enforceBep20OnlyNetwork();
-      const destInput = document.getElementById("stablecoinDestAddress");
-      if (destInput) destInput.placeholder = t("swapDestPlaceholderBep20");
+      const destAddrInput = document.getElementById("stablecoinDestAddress");
+      if (destAddrInput) destAddrInput.placeholder = t("swapDestPlaceholderBep20");
       updateStablecoinDestHint();
-      document.querySelectorAll(".btn-mini-action").forEach(btn => {
-        if (btn.id !== "btnScanNow") btn.textContent = t("copyBtn");
-      });
       setText("swapFeeCaption", t("swapFeeCaption"));
       setText("lblSumGrossUsd", t("lblSumGrossUsd"));
       setText("lblSumFee6", t("lblSumFee6"));
       setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
+
+      document.querySelectorAll("#serviceMenuSection .go-label").forEach(el => {
+        el.textContent = t("goLabel");
+      });
 
       setText("mepassRegTitle", t("mepassRegTitle"));
       setText("mepassRegSub", t("mepassRegSub"));
@@ -5501,30 +5754,31 @@
       setText("lblSumUsdIdr", t("lblSumUsdIdr"));
       setText("lblSumMecIdr", t("lblSumMecIdr"));
       setText("lblSumToken", t("lblSumToken"));
-      setHtml("utilityNoteText", t("utilityNote"));
+      setText("utilityNoteText", t("utilityNote"));
 
       setText("paymentMethodLabel", t("paymentMethodLabel"));
       setText("tabMepass", t("tabMepass"));
       setText("tabWeb3", t("tabWeb3"));
-
       setText("qrTitleText", t("qrTitle"));
       setText("qrSendPrefix", t("qrSendPrefix"));
       setText("qrSendSuffix", t("qrSendSuffix"));
       setText("copyAddrBtn", t("copyBtn"));
-      const manualHashInput = document.getElementById("manualTxHash");
-      if (manualHashInput) manualHashInput.placeholder = t("manualTxPlaceholder");
       setText("pasteHashBtn", t("pasteBtn"));
+      setText("pasteJalur2HashBtn", t("pasteBtn"));
       setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
       setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
-      renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      const manualHashEl = document.getElementById("manualTxHash");
+      if (manualHashEl) manualHashEl.placeholder = t("manualTxPlaceholder");
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
-      setText("jalur2FaucetLabel", t("jalur2FaucetLabel"));
-      setText("jalur2FaucetHint", t("jalur2FaucetHint"));
-      setText("copyFaucetAddrBtn", t("copyBtn"));
-      setText("btnTestnetSim", t("btnTestnetSim"));
-      setText("pasteJalur2HashBtn", t("pasteBtn"));
+      setText("btnTestnetSimLabel", t("btnTestnetSim"));
+      setJalur2Network(activeJalur2Network);
+
+      if (activePaymentMethod === "mepass") {
+        setText("payBtn", t("payBtnDefault"));
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      }
 
       setText("historyHeadingText", t("historyHeading"));
       setText("historyClearBtn", t("historyClear"));
@@ -5536,12 +5790,11 @@
       setHtml("netParamsDesc", t("netParamsDesc"));
       setText("mecDailyIdrPrefix", t("mecDailyIdrPrefix"));
       setText("usdIdrLabel", t("usdIdrLabel"));
-
       setText("mainnetGroupTitle", t("mainnetGroupTitle"));
       setText("mainnetChainIdLabel", t("mainnetChainIdLabel"));
       setText("mainnetExplorerLabel", t("mainnetExplorerLabel"));
-      const mainnetExpLink = document.getElementById("mainnetExplorerUrl");
-      if (mainnetExpLink) mainnetExpLink.title = t("mainnetExplorerTitle");
+      const mainExpLink = document.getElementById("mainnetExplorerUrl");
+      if (mainExpLink) mainExpLink.title = t("mainnetExplorerTitle");
       setText("linkMainnetPortal", t("linkMainnetPortal"));
       setText("linkMainnetBridge", t("linkMainnetBridge"));
       setText("mainnetCommunityLink", t("mainnetCommunityLink"));
@@ -5550,115 +5803,130 @@
       setText("testnetRpcLabel", t("testnetRpcLabel"));
       setText("testnetChainIdLabel", t("testnetChainIdLabel"));
       setText("testnetExplorerLabel", t("testnetExplorerLabel"));
-      const testnetExpLink = document.getElementById("explorerUrl");
-      if (testnetExpLink) testnetExpLink.title = t("testnetExplorerTitle");
+      const testExpLink = document.getElementById("explorerUrl");
+      if (testExpLink) testExpLink.title = t("testnetExplorerTitle");
       setText("symbolLabel", t("symbolLabel"));
 
       setText("securityHeading", t("securityHeading"));
       const secList = document.getElementById("securityList");
       if (secList) {
-        const items = t("securityItems");
-        secList.innerHTML = items.map(htmlStr => `<li>${htmlStr}</li>`).join("");
+        secList.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
       }
 
       setText("communityHeading", t("communityHeading"));
       setHtml("communityBodyText", t("communityBody"));
-
       setHtml("guideCardText", t("guideCardText"));
       setText("guideCardBadgeLabel", t("guideCardBadge"));
       const guideCardEl = document.getElementById("guideLinkCard");
       if (guideCardEl) guideCardEl.title = t("guideCardTitle");
-
       setHtml("playstoreNoteText", t("playstoreNote"));
       setText("playstoreBadgeLabel", t("playstoreBadge"));
-      const psLink = document.querySelector("a.playstore-note");
-      if (psLink) psLink.title = t("playstoreTitle");
+      const playstoreEl = document.querySelector("a.playstore-note");
+      if (playstoreEl) playstoreEl.title = t("playstoreTitle");
 
       setText("modalBrandSub", t("modalBrandSub"));
       const modalCloseBtn = document.querySelector(".els-modal-close");
       if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
+
+      refreshActiveSelectionBanner();
+      renderOrderHistory();
+      updateSummary();
+
+      if (currentOrderContext && document.getElementById("receiptBox")?.classList.contains("show")) {
+        const latestList = getOrderHistoryList();
+        const found = latestList.find(x => x.orderId === currentOrderContext.orderId);
+        renderReceiptCard(
+          currentOrderContext,
+          found?.orderStatus || "MENUNGGU_VERIFIKASI",
+          found?.kodeToken || "-",
+          found?.syncLabel || t("syncLocal")
+        );
+      }
     }
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
       safeStorageSet(window.localStorage, LANG_KEY, currentLang);
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", currentLang);
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
       applyStaticLanguageTexts();
-      updateTimeGreeting();
-      updateSavedTargetCaption();
-      refreshActiveSelectionBanner();
-      updateSummary();
-      setPaymentMethod(activePaymentMethod);
-      renderOrderHistory();
-      if (currentOrderContext) {
-        const list = getOrderHistoryList();
-        const found = list.find(x => x.orderId === currentOrderContext.orderId);
-        const st = found ? (found.orderStatus || found.statusLabel || "MENUNGGU_VERIFIKASI") : "MENUNGGU_VERIFIKASI";
-        const tok = found ? (found.kodeToken || "-") : "-";
-        const syncLbl = found ? (found.syncLabel || t("syncQueue")) : t("syncQueue");
-        renderReceiptCard(currentOrderContext, st, tok, syncLbl);
-      }
     }
 
     applyStaticLanguageTexts();
     updateTimeGreeting();
-    setInterval(updateTimeGreeting, 60 * 1000);
-
+    enforceLockedInputs();
     applyUrlCatalogParams();
+    updateSavedTargetCaption();
+    renderOrderHistory();
+    updateSummary();
+    fetchLiveUsdToIdr(false);
+    scheduleAutomaticRateSync();
     restoreConnectedWallet();
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(hideElsSplashScreen, 650);
-    });
-    window.addEventListener("load", () => {
-      setTimeout(hideElsSplashScreen, 700);
-    });
-    setTimeout(hideElsSplashScreen, 2500);
+    startIncomingMecWatcher();
 
     window.addEventListener("pageshow", () => {
       applyStaticLanguageTexts();
       updateTimeGreeting();
+      enforceLockedInputs();
       applyUrlCatalogParams();
-      restoreConnectedWallet();
-      syncMecPriceByUtc();
+      updateSavedTargetCaption();
+      renderOrderHistory();
       updateSummary();
-      fetchLiveUsdToIdr(true);
+      fetchLiveUsdToIdr(false);
+      restoreConnectedWallet();
       if (activePaymentMethod === "mepass") {
         startIncomingMecWatcher();
       }
+      hideElsSplashScreen();
     });
 
-    window.addEventListener("pagehide", () => {
-      stopStatusPolling();
-      stopIncomingMecWatcher();
+    window.addEventListener("load", () => {
+      setTimeout(hideElsSplashScreen, 1200);
     });
-
-    updateSummary();
-    updateSavedTargetCaption();
-    renderOrderHistory();
-    fetchLiveUsdToIdr(true);
-    scheduleAutomaticRateSync();
-    if (activePaymentMethod === "mepass") {
-      startIncomingMecWatcher();
-    }
+    setTimeout(hideElsSplashScreen, 2500);
   </script>
+
   <script>
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
+    (function() {
+      const blockedKeys = new Set(["u", "s", "p", "c", "a", "x", "i", "j"]);
 
-    document.addEventListener("keydown", (e) => {
-      const key = (e.key || "").toLowerCase();
-      const isDevToolsShortcut =
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
-        (e.ctrlKey && ["u", "s"].includes(key)) ||
-        (e.metaKey && e.altKey && ["i", "j", "c"].includes(key)) ||
-        (e.metaKey && key === "u");
-
-      if (isDevToolsShortcut) {
+      document.addEventListener("contextmenu", function(e) {
         e.preventDefault();
-        e.stopPropagation();
-      }
-    });
+      }, { capture: true });
+
+      document.addEventListener("selectstart", function(e) {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        const isEditable = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
+        if (!isEditable) {
+          e.preventDefault();
+        }
+      }, { capture: true });
+
+      document.addEventListener("dragstart", function(e) {
+        e.preventDefault();
+      }, { capture: true });
+
+      document.addEventListener("keydown", function(e) {
+        const key = (e.key || "").toLowerCase();
+        const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+
+        if (key === "f12") {
+          e.preventDefault();
+          return false;
+        }
+        if (isCtrlOrMeta && e.shiftKey && (key === "i" || key === "j" || key === "c" || key === "k")) {
+          e.preventDefault();
+          return false;
+        }
+        if (isCtrlOrMeta && blockedKeys.has(key)) {
+          e.preventDefault();
+          return false;
+        }
+      }, { capture: true });
+    })();
   </script>
 </body>
 </html>
