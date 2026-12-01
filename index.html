@@ -5631,10 +5631,10 @@
 
       const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
 
-      if (statusEl) {
-        statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
-        statusEl.classList.add("connected");
-      }
+     if (statusEl) {
+  statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (EVM)`;
+  statusEl.classList.add("connected");
+}
 
       if (connectBtn) {
         connectBtn.textContent = t("connectedBtn");
