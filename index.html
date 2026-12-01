@@ -3116,6 +3116,8 @@
         evmRecipientMissingTitle: "Alamat Penerima EVM Belum Diatur",
         evmRecipientMissingBody: "Pengiriman langsung EVM (<code>eth_sendTransaction</code>) membutuhkan alamat penerima berformat <code>0x...</code>. Untuk alamat <code>me1...</code>, kirim lewat ME Pass / wallet Meta Earth lalu tempel hash atau tunggu deteksi otomatis.",
         walletTxRejectedTitle: "Transaksi Dibatalkan / Gagal",
+        walletPendingTitle: "Menunggu Konfirmasi di Ekstensi Wallet",
+        walletPendingBody: "Jendela persetujuan koneksi sudah terbuka di ikon ekstensi <strong>MetaMask / OKX Wallet</strong> (pojok kanan atas browser). Klik ikon ekstensi tersebut untuk menyetujui koneksi.",
         manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)",
         watcherTitleScanning: "Auto-Deteksi Transfer Masuk On-Chain",
         watcherTitleMatched: "Transfer MEC Masuk Terdeteksi On-Chain",
@@ -3373,6 +3375,8 @@
         evmRecipientMissingTitle: "EVM Recipient Not Configured",
         evmRecipientMissingBody: "Direct EVM <code>eth_sendTransaction</code> requires a <code>0x...</code> recipient address. For <code>me1...</code> addresses, send via ME Pass / Meta Earth wallet and paste or wait for auto-detection.",
         walletTxRejectedTitle: "Transaction Cancelled / Failed",
+        walletPendingTitle: "Waiting for Wallet Extension Approval",
+        walletPendingBody: "A connection approval prompt is already open in your <strong>MetaMask / OKX Wallet</strong> browser extension icon (top right). Click the extension icon to approve.",
         manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (or auto-detected)",
         watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
         watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain",
@@ -5019,12 +5023,16 @@ function selectCustomWalletNet(netValue, isActive, e) {
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
+          syncWalletConnectionFromProvider();
           syncMecPriceByUtc();
           fetchLiveUsdToIdr(true);
           if (activePaymentMethod === "mepass") {
             scanIncomingMecNow();
           }
         }
+      });
+      window.addEventListener("focus", () => {
+        syncWalletConnectionFromProvider();
       });
     }
 
@@ -5039,6 +5047,70 @@ function selectCustomWalletNet(netValue, isActive, e) {
       return null;
     }
 
+    let walletListenersAttached = false;
+
+    function applyDisconnectedWalletUi() {
+      const prevAddr = connectedAccount;
+      connectedAccount = null;
+      if (prevAddr && detectedSenderAddress && detectedSenderAddress.toLowerCase() === prevAddr.toLowerCase()) {
+        detectedSenderAddress = "";
+      }
+      safeStorageRemove(window.sessionStorage, "elsglobal_connected_wallet");
+
+      const statusEl = document.getElementById("walletStatus");
+      const connectBtn = document.getElementById("connectBtn");
+
+      if (statusEl) {
+        statusEl.textContent = t("walletDisconnected");
+        statusEl.classList.remove("connected");
+      }
+      if (connectBtn) {
+        connectBtn.textContent = t("connectBtn");
+        connectBtn.classList.remove("connected");
+        connectBtn.disabled = false;
+      }
+
+      if (activePaymentMethod === "mepass") {
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      }
+    }
+
+    function attachWalletProviderListeners(provider) {
+      if (!provider || typeof provider.on !== "function" || walletListenersAttached) return;
+      walletListenersAttached = true;
+
+      provider.on("accountsChanged", (accounts) => {
+        if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
+          applyConnectedWalletUi(accounts[0]);
+        } else {
+          applyDisconnectedWalletUi();
+        }
+      });
+
+      provider.on("disconnect", () => {
+        applyDisconnectedWalletUi();
+      });
+    }
+
+    async function syncWalletConnectionFromProvider() {
+      const walletInfo = getPreferredEvmProvider();
+      if (!walletInfo) {
+        if (connectedAccount) applyDisconnectedWalletUi();
+        return;
+      }
+      attachWalletProviderListeners(walletInfo.provider);
+      try {
+        const accounts = await walletInfo.provider.request({ method: "eth_accounts" });
+        if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
+          if (!connectedAccount || connectedAccount.toLowerCase() !== accounts[0].toLowerCase()) {
+            applyConnectedWalletUi(accounts[0]);
+          }
+        } else if (connectedAccount) {
+          applyDisconnectedWalletUi();
+        }
+      } catch (e) {}
+    }
+
     async function connectWallet() {
       const walletInfo = getPreferredEvmProvider();
       if (!walletInfo) {
@@ -5050,75 +5122,98 @@ function selectCustomWalletNet(netValue, isActive, e) {
         return;
       }
 
+      attachWalletProviderListeners(walletInfo.provider);
+
       const connectBtn = document.getElementById("connectBtn");
       if (connectBtn) connectBtn.disabled = true;
 
       try {
+        const existingAccounts = await walletInfo.provider.request({ method: "eth_accounts" });
+        if (Array.isArray(existingAccounts) && existingAccounts.length > 0 && existingAccounts[0]) {
+          applyConnectedWalletUi(existingAccounts[0]);
+          return;
+        }
+
         const accounts = await walletInfo.provider.request({
           method: "eth_requestAccounts"
         });
         if (Array.isArray(accounts) && accounts[0]) {
           applyConnectedWalletUi(accounts[0]);
+        } else {
+          applyDisconnectedWalletUi();
         }
       } catch (err) {
-        const msg = err && err.message ? escapeHtml(err.message) : t("verifyErrGeneric");
-        showElsAlert(
-          t("walletTxRejectedTitle"),
-          `<strong>${escapeHtml(walletInfo.label)}:</strong> ${msg}`,
-          { type: "warning", okLabel: t("modalCloseBtn") }
-        );
+        const rawMsg = err && err.message ? String(err.message) : t("verifyErrGeneric");
+        if (err && (err.code === -32002 || /already pending/i.test(rawMsg))) {
+          showElsAlert(
+            t("walletPendingTitle"),
+            t("walletPendingBody"),
+            { type: "info", okLabel: t("modalOkLabel") }
+          );
+        } else {
+          showElsAlert(
+            t("walletTxRejectedTitle"),
+            `<strong>${escapeHtml(walletInfo.label)}:</strong> ${escapeHtml(rawMsg)}`,
+            { type: "warning", okLabel: t("modalCloseBtn") }
+          );
+        }
       } finally {
         if (connectBtn) connectBtn.disabled = false;
       }
     }
 
     async function restoreConnectedWallet() {
-      const savedAddr = safeStorageGet(window.sessionStorage, "elsglobal_connected_wallet");
-      if (savedAddr) {
-        applyConnectedWalletUi(savedAddr);
+      const walletInfo = getPreferredEvmProvider();
+      if (!walletInfo) {
+        applyDisconnectedWalletUi();
+        return;
       }
 
-      const walletInfo = getPreferredEvmProvider();
-      if (!walletInfo) return;
+      attachWalletProviderListeners(walletInfo.provider);
 
       try {
         const accounts = await walletInfo.provider.request({ method: "eth_accounts" });
-        if (Array.isArray(accounts) && accounts[0]) {
+        if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
           applyConnectedWalletUi(accounts[0]);
+        } else {
+          applyDisconnectedWalletUi();
         }
-      } catch (e) {}
+      } catch (e) {
+        applyDisconnectedWalletUi();
+      }
     }
 
     function applyConnectedWalletUi(account) {
-  const statusEl = document.getElementById("walletStatus");
-  const connectBtn = document.getElementById("connectBtn");
-  if (!account) return;
+      const statusEl = document.getElementById("walletStatus");
+      const connectBtn = document.getElementById("connectBtn");
+      if (!account) {
+        applyDisconnectedWalletUi();
+        return;
+      }
 
-  connectedAccount = account;
-  if (!detectedSenderAddress) {
-    detectedSenderAddress = account;
-  }
+      connectedAccount = account;
+      if (!detectedSenderAddress) {
+        detectedSenderAddress = account;
+      }
 
-  try {
-    safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", account);
-  } catch (e) {}
+      safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", account);
 
-  const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+      const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
 
-  if (statusEl) {
-    statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
-    statusEl.classList.add("connected");
-  }
+      if (statusEl) {
+        statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+        statusEl.classList.add("connected");
+      }
 
-  if (connectBtn) {
-    connectBtn.textContent = t("connectedBtn");
-    connectBtn.classList.add("connected");
-  }
+      if (connectBtn) {
+        connectBtn.textContent = t("connectedBtn");
+        connectBtn.classList.add("connected");
+      }
 
-  if (activePaymentMethod === "mepass") {
-    renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
-  }
-}
+      if (activePaymentMethod === "mepass") {
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      }
+    }
 
     function saveOrderHistory(entry) {
       try {
