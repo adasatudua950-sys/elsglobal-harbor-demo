@@ -2681,7 +2681,7 @@
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
                   </div>
                   <div class="hash-row">
-                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" />
+                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" oninput="handleManualTxHashInput(this)" />
                     <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
                   </div>
                   <button type="button" id="btnSendViaWalletMepass" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('manualTxHash')">
@@ -3095,7 +3095,7 @@
         swapLockedNetBody: "Saat ini jaringan aktif untuk penukaran adalah <strong>ME Network (MEC)</strong> dan <strong>BEP-20 (BSC)</strong>. Jaringan lainnya belum diaktifkan.",
         swapInvalidBep20AddrTitle: "Alamat Tujuan Tidak Valid",
         swapInvalidBep20AddrBody: "Masukkan alamat tujuan yang valid sesuai jaringan terpilih: <strong>me1...</strong> untuk ME Network atau <strong>0x...</strong> (42 karakter hex) untuk BEP-20.",
-        swapDestHintIdle: "Format ME Network: diawali me1... atau BEP-20 (0x... + 40 hex)",
+        swapDestHintIdle: "Pilih jaringan wallet lalu tempel alamat me1... (ME Network) atau 0x... (BEP-20)",
         swapDestHintValid: "✓ Alamat wallet tujuan valid",
         swapDestHintInvalid: "⚠ Masukkan alamat me1... (ME Network) atau 0x... 42 hex (BEP-20)",
         swapReceivePrefix: "Terima Bersih",
@@ -3354,7 +3354,7 @@
         swapLockedNetBody: "Currently active networks for swaps are <strong>ME Network (MEC)</strong> and <strong>BEP-20 (BSC)</strong>. Other networks are not enabled yet.",
         swapInvalidBep20AddrTitle: "Invalid Destination Address",
         swapInvalidBep20AddrBody: "Enter a valid destination address for the selected network: <strong>me1...</strong> for ME Network or <strong>0x...</strong> (42 hex chars) for BEP-20.",
-        swapDestHintIdle: "ME Network format: starts with me1... or BEP-20 (0x... + 40 hex)",
+        swapDestHintIdle: "Select wallet network then paste me1... (ME Network) or 0x... (BEP-20) address",
         swapDestHintValid: "✓ Valid destination wallet address",
         swapDestHintInvalid: "⚠ Enter a me1... (ME Network) or 0x... 42-hex (BEP-20) address",
         swapReceivePrefix: "Net Receive",
@@ -4481,6 +4481,17 @@
       await copyTextSafe(detectedSenderAddress);
     }
 
+    function handleManualTxHashInput(inputEl) {
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      if (!val && inputEl.dataset.autoDetected === "1") {
+        inputEl.dataset.autoDetected = "0";
+        detectedIncomingTxHash = "";
+        detectedSenderAddress = "";
+        renderWatcherState(false);
+      }
+    }
+
     function pasteTxHash() {
       const inputEl = document.getElementById("manualTxHash");
       if (!inputEl) return;
@@ -4692,7 +4703,7 @@
     }
 
     function resetIncomingWatcherBaseline() {
-      watcherSessionStartedAt = Date.now();
+      watcherSessionStartedAt = Date.now() - 2000;
       detectedSenderAddress = "";
       detectedIncomingTxHash = "";
       const manualInput = document.getElementById("manualTxHash");
@@ -4779,7 +4790,7 @@
               if (!hash) continue;
 
               const tsMs = resp?.timestamp ? Date.parse(resp.timestamp) : 0;
-              if (tsMs && tsMs < watcherSessionStartedAt - 15000) continue;
+              if (!tsMs || tsMs < watcherSessionStartedAt) continue;
 
               const parsed = extractSenderAndAmountFromTx({ tx: txItem, tx_response: resp }, merchantAddr);
               const expected = Number(currentExpectedMecAmount || 0);
@@ -4803,7 +4814,7 @@
               const toAddr = String(item?.to?.hash || "").trim().toLowerCase();
               const tsMs = item?.timestamp ? Date.parse(item.timestamp) : 0;
               if (!hash || toAddr !== merchantAddr.toLowerCase()) continue;
-              if (tsMs && tsMs < watcherSessionStartedAt - 15000) continue;
+              if (!tsMs || tsMs < watcherSessionStartedAt) continue;
 
               if (!seenIncomingTxSet.has(hash)) {
                 seenIncomingTxSet.add(hash);
@@ -4829,11 +4840,13 @@
         detectedIncomingTxHash = found.txHash;
         detectedSenderAddress = found.sender || "";
         const manualInput = document.getElementById("manualTxHash");
-        if (manualInput && !manualInput.value.trim()) {
+        if (manualInput) {
           manualInput.value = found.txHash;
           manualInput.dataset.autoDetected = "1";
         }
         renderWatcherState(true);
+      } else if (!detectedIncomingTxHash && !detectedSenderAddress) {
+        renderWatcherState(false);
       }
     }
 
@@ -5250,9 +5263,6 @@
       }
 
       connectedAccount = account;
-      if (!detectedSenderAddress) {
-        detectedSenderAddress = account;
-      }
 
       safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", account);
 
@@ -5856,7 +5866,7 @@
           : `Jalur 2 — ME Hub Testnet (${LOCKED_CHAIN_ID})`;
       }
 
-      const senderAddress = detectedSenderAddress || connectedAccount || "-";
+      const senderAddress = detectedSenderAddress || "-";
 
       const orderPayload = {
         timestamp: new Date().toISOString(),
