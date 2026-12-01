@@ -4815,26 +4815,100 @@
     }
 
     // Web3 provider and transaction helpers
+    function isEvmProviderLike(p) {
+      return Boolean(p && typeof p.request === "function");
+    }
+
+    function getMetaEarthCandidateProviders() {
+      const candidates = [];
+      const seen = new Set();
+
+      const addCandidate = (prov, label) => {
+        if (!isEvmProviderLike(prov) || seen.has(prov)) return;
+        seen.add(prov);
+        candidates.push({ provider: prov, label });
+      };
+
+      // 1. Cek properti window umum yang sering dipakai wallet ekosistem / Meta Earth
+      const directKeys = Object.keys(window).filter((key) => {
+        const low = key.toLowerCase();
+        return (
+          low.includes("metaearth") ||
+          low.includes("meta_earth") ||
+          low.includes("earth") ||
+          low.includes("mepass") ||
+          low.includes("me_wallet") ||
+          low.includes("mewallet")
+        );
+      });
+
+      for (const key of directKeys) {
+        const val = window[key];
+        if (!val) continue;
+        if (isEvmProviderLike(val)) {
+          addCandidate(val, `Meta Earth Wallet (${key})`);
+        } else if (val.provider && isEvmProviderLike(val.provider)) {
+          addCandidate(val.provider, `Meta Earth Wallet (${key}.provider)`);
+        } else if (val.ethereum && isEvmProviderLike(val.ethereum)) {
+          addCandidate(val.ethereum, `Meta Earth Wallet (${key}.ethereum)`);
+        }
+      }
+
+      // 2. Cek di dalam window.ethereum.providers jika ada flag khusus Meta Earth
+      if (window.ethereum && Array.isArray(window.ethereum.providers)) {
+        for (const p of window.ethereum.providers) {
+          if (!isEvmProviderLike(p)) continue;
+          const flags = Object.keys(p).join(" ").toLowerCase();
+          if (
+            p.isMetaEarth ||
+            p.isMEWallet ||
+            flags.includes("metaearth") ||
+            flags.includes("earth")
+          ) {
+            addCandidate(p, "Meta Earth Wallet");
+          }
+        }
+      }
+
+      return candidates;
+    }
+
     function getPreferredEvmProvider() {
-      if (window.okxwallet && typeof window.okxwallet.request === "function") {
+      // Prioritaskan Meta Earth bila tersedia di window
+      const meCandidates = getMetaEarthCandidateProviders();
+      if (meCandidates.length > 0) {
+        return meCandidates[0];
+      }
+
+      if (window.okxwallet && isEvmProviderLike(window.okxwallet)) {
         return { provider: window.okxwallet, label: "OKX Wallet" };
       }
+
       if (window.ethereum && Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
         const okxProv = window.ethereum.providers.find(p => p && p.isOkxWallet);
-        if (okxProv && typeof okxProv.request === "function") {
+        if (isEvmProviderLike(okxProv)) {
           return { provider: okxProv, label: "OKX Wallet" };
         }
         const mmProv = window.ethereum.providers.find(p => p && p.isMetaMask);
-        if (mmProv && typeof mmProv.request === "function") {
+        if (isEvmProviderLike(mmProv)) {
           return { provider: mmProv, label: "MetaMask" };
         }
       }
-      if (window.ethereum && typeof window.ethereum.request === "function") {
+
+      if (window.ethereum && isEvmProviderLike(window.ethereum)) {
         return {
           provider: window.ethereum,
           label: window.ethereum.isOkxWallet ? "OKX Wallet" : "MetaMask / Web3"
         };
       }
+
+      // Debug info di console untuk melihat key window apa saja yang muncul saat Meta Earth aktif
+      const debugKeys = Object.keys(window).filter((k) => {
+        const low = k.toLowerCase();
+        return low.includes("eth") || low.includes("wallet") || low.includes("meta") || low.includes("earth") || low.includes("me");
+      });
+      console.warn("[ELS Wallet Debug] Tidak ada provider cocok. Window keys:", debugKeys);
+
       return null;
     }
 
