@@ -2,657 +2,587 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ElsGlobal × Meta Earth — Kasir Digital & Penukaran MEC</title>
-  <meta name="theme-color" content="#0b111e" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElsGlobal × Meta Earth — Kasir Digital &amp; Penukaran MEC</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
     :root {
-      --bg: #080c14;
-      --top-black: #04060a;
-      --card: #11192b;
-      --card-2: #151e33;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(124, 145, 200, 0.2);
+      --bg-dark: #070b14;
+      --bg-card: #0e1626;
+      --bg-card-2: #131f35;
       --accent: #1dd3f8;
-      --accent-2: #6c7cff;
-      --warning: #f59e0b;
+      --accent-2: #3b82f6;
+      --text: #e6f1ff;
+      --muted: #93a4bc;
+      --border: rgba(29, 211, 248, 0.24);
+      --ok: #10b981;
+      --warn: #f59e0b;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-
-    @keyframes spinLogo3D {
-      0% { transform: rotateY(0deg); }
-      100% { transform: rotateY(360deg); }
-    }
-
-    @keyframes splashPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow:
-          0 0 28px rgba(29, 211, 248, 0.36),
-          0 0 60px rgba(108, 124, 255, 0.22);
-      }
-      50% {
-        transform: scale(1.03);
-        box-shadow:
-          0 0 36px rgba(29, 211, 248, 0.52),
-          0 0 74px rgba(108, 124, 255, 0.32);
-      }
-    }
-
-    @keyframes splashBarMove {
-      0% { transform: translateX(-65%); }
-      50% { transform: translateX(35%); }
-      100% { transform: translateX(135%); }
-    }
-
-    html {
-      background-color: #0b111e;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image: radial-gradient(circle at top right, rgba(29, 211, 248, 0.08), transparent 45%),
-                        radial-gradient(circle at top left, rgba(108, 124, 255, 0.1), transparent 45%);
+      background: radial-gradient(circle at top, #10203a 0%, var(--bg-dark) 58%);
       color: var(--text);
       min-height: 100vh;
-      padding: 0 14px 20px 14px;
-      overflow-x: clip;
+      padding: 20px 14px 48px;
     }
 
-    .els-splash-screen {
+    .els-splash {
       position: fixed;
       inset: 0;
-      z-index: 10000;
+      z-index: 9999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(29, 211, 248, 0.16), transparent 52%),
-        radial-gradient(circle at 50% 62%, rgba(108, 124, 255, 0.14), transparent 58%),
-        rgba(5, 9, 18, 0.94);
-      backdrop-filter: blur(8px);
+      gap: 14px;
+      background: radial-gradient(circle at top, #122442 0%, #070b14 68%);
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
-    .els-splash-screen.is-hidden {
+    .els-splash.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .els-splash-logo-frame {
-      width: 156px;
-      height: 156px;
-      border-radius: 34px;
-      padding: 4px;
-      background: linear-gradient(135deg, #7ee8ff, var(--accent-2), var(--accent));
-      border: 1.5px solid rgba(126, 232, 255, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      animation: splashPulse 2.4s ease-in-out infinite;
-    }
-
-    .els-splash-logo-frame img {
-      width: 100%;
-      height: 100%;
-      border-radius: 30px;
+    .els-splash-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(29, 211, 248, 0.5);
+      box-shadow: 0 0 28px rgba(29, 211, 248, 0.25);
       object-fit: cover;
-      display: block;
-      background: #080c14;
+      animation: elsSplashPulse 1.5s ease-in-out infinite;
     }
 
     .els-splash-title {
-      margin-top: 22px;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.6px;
       color: var(--text);
-      text-align: center;
     }
 
     .els-splash-sub {
-      margin-top: 6px;
-      font-size: 13px;
-      color: #cbd5e1;
-      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    .els-splash-progress {
-      margin-top: 20px;
-      width: 220px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.22);
-      overflow: hidden;
-      position: relative;
+    .els-splash-spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(29, 211, 248, 0.22);
+      border-top-color: var(--accent);
+      animation: elsSpin 0.8s linear infinite;
     }
 
-    .els-splash-progress::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 55%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      animation: splashBarMove 1.2s ease-in-out infinite;
+    @keyframes elsSplashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes elsSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
     }
 
     .top-status-header {
-      width: 100%;
-      margin: 0 0 10px 0;
-      padding-top: calc(10px + env(safe-area-inset-top));
-      padding-bottom: 6px;
-      background: transparent;
-      border-bottom: none;
-      box-shadow: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .top-status-header.is-malam {
-      background: transparent;
-      border-bottom: none;
-      box-shadow: none;
-    }
-
-    .top-status-inner {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 0;
-      min-width: 0;
+      background: linear-gradient(135deg, rgba(16, 34, 62, 0.94), rgba(11, 22, 41, 0.96));
+      border: 1px solid rgba(29, 211, 248, 0.28);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .top-status-header.is-malam {
+      background: linear-gradient(135deg, rgba(11, 19, 38, 0.96), rgba(18, 28, 56, 0.94));
+      border-color: rgba(125, 211, 252, 0.34);
+      box-shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
     }
 
     .greeting-block {
-      flex: 1 1 260px;
-      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .greeting-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.01em;
       color: var(--text);
-      line-height: 1.3;
+      letter-spacing: 0.2px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .greeting-sub {
-      margin-top: 3px;
-      font-size: 11.5px;
-      color: #cbd5e1;
+      font-size: 12px;
+      color: var(--muted);
       line-height: 1.45;
-      overflow-wrap: anywhere;
     }
 
-    .lang-switch-wrap {
+    .lang-switch-group {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px;
+      background: rgba(7, 13, 25, 0.85);
+      border: 1px solid rgba(29, 211, 248, 0.26);
       border-radius: 999px;
-      background: rgba(17, 25, 43, 0.92);
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      flex-shrink: 0;
+      padding: 3px;
     }
 
     .lang-btn {
-      padding: 5px 10px;
-      border-radius: 999px;
+      border: none;
       background: transparent;
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
-      border: none;
+      padding: 5px 10px;
+      border-radius: 999px;
       cursor: pointer;
-      white-space: nowrap;
-      line-height: 1.1;
+      transition: 0.18s ease;
     }
 
     .lang-btn.active {
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      color: #050b14;
-      box-shadow: 0 2px 10px rgba(29, 211, 248, 0.28);
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      min-width: 0;
+      background: rgba(29, 211, 248, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(29, 211, 248, 0.45);
     }
 
     .topbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
       flex-wrap: wrap;
-      background: linear-gradient(180deg, rgba(30, 43, 72, 0.96), rgba(13, 20, 36, 0.99));
-      border: 1.5px solid rgba(29, 211, 248, 0.45);
-      border-top-color: rgba(126, 232, 255, 0.65);
-      border-radius: 18px;
-      padding: 16px 18px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: rgba(14, 22, 38, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
       margin-bottom: 18px;
-      box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.48),
-        0 0 16px rgba(29, 211, 248, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 -2px 0 rgba(4, 7, 13, 0.65);
+      backdrop-filter: blur(8px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1 1 260px;
+      gap: 14px;
     }
 
-    .logo-card {
-      width: 48px;
-      min-width: 48px;
-      max-width: 48px;
-      height: 48px;
-      min-height: 48px;
-      max-height: 48px;
-      aspect-ratio: 1 / 1;
+    .brand-logo {
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
-      padding: 2.5px;
-      background: linear-gradient(135deg, #7ee8ff, var(--accent-2), var(--accent));
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow:
-        0 6px 14px rgba(0, 0, 0, 0.5),
-        0 0 12px rgba(29, 211, 248, 0.28),
-        inset 0 1px 1px rgba(255, 255, 255, 0.45);
-      flex: 0 0 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      animation: spinLogo3D 15s linear infinite;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    .logo-card img {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 11.5px;
       object-fit: cover;
-      display: block;
-      background: #080c14;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.18);
-    }
-
-    .brand-text {
-      min-width: 0;
-      flex: 1 1 auto;
+      border: 1.5px solid rgba(29, 211, 248, 0.55);
+      background: #091120;
+      box-shadow: 0 0 18px rgba(29, 211, 248, 0.22);
+      flex-shrink: 0;
     }
 
     .brand h1 {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.01em;
-      overflow-wrap: anywhere;
+      letter-spacing: 0.4px;
     }
 
     .brand p {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
-      overflow-wrap: anywhere;
+      margin-top: 2px;
     }
 
     .early-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       margin-top: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      max-width: 100%;
-      overflow-wrap: anywhere;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a5f3fc;
+      background: rgba(29, 211, 248, 0.12);
+      border: 1px solid rgba(29, 211, 248, 0.36);
     }
 
     .wallet-box {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
-      min-width: 0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 640px) {
-  body { padding: 0 10px 14px 10px; }
-  .top-status-header { margin: 0 0 8px 0; }
-  .top-status-inner {
-    padding: 0;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .greeting-block {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .greeting-title { font-size: 14px; }
-  .greeting-sub {
-    font-size: 11px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .lang-switch-wrap {
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-  .topbar { padding: 14px; }
-  .brand h1 { font-size: 16px; }
-  .wallet-box { width: 100%; flex-wrap: nowrap; gap: 8px; }
-  .status-pill {
-    font-size: 11px;
-    padding: 6px 10px;
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .btn-secondary {
-    padding: 8px 10px;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-}
-
-    .status-pill {
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(11, 16, 28, 0.85);
-      border: 1px solid var(--border);
+    .wallet-status {
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       color: var(--muted);
-      white-space: nowrap;
     }
 
-    .status-pill.connected {
+    .wallet-status.connected {
       color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
     }
 
-    button, a.menu-card, a.mepass-reg-banner, a.playstore-note, a.social-pill {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.14s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      text-decoration: none;
-    }
-
-    button, a.mepass-reg-banner {
+    .btn {
       border: none;
-    }
-
-    button:active, a.menu-card:active, a.mepass-reg-banner:active, a.playstore-note:active, a.social-pill:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      padding: 9px 14px;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid rgba(29, 211, 248, 0.32);
-      border-radius: 12px;
+      border-radius: 10px;
+      padding: 10px 15px;
       font-size: 13px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
     }
 
     .btn-primary {
-      width: 100%;
-      max-width: 100%;
-      padding: 14px 18px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      color: #050b14;
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 14px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(29, 211, 248, 0.22);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101d;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    .btn-reset {
-      width: 100%;
-      padding: 10px 14px;
-      margin-top: 10px;
-      background: var(--card-2);
-      color: var(--accent);
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      font-size: 12px;
-      border-radius: 10px;
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
-      width: 100%;
-      min-width: 0;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
       .grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
+        grid-template-columns: 1fr;
       }
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(17, 25, 43, 0.94), rgba(12, 18, 31, 0.98));
+      background: rgba(14, 22, 38, 0.92);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
-      min-width: 0;
-      max-width: 100%;
-      overflow-x: clip;
-    }
-
-    @media (min-width: 721px) {
-      .card {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .card {
-        padding: 15px 13px;
-        border-radius: 16px;
-      }
     }
 
     .card h2 {
-      font-size: 15px;
+      font-size: 16px;
       margin-bottom: 14px;
-      color: var(--text);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
+      color: var(--accent);
     }
 
     .field {
       margin-bottom: 14px;
-      min-width: 0;
-      max-width: 100%;
     }
 
-    #checkoutActiveArea {
-      margin-bottom: 10px;
-    }
-
-    #serviceMenuSection {
-      margin-top: 4px;
-    }
-
-    #serviceMenuSection > label {
-      margin-bottom: 10px;
-    }
-
-    .hidden-ui {
+    .field.hidden-ui {
       display: none !important;
-    }
-
-    #customerIdField,
-    #customerIdField.show {
-      display: none !important;
-    }
-
-    .saved-target-caption {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #93c5fd;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-
-    .rate-meta-caption {
-      margin-top: 5px;
-      font-size: 10.5px;
-      color: #cbd5e1;
-      line-height: 1.4;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      color: #cbd5e1;
+      font-size: 12.5px;
+      color: var(--muted);
       margin-bottom: 6px;
-      overflow-wrap: anywhere;
     }
 
-    .net-notice-caption {
-      margin-top: 5px;
-      font-size: 11px;
-      color: #fcd34d;
-      line-height: 1.4;
-    }
-
-    /* Custom ElsGlobal Wallet Network Dropdown (PC & Mobile unified, no native select) */
-    .els-custom-dropdown {
-      position: relative;
+    input, select {
       width: 100%;
-      min-width: 0;
-      user-select: none;
-    }
-
-    .els-dd-trigger {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(29, 211, 248, 0.42);
-      background: linear-gradient(180deg, rgba(21, 30, 51, 0.96), rgba(12, 18, 32, 0.99));
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: var(--bg-card-2);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .field-hint-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      text-align: left;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
-    .els-dd-trigger:hover,
-    .els-custom-dropdown.is-open .els-dd-trigger {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(29, 211, 248, 0.18), 0 6px 16px rgba(0, 0, 0, 0.42);
+    .field-hint-row strong {
+      color: #bae6fd;
+      font-weight: 700;
     }
 
-    .els-dd-trigger-left {
+    .service-menu-section {
+      margin-top: 10px;
+      margin-bottom: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(19, 31, 53, 0.72);
+      border: 1px solid rgba(29, 211, 248, 0.2);
+    }
+
+    .service-menu-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      min-width: 0;
-      flex: 1 1 auto;
+      margin-bottom: 10px;
     }
 
-    .els-dd-chain-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
-      flex-shrink: 0;
-    }
-
-    .els-dd-trigger-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: #f8fafc;
-    }
-
-    .els-dd-tag-active {
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .els-dd-chevron {
-      color: var(--accent);
+    .service-menu-label {
       font-size: 12px;
-      flex-shrink: 0;
-      transition: transform 0.18s ease;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.2px;
     }
 
-    .els-custom-dropdown.is-open .els-dd-chevron {
-      transform: rotate(180deg);
+    .service-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .service-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .service-card-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(11, 20, 36, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .service-card-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.14);
+    }
+
+    .service-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .service-card-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(29, 211, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(29, 211, 248, 0.35);
+    }
+
+    .service-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .service-card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .service-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .service-card-item.is-coming-soon {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(11, 20, 36, 0.62);
+      opacity: 0.88;
+    }
+
+    .service-card-item.is-coming-soon .service-card-badge {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .service-card-item.is-coming-soon .service-card-foot {
+      color: #93a4bc;
+    }
+
+    .service-card-item.is-highlight-swap {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.11), rgba(11, 20, 36, 0.94));
+    }
+
+    .service-card-item.is-highlight-swap .service-card-badge {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .swap-inline-box {
+      display: none;
+      margin-top: 12px;
+      margin-bottom: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+
+    .swap-inline-box.show {
+      display: block;
+    }
+
+    .swap-inline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swap-inline-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .btn-close-swap {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(11, 20, 36, 0.85);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .coin-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .coin-toggle-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(11, 20, 36, 0.85);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .coin-toggle-btn.active {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    .swap-bep20-notice {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .els-custom-dropdown {
+      position: relative;
+    }
+
+    .els-dd-trigger {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(29, 211, 248, 0.34);
+      background: linear-gradient(180deg, #13223b 0%, #0d182b 100%);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .els-dd-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .els-dd-pill-on {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .els-dd-pill-off {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
     .els-dd-menu {
@@ -661,13 +591,12 @@
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      z-index: 250;
-      padding: 6px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, rgba(19, 28, 48, 0.99), rgba(9, 14, 25, 0.99));
-      border: 1.5px solid rgba(29, 211, 248, 0.48);
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.68), 0 0 18px rgba(29, 211, 248, 0.16);
-      backdrop-filter: blur(10px);
+      z-index: 40;
+      background: #0c1628;
+      border: 1px solid rgba(29, 211, 248, 0.38);
+      border-radius: 11px;
+      padding: 5px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
     }
 
     .els-custom-dropdown.is-open .els-dd-menu {
@@ -676,1629 +605,62 @@
 
     .els-dd-option {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
+      border: none;
       background: transparent;
-      border: 1px solid transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      margin-bottom: 3px;
-    }
-
-    .els-dd-option:last-child {
-      margin-bottom: 0;
-    }
-
-    .els-dd-option.is-active {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.42);
-      color: #ecfdf5;
-    }
-
-    .els-dd-option.is-active:hover {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: #6ee7b7;
-    }
-
-    .els-dd-option.is-disabled {
-      opacity: 0.56;
-      background: rgba(11, 16, 28, 0.55);
-      border-color: rgba(124, 145, 200, 0.12);
-      color: #94a3b8;
-    }
-
-    .els-dd-option.is-disabled:hover {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.06);
-    }
-
-    .els-dd-opt-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .els-dd-opt-name {
-      font-size: 11.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .els-dd-pill-on {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .els-dd-pill-off {
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(100, 116, 139, 0.16);
-      color: #94a3b8;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    input, select {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
       color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    input[readonly] {
-      background: rgba(11, 16, 28, 0.85);
-      color: #bae6fd;
-      border-color: rgba(29, 211, 248, 0.25);
-      cursor: not-allowed;
-    }
-
-    a.explorer-link-box {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      background: rgba(11, 16, 28, 0.85);
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      text-align: left;
     }
 
-    a.explorer-link-box:hover,
-    a.explorer-link-box:focus-visible {
-      border-color: var(--accent);
-      background: rgba(21, 30, 51, 0.92);
-      box-shadow: 0 0 0 2px rgba(29, 211, 248, 0.16);
-      outline: none;
-      text-decoration: none;
-    }
-
-    a.explorer-link-box span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-
-    a.explorer-link-box i {
-      font-size: 12px;
-      flex-shrink: 0;
-      text-decoration: none;
-    }
-
-    .net-param-group {
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: rgba(8, 12, 20, 0.58);
-      border: 1px solid rgba(124, 145, 200, 0.2);
-      margin-bottom: 12px;
-    }
-
-    .net-param-group.is-mainnet {
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-
-    .net-param-group-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .net-badge-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(29, 211, 248, 0.14);
-      border: 1px solid rgba(29, 211, 248, 0.36);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .net-badge-pill.is-mainnet {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-    }
-
-    .net-param-group .field:last-child {
-      margin-bottom: 0;
-    }
-
-    .net-links-inline {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 5px;
-      margin-top: 8px;
-      font-size: 10px;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .net-links-inline a {
-      color: var(--accent);
-      text-decoration: underline;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .net-links-inline span {
-      flex-shrink: 0;
-      opacity: 0.75;
-    }
-
-    .jalur2-net-switch {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 9px;
-      padding: 4px;
-      border-radius: 10px;
-      background: rgba(8, 12, 20, 0.85);
-      border: 1px solid rgba(124, 145, 200, 0.2);
-    }
-
-    .jalur2-net-btn {
-      padding: 6px 6px;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 700;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @media (max-width: 380px) {
-      .jalur2-net-btn {
-        font-size: 9px;
-        padding: 6px 4px;
-      }
-    }
-
-    .jalur2-net-btn.active {
-      background: rgba(29, 211, 248, 0.18);
-      color: #7ee8ff;
-      border: 1px solid rgba(29, 211, 248, 0.42);
-    }
-
-    .jalur2-net-btn.active.is-mainnet {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-
-    input:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(29, 211, 248, 0.16);
-    }
-
-    input[readonly]:focus {
-      border-color: rgba(29, 211, 248, 0.25);
-      box-shadow: none;
-    }
-
-    .service-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 10px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    @media (max-width: 480px) {
-      .service-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    a.menu-card,
-    a.menu-card.featured {
-      background: var(--card-2);
-      border: 1.5px solid #1dd3f8;
-      box-shadow: 0 0 14px rgba(29, 211, 248, 0.28), inset 0 0 8px rgba(29, 211, 248, 0.08);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: var(--text);
-      min-width: 0;
-    }
-
-    a.menu-card.menu-card-compact {
-      background: linear-gradient(135deg, rgba(21, 30, 51, 0.96), rgba(16, 185, 129, 0.12));
-      border: 1.5px solid rgba(16, 185, 129, 0.65);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.2), inset 0 0 8px rgba(29, 211, 248, 0.08);
-      padding: 10px 11px;
-    }
-
-    a.menu-card.menu-card-compact:hover {
-      border-color: #6ee7b7;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.36), inset 0 0 10px rgba(29, 211, 248, 0.12);
-    }
-
-    a.menu-card.menu-card-compact .menu-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-
-    a.menu-card.menu-card-compact .menu-title {
-      font-size: 12px;
-    }
-
-    a.menu-card.menu-card-compact .menu-sub {
-      font-size: 10px;
-      margin-bottom: 8px;
-    }
-
-    .menu-badge.coming-soon {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.38);
-    }
-
-    .menu-ready.coming-soon {
-      color: #fcd34d;
-    }
-
-    a.menu-card.is-coming-soon {
-      opacity: 0.92;
-      border-style: dashed;
-      border-color: rgba(245, 158, 11, 0.55);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.14), inset 0 0 8px rgba(245, 158, 11, 0.05);
-    }
-
-    a.menu-card.is-coming-soon:hover {
-      border-color: #fbbf24;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28), inset 0 0 10px rgba(245, 158, 11, 0.08);
-    }
-
-    a.menu-card.menu-card-compact .menu-foot {
-      padding-top: 6px;
-      font-size: 10px;
-    }
-
-    .stablecoin-box {
-      display: none;
-      margin-bottom: 14px;
-      padding: 13px;
-      border-radius: 14px;
-      background: rgba(8, 12, 20, 0.72);
-      border: 1px solid rgba(16, 185, 129, 0.42);
-    }
-
-    .stablecoin-box.show {
-      display: block;
-    }
-
-    .stablecoin-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(124, 145, 200, 0.18);
-    }
-
-    .stablecoin-head-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #6ee7b7;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-close-swap {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(21, 30, 51, 0.9);
-      border: 1px solid rgba(124, 145, 200, 0.3);
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .btn-close-swap:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .coin-toggle-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .coin-toggle-btn {
-      padding: 9px 10px;
-      border-radius: 11px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .coin-toggle-btn.active {
-      border-color: #10b981;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(29, 211, 248, 0.14));
-      color: #ecfdf5;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
-    }
-
-    .swap-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 480px) {
-      .swap-grid-2 {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .swap-calc-pill {
-      margin-top: 8px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      font-size: 12px;
-      color: #d1fae5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    a.menu-card:hover,
-    a.menu-card.featured:hover {
-      border-color: #7ee8ff;
-      box-shadow: 0 0 20px rgba(29, 211, 248, 0.48), inset 0 0 12px rgba(29, 211, 248, 0.14);
-      transform: translateY(-2px);
-    }
-
-    .menu-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .menu-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(29, 211, 248, 0.14);
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .menu-badge {
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.32);
-      white-space: nowrap;
-    }
-
-    .menu-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 2px;
-      line-height: 1.3;
-    }
-
-    .menu-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .menu-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 8px;
-      border-top: 1px solid rgba(124, 145, 200, 0.14);
-      font-size: 10.5px;
-    }
-
-    .menu-ready {
-      color: #6ee7b7;
-      font-weight: 600;
-    }
-
-    .menu-go {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .mepass-reg-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(108, 124, 255, 0.14), rgba(29, 211, 248, 0.11));
-      border: 1px solid rgba(29, 211, 248, 0.34);
-      color: var(--text);
-      min-width: 0;
-    }
-
-    .mepass-reg-banner:hover {
-      border-color: var(--accent);
-      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.14);
-      transform: translateY(-1px);
-    }
-
-    .mepass-reg-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .mepass-reg-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: rgba(29, 211, 248, 0.15);
-      border: 1px solid rgba(29, 211, 248, 0.38);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-
-    .mepass-reg-text {
-      min-width: 0;
-      line-height: 1.35;
-    }
-
-    .mepass-reg-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      display: block;
-    }
-
-    .mepass-reg-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-      display: block;
-      overflow-wrap: anywhere;
-    }
-
-    .mepass-reg-cta {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .selected-banner {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      font-size: 12px;
-      color: #a7f3d0;
-    }
-
-    .selected-banner.show {
-      display: block;
-    }
-
-    .summary-box {
-      background: rgba(8, 12, 20, 0.65);
-      border: 1px solid rgba(108, 124, 255, 0.25);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.72;
-      margin-bottom: 14px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .summary-row > span:first-child {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .summary-row > :last-child {
-      text-align: right;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .utility-note {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(124, 145, 200, 0.22);
-      font-size: 11px;
-      color: #6ee7b7;
-      line-height: 1.45;
-    }
-
-    .method-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .method-btn {
-      padding: 10px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      font-size: 12px;
-      text-align: center;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .method-btn.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(108, 124, 255, 0.18), rgba(29, 211, 248, 0.15));
-      color: var(--text);
-    }
-
-    .qr-panel {
-      background: rgba(8, 12, 20, 0.72);
-      border: 1px solid rgba(108, 124, 255, 0.28);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .onchain-watcher-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(29, 211, 248, 0.34);
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: #cbd5e1;
-    }
-
-    .onchain-watcher-box.is-matched {
-      background: rgba(16, 185, 129, 0.13);
-      border-color: rgba(16, 185, 129, 0.58);
-      color: #ecfdf5;
-    }
-
-    .onchain-watcher-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .onchain-watcher-box.is-matched .onchain-watcher-head {
-      color: #6ee7b7;
-    }
-
-    .onchain-kv {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 10.5px;
-      min-width: 0;
-    }
-
-    .onchain-kv code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #7ee8ff;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .btn-mini-action {
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(29, 211, 248, 0.14);
-      border: 1px solid rgba(29, 211, 248, 0.36);
-      color: var(--accent);
-      font-size: 10px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-wallet-send {
-      margin-top: 8px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(29, 211, 248, 0.22));
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #a7f3d0;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .btn-wallet-send:hover {
-      border-color: #6ee7b7;
-      color: #ffffff;
-    }
-
-    .btn-wallet-send:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .jalur2-box {
-      margin-top: 8px;
-      padding: 11px 12px;
-      border-radius: 11px;
-      background: rgba(21, 30, 51, 0.78);
-      border: 1px dashed rgba(29, 211, 248, 0.42);
-      font-size: 11.5px;
-      color: #cbd5e1;
-      line-height: 1.55;
-      min-width: 0;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-
-    .jalur2-merchant-box {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: rgba(8, 12, 20, 0.78);
-      border: 1px solid rgba(29, 211, 248, 0.26);
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .jalur2-merchant-label {
-      display: block;
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .jalur2-merchant-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .jalur2-merchant-code {
-      flex: 1 1 auto;
-      min-width: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.4;
-      color: #6ee7b7;
-      word-break: break-all;
-      overflow-wrap: anywhere;
-      user-select: all;
-    }
-
-    .testnet-meta-grid {
-      margin-top: 8px;
-      display: grid;
-      gap: 6px;
-      font-size: 11px;
-      color: #bae6fd;
-      min-width: 0;
-    }
-
-    .testnet-meta-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(8, 12, 20, 0.75);
-      border: 1px solid rgba(124, 145, 200, 0.18);
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .testnet-meta-item code {
-      color: #6ee7b7;
-      font-size: 10.5px;
-      word-break: break-all;
-      overflow-wrap: anywhere;
-      text-align: right;
-      min-width: 0;
-    }
-
-    .testnet-actions-row {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .btn-testnet-sim {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(108, 124, 255, 0.28), rgba(29, 211, 248, 0.25));
-      border: 1px solid rgba(29, 211, 248, 0.5);
-      color: #7ee8ff;
-      font-size: 11.5px;
-      font-weight: 700;
-      max-width: 100%;
-    }
-
-    .btn-testnet-sim:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .testnet-links {
-      display: flex;
-      gap: 8px 12px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      margin-left: auto;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .testnet-links a {
-      color: var(--accent);
-      text-decoration: underline;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 540px) {
-      .qr-panel {
-        padding: 12px 10px;
-      }
-      .jalur2-box {
-        padding: 10px;
-      }
-      .testnet-meta-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
-      }
-      .testnet-meta-item code {
-        text-align: left;
-      }
-      .testnet-links {
-        margin-left: 0;
-        width: 100%;
-      }
-    }
-
-    .qr-flex {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .qr-box {
-      width: 122px;
-      height: 122px;
-      background: #070a10;
-      padding: 7px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(29, 211, 248, 0.45);
-      box-shadow: 0 0 0 1px rgba(108, 124, 255, 0.25);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .qr-box img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 8px;
-      filter: invert(1) hue-rotate(195deg) saturate(1.85) brightness(1.08) contrast(1.15);
-    }
-
-    .qr-info {
-      flex: 1 1 180px;
-      min-width: 0;
-      max-width: 100%;
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .addr-row, .hash-row {
-      display: flex;
-      align-items: stretch;
-      gap: 6px;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .addr-row {
-      margin-top: 6px;
-      margin-bottom: 8px;
-    }
-
-    .addr-code {
-      flex: 1 1 auto;
-      min-width: 0;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11px;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-    }
-
-    .hash-row input {
-      flex: 1 1 auto;
-      min-width: 0;
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 10px;
-    }
-
-    .btn-copy {
-      min-width: 64px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(108, 124, 255, 0.24), rgba(29, 211, 248, 0.22));
-      border: 1px solid rgba(29, 211, 248, 0.45);
-      color: var(--accent);
-      font-size: 11px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .btn-copy:hover {
-      border-color: var(--accent);
-    }
-
-    .receipt {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      display: none;
-      font-size: 13px;
-      line-height: 1.65;
-      max-width: 100%;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .receipt.show {
-      display: block;
-    }
-
-    .receipt.sim-mode {
-      background: rgba(245, 158, 11, 0.09);
-      border-color: rgba(245, 158, 11, 0.42);
-    }
-
-    .receipt a {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
-    .token-highlight {
-      margin-top: 8px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #ecfdf5;
-      font-size: 12.5px;
-    }
-
-    .token-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .history-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .history-clear {
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      text-decoration: underline;
-      padding: 2px 4px;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-item {
-      background: rgba(8, 12, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 11.5px;
-      line-height: 1.5;
-    }
-
-    .history-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      flex-wrap: wrap;
-    }
-
-    .history-token-preview {
-      color: #6ee7b7;
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      overflow-wrap: anywhere;
-    }
-
-    .btn-history-view {
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: rgba(29, 211, 248, 0.14);
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      color: var(--accent);
-      font-size: 10.5px;
-      flex-shrink: 0;
-    }
-
-    .lookup-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      align-items: center;
-    }
-
-    .lookup-row input {
-      padding: 8px 10px;
-      font-size: 12px;
-      flex: 1 1 auto;
-    }
-
-    .lookup-msg {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      min-height: 15px;
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin-top: 10px;
-      overflow-wrap: anywhere;
-    }
-
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      color: var(--accent);
+    .els-dd-option:hover {
       background: rgba(29, 211, 248, 0.12);
-      border: 1px solid rgba(29, 211, 248, 0.36);
-      padding: 3px 9px;
-      border-radius: 999px;
-      vertical-align: middle;
-      max-width: 100%;
-      overflow-wrap: anywhere;
     }
 
-    .right-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 12px;
-      flex: 1 1 auto;
-    }
-
-    .community-card {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      background: rgba(21, 30, 51, 0.78);
-      border: 1px solid rgba(29, 211, 248, 0.24);
-      padding: 11px 12px;
-      border-radius: 13px;
-      line-height: 1.52;
-      overflow-wrap: anywhere;
-    }
-
-    .community-heading {
-      display: block;
-      font-size: 12px;
+    .els-dd-option.is-active {
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
       font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 4px;
     }
 
-    .security-card {
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: rgba(21, 30, 51, 0.78);
-      border: 1px solid rgba(29, 211, 248, 0.24);
-      font-size: 11.5px;
-      line-height: 1.52;
-      color: #cbd5e1;
+    .els-dd-option.is-disabled {
+      opacity: 0.72;
     }
 
-    .security-heading {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .security-list {
-      margin: 0;
-      padding-left: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .security-list li strong {
-      color: #fde68a;
-    }
-
-    a.playstore-note {
-      margin-top: auto;
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: rgba(21, 30, 51, 0.82);
-      border: 1px solid rgba(29, 211, 248, 0.26);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      line-height: 1.45;
-      font-weight: 400;
-    }
-
-    a.playstore-note:hover,
-    a.playstore-note:focus-visible {
-      border-color: var(--accent);
-      background: rgba(21, 30, 51, 0.96);
-      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.14);
-      transform: translateY(-1px);
-      outline: none;
-    }
-
-    @media (max-width: 720px) {
-      a.playstore-note {
-        margin-top: 2px;
-      }
-    }
-
-    .playstore-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    a.guide-card {
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(21, 30, 51, 0.88), rgba(29, 211, 248, 0.08));
-      border: 1px solid rgba(29, 211, 248, 0.34);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      line-height: 1.45;
-      font-weight: 400;
-      text-decoration: none;
-    }
-
-    a.guide-card:hover,
-    a.guide-card:focus-visible {
-      border-color: var(--accent);
-      background: rgba(21, 30, 51, 0.98);
-      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.16);
-      transform: translateY(-1px);
-      outline: none;
-    }
-
-    .guide-card-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #6ee7b7;
-      font-weight: 700;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    .bottom-social-bar {
-      margin-top: 20px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(17, 25, 43, 0.9), rgba(11, 16, 28, 0.96));
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .social-row-top {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .social-row-bottom {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    a.social-pill {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-width: 0;
-      padding: 8px 6px;
-      border-radius: 11px;
-      background: rgba(21, 30, 51, 0.72);
-      border: 1px solid rgba(124, 145, 200, 0.16);
-      color: var(--muted);
-      font-size: 9.5px;
-      font-weight: 500;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    a.social-pill.social-pill-top-wide {
-      width: 100%;
-      flex-direction: row;
-      gap: 8px;
-      padding: 9px 12px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    a.social-pill i {
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .x-mark-badge {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      background: #0b0f19;
-      border: 1px solid rgba(248, 250, 252, 0.28);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #f8fafc;
-    }
-
-    .x-mark-badge svg {
-      width: 10px;
-      height: 10px;
-      display: block;
-      fill: currentColor;
-    }
-
-    a.social-pill.is-fb i { color: #3B82F6; }
-    a.social-pill.is-tg i { color: #2AABEE; }
-    a.social-pill.is-wa i { color: #25D366; }
-    a.social-pill.is-yt i { color: #FF3B30; }
-    a.social-pill.is-tt i { color: #22d3ee; }
-
-    a.social-pill.is-fb:hover {
-      border-color: rgba(59, 130, 246, 0.65);
-      color: #93c5fd;
-      transform: translateY(-1px);
-    }
-
-    a.social-pill.is-tg:hover {
-      border-color: rgba(42, 171, 238, 0.65);
-      color: #7dd3fc;
-      transform: translateY(-1px);
-    }
-
-    a.social-pill.is-x:hover {
-      border-color: rgba(248, 250, 252, 0.55);
-      color: var(--text);
-      transform: translateY(-1px);
-    }
-
-    a.social-pill.is-x:hover .x-mark-badge {
-      border-color: rgba(29, 211, 248, 0.6);
-      box-shadow: 0 0 8px rgba(29, 211, 248, 0.22);
-    }
-
-    a.social-pill.is-wa:hover {
-      border-color: rgba(37, 211, 102, 0.65);
-      color: #6ee7b7;
-      transform: translateY(-1px);
-    }
-
-    a.social-pill.is-yt:hover {
-      border-color: rgba(255, 59, 48, 0.65);
-      color: #fca5a5;
-      transform: translateY(-1px);
-    }
-
-    a.social-pill.is-tt:hover {
-      border-color: rgba(34, 211, 238, 0.65);
-      color: #67e8f9;
-      transform: translateY(-1px);
-    }
-
-    @media (max-width: 420px) {
-      .bottom-social-bar {
-        padding: 10px;
-        gap: 6px;
-      }
-      .social-row-top,
-      .social-row-bottom {
-        gap: 6px;
-      }
-      a.social-pill {
-        padding: 7px 4px;
-        font-size: 9px;
-      }
-      a.social-pill i {
-        font-size: 15px;
-      }
-      .x-mark-badge {
-        width: 17px;
-        height: 17px;
-      }
-      .x-mark-badge svg {
-        width: 9px;
-        height: 9px;
-      }
-    }
-
-    @keyframes modalPopIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .els-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(4, 7, 13, 0.78);
-      backdrop-filter: blur(7px);
-    }
-
-    .els-modal-backdrop.show {
-      display: flex;
-    }
-
-    .els-modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: linear-gradient(180deg, rgba(21, 30, 51, 0.98), rgba(10, 15, 27, 0.99));
-      border: 1px solid rgba(29, 211, 248, 0.36);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(108, 124, 255, 0.22);
-      animation: modalPopIn 0.18s ease-out;
-    }
-
-    .els-modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(124, 145, 200, 0.16);
-    }
-
-    .els-modal-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .els-modal-brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid rgba(29, 211, 248, 0.55);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(29, 211, 248, 0.2);
-      flex-shrink: 0;
-    }
-
-    .els-modal-brand-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .els-modal-brand-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .els-modal-close {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      background: rgba(21, 30, 51, 0.9);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .els-modal-close:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .els-modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .els-modal-title i {
-      color: var(--warning);
-      font-size: 16px;
-    }
-
-    .els-modal-body {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-      overflow-wrap: anywhere;
-    }
-
-    .els-modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .els-modal-btn-ghost {
-      padding: 10px 14px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid rgba(29, 211, 248, 0.35);
-      color: var(--accent);
-      font-size: 12.5px;
-    }
-
-    .els-modal-btn-primary {
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      color: #050b14;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(29, 211, 248, 0.25);
-    }
-  
     .quick-mec-row {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 6px;
+      margin-top: 7px;
     }
 
     .btn-quick-mec {
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(21, 30, 51, 0.9);
-      border: 1px solid rgba(29, 211, 248, 0.28);
+      border: 1px solid rgba(29, 211, 248, 0.32);
+      background: rgba(11, 20, 36, 0.88);
       color: #bae6fd;
-      font-size: 10.5px;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.2;
+      cursor: pointer;
     }
 
-    .btn-quick-mec:hover,
     .btn-quick-mec.is-active {
-      border-color: var(--accent);
-      background: rgba(29, 211, 248, 0.18);
-      color: #ffffff;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
     }
 
     .addr-live-hint {
       margin-top: 5px;
-      font-size: 10.5px;
-      line-height: 1.35;
+      font-size: 11px;
       color: var(--muted);
     }
 
@@ -2310,552 +672,1497 @@
       color: #fcd34d;
     }
 
+    .mepass-reg-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(29, 211, 248, 0.12), rgba(59, 130, 246, 0.1));
+      border: 1px solid rgba(29, 211, 248, 0.34);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mepass-reg-banner:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .mepass-reg-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .mepass-reg-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mepass-reg-cta {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(29, 211, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(29, 211, 248, 0.42);
+    }
+
+    .catalog-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #a7f3d0;
+      font-size: 12px;
+    }
+
+    .catalog-banner.show {
+      display: block;
+    }
+
+    .summary-box {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(29, 211, 248, 0.2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      gap: 10px;
+    }
+
+    .summary-row.hidden-ui {
+      display: none !important;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .payment-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .payment-tab {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: var(--bg-card-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .payment-tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(29, 211, 248, 0.14);
+    }
+
+    .qr-panel {
+      background: rgba(19, 31, 53, 0.85);
+      border: 1px solid rgba(29, 211, 248, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .qr-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .qr-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-meta {
+      flex: 1;
+      min-width: 210px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .addr-copy-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .addr-chip {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #091120;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: #e2e8f0;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .btn-copy {
+      border: 1px solid rgba(29, 211, 248, 0.45);
+      background: rgba(29, 211, 248, 0.15);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tx-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tx-input-row input {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    .btn-paste {
+      border: 1px solid rgba(29, 211, 248, 0.45);
+      background: rgba(29, 211, 248, 0.14);
+      color: var(--accent);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wallet-send-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-wallet-send {
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-wallet-send:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .onchain-watcher-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(9, 17, 32, 0.85);
+      border: 1px solid rgba(29, 211, 248, 0.25);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .onchain-watcher-box.is-matched {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.1);
+      color: #d1fae5;
+    }
+
+    .watcher-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .watcher-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1dd3f8;
+      box-shadow: 0 0 8px rgba(29, 211, 248, 0.8);
+      flex-shrink: 0;
+    }
+
+    .onchain-watcher-box.is-matched .watcher-pulse-dot {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    }
+
+    .watcher-detail-line {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .watcher-addr-row {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .watcher-addr-row code {
+      color: #6ee7b7;
+      word-break: break-all;
+    }
+
+    .btn-watcher-mini {
+      border: 1px solid rgba(29, 211, 248, 0.35);
+      background: rgba(29, 211, 248, 0.12);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .testnet-panel {
+      display: none;
+      background: rgba(19, 31, 53, 0.85);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .jalur2-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .jalur2-mode-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(9, 17, 32, 0.85);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .jalur2-mode-btn.active {
+      color: #e0f2fe;
+      border-color: var(--accent);
+      background: rgba(29, 211, 248, 0.16);
+    }
+
+    .jalur2-mode-btn.active.is-mainnet {
+      color: #a7f3d0;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .jalur2-merchant-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(9, 17, 32, 0.9);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .jalur2-merchant-label {
+      display: block;
+      font-size: 10.5px;
+      color: #6ee7b7;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .jalur2-merchant-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .jalur2-merchant-code {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .testnet-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .testnet-panel-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .testnet-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .testnet-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .testnet-meta-item {
+      background: rgba(9, 17, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .testnet-meta-item span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .testnet-meta-item code {
+      color: #bae6fd;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .testnet-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-testnet-sim {
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.18);
+      color: #bfdbfe;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .testnet-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      margin-left: auto;
+    }
+
+    .testnet-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .testnet-links a:hover {
+      text-decoration: underline;
+    }
+
+    .receipt-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .receipt-box.show {
+      display: block;
+    }
+
+    .receipt-box.sim-mode {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .receipt-box a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .token-highlight {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 17, 32, 0.9);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .token-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .btn-reset {
+      margin-top: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(19, 31, 53, 0.9);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-box {
+      margin-top: 16px;
+      background: rgba(19, 31, 53, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-clear-history {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .history-item {
+      padding: 8px 0;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .history-item:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .history-foot {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-token-preview {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #6ee7b7;
+      background: rgba(9, 17, 32, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .btn-history-view {
+      border: 1px solid rgba(29, 211, 248, 0.35);
+      background: rgba(29, 211, 248, 0.12);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lookup-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-row input {
+      flex: 1;
+      min-width: 190px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .btn-lookup {
+      border: 1px solid rgba(29, 211, 248, 0.45);
+      background: rgba(29, 211, 248, 0.16);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lookup-status-msg {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(29, 211, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(29, 211, 248, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .security-card {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(15, 26, 46, 0.9);
+      border: 1px solid rgba(29, 211, 248, 0.25);
+    }
+
+    .security-heading {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-bottom: 7px;
+      letter-spacing: 0.2px;
+    }
+
+    .security-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .security-list li {
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .security-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .community-card {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.11), rgba(14, 24, 43, 0.92));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 11.5px;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    .community-heading {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 5px;
+    }
+
+    .guide-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(29, 211, 248, 0.13), rgba(14, 24, 43, 0.94));
+      border: 1px solid rgba(29, 211, 248, 0.36);
+      text-decoration: none;
+      color: #e0f2fe;
+      font-size: 12px;
+      line-height: 1.45;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(29, 211, 248, 0.15);
+    }
+
+    .guide-card-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(29, 211, 248, 0.2);
+      border: 1px solid rgba(29, 211, 248, 0.45);
+      color: #a5f3fc;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .playstore-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(19, 31, 53, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .playstore-note:hover {
+      transform: translateY(-1px);
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
+      color: #e2e8f0;
+    }
+
+    .playstore-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .network-group {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(19, 31, 53, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .network-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #bae6fd;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .explorer-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid rgba(29, 211, 248, 0.28);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .explorer-link-row:hover {
+      border-color: var(--accent);
+      background: rgba(29, 211, 248, 0.12);
+    }
+
+    .mainnet-quick-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+
+    .mainnet-quick-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .mainnet-quick-links a:hover {
+      text-decoration: underline;
+    }
+
+    .bottom-social-bar {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(14, 22, 38, 0.92);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .social-row-top {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .social-row-bottom {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .social-row-bottom {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 440px) {
+      .social-row-top,
+      .social-row-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(22, 36, 62, 0.96), rgba(13, 22, 40, 0.96));
+      border: 1px solid rgba(29, 211, 248, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .social-pill i {
+      font-size: 15px;
+    }
+
+    .social-pill.is-yt i { color: #ff4e45; }
+    .social-pill.is-tt i { color: #2dd4bf; }
+    .social-pill.is-fb i { color: #60a5fa; }
+    .social-pill.is-tg i { color: #38bdf8; }
+    .social-pill.is-x .x-mark-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: #090d16;
+      border: 1px solid rgba(248, 250, 252, 0.35);
+      color: #f8fafc;
+      flex-shrink: 0;
+    }
+    .social-pill.is-x .x-mark-badge svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      display: block;
+    }
+    .social-pill.is-wa i { color: #34d399; }
+
+    .social-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 18px rgba(29, 211, 248, 0.16);
+      background: linear-gradient(180deg, rgba(27, 45, 77, 0.98), rgba(15, 26, 47, 0.98));
+    }
+
+    .els-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 15, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .els-modal-backdrop.show {
+      display: flex;
+    }
+
+    .els-modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(160deg, #122038 0%, #0b1322 100%);
+      border: 1px solid rgba(29, 211, 248, 0.42);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      color: var(--text);
+    }
+
+    .els-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .els-modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .els-modal-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(29, 211, 248, 0.45);
+      object-fit: cover;
+    }
+
+    .els-modal-brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+
+    .els-modal-brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .els-modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(19, 31, 53, 0.85);
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .els-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .els-modal-body {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .els-modal-body code {
+      background: rgba(9, 17, 32, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: #7dd3fc;
+      font-size: 12px;
+    }
+
+    .els-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .els-modal-btn-ghost {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(19, 31, 53, 0.85);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .els-modal-btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101d;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div id="elsSplashScreen" class="els-splash-screen" aria-hidden="true">
-    <div class="els-splash-logo-frame">
-      <img src="./icon-192.png" alt="Logo ElsGlobal" />
-    </div>
+  <div id="elsSplashScreen" class="els-splash" role="status" aria-live="polite">
+    <img src="./icon-192.png" alt="ElsGlobal Logo" class="els-splash-logo" />
     <div class="els-splash-title">ELSGLOBAL × META EARTH</div>
     <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
-    <div class="els-splash-progress"></div>
+    <div class="els-splash-spinner"></div>
   </div>
 
-  <header class="top-status-header" aria-label="Salam waktu lokal">
-    <div class="top-status-inner">
+  <div class="container">
+    <div class="top-status-header">
       <div class="greeting-block">
         <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
         <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
       </div>
-      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+      <div class="lang-switch-group" role="group" aria-label="Language Switcher">
         <button type="button" id="btnLangId" class="lang-btn active" onclick="setLanguage('id')">ID</button>
         <button type="button" id="btnLangEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
       </div>
     </div>
-  </header>
 
-  <div class="container">
     <div class="topbar">
       <div class="brand">
-        <div class="logo-card">
-          <img src="./icon-192.png" alt="Logo ELS" />
-        </div>
-        <div class="brand-text">
-          <h1>ElsGlobal × Meta Earth</h1>
+        <img src="./icon-192.png" alt="ElsGlobal Logo" class="brand-logo" />
+        <div>
+          <h1>ELSGLOBAL × META EARTH</h1>
           <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
-          <span id="earlyBadgeText" class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+          <span class="early-badge"><i class="fa-solid fa-sparkles"></i> <span id="earlyBadgeText">✦ Built by Early ME Pass &amp; MEC Community</span></span>
         </div>
       </div>
-
       <div class="wallet-box">
-        <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
-        <button id="connectBtn" class="btn-secondary" type="button" onclick="connectWallet()">Hubungkan Wallet</button>
+        <div id="walletStatus" class="wallet-status">Wallet Belum Terhubung</div>
+        <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">Hubungkan Wallet</button>
       </div>
     </div>
 
     <div class="grid">
-      <div class="card" id="kasirCard">
-        <h2>
-          <span id="kasirHeadingText">Kasir Digital ElsGlobal</span>
-          <span class="live-badge" id="rateSourceBadge">USD-IDR: Memuat...</span>
-        </h2>
+      <div class="card">
+        <h2><i class="fa-solid fa-cash-register"></i> <span id="kasirHeadingText">Kasir Digital ElsGlobal</span></h2>
+        <div id="rateSourceBadge" class="badge">USD-IDR: Cadangan</div>
 
         <div id="customerIdField" class="field">
           <label id="customerIdLabel" for="customerId">Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan</label>
-          <input id="customerId" name="els_target_no_autofill" type="text" value="" placeholder="Terisi otomatis dari kategori produk" autocomplete="off" data-lpignore="true" readonly aria-readonly="true" />
-          <div id="savedTargetCaption" class="saved-target-caption"></div>
-        </div>
-
-        <div id="serviceMenuSection" class="field">
-          <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
-          <div class="service-grid">
-            <a href="#stablecoinSwapBox" id="cardStablecoin" class="menu-card menu-card-compact" onclick="activateStablecoinMode(event)">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;"><i class="fa-solid fa-arrows-rotate"></i></div>
-                  <span id="badgeStablecoin" class="menu-badge">USDT / USDC</span>
-                </div>
-                <div id="titleStablecoin" class="menu-title">Tukar MEC → USDT / USDC</div>
-                <div id="subStablecoin" class="menu-sub">Terima USDT/USDC</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyStablecoin" class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="dompet-digital.html" class="menu-card">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-wallet"></i></div>
-                  <span id="badgeEwallet" class="menu-badge">E-Wallet</span>
-                </div>
-                <div id="titleEwallet" class="menu-title">Dompet Digital</div>
-                <div id="subEwallet" class="menu-sub">Tukar MEC menjadi saldo e-wallet</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyEwallet" class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="pulsa.html" class="menu-card featured">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
-                  <span id="badgePulsa" class="menu-badge">Pulsa</span>
-                </div>
-                <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
-                <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyPulsa" class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="paket-data.html" class="menu-card">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
-                  <span id="badgeData" class="menu-badge">Data</span>
-                </div>
-                <div id="titleData" class="menu-title">Paket Data</div>
-                <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyData" class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="token-listrik.html" class="menu-card">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
-                  <span id="badgePln" class="menu-badge">PLN</span>
-                </div>
-                <div id="titlePln" class="menu-title">Token Listrik</div>
-                <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyPln" class="menu-ready">● Ready</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
-
-            <a href="#comingSoonProduct" id="cardComingSoon" class="menu-card is-coming-soon" onclick="handleComingSoonClick(event)">
-              <div>
-                <div class="menu-top">
-                  <div class="menu-icon" style="background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;"><i class="fa-solid fa-hourglass-half"></i></div>
-                  <span id="badgeComingSoon" class="menu-badge coming-soon">Coming Soon</span>
-                </div>
-                <div id="titleComingSoon" class="menu-title">Layanan Berikutnya</div>
-                <div id="subComingSoon" class="menu-sub">Segera hadir di ekosistem MEC</div>
-              </div>
-              <div class="menu-foot">
-                <span id="readyComingSoon" class="menu-ready coming-soon">◐ Coming Soon</span>
-                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
-              </div>
-            </a>
+          <input id="customerId" type="text" readonly placeholder="Terisi otomatis dari kategori produk" />
+          <div class="field-hint-row">
+            <span id="savedTargetCaption">Nomor transaksi terakhir: <strong>Riwayat Tersimpan</strong></span>
           </div>
-
-          <a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-banner">
-            <div class="mepass-reg-left">
-              <div class="mepass-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
-              <div class="mepass-reg-text">
-                <span id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
-                <span id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
-              </div>
-            </div>
-            <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-          </a>
         </div>
 
         <div id="checkoutActiveArea">
-          <div id="selectedFromCatalogBanner" class="selected-banner"></div>
-
-          <div id="stablecoinSwapBox" class="stablecoin-box">
-            <div class="stablecoin-head">
-              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> Penukaran MEC → USDT / USDC</span>
+          <div id="stablecoinSwapBox" class="swap-inline-box">
+            <div class="swap-inline-head">
+              <span id="swapBoxTitle" class="swap-inline-title"><i class="fa-solid fa-coins"></i> Penukaran MEC → USDT / USDC</span>
               <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup Mode Swap</button>
             </div>
 
-            <label id="lblSelectStablecoin">Pilih Koin Penerima (Stablecoin)</label>
-            <div class="coin-toggle-row">
-              <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">
-                <i class="fa-solid fa-dollar-sign"></i> USDT (Tether)
-              </button>
-              <button type="button" id="btnCoinUsdc" class="coin-toggle-btn" onclick="setStablecoinAsset('USDC')">
-                <i class="fa-solid fa-circle-dollar-to-slot"></i> USDC (USD Coin)
-              </button>
+            <div class="field" style="margin-bottom: 10px;">
+              <label id="lblSelectStablecoin">Pilih Koin Penerima (Stablecoin)</label>
+              <div class="coin-toggle-row">
+                <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">USDT</button>
+                <button type="button" id="btnCoinUsdc" class="coin-toggle-btn" onclick="setStablecoinAsset('USDC')">USDC</button>
+              </div>
             </div>
 
-            <div class="swap-grid-2">
-              <div class="field" style="margin-bottom: 8px;">
-                <label id="lblSwapNetwork" for="walletNetDropdownBtn">Jaringan Alamat Wallet</label>
-                <input type="hidden" id="stablecoinNetwork" value="BEP-20 (BSC)" />
-                <div id="walletNetworkDropdown" class="els-custom-dropdown">
-                  <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
-                    <span class="els-dd-trigger-left">
-                      <span class="els-dd-chain-dot"></span>
-                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">BEP-20 (BSC)</span>
-                    </span>
-                    <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                      <span id="walletNetSelectedBadge" class="els-dd-tag-active">AKTIF</span>
-                      <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
-                    </span>
+            <div class="field" style="margin-bottom: 10px;">
+              <label id="lblSwapNetwork" for="walletNetDropdownBtn">Jaringan Alamat Wallet</label>
+              <input id="stablecoinNetwork" type="hidden" value="BEP-20 (BSC)" />
+              <div id="walletNetworkDropdown" class="els-custom-dropdown">
+                <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" onclick="toggleWalletNetDropdown(event)">
+                  <span>
+                    <i class="fa-solid fa-network-wired" style="color:#10b981; margin-right:6px;"></i>
+                    <span id="walletNetSelectedLabel">BEP-20 (BSC)</span>
+                  </span>
+                  <span style="display:inline-flex; align-items:center; gap:7px;">
+                    <span id="walletNetSelectedBadge" class="els-dd-pill-on">AKTIF</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--muted);"></i>
+                  </span>
+                </button>
+                <div class="els-dd-menu" role="listbox">
+                  <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
+                    <span>BEP-20 (BSC)</span>
+                    <span class="els-dd-pill-on">AKTIF</span>
                   </button>
-                  <div id="walletNetDropdownMenu" class="els-dd-menu" role="listbox" aria-labelledby="lblSwapNetwork">
-                    <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" data-net-active="1" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
-                        <span class="els-dd-opt-name">BEP-20 (BSC)</span>
-                      </span>
-                      <span class="els-dd-pill-on">AKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="TRC-20 (TRON)" data-net-active="0" onclick="selectCustomWalletNet('TRC-20 (TRON)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">TRC-20 (TRON)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Polygon (POS)" data-net-active="0" onclick="selectCustomWalletNet('Polygon (POS)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Polygon (POS)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Arbitrum One" data-net-active="0" onclick="selectCustomWalletNet('Arbitrum One', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Arbitrum One</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Solana (SPL)" data-net-active="0" onclick="selectCustomWalletNet('Solana (SPL)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Solana (SPL)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                  </div>
+                  <button type="button" class="els-dd-option is-disabled" data-net-value="ERC-20 (Ethereum)" onclick="selectCustomWalletNet('ERC-20 (Ethereum)', false, event)">
+                    <span>ERC-20 (Ethereum)</span>
+                    <span class="els-dd-pill-off">NONAKTIF</span>
+                  </button>
+                  <button type="button" class="els-dd-option is-disabled" data-net-value="Polygon (POS)" onclick="selectCustomWalletNet('Polygon (POS)', false, event)">
+                    <span>Polygon (POS)</span>
+                    <span class="els-dd-pill-off">NONAKTIF</span>
+                  </button>
+                  <button type="button" class="els-dd-option is-disabled" data-net-value="Arbitrum One" onclick="selectCustomWalletNet('Arbitrum One', false, event)">
+                    <span>Arbitrum One</span>
+                    <span class="els-dd-pill-off">NONAKTIF</span>
+                  </button>
                 </div>
-                <div id="stablecoinNetNotice" class="net-notice-caption">Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.</div>
               </div>
-
-              <div class="field" style="margin-bottom: 8px;">
-                <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC Dikirim (Min. 0.1 MEC)</label>
-                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.1" oninput="updateSummary()" />
-                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
-                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
-                </div>
+              <div id="swapBep20OnlyNotice" class="swap-bep20-notice">
+                Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.
               </div>
             </div>
 
-            <div class="field" style="margin-bottom: 4px;">
-              <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
+            <div class="field" style="margin-bottom: 10px;">
+              <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC Dikirim (Min. 0.1 MEC)</label>
+              <input id="swapMecAmountInput" type="number" min="0.1" step="0.1" value="0.1" oninput="updateSummary()" />
+              <div class="quick-mec-row">
+                <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
+                <button type="button" class="btn-quick-mec" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
+                <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
+                <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 6px;">
+              <label id="lblDestAddrLabel" for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
               <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)" oninput="handleStablecoinDestInput()" />
               <div id="stablecoinDestHint" class="addr-live-hint">Format BEP-20 (EVM): diawali 0x + 40 karakter hex</div>
             </div>
 
-            <div class="swap-calc-pill">
-              <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
-              <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
+            <div class="field-hint-row">
+              <span id="swapFeeCaption">Konversi otomatis berbasis harga MEC harian</span>
+              <strong id="swapNetReceivePreview">Terima Bersih: 0.9381 USDT</strong>
             </div>
           </div>
 
-          <div id="checkoutSummary" class="summary-box">
+          <div id="selectedFromCatalogBanner" class="catalog-banner"></div>
+
+          <div class="summary-box">
             <div class="summary-row">
               <span id="lblSumProduct">Produk Dipilih:</span>
-              <strong id="sumProduct">Pulsa Reguler</strong>
+              <span id="sumProduct">PAKET DEMO (Live API)</span>
             </div>
-
-            <div class="summary-row hidden-ui">
-              <span>Harga Produk:</span>
-              <span id="sumBaseIdr">Rp45.500</span>
-            </div>
-            <div class="summary-row hidden-ui">
-              <span>Buffer Pengaman (<span id="sumBufferLabel">6%</span>):</span>
-              <span id="sumBufferIdr">Rp2.730</span>
-            </div>
-            <div class="summary-row hidden-ui">
-              <span>Total Tagihan Efektif (Buffer 6%):</span>
-              <span id="sumEffectiveIdr">Rp48.230</span>
-            </div>
-
             <div id="rowSumPriceIdr" class="summary-row">
               <span id="lblSumPriceIdr">Harga Produk (IDR):</span>
-              <strong id="sumDisplayPriceIdr">Rp45.500</strong>
+              <span id="sumDisplayPriceIdr">Rp45.500</span>
             </div>
-
             <div class="summary-row">
-              <span><span id="lblSumMecPrice">Harga MEC</span> (<span id="sumMecDate">-</span>):</span>
-              <strong id="sumMecUsd">USD 9.95</strong>
+              <span><span id="lblSumMecPrice">Harga MEC</span> (<span id="sumMecDate">01 Des 2026</span>):</span>
+              <span id="sumMecUsd">USD 10.00</span>
             </div>
-
             <div id="rowSumGrossUsd" class="summary-row hidden-ui">
               <span id="lblSumGrossUsd">Nilai Kotor MEC (USD):</span>
-              <span id="sumGrossUsd">$9.9600</span>
+              <span id="sumGrossUsd">$1.0000</span>
             </div>
-
             <div id="rowSumFee6" class="summary-row hidden-ui">
               <span id="lblSumFee6">Potongan Otomatis (6%):</span>
-              <span id="sumFee6" style="color: #fde68a;">-$0.5976</span>
+              <span id="sumFee6">-$0.0600</span>
             </div>
-
             <div id="rowSumUsdIdr" class="summary-row">
-              <span id="lblSumUsdIdr" style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
-              <span id="sumUsdIdr" style="white-space: nowrap;">Memuat...</span>
+              <span id="lblSumUsdIdr">Kurs USD–IDR Acuan:</span>
+              <span id="sumUsdIdr">Rp18.292 (Cadangan)</span>
             </div>
             <div id="rowSumMecIdr" class="summary-row">
               <span id="lblSumMecIdr">Harga 1 MEC (IDR):</span>
-              <span id="sumMecIdr">-</span>
+              <span id="sumMecIdr">≈ Rp182.920 / MEC</span>
             </div>
             <div id="rowSumToken" class="summary-row">
               <span id="lblSumToken">Jumlah Penukaran MEC:</span>
-              <strong id="sumToken" style="color: var(--accent);">-</strong>
+              <span id="sumToken">0 MEC</span>
             </div>
             <div id="rowSumNetStablecoin" class="summary-row hidden-ui">
               <span id="lblSumNetStablecoin">Terima Bersih:</span>
-              <strong id="sumNetStablecoin" style="color: #6ee7b7;">9.3624 USDT</strong>
+              <span id="sumNetStablecoin">0.9400 USDT</span>
             </div>
-            <div id="utilityNoteText" class="utility-note">
+            <div class="note" id="utilityNoteText">
               ✓ Harga mengikuti pembaruan harian 00:00 UTC &amp; real-time pasar serta pergerakan kurs yang berlaku.
             </div>
           </div>
 
-          <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
+          <div class="field">
             <label id="paymentMethodLabel">Metode Penukaran MEC (Internal &amp; Web3 On-Chain)</label>
-            <div class="method-tabs">
-              <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
-                ME Pass QR / Internal
-              </button>
-              <button type="button" id="tabWeb3" class="method-btn" onclick="setPaymentMethod('web3')">
-                Web3 / Testnet &amp; Mainnet
-              </button>
+            <div class="payment-tabs">
+              <button type="button" id="tabMepass" class="payment-tab active" onclick="setPaymentMethod('mepass')">ME Pass QR / Internal</button>
+              <button type="button" id="tabWeb3" class="payment-tab" onclick="setPaymentMethod('web3')">Web3 / Testnet &amp; Mainnet</button>
             </div>
 
             <div id="mepassQrPanel" class="qr-panel">
-              <div class="qr-flex">
+              <div class="qr-top">
                 <div class="qr-box">
-                  <img id="merchantQrImg" alt="MEC payment address QR" />
+                  <img id="merchantQrImg" src="" alt="QR Alamat Merchant MEC" />
                 </div>
-                <div class="qr-info">
-                  <strong id="qrTitleText" style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
-                  <span><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel" style="color: var(--accent);">0.5850 MEC</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal di jaringan ME Network:</span></span>
-                  <div class="addr-row">
-                    <code id="merchantAddrDisplay" class="addr-code">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
+                <div class="qr-meta">
+                  <div><strong id="qrTitleText">MEC payment address (ME Pass)</strong></div>
+                  <div><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel">0 MEC</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal di jaringan ME Network:</span></div>
+                  <div class="addr-copy-row">
+                    <code id="merchantAddrDisplay" class="addr-chip">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
                   </div>
-                  <div class="hash-row">
-                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" />
-                    <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
-                  </div>
-                  <button type="button" id="btnSendViaWalletMepass" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('manualTxHash')">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span id="btnSendWalletMepassLabel">Kirim dari OKX / MetaMask (Auto Hash)</span>
-                  </button>
                 </div>
               </div>
-
-              <div id="onchainWatcherBox" class="onchain-watcher-box" aria-live="polite">
-                <div class="onchain-watcher-head">
-                  <span><i class="fa-solid fa-satellite-dish"></i> <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span></span>
-                  <button type="button" id="btnScanNow" class="btn-mini-action" onclick="scanIncomingMecNow()">Cek Sekarang</button>
+              <div class="wallet-send-row">
+                <button type="button" id="btnSendViaWalletMepass" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('manualTxHash')">
+                  <i class="fa-solid fa-wallet"></i>
+                  <span id="btnSendWalletMepassLabel">Kirim dari OKX / MetaMask (Auto Hash)</span>
+                </button>
+              </div>
+              <div class="tx-input-row">
+                <input id="manualTxHash" type="text" placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" />
+                <button type="button" id="pasteHashBtn" class="btn-paste" onclick="pasteTxHash()">Tempel</button>
+              </div>
+              <div id="onchainWatcherBox" class="onchain-watcher-box">
+                <div class="watcher-top-line">
+                  <span style="display:inline-flex; align-items:center; gap:7px; font-weight:700; color:var(--text);">
+                    <span class="watcher-pulse-dot"></span>
+                    <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span>
+                  </span>
+                  <button type="button" id="btnScanNow" class="btn-watcher-mini" onclick="scanIncomingMecNow()">Cek Sekarang</button>
                 </div>
-                <div id="watcherStatusDetail">Memantau transaksi masuk ke alamat merchant di jaringan Meta Earth...</div>
-                <div id="watcherSenderRow" class="onchain-kv hidden-ui">
-                  <span id="watcherSenderLabel">Alamat Pengirim:</span>
-                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                    <code id="watcherSenderAddr">-</code>
-                    <button type="button" class="btn-mini-action" onclick="copyDetectedSender()">Salin</button>
-                  </div>
+                <div id="watcherStatusDetail" class="watcher-detail-line">Memantau transaksi masuk ke alamat merchant...</div>
+                <div id="watcherSenderRow" class="watcher-addr-row hidden-ui">
+                  <span><strong id="watcherSenderLabel">Alamat Pengirim:</strong> <code id="watcherSenderAddr">-</code></span>
+                  <button type="button" class="btn-watcher-mini" onclick="copyDetectedSender()">Salin</button>
                 </div>
-                <div id="watcherHashRow" class="onchain-kv hidden-ui">
-                  <span id="watcherHashLabel">Tx Hash Terdeteksi:</span>
-                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                    <code id="watcherDetectedHash">-</code>
-                    <button type="button" class="btn-mini-action" onclick="copyDetectedHash()">Salin</button>
-                  </div>
+                <div id="watcherHashRow" class="watcher-addr-row hidden-ui">
+                  <span><strong id="watcherHashLabel">Tx Hash Terdeteksi:</strong> <code id="watcherDetectedHash">-</code></span>
+                  <button type="button" class="btn-watcher-mini" onclick="copyDetectedHash()">Salin</button>
                 </div>
               </div>
             </div>
 
-            <div id="jalur2Panel" class="qr-panel" style="display: none;">
-              <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
-                Mode Pengujian ME Hub Testnet
-              </strong>
-              <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2">
-                <button type="button" id="btnJalur2Testnet" class="jalur2-net-btn active" onclick="setJalur2Network('testnet')">
-                  Testnet (mechain_400-1)
-                </button>
-                <button type="button" id="btnJalur2Mainnet" class="jalur2-net-btn" onclick="setJalur2Network('mainnet')">
-                  Mainnet (me-chain)
-                </button>
+            <div id="jalur2Panel" class="testnet-panel">
+              <div class="jalur2-mode-switch">
+                <button type="button" id="btnJalur2Testnet" class="jalur2-mode-btn active" onclick="setJalur2Network('testnet')">Testnet (mechain_400-1)</button>
+                <button type="button" id="btnJalur2Mainnet" class="jalur2-mode-btn" onclick="setJalur2Network('mainnet')">Mainnet (me-chain)</button>
               </div>
-              <div class="jalur2-box">
-                <div id="jalur2Desc">
-                  Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
+              <div id="jalur2Title" class="testnet-panel-title">Mode Pengujian ME Hub Testnet</div>
+              <div id="jalur2Desc" class="testnet-panel-desc">
+                Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
+              </div>
+              <div id="jalur2FaucetSlot"></div>
+              <div id="jalur2MetaGrid" class="testnet-meta-grid">
+                <div class="testnet-meta-item">
+                  <span>Chain ID</span>
+                  <code>mechain_400-1</code>
                 </div>
-                <div id="jalur2FaucetSlot">
-                  <div id="jalur2FaucetBox" class="jalur2-merchant-box">
-                    <span id="jalur2FaucetLabel" class="jalur2-merchant-label">Alamat MEC Faucet Uji Coba</span>
-                    <div class="jalur2-merchant-row">
-                      <code id="jalur2FaucetCode" class="jalur2-merchant-code">me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0</code>
-                      <button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0', this)">Salin</button>
-                    </div>
-                    <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Salin alamat faucet ini bila ingin mencoba kirim MEC faucet (Testnet).</div>
-                  </div>
+                <div class="testnet-meta-item">
+                  <span>RPC Endpoint</span>
+                  <code>https://beta-hub-26657.explorer-testnet.me</code>
                 </div>
-                <div id="jalur2MetaGrid" class="testnet-meta-grid">
-                  <div class="testnet-meta-item">
-                    <span>Chain ID</span>
-                    <code>mechain_400-1</code>
-                  </div>
-                  <div class="testnet-meta-item">
-                    <span>RPC Endpoint</span>
-                    <code>https://beta-hub-26657.explorer-testnet.me</code>
-                  </div>
-                  <div class="testnet-meta-item">
-                    <span>REST API</span>
-                    <code>https://beta-hub-1317.explorer-testnet.me</code>
-                  </div>
+                <div class="testnet-meta-item">
+                  <span>REST API</span>
+                  <code>https://beta-hub-1317.explorer-testnet.me</code>
                 </div>
-                <div class="testnet-actions-row">
-                  <button type="button" id="btnTestnetSim" class="btn-testnet-sim" onclick="generateTestnetDemoHash()">
-                    <i class="fa-solid fa-flask-vial"></i> <span id="btnTestnetSimLabel">Buat Tx Hash Simulasi Testnet</span>
-                  </button>
-                  <span id="jalur2Links" class="testnet-links">
-                    <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
-                    <a href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
-                  </span>
-                </div>
-                <div class="hash-row" style="margin-top: 10px;">
-                  <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
-                  <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
-                </div>
+              </div>
+              <div class="wallet-send-row">
                 <button type="button" id="btnSendViaWalletJalur2" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('jalur2TxHash')">
-                  <i class="fa-solid fa-paper-plane"></i>
+                  <i class="fa-solid fa-wallet"></i>
                   <span id="btnSendWalletJalur2Label">Kirim dari OKX / MetaMask (Auto Hash)</span>
                 </button>
               </div>
+              <div class="tx-input-row">
+                <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
+                <button type="button" id="pasteJalur2HashBtn" class="btn-paste" onclick="pasteJalur2TxHash()">Tempel</button>
+              </div>
+              <div class="testnet-actions">
+                <button type="button" id="btnTestnetSim" class="btn-testnet-sim" onclick="generateTestnetDemoHash()"><i class="fa-solid fa-flask"></i> <span id="btnTestnetSimLabel">Buat Tx Hash Simulasi Testnet</span></button>
+                <div id="jalur2Links" class="testnet-links">
+                  <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
+                  <a href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
+                </div>
+              </div>
             </div>
           </div>
 
-          <button id="payBtn" class="btn-primary" type="button" onclick="processPayment()">
+          <button id="payBtn" class="btn btn-primary" style="width: 100%;" onclick="processPayment()">
             Konfirmasi &amp; Proses Transaksi
           </button>
 
-          <div id="receiptBox" class="receipt"></div>
+          <div id="receiptBox" class="receipt-box"></div>
         </div>
 
-        <div class="history-box">
-          <div class="history-header">
-            <span id="historyHeadingText">Riwayat Pesanan Terbaru</span>
-            <button type="button" id="historyClearBtn" class="history-clear" onclick="clearOrderHistory()">Bersihkan</button>
+        <div id="serviceMenuSection" class="service-menu-section">
+          <div class="service-menu-header">
+            <span id="serviceMenuLabel" class="service-menu-label">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</span>
           </div>
-          <div id="historyList" class="history-list">
+          <div class="service-cards-grid">
+            <a href="./pulsa.html" class="service-card-item">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgePulsa">Pulsa</span>
+                <span style="font-size:12px; color:var(--accent);"><i class="fa-solid fa-mobile-screen-button"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titlePulsa">Pulsa Reguler</div>
+                <div class="service-card-sub" id="subPulsa">Tukar MEC menjadi pulsa</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyPulsa">● Ready</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+
+            <a href="./data.html" class="service-card-item">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgeData">Data</span>
+                <span style="font-size:12px; color:var(--accent);"><i class="fa-solid fa-wifi"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titleData">Paket Data</div>
+                <div class="service-card-sub" id="subData">Tukar MEC menjadi paket data</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyData">● Ready</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+
+            <a href="./pln.html" class="service-card-item">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgePln">PLN</span>
+                <span style="font-size:12px; color:var(--accent);"><i class="fa-solid fa-bolt"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titlePln">Token Listrik</div>
+                <div class="service-card-sub" id="subPln">Tukar MEC menjadi token listrik</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyPln">● Ready</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+
+            <a href="./ewallet.html" class="service-card-item">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgeEwallet">E-Wallet</span>
+                <span style="font-size:12px; color:var(--accent);"><i class="fa-solid fa-wallet"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titleEwallet">Dompet Digital</div>
+                <div class="service-card-sub" id="subEwallet">Tukar MEC menjadi saldo e-wallet</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyEwallet">● Ready</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+
+            <a href="#swap-usdt-usdc" class="service-card-item is-highlight-swap" onclick="activateStablecoinMode(event)">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgeStablecoin">USDT / USDC</span>
+                <span style="font-size:12px; color:#6ee7b7;"><i class="fa-solid fa-coins"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titleStablecoin">Tukar MEC → USDT / USDC</div>
+                <div class="service-card-sub" id="subStablecoin">Terima USDT/USDC</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyStablecoin">● Ready</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+
+            <a href="#coming-soon" class="service-card-item is-coming-soon" onclick="handleComingSoonClick(event)">
+              <div class="service-card-top">
+                <span class="service-card-badge" id="badgeComingSoon">Coming Soon</span>
+                <span style="font-size:12px; color:#93a4bc;"><i class="fa-solid fa-hourglass-half"></i></span>
+              </div>
+              <div>
+                <div class="service-card-title" id="titleComingSoon">Layanan Berikutnya</div>
+                <div class="service-card-sub" id="subComingSoon">Segera hadir di ekosistem MEC</div>
+              </div>
+              <div class="service-card-foot">
+                <span id="readyComingSoon">◐ Coming Soon</span>
+                <span><span class="go-label">Pilih</span> →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <a href="https://mec.me/en-US/register?refCode=32993232" target="_blank" rel="noopener noreferrer" class="mepass-reg-banner">
+          <div>
+            <div id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</div>
+            <div id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</div>
+          </div>
+          <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
+
+        <div class="history-box">
+          <div class="history-head">
+            <span><i class="fa-solid fa-clock-rotate-left"></i> <span id="historyHeadingText">Riwayat Pesanan Terbaru</span></span>
+            <button type="button" id="historyClearBtn" class="btn-clear-history" onclick="clearOrderHistory()">Bersihkan</button>
+          </div>
+          <div class="lookup-row">
+            <input id="lookupOrderInput" type="text" placeholder="Cek / Pulihkan Order ID (contoh: ORD-65894260)" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupOrderById();}" />
+            <button type="button" id="lookupOrderBtn" class="btn-lookup" onclick="lookupOrderById()">Cek / Pulihkan</button>
+          </div>
+          <div id="lookupStatusMsg" class="lookup-status-msg"></div>
+          <div id="historyList">
             <div id="historyEmptyText" class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>
           </div>
-
-          <div class="lookup-row">
-            <input id="lookupOrderInput" type="text" placeholder="Cek / Pulihkan Order ID (contoh: ORD-65894260)" />
-            <button type="button" id="lookupOrderBtn" class="btn-copy" onclick="lookupOrderById()">Cek / Pulihkan</button>
-          </div>
-          <div id="lookupStatusMsg" class="lookup-msg"></div>
         </div>
       </div>
 
       <div class="card">
-        <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
-        <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
+        <h2><i class="fa-solid fa-network-wired"></i> <span id="netParamsHeading">Parameter Jaringan &amp; Kurs</span></h2>
+        <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 14px;">
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
         <div class="field">
-          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
-          <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
-        </div>
-
-        <div class="field hidden-ui">
-          <label for="merchantAddress">Alamat Wallet Merchant</label>
-          <input id="merchantAddress" type="text" value="me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc" readonly aria-readonly="true" />
-        </div>
-
-        <div class="field hidden-ui">
-          <label for="mecBaseUsd">Harga Dasar MEC (USD per 1 MEC)</label>
-          <input id="mecBaseUsd" type="text" value="USD 9.95" readonly aria-readonly="true" />
-        </div>
-
-        <div class="field hidden-ui">
-          <label for="mecDailyStep">Kenaikan Harian MEC (USD / hari)</label>
-          <input id="mecDailyStep" type="text" value="USD 0.01" readonly aria-readonly="true" />
+          <label for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">01 Des 2026</span>)</label>
+          <input id="mecDailyIdrValue" type="text" readonly aria-readonly="true" />
         </div>
 
         <div class="field">
           <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR (Auto Harian Multi-API)</label>
-          <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
-          <div class="rate-meta-caption">
-            <span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span>
-          </div>
+          <input id="usdIdrOverride" type="text" readonly aria-readonly="true" />
+          <div id="rateLastSyncText" class="note" style="margin-top: 5px;">Sinkronisasi kurs otomatis: memeriksa...</div>
         </div>
 
-        <div class="field hidden-ui">
-          <label for="bufferPercent">Buffer Pengaman Harga (Tetap 6%)</label>
-          <input id="bufferPercent" type="text" value="6%" readonly aria-readonly="true" />
-        </div>
-
-        <div class="net-param-group is-mainnet">
-          <div class="net-param-group-head">
-            <span id="mainnetGroupTitle">Meta Earth Mainnet</span>
-            <span class="net-badge-pill is-mainnet">MAINNET</span>
+        <div class="network-group">
+          <div class="network-group-title">
+            <span><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> <span id="mainnetGroupTitle">Meta Earth Mainnet</span></span>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom: 10px;">
             <label id="mainnetChainIdLabel" for="mainnetChainId">Chain ID Mainnet</label>
             <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom: 6px;">
             <label id="mainnetExplorerLabel" for="mainnetExplorerUrl">Block Explorer Mainnet</label>
-            <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
+            <a id="mainnetExplorerUrl" class="explorer-link-row" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
               <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
           </div>
-          <div class="net-links-inline">
+          <div class="mainnet-quick-links">
             <a id="linkMainnetPortal" href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
-            <span>•</span>
             <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
-            <span>•</span>
             <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
           </div>
         </div>
 
-        <div class="net-param-group">
-          <div class="net-param-group-head">
-            <span id="testnetGroupTitle">Meta Earth Testnet (Simulasi)</span>
-            <span class="net-badge-pill">TESTNET</span>
+        <div class="network-group">
+          <div class="network-group-title">
+            <span><i class="fa-solid fa-flask" style="color:var(--accent);"></i> <span id="testnetGroupTitle">Meta Earth Testnet (Simulasi)</span></span>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom: 10px;">
             <label id="testnetRpcLabel" for="rpcUrl">RPC URL Testnet</label>
             <input id="rpcUrl" type="text" value="https://beta-hub-26657.explorer-testnet.me" readonly aria-readonly="true" />
           </div>
-
-          <div class="field">
+          <div class="field" style="margin-bottom: 10px;">
             <label id="testnetChainIdLabel" for="chainId">Chain ID Testnet</label>
             <input id="chainId" type="text" value="mechain_400-1" readonly aria-readonly="true" />
           </div>
-
-          <div class="field">
+          <div class="field" style="margin-bottom: 0;">
             <label id="testnetExplorerLabel" for="explorerUrl">Block Explorer Testnet</label>
-            <a id="explorerUrl" class="explorer-link-box" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
+            <a id="explorerUrl" class="explorer-link-row" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
               <span id="explorerUrlText">https://www.explorer-testnet.me</span>
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
@@ -4837,10 +4144,6 @@
         toggleRow("rowSumNetStablecoin", false);
 
         document.getElementById("sumProduct").textContent = selectedProduct.name;
-        document.getElementById("sumBaseIdr").textContent = formatIdr(calc.displayPriceIdr);
-        document.getElementById("sumBufferLabel").textContent = "6%";
-        document.getElementById("sumBufferIdr").textContent = formatIdr(calc.bufferIdr);
-        document.getElementById("sumEffectiveIdr").textContent = formatIdr(calc.effectiveIdr);
         document.getElementById("sumDisplayPriceIdr").textContent = formatIdr(calc.displayPriceIdr);
         document.getElementById("sumToken").textContent = `${calc.mecAmount} ${sym}`;
         finalMecToSend = calc.mecAmount;
@@ -5649,15 +4952,15 @@
         ctx: currentOrderContext
       });
 
-      if (sentToSheets) {
-        startStatusPolling(currentOrderContext);
-      }
+      startStatusPolling(currentOrderContext);
 
       payBtn.disabled = false;
       setPaymentMethod(activePaymentMethod);
     }
 
-    function applyStaticLanguageTexts() {
+    function applyLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "id";
+      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
       document.documentElement.lang = t("htmlLang");
 
       const btnId = document.getElementById("btnLangId");
@@ -5665,27 +4968,33 @@
       if (btnId) btnId.classList.toggle("active", currentLang === "id");
       if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
 
-      const setText = (id, val) => {
+      const setText = (id, text) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = val;
+        if (el) el.textContent = text;
       };
-      const setHtml = (id, val) => {
+      const setHtml = (id, html) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = val;
+        if (el) el.innerHTML = html;
       };
 
-      updateTimeGreeting();
       setText("splashSubtitle", t("splashSub"));
+      updateTimeGreeting();
+
       setText("brandSubtitle", t("brandSubtitle"));
       setText("earlyBadgeText", t("earlyBadge"));
 
       const walletStatusEl = document.getElementById("walletStatus");
-      if (walletStatusEl && !connectedAccount) {
-        walletStatusEl.textContent = t("walletDisconnected");
+      if (walletStatusEl) {
+        if (connectedAccount) {
+          const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+          walletStatusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+        } else {
+          walletStatusEl.textContent = t("walletDisconnected");
+        }
       }
       setText("connectBtn", t("connectBtn"));
-      setText("kasirHeadingText", t("kasirHeading"));
 
+      setText("kasirHeadingText", t("kasirHeading"));
       setText("customerIdLabel", t("customerIdLabel"));
       const custInput = document.getElementById("customerId");
       if (custInput) custInput.placeholder = t("customerIdPlaceholder");
@@ -5695,52 +5004,28 @@
       setText("badgePulsa", t("badgePulsa"));
       setText("titlePulsa", t("titlePulsa"));
       setText("subPulsa", t("subPulsa"));
-      setText("readyPulsa", t("readyPulsa"));
-
       setText("badgeData", t("badgeData"));
       setText("titleData", t("titleData"));
       setText("subData", t("subData"));
-      setText("readyData", t("readyData"));
-
       setText("badgePln", t("badgePln"));
       setText("titlePln", t("titlePln"));
       setText("subPln", t("subPln"));
-      setText("readyPln", t("readyPln"));
-
       setText("badgeEwallet", t("badgeEwallet"));
       setText("titleEwallet", t("titleEwallet"));
       setText("subEwallet", t("subEwallet"));
-      setText("readyEwallet", t("readyEwallet"));
-
       setText("badgeStablecoin", t("badgeStablecoin"));
       setText("titleStablecoin", t("titleStablecoin"));
       setText("subStablecoin", t("subStablecoin"));
       setText("readyStablecoin", t("readyStablecoin"));
-
+      setText("readyEwallet", t("readyEwallet"));
+      setText("readyPulsa", t("readyPulsa"));
+      setText("readyData", t("readyData"));
+      setText("readyPln", t("readyPln"));
       setText("badgeComingSoon", t("badgeComingSoon"));
       setText("titleComingSoon", t("titleComingSoon"));
       setText("subComingSoon", t("subComingSoon"));
       setText("readyComingSoon", t("readyComingSoon"));
-
-      setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
-      setText("btnCloseSwap", t("btnCloseSwap"));
-      setText("lblSelectStablecoin", t("lblSelectStablecoin"));
-      setText("lblSwapNetwork", t("lblSwapNetwork"));
-      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
-      syncCustomWalletNetUi();
-      setText("lblSwapMecInput", t("lblSwapMecInput"));
-      setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
-      setText("lblDestCoinTag", selectedStablecoinAsset);
-      setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
-      const destAddrInput = document.getElementById("stablecoinDestAddress");
-      if (destAddrInput) destAddrInput.placeholder = t("swapDestPlaceholderBep20");
-      updateStablecoinDestHint();
-      setText("swapFeeCaption", t("swapFeeCaption"));
-      setText("lblSumGrossUsd", t("lblSumGrossUsd"));
-      setText("lblSumFee6", t("lblSumFee6"));
-      setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
-
-      document.querySelectorAll("#serviceMenuSection .go-label").forEach(el => {
+      document.querySelectorAll(".go-label").forEach(el => {
         el.textContent = t("goLabel");
       });
 
@@ -5748,12 +5033,31 @@
       setText("mepassRegSub", t("mepassRegSub"));
       setHtml("mepassRegCta", `${escapeHtml(t("mepassRegCta"))} <i class="fa-solid fa-arrow-up-right-from-square"></i>`);
 
+      setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
+      setText("btnCloseSwap", t("btnCloseSwap"));
+      setText("lblSelectStablecoin", t("lblSelectStablecoin"));
+      setText("lblSwapNetwork", t("lblSwapNetwork"));
+      setText("lblSwapMecInput", t("lblSwapMecInput"));
+      setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
+      setText("lblDestCoinTag", selectedStablecoinAsset);
+      setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
+      setText("swapFeeCaption", t("swapFeeCaption"));
+      setHtml("swapBep20OnlyNotice", t("swapBep20OnlyNotice"));
+      const destAddrInput = document.getElementById("stablecoinDestAddress");
+      if (destAddrInput) destAddrInput.placeholder = t("swapDestPlaceholderBep20");
+      syncCustomWalletNetUi();
+      updateStablecoinDestHint();
+
+      refreshActiveSelectionBanner();
       setText("lblSumProduct", t("lblSumProduct"));
       setText("lblSumPriceIdr", t("lblSumPriceIdr"));
       setText("lblSumMecPrice", t("lblSumMecPrice"));
+      setText("lblSumGrossUsd", t("lblSumGrossUsd"));
+      setText("lblSumFee6", t("lblSumFee6"));
       setText("lblSumUsdIdr", t("lblSumUsdIdr"));
       setText("lblSumMecIdr", t("lblSumMecIdr"));
       setText("lblSumToken", t("lblSumToken"));
+      setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
       setText("utilityNoteText", t("utilityNote"));
 
       setText("paymentMethodLabel", t("paymentMethodLabel"));
@@ -5762,13 +5066,14 @@
       setText("qrTitleText", t("qrTitle"));
       setText("qrSendPrefix", t("qrSendPrefix"));
       setText("qrSendSuffix", t("qrSendSuffix"));
+
       setText("copyAddrBtn", t("copyBtn"));
       setText("pasteHashBtn", t("pasteBtn"));
       setText("pasteJalur2HashBtn", t("pasteBtn"));
+      const txInput = document.getElementById("manualTxHash");
+      if (txInput) txInput.placeholder = t("manualTxPlaceholder");
       setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
       setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
-      const manualHashEl = document.getElementById("manualTxHash");
-      if (manualHashEl) manualHashEl.placeholder = t("manualTxPlaceholder");
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
@@ -5777,7 +5082,8 @@
 
       if (activePaymentMethod === "mepass") {
         setText("payBtn", t("payBtnDefault"));
-        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+      } else {
+        setText("payBtn", activeJalur2Network === "mainnet" ? t("payBtnMainnet") : t("payBtnTestnet"));
       }
 
       setText("historyHeadingText", t("historyHeading"));
@@ -5785,6 +5091,7 @@
       const lookupInput = document.getElementById("lookupOrderInput");
       if (lookupInput) lookupInput.placeholder = t("lookupPlaceholder");
       setText("lookupOrderBtn", t("lookupBtn"));
+      renderOrderHistory();
 
       setText("netParamsHeading", t("netParamsHeading"));
       setHtml("netParamsDesc", t("netParamsDesc"));
@@ -5798,19 +5105,18 @@
       setText("linkMainnetPortal", t("linkMainnetPortal"));
       setText("linkMainnetBridge", t("linkMainnetBridge"));
       setText("mainnetCommunityLink", t("mainnetCommunityLink"));
-
       setText("testnetGroupTitle", t("testnetGroupTitle"));
       setText("testnetRpcLabel", t("testnetRpcLabel"));
       setText("testnetChainIdLabel", t("testnetChainIdLabel"));
       setText("testnetExplorerLabel", t("testnetExplorerLabel"));
-      const testExpLink = document.getElementById("explorerUrl");
-      if (testExpLink) testExpLink.title = t("testnetExplorerTitle");
+      const expLink = document.getElementById("explorerUrl");
+      if (expLink) expLink.title = t("testnetExplorerTitle");
       setText("symbolLabel", t("symbolLabel"));
 
       setText("securityHeading", t("securityHeading"));
-      const secList = document.getElementById("securityList");
-      if (secList) {
-        secList.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
+      const secListEl = document.getElementById("securityList");
+      if (secListEl && Array.isArray(t("securityItems"))) {
+        secListEl.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
       }
 
       setText("communityHeading", t("communityHeading"));
@@ -5821,93 +5127,62 @@
       if (guideCardEl) guideCardEl.title = t("guideCardTitle");
       setHtml("playstoreNoteText", t("playstoreNote"));
       setText("playstoreBadgeLabel", t("playstoreBadge"));
-      const playstoreEl = document.querySelector("a.playstore-note");
-      if (playstoreEl) playstoreEl.title = t("playstoreTitle");
+      const psNoteEl = document.querySelector("a.playstore-note");
+      if (psNoteEl) psNoteEl.title = t("playstoreTitle");
 
       setText("modalBrandSub", t("modalBrandSub"));
-      const modalCloseBtn = document.querySelector(".els-modal-close");
-      if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
+      const modalCloseEl = document.querySelector(".els-modal-close");
+      if (modalCloseEl) modalCloseEl.setAttribute("aria-label", t("modalCloseLabel"));
 
-      refreshActiveSelectionBanner();
-      renderOrderHistory();
-      updateSummary();
-
-      if (currentOrderContext && document.getElementById("receiptBox")?.classList.contains("show")) {
-        const latestList = getOrderHistoryList();
-        const found = latestList.find(x => x.orderId === currentOrderContext.orderId);
-        renderReceiptCard(
-          currentOrderContext,
-          found?.orderStatus || "MENUNGGU_VERIFIKASI",
-          found?.kodeToken || "-",
-          found?.syncLabel || t("syncLocal")
-        );
+      if (currentOrderContext && document.getElementById("receiptBox").classList.contains("show")) {
+        const list = getOrderHistoryList();
+        const found = list.find(x => x.orderId === currentOrderContext.orderId);
+        const st = found?.orderStatus || "MENUNGGU_VERIFIKASI";
+        const tok = found?.kodeToken || "-";
+        const syncLbl = found?.syncLabel || t("syncSavedHistory");
+        renderReceiptCard(currentOrderContext, st, tok, syncLbl);
       }
+
+      updateSummary();
     }
 
     function setLanguage(lang) {
-      currentLang = lang === "en" ? "en" : "id";
-      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set("lang", currentLang);
-        window.history.replaceState({}, document.title, url.toString());
-      } catch (e) {}
-      applyStaticLanguageTexts();
+      applyLanguage(lang);
     }
 
-    applyStaticLanguageTexts();
-    updateTimeGreeting();
-    enforceLockedInputs();
+    if (window.ethereum && typeof window.ethereum.on === "function") {
+      window.ethereum.on("accountsChanged", (accounts) => {
+        const statusEl = document.getElementById("walletStatus");
+        if (accounts && accounts.length > 0) {
+          applyConnectedWalletUi(accounts[0]);
+        } else {
+          connectedAccount = null;
+          statusEl.textContent = t("walletDisconnected");
+          statusEl.classList.remove("connected");
+        }
+      });
+    }
+
+    resetCustomerInputState();
+    applyLanguage(currentLang);
     applyUrlCatalogParams();
     updateSavedTargetCaption();
     renderOrderHistory();
-    updateSummary();
-    fetchLiveUsdToIdr(false);
-    scheduleAutomaticRateSync();
+    setPaymentMethod("mepass");
     restoreConnectedWallet();
-    startIncomingMecWatcher();
-
-    window.addEventListener("pageshow", () => {
-      applyStaticLanguageTexts();
-      updateTimeGreeting();
-      enforceLockedInputs();
-      applyUrlCatalogParams();
-      updateSavedTargetCaption();
-      renderOrderHistory();
-      updateSummary();
-      fetchLiveUsdToIdr(false);
-      restoreConnectedWallet();
-      if (activePaymentMethod === "mepass") {
-        startIncomingMecWatcher();
-      }
-      hideElsSplashScreen();
-    });
-
+    fetchLiveUsdToIdr(true);
+    scheduleAutomaticRateSync();
     window.addEventListener("load", () => {
-      setTimeout(hideElsSplashScreen, 1200);
+      setTimeout(hideElsSplashScreen, 250);
     });
-    setTimeout(hideElsSplashScreen, 2500);
+    setTimeout(hideElsSplashScreen, 1600);
   </script>
 
   <script>
     (function() {
-      const blockedKeys = new Set(["u", "s", "p", "c", "a", "x", "i", "j"]);
-
       document.addEventListener("contextmenu", function(e) {
         e.preventDefault();
-      }, { capture: true });
-
-      document.addEventListener("selectstart", function(e) {
-        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
-        const isEditable = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
-        if (!isEditable) {
-          e.preventDefault();
-        }
-      }, { capture: true });
-
-      document.addEventListener("dragstart", function(e) {
-        e.preventDefault();
-      }, { capture: true });
+      }, true);
 
       document.addEventListener("keydown", function(e) {
         const key = (e.key || "").toLowerCase();
@@ -5917,15 +5192,27 @@
           e.preventDefault();
           return false;
         }
+        if (isCtrlOrMeta && (key === "u" || key === "s" || key === "a" || key === "c" || key === "x" || key === "p")) {
+          e.preventDefault();
+          return false;
+        }
         if (isCtrlOrMeta && e.shiftKey && (key === "i" || key === "j" || key === "c" || key === "k")) {
           e.preventDefault();
           return false;
         }
-        if (isCtrlOrMeta && blockedKeys.has(key)) {
-          e.preventDefault();
-          return false;
+      }, true);
+
+      document.addEventListener("selectstart", function(e) {
+        const target = e.target;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+          return true;
         }
-      }, { capture: true });
+        e.preventDefault();
+      }, true);
+
+      document.addEventListener("dragstart", function(e) {
+        e.preventDefault();
+      }, true);
     })();
   </script>
 </body>
