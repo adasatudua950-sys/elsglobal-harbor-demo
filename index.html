@@ -2515,6 +2515,13 @@
                       </span>
                       <span class="els-dd-pill-on">AKTIF</span>
                     </button>
+                    <button type="button" class="els-dd-option is-active" data-net-value="ME Network (MEC)" data-net-active="1" onclick="selectCustomWalletNet('ME Network (MEC)', true, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
+                        <span class="els-dd-opt-name">ME Network (MEC)</span>
+                      </span>
+                      <span class="els-dd-pill-on">AKTIF</span>
+                    </button>
                     <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="TRC-20 (TRON)" data-net-active="0" onclick="selectCustomWalletNet('TRC-20 (TRON)', false, event)">
                       <span class="els-dd-opt-left">
                         <i class="fa-solid fa-lock" style="font-size:11px;"></i>
@@ -2545,7 +2552,7 @@
                     </button>
                   </div>
                 </div>
-                <div id="stablecoinNetNotice" class="net-notice-caption">Saat ini hanya jaringan <strong>BEP-20</strong> yang aktif.</div>
+                <div id="stablecoinNetNotice" class="net-notice-caption">Jaringan aktif: <strong>BEP-20 (BSC)</strong> &amp; <strong>ME Network (MEC)</strong>.</div>
               </div>
 
               <div class="field" style="margin-bottom: 8px;">
@@ -4031,61 +4038,86 @@
       updateSummary();
     }
 
-    const ALLOWED_STABLECOIN_NETWORK = "BEP-20 (BSC)";
+    const ACTIVE_STABLECOIN_NETWORKS = ["ME Network (MEC)", "BEP-20 (BSC)"];
+const DEFAULT_STABLECOIN_NETWORK = "ME Network (MEC)";
 
-    function toggleWalletNetDropdown(e) {
-      if (e) e.stopPropagation();
-      const ddWrap = document.getElementById("walletNetworkDropdown");
-      const btn = document.getElementById("walletNetDropdownBtn");
-      if (!ddWrap || !btn) return;
-      const nextOpen = !ddWrap.classList.contains("is-open");
-      ddWrap.classList.toggle("is-open", nextOpen);
-      btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+function toggleWalletNetDropdown(e) {
+  if (e) e.stopPropagation();
+  const ddWrap = document.getElementById("walletNetworkDropdown");
+  const btn = document.getElementById("walletNetDropdownBtn");
+  if (!ddWrap || !btn) return;
+  const nextOpen = !ddWrap.classList.contains("is-open");
+  ddWrap.classList.toggle("is-open", nextOpen);
+  btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+}
+
+function closeWalletNetDropdown() {
+  const ddWrap = document.getElementById("walletNetworkDropdown");
+  const btn = document.getElementById("walletNetDropdownBtn");
+  if (ddWrap) ddWrap.classList.remove("is-open");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function syncCustomWalletNetUi() {
+  const hiddenNet = document.getElementById("stablecoinNetwork");
+  let currentNet = hiddenNet?.value || DEFAULT_STABLECOIN_NETWORK;
+  if (!ACTIVE_STABLECOIN_NETWORKS.includes(currentNet)) {
+    currentNet = DEFAULT_STABLECOIN_NETWORK;
+    if (hiddenNet) hiddenNet.value = currentNet;
+  }
+
+  const labelEl = document.getElementById("walletNetSelectedLabel");
+  if (labelEl) {
+    labelEl.textContent = currentNet === "BEP-20 (BSC)" ? t("swapOptBep20") : currentNet;
+  }
+
+  const badgeEl = document.getElementById("walletNetSelectedBadge");
+  if (badgeEl) badgeEl.textContent = t("walletNetActiveBadge");
+
+  document.querySelectorAll("#walletNetworkDropdown .els-dd-option").forEach((optBtn) => {
+    const optVal = optBtn.getAttribute("data-net-value");
+    const isAllowed = ACTIVE_STABLECOIN_NETWORKS.includes(optVal);
+    optBtn.classList.toggle("is-active", isAllowed);
+    optBtn.classList.toggle("is-selected", optVal === currentNet);
+    optBtn.classList.toggle("is-disabled", !isAllowed);
+
+    const pill = optBtn.querySelector(".els-dd-pill-on, .els-dd-pill-off");
+    if (pill) {
+      pill.textContent = isAllowed ? t("walletNetActiveBadge") : t("walletNetOffBadge");
     }
+  });
 
-    function closeWalletNetDropdown() {
-      const ddWrap = document.getElementById("walletNetworkDropdown");
-      const btn = document.getElementById("walletNetDropdownBtn");
-      if (ddWrap) ddWrap.classList.remove("is-open");
-      if (btn) btn.setAttribute("aria-expanded", "false");
+  const destInput = document.getElementById("stablecoinDestAddress");
+  if (destInput) {
+    if (currentNet === "ME Network (MEC)") {
+      destInput.placeholder = currentLang === "en"
+        ? "Paste ME Network recipient address (me1...)"
+        : "Tempel alamat wallet tujuan ME Network (me1...)";
+    } else {
+      destInput.placeholder = t("swapDestPlaceholderBep20");
     }
+  }
+}
 
-    function syncCustomWalletNetUi() {
-      const hiddenNet = document.getElementById("stablecoinNetwork");
-      if (hiddenNet && hiddenNet.value !== ALLOWED_STABLECOIN_NETWORK) {
-        hiddenNet.value = ALLOWED_STABLECOIN_NETWORK;
-      }
-      const labelEl = document.getElementById("walletNetSelectedLabel");
-      if (labelEl) labelEl.textContent = t("swapOptBep20");
-      const badgeEl = document.getElementById("walletNetSelectedBadge");
-      if (badgeEl) badgeEl.textContent = t("walletNetActiveBadge");
-
-      document.querySelectorAll("#walletNetworkDropdown .els-dd-option").forEach((optBtn) => {
-        const isAllowed = optBtn.getAttribute("data-net-value") === ALLOWED_STABLECOIN_NETWORK;
-        optBtn.classList.toggle("is-active", isAllowed);
-        optBtn.classList.toggle("is-disabled", !isAllowed);
-        const pill = optBtn.querySelector(".els-dd-pill-on, .els-dd-pill-off");
-        if (pill) {
-          pill.textContent = isAllowed ? t("walletNetActiveBadge") : t("walletNetOffBadge");
-        }
-      });
-    }
-
-    function selectCustomWalletNet(netValue, isActive, e) {
-      if (e) e.stopPropagation();
-      closeWalletNetDropdown();
-      enforceBep20OnlyNetwork();
-      if (!isActive || netValue !== ALLOWED_STABLECOIN_NETWORK) {
-        updateSummary();
-        showElsAlert(
-          t("swapLockedNetTitle"),
-          t("swapLockedNetBody"),
-          { type: "info", okLabel: t("modalOkLabel") }
-        );
-        return;
-      }
-      updateSummary();
-    }
+function selectCustomWalletNet(netValue, isActive, e) {
+  if (e) e.stopPropagation();
+  closeWalletNetDropdown();
+  if (!isActive || !ACTIVE_STABLECOIN_NETWORKS.includes(netValue)) {
+    syncCustomWalletNetUi();
+    updateSummary();
+    showElsAlert(
+      t("swapLockedNetTitle"),
+      t("swapLockedNetBody"),
+      { type: "info", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
+  const hiddenNet = document.getElementById("stablecoinNetwork");
+  if (hiddenNet) hiddenNet.value = netValue;
+  syncCustomWalletNetUi();
+  if (typeof updateStablecoinDestHint === "function") updateStablecoinDestHint();
+  updateSummary();
+}
 
     function enforceBep20OnlyNetwork() {
       const netInput = document.getElementById("stablecoinNetwork");
@@ -5005,35 +5037,6 @@
       return null;
     }
 
-    function applyConnectedWalletUi(account) {
-      const statusEl = document.getElementById("walletStatus");
-      if (!account || !statusEl) return;
-      connectedAccount = account;
-      if (!detectedSenderAddress) {
-        detectedSenderAddress = account;
-      }
-      const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-      statusEl.textContent = `Terhubung / Connected: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
-      statusEl.classList.add("connected");
-      if (activePaymentMethod === "mepass") {
-        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
-      }
-    }
-
-    async function restoreConnectedWallet() {
-      const statusEl = document.getElementById("walletStatus");
-      if (!window.ethereum || typeof window.ethereum.request !== "function" || !statusEl) {
-        return;
-      }
-
-      try {
-        const accounts = await window.ethereum.request({ method: "eth_accounts" });
-        if (Array.isArray(accounts) && accounts.length > 0) {
-          applyConnectedWalletUi(accounts[0]);
-        }
-      } catch (err) {}
-    }
-
     async function connectWallet() {
       const walletInfo = getPreferredEvmProvider();
       if (!walletInfo) {
@@ -5045,29 +5048,77 @@
         return;
       }
 
-      try {
-        const accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
-        if (accounts && accounts.length > 0) {
-          applyConnectedWalletUi(accounts[0]);
+      const connectBtn = document.getElementById("connectBtn");
+      if (connectBtn) connectBtn.disabled = true;
 
-          const hexChainId = toEvmHexChainId(LOCKED_CHAIN_ID);
-          if (LOCKED_RPC_URL && hexChainId) {
-            try {
-              await walletInfo.provider.request({
-                method: "wallet_addEthereumChain",
-                params: [{
-                  chainId: hexChainId,
-                  chainName: "Meta Earth Testnet",
-                  nativeCurrency: { name: LOCKED_SYMBOL, symbol: LOCKED_SYMBOL, decimals: 18 },
-                  rpcUrls: [LOCKED_RPC_URL],
-                  blockExplorerUrls: [LOCKED_EXPLORER_URL]
-                }]
-              });
-            } catch (chainErr) {}
-          }
+      try {
+        const accounts = await walletInfo.provider.request({
+          method: "eth_requestAccounts"
+        });
+        if (Array.isArray(accounts) && accounts[0]) {
+          applyConnectedWalletUi(accounts[0]);
         }
-      } catch (err) {}
+      } catch (err) {
+        const msg = err && err.message ? escapeHtml(err.message) : t("verifyErrGeneric");
+        showElsAlert(
+          t("walletTxRejectedTitle"),
+          `<strong>${escapeHtml(walletInfo.label)}:</strong> ${msg}`,
+          { type: "warning", okLabel: t("modalCloseBtn") }
+        );
+      } finally {
+        if (connectBtn) connectBtn.disabled = false;
+      }
     }
+
+    async function restoreConnectedWallet() {
+      const savedAddr = safeStorageGet(window.sessionStorage, "elsglobal_connected_wallet");
+      if (savedAddr) {
+        applyConnectedWalletUi(savedAddr);
+      }
+
+      const walletInfo = getPreferredEvmProvider();
+      if (!walletInfo) return;
+
+      try {
+        const accounts = await walletInfo.provider.request({ method: "eth_accounts" });
+        if (Array.isArray(accounts) && accounts[0]) {
+          applyConnectedWalletUi(accounts[0]);
+        }
+      } catch (e) {}
+    }
+
+    function applyConnectedWalletUi(account) {
+  const statusEl = document.getElementById("walletStatus");
+  const connectBtn = document.getElementById("connectBtn");
+  if (!account) return;
+
+  connectedAccount = account;
+  if (!detectedSenderAddress) {
+    detectedSenderAddress = account;
+  }
+
+  try {
+    safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", account);
+  } catch (e) {}
+
+  const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+
+  if (statusEl) {
+    statusEl.textContent = `Terhubung / Connected: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+    statusEl.classList.add("connected");
+  }
+
+  if (connectBtn) {
+    connectBtn.textContent = currentLang === "en"
+      ? `${shortAddr} • Connected`
+      : `${shortAddr} • Terhubung`;
+    connectBtn.classList.add("connected");
+  }
+
+  if (activePaymentMethod === "mepass") {
+    renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
+  }
+}
 
     function saveOrderHistory(entry) {
       try {
