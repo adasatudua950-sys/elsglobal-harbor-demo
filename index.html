@@ -1303,6 +1303,178 @@
       display: block;
     }
 
+    /* Flow stepper, hero summary card, and receipt step timeline */
+    .flow-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 6px;
+      border-radius: 13px;
+      background: rgba(8, 12, 20, 0.72);
+      border: 1px solid rgba(124, 145, 200, 0.2);
+    }
+
+    .flow-step-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: center;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .flow-step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .flow-step-item.is-active {
+      color: #e0f2fe;
+      background: rgba(29, 211, 248, 0.14);
+      border-color: rgba(29, 211, 248, 0.42);
+    }
+
+    .flow-step-item.is-active .flow-step-num {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #050b14;
+    }
+
+    .flow-step-item.is-done {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .flow-step-item.is-done .flow-step-num {
+      background: rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    .summary-hero-card {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(21, 30, 51, 0.92), rgba(11, 18, 34, 0.96));
+      border: 1px solid rgba(29, 211, 248, 0.34);
+    }
+
+    @media (max-width: 560px) {
+      .summary-hero-card {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .flow-step-item {
+        font-size: 9.5px;
+        padding: 6px 4px;
+        gap: 4px;
+      }
+    }
+
+    .summary-hero-item {
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(8, 12, 20, 0.65);
+      border: 1px solid rgba(124, 145, 200, 0.16);
+      min-width: 0;
+    }
+
+    .summary-hero-item.is-highlight {
+      border-color: rgba(29, 211, 248, 0.48);
+      background: rgba(29, 211, 248, 0.09);
+    }
+
+    .summary-hero-item > span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .summary-hero-item > strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .summary-hero-item.is-highlight > strong {
+      font-size: 13.5px;
+      color: var(--accent);
+    }
+
+    .receipt-timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin: 8px 0 10px 0;
+    }
+
+    @media (max-width: 520px) {
+      .receipt-timeline {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .receipt-stage {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(8, 12, 20, 0.62);
+      border: 1px solid rgba(124, 145, 200, 0.2);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .receipt-stage.is-done {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.42);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .receipt-stage.is-active {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.11);
+    }
+
+    .receipt-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .receipt-actions-row .btn-copy,
+    .receipt-actions-row .btn-reset {
+      margin-top: 0;
+      flex: 1 1 140px;
+    }
+
     /* Calculation summary and payment method panels */
     .summary-box {
       background: rgba(8, 12, 20, 0.65);
@@ -2522,7 +2694,37 @@
         </div>
 
         <div id="checkoutActiveArea">
+          <nav id="flowStepper" class="flow-stepper" aria-label="Tahapan transaksi">
+            <div id="flowStep1" class="flow-step-item is-active">
+              <span class="flow-step-num">1</span>
+              <span id="flowStep1Text">Pilih &amp; Cek</span>
+            </div>
+            <div id="flowStep2" class="flow-step-item">
+              <span class="flow-step-num">2</span>
+              <span id="flowStep2Text">Kirim MEC</span>
+            </div>
+            <div id="flowStep3" class="flow-step-item">
+              <span class="flow-step-num">3</span>
+              <span id="flowStep3Text">Item diterima</span>
+            </div>
+          </nav>
+
           <div id="selectedFromCatalogBanner" class="selected-banner"></div>
+
+          <div id="summaryHeroCard" class="summary-hero-card" aria-live="polite">
+            <div class="summary-hero-item">
+              <span id="heroTargetLabel">Tujuan / Penerima</span>
+              <strong id="heroTargetValue">-</strong>
+            </div>
+            <div class="summary-hero-item">
+              <span id="heroReceivedLabel">Item diterima</span>
+              <strong id="heroReceivedValue">-</strong>
+            </div>
+            <div class="summary-hero-item is-highlight">
+              <span id="heroSendLabel">Jumlah Kirim</span>
+              <strong id="heroSendValue">-</strong>
+            </div>
+          </div>
 
           <!-- Swap box for MEC -> USDT / USDC -->
           <div id="stablecoinSwapBox" class="stablecoin-box">
@@ -3144,9 +3346,9 @@
         swapReceivePrefix: "Terima Bersih",
         lblSumGrossUsd: "Nilai Kotor MEC (USD):",
         lblSumFee6: "Potongan Otomatis (6%):",
-        lblSumNetEwallet: "Produk Diterima:",
-        lblSumNetStablecoin: "Terima Bersih:",
-        lblSumProductReceived: "Produk Diterima:",
+        lblSumNetEwallet: "E-wallet diterima:",
+        lblSumNetStablecoin: "Aset diterima:",
+        lblSumProductReceived: "Item diterima:",
         swapOrderPrefix: "Tukar",
         swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
         swapMissingMecBody: "Minimal penukaran MEC ke USDT / USDC adalah <strong>0.1 MEC</strong>. Silakan sesuaikan jumlah MEC yang dikirim.",
@@ -3158,7 +3360,7 @@
         mepassRegCta: "Daftar",
         activeProductPrefix: "Produk aktif",
         activeTargetPrefix: "Tujuan",
-        lblSumProduct: "Produk Dipilih:",
+        lblSumProduct: "Item dipilih:",
         lblSumSwapNetwork: "Jaringan Dipilih:",
         lblSumPriceIdr: "Harga Produk (IDR):",
         lblSumMecPrice: "Harga Pasar MEC",
@@ -3247,6 +3449,16 @@
         receiptAmount: "Nominal Penukaran:",
         receiptMerchant: "Merchant Tujuan:",
         receiptRefTx: "Ref Tx:",
+        flowStep1: "Pilih & Cek",
+        flowStep2: "Kirim MEC",
+        flowStep3: "Item diterima",
+        heroTargetLabel: "Tujuan / Penerima",
+        heroReceivedLabel: "Item diterima",
+        heroSendLabel: "Jumlah Kirim",
+        stageRecorded: "Pesanan Tercatat",
+        stageVerifying: "Verifikasi & Proses",
+        stageCompleted: "Item diterima",
+        copySummaryBtn: "Salin Ringkasan",
         receiptCheckExplorer: "Cek Explorer",
         btnResetOrder: "Buat Pesanan Baru",
         syncQueue: "Terkirim ke Antrean Proses",
@@ -3406,9 +3618,9 @@
         swapReceivePrefix: "Net Receive",
         lblSumGrossUsd: "Gross MEC Value (USD):",
         lblSumFee6: "Automatic Deduction (6%):",
-        lblSumNetEwallet: "Product Received:",
-        lblSumNetStablecoin: "Net Receive:",
-        lblSumProductReceived: "Product Received:",
+        lblSumNetEwallet: "Received e-wallet:",
+        lblSumNetStablecoin: "Received asset:",
+        lblSumProductReceived: "Received item:",
         swapOrderPrefix: "Swap",
         swapMissingMecTitle: "Minimum Swap 0.1 MEC",
         swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
@@ -3420,7 +3632,7 @@
         mepassRegCta: "Sign Up",
         activeProductPrefix: "Active product",
         activeTargetPrefix: "Target",
-        lblSumProduct: "Selected Product:",
+        lblSumProduct: "Selected item:",
         lblSumSwapNetwork: "Selected Network:",
         lblSumPriceIdr: "Product Price (IDR):",
         lblSumMecPrice: "MEC Market Price",
@@ -3509,6 +3721,16 @@
         receiptAmount: "Redemption Amount:",
         receiptMerchant: "Merchant Address:",
         receiptRefTx: "Tx Ref:",
+        flowStep1: "Select & Check",
+        flowStep2: "Send MEC",
+        flowStep3: "Received item",
+        heroTargetLabel: "Target / Recipient",
+        heroReceivedLabel: "Received item",
+        heroSendLabel: "Amount to Send",
+        stageRecorded: "Order Logged",
+        stageVerifying: "Verifying & Processing",
+        stageCompleted: "Received item",
+        copySummaryBtn: "Copy Summary",
         receiptCheckExplorer: "Check Explorer",
         btnResetOrder: "Create New Order",
         syncQueue: "Queued for Processing",
@@ -4951,6 +5173,28 @@
       return Math.round(Number(fallbackIdr) || 0);
     }
 
+        function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
+      if (isStablecoinMode) {
+        return {
+          selectedLabel: currentLang === "en" ? "Selected asset:" : "Aset dipilih:",
+          receivedLabel: currentLang === "en" ? "Received asset:" : "Aset diterima:",
+          receivedHero: currentLang === "en" ? "Received asset" : "Aset diterima"
+        };
+      }
+      if (isEwalletProduct(productObj, productNameStr)) {
+        return {
+          selectedLabel: currentLang === "en" ? "Selected e-wallet:" : "E-wallet dipilih:",
+          receivedLabel: currentLang === "en" ? "Received e-wallet:" : "E-wallet diterima:",
+          receivedHero: currentLang === "en" ? "Received e-wallet" : "E-wallet diterima"
+        };
+      }
+      return {
+        selectedLabel: currentLang === "en" ? "Selected item:" : "Item dipilih:",
+        receivedLabel: currentLang === "en" ? "Received item:" : "Item diterima:",
+        receivedHero: currentLang === "en" ? "Received item" : "Item diterima"
+      };
+    }
+
     function updateSummary() {
       enforceLockedInputs();
 
@@ -5059,6 +5303,32 @@
       }
 
       currentExpectedMecAmount = Number(finalMecToSend) || 0;
+
+      const heroTargetEl = document.getElementById("heroTargetValue");
+      const heroReceivedEl = document.getElementById("heroReceivedValue");
+      const heroSendEl = document.getElementById("heroSendValue");
+
+      if (isStablecoinMode) {
+        const mecInputEl = document.getElementById("swapMecAmountInput");
+        const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
+        const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, bufferRate);
+        const destVal = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
+        if (heroTargetEl) heroTargetEl.textContent = destVal || "-";
+        if (heroReceivedEl) heroReceivedEl.textContent = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+        if (heroSendEl) heroSendEl.textContent = `${swapCalc.mecQty} ${sym}`;
+      } else {
+        const activeSel = readSavedSelection();
+        const latestSaved = getLatestSavedTargetInfo();
+        const resolvedTarget = (activeSel && activeSel.tujuan)
+          ? activeSel.tujuan
+          : (!latestSaved.isDefault && latestSaved.target ? latestSaved.target : t("savedTargetSavedHistory"));
+        const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
+        if (heroTargetEl) heroTargetEl.textContent = resolvedTarget;
+        if (heroReceivedEl) heroReceivedEl.textContent = selectedProduct.name;
+        if (heroSendEl) heroSendEl.textContent = `${calc.mecAmount} ${sym}`;
+      }
+
+      updateFlowStepperState(currentOrderContext ? (getOrderHistoryList().find(x => x.orderId === currentOrderContext.orderId)?.orderStatus || "DIPROSES") : null);
       if (activePaymentMethod === "mepass") {
         renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
       }
@@ -5458,49 +5728,47 @@
         const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
 
-        if (data && data.ok && data.status) {
-          const st = String(data.status).trim();
-          const rawToken = data.kodeToken ?? data.token ?? data.sn ?? "-";
-          const tok = String(rawToken).trim() || "-";
-          const existing = getOrderHistoryList().find(x => String(x.orderId).toUpperCase() === orderId) || {};
+        if (data && data.ok && (data.status === "SELESAI" || data.kodeToken)) {
+          const statusVal = data.status || t("statusDone");
+          const tokenVal = data.kodeToken || "-";
+          msgEl.style.color = "#6ee7b7";
+          msgEl.textContent = `${t("lookupFoundPrefix")} ${orderId}: ${statusVal}${tokenVal !== "-" ? ` • ${t("lookupFoundToken")}` : ""}`;
 
-          const ctx = {
-            orderId: data.orderId || orderId,
-            methodLabel: data.metodePembayaran || existing.ctx?.methodLabel || "ME Pass QR / Transfer ME Network",
-            customerId: data.nomorTujuan || existing.customerId || "-",
-            senderAddress: data.alamatPengirim || existing.ctx?.senderAddress || "-",
-            productName: data.produk || existing.product || t("defaultProductCategory"),
-            displayPriceIdr: Number(data.hargaTagihanIdr || existing.ctx?.displayPriceIdr || 0),
-            mecAmount: String(data.nominalMec || existing.mecPaid || "-").replace(/\s+[A-Z0-9]+$/i, ""),
-            sym: String(data.nominalMec || "").split(/\s+/)[1] || existing.ctx?.sym || getTokenSymbol(),
-            merchantAddr: getMerchantAddress(),
-            explorerUrl: existing.ctx?.explorerUrl || LOCKED_MAINNET_EXPLORER_URL,
-            txHash: data.txHash || existing.ctx?.txHash || "-"
+          const existingItem = getOrderHistoryList().find(x => x.orderId === orderId);
+          const restoredCtx = {
+            orderId,
+            methodLabel: existingItem?.ctx?.methodLabel || "ME Pass QR / Transfer ME Network",
+            customerId: data.tujuan || existingItem?.customerId || "-",
+            senderAddress: existingItem?.ctx?.senderAddress || detectedSenderAddress || "-",
+            productName: data.produk || existingItem?.product || t("defaultProductCategory"),
+            displayPriceIdr: existingItem?.ctx?.displayPriceIdr || 0,
+            mecAmount: existingItem?.ctx?.mecAmount || ((existingItem?.mecPaid || "").split(" ")[0] || "-"),
+            sym: existingItem?.ctx?.sym || ((existingItem?.mecPaid || "").split(" ")[1] || getTokenSymbol()),
+            merchantAddr: existingItem?.ctx?.merchantAddr || getMerchantAddress(),
+            explorerUrl: existingItem?.ctx?.explorerUrl || LOCKED_MAINNET_EXPLORER_URL,
+            txHash: existingItem?.ctx?.txHash || "-"
           };
 
-          currentOrderContext = ctx;
-          renderReceiptCard(ctx, st, tok, t("syncVerified"));
+          currentOrderContext = restoredCtx;
+          renderReceiptCard(restoredCtx, statusVal, tokenVal, t("syncVerified"));
           saveOrderHistory({
-            orderId: ctx.orderId,
-            product: ctx.productName,
-            mecPaid: data.nominalMec || existing.mecPaid || `${ctx.mecAmount} ${ctx.sym}`,
-            customerId: ctx.customerId,
-            statusLabel: st.toUpperCase() === "SELESAI" ? t("statusDone") : st,
-            orderStatus: st,
-            kodeToken: tok,
+            orderId,
+            customerId: restoredCtx.customerId,
+            product: restoredCtx.productName,
+            mecPaid: `${restoredCtx.mecAmount} ${restoredCtx.sym}`,
+            statusLabel: statusVal,
+            orderStatus: statusVal,
+            kodeToken: tokenVal,
             syncLabel: t("syncVerified"),
-            time: existing.time || new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
-            ctx
+            ctx: restoredCtx
           });
-
-          msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = `${t("lookupFoundPrefix")} ${ctx.orderId}: ${st}${tok !== "-" ? ` • ${t("lookupFoundToken")}` : ""}.`;
+          document.getElementById("receiptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else {
           msgEl.style.color = "#fde68a";
           msgEl.textContent = `${t("lookupNotFoundPrefix")} ${orderId} ${t("lookupNotFoundSuffix")}`;
         }
       } catch (e) {
-        msgEl.style.color = "#fde68a";
+        msgEl.style.color = "#fca5a5";
         msgEl.textContent = t("lookupError");
       } finally {
         btnEl.disabled = false;
@@ -5509,36 +5777,29 @@
     }
 
     function renderOrderHistory() {
-      const container = document.getElementById("historyList");
+      const listEl = document.getElementById("historyList");
       const list = getOrderHistoryList();
-
-      if (!Array.isArray(list) || list.length === 0) {
-        container.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
+      if (!list.length) {
+        listEl.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
         return;
       }
-
-      container.innerHTML = list.map(item => {
-        const hasToken = item.kodeToken && item.kodeToken !== "-";
-        const isDone = String(item.orderStatus || item.statusLabel || "").toUpperCase() === "SELESAI" ||
-                       String(item.orderStatus || item.statusLabel || "").toUpperCase() === "COMPLETED";
-        const displayStatus = isDone ? t("statusDone") : (item.statusLabel || "-");
-        const tokenPreview = hasToken
-          ? `<span class="history-token-preview">Token/SN: ${escapeHtml(item.kodeToken)}</span>`
-          : `<span style="color: var(--muted); font-size: 11px;">${escapeHtml(t("historyStatusLabel"))}: ${escapeHtml(displayStatus)}</span>`;
-
+      listEl.innerHTML = list.map(item => {
+        const hasToken = Boolean(item.kodeToken && item.kodeToken !== "-");
+        const safeId = escapeHtml(item.orderId);
+        const isDone = String(item.orderStatus || item.statusLabel || "").toUpperCase() === "SELESAI";
+        const displayStatus = isDone
+          ? t("statusDone")
+          : (item.syncLabel === t("syncLocal") ? t("statusLocalShort") : t("statusProcessingShort"));
+        const statusColor = isDone ? "#6ee7b7" : "#fde68a";
         return `
           <div class="history-item">
-            <div style="display:flex; justify-content:space-between; gap:8px;">
-              <strong>${escapeHtml(item.product)}</strong>
-              <strong style="color: var(--accent);">${escapeHtml(item.mecPaid)}</strong>
-            </div>
-            <div style="color: var(--muted);">
-              ID: ${escapeHtml(item.orderId)} • ${escapeHtml(t("receiptTarget"))} ${escapeHtml(item.customerId)} • ${escapeHtml(displayStatus)} • ${escapeHtml(item.time)}
-            </div>
+            <div><strong>${safeId}</strong> • <span style="color:${statusColor};">${escapeHtml(displayStatus)}</span></div>
+            <div>${escapeHtml(item.product)} • ${escapeHtml(item.mecPaid)}</div>
+            <div style="color:var(--muted);">${escapeHtml(t("activeTargetPrefix"))}: ${escapeHtml(item.customerId || "-")} • ${escapeHtml(item.time)}</div>
             <div class="history-foot">
-              ${tokenPreview}
-              <button type="button" class="btn-history-view" onclick="openHistoryReceipt('${escapeHtml(item.orderId)}')">
-                ${escapeHtml(t("historyViewReceipt"))}${hasToken ? " " + escapeHtml(t("historyViewToken")) : ""}
+              <span class="history-token-preview">${hasToken ? `Token/SN: ${escapeHtml(item.kodeToken)}` : ""}</span>
+              <button type="button" class="btn-history-view" onclick="openHistoryReceipt('${safeId}')">
+                ${hasToken ? `${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}` : escapeHtml(t("historyViewReceipt"))}
               </button>
             </div>
           </div>
@@ -5546,91 +5807,116 @@
       }).join("");
     }
 
-    function stopStatusPolling() {
-      if (statusPollTimer) {
-        clearInterval(statusPollTimer);
-        statusPollTimer = null;
+    function updateFlowStepperState(orderStatus) {
+      const s1 = document.getElementById("flowStep1");
+      const s2 = document.getElementById("flowStep2");
+      const s3 = document.getElementById("flowStep3");
+      if (!s1 || !s2 || !s3) return;
+
+      [s1, s2, s3].forEach(el => el.classList.remove("is-active", "is-done"));
+
+      if (!orderStatus) {
+        s1.classList.add("is-done");
+        s2.classList.add("is-active");
+        return;
+      }
+
+      const stUpper = String(orderStatus).trim().toUpperCase();
+      const isDone = stUpper === "SELESAI" || stUpper === "COMPLETED" || stUpper === "SUCCESS";
+      s1.classList.add("is-done");
+      s2.classList.add("is-done");
+      if (isDone) {
+        s3.classList.add("is-done");
+      } else {
+        s3.classList.add("is-active");
       }
     }
 
-    function resetCheckoutForm() {
-      stopStatusPolling();
-      currentOrderContext = null;
-      clearSavedSelection();
-      isStablecoinMode = false;
-      closeWalletNetDropdown();
-      const swapBox = document.getElementById("stablecoinSwapBox");
-      if (swapBox) swapBox.classList.remove("show");
-      selectedProduct = {
-        id: "paket-demo",
-        name: t("defaultProductName"),
-        baseIdr: 45500
-      };
-      resetCustomerInputState();
-      setCheckoutPlacement(false);
-      document.getElementById("selectedFromCatalogBanner").classList.remove("show");
-      document.getElementById("selectedFromCatalogBanner").innerHTML = "";
-      document.getElementById("manualTxHash").value = "";
-      const jalur2Input = document.getElementById("jalur2TxHash");
-      if (jalur2Input) jalur2Input.value = "";
-      const destInput = document.getElementById("stablecoinDestAddress");
-      if (destInput) destInput.value = "";
-      updateStablecoinDestHint();
-      const mecInput = document.getElementById("swapMecAmountInput");
-      if (mecInput) mecInput.value = "0.1";
-      syncMecPresetButtons(0.1);
-      resetIncomingWatcherBaseline();
-      const receiptBox = document.getElementById("receiptBox");
-      receiptBox.classList.remove("show", "sim-mode");
-      receiptBox.innerHTML = "";
-      updateSavedTargetCaption();
-      updateSummary();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    async function copyReceiptSummary(btnEl) {
+      if (!currentOrderContext) return;
+      const ctx = currentOrderContext;
+      const latest = getOrderHistoryList().find(x => x.orderId === ctx.orderId);
+      const tokenText = latest?.kodeToken && latest.kodeToken !== "-" ? latest.kodeToken : "";
+      const lines = [
+        `${t("receiptOrderId")} ${ctx.orderId}`,
+        `${t("receiptProduct")} ${ctx.productName}`,
+        `${t("receiptTarget")} ${ctx.customerId}`,
+        `${t("receiptAmount")} ${ctx.mecAmount} ${ctx.sym}`,
+        `${t("receiptRefTx")} ${ctx.txHash}`
+      ];
+      if (tokenText) {
+        lines.push(`${t("receiptTokenLabel")} ${tokenText}`);
+      }
+      const ok = await copyTextSafe(lines.join("\n"));
+      if (btnEl) {
+        const prev = t("copySummaryBtn");
+        btnEl.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
+        setTimeout(() => { btnEl.textContent = prev; }, 1800);
+      }
     }
 
     function renderReceiptCard(ctx, orderStatus, kodeToken, syncLabel) {
       const receiptBox = document.getElementById("receiptBox");
-      const statusUpper = String(orderStatus || "").trim().toUpperCase();
-      const isCompleted = statusUpper === "SELESAI" || statusUpper === "COMPLETED" || statusUpper === "SUCCESS";
-      const cleanToken = String(kodeToken || "").trim();
-      const hasToken = cleanToken && cleanToken !== "-";
+      const normalizedStatus = String(orderStatus || "").trim().toUpperCase();
+      const hasValidToken = Boolean(kodeToken && String(kodeToken).trim() !== "" && String(kodeToken).trim() !== "-");
+      const isCompleted = normalizedStatus === "SELESAI" || hasValidToken;
 
-      receiptBox.className = "receipt show";
+      receiptBox.className = "receipt show" + (isCompleted ? "" : " sim-mode");
 
-      const isEwalletReceipt = isEwalletProduct(null, ctx.productName || "");
-      const receivedRowHtml = ctx.productName
-        ? (isEwalletReceipt
-          ? `<div>${escapeHtml(t("lblSumNetEwallet"))} <strong style="color:#6ee7b7;">${escapeHtml(ctx.productName)}</strong></div>`
-          : `<div>${escapeHtml(t("lblSumProductReceived"))} <strong style="color:#6ee7b7;">${escapeHtml(ctx.productName)}</strong></div>`)
-        : "";
-      const priceRowHtml = Number(ctx.displayPriceIdr) > 0
-        ? `<div>${escapeHtml(t("receiptProductLabel"))} <strong>${escapeHtml(formatIdr(ctx.displayPriceIdr))}</strong></div>` + receivedRowHtml
-        : receivedRowHtml;
+      updateFlowStepperState(isCompleted ? "SELESAI" : (orderStatus || "MENUNGGU_VERIFIKASI"));
 
-      const senderRowHtml = ctx.senderAddress && ctx.senderAddress !== "-"
-        ? `<div>${escapeHtml(t("receiptSender"))} <code style="color:#7ee8ff;">${escapeHtml(ctx.senderAddress)}</code></div>`
-        : "";
-
-      const tokenBlockHtml = isCompleted
-        ? `
+      let tokenBlockHtml = "";
+      if (isCompleted) {
+        const displayToken = hasValidToken ? String(kodeToken).trim() : t("receiptTokenFallback");
+        const safeTokenJs = escapeHtml(displayToken).replace(/'/g, "&#39;");
+        tokenBlockHtml = `
           <div class="token-highlight">
             <div class="token-header">
               <strong>${escapeHtml(t("receiptTokenLabel"))}</strong>
-              ${hasToken ? `<button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(cleanToken)}', this)">${escapeHtml(t("copyTokenBtn"))}</button>` : ""}
+              <button type="button" class="btn-copy" onclick="copyTokenValue('${safeTokenJs}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
             </div>
-            <div style="font-size:14px; font-weight:800; letter-spacing:0.03em; color:#6ee7b7; user-select:all;">
-              ${escapeHtml(hasToken ? cleanToken : t("receiptTokenFallback"))}
-            </div>
+            <div style="font-size:14px;font-weight:800;letter-spacing:0.04em;color:#ffffff;user-select:all;">${escapeHtml(displayToken)}</div>
           </div>
-        `
-        : `<div class="note" style="margin-top:6px; color:#fde68a;">${escapeHtml(t("receiptPendingNote"))}</div>`;
+        `;
+      } else {
+        tokenBlockHtml = `<div class="note" style="margin-top:6px;color:#fde68a;">${escapeHtml(t("receiptPendingNote"))}</div>`;
+      }
+
+      const senderRowHtml = ctx.senderAddress && ctx.senderAddress !== "-"
+        ? `<div>${escapeHtml(t("receiptSender"))} <code>${escapeHtml(ctx.senderAddress)}</code></div>`
+        : "";
+
+      const priceRowHtml = Number(ctx.displayPriceIdr) > 0
+        ? `<div>${escapeHtml(t("receiptProductLabel"))} <strong>${escapeHtml(formatIdr(ctx.displayPriceIdr))}</strong></div>`
+        : "";
 
       const statusHeadingText = isCompleted
         ? t("receiptCompletedTitle")
         : t("receiptPendingTitle");
 
+      const stage3Class = isCompleted ? "receipt-stage is-done" : "receipt-stage is-active";
+      const stage3Icon = isCompleted ? "fa-circle-check" : "fa-hourglass-half";
+
+      const timelineHtml = `
+        <div class="receipt-timeline" aria-label="Status alur pesanan">
+          <div class="receipt-stage is-done">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>${escapeHtml(t("stageRecorded"))}</span>
+          </div>
+          <div class="receipt-stage is-done">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>${escapeHtml(t("stageVerifying"))}</span>
+          </div>
+          <div class="${stage3Class}">
+            <i class="fa-solid ${stage3Icon}"></i>
+            <span>${escapeHtml(t("stageCompleted"))}</span>
+          </div>
+        </div>
+      `;
+
       receiptBox.innerHTML = `
-        <strong>${escapeHtml(statusHeadingText)}</strong> (${escapeHtml(syncLabel)})<br/>
+        <strong>${escapeHtml(statusHeadingText)}</strong> (${escapeHtml(syncLabel)})
+        ${timelineHtml}
         <div>${escapeHtml(t("receiptOrderId"))} <strong>${escapeHtml(ctx.orderId)}</strong></div>
         ${senderRowHtml}
         <div>${escapeHtml(t("receiptMethod"))} ${escapeHtml(ctx.methodLabel)}</div>
@@ -5641,160 +5927,209 @@
         <div>${escapeHtml(t("receiptMerchant"))} <code>${escapeHtml(ctx.merchantAddr)}</code></div>
         <div>${escapeHtml(t("receiptRefTx"))} <code>${escapeHtml(ctx.txHash)}</code> • <a href="${escapeHtml(ctx.explorerUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("receiptCheckExplorer"))}</a></div>
         ${tokenBlockHtml}
-        <button type="button" class="btn-reset" onclick="resetCheckoutForm()">${escapeHtml(t("btnResetOrder"))}</button>
+        <div class="receipt-actions-row">
+          <button type="button" class="btn-copy" onclick="copyReceiptSummary(this)">${escapeHtml(t("copySummaryBtn"))}</button>
+          <button type="button" class="btn-reset" onclick="resetCheckoutForm()">${escapeHtml(t("btnResetOrder"))}</button>
+        </div>
       `;
     }
 
-    async function pollOrderStatusOnce() {
-      if (!currentOrderContext || !currentOrderContext.orderId || !isSheetsConfigured()) {
-        return;
+    function stopStatusPolling() {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
       }
-
-      try {
-        const orderId = currentOrderContext.orderId;
-        const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
-        const res = await fetch(url, { cache: "no-store" });
-        const data = await res.json();
-
-        if (data && data.ok && data.status) {
-          const st = String(data.status).trim();
-          const rawToken = data.kodeToken ?? data.token ?? data.sn ?? "-";
-          const tok = String(rawToken).trim() || "-";
-          const isDone = st.toUpperCase() === "SELESAI" || st.toUpperCase() === "COMPLETED" || st.toUpperCase() === "SUCCESS";
-
-          renderReceiptCard(
-            currentOrderContext,
-            st,
-            tok,
-            isDone ? t("syncVerifiedSent") : t("syncVerified")
-          );
-
-          const list = getOrderHistoryList();
-          const existing = list.find(x => x.orderId === orderId);
-          if (existing) {
-            saveOrderHistory({
-              ...existing,
-              statusLabel: isDone ? t("statusDone") : st,
-              orderStatus: st,
-              kodeToken: tok,
-              syncLabel: isDone ? t("syncVerifiedSent") : t("syncVerified"),
-              ctx: currentOrderContext
-            });
-          }
-
-          if (isDone) {
-            stopStatusPolling();
-          }
-        }
-      } catch (e) {}
     }
 
-    function startStatusPolling() {
+    function startStatusPolling(orderId, ctx) {
       stopStatusPolling();
-      pollOrderStatusOnce();
-      statusPollTimer = setInterval(() => {
-        pollOrderStatusOnce();
+      if (!isSheetsConfigured() || !orderId) return;
+
+      let attempts = 0;
+      const maxAttempts = 60;
+
+      statusPollTimer = setInterval(async () => {
+        attempts += 1;
+        if (attempts > maxAttempts) {
+          stopStatusPolling();
+          return;
+        }
+        try {
+          const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
+          const res = await fetch(url, { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && (data.status === "SELESAI" || data.kodeToken)) {
+            const finalStatus = data.status || t("statusDone");
+            const finalToken = data.kodeToken || "-";
+            renderReceiptCard(ctx, finalStatus, finalToken, t("syncVerifiedSent"));
+            saveOrderHistory({
+              orderId,
+              customerId: ctx.customerId,
+              product: ctx.productName,
+              mecPaid: `${ctx.mecAmount} ${ctx.sym}`,
+              statusLabel: finalStatus,
+              orderStatus: finalStatus,
+              kodeToken: finalToken,
+              syncLabel: t("syncVerifiedSent"),
+              ctx
+            });
+            stopStatusPolling();
+          }
+        } catch (e) {}
       }, 5000);
     }
 
-    async function sendOrderToGoogleSheets(payload) {
-      if (!isSheetsConfigured()) {
-        return { sent: false, reason: "webhook_not_configured" };
+    function resetCheckoutForm() {
+      stopStatusPolling();
+      currentOrderContext = null;
+
+      isStablecoinMode = false;
+      closeWalletNetDropdown();
+      const swapBox = document.getElementById("stablecoinSwapBox");
+      if (swapBox) swapBox.classList.remove("show");
+      const swapMecInput = document.getElementById("swapMecAmountInput");
+      if (swapMecInput) swapMecInput.value = "0.1";
+      const swapDestInput = document.getElementById("stablecoinDestAddress");
+      if (swapDestInput) swapDestInput.value = "";
+      setStablecoinAsset("USDT");
+
+      clearSavedSelection();
+      selectedProduct = {
+        id: "paket-demo",
+        name: t("defaultProductName"),
+        baseIdr: 45500
+      };
+      resetCustomerInputState();
+
+      const manualHashInput = document.getElementById("manualTxHash");
+      if (manualHashInput) {
+        manualHashInput.value = "";
+        manualHashInput.dataset.autoDetected = "0";
+      }
+      const jalur2HashInput = document.getElementById("jalur2TxHash");
+      if (jalur2HashInput) jalur2HashInput.value = "";
+
+      resetIncomingWatcherBaseline();
+
+      const banner = document.getElementById("selectedFromCatalogBanner");
+      if (banner) {
+        banner.classList.remove("show");
+        banner.innerHTML = "";
       }
 
-      try {
-        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        return { sent: true };
-      } catch (err) {
-        return { sent: false, reason: err?.message || "network_error" };
+      setCheckoutPlacement(false);
+
+      const receiptBox = document.getElementById("receiptBox");
+      if (receiptBox) {
+        receiptBox.className = "receipt";
+        receiptBox.innerHTML = "";
+      }
+
+      const lookupInput = document.getElementById("lookupOrderInput");
+      if (lookupInput) lookupInput.value = "";
+      const lookupMsg = document.getElementById("lookupStatusMsg");
+      if (lookupMsg) lookupMsg.textContent = "";
+
+      setPaymentMethod("mepass");
+      updateSavedTargetCaption();
+      updateSummary();
+
+      const kasirCard = document.getElementById("kasirCard");
+      if (kasirCard) {
+        kasirCard.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
 
-    async function verifyTestnetTxHashOnChain(txHash) {
-      const cleanHash = String(txHash || "").trim();
-      if (/^TESTNET_TX_[A-F0-9]{64}$/i.test(cleanHash)) {
-        return { ok: true, mode: "testnet_demo_hash" };
+    function isValidTxHashInput(rawHash, isMainnetMode = false) {
+      const val = String(rawHash || "").trim();
+      if (!val) return false;
+      const isRealHexHash = /^(0x)?[a-fA-F0-9]{64}$/.test(val);
+      if (isMainnetMode) {
+        return isRealHexHash;
+      }
+      const isTestnetSimHash = /^TESTNET_TX_[a-fA-F0-9]{64}$/i.test(val);
+      return isRealHexHash || isTestnetSimHash;
+    }
+
+    async function verifyTestnetTxHashOnChain(rawHash) {
+      const val = String(rawHash || "").trim();
+      if (/^TESTNET_TX_[a-fA-F0-9]{64}$/i.test(val)) {
+        return { ok: true, txHash: val };
+      }
+      const normalizedHex = val.replace(/^0x/i, "").toUpperCase();
+      if (!/^[A-F0-9]{64}$/.test(normalizedHex)) {
+        return { ok: false, reason: t("verifyErrFormat") };
       }
 
-      const hexOnly = cleanHash.replace(/^0x/i, "");
-      if (!/^[0-9a-fA-F]{64}$/.test(hexOnly)) {
-        return {
-          ok: false,
-          reason: t("verifyErrFormat")
-        };
-      }
-
-      const endpoints = [
-        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${hexOnly}`,
-        `https://explorer-testnet.me/api/v2/transactions/0x${hexOnly.toLowerCase()}`
-      ];
-
-      let confirmedFound = false;
-      for (const ep of endpoints) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        try {
-          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.tx_response) {
-              const code = Number(data.tx_response.code ?? 0);
-              if (code === 0 && (data.tx_response.txhash || data.tx_response.height)) {
-                confirmedFound = true;
-                break;
-              }
-              if (code !== 0) {
-                return {
-                  ok: false,
-                  reason: t("verifyErrChainError")
-                };
-              }
-            } else if (data?.hash || data?.status === "ok" || data?.block_number) {
-              confirmedFound = true;
-              break;
-            }
-          }
-        } catch (e) {
-        } finally {
-          clearTimeout(timer);
+      const restUrl = `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${normalizedHex}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(restUrl, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) {
+          return {
+            ok: false,
+            reason: t("verifyErrNotFound")
+          };
         }
-      }
-
-      if (!confirmedFound) {
+        const data = await res.json();
+        const txResp = data && data.tx_response ? data.tx_response : null;
+        if (!txResp || !txResp.txhash) {
+          return {
+            ok: false,
+            reason: t("verifyErrNotFound")
+          };
+        }
+        if (typeof txResp.code === "number" && txResp.code !== 0) {
+          return {
+            ok: false,
+            reason: `${t("verifyErrChainError")} (code ${txResp.code})`
+          };
+        }
+        return { ok: true, txHash: normalizedHex };
+      } catch (err) {
         return {
           ok: false,
           reason: t("verifyErrNotFound")
         };
+      } finally {
+        clearTimeout(timer);
       }
-
-      return { ok: true, mode: "testnet_onchain_verified" };
     }
 
     async function processPayment() {
       enforceLockedInputs();
 
-      const customerInputEl = document.getElementById("customerId");
+      const isMainnetJalur2 = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+      const activeTxInputId = activePaymentMethod === "web3" ? "jalur2TxHash" : "manualTxHash";
+      const activeTxInputEl = document.getElementById(activeTxInputId);
+      const manualHash = (activeTxInputEl ? activeTxInputEl.value : document.getElementById("manualTxHash").value).trim();
+
+      const sym = getTokenSymbol();
+      const bufferRate = getBufferRate();
+      const mecUsd = getMecUsdPrice();
+      const { rate: usdIdr, source: rateSource } = getActiveUsdIdr();
+      const mecIdrRate = mecUsd * usdIdr;
+      const merchantAddr = getMerchantAddress();
+      const rpcUrl = LOCKED_RPC_URL;
+      const chainId = isMainnetJalur2 ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID;
+      const explorerUrl = isMainnetJalur2 ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL;
+      const activeSelection = readSavedSelection();
+
       let customerId = "";
-      let activeProductName = selectedProduct.name;
-      let activeDisplayPriceIdr = 0;
-      let activeEffectiveIdr = 0;
-      let activeMecAmount = "0";
-      let activeStablecoinNet = "";
-      let activeStablecoinAssetName = "";
-      let activeStablecoinNetworkName = "";
+      let productName = "";
+      let displayPriceIdr = 0;
+      let mecAmount = "0";
+      let swapMeta = null;
 
       if (isStablecoinMode) {
         const netName = enforceActiveSwapNetwork();
         const mecInputEl = document.getElementById("swapMecAmountInput");
-        const rawMec = mecInputEl ? Number(mecInputEl.value) : 0;
-        const destAddr = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
+        const destInputEl = document.getElementById("stablecoinDestAddress");
+        const rawMecAmount = mecInputEl ? Number(mecInputEl.value) : 0;
+        const destAddr = destInputEl ? destInputEl.value.trim() : "";
 
-        if (!Number.isFinite(rawMec) || rawMec < 0.1) {
+        if (!Number.isFinite(rawMecAmount) || rawMecAmount < 0.1) {
           showElsAlert(
             t("swapMissingMecTitle"),
             t("swapMissingMecBody"),
@@ -5810,7 +6145,6 @@
         }
 
         if (!destAddr) {
-          const addrEl = document.getElementById("stablecoinDestAddress");
           showElsAlert(
             t("swapMissingAddrTitle"),
             t("swapMissingAddrBody"),
@@ -5818,7 +6152,7 @@
               type: "warning",
               okLabel: t("modalFixBtn"),
               onOk: () => {
-                if (addrEl) addrEl.focus();
+                if (destInputEl) destInputEl.focus();
               }
             }
           );
@@ -5826,7 +6160,6 @@
         }
 
         if (!isValidSwapDestinationAddress(destAddr, netName)) {
-          const addrEl = document.getElementById("stablecoinDestAddress");
           showElsAlert(
             t("swapInvalidBep20AddrTitle"),
             t("swapInvalidBep20AddrBody"),
@@ -5834,299 +6167,279 @@
               type: "warning",
               okLabel: t("modalFixBtn"),
               onOk: () => {
-                if (addrEl) addrEl.focus();
+                if (destInputEl) destInputEl.focus();
               }
             }
           );
           return;
         }
 
-        const sym = getTokenSymbol();
-        const bufferRate = getBufferRate();
-        const mecUsd = getMecUsdPrice();
-        const { rate: usdIdr } = getActiveUsdIdr();
-        const swapCalc = calculateStablecoinPayout(rawMec, mecUsd, bufferRate);
-
-        customerId = destAddr;
-        activeStablecoinAssetName = selectedStablecoinAsset;
-        activeStablecoinNetworkName = netName;
-        activeStablecoinNet = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
-        activeProductName = `${t("swapOrderPrefix")} ${swapCalc.mecQty} ${sym} → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} (${netName})`;
-        activeDisplayPriceIdr = Math.round(Number(swapCalc.netStablecoin) * usdIdr);
-        activeEffectiveIdr = activeDisplayPriceIdr;
-        activeMecAmount = swapCalc.mecQty;
+        const swapCalc = calculateStablecoinPayout(rawMecAmount, mecUsd, bufferRate);
+        customerId = `${destAddr} (${netName})`;
+        productName = `${t("swapOrderPrefix")} ${swapCalc.mecQty} ${sym} → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} [${netName}]`;
+        displayPriceIdr = Math.round(Number(swapCalc.netStablecoin) * usdIdr);
+        mecAmount = swapCalc.mecQty;
+        swapMeta = {
+          mode: "STABLECOIN_SWAP",
+          asset: selectedStablecoinAsset,
+          network: netName,
+          destAddress: destAddr,
+          mecQty: swapCalc.mecQty,
+          grossUsd: swapCalc.grossUsd,
+          feeUsd: swapCalc.feeUsd,
+          netStablecoin: swapCalc.netStablecoin
+        };
       } else {
-        customerId = customerInputEl ? customerInputEl.value.trim() : "";
+        const latestSaved = getLatestSavedTargetInfo();
+        customerId = (activeSelection && activeSelection.tujuan)
+          ? activeSelection.tujuan
+          : (!latestSaved.isDefault && latestSaved.target ? latestSaved.target : "");
+
         if (!customerId) {
-          const latestSaved = getLatestSavedTargetInfo();
-          if (!latestSaved.isDefault && latestSaved.target) {
-            customerId = latestSaved.target;
-          } else {
-            customerId = t("savedTargetSavedHistory");
-          }
+          showElsAlert(
+            t("missingTargetTitle"),
+            t("missingTargetBody"),
+            { type: "warning", okLabel: t("modalOkLabel") }
+          );
+          return;
         }
+
+        const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
+        productName = selectedProduct.name;
+        displayPriceIdr = calc.displayPriceIdr;
+        mecAmount = calc.mecAmount;
       }
 
-      const jalur2InputEl = document.getElementById("jalur2TxHash");
-      const manualInputEl = document.getElementById("manualTxHash");
-      const rawHashInput = activePaymentMethod === "web3"
-        ? (jalur2InputEl ? jalur2InputEl.value.trim() : "")
-        : (manualInputEl ? manualInputEl.value.trim() : "");
-
-      if (!rawHashInput) {
-        const isMainnetJalur2 = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+      if (!manualHash) {
         showElsAlert(
           t("missingHashTitle"),
-          isMainnetJalur2
-            ? t("missingHashMainnet")
-            : t("missingHashTestnet"),
+          isMainnetJalur2 ? t("missingHashMainnet") : t("missingHashTestnet"),
           {
             type: "warning",
             okLabel: t("modalFillHashBtn"),
             onOk: () => {
-              const focusEl = activePaymentMethod === "web3" ? jalur2InputEl : manualInputEl;
-              if (focusEl) focusEl.focus();
+              if (activeTxInputEl) activeTxInputEl.focus();
             }
           }
         );
         return;
       }
 
-      const hexOnlyHash = rawHashInput.replace(/^0x/i, "");
-      const isValidRealTxHash = /^[0-9a-fA-F]{64}$/.test(hexOnlyHash);
-      const isValidDemoTestnetHash = /^TESTNET_TX_[A-F0-9]{64}$/i.test(rawHashInput);
-
-      const isMainnetOrder = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
-      const isValidForMode = isMainnetOrder
-        ? isValidRealTxHash
-        : (isValidRealTxHash || isValidDemoTestnetHash);
-
-      if (!isValidForMode) {
+      if (!isValidTxHashInput(manualHash, isMainnetJalur2)) {
         showElsAlert(
           t("invalidHashTitle"),
-          isMainnetOrder
-            ? t("invalidHashMainnet")
-            : t("invalidHashTestnet"),
+          isMainnetJalur2 ? t("invalidHashMainnet") : t("invalidHashTestnet"),
           {
             type: "warning",
             okLabel: t("modalFixBtn"),
             onOk: () => {
-              const focusEl = activePaymentMethod === "web3" ? jalur2InputEl : manualInputEl;
-              if (focusEl) focusEl.focus();
+              if (activeTxInputEl) activeTxInputEl.focus();
             }
           }
         );
         return;
       }
 
-      const sym = getTokenSymbol();
-      const bufferRate = getBufferRate();
-      const mecUsd = getMecUsdPrice();
-      const { rate: usdIdr, source: usdIdrSource } = getActiveUsdIdr();
-      const mecIdrRate = mecUsd * usdIdr;
-      const merchantAddr = getMerchantAddress();
-
-      let calc = null;
-      if (!isStablecoinMode) {
-        calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
-        activeDisplayPriceIdr = calc.displayPriceIdr;
-        activeEffectiveIdr = calc.effectiveIdr;
-        activeMecAmount = calc.mecAmount;
-      }
-
       const payBtn = document.getElementById("payBtn");
-      const receiptBox = document.getElementById("receiptBox");
       payBtn.disabled = true;
 
-      if (activePaymentMethod === "web3" && activeJalur2Network === "testnet") {
+      let verifiedHash = manualHash;
+      if (activePaymentMethod === "web3" && !isMainnetJalur2) {
         payBtn.textContent = t("verifyingHashBtn");
-        const verifyResult = await verifyTestnetTxHashOnChain(rawHashInput);
-        if (!verifyResult.ok) {
+        const checkResult = await verifyTestnetTxHashOnChain(manualHash);
+        if (!checkResult.ok) {
           payBtn.disabled = false;
           payBtn.textContent = t("payBtnTestnet");
           showElsAlert(
             t("verifyFailedTitle"),
-            `${escapeHtml(verifyResult.reason)}<br/><br/><code>${escapeHtml(rawHashInput)}</code>`,
+            escapeHtml(checkResult.reason),
             {
               type: "warning",
               okLabel: t("modalFixBtn"),
               onOk: () => {
-                if (jalur2InputEl) jalur2InputEl.focus();
+                if (activeTxInputEl) activeTxInputEl.focus();
               }
             }
           );
           return;
         }
+        verifiedHash = checkResult.txHash;
       }
 
       payBtn.textContent = t("sendingOrderBtn");
 
-      const methodLabel = activePaymentMethod === "web3"
-        ? (activeJalur2Network === "mainnet"
-          ? `Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
-          : `Testnet (${LOCKED_CHAIN_ID})`)
-        : "ME Pass QR / Transfer ME Network";
-
-      const explorerTargetUrl = (activePaymentMethod === "web3" && activeJalur2Network === "mainnet")
-        ? LOCKED_MAINNET_EXPLORER_URL
-        : LOCKED_EXPLORER_URL;
-
       const orderId = "ORD-" + Date.now().toString().slice(-8);
-      const txHash = rawHashInput;
-      const resolvedSenderAddress = detectedSenderAddress || connectedAccount || "";
+      const methodLabel = activePaymentMethod === "mepass"
+        ? "ME Pass QR / Transfer ME Network"
+        : (isMainnetJalur2 ? `Mainnet (${LOCKED_MAINNET_CHAIN_ID})` : `Testnet (${LOCKED_CHAIN_ID})`);
 
-      const sheetsPayload = {
-        timestamp: new Date().toISOString(),
+      const payload = {
         orderId,
-        status: "MENUNGGU_VERIFIKASI",
-        produk: activeProductName,
-        idProduk: isStablecoinMode ? "swap-stablecoin" : selectedProduct.id,
-        nomorTujuan: customerId,
-        alamatPengirim: resolvedSenderAddress,
-        metodePembayaran: methodLabel,
-        hargaProdukIdr: activeDisplayPriceIdr,
-        hargaTagihanIdr: activeEffectiveIdr,
-        bufferPersen: 6,
-        hargaMecUsd: mecUsd,
-        kursUsdIdr: usdIdr,
-        sumberKurs: usdIdrSource,
-        nominalMec: `${activeMecAmount} ${sym}`,
-        asetDiterima: isStablecoinMode ? activeStablecoinNet : "",
-        koinPenerima: isStablecoinMode ? activeStablecoinAssetName : "",
-        jaringanPenerima: isStablecoinMode ? activeStablecoinNetworkName : "",
-        walletTerhubung: connectedAccount || "",
-        alamatMerchant: merchantAddr,
-        txHash
+        timestamp: new Date().toISOString(),
+        customerId,
+        senderAddress: detectedSenderAddress || connectedAccount || "",
+        productId: isStablecoinMode ? `swap-${selectedStablecoinAsset.toLowerCase()}` : selectedProduct.id,
+        productName,
+        baseIdr: displayPriceIdr,
+        bufferPercent: 6,
+        effectiveIdr: displayPriceIdr,
+        usdIdrRate: usdIdr,
+        rateSource,
+        mecPriceUsd: mecUsd,
+        mecAmount,
+        symbol: sym,
+        method: activePaymentMethod,
+        methodLabel,
+        merchantAddress: merchantAddr,
+        txHash: verifiedHash,
+        walletAddress: detectedSenderAddress || connectedAccount || "",
+        chainId,
+        rpcUrl,
+        swap: swapMeta
       };
 
-      const syncResult = await sendOrderToGoogleSheets(sheetsPayload);
-      const syncLabel = syncResult.sent ? t("syncQueue") : t("syncLocal");
-      const initialStatus = syncResult.sent ? t("statusPending") : t("statusLocalShort");
-
-      const orderCtx = {
+      const receiptCtx = {
         orderId,
         methodLabel,
         customerId,
-        senderAddress: resolvedSenderAddress,
-        productName: activeProductName,
-        displayPriceIdr: activeDisplayPriceIdr,
-        mecAmount: activeMecAmount,
+        senderAddress: detectedSenderAddress || connectedAccount || "-",
+        productName,
+        displayPriceIdr,
+        mecAmount,
         sym,
         merchantAddr,
-        explorerUrl: explorerTargetUrl,
-        txHash
+        explorerUrl,
+        txHash: verifiedHash
       };
 
-      currentOrderContext = orderCtx;
-      renderReceiptCard(orderCtx, initialStatus, "-", syncLabel);
-      receiptBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      let sentToSheets = false;
+      if (isSheetsConfigured()) {
+        try {
+          await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          sentToSheets = true;
+        } catch (err) {
+          sentToSheets = false;
+        }
+      }
+
+      const initialStatus = t("statusPending");
+      const syncLabel = sentToSheets ? t("syncQueue") : t("syncLocal");
+
+      currentOrderContext = receiptCtx;
+      renderReceiptCard(receiptCtx, initialStatus, "-", syncLabel);
 
       saveOrderHistory({
         orderId,
-        product: activeProductName,
-        mecPaid: `${activeMecAmount} ${sym}`,
         customerId,
-        statusLabel: syncResult.sent ? t("statusProcessingShort") : t("statusLocalShort"),
+        product: productName,
+        mecPaid: `${mecAmount} ${sym}`,
+        statusLabel: initialStatus,
         orderStatus: initialStatus,
         kodeToken: "-",
         syncLabel,
         time: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
-        ctx: orderCtx
+        ctx: receiptCtx
       });
 
-      if (syncResult.sent) {
-        startStatusPolling();
+      if (sentToSheets) {
+        startStatusPolling(orderId, receiptCtx);
       }
 
       payBtn.disabled = false;
       if (activePaymentMethod === "web3") {
-        payBtn.textContent = activeJalur2Network === "mainnet"
-          ? t("payBtnMainnet")
-          : t("payBtnTestnet");
+        payBtn.textContent = isMainnetJalur2 ? t("payBtnMainnet") : t("payBtnTestnet");
       } else {
         payBtn.textContent = t("payBtnDefault");
       }
+      document.getElementById("receiptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Apply active language across all UI elements
+    // Apply language translation across DOM elements
     function applyLanguageUi() {
       document.documentElement.lang = t("htmlLang");
+      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
 
       const btnId = document.getElementById("btnLangId");
       const btnEn = document.getElementById("btnLangEn");
       if (btnId) btnId.classList.toggle("active", currentLang === "id");
       if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
 
-      updateTimeGreeting();
-
-      const setText = (id, text) => {
+      const setText = (id, val) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = text;
+        if (el) el.textContent = val;
       };
-      const setHtml = (id, html) => {
+      const setHtml = (id, val) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
+        if (el) el.innerHTML = val;
+      };
+      const setPlaceholder = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = val;
       };
 
       setText("splashSubtitle", t("splashSub"));
+      updateTimeGreeting();
+
       setText("brandSubtitle", t("brandSubtitle"));
       setText("earlyBadgeText", t("earlyBadge"));
       setText("kasirHeadingText", t("kasirHeading"));
+      setText("flowStep1Text", t("flowStep1"));
+      setText("flowStep2Text", t("flowStep2"));
+      setText("flowStep3Text", t("flowStep3"));
+      setText("heroTargetLabel", t("heroTargetLabel"));
+      setText("heroReceivedLabel", t("heroReceivedLabel"));
+      setText("heroSendLabel", t("heroSendLabel"));
 
       const connectBtn = document.getElementById("connectBtn");
-      const statusEl = document.getElementById("walletStatus");
+      const walletStatus = document.getElementById("walletStatus");
       if (connectedAccount) {
         const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-        if (statusEl) statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+        if (walletStatus) walletStatus.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
         if (connectBtn) connectBtn.textContent = t("connectedBtn");
       } else {
-        if (statusEl) statusEl.textContent = t("walletDisconnected");
+        if (walletStatus) walletStatus.textContent = t("walletDisconnected");
         if (connectBtn) connectBtn.textContent = t("connectBtn");
       }
 
       setText("customerIdLabel", t("customerIdLabel"));
-      const custInput = document.getElementById("customerId");
-      if (custInput) custInput.placeholder = t("customerIdPlaceholder");
+      setPlaceholder("customerId", t("customerIdPlaceholder"));
       updateSavedTargetCaption();
 
       setText("serviceMenuLabel", t("serviceMenuLabel"));
       setText("badgePulsa", t("badgePulsa"));
       setText("titlePulsa", t("titlePulsa"));
       setText("subPulsa", t("subPulsa"));
+      setText("readyPulsa", t("readyPulsa"));
+
       setText("badgeData", t("badgeData"));
       setText("titleData", t("titleData"));
       setText("subData", t("subData"));
+      setText("readyData", t("readyData"));
+
       setText("badgePln", t("badgePln"));
       setText("titlePln", t("titlePln"));
       setText("subPln", t("subPln"));
+      setText("readyPln", t("readyPln"));
+
       setText("badgeEwallet", t("badgeEwallet"));
       setText("titleEwallet", t("titleEwallet"));
       setText("subEwallet", t("subEwallet"));
+      setText("readyEwallet", t("readyEwallet"));
+
       setText("badgeStablecoin", t("badgeStablecoin"));
       setText("titleStablecoin", t("titleStablecoin"));
       setText("subStablecoin", t("subStablecoin"));
       setText("readyStablecoin", t("readyStablecoin"));
-      setText("readyEwallet", t("readyEwallet"));
-      setText("readyPulsa", t("readyPulsa"));
-      setText("readyData", t("readyData"));
-      setText("readyPln", t("readyPln"));
+
       setText("badgeComingSoon", t("badgeComingSoon"));
       setText("titleComingSoon", t("titleComingSoon"));
       setText("subComingSoon", t("subComingSoon"));
       setText("readyComingSoon", t("readyComingSoon"));
-
-      setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
-      setText("btnCloseSwap", t("btnCloseSwap"));
-      setText("lblSelectStablecoin", t("lblSelectStablecoin"));
-      setText("lblSwapNetwork", t("lblSwapNetwork"));
-      syncCustomWalletNetUi();
-      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
-      setText("lblSwapMecInput", t("lblSwapMecInput"));
-      setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
-      setText("lblDestCoinTag", selectedStablecoinAsset);
-      setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
-      updateStablecoinDestHint();
-      setText("swapFeeCaption", t("swapFeeCaption"));
 
       document.querySelectorAll(".go-label").forEach(el => {
         el.textContent = t("goLabel");
@@ -6134,12 +6447,19 @@
 
       setText("mepassRegTitle", t("mepassRegTitle"));
       setText("mepassRegSub", t("mepassRegSub"));
-      setHtml("mepassRegCta", `${escapeHtml(t("mepassRegCta"))} <i class="fa-solid fa-arrow-up-right-from-square"></i>`);
+      setText("mepassRegCta", t("mepassRegCta"));
 
-      if (selectedProduct && selectedProduct.id === "paket-demo") {
-        selectedProduct.name = t("defaultProductName");
-      }
-      refreshActiveSelectionBanner();
+      setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
+      setText("btnCloseSwap", t("btnCloseSwap"));
+      setText("lblSelectStablecoin", t("lblSelectStablecoin"));
+      setText("lblSwapNetwork", t("lblSwapNetwork"));
+      setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
+      syncCustomWalletNetUi();
+      updateStablecoinDestHint();
+      setText("lblSwapMecInput", t("lblSwapMecInput"));
+      setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
+      setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
+      setText("swapFeeCaption", t("swapFeeCaption"));
 
       setText("lblSumProduct", t("lblSumProduct"));
       setText("lblSumSwapNetwork", t("lblSumSwapNetwork"));
@@ -6150,7 +6470,6 @@
       setText("lblSumUsdIdr", t("lblSumUsdIdr"));
       setText("lblSumMecIdr", t("lblSumMecIdr"));
       setText("lblSumToken", t("lblSumToken"));
-      setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
       setText("utilityNoteText", t("utilityNote"));
 
       setText("paymentMethodLabel", t("paymentMethodLabel"));
@@ -6159,14 +6478,12 @@
       setText("qrTitleText", t("qrTitle"));
       setText("qrSendPrefix", t("qrSendPrefix"));
       setText("qrSendSuffix", t("qrSendSuffix"));
-      setText("copyAddrBtn", t("copyBtn"));
-      setText("copyFaucetAddrBtn", t("copyBtn"));
+      setText("copyBtn", t("copyBtn"));
       setText("pasteHashBtn", t("pasteBtn"));
       setText("pasteJalur2HashBtn", t("pasteBtn"));
       setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
       setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
-      const manualHashEl = document.getElementById("manualTxHash");
-      if (manualHashEl) manualHashEl.placeholder = t("manualTxPlaceholder");
+      setPlaceholder("manualTxHash", t("manualTxPlaceholder"));
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
@@ -6179,8 +6496,7 @@
 
       setText("historyHeadingText", t("historyHeading"));
       setText("historyClearBtn", t("historyClear"));
-      const lookupInput = document.getElementById("lookupOrderInput");
-      if (lookupInput) lookupInput.placeholder = t("lookupPlaceholder");
+      setPlaceholder("lookupOrderInput", t("lookupPlaceholder"));
       setText("lookupOrderBtn", t("lookupBtn"));
 
       setText("netParamsHeading", t("netParamsHeading"));
@@ -6195,7 +6511,6 @@
       setText("linkMainnetPortal", t("linkMainnetPortal"));
       setText("linkMainnetBridge", t("linkMainnetBridge"));
       setText("mainnetCommunityLink", t("mainnetCommunityLink"));
-
       setText("testnetGroupTitle", t("testnetGroupTitle"));
       setText("testnetRpcLabel", t("testnetRpcLabel"));
       setText("testnetChainIdLabel", t("testnetChainIdLabel"));
@@ -6205,76 +6520,65 @@
       setText("symbolLabel", t("symbolLabel"));
 
       setText("securityHeading", t("securityHeading"));
-      const secList = document.getElementById("securityList");
-      if (secList) {
-        const items = t("securityItems");
-        secList.innerHTML = items.map(item => `<li>${item}</li>`).join("");
+      const secListEl = document.getElementById("securityList");
+      if (secListEl) {
+        secListEl.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
       }
 
       setText("communityHeading", t("communityHeading"));
       setHtml("communityBodyText", t("communityBody"));
-      setHtml("guideCardText", t("guideCardText"));
-      setText("guideCardBadgeLabel", t("guideCardBadge"));
+
       const guideCardEl = document.getElementById("guideLinkCard");
       if (guideCardEl) guideCardEl.title = t("guideCardTitle");
+      setHtml("guideCardText", t("guideCardText"));
+      setText("guideCardBadgeLabel", t("guideCardBadge"));
+
+      const playstoreEl = document.querySelector("a.playstore-note");
+      if (playstoreEl) playstoreEl.title = t("playstoreTitle");
       setHtml("playstoreNoteText", t("playstoreNote"));
       setText("playstoreBadgeLabel", t("playstoreBadge"));
-      const psNote = document.querySelector("a.playstore-note");
-      if (psNote) psNote.title = t("playstoreTitle");
 
       setText("modalBrandSub", t("modalBrandSub"));
       const modalCloseBtn = document.querySelector(".els-modal-close");
       if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
 
+      if (!readSavedSelection() && selectedProduct.id === "paket-demo") {
+        selectedProduct.name = t("defaultProductName");
+      }
+
+      refreshActiveSelectionBanner();
       renderOrderHistory();
       updateSummary();
 
       if (currentOrderContext) {
-        const latest = getOrderHistoryList().find(x => x.orderId === currentOrderContext.orderId);
-        renderReceiptCard(
-          currentOrderContext,
-          latest?.orderStatus || "MENUNGGU_VERIFIKASI",
-          latest?.kodeToken || "-",
-          latest?.syncLabel || t("syncQueue")
-        );
+        const latestItem = getOrderHistoryList().find(x => x.orderId === currentOrderContext.orderId);
+        const stVal = latestItem?.orderStatus || latestItem?.statusLabel || t("statusPending");
+        const tkVal = latestItem?.kodeToken || "-";
+        const syVal = latestItem?.syncLabel || t("syncLocal");
+        renderReceiptCard(currentOrderContext, stVal, tkVal, syVal);
       }
     }
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
-      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
       applyLanguageUi();
     }
 
-    // Application initialization
-    window.addEventListener("DOMContentLoaded", () => {
-      try {
-        resetCustomerInputState();
-        updateTimeGreeting();
-        applyLanguageUi();
-        setJalur2Network("testnet");
-        setPaymentMethod("mepass");
-        applyUrlCatalogParams();
-        updateSavedTargetCaption();
-        enforceLockedInputs();
-        updateSummary();
-        renderOrderHistory();
-        restoreConnectedWallet();
-        fetchLiveUsdToIdr(false);
-        scheduleAutomaticRateSync();
-      } catch (e) {
-      } finally {
-        setTimeout(() => {
-          hideElsSplashScreen();
-        }, 1200);
-      }
-    });
-
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        hideElsSplashScreen();
-      }, 300);
-    });
+    // Initialize application on page load
+    (async function init() {
+      const splashTimer = setTimeout(hideElsSplashScreen, 1200);
+      applyLanguageUi();
+      applyUrlCatalogParams();
+      setPaymentMethod("mepass");
+      updateSavedTargetCaption();
+      renderOrderHistory();
+      updateSummary();
+      await restoreConnectedWallet();
+      scheduleAutomaticRateSync();
+      await fetchLiveUsdToIdr(false);
+      clearTimeout(splashTimer);
+      hideElsSplashScreen();
+    })();
   </script>
 </body>
 </html>
