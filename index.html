@@ -3101,6 +3101,7 @@
         swapReceivePrefix: "Terima Bersih",
         lblSumGrossUsd: "Nilai Kotor MEC (USD):",
         lblSumFee6: "Potongan Otomatis (6%):",
+        lblSumNetEwallet: "Terima Bersih:",
         lblSumNetStablecoin: "Terima Bersih:",
         swapOrderPrefix: "Tukar",
         swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
@@ -3360,6 +3361,7 @@
         swapReceivePrefix: "Net Receive",
         lblSumGrossUsd: "Gross MEC Value (USD):",
         lblSumFee6: "Automatic Deduction (6%):",
+        lblSumNetEwallet: "Net Receive:",
         lblSumNetStablecoin: "Net Receive:",
         swapOrderPrefix: "Swap",
         swapMissingMecTitle: "Minimum Swap 0.1 MEC",
@@ -4866,6 +4868,35 @@
       }
     }
 
+    function isEwalletProduct(productObj, productNameStr = "") {
+      const idVal = String(productObj?.id || "").toLowerCase();
+      const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
+      if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
+        return false;
+      }
+      return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
+    }
+
+    function extractDenomIdrFromProductName(productNameStr = "", fallbackIdr = 0) {
+      const text = String(productNameStr || "");
+      const rpMatches = [...text.matchAll(/(?:rp\.?\s*)([\d.,]+)/gi)];
+      for (let i = rpMatches.length - 1; i >= 0; i--) {
+        const raw = rpMatches[i][1];
+        const digitsOnly = raw.replace(/[^\d]/g, "");
+        if (digitsOnly) {
+          const val = Number(digitsOnly);
+          if (Number.isFinite(val) && val >= 1000) {
+            return Math.round(val);
+          }
+        }
+      }
+      const kMatch = text.match(/\b(\d{1,4})\s*[kK]\b/);
+      if (kMatch) {
+        return Math.round(Number(kMatch[1]) * 1000);
+      }
+      return Math.round(Number(fallbackIdr) || 0);
+    }
+
     function updateSummary() {
       enforceLockedInputs();
 
@@ -4926,6 +4957,8 @@
         document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset} (${netName})`;
         document.getElementById("sumGrossUsd").textContent = `$${swapCalc.grossUsd}`;
         document.getElementById("sumFee6").textContent = `-$${swapCalc.feeUsd}`;
+        const swapNetLblEl = document.getElementById("lblSumNetStablecoin");
+        if (swapNetLblEl) swapNetLblEl.textContent = t("lblSumNetStablecoin");
         document.getElementById("sumToken").textContent = `${swapCalc.mecQty} ${sym}`;
         document.getElementById("sumNetStablecoin").textContent = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
 
@@ -4937,13 +4970,25 @@
       } else {
         const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
 
+        const ewalletMode = isEwalletProduct(selectedProduct);
         toggleRow("rowSumPriceIdr", true);
         toggleRow("rowSumUsdIdr", true);
         toggleRow("rowSumMecIdr", true);
         toggleRow("rowSumGrossUsd", false);
         toggleRow("rowSumFee6", false);
         toggleRow("rowSumToken", true);
-        toggleRow("rowSumNetStablecoin", false);
+        toggleRow("rowSumNetStablecoin", ewalletMode);
+
+        const ewalletNetIdr = ewalletMode
+          ? extractDenomIdrFromProductName(selectedProduct.name, calc.displayPriceIdr)
+          : calc.displayPriceIdr;
+
+        if (ewalletMode) {
+          const netLblEl = document.getElementById("lblSumNetStablecoin");
+          if (netLblEl) netLblEl.textContent = t("lblSumNetEwallet");
+          const netValEl = document.getElementById("sumNetStablecoin");
+          if (netValEl) netValEl.textContent = formatIdr(ewalletNetIdr);
+        }
 
         document.getElementById("sumProduct").textContent = selectedProduct.name;
         document.getElementById("sumBaseIdr").textContent = formatIdr(calc.displayPriceIdr);
@@ -5502,8 +5547,13 @@
 
       receiptBox.className = "receipt show";
 
+      const isEwalletReceipt = isEwalletProduct(null, ctx.productName || "");
+      const ewalletReceiptNetIdr = isEwalletReceipt
+        ? extractDenomIdrFromProductName(ctx.productName || "", ctx.displayPriceIdr)
+        : Number(ctx.displayPriceIdr) || 0;
       const priceRowHtml = Number(ctx.displayPriceIdr) > 0
-        ? `<div>${escapeHtml(t("receiptProductLabel"))} <strong>${escapeHtml(formatIdr(ctx.displayPriceIdr))}</strong></div>`
+        ? `<div>${escapeHtml(t("receiptProductLabel"))} <strong>${escapeHtml(formatIdr(ctx.displayPriceIdr))}</strong></div>` +
+          (isEwalletReceipt ? `<div>${escapeHtml(t("lblSumNetEwallet"))} <strong style="color:#6ee7b7;">${escapeHtml(formatIdr(ewalletReceiptNetIdr))}</strong></div>` : "")
         : "";
 
       const senderRowHtml = ctx.senderAddress && ctx.senderAddress !== "-"
