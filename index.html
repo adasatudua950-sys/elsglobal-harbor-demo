@@ -2621,6 +2621,10 @@
               <span id="lblSumProduct">Produk Dipilih:</span>
               <strong id="sumProduct">SIMULASI PERHITUNGAN (Live Rate)</strong>
             </div>
+            <div id="rowSumSwapNetwork" class="summary-row hidden-ui">
+              <span id="lblSumSwapNetwork">Jaringan Dipilih:</span>
+              <strong id="sumSwapNetwork" style="color: #7ee8ff;">ME Network (MEC)</strong>
+            </div>
 
             <div class="summary-row hidden-ui">
               <span>Harga Produk:</span>
@@ -3142,6 +3146,7 @@
         activeProductPrefix: "Produk aktif",
         activeTargetPrefix: "Tujuan",
         lblSumProduct: "Produk Dipilih:",
+        lblSumSwapNetwork: "Jaringan Dipilih:",
         lblSumPriceIdr: "Harga Produk (IDR):",
         lblSumMecPrice: "Harga Pasar MEC",
         lblSumUsdIdr: "Kurs USD–IDR Acuan:",
@@ -3403,6 +3408,7 @@
         activeProductPrefix: "Active product",
         activeTargetPrefix: "Target",
         lblSumProduct: "Selected Product:",
+        lblSumSwapNetwork: "Selected Network:",
         lblSumPriceIdr: "Product Price (IDR):",
         lblSumMecPrice: "MEC Market Price",
         lblSumUsdIdr: "Reference USD–IDR Rate:",
@@ -4986,10 +4992,13 @@
         toggleRow("rowSumMecIdr", false);
         toggleRow("rowSumGrossUsd", false);
         toggleRow("rowSumFee6", false);
+        toggleRow("rowSumSwapNetwork", true);
         toggleRow("rowSumToken", true);
         toggleRow("rowSumNetStablecoin", true);
 
-        document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset} (${netName})`;
+        document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset}`;
+        const swapNetValEl = document.getElementById("sumSwapNetwork");
+        if (swapNetValEl) swapNetValEl.textContent = netName;
         document.getElementById("sumGrossUsd").textContent = `$${swapCalc.grossUsd}`;
         document.getElementById("sumFee6").textContent = `-$${swapCalc.feeUsd}`;
         const swapNetLblEl = document.getElementById("lblSumNetStablecoin");
@@ -5006,6 +5015,7 @@
         const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
 
         const ewalletMode = isEwalletProduct(selectedProduct);
+        toggleRow("rowSumSwapNetwork", false);
         toggleRow("rowSumPriceIdr", true);
         toggleRow("rowSumUsdIdr", true);
         toggleRow("rowSumMecIdr", true);
@@ -6119,6 +6129,7 @@
       refreshActiveSelectionBanner();
 
       setText("lblSumProduct", t("lblSumProduct"));
+      setText("lblSumSwapNetwork", t("lblSumSwapNetwork"));
       setText("lblSumPriceIdr", t("lblSumPriceIdr"));
       setText("lblSumMecPrice", t("lblSumMecPrice"));
       setText("lblSumGrossUsd", t("lblSumGrossUsd"));
