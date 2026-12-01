@@ -3019,8 +3019,9 @@
         brandSubtitle: "Layanan Digital, PPOB & Penukaran MEC",
         earlyBadge: "✦ Built by Early ME Pass & MEC Community",
         walletDisconnected: "Wallet Belum Terhubung",
-        walletConnectedPrefix: "Terhubung / Connected",
+        walletConnectedPrefix: "Terhubung",
         connectBtn: "Hubungkan Wallet",
+        connectedBtn: "Terhubung",
         kasirHeading: "Kasir Digital ElsGlobal",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Memuat...",
@@ -3275,8 +3276,9 @@
         brandSubtitle: "Digital Services, PPOB & MEC Redemption",
         earlyBadge: "✦ Built by Early ME Pass & MEC Community",
         walletDisconnected: "Wallet Not Connected",
-        walletConnectedPrefix: "Terhubung / Connected",
+        walletConnectedPrefix: "Connected",
         connectBtn: "Connect Wallet",
+        connectedBtn: "Connected",
         kasirHeading: "ElsGlobal Digital Cashier",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Loading...",
@@ -5104,14 +5106,12 @@ function selectCustomWalletNet(netValue, isActive, e) {
   const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
 
   if (statusEl) {
-    statusEl.textContent = `Terhubung / Connected: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+    statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
     statusEl.classList.add("connected");
   }
 
   if (connectBtn) {
-    connectBtn.textContent = currentLang === "en"
-      ? `${shortAddr} • Connected`
-      : `${shortAddr} • Terhubung`;
+    connectBtn.textContent = t("connectedBtn");
     connectBtn.classList.add("connected");
   }
 
@@ -5806,15 +5806,27 @@ function selectCustomWalletNet(netValue, isActive, e) {
       setTxt("earlyBadgeText", t("earlyBadge"));
 
       const statusEl = document.getElementById("walletStatus");
-      if (statusEl) {
-        if (connectedAccount) {
-          const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-          statusEl.textContent = `Terhubung / Connected: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
-        } else {
+      const connectBtnEl = document.getElementById("connectBtn");
+      if (connectedAccount) {
+        const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+        if (statusEl) {
+          statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr} (${LOCKED_MAINNET_CHAIN_ID})`;
+          statusEl.classList.add("connected");
+        }
+        if (connectBtnEl) {
+          connectBtnEl.textContent = t("connectedBtn");
+          connectBtnEl.classList.add("connected");
+        }
+      } else {
+        if (statusEl) {
           statusEl.textContent = t("walletDisconnected");
+          statusEl.classList.remove("connected");
+        }
+        if (connectBtnEl) {
+          connectBtnEl.textContent = t("connectBtn");
+          connectBtnEl.classList.remove("connected");
         }
       }
-      setTxt("connectBtn", t("connectBtn"));
 
       setTxt("kasirHeadingText", t("kasirHeading"));
       setTxt("customerIdLabel", t("customerIdLabel"));
