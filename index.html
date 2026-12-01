@@ -1372,7 +1372,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       padding: 10px;
       border-radius: 13px;
       background: linear-gradient(135deg, rgba(21, 30, 51, 0.92), rgba(11, 18, 34, 0.96));
@@ -2711,21 +2711,6 @@
 
           <div id="selectedFromCatalogBanner" class="selected-banner"></div>
 
-          <div id="summaryHeroCard" class="summary-hero-card" aria-live="polite">
-            <div class="summary-hero-item">
-              <span id="heroTargetLabel">Tujuan / Penerima</span>
-              <strong id="heroTargetValue">-</strong>
-            </div>
-            <div class="summary-hero-item">
-              <span id="heroReceivedLabel">Item diterima</span>
-              <strong id="heroReceivedValue">-</strong>
-            </div>
-            <div class="summary-hero-item is-highlight">
-              <span id="heroSendLabel">Jumlah Kirim</span>
-              <strong id="heroSendValue">-</strong>
-            </div>
-          </div>
-
           <!-- Swap box for MEC -> USDT / USDC -->
           <div id="stablecoinSwapBox" class="stablecoin-box">
             <div class="stablecoin-head">
@@ -2827,6 +2812,21 @@
             <div class="swap-calc-pill">
               <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
               <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
+            </div>
+          </div>
+
+          <div id="summaryHeroCard" class="summary-hero-card" aria-live="polite">
+            <div class="summary-hero-item">
+              <span id="heroTargetLabel">Tujuan / Penerima</span>
+              <strong id="heroTargetValue">-</strong>
+            </div>
+            <div class="summary-hero-item">
+              <span id="heroReceivedLabel">Item diterima</span>
+              <strong id="heroReceivedValue">-</strong>
+            </div>
+            <div class="summary-hero-item is-highlight">
+              <span id="heroSendLabel">Jumlah Kirim</span>
+              <strong id="heroSendValue">-</strong>
             </div>
           </div>
 
