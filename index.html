@@ -1635,32 +1635,6 @@
       flex-shrink: 0;
     }
 
-    .btn-wallet-send {
-      margin-top: 8px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(29, 211, 248, 0.22));
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #a7f3d0;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .btn-wallet-send:hover {
-      border-color: #6ee7b7;
-      color: #ffffff;
-    }
-
-    .btn-wallet-send:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
     .jalur2-box {
       margin-top: 8px;
       padding: 11px 12px;
@@ -2928,10 +2902,6 @@
                     <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" oninput="handleManualTxHashInput(this)" />
                     <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
                   </div>
-                  <button type="button" id="btnSendViaWalletMepass" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('manualTxHash')">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span id="btnSendWalletMepassLabel">Kirim dari OKX / MetaMask / ME Wallet (Auto Hash)</span>
-                  </button>
                 </div>
               </div>
 
@@ -3011,10 +2981,6 @@
                   <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
                   <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
                 </div>
-                <button type="button" id="btnSendViaWalletJalur2" class="btn-wallet-send" onclick="sendMecViaConnectedWallet('jalur2TxHash')">
-                  <i class="fa-solid fa-paper-plane"></i>
-                  <span id="btnSendWalletJalur2Label">Kirim dari OKX / MetaMask / ME Wallet (Auto Hash)</span>
-                </button>
               </div>
             </div>
           </div>
@@ -3385,9 +3351,6 @@
         copiedBtn: "Tersalin!",
         copyFailedBtn: "Gagal Salin",
         pasteBtn: "Tempel",
-        sendViaWalletLabel: "Kirim dari OKX / MetaMask / ME Wallet (Auto Hash)",
-        evmRecipientMissingTitle: "Alamat Penerima EVM Belum Diatur",
-        evmRecipientMissingBody: "Pengiriman langsung EVM (<code>eth_sendTransaction</code>) membutuhkan alamat penerima berformat <code>0x...</code>. Untuk alamat <code>me1...</code>, kirim lewat ME Pass / wallet Meta Earth lalu tempel hash atau tunggu deteksi otomatis.",
         walletTxRejectedTitle: "Transaksi Dibatalkan / Gagal",
         walletPendingTitle: "Menunggu Konfirmasi di Ekstensi Wallet",
         walletPendingBody: "Jendela persetujuan koneksi sudah terbuka di ikon ekstensi <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> (pojok kanan atas browser). Klik ikon ekstensi tersebut untuk menyetujui koneksi.",
@@ -3657,9 +3620,6 @@
         copiedBtn: "Copied!",
         copyFailedBtn: "Copy Failed",
         pasteBtn: "Paste",
-        sendViaWalletLabel: "Send from OKX / MetaMask / ME Wallet (Auto Hash)",
-        evmRecipientMissingTitle: "EVM Recipient Not Configured",
-        evmRecipientMissingBody: "Direct EVM <code>eth_sendTransaction</code> requires a <code>0x...</code> recipient address. For <code>me1...</code> addresses, send via ME Pass / Meta Earth wallet and paste or wait for auto-detection.",
         walletTxRejectedTitle: "Transaction Cancelled / Failed",
         walletPendingTitle: "Waiting for Wallet Extension Approval",
         walletPendingBody: "A connection approval prompt is already open in your <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> browser extension icon (top right). Click the extension icon to approve.",
@@ -4946,108 +4906,6 @@
       }
 
       return null;
-    }
-
-    function decimalToHexWei(amountStr, decimals = 18) {
-      const clean = String(amountStr || "0").trim();
-      const [intPartRaw, fracPartRaw = ""] = clean.split(".");
-      const intPart = intPartRaw.replace(/\D/g, "") || "0";
-      const fracPart = fracPartRaw.replace(/\D/g, "").padEnd(decimals, "0").slice(0, decimals);
-      const weiBigInt = BigInt(intPart + fracPart);
-      return "0x" + weiBigInt.toString(16);
-    }
-
-    function applyAutoCapturedTxHash(txHash, targetInputId, senderAddr = "") {
-      const cleanHash = String(txHash || "").trim();
-      if (!cleanHash) return;
-
-      const manualInput = document.getElementById("manualTxHash");
-      const jalur2Input = document.getElementById("jalur2TxHash");
-      const targetEl = document.getElementById(targetInputId);
-
-      if (manualInput) {
-        manualInput.value = cleanHash;
-        manualInput.dataset.autoDetected = "1";
-      }
-      if (jalur2Input) {
-        jalur2Input.value = cleanHash;
-      }
-      if (targetEl) {
-        targetEl.value = cleanHash;
-        targetEl.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-
-      if (senderAddr) {
-        detectedSenderAddress = senderAddr;
-      }
-      detectedIncomingTxHash = cleanHash;
-      renderWatcherState(true);
-    }
-
-    async function sendMecViaConnectedWallet(targetInputId = "manualTxHash") {
-      const walletInfo = getPreferredEvmProvider();
-      if (!walletInfo) {
-        showElsAlert(
-          t("walletNotFoundTitle"),
-          t("walletNotFoundBody"),
-          { type: "info", okLabel: t("modalOkLabel") }
-        );
-        return;
-      }
-
-      const merchantAddr = getMerchantAddress();
-      if (!/^0x[a-fA-F0-9]{40}$/.test(merchantAddr)) {
-        showElsAlert(
-          t("evmRecipientMissingTitle"),
-          t("evmRecipientMissingBody"),
-          { type: "info", okLabel: t("modalOkLabel") }
-        );
-        return;
-      }
-
-      const buttons = [
-        document.getElementById("btnSendViaWalletMepass"),
-        document.getElementById("btnSendViaWalletJalur2")
-      ].filter(Boolean);
-
-      buttons.forEach(btn => { btn.disabled = true; });
-
-      try {
-        safeStorageRemove(window.sessionStorage, WALLET_DISCONNECTED_KEY);
-        let accounts = await walletInfo.provider.request({ method: "eth_accounts" });
-        if (!Array.isArray(accounts) || accounts.length === 0) {
-          accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
-        }
-        const fromAccount = Array.isArray(accounts) && accounts[0] ? accounts[0] : connectedAccount;
-        if (!fromAccount) return;
-
-        applyConnectedWalletUi(fromAccount);
-
-        const mecAmount = Number(currentExpectedMecAmount || 0);
-        const valueHex = decimalToHexWei(mecAmount > 0 ? mecAmount.toFixed(6) : "0.01", 18);
-
-        const txHash = await walletInfo.provider.request({
-          method: "eth_sendTransaction",
-          params: [{
-            from: fromAccount,
-            to: merchantAddr,
-            value: valueHex
-          }]
-        });
-
-        if (txHash) {
-          applyAutoCapturedTxHash(txHash, targetInputId, fromAccount);
-        }
-      } catch (err) {
-        const msg = err && err.message ? escapeHtml(err.message) : t("verifyErrGeneric");
-        showElsAlert(
-          t("walletTxRejectedTitle"),
-          `<strong>${escapeHtml(walletInfo.label)}:</strong> ${msg}`,
-          { type: "warning", okLabel: t("modalCloseBtn") }
-        );
-      } finally {
-        buttons.forEach(btn => { btn.disabled = false; });
-      }
     }
 
     // On-chain incoming transfer watcher
@@ -6590,8 +6448,6 @@
       setText("copyAddrBtn", t("copyBtn"));
       setText("pasteHashBtn", t("pasteBtn"));
       setText("pasteJalur2HashBtn", t("pasteBtn"));
-      setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
-      setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
       const manualHashInput = document.getElementById("manualTxHash");
       if (manualHashInput) manualHashInput.placeholder = t("manualTxPlaceholder");
 
