@@ -1873,6 +1873,13 @@
       text-align: center;
     }
 
+    .hash-row #refreshPageBtn {
+      min-width: auto;
+      padding: 7px 10px;
+      font-size: 11px;
+      gap: 4px;
+    }
+
     .btn-copy:hover {
       border-color: var(--accent);
     }
@@ -2549,7 +2556,6 @@
       <div class="wallet-box">
         <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
         <button id="connectBtn" class="btn-secondary" type="button" onclick="handleWalletAction()">Hubungkan Wallet</button>
-        <button id="refreshPageBtn" class="btn-secondary" type="button" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
       </div>
     </div>
 
@@ -2849,11 +2855,6 @@
               <span id="sumGrossUsd">$9.9600</span>
             </div>
 
-            <div id="rowSumFee6" class="summary-row hidden-ui">
-              <span id="lblSumFee6">Potongan Otomatis (6%):</span>
-              <span id="sumFee6" style="color: #fde68a;">-$0.5976</span>
-            </div>
-
             <div id="rowSumUsdIdr" class="summary-row">
               <span id="lblSumUsdIdr" style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
               <span id="sumUsdIdr" style="white-space: nowrap;">Memuat...</span>
@@ -2902,6 +2903,7 @@
                   <div class="hash-row">
                     <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" oninput="handleManualTxHashInput(this)" />
                     <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
+                    <button id="refreshPageBtn" class="btn-copy" type="button" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
                   </div>
                 </div>
               </div>
@@ -3333,7 +3335,6 @@
         swapDestHintInvalid: "⚠ Masukkan alamat me1... (ME Network) atau 0x... 42 hex (BEP-20)",
         swapReceivePrefix: "Terima Bersih",
         lblSumGrossUsd: "Nilai Kotor MEC (USD):",
-        lblSumFee6: "Potongan Otomatis (6%):",
         lblSumNetEwallet: "E-wallet diterima:",
         lblSumNetStablecoin: "Aset diterima:",
         lblSumProductReceived: "Item diterima:",
@@ -3603,7 +3604,6 @@
         swapDestHintInvalid: "⚠ Enter a me1... (ME Network) or 0x... 42-hex (BEP-20) address",
         swapReceivePrefix: "Net Receive",
         lblSumGrossUsd: "Gross MEC Value (USD):",
-        lblSumFee6: "Automatic Deduction (6%):",
         lblSumNetEwallet: "Received e-wallet:",
         lblSumNetStablecoin: "Received asset:",
         lblSumProductReceived: "Received item:",
@@ -5342,7 +5342,6 @@
         toggleRow("rowSumUsdIdr", false);
         toggleRow("rowSumMecIdr", false);
         toggleRow("rowSumGrossUsd", true);
-        toggleRow("rowSumFee6", true);
         toggleRow("rowSumSwapNetwork", true);
         toggleRow("rowSumToken", true);
         toggleRow("rowSumNetStablecoin", true);
@@ -5351,7 +5350,6 @@
         const swapNetValEl = document.getElementById("sumSwapNetwork");
         if (swapNetValEl) swapNetValEl.textContent = netName;
         document.getElementById("sumGrossUsd").textContent = `$${swapCalc.grossUsd}`;
-        document.getElementById("sumFee6").textContent = `-$${swapCalc.feeUsd}`;
         const swapNetLblEl = document.getElementById("lblSumNetStablecoin");
         if (swapNetLblEl) swapNetLblEl.textContent = dynCat.receivedLabel;
         document.getElementById("sumToken").textContent = `${swapCalc.mecQty} ${sym}`;
@@ -5370,7 +5368,6 @@
         toggleRow("rowSumUsdIdr", true);
         toggleRow("rowSumMecIdr", true);
         toggleRow("rowSumGrossUsd", false);
-        toggleRow("rowSumFee6", false);
         toggleRow("rowSumToken", true);
         toggleRow("rowSumNetStablecoin", true);
 
@@ -6632,7 +6629,6 @@
       setText("lblSumPriceIdr", t("lblSumPriceIdr"));
       setText("lblSumMecPrice", t("lblSumMecPrice"));
       setText("lblSumGrossUsd", t("lblSumGrossUsd"));
-      setText("lblSumFee6", t("lblSumFee6"));
       setText("lblSumUsdIdr", t("lblSumUsdIdr"));
       setText("lblSumMecIdr", t("lblSumMecIdr"));
       setText("lblSumToken", t("lblSumToken"));
@@ -6720,7 +6716,6 @@
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
       safeStorageSet(window.localStorage, LANG_KEY, currentLang);
-      syncDefaultProductLanguage();
       applyLanguageUi();
     }
 
