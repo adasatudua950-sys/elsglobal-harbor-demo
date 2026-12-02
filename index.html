@@ -2532,10 +2532,7 @@
         <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
         <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
       </div>
-      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
-        <button type="button" id="btnLangId" class="lang-btn active" onclick="setLanguage('id')">ID</button>
-        <button type="button" id="btnLangEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
-      </div>
+
     </div>
   </header>
 
@@ -2848,11 +2845,6 @@
             <div class="summary-row">
               <span><span id="lblSumMecPrice">Harga Pasar MEC</span> (<span id="sumMecDate">-</span>):</span>
               <strong id="sumMecUsd">USD 9.95</strong>
-            </div>
-
-            <div id="rowSumGrossUsd" class="summary-row hidden-ui">
-              <span id="lblSumGrossUsd">Nilai Kotor MEC (USD):</span>
-              <span id="sumGrossUsd">$9.9600</span>
             </div>
 
             <div id="rowSumUsdIdr" class="summary-row">
@@ -3334,7 +3326,6 @@
         swapDestHintValid: "✓ Alamat wallet tujuan valid",
         swapDestHintInvalid: "⚠ Masukkan alamat me1... (ME Network) atau 0x... 42 hex (BEP-20)",
         swapReceivePrefix: "Terima Bersih",
-        lblSumGrossUsd: "Nilai Kotor MEC (USD):",
         lblSumNetEwallet: "E-wallet diterima:",
         lblSumNetStablecoin: "Aset diterima:",
         lblSumProductReceived: "Item diterima:",
@@ -3523,288 +3514,11 @@
         verifyErrChainError: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain.",
         verifyErrNotFound: "Tx Hash tidak ditemukan di jaringan ME Hub Testnet (mechain_400-1). Pastikan hash transaksi sudah terkirim & terkonfirmasi.",
         verifyErrGeneric: "Tx Hash tidak valid pada jaringan Testnet."
-      },
-      en: {
-        htmlLang: "en",
-        splashSub: "Digital Cashier & MEC Redemption",
-        greetingFallbackTitle: "Welcome",
-        greetingFallbackSub: "Preparing greeting based on your device time...",
-        morningTitle: "Good Morning",
-        morningSub: "Start your morning light—MEC utility is ready to support your everyday digital needs.",
-        afternoonTitle: "Good Afternoon",
-        afternoonSub: "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.",
-        eveningTitle: "Good Evening",
-        eveningSub: "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.",
-        nightTitle: "Good Night",
-        nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
-        brandSubtitle: "Digital Services, PPOB & MEC Redemption",
-        earlyBadge: "✦ Built by Early ME Pass & MEC Community",
-        walletDisconnected: "Wallet Not Connected",
-        walletConnectedLabel: "Connected",
-        connectBtn: "Connect Wallet",
-        disconnectBtn: "Disconnect",
-        refreshPageBtn: "Refresh",
-        kasirHeading: "ElsGlobal Digital Cashier",
-        rateBadgePrefix: "USD-IDR",
-        rateLoading: "Loading...",
-        sourceFallback: "Fallback",
-        sourceFallbackShort: "Fallback",
-        sourceLive: "Live API",
-        sourceYesterdayCache: "Yesterday Cache",
-        customerIdLabel: "Phone Number / PLN Customer ID / Destination E-Wallet Number",
-        customerIdPlaceholder: "Auto-filled from selected product category",
-        savedTargetLastTx: "Last transaction target",
-        savedTargetSavedHistory: "Saved History",
-        serviceMenuLabel: "ElsGlobal X Meta Earth Digital & PPOB Services",
-        badgePulsa: "Credit",
-        titlePulsa: "Regular Mobile Credit",
-        subPulsa: "Redeem MEC for mobile credit",
-        badgeData: "Data",
-        titleData: "Data Packages",
-        subData: "Redeem MEC for mobile data",
-        badgePln: "PLN",
-        titlePln: "Electricity Token",
-        subPln: "Redeem MEC for PLN power token",
-        badgeEwallet: "E-Wallet",
-        titleEwallet: "Digital Wallet",
-        subEwallet: "Redeem MEC for e-wallet balance",
-        badgeStablecoin: "USDT / USDC",
-        titleStablecoin: "Swap MEC → USDT / USDC",
-        subStablecoin: "Receive USDT/USDC",
-        readyStablecoin: "● Ready",
-        readyEwallet: "● Ready",
-        readyPulsa: "● Ready",
-        readyData: "● Ready",
-        readyPln: "● Ready",
-        badgeComingSoon: "Coming Soon",
-        titleComingSoon: "Upcoming Service",
-        subComingSoon: "Coming soon to MEC ecosystem",
-        readyComingSoon: "◐ Coming Soon",
-        comingSoonModalTitle: "Coming Soon",
-        comingSoonModalBody: "This 6th product card is currently being prepared for the next service integration on <strong>ElsGlobal × Meta Earth</strong>. Stay tuned for official updates.",
-        swapBoxTitle: "Swap MEC → USDT / USDC",
-        btnCloseSwap: "Close Swap Mode",
-        lblSelectStablecoin: "Select Receiving Asset (USDT / USDC)",
-        lblSwapNetwork: "Select Network (Wallet Address)",
-        walletNetActiveBadge: "ACTIVE",
-        walletNetOffBadge: "DISABLED",
-        lblSwapMecInput: "Enter MEC Amount (Minimum 0.1 MEC)",
-        lblDestAddrPrefix: "Recipient",
-        lblDestAddrSuffix: "Wallet Address",
-        swapFeeCaption: "Automatic conversion based on daily MEC price",
-        swapBep20OnlyNotice: "Active networks: <strong>ME Network (MEC)</strong> &amp; <strong>BEP-20 (BSC)</strong>.",
-        swapOptBep20: "BEP-20 (BSC)",
-        swapDestPlaceholderBep20: "Paste your BEP-20 USDT/USDC recipient wallet address (0x...)",
-        swapLockedNetTitle: "Network Not Yet Active",
-        swapLockedNetBody: "Currently active networks for swaps are <strong>ME Network (MEC)</strong> and <strong>BEP-20 (BSC)</strong>. Other networks are not enabled yet.",
-        swapInvalidBep20AddrTitle: "Invalid Destination Address",
-        swapInvalidBep20AddrBody: "Enter a valid destination address for the selected network: <strong>me1...</strong> for ME Network or <strong>0x...</strong> (42 hex chars) for BEP-20.",
-        swapDestHintIdle: "Select wallet network then paste me1... (ME Network) or 0x... (BEP-20) address",
-        swapDestHintValid: "✓ Valid destination wallet address",
-        swapDestHintInvalid: "⚠ Enter a me1... (ME Network) or 0x... 42-hex (BEP-20) address",
-        swapReceivePrefix: "Net Receive",
-        lblSumGrossUsd: "Gross MEC Value (USD):",
-        lblSumNetEwallet: "Received e-wallet:",
-        lblSumNetStablecoin: "Received asset:",
-        lblSumProductReceived: "Received item:",
-        swapOrderPrefix: "Swap",
-        swapMissingMecTitle: "Minimum Swap 0.1 MEC",
-        swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
-        swapMissingAddrTitle: "Recipient Wallet Address Required",
-        swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network before continuing.",
-        goLabel: "Select",
-        mepassRegTitle: "Register Meta Earth ME Pass",
-        mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
-        mepassRegCta: "Sign Up",
-        activeProductPrefix: "Active product",
-        activeTargetPrefix: "Target",
-        lblSumProduct: "Selected item:",
-        lblSumSwapNetwork: "Selected Network:",
-        lblSumPriceIdr: "Product Price (IDR):",
-        lblSumMecPrice: "MEC Market Price",
-        lblSumUsdIdr: "Reference USD–IDR Rate:",
-        lblSumMecIdr: "1 MEC Conversion (IDR):",
-        lblSumToken: "MEC Redemption Amount:",
-        utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
-        paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
-        tabMepass: "ME Pass QR / Internal",
-        tabWeb3: "Web3 / Testnet & Mainnet",
-        qrTitle: "MEC payment address (ME Pass)",
-        qrSendPrefix: "Send exact",
-        qrSendSuffix: "to the ElsGlobal merchant address — scan the QR code or copy the address.",
-        copyBtn: "Copy",
-        copiedBtn: "Copied!",
-        copyFailedBtn: "Copy Failed",
-        pasteBtn: "Paste",
-        walletTxRejectedTitle: "Transaction Cancelled / Failed",
-        walletPendingTitle: "Waiting for Wallet Extension Approval",
-        walletPendingBody: "A connection approval prompt is already open in your <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> browser extension icon (top right). Click the extension icon to approve.",
-        manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (or auto-detected)",
-        watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
-        watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain (Locked)",
-        watcherScanningDetail: "Watching incoming transfers to merchant & active network addresses...",
-        watcherMatchedDetail: "Latest/last Tx Hash auto-locked so it does not keep changing.",
-        watcherSenderLabel: "Sender Address:",
-        watcherHashLabel: "Detected Tx Hash:",
-        watcherCheckNowBtn: "Refresh",
-        jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
-        btnJalur2Testnet: "Testnet (mechain_400-1)",
-        btnJalur2Mainnet: "Mainnet (me-chain)",
-        jalur2TestnetDesc: "<strong>Testnet</strong> mode is active to simulate sending &amp; redeeming <strong>Testnet MEC</strong> with zero real-fund risk. Claim test tokens via Faucet then paste or generate a Tx Hash for walkthrough testing.",
-        jalur2MetaChainId: "Chain ID",
-        jalur2MetaRpc: "RPC Endpoint",
-        jalur2MetaRest: "REST API",
-        btnTestnetSim: "Generate Testnet Simulated Tx Hash",
-        faucetLink: "Testnet Faucet",
-        explorerTestnetLink: "Testnet Explorer",
-        jalur2FaucetLabel: "MEC Faucet Test Address",
-        jalur2FaucetHint: "Copy this faucet address if you want to try sending MEC faucet (Testnet).",
-        jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
-        jalur2MainnetTitle: "Meta Earth Mainnet",
-        jalur2MainnetDescPrefix: "<strong>Mainnet (",
-        jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and paste a <strong>real Tx Hash (64 hex)</strong> for verification.",
-        jalur2MerchantLabel: "Mainnet Merchant Address",
-        jalur2MainnetChainId: "Mainnet Chain ID",
-        jalur2MainnetExplorer: "Block Explorer",
-        jalur2MainnetBridge: "Official Bridge",
-        jalur2MainnetHashPlaceholder: "Paste real Mainnet Tx Hash (64 hex characters)",
-        payBtnDefault: "Confirm & Process Transaction",
-        payBtnMainnet: "Confirm & Process Transaction",
-        payBtnTestnet: "Confirm & Process Transaction",
-        historyHeading: "Recent Order History",
-        historyClear: "Clear",
-        historyEmpty: "No transactions recorded in this session yet.",
-        lookupPlaceholder: "Check / Restore Order ID (e.g., ORD-65894260)",
-        lookupBtn: "Check / Restore",
-        lookupNeedId: "Please enter an Order ID first (e.g., ORD-65894260).",
-        lookupNoWebhook: "Order verification webhook is not configured.",
-        lookupChecking: "Fetching status & token code for",
-        lookupFoundPrefix: "Status",
-        lookupFoundToken: "Token/SN code found",
-        lookupNotFoundPrefix: "Order ID",
-        lookupNotFoundSuffix: "was not found or is not yet COMPLETED.",
-        lookupError: "Failed to fetch order data. Please try again later.",
-        historyStatusLabel: "Status",
-        historyViewReceipt: "View Receipt",
-        historyViewToken: "& Token",
-        defaultProductName: "Live Rate Sim",
-        defaultProductCategory: "Digital Product",
-        receiptCompletedTitle: "✓ ORDER COMPLETED & DIGITAL PRODUCT DELIVERED",
-        receiptPendingTitle: "⏳ Verifying Transaction & Processing Order",
-        receiptProductLabel: "Product Price:",
-        receiptTokenLabel: "Top-Up Token / SN Code:",
-        receiptTokenFallback: "PROCESSED SUCCESSFULLY",
-        copyTokenBtn: "Copy Token",
-        receiptPendingNote: "Order logged to queue and status is polled every 5 seconds.",
-        receiptOrderId: "Order ID:",
-        receiptSender: "On-Chain Sender:",
-        receiptMethod: "Method:",
-        receiptTarget: "Target:",
-        receiptProduct: "Product:",
-        receiptAmount: "Redemption Amount:",
-        receiptMerchant: "Merchant Address:",
-        receiptRefTx: "Tx Ref:",
-        flowStep1: "Select & Check",
-        flowStep2: "Send MEC",
-        flowStep3: "Received item",
-        heroTargetLabel: "Target / Recipient",
-        heroReceivedLabel: "Received item",
-        heroSendLabel: "Amount to Send",
-        stageRecorded: "Order Logged",
-        stageVerifying: "Verifying & Processing",
-        stageCompleted: "Received item",
-        copySummaryBtn: "Copy Summary",
-        receiptCheckExplorer: "Check Explorer",
-        btnResetOrder: "Create New Order",
-        syncQueue: "Queued for Processing",
-        syncLocal: "Local Mode",
-        syncVerified: "Verified",
-        syncVerifiedSent: "Verified & Delivered",
-        syncSavedHistory: "Saved History",
-        statusDone: "COMPLETED",
-        statusPending: "PENDING_VERIFICATION",
-        statusProcessingShort: "Processing",
-        statusLocalShort: "Local",
-        netParamsHeading: "Network Parameters & Rates",
-        netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> and <strong>Meta Earth Testnet (mechain_400-1)</strong> parameters for network transparency and <strong>MEC</strong> redemption flow testing. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
-        mecDailyIdrPrefix: "Today's MEC price",
-        usdIdrLabel: "USD–IDR Rate (Auto Multi-API)",
-        rateSyncChecking: "Automatic rate sync: checking...",
-        rateSyncAutoPrefix: "Auto",
-        mainnetGroupTitle: "Meta Earth Mainnet",
-        mainnetChainIdLabel: "Mainnet Chain ID",
-        mainnetExplorerLabel: "Mainnet Block Explorer",
-        mainnetExplorerTitle: "Open Meta Earth Mainnet Block Explorer",
-        linkMainnetPortal: "Meta Earth Portal",
-        linkMainnetBridge: "MEC Bridge",
-        mainnetCommunityLink: "Meta Earth Community",
-        testnetGroupTitle: "Meta Earth Testnet (Simulation)",
-        testnetRpcLabel: "Testnet RPC URL",
-        testnetChainIdLabel: "Testnet Chain ID",
-        testnetExplorerLabel: "Testnet Block Explorer",
-        testnetExplorerTitle: "Open Meta Earth Testnet Block Explorer",
-        symbolLabel: "Coin Symbol",
-        securityHeading: "Security & Transaction Verification",
-        securityItems: [
-          "Verify the merchant address, MEC amount &amp; destination number before sending.",
-          "Save your <strong>Order ID</strong> and <strong>Tx Hash</strong> to track status or restore receipts.",
-          "<strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances."
-        ],
-        communityHeading: "Long-Term Ecosystem Commitment",
-        communityBody: "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows.",
-        guideCardText: "Read the complete step-by-step guide for swapping <strong>MEC → USDT / USDC</strong> on <strong>BEP-20</strong>.",
-        guideCardBadge: "Open Guide",
-        guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
-        playstoreNote: "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services running on Android (Play Store) and referral tracks.",
-        playstoreBadge: "ELSGLOBAL on Play Store",
-        playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
-        modalBrandSub: "Digital Cashier Notice",
-        modalCloseLabel: "Close",
-        modalDefaultTitle: "Notice",
-        modalOkLabel: "Got It",
-        modalCloseBtn: "Close",
-        modalFixBtn: "Fix Input",
-        modalReadyBtn: "Ready",
-        modalContinueBtn: "Continue",
-        modalFillHashBtn: "Enter Tx Hash",
-        walletNotFoundTitle: "Web3 Wallet Not Detected",
-        walletNotFoundBody: "Open this page in a browser with a Web3 extension/wallet (such as Meta Earth Wallet, OKX Wallet, or MetaMask), or use <strong>ME Pass QR / Internal</strong> or <strong>Track 2 (Testnet &amp; Mainnet)</strong> to send &amp; redeem MEC.",
-        pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
-        pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
-        pasteJalur2Title: "Ready to Paste Tx Hash",
-        pasteJalur2Body: "After closing this pop-up, press and hold the Track 2 <strong>Tx Hash</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
-        simHashTitle: "Testnet Simulated Tx Hash Generated",
-        simHashBodyPrefix: "Test hash",
-        simHashBodyMiddle: "has been filled into the Tx Hash field for walkthrough recording on network",
-        simHashBodySuffix: ". Click the confirm button below to process.",
-        missingTargetTitle: "Destination Number Not Selected",
-        missingTargetBody: "Please select one of the product categories on the home menu first to set the destination <strong>Phone Number / PLN Customer ID / E-Wallet Number</strong>.",
-        missingHashTitle: "Tx Hash / Transfer ID Required",
-        missingHashMainnet: "Please send Mainnet MEC to the merchant address and paste a <strong>Mainnet Tx Hash (64 hex)</strong> before confirming.",
-        missingHashTestnet: "Please send MEC to the merchant address or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab, and ensure the Tx Hash is filled before confirming.",
-        invalidHashTitle: "Invalid Tx Hash",
-        invalidHashMainnet: "In <strong>Mainnet (me-chain)</strong> mode, enter a <strong>real Tx Hash (64 hex characters)</strong> from the Mainnet Block Explorer. Simulated Testnet hashes cannot be used on Mainnet.",
-        invalidHashTestnet: "Enter a <strong>real Tx Hash (64 hex characters)</strong> from a blockchain transaction or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab. Random placeholder text is rejected automatically.",
-        verifyingHashBtn: "Verifying Tx Hash...",
-        sendingOrderBtn: "Submitting Order Data...",
-        verifyFailedTitle: "Testnet Tx Hash Verification Failed",
-        verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
-        verifyErrChainError: "Transaction was found on Testnet but failed/errored on-chain.",
-        verifyErrNotFound: "Tx Hash was not found on ME Hub Testnet (mechain_400-1). Make sure the transaction has been broadcast & confirmed.",
-        verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
       }
     };
 
     // Application state variables
-    let currentLang = (function() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qLang = (params.get("lang") || "").trim().toLowerCase();
-        if (qLang === "en" || qLang === "id") return qLang;
-      } catch (e) {}
-      const saved = safeStorageGet(window.localStorage, LANG_KEY);
-      return saved === "en" ? "en" : "id";
-    })();
+    let currentLang = "id";
 
     let liveUsdIdr = null;
     let usdIdrSourceLabel = "Cadangan";
@@ -5341,7 +5055,6 @@
         toggleRow("rowSumPriceIdr", false);
         toggleRow("rowSumUsdIdr", false);
         toggleRow("rowSumMecIdr", false);
-        toggleRow("rowSumGrossUsd", true);
         toggleRow("rowSumSwapNetwork", true);
         toggleRow("rowSumToken", true);
         toggleRow("rowSumNetStablecoin", true);
@@ -5349,7 +5062,6 @@
         document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset}`;
         const swapNetValEl = document.getElementById("sumSwapNetwork");
         if (swapNetValEl) swapNetValEl.textContent = netName;
-        document.getElementById("sumGrossUsd").textContent = `$${swapCalc.grossUsd}`;
         const swapNetLblEl = document.getElementById("lblSumNetStablecoin");
         if (swapNetLblEl) swapNetLblEl.textContent = dynCat.receivedLabel;
         document.getElementById("sumToken").textContent = `${swapCalc.mecQty} ${sym}`;
@@ -5367,7 +5079,6 @@
         toggleRow("rowSumPriceIdr", true);
         toggleRow("rowSumUsdIdr", true);
         toggleRow("rowSumMecIdr", true);
-        toggleRow("rowSumGrossUsd", false);
         toggleRow("rowSumToken", true);
         toggleRow("rowSumNetStablecoin", true);
 
@@ -6529,8 +6240,6 @@
     // Language switching and localized UI synchronization
     function applyLanguageUi() {
       document.documentElement.lang = t("htmlLang");
-      document.getElementById("btnLangId").classList.toggle("active", currentLang === "id");
-      document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
 
       const splashSub = document.getElementById("splashSubtitle");
       if (splashSub) splashSub.textContent = t("splashSub");
@@ -6628,7 +6337,6 @@
       setText("lblSumSwapNetwork", t("lblSumSwapNetwork"));
       setText("lblSumPriceIdr", t("lblSumPriceIdr"));
       setText("lblSumMecPrice", t("lblSumMecPrice"));
-      setText("lblSumGrossUsd", t("lblSumGrossUsd"));
       setText("lblSumUsdIdr", t("lblSumUsdIdr"));
       setText("lblSumMecIdr", t("lblSumMecIdr"));
       setText("lblSumToken", t("lblSumToken"));
@@ -6714,7 +6422,7 @@
     }
 
     function setLanguage(lang) {
-      currentLang = lang === "en" ? "en" : "id";
+      currentLang = "id";
       safeStorageSet(window.localStorage, LANG_KEY, currentLang);
       applyLanguageUi();
     }
