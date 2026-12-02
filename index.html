@@ -366,7 +366,7 @@
     .wallet-box {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
       flex-wrap: nowrap;
       flex-shrink: 0;
@@ -400,17 +400,16 @@
       }
       .topbar { padding: 14px; }
       .brand h1 { font-size: 16px; }
-      .wallet-box { width: 100%; flex-wrap: nowrap; gap: 8px; }
+      .wallet-box { width: 100%; justify-content: flex-end; flex-wrap: nowrap; gap: 8px; }
       .status-pill {
         font-size: 11px;
-        padding: 6px 10px;
+        padding: 6px 12px;
         min-width: 0;
-        flex: 1 1 auto;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .btn-secondary {
-        padding: 8px 10px;
+        padding: 8px 12px;
         font-size: 11px;
         flex-shrink: 0;
       }
@@ -460,6 +459,12 @@
 
     .btn-secondary:hover {
       border-color: var(--accent);
+    }
+
+    .btn-secondary.connected {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
     }
 
     .btn-primary {
@@ -2569,7 +2574,7 @@
 
       <div class="wallet-box">
         <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
-        <button id="connectBtn" class="btn-secondary" type="button" onclick="connectWallet()">Hubungkan Wallet</button>
+        <button id="connectBtn" class="btn-secondary" type="button" onclick="handleWalletAction()">Hubungkan Wallet</button>
       </div>
     </div>
 
@@ -3264,6 +3269,7 @@
     const HISTORY_KEY = "elsglobal_checkout_history_v1";
     const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
     const LANG_KEY = "elsglobal_ui_lang_v1";
+    const WALLET_DISCONNECTED_KEY = "elsglobal_wallet_disconnected_v1";
 
     // Bilingual translation dictionaries (ID / EN)
     const I18N = {
@@ -3283,9 +3289,9 @@
         brandSubtitle: "Layanan Digital, PPOB & Penukaran MEC",
         earlyBadge: "✦ Built by Early ME Pass & MEC Community",
         walletDisconnected: "Wallet Belum Terhubung",
-        walletConnectedPrefix: "Terhubung",
+        walletConnectedLabel: "Terhubung",
         connectBtn: "Hubungkan Wallet",
-        connectedBtn: "Terhubung",
+        disconnectBtn: "Putuskan",
         kasirHeading: "Kasir Digital ElsGlobal",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Memuat...",
@@ -3500,9 +3506,9 @@
         communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
         guideCardText: "Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.",
         guideCardBadge: "Buka Panduan",
-        guideCardTitle: "Buka halaman panduan alur tukar MEC ke USDT / USDC",
+        guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
         playstoreNote: "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.",
-        playstoreBadge: "ELSGLOBAL di Play Store",
+        playstoreBadge: "ELSGLOBAL on Play Store",
         playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
         modalBrandSub: "Notifikasi Kasir Digital",
         modalCloseLabel: "Tutup",
@@ -3555,9 +3561,9 @@
         brandSubtitle: "Digital Services, PPOB & MEC Redemption",
         earlyBadge: "✦ Built by Early ME Pass & MEC Community",
         walletDisconnected: "Wallet Not Connected",
-        walletConnectedPrefix: "Connected",
+        walletConnectedLabel: "Connected",
         connectBtn: "Connect Wallet",
-        connectedBtn: "Connected",
+        disconnectBtn: "Disconnect",
         kasirHeading: "ElsGlobal Digital Cashier",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Loading...",
@@ -4847,7 +4853,6 @@
         candidates.push({ provider: prov, label });
       };
 
-      // 1. Cek properti window umum yang sering dipakai wallet ekosistem / Meta Earth / ME Pass
       const directKeys = Object.keys(window).filter((key) => {
         const low = key.toLowerCase();
         return (
@@ -4875,7 +4880,6 @@
         }
       }
 
-      // 2. Cek di dalam window.ethereum.providers jika ada flag khusus Meta Earth / ME Wallet
       if (window.ethereum && Array.isArray(window.ethereum.providers)) {
         for (const p of window.ethereum.providers) {
           if (!isEvmProviderLike(p)) continue;
@@ -4895,7 +4899,6 @@
         }
       }
 
-      // 3. Cek EIP-6963 provider yang sudah diumumkan di halaman jika ada
       if (Array.isArray(window.__elsEip6963Providers)) {
         for (const item of window.__elsEip6963Providers) {
           const lowName = String(item?.info?.name || "").toLowerCase();
@@ -4915,7 +4918,6 @@
     }
 
     function getPreferredEvmProvider() {
-      // Prioritaskan Meta Earth bila tersedia di window
       const meCandidates = getMetaEarthCandidateProviders();
       if (meCandidates.length > 0) {
         return meCandidates[0];
@@ -4942,13 +4944,6 @@
           label: window.ethereum.isOkxWallet ? "OKX Wallet" : "MetaMask / Web3"
         };
       }
-
-      // Debug info di console untuk melihat key window apa saja yang muncul saat Meta Earth aktif
-      const debugKeys = Object.keys(window).filter((k) => {
-        const low = k.toLowerCase();
-        return low.includes("eth") || low.includes("wallet") || low.includes("meta") || low.includes("earth") || low.includes("me");
-      });
-      console.warn("[ELS Wallet Debug] Tidak ada provider cocok. Window keys:", debugKeys);
 
       return null;
     }
@@ -5018,6 +5013,7 @@
       buttons.forEach(btn => { btn.disabled = true; });
 
       try {
+        safeStorageRemove(window.sessionStorage, WALLET_DISCONNECTED_KEY);
         let accounts = await walletInfo.provider.request({ method: "eth_accounts" });
         if (!Array.isArray(accounts) || accounts.length === 0) {
           accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
@@ -5268,26 +5264,6 @@
       return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
     }
 
-    function extractDenomIdrFromProductName(productNameStr = "", fallbackIdr = 0) {
-      const text = String(productNameStr || "");
-      const rpMatches = [...text.matchAll(/(?:rp\.?\s*)([\d.,]+)/gi)];
-      for (let i = rpMatches.length - 1; i >= 0; i--) {
-        const raw = rpMatches[i][1];
-        const digitsOnly = raw.replace(/[^\d]/g, "");
-        if (digitsOnly) {
-          const val = Number(digitsOnly);
-          if (Number.isFinite(val) && val >= 1000) {
-            return Math.round(val);
-          }
-        }
-      }
-      const kMatch = text.match(/\b(\d{1,4})\s*[kK]\b/);
-      if (kMatch) {
-        return Math.round(Number(kMatch[1]) * 1000);
-      }
-      return Math.round(Number(fallbackIdr) || 0);
-    }
-
     function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
       if (isStablecoinMode) {
         return {
@@ -5319,7 +5295,6 @@
       lastRenderedMecUsd = mecUsd;
       const { rate: usdIdr, source } = getActiveUsdIdr();
       const mecIdrRate = mecUsd * usdIdr;
-      const merchantAddr = getMerchantAddress();
       const locale = getDateLocale();
       const formattedToday = new Date().toLocaleDateString(locale, {
         day: "2-digit",
@@ -5460,8 +5435,8 @@
       }
 
       safeSetText("qrAmountLabel", `${finalMecToSend} ${sym}`);
-      safeSetText("merchantAddrDisplay", merchantAddr);
-      const qrPayload = encodeURIComponent(merchantAddr);
+      safeSetText("merchantAddrDisplay", getMerchantAddress());
+      const qrPayload = encodeURIComponent(getMerchantAddress());
       const qrImgEl = document.getElementById("merchantQrImg");
       if (qrImgEl) {
         qrImgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${qrPayload}`;
@@ -5599,8 +5574,12 @@
       });
     }
 
-    // Wallet connection management
+    // Wallet connection and disconnect management without exposing raw addresses
     let walletListenersAttached = false;
+
+    function isWalletSessionManuallyDisconnected() {
+      return safeStorageGet(window.sessionStorage, WALLET_DISCONNECTED_KEY) === "1";
+    }
 
     function applyDisconnectedWalletUi() {
       const prevAddr = connectedAccount;
@@ -5628,24 +5607,45 @@
       }
     }
 
+    function disconnectWallet() {
+      safeStorageSet(window.sessionStorage, WALLET_DISCONNECTED_KEY, "1");
+      applyDisconnectedWalletUi();
+    }
+
+    function handleWalletAction() {
+      if (connectedAccount) {
+        disconnectWallet();
+      } else {
+        connectWallet();
+      }
+    }
+
     function attachWalletProviderListeners(provider) {
       if (!provider || typeof provider.on !== "function" || walletListenersAttached) return;
       walletListenersAttached = true;
 
       provider.on("accountsChanged", (accounts) => {
         if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
-          applyConnectedWalletUi(accounts[0]);
+          if (!isWalletSessionManuallyDisconnected()) {
+            applyConnectedWalletUi(accounts[0]);
+          }
         } else {
+          safeStorageRemove(window.sessionStorage, WALLET_DISCONNECTED_KEY);
           applyDisconnectedWalletUi();
         }
       });
 
       provider.on("disconnect", () => {
+        safeStorageRemove(window.sessionStorage, WALLET_DISCONNECTED_KEY);
         applyDisconnectedWalletUi();
       });
     }
 
     async function syncWalletConnectionFromProvider() {
+      if (isWalletSessionManuallyDisconnected()) {
+        if (connectedAccount) applyDisconnectedWalletUi();
+        return;
+      }
       const walletInfo = getPreferredEvmProvider();
       if (!walletInfo) {
         if (connectedAccount) applyDisconnectedWalletUi();
@@ -5681,6 +5681,7 @@
       if (connectBtn) connectBtn.disabled = true;
 
       try {
+        safeStorageRemove(window.sessionStorage, WALLET_DISCONNECTED_KEY);
         const existingAccounts = await walletInfo.provider.request({ method: "eth_accounts" });
         if (Array.isArray(existingAccounts) && existingAccounts.length > 0 && existingAccounts[0]) {
           applyConnectedWalletUi(existingAccounts[0]);
@@ -5688,432 +5689,280 @@
         }
 
         let promptTimer = null;
-        try {
-          promptTimer = setTimeout(() => {
-            showElsAlert(
-              t("walletPendingTitle"),
-              t("walletPendingBody"),
-              { type: "info", okLabel: t("modalOkLabel") }
-            );
-          }, 900);
+        const accounts = await Promise.race([
+          walletInfo.provider.request({ method: "eth_requestAccounts" }),
+          new Promise((_, reject) => {
+            promptTimer = setTimeout(() => {
+              const err = new Error("WALLET_PROMPT_PENDING");
+              err.code = "WALLET_PROMPT_PENDING";
+              reject(err);
+            }, 8000);
+          })
+        ]);
+        if (promptTimer) clearTimeout(promptTimer);
 
-          const accounts = await walletInfo.provider.request({ method: "eth_requestAccounts" });
-          if (promptTimer) clearTimeout(promptTimer);
-          closeElsModal();
-
-          if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
-            applyConnectedWalletUi(accounts[0]);
-          } else {
-            applyDisconnectedWalletUi();
-          }
-        } catch (err) {
-          if (promptTimer) clearTimeout(promptTimer);
-          const msg = String(err?.message || "");
-          if (msg.toLowerCase().includes("already pending") || err?.code === -32002) {
-            showElsAlert(
-              t("walletPendingTitle"),
-              t("walletPendingBody"),
-              { type: "info", okLabel: t("modalOkLabel") }
-            );
-          } else {
-            applyDisconnectedWalletUi();
-          }
+        if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
+          applyConnectedWalletUi(accounts[0]);
+        }
+      } catch (err) {
+        if (err && err.code === "WALLET_PROMPT_PENDING") {
+          showElsAlert(
+            t("walletPendingTitle"),
+            t("walletPendingBody"),
+            { type: "info", okLabel: t("modalOkLabel") }
+          );
+        } else {
+          const msg = err && err.message ? escapeHtml(err.message) : t("verifyErrGeneric");
+          showElsAlert(
+            t("walletTxRejectedTitle"),
+            `<strong>${escapeHtml(walletInfo.label)}:</strong> ${msg}`,
+            { type: "warning", okLabel: t("modalCloseBtn") }
+          );
         }
       } finally {
-        if (connectBtn) connectBtn.disabled = false;
+        const btnAfter = document.getElementById("connectBtn");
+        if (btnAfter) btnAfter.disabled = false;
       }
     }
 
-    function applyConnectedWalletUi(addr) {
-      connectedAccount = addr;
-      safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", addr);
-      const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    function applyConnectedWalletUi(account) {
+      if (!account) {
+        applyDisconnectedWalletUi();
+        return;
+      }
+      if (isWalletSessionManuallyDisconnected()) {
+        applyDisconnectedWalletUi();
+        return;
+      }
+      connectedAccount = account;
+      safeStorageSet(window.sessionStorage, "elsglobal_connected_wallet", account);
       const statusEl = document.getElementById("walletStatus");
       const connectBtn = document.getElementById("connectBtn");
-      statusEl.textContent = `${t("walletConnectedPrefix")}: ${shortAddr}`;
-      statusEl.classList.add("connected");
-      connectBtn.textContent = `${t("connectedBtn")} (${shortAddr})`;
-      connectBtn.classList.add("connected");
-
-      if (!detectedSenderAddress && !detectedIncomingTxHash) {
-        detectedSenderAddress = addr;
-        if (activePaymentMethod === "mepass") {
-          renderWatcherState(false);
-        }
+      if (statusEl) {
+        statusEl.textContent = t("walletConnectedLabel");
+        statusEl.classList.add("connected");
+      }
+      if (connectBtn) {
+        connectBtn.textContent = t("disconnectBtn");
+        connectBtn.classList.add("connected");
+        connectBtn.disabled = false;
+      }
+      if (!detectedSenderAddress) {
+        detectedSenderAddress = account;
+      }
+      if (activePaymentMethod === "mepass") {
+        renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress));
       }
     }
 
     async function restoreConnectedWallet() {
+      if (isWalletSessionManuallyDisconnected()) {
+        applyDisconnectedWalletUi();
+        return;
+      }
       const walletInfo = getPreferredEvmProvider();
-      if (!walletInfo) {
-        applyDisconnectedWalletUi();
-        return;
+      if (walletInfo) {
+        attachWalletProviderListeners(walletInfo.provider);
+        try {
+          const accounts = await walletInfo.provider.request({ method: "eth_accounts" });
+          if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
+            applyConnectedWalletUi(accounts[0]);
+            return;
+          }
+        } catch (e) {}
       }
+      const saved = safeStorageGet(window.sessionStorage, "elsglobal_connected_wallet");
+      if (saved) {
+        applyConnectedWalletUi(saved);
+      } else {
+        applyDisconnectedWalletUi();
+      }
+    }
 
-      attachWalletProviderListeners(walletInfo.provider);
+    // Transaction validation, Testnet verification, and webhook submission
+    function isValidSimulatedHash(hash) {
+      return /^TESTNET_TX_[0-9A-F]{64}$/i.test(String(hash || "").trim());
+    }
 
+    function isValidRealTxHash(hash) {
+      return /^(0x)?[0-9a-fA-F]{64}$/.test(String(hash || "").trim());
+    }
+
+    function isValidTxHashForNetwork(hash, isMainnet) {
+      const clean = String(hash || "").trim();
+      if (!clean) return false;
+      if (isMainnet) {
+        return isValidRealTxHash(clean);
+      }
+      return isValidRealTxHash(clean) || isValidSimulatedHash(clean);
+    }
+
+    async function verifyTestnetTxHashOnChain(txHash) {
+      const clean = String(txHash || "").trim();
+      if (isValidSimulatedHash(clean)) {
+        return { ok: true, simulated: true, hash: clean };
+      }
+      if (!isValidRealTxHash(clean)) {
+        return { ok: false, reason: t("verifyErrFormat") };
+      }
+      const hexHash = clean.replace(/^0x/i, "").toUpperCase();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const accounts = await walletInfo.provider.request({ method: "eth_accounts" });
-        if (Array.isArray(accounts) && accounts.length > 0 && accounts[0]) {
-          applyConnectedWalletUi(accounts[0]);
-        } else {
-          applyDisconnectedWalletUi();
+        const res = await fetch(`https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${hexHash}`, {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const code = Number(data?.tx_response?.code ?? 0);
+          if (code === 0) {
+            return {
+              ok: true,
+              simulated: false,
+              hash: hexHash,
+              height: data?.tx_response?.height || "",
+              timestamp: data?.tx_response?.timestamp || ""
+            };
+          }
+          return {
+            ok: false,
+            reason: t("verifyErrChainError")
+          };
         }
+        return {
+          ok: false,
+          reason: t("verifyErrNotFound")
+        };
       } catch (e) {
-        applyDisconnectedWalletUi();
+        return {
+          ok: false,
+          reason: t("verifyErrNotFound")
+        };
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    // Order history and receipt rendering
-    function saveOrderToHistory(orderData) {
+    async function sendOrderToGoogleSheets(payload) {
+      if (!isSheetsConfigured()) {
+        return { sent: false, reason: "webhook_not_configured" };
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+
       try {
-        const list = getOrderHistoryList();
-        const filtered = list.filter(item => item.orderId !== orderData.orderId);
-        filtered.unshift(orderData);
-        safeStorageSet(window.localStorage, HISTORY_KEY, JSON.stringify(filtered.slice(0, 8)));
-        renderOrderHistory();
-        updateSavedTargetCaption();
-      } catch (e) {}
-    }
+        const params = new URLSearchParams();
+        Object.entries(payload).forEach(([k, v]) => {
+          params.append(k, v === undefined || v === null ? "" : String(v));
+        });
 
-    function clearOrderHistory() {
-      safeStorageRemove(window.localStorage, HISTORY_KEY);
-      renderOrderHistory();
-      updateSavedTargetCaption();
-    }
+        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: params,
+          signal: controller.signal
+        });
 
-    function renderOrderHistory() {
-      const listEl = document.getElementById("historyList");
-      const list = getOrderHistoryList();
-      if (!list.length) {
-        listEl.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
-        return;
+        return { sent: true };
+      } catch (e) {
+        return { sent: false, reason: e.message || "network_error" };
+      } finally {
+        clearTimeout(timer);
       }
-
-      listEl.innerHTML = list.map((item) => {
-        const isDone = item.orderStatus === "SELESAI";
-        const statusColor = isDone ? "#6ee7b7" : "#fcd34d";
-        const displayStatus = isDone ? t("statusDone") : (item.orderStatus === "DIPROSES" ? t("statusProcessingShort") : t("statusLocalShort"));
-        const tokenBadge = item.deliveryToken
-          ? `<span class="history-token-preview">Token: ${escapeHtml(item.deliveryToken)}</span>`
-          : `<span class="history-token-preview">${escapeHtml(t("statusLabel"))}: ${escapeHtml(displayStatus)}</span>`;
-        const viewBtnLabel = item.deliveryToken ? `${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}` : escapeHtml(t("historyViewReceipt"));
-
-        return `
-          <div class="history-item">
-            <div style="display:flex;justify-content:space-between;gap:8px;">
-              <strong>${escapeHtml(item.orderId)}</strong>
-              <span style="color:${statusColor};font-weight:700;">${escapeHtml(displayStatus)}</span>
-            </div>
-            <div>${escapeHtml(item.productName)} • ${escapeHtml(item.tokenAmount)} ${escapeHtml(item.tokenSymbol)}</div>
-            <div style="color:var(--muted);">${escapeHtml(t("receiptTarget"))} ${escapeHtml(item.customerId || "-")} • ${escapeHtml(item.timeLabel || "")}</div>
-            <div class="history-foot">
-              ${tokenBadge}
-              <button type="button" class="btn-history-view" onclick="openOrderFromHistory('${escapeHtml(item.orderId)}')">${viewBtnLabel}</button>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
-    function openOrderFromHistory(orderId) {
-      const list = getOrderHistoryList();
-      const found = list.find(item => item.orderId === orderId);
-      if (!found) return;
+    async function fetchOrderStatusFromWebhook(orderId) {
+      if (!isSheetsConfigured() || !orderId) return null;
 
-      currentOrderContext = found;
-      renderReceiptCard(found, {
-        isSimulation: Boolean(found.isSimulation),
-        webhookSent: Boolean(found.webhookSent),
-        orderStatus: found.orderStatus || (found.deliveryToken ? "SELESAI" : "DIPROSES"),
-        deliveryToken: found.deliveryToken || ""
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
 
-      if (found.orderStatus !== "SELESAI" && found.webhookSent) {
-        startStatusPolling(found.orderId, found.txHash);
+      try {
+        const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?action=status&order_id=${encodeURIComponent(orderId)}&_=${Date.now()}`;
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && typeof data === "object" ? data : null;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
       }
-      document.getElementById("receiptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function getFlowStepIndex(orderStatus) {
-      if (orderStatus === "SELESAI") return 3;
-      if (orderStatus === "DIPROSES" || orderStatus === "MENUNGGU_VERIFIKASI") return 2;
-      return 1;
+    function normalizeOrderStatus(rawStatus, tokenValue) {
+      const s = String(rawStatus || "").trim().toUpperCase();
+      if (tokenValue && String(tokenValue).trim()) return "SELESAI";
+      if (["SELESAI", "COMPLETED", "SUCCESS", "DONE", "TERKIRIM", "BERHASIL"].includes(s)) {
+        return "SELESAI";
+      }
+      return "DIPROSES";
     }
 
-    function updateFlowStepperState(orderStatus = null) {
-      const stepIdx = getFlowStepIndex(orderStatus);
+    function formatDisplayOrderStatus(rawStatus, tokenValue) {
+      const norm = normalizeOrderStatus(rawStatus, tokenValue);
+      return norm === "SELESAI" ? t("statusDone") : t("statusProcessingShort");
+    }
+
+    function updateFlowStepperState(status) {
       const s1 = document.getElementById("flowStep1");
       const s2 = document.getElementById("flowStep2");
       const s3 = document.getElementById("flowStep3");
-      const steps = [s1, s2, s3];
+      if (!s1 || !s2 || !s3) return;
 
-      steps.forEach((el, idx) => {
-        if (!el) return;
-        const n = idx + 1;
-        el.classList.remove("is-active", "is-done");
-        if (n < stepIdx) {
-          el.classList.add("is-done");
-        } else if (n === stepIdx) {
-          el.classList.add("is-active");
-        }
-      });
-    }
+      [s1, s2, s3].forEach(el => el.classList.remove("is-active", "is-done"));
 
-    async function copyOrderSummaryText(orderId) {
-      const list = getOrderHistoryList();
-      const item = (currentOrderContext && currentOrderContext.orderId === orderId)
-        ? currentOrderContext
-        : list.find(x => x.orderId === orderId);
-      if (!item) return;
-
-      const lines = [
-        `ElsGlobal × Meta Earth`,
-        `${t("receiptOrderId")} ${item.orderId}`,
-        `${t("receiptProduct")} ${item.productName}`,
-        `${t("receiptTarget")} ${item.customerId || "-"}`,
-        `${t("receiptAmount")} ${item.tokenAmount} ${item.tokenSymbol}`,
-        `${t("receiptRefTx")} ${item.txHash || "-"}`,
-        item.deliveryToken ? `${t("receiptTokenLabel")} ${item.deliveryToken}` : ""
-      ].filter(Boolean);
-
-      await copyTextSafe(lines.join("\n"));
-    }
-
-    function renderReceiptCard(data, meta) {
-      const box = document.getElementById("receiptBox");
-      const isSimulation = Boolean(meta && meta.isSimulation);
-      const webhookSent = Boolean(meta && meta.webhookSent);
-      const orderStatus = (meta && meta.orderStatus) || (data.deliveryToken ? "SELESAI" : "DIPROSES");
-      const deliveryToken = (meta && meta.deliveryToken) || data.deliveryToken || "";
-      const isCompleted = orderStatus === "SELESAI" && Boolean(deliveryToken);
-
-      updateFlowStepperState(orderStatus);
-
-      box.classList.remove("sim-mode");
-      if (!isCompleted) {
-        box.classList.add("sim-mode");
+      if (status === "SELESAI") {
+        s1.classList.add("is-done");
+        s2.classList.add("is-done");
+        s3.classList.add("is-done");
+      } else if (status === "DIPROSES" || currentOrderContext) {
+        s1.classList.add("is-done");
+        s2.classList.add("is-active");
+      } else {
+        s1.classList.add("is-active");
       }
-
-      const syncBadge = isCompleted
-        ? (webhookSent ? t("syncVerifiedSent") : t("syncVerified"))
-        : (webhookSent ? t("syncQueue") : t("syncLocal"));
-
-      const statusHeading = isCompleted
-        ? `<strong style="color:#6ee7b7;font-size:14px;">${escapeHtml(t("receiptCompletedTitle"))}</strong>`
-        : `<strong style="color:#fcd34d;font-size:14px;">${escapeHtml(t("receiptPendingTitle"))}</strong>`;
-
-      const dynReceiptCat = getDynamicCategoryLabels(null, data.productName);
-      const receivedValueText = data.receivedDisplay || data.productName;
-      const productPriceBlock = (!data.isSwap && data.displayPriceIdr)
-        ? `<div>${escapeHtml(t("receiptProductLabel"))} <strong>${escapeHtml(formatIdr(data.displayPriceIdr))}</strong></div>`
-        : "";
-
-      const tokenBlock = isCompleted
-        ? `
-          <div class="token-highlight">
-            <div class="token-header">
-              <span><strong>${escapeHtml(t("receiptTokenLabel"))}</strong></span>
-              <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(deliveryToken)}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
-            </div>
-            <div style="font-size:15px;font-weight:800;letter-spacing:0.04em;color:#ffffff;user-select:all;">
-              ${escapeHtml(deliveryToken || t("receiptTokenFallback"))}
-            </div>
-          </div>
-        `
-        : `
-          <div class="note" style="margin-top:8px;color:#fde68a;">
-            ${escapeHtml(t("receiptPendingNote"))}
-          </div>
-        `;
-
-      const stage1Class = "receipt-stage is-done";
-      const stage2Class = isCompleted ? "receipt-stage is-done" : "receipt-stage is-active";
-      const stage3Class = isCompleted ? "receipt-stage is-done" : "receipt-stage";
-
-      const explorerUrlForTx = String(data.chainId || "").includes("400")
-        ? `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${encodeURIComponent(data.txHash || "")}`
-        : `${LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "")}/tx/${encodeURIComponent(data.txHash || "")}`;
-      const showExplorerBtn = /^[a-fA-F0-9]{64}$/.test(String(data.txHash || "").trim());
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          ${statusHeading}
-          <span class="live-badge">${escapeHtml(syncBadge)}</span>
-        </div>
-        <div class="receipt-timeline">
-          <div class="${stage1Class}"><i class="fa-solid fa-circle-check"></i><span>${escapeHtml(t("stageRecorded"))}</span></div>
-          <div class="${stage2Class}"><i class="fa-solid ${isCompleted ? "fa-circle-check" : "fa-spinner fa-spin"}"></i><span>${escapeHtml(t("stageVerifying"))}</span></div>
-          <div class="${stage3Class}"><i class="fa-solid ${isCompleted ? "fa-circle-check" : "fa-clock"}"></i><span>${escapeHtml(dynReceiptCat.receivedHero)}</span></div>
-        </div>
-        <div>${escapeHtml(t("receiptOrderId"))} <strong>${escapeHtml(data.orderId)}</strong></div>
-        <div>${escapeHtml(t("receiptSender"))} <code>${escapeHtml(data.senderAddress || connectedAccount || "-")}</code></div>
-        <div>${escapeHtml(t("receiptMethod"))} <strong>${escapeHtml(data.paymentMethodLabel || "ME Pass QR / Internal")}</strong></div>
-        <div>${escapeHtml(t("receiptTarget"))} <strong>${escapeHtml(data.customerId || "-")}</strong></div>
-        <div>${escapeHtml(dynReceiptCat.selectedLabel)} <strong>${escapeHtml(data.productName)}</strong></div>
-        <div>${escapeHtml(dynReceiptCat.receivedLabel)} <strong>${escapeHtml(receivedValueText)}</strong></div>
-        ${productPriceBlock}
-        <div>${escapeHtml(t("receiptAmount"))} <strong>${escapeHtml(data.tokenAmount)} ${escapeHtml(data.tokenSymbol)}</strong></div>
-        <div>${escapeHtml(t("receiptMerchant"))} <code>${escapeHtml(data.merchantAddress)}</code></div>
-        <div>${escapeHtml(t("receiptRefTx"))} <code>${escapeHtml(data.txHash)}</code></div>
-        ${tokenBlock}
-        <div class="receipt-actions-row">
-          <button type="button" class="btn-copy" onclick="copyOrderSummaryText('${escapeHtml(data.orderId)}')">
-            <i class="fa-regular fa-copy"></i>&nbsp;${escapeHtml(t("copySummaryBtn"))}
-          </button>
-          ${showExplorerBtn ? `<a class="btn-copy" href="${escapeHtml(explorerUrlForTx)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i>&nbsp;${escapeHtml(t("receiptCheckExplorer"))}</a>` : ""}
-          <button type="button" class="btn-reset" onclick="resetOrderForm()">
-            ${escapeHtml(t("btnResetOrder"))}
-          </button>
-        </div>
-      `;
-      box.classList.add("show");
     }
 
-    function stopStatusPolling() {
+    function buildReceiptSummaryText(orderData) {
+      const statusLabel = normalizeOrderStatus(orderData.orderStatus, orderData.tokenCode) === "SELESAI"
+        ? t("statusDone")
+        : t("statusProcessingShort");
+      const lines = [
+        "ElsGlobal × Meta Earth",
+        `${t("receiptOrderId")} ${orderData.orderId}`,
+        `${t("historyStatusLabel")}: ${statusLabel}`,
+        `${t("receiptProduct")} ${orderData.productName}`,
+        `${t("receiptTarget")} ${orderData.customerId}`,
+        `${t("receiptAmount")} ${orderData.tokenAmount} ${orderData.symbol}`,
+        `${t("receiptRefTx")} ${orderData.txHash}`
+      ];
+      if (orderData.tokenCode) {
+        lines.push(`${t("receiptTokenLabel")} ${orderData.tokenCode}`);
+      }
+      return lines.join("\n");
+    }
+
+    async function copyCurrentReceiptSummary(btnEl) {
+      const targetOrder = currentOrderContext || getOrderHistoryList()[0];
+      if (!targetOrder) return;
+      const summaryText = buildReceiptSummaryText(targetOrder);
+      const ok = await copyTextSafe(summaryText);
+      if (btnEl) {
+        const prev = t("copySummaryBtn");
+        btnEl.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
+        setTimeout(() => { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function resetActiveOrderWorkspace() {
       if (statusPollTimer) {
         clearInterval(statusPollTimer);
         statusPollTimer = null;
       }
-    }
-
-    function startStatusPolling(orderId, txHash) {
-      stopStatusPolling();
-      if (!isSheetsConfigured() || !orderId) return;
-
-      let attempts = 0;
-      const maxAttempts = 60;
-
-      statusPollTimer = setInterval(async () => {
-        attempts += 1;
-        if (attempts > maxAttempts) {
-          stopStatusPolling();
-          return;
-        }
-
-        try {
-          const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&txHash=${encodeURIComponent(txHash || "")}&_=${Date.now()}`;
-          const res = await fetch(url, { method: "GET", cache: "no-store" });
-          if (!res.ok) return;
-          const result = await res.json();
-
-          if (result && (result.status === "SELESAI" || result.deliveryToken)) {
-            const finalToken = String(result.deliveryToken || t("receiptTokenFallback")).trim();
-            const list = getOrderHistoryList();
-            const existing = list.find(item => item.orderId === orderId) || currentOrderContext;
-
-            if (existing) {
-              const updatedOrder = {
-                ...existing,
-                orderStatus: "SELESAI",
-                deliveryToken: finalToken,
-                webhookSent: true
-              };
-              currentOrderContext = updatedOrder;
-              saveOrderToHistory(updatedOrder);
-              renderReceiptCard(updatedOrder, {
-                isSimulation: Boolean(updatedOrder.isSimulation),
-                webhookSent: true,
-                orderStatus: "SELESAI",
-                deliveryToken: finalToken
-              });
-            }
-            stopStatusPolling();
-          }
-        } catch (e) {}
-      }, 5000);
-    }
-
-    async function lookupOrderById() {
-      const inputEl = document.getElementById("lookupOrderInput");
-      const msgEl = document.getElementById("lookupStatusMsg");
-      const rawId = (inputEl.value || "").trim().toUpperCase();
-
-      if (!rawId) {
-        msgEl.style.color = "#fcd34d";
-        msgEl.textContent = t("lookupNeedId");
-        return;
-      }
-
-      if (!isSheetsConfigured()) {
-        msgEl.style.color = "#fcd34d";
-        msgEl.textContent = t("lookupNoWebhook");
-        return;
-      }
-
-      msgEl.style.color = "#93c5fd";
-      msgEl.textContent = `${t("lookupChecking")} ${rawId}...`;
-
-      try {
-        const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(rawId)}&_=${Date.now()}`;
-        const res = await fetch(url, { method: "GET", cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-
-        if (data && (data.status === "SELESAI" || data.deliveryToken)) {
-          const tokenCode = String(data.deliveryToken || t("receiptTokenFallback")).trim();
-          msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = `${t("lookupFoundPrefix")}: ${data.status || t("statusDone")} • ${t("lookupFoundToken")}: ${tokenCode}`;
-
-          const existing = getOrderHistoryList().find(x => x.orderId === rawId) || {};
-          const restoredOrder = {
-            orderId: rawId,
-            customerId: data.customerId || existing.customerId || "-",
-            productName: data.productName || existing.productName || t("defaultProductCategory"),
-            tokenAmount: data.tokenAmount || existing.tokenAmount || "-",
-            tokenSymbol: data.tokenSymbol || getTokenSymbol(),
-            merchantAddress: data.merchantAddress || getMerchantAddress(),
-            txHash: data.txHash || existing.txHash || "-",
-            paymentMethodLabel: existing.paymentMethodLabel || t("tabMepass"),
-            chainId: existing.chainId || LOCKED_CHAIN_ID,
-            isSimulation: Boolean(existing.isSimulation),
-            webhookSent: true,
-            orderStatus: "SELESAI",
-            deliveryToken: tokenCode,
-            timeLabel: existing.timeLabel || new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
-          };
-
-          currentOrderContext = restoredOrder;
-          saveOrderToHistory(restoredOrder);
-          renderReceiptCard(restoredOrder, {
-            isSimulation: restoredOrder.isSimulation,
-            webhookSent: true,
-            orderStatus: "SELESAI",
-            deliveryToken: tokenCode
-          });
-        } else {
-          msgEl.style.color = "#fcd34d";
-          msgEl.textContent = `${t("lookupNotFoundPrefix")} ${rawId} ${t("lookupNotFoundSuffix")}`;
-        }
-      } catch (e) {
-        msgEl.style.color = "#fca5a5";
-        msgEl.textContent = t("lookupError");
-      }
-    }
-
-    function resetOrderForm() {
-      stopStatusPolling();
       currentOrderContext = null;
-      updateFlowStepperState(null);
-
-      clearCatalogSelectionState();
-      isStablecoinMode = false;
-      closeWalletNetDropdown();
-      const swapBox = document.getElementById("stablecoinSwapBox");
-      if (swapBox) swapBox.classList.remove("show");
-      setCheckoutPlacement(false);
-
-      const manualTx = document.getElementById("manualTxHash");
-      if (manualTx) {
-        manualTx.value = "";
-        manualTx.dataset.autoDetected = "0";
-      }
-      const jalur2Tx = document.getElementById("jalur2TxHash");
-      if (jalur2Tx) jalur2Tx.value = "";
-      const destInput = document.getElementById("stablecoinDestAddress");
-      if (destInput) destInput.value = "";
-      updateStablecoinDestHint();
-      resetIncomingWatcherBaseline();
 
       const receiptBox = document.getElementById("receiptBox");
       if (receiptBox) {
@@ -6121,158 +5970,292 @@
         receiptBox.innerHTML = "";
       }
 
+      const manualHash = document.getElementById("manualTxHash");
+      if (manualHash) {
+        manualHash.value = "";
+        manualHash.dataset.autoDetected = "0";
+      }
+      const jalur2Hash = document.getElementById("jalur2TxHash");
+      if (jalur2Hash) {
+        jalur2Hash.value = "";
+      }
       const lookupMsg = document.getElementById("lookupStatusMsg");
       if (lookupMsg) lookupMsg.textContent = "";
 
+      resetIncomingWatcherBaseline();
+      updateFlowStepperState(null);
       updateSummary();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Blockchain Tx Hash verification
-    function isValidSimulatedTestnetHash(hash) {
-      return /^TESTNET_TX_[A-Fa-f0-9]{64}$/.test(hash);
+    function renderReceiptView(orderData) {
+      const box = document.getElementById("receiptBox");
+      if (!box) return;
+
+      const isSimMode = Boolean(orderData.isSimulatedHash);
+      const isDone = normalizeOrderStatus(orderData.orderStatus, orderData.tokenCode) === "SELESAI";
+      const tokenCode = String(orderData.tokenCode || "").trim();
+      const explorerLink = orderData.explorerUrl || (activeJalur2Network === "mainnet" ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL);
+      const isSwappedEwallet = isEwalletProduct({ id: orderData.productId, name: orderData.productName }, orderData.productName);
+      const displayProductPrice = orderData.displayPriceIdr
+        ? formatIdr(orderData.displayPriceIdr)
+        : (orderData.baseIdr ? formatIdr(orderData.baseIdr) : "-");
+
+      const stage1Class = "receipt-stage is-done";
+      const stage2Class = isDone ? "receipt-stage is-done" : "receipt-stage is-active";
+      const stage3Class = isDone ? "receipt-stage is-done" : "receipt-stage";
+
+      box.className = isSimMode ? "receipt show sim-mode" : "receipt show";
+
+      const tokenBlockHtml = isDone
+        ? `<div class="token-highlight">
+             <div class="token-header">
+               <strong>${escapeHtml(t("receiptTokenLabel"))}</strong>
+               <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(tokenCode || t("receiptTokenFallback"))}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
+             </div>
+             <code style="font-size:13px; color:#6ee7b7; user-select:all;">${escapeHtml(tokenCode || t("receiptTokenFallback"))}</code>
+           </div>`
+        : `<div class="note" style="margin-top:8px; color:#fde68a;">
+             ${escapeHtml(t("receiptPendingNote"))}
+           </div>`;
+
+      box.innerHTML = `
+        <strong>${isDone ? escapeHtml(t("receiptCompletedTitle")) : escapeHtml(t("receiptPendingTitle"))}</strong>
+        <div class="receipt-timeline" aria-label="Status progres pesanan">
+          <div class="${stage1Class}"><i class="fa-solid fa-circle-check"></i><span>${escapeHtml(t("stageRecorded"))}</span></div>
+          <div class="${stage2Class}"><i class="fa-solid ${isDone ? "fa-circle-check" : "fa-spinner fa-spin"}"></i><span>${escapeHtml(t("stageVerifying"))}</span></div>
+          <div class="${stage3Class}"><i class="fa-solid ${isDone ? "fa-circle-check" : "fa-clock"}"></i><span>${escapeHtml(t("stageCompleted"))}</span></div>
+        </div>
+        <div style="margin-top:6px;">
+          ${escapeHtml(t("receiptOrderId"))} <strong>${escapeHtml(orderData.orderId)}</strong><br/>
+          ${orderData.senderAddress ? `${escapeHtml(t("receiptSender"))} <code style="color:#7ee8ff;">${escapeHtml(orderData.senderAddress)}</code><br/>` : ""}
+          ${escapeHtml(t("receiptMethod"))} <strong>${escapeHtml(orderData.methodLabel)}</strong><br/>
+          ${escapeHtml(t("receiptTarget"))} <strong>${escapeHtml(orderData.customerId)}</strong><br/>
+          ${isSwappedEwallet ? `${escapeHtml(t("receiptProduct"))} <strong>${escapeHtml(orderData.productName)}</strong><br/>` : `${escapeHtml(t("receiptProduct"))} <strong>${escapeHtml(orderData.productName)}</strong> (${escapeHtml(t("receiptProductLabel"))} ${escapeHtml(displayProductPrice)})<br/>`}
+          ${escapeHtml(t("receiptAmount"))} <strong>${escapeHtml(orderData.tokenAmount)} ${escapeHtml(orderData.symbol)}</strong><br/>
+          ${escapeHtml(t("receiptMerchant"))} <code>${escapeHtml(orderData.merchant)}</code><br/>
+          ${escapeHtml(t("receiptRefTx"))} <code>${escapeHtml(orderData.txHash)}</code>
+        </div>
+        ${tokenBlockHtml}
+        <div class="receipt-actions-row">
+          <button type="button" id="btnCopyReceiptSummary" class="btn-copy" onclick="copyCurrentReceiptSummary(this)">${escapeHtml(t("copySummaryBtn"))}</button>
+          <a href="${escapeHtml(explorerLink)}" target="_blank" rel="noopener noreferrer" class="btn-copy" style="text-decoration:none;">${escapeHtml(t("receiptCheckExplorer"))} <i class="fa-solid fa-arrow-up-right-from-square" style="margin-left:4px;"></i></a>
+          <button type="button" id="btnResetOrderFlow" class="btn-reset" onclick="resetActiveOrderWorkspace()">${escapeHtml(t("btnResetOrder"))}</button>
+        </div>
+      `;
+
+      updateFlowStepperState(isDone ? "SELESAI" : "DIPROSES");
     }
 
-    function isValidRealTxHash(hash) {
-      return /^(0x)?[A-Fa-f0-9]{64}$/.test(hash);
-    }
-
-    function normalizeTxHashForChain(hash) {
-      const trimmed = String(hash || "").trim();
-      if (/^0x[A-Fa-f0-9]{64}$/.test(trimmed)) {
-        return trimmed.slice(2).toUpperCase();
+    function upsertOrderHistory(entry) {
+      const list = getOrderHistoryList();
+      const idx = list.findIndex(item => item.orderId === entry.orderId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...entry };
+      } else {
+        list.unshift(entry);
       }
-      if (/^[A-Fa-f0-9]{64}$/.test(trimmed)) {
-        return trimmed.toUpperCase();
-      }
-      return trimmed;
+      const trimmed = list.slice(0, 8);
+      safeStorageSet(window.localStorage, HISTORY_KEY, JSON.stringify(trimmed));
+      renderOrderHistory();
+      updateSavedTargetCaption();
     }
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (!res.ok) {
-          return { ok: false, status: res.status, data: null };
+    function renderOrderHistory() {
+      const container = document.getElementById("historyList");
+      if (!container) return;
+
+      const list = getOrderHistoryList();
+      if (!list.length) {
+        container.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, index) => {
+        const isDone = normalizeOrderStatus(item.orderStatus, item.tokenCode) === "SELESAI";
+        const statusColor = isDone ? "#6ee7b7" : "#fcd34d";
+        const statusLabel = isDone ? t("statusDone") : t("statusProcessingShort");
+        const tokenPreview = item.tokenCode
+          ? `Token/SN: ${escapeHtml(item.tokenCode)}`
+          : `${escapeHtml(t("historyStatusLabel"))}: ${escapeHtml(statusLabel)}`;
+
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${escapeHtml(item.orderId)}</strong> • ${escapeHtml(item.productName)} (${escapeHtml(item.tokenAmount)} ${escapeHtml(item.symbol)})
+            </div>
+            <div style="color: var(--muted); font-size: 11px;">
+              ${escapeHtml(t("activeTargetPrefix"))}: ${escapeHtml(item.customerId)} • <span style="color:${statusColor};">${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="history-foot">
+              <span class="history-token-preview">${tokenPreview}</span>
+              <button type="button" class="btn-history-view" onclick="openHistoryOrder(${index})">
+                ${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openHistoryOrder(index) {
+      const list = getOrderHistoryList();
+      const item = list[index];
+      if (!item) return;
+      currentOrderContext = item;
+      renderReceiptView(item);
+      if (normalizeOrderStatus(item.orderStatus, item.tokenCode) !== "SELESAI") {
+        startOrderStatusPolling(item.orderId);
+      }
+    }
+
+    function clearOrderHistory() {
+      safeStorageRemove(window.localStorage, HISTORY_KEY);
+      renderOrderHistory();
+      updateSavedTargetCaption();
+      updateSummary();
+    }
+
+    async function lookupOrderById() {
+      const inputEl = document.getElementById("lookupOrderInput");
+      const msgEl = document.getElementById("lookupStatusMsg");
+      if (!inputEl || !msgEl) return;
+
+      const orderId = inputEl.value.trim().toUpperCase();
+      if (!orderId) {
+        msgEl.textContent = t("lookupNeedId");
+        return;
+      }
+
+      if (!isSheetsConfigured()) {
+        msgEl.textContent = t("lookupNoWebhook");
+        return;
+      }
+
+      msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
+      const data = await fetchOrderStatusFromWebhook(orderId);
+
+      if (data && (data.found || data.order_id || data.token_code || data.status)) {
+        const tokenCode = String(data.token_code || data.token || "").trim();
+        const rawStatus = data.status || (tokenCode ? "SELESAI" : "DIPROSES");
+        const normStatus = normalizeOrderStatus(rawStatus, tokenCode);
+        const existing = getOrderHistoryList().find(x => x.orderId === orderId) || {};
+
+        const merged = {
+          ...existing,
+          orderId,
+          customerId: data.customer_id || existing.customerId || "-",
+          productId: data.product_id || existing.productId || selectedProduct.id,
+          productName: data.product_name || existing.productName || selectedProduct.name,
+          baseIdr: Number(data.base_idr || existing.baseIdr || selectedProduct.baseIdr || 0),
+          tokenAmount: data.token_amount || existing.tokenAmount || "-",
+          symbol: data.symbol || existing.symbol || getTokenSymbol(),
+          merchant: data.merchant || existing.merchant || getMerchantAddress(),
+          txHash: data.tx_hash || existing.txHash || "-",
+          senderAddress: data.sender_address || existing.senderAddress || "",
+          methodLabel: existing.methodLabel || t("tabMepass"),
+          orderStatus: normStatus,
+          tokenCode,
+          isSimulatedHash: isValidSimulatedHash(data.tx_hash || existing.txHash || "")
+        };
+
+        currentOrderContext = merged;
+        upsertOrderHistory(merged);
+        renderReceiptView(merged);
+
+        msgEl.textContent = tokenCode
+          ? `${t("lookupFoundPrefix")} ${formatDisplayOrderStatus(normStatus, tokenCode)} — ${t("lookupFoundToken")}: ${tokenCode}`
+          : `${t("lookupFoundPrefix")}: ${formatDisplayOrderStatus(normStatus, tokenCode)}`;
+
+        if (normStatus !== "SELESAI") {
+          startOrderStatusPolling(orderId);
         }
-        const data = await res.json();
-        return { ok: true, status: res.status, data };
-      } catch (err) {
-        return { ok: false, status: 0, data: null, error: err };
-      } finally {
-        clearTimeout(timer);
+      } else if (data) {
+        msgEl.textContent = `${t("lookupNotFoundPrefix")} ${orderId} ${t("lookupNotFoundSuffix")}`;
+      } else {
+        msgEl.textContent = t("lookupError");
       }
     }
 
-    async function verifyTestnetTransactionOnChain(rawHash) {
-      const trimmed = String(rawHash || "").trim();
-
-      if (isValidSimulatedTestnetHash(trimmed)) {
-        return {
-          valid: true,
-          simulated: true,
-          normalizedHash: trimmed,
-          txInfo: { mode: "testnet-simulated" }
-        };
+    function startOrderStatusPolling(orderId) {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
       }
+      if (!isSheetsConfigured() || !orderId) return;
 
-      if (!isValidRealTxHash(trimmed)) {
-        return {
-          valid: false,
-          reason: t("verifyErrFormat")
-        };
-      }
-
-      const cleanHexNoPrefix = normalizeTxHashForChain(trimmed);
-      const restBase = "https://beta-hub-1317.explorer-testnet.me";
-      const rpcBase = LOCKED_RPC_URL.replace(/\/+$/, "");
-
-      const restResult = await fetchJsonWithTimeout(`${restBase}/cosmos/tx/v1beta1/txs/${cleanHexNoPrefix}`, 4500);
-      if (restResult.ok && restResult.data && restResult.data.tx_response) {
-        const txResp = restResult.data.tx_response;
-        const code = Number(txResp.code ?? 0);
-        if (code !== 0) {
-          return {
-            valid: false,
-            reason: `${t("verifyErrChainError")} (code: ${code})`
-          };
+      let attempts = 0;
+      statusPollTimer = setInterval(async () => {
+        attempts += 1;
+        if (attempts > 60) {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+          return;
         }
-        return {
-          valid: true,
-          simulated: false,
-          normalizedHash: cleanHexNoPrefix,
-          txInfo: {
-            source: "cosmos-rest",
-            height: txResp.height || "",
-            timestamp: txResp.timestamp || ""
-          }
-        };
-      }
 
-      const rpcResult = await fetchJsonWithTimeout(`${rpcBase}/tx?hash=0x${cleanHexNoPrefix}&prove=false`, 4500);
-      if (rpcResult.ok && rpcResult.data && rpcResult.data.result && rpcResult.data.result.hash) {
-        const txResultCode = Number(rpcResult.data.result.tx_result?.code ?? 0);
-        if (txResultCode !== 0) {
-          return {
-            valid: false,
-            reason: `${t("verifyErrChainError")} (code: ${txResultCode})`
-          };
+        const remote = await fetchOrderStatusFromWebhook(orderId);
+        if (!remote) return;
+
+        const tokenCode = String(remote.token_code || remote.token || "").trim();
+        const normStatus = normalizeOrderStatus(remote.status, tokenCode);
+        const existing = getOrderHistoryList().find(x => x.orderId === orderId) || currentOrderContext;
+        if (!existing) return;
+
+        const updated = {
+          ...existing,
+          orderStatus: normStatus,
+          tokenCode: tokenCode || existing.tokenCode || ""
+        };
+
+        upsertOrderHistory(updated);
+
+        if (currentOrderContext && currentOrderContext.orderId === orderId) {
+          currentOrderContext = updated;
+          renderReceiptView(updated);
         }
-        return {
-          valid: true,
-          simulated: false,
-          normalizedHash: cleanHexNoPrefix,
-          txInfo: {
-            source: "cometbft-rpc",
-            height: rpcResult.data.result.height || ""
-          }
-        };
-      }
 
-      if (restResult.status === 404 || (rpcResult.data && rpcResult.data.error)) {
-        return {
-          valid: false,
-          reason: t("verifyErrNotFound")
-        };
-      }
-
-      return {
-        valid: false,
-        reason: t("verifyErrGeneric")
-      };
+        if (normStatus === "SELESAI") {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+        }
+      }, 5000);
     }
 
-    // Transaction confirmation & webhook submission
     async function processPayment() {
+      enforceLockedInputs();
+
       const sym = getTokenSymbol();
       const bufferRate = getBufferRate();
       const mecUsd = getMecUsdPrice();
-      const { rate: usdIdr, source } = getActiveUsdIdr();
+      const { rate: usdIdr } = getActiveUsdIdr();
       const mecIdrRate = mecUsd * usdIdr;
-      const merchantAddr = getMerchantAddress();
-      const activeSelection = readSavedSelection();
-      const latestSavedTarget = getLatestSavedTargetInfo();
+      const isJalur2Mainnet = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
 
       let customerId = "";
-      let orderProductName = selectedProduct.name;
-      let orderProductId = selectedProduct.id;
-      let calc = null;
-      let swapCalc = null;
-      let isSwapOrder = false;
+      let productObj = { ...selectedProduct };
+      let calc = { displayPriceIdr: 0, effectiveIdr: 0, bufferIdr: 0, mecAmount: "0" };
+      let swapMeta = null;
 
       if (isStablecoinMode) {
-        isSwapOrder = true;
-        const netName = enforceActiveSwapNetwork();
+        const activeNet = enforceActiveSwapNetwork();
         const mecInputEl = document.getElementById("swapMecAmountInput");
-        const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0;
-        const destAddr = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
+        const destInputEl = document.getElementById("stablecoinDestAddress");
+        const mecQtyNum = mecInputEl ? Number(mecInputEl.value) : 0;
+        const destAddr = destInputEl ? destInputEl.value.trim() : "";
 
-        if (!Number.isFinite(rawMecVal) || rawMecVal < 0.1) {
+        if (!Number.isFinite(mecQtyNum) || mecQtyNum < 0.1) {
           showElsAlert(
             t("swapMissingMecTitle"),
             t("swapMissingMecBody"),
-            { type: "warning", okLabel: t("modalFixBtn") }
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => {
+                if (mecInputEl) {
+                  mecInputEl.focus();
+                  mecInputEl.select();
+                }
+              }
+            }
           );
           return;
         }
@@ -6281,75 +6264,109 @@
           showElsAlert(
             t("swapMissingAddrTitle"),
             t("swapMissingAddrBody"),
-            { type: "warning", okLabel: t("modalFixBtn") }
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => {
+                if (destInputEl) destInputEl.focus();
+              }
+            }
           );
           return;
         }
 
-        if (!isValidSwapDestinationAddress(destAddr, netName)) {
+        if (!isValidSwapDestinationAddress(destAddr, activeNet)) {
           showElsAlert(
             t("swapInvalidBep20AddrTitle"),
             t("swapInvalidBep20AddrBody"),
-            { type: "warning", okLabel: t("modalFixBtn") }
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => {
+                if (destInputEl) destInputEl.focus();
+              }
+            }
           );
           return;
         }
 
-        swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, bufferRate);
-        customerId = `${destAddr} [${netName}]`;
-        orderProductId = `swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-        orderProductName = `${t("swapOrderPrefix")} ${swapCalc.mecQty} ${sym} → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} (${netName})`;
+        const payout = calculateStablecoinPayout(mecQtyNum, mecUsd, bufferRate);
+        const estimatedIdr = Math.round(Number(payout.netStablecoin) * usdIdr);
+        customerId = destAddr;
+        productObj = {
+          id: `swap-${sym.toLowerCase()}-${selectedStablecoinAsset.toLowerCase()}`,
+          name: `${t("swapOrderPrefix")} ${payout.mecQty} ${sym} → ${payout.netStablecoin} ${selectedStablecoinAsset} (${activeNet})`,
+          baseIdr: estimatedIdr
+        };
+        calc = {
+          displayPriceIdr: estimatedIdr,
+          effectiveIdr: estimatedIdr,
+          bufferIdr: 0,
+          mecAmount: payout.mecQty
+        };
+        swapMeta = {
+          asset: selectedStablecoinAsset,
+          network: activeNet,
+          mecQty: payout.mecQty,
+          grossUsd: payout.grossUsd,
+          feeUsd: payout.feeUsd,
+          netStablecoin: payout.netStablecoin
+        };
       } else {
-        const resolvedTarget = (activeSelection && activeSelection.tujuan)
-          ? activeSelection.tujuan
-          : (!latestSavedTarget.isDefault && latestSavedTarget.target ? latestSavedTarget.target : "");
+        const activeSel = readSavedSelection();
+        const latestSaved = getLatestSavedTargetInfo();
+        customerId = (activeSel && activeSel.tujuan)
+          ? String(activeSel.tujuan).trim()
+          : (!latestSaved.isDefault && latestSaved.target ? latestSaved.target : "");
 
-        if (!resolvedTarget) {
+        if (!customerId) {
           showElsAlert(
             t("missingTargetTitle"),
             t("missingTargetBody"),
-            { type: "warning", okLabel: t("modalOkLabel") }
+            {
+              type: "warning",
+              okLabel: t("modalOkLabel")
+            }
           );
           return;
         }
-        customerId = resolvedTarget;
+
         calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
       }
 
-      const isJalur2 = activePaymentMethod === "web3";
-      const isJalur2Mainnet = isJalur2 && activeJalur2Network === "mainnet";
-      const isJalur2Testnet = isJalur2 && activeJalur2Network === "testnet";
+      const txInputEl = activePaymentMethod === "web3"
+        ? document.getElementById("jalur2TxHash")
+        : document.getElementById("manualTxHash");
+      const txHash = txInputEl ? txInputEl.value.trim() : "";
 
-      const rawHash = isJalur2
-        ? (document.getElementById("jalur2TxHash")?.value || "").trim()
-        : (document.getElementById("manualTxHash")?.value || "").trim();
-
-      if (!rawHash) {
+      if (!txHash) {
         showElsAlert(
           t("missingHashTitle"),
-          isJalur2Mainnet ? t("missingHashMainnet") : t("missingHashTestnet"),
-          { type: "warning", okLabel: t("modalFillHashBtn") }
+          activePaymentMethod === "web3"
+            ? (isJalur2Mainnet ? t("missingHashMainnet") : t("missingHashTestnet"))
+            : t("missingHashTestnet"),
+          {
+            type: "warning",
+            okLabel: t("modalFillHashBtn"),
+            onOk: () => {
+              if (txInputEl) txInputEl.focus();
+            }
+          }
         );
         return;
       }
 
-      const isSimTestnet = isValidSimulatedTestnetHash(rawHash);
-      const isRealHash = isValidRealTxHash(rawHash);
-
-      if (isJalur2Mainnet) {
-        if (!isRealHash) {
-          showElsAlert(
-            t("invalidHashTitle"),
-            t("invalidHashMainnet"),
-            { type: "warning", okLabel: t("modalFixBtn") }
-          );
-          return;
-        }
-      } else if (!isRealHash && !isSimTestnet) {
+      if (!isValidTxHashForNetwork(txHash, isJalur2Mainnet)) {
         showElsAlert(
           t("invalidHashTitle"),
-          t("invalidHashTestnet"),
-          { type: "warning", okLabel: t("modalFixBtn") }
+          isJalur2Mainnet ? t("invalidHashMainnet") : t("invalidHashTestnet"),
+          {
+            type: "warning",
+            okLabel: t("modalFixBtn"),
+            onOk: () => {
+              if (txInputEl) txInputEl.focus();
+            }
+          }
         );
         return;
       }
@@ -6357,138 +6374,112 @@
       const payBtn = document.getElementById("payBtn");
       payBtn.disabled = true;
 
-      let verifiedChainInfo = null;
-      if (isJalur2Testnet) {
+      let onChainVerification = { ok: true, simulated: isValidSimulatedHash(txHash) };
+      if (activePaymentMethod === "web3" && !isJalur2Mainnet) {
         payBtn.textContent = t("verifyingHashBtn");
-        const chainCheck = await verifyTestnetTransactionOnChain(rawHash);
-        if (!chainCheck.valid) {
+        onChainVerification = await verifyTestnetTxHashOnChain(txHash);
+        if (!onChainVerification.ok) {
           payBtn.disabled = false;
           payBtn.textContent = t("payBtnTestnet");
           showElsAlert(
             t("verifyFailedTitle"),
-            escapeHtml(chainCheck.reason || t("verifyErrGeneric")),
-            { type: "warning", okLabel: t("modalFixBtn") }
+            escapeHtml(onChainVerification.reason || t("verifyErrGeneric")),
+            {
+              type: "warning",
+              okLabel: t("modalFixBtn"),
+              onOk: () => {
+                if (txInputEl) txInputEl.focus();
+              }
+            }
           );
           return;
         }
-        verifiedChainInfo = chainCheck.txInfo || null;
       }
 
       payBtn.textContent = t("sendingOrderBtn");
 
-      const isSimulation = isSimTestnet;
-      const effectiveChainId = isJalur2Mainnet
-        ? LOCKED_MAINNET_CHAIN_ID
-        : LOCKED_CHAIN_ID;
-      const paymentMethodLabel = isJalur2Mainnet
-        ? `${t("tabWeb3")} • ${LOCKED_MAINNET_CHAIN_ID}`
-        : (isJalur2Testnet ? `${t("tabWeb3")} • ${LOCKED_CHAIN_ID}` : t("tabMepass"));
-
       const orderId = "ORD-" + Date.now().toString().slice(-8);
+      const isSimulatedHash = Boolean(onChainVerification.simulated);
+      const merchant = getMerchantAddress();
+      const methodLabel = activePaymentMethod === "web3"
+        ? (isJalur2Mainnet ? t("btnJalur2Mainnet") : t("btnJalur2Testnet"))
+        : t("tabMepass");
+      const activeExplorerUrl = activePaymentMethod === "web3"
+        ? (isJalur2Mainnet ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL)
+        : LOCKED_EXPLORER_URL;
+      const resolvedSender = detectedSenderAddress || connectedAccount || "";
+
       const payload = {
+        action: "create_order",
+        order_id: orderId,
+        created_at: new Date().toISOString(),
+        status: "DIPROSES",
+        payment_method: activePaymentMethod,
+        method_label: methodLabel,
+        customer_id: customerId,
+        sender_address: resolvedSender,
+        product_id: productObj.id,
+        product_name: productObj.name,
+        base_idr: calc.displayPriceIdr,
+        buffer_percent: 6,
+        buffer_idr: calc.bufferIdr,
+        effective_idr: calc.effectiveIdr,
+        mec_usd: mecUsd,
+        usd_idr: usdIdr,
+        usd_idr_source: usdIdrSourceLabel,
+        token_amount: calc.mecAmount,
+        symbol: sym,
+        merchant: merchant,
+        tx_hash: txHash,
+        is_simulated_hash: isSimulatedHash ? "YES" : "NO",
+        swap_asset: swapMeta ? swapMeta.asset : "",
+        swap_network: swapMeta ? swapMeta.network : "",
+        swap_gross_usd: swapMeta ? swapMeta.grossUsd : "",
+        swap_fee_6_usd: swapMeta ? swapMeta.feeUsd : "",
+        swap_net_stablecoin: swapMeta ? swapMeta.netStablecoin : "",
+        chain_id: activePaymentMethod === "web3" && isJalur2Mainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+        rpc_url: LOCKED_RPC_URL
+      };
+
+      const sheetResult = await sendOrderToGoogleSheets(payload);
+
+      const orderRecord = {
         orderId,
-        timestamp: new Date().toISOString(),
-        walletAddress: connectedAccount || "",
-        detectedSenderAddress: detectedSenderAddress || "",
         customerId,
-        productId: orderProductId,
-        productName: orderProductName,
-        baseIdr: isSwapOrder ? 0 : calc.displayPriceIdr,
-        bufferPercent: 6,
-        effectiveIdr: isSwapOrder ? 0 : calc.effectiveIdr,
-        mecPriceUsd: mecUsd,
-        usdIdrRate: usdIdr,
-        usdIdrSource: source,
-        mecPriceIdr: Math.round(mecIdrRate),
-        tokenSymbol: sym,
-        tokenAmount: isSwapOrder ? swapCalc.mecQty : calc.mecAmount,
-        swapAsset: isSwapOrder ? selectedStablecoinAsset : "",
-        swapNetwork: isSwapOrder ? enforceActiveSwapNetwork() : "",
-        swapGrossUsd: isSwapOrder ? swapCalc.grossUsd : "",
-        swapFeeUsd: isSwapOrder ? swapCalc.feeUsd : "",
-        swapNetStablecoin: isSwapOrder ? swapCalc.netStablecoin : "",
-        merchantAddress: merchantAddr,
-        paymentMethod: isJalur2Mainnet ? "web3_mainnet" : (isJalur2Testnet ? "web3_testnet" : "mepass_qr"),
-        paymentMethodLabel,
-        txHash: rawHash,
-        chainId: effectiveChainId,
-        isSimulation,
-        verifiedChainInfo
+        senderAddress: resolvedSender,
+        productId: productObj.id,
+        productName: productObj.name,
+        baseIdr: calc.displayPriceIdr,
+        displayPriceIdr: calc.displayPriceIdr,
+        tokenAmount: calc.mecAmount,
+        symbol: sym,
+        merchant,
+        txHash,
+        methodLabel,
+        explorerUrl: activeExplorerUrl,
+        isSimulatedHash,
+        orderStatus: "DIPROSES",
+        tokenCode: "",
+        sheetSent: sheetResult.sent
       };
 
-      let webhookSent = false;
-      let webhookToken = "";
-      let webhookStatus = "";
-
-      if (isSheetsConfigured()) {
-        try {
-          const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          webhookSent = true;
-          try {
-            const respJson = await response.json();
-            if (respJson && typeof respJson === "object") {
-              if (respJson.deliveryToken) webhookToken = String(respJson.deliveryToken).trim();
-              if (respJson.status) webhookStatus = String(respJson.status).trim();
-            }
-          } catch (parseErr) {}
-        } catch (err) {
-          try {
-            await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify(payload)
-            });
-            webhookSent = true;
-          } catch (e2) {
-            webhookSent = false;
-          }
-        }
-      }
-
-      const initialStatus = webhookToken
-        ? "SELESAI"
-        : (webhookStatus || (webhookSent ? "DIPROSES" : "TERCATAT_LOKAL"));
-
-      const historyItem = {
-        ...payload,
-        senderAddress: detectedSenderAddress || connectedAccount || "-",
-        receivedDisplay: isSwapOrder
-          ? `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`
-          : orderProductName,
-        isSwap: isSwapOrder,
-        webhookSent,
-        orderStatus: initialStatus,
-        deliveryToken: webhookToken,
-        timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
-      };
-
-      currentOrderContext = historyItem;
-      saveOrderToHistory(historyItem);
-      renderReceiptCard(historyItem, {
-        isSimulation,
-        webhookSent,
-        orderStatus: initialStatus,
-        deliveryToken: webhookToken
-      });
-
-      if (webhookSent && initialStatus !== "SELESAI") {
-        startStatusPolling(orderId, rawHash);
-      }
+      currentOrderContext = orderRecord;
+      upsertOrderHistory(orderRecord);
+      renderReceiptView(orderRecord);
+      startOrderStatusPolling(orderId);
 
       payBtn.disabled = false;
-      payBtn.textContent = isJalur2Mainnet
-        ? t("payBtnMainnet")
-        : (isJalur2Testnet ? t("payBtnTestnet") : t("payBtnDefault"));
+      if (activePaymentMethod === "web3") {
+        payBtn.textContent = isJalur2Mainnet ? t("payBtnMainnet") : t("payBtnTestnet");
+      } else {
+        payBtn.textContent = t("payBtnDefault");
+      }
     }
 
-    // Language switcher and UI localization
+    // Bilingual UI application and language switcher
     function applyLanguageUi() {
       document.documentElement.lang = t("htmlLang");
+      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
 
       const btnId = document.getElementById("btnLangId");
       const btnEn = document.getElementById("btnLangEn");
@@ -6510,13 +6501,14 @@
       setText("brandSubtitle", t("brandSubtitle"));
       setText("earlyBadgeText", t("earlyBadge"));
 
-      if (connectedAccount) {
-        const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
-        setText("walletStatus", `${t("walletConnectedPrefix")}: ${shortAddr}`);
-        setText("connectBtn", `${t("connectedBtn")} (${shortAddr})`);
+      const statusEl = document.getElementById("walletStatus");
+      const connectBtn = document.getElementById("connectBtn");
+      if (connectedAccount && !isWalletSessionManuallyDisconnected()) {
+        if (statusEl) statusEl.textContent = t("walletConnectedLabel");
+        if (connectBtn) connectBtn.textContent = t("disconnectBtn");
       } else {
-        setText("walletStatus", t("walletDisconnected"));
-        setText("connectBtn", t("connectBtn"));
+        if (statusEl) statusEl.textContent = t("walletDisconnected");
+        if (connectBtn) connectBtn.textContent = t("connectBtn");
       }
 
       setText("kasirHeadingText", t("kasirHeading"));
@@ -6550,17 +6542,13 @@
       setText("titleComingSoon", t("titleComingSoon"));
       setText("subComingSoon", t("subComingSoon"));
       setText("readyComingSoon", t("readyComingSoon"));
-
-      document.querySelectorAll(".go-label").forEach((el) => {
+      document.querySelectorAll(".go-label").forEach(el => {
         el.textContent = t("goLabel");
       });
 
       setText("mepassRegTitle", t("mepassRegTitle"));
       setText("mepassRegSub", t("mepassRegSub"));
-      const regCta = document.getElementById("mepassRegCta");
-      if (regCta) {
-        regCta.innerHTML = `${escapeHtml(t("mepassRegCta"))} <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
-      }
+      setHtml("mepassRegCta", `${escapeHtml(t("mepassRegCta"))} <i class="fa-solid fa-arrow-up-right-from-square"></i>`);
 
       setHtml("swapBoxTitle", `<i class="fa-solid fa-coins"></i> ${escapeHtml(t("swapBoxTitle"))}`);
       setText("btnCloseSwap", t("btnCloseSwap"));
@@ -6568,11 +6556,18 @@
       setText("lblSwapNetwork", t("lblSwapNetwork"));
       setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
       syncCustomWalletNetUi();
+      updateStablecoinDestHint();
       setText("lblSwapMecInput", t("lblSwapMecInput"));
       setText("lblDestAddrPrefix", t("lblDestAddrPrefix"));
       setText("lblDestAddrSuffix", t("lblDestAddrSuffix"));
-      updateStablecoinDestHint();
       setText("swapFeeCaption", t("swapFeeCaption"));
+
+      setText("flowStep1Text", t("flowStep1"));
+      setText("flowStep2Text", t("flowStep2"));
+      setText("flowStep3Text", t("flowStep3"));
+      setText("heroTargetLabel", t("heroTargetLabel"));
+      setText("heroReceivedLabel", t("heroReceivedLabel"));
+      setText("heroSendLabel", t("heroSendLabel"));
 
       setText("lblSumProduct", t("lblSumProduct"));
       setText("lblSumSwapNetwork", t("lblSumSwapNetwork"));
@@ -6585,10 +6580,6 @@
       setText("lblSumToken", t("lblSumToken"));
       setText("lblSumNetStablecoin", t("lblSumNetStablecoin"));
       setText("utilityNoteText", t("utilityNote"));
-      setText("flowStep1Text", t("flowStep1"));
-      setText("flowStep2Text", t("flowStep2"));
-      setText("heroTargetLabel", t("heroTargetLabel"));
-      setText("heroSendLabel", t("heroSendLabel"));
 
       setText("paymentMethodLabel", t("paymentMethodLabel"));
       setText("tabMepass", t("tabMepass"));
@@ -6601,18 +6592,21 @@
       setText("pasteJalur2HashBtn", t("pasteBtn"));
       setText("btnSendWalletMepassLabel", t("sendViaWalletLabel"));
       setText("btnSendWalletJalur2Label", t("sendViaWalletLabel"));
-      const manualTxEl = document.getElementById("manualTxHash");
-      if (manualTxEl) manualTxEl.placeholder = t("manualTxPlaceholder");
+      const manualHashInput = document.getElementById("manualTxHash");
+      if (manualHashInput) manualHashInput.placeholder = t("manualTxPlaceholder");
 
       setText("btnJalur2Testnet", t("btnJalur2Testnet"));
       setText("btnJalur2Mainnet", t("btnJalur2Mainnet"));
       setText("btnTestnetSimLabel", t("btnTestnetSim"));
       setJalur2Network(activeJalur2Network);
 
-      if (activePaymentMethod === "mepass") {
-        setText("payBtn", t("payBtnDefault"));
-      } else {
-        setText("payBtn", activeJalur2Network === "mainnet" ? t("payBtnMainnet") : t("payBtnTestnet"));
+      const payBtn = document.getElementById("payBtn");
+      if (payBtn) {
+        if (activePaymentMethod === "web3") {
+          payBtn.textContent = activeJalur2Network === "mainnet" ? t("payBtnMainnet") : t("payBtnTestnet");
+        } else {
+          payBtn.textContent = t("payBtnDefault");
+        }
       }
 
       setText("historyHeadingText", t("historyHeading"));
@@ -6628,84 +6622,75 @@
       setText("mainnetGroupTitle", t("mainnetGroupTitle"));
       setText("mainnetChainIdLabel", t("mainnetChainIdLabel"));
       setText("mainnetExplorerLabel", t("mainnetExplorerLabel"));
-      const mainExpEl = document.getElementById("mainnetExplorerUrl");
-      if (mainExpEl) mainExpEl.title = t("mainnetExplorerTitle");
+      const mainExpLink = document.getElementById("mainnetExplorerUrl");
+      if (mainExpLink) mainExpLink.title = t("mainnetExplorerTitle");
       setText("linkMainnetPortal", t("linkMainnetPortal"));
       setText("linkMainnetBridge", t("linkMainnetBridge"));
       setText("mainnetCommunityLink", t("mainnetCommunityLink"));
+
       setText("testnetGroupTitle", t("testnetGroupTitle"));
       setText("testnetRpcLabel", t("testnetRpcLabel"));
       setText("testnetChainIdLabel", t("testnetChainIdLabel"));
       setText("testnetExplorerLabel", t("testnetExplorerLabel"));
-      const testExpEl = document.getElementById("explorerUrl");
-      if (testExpEl) testExpEl.title = t("testnetExplorerTitle");
+      const testExpLink = document.getElementById("explorerUrl");
+      if (testExpLink) testExpLink.title = t("testnetExplorerTitle");
       setText("symbolLabel", t("symbolLabel"));
 
       setText("securityHeading", t("securityHeading"));
-      const secListEl = document.getElementById("securityList");
-      if (secListEl && Array.isArray(t("securityItems"))) {
-        secListEl.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
+      const secList = document.getElementById("securityList");
+      if (secList) {
+        secList.innerHTML = t("securityItems").map(item => `<li>${item}</li>`).join("");
       }
 
       setText("communityHeading", t("communityHeading"));
       setHtml("communityBodyText", t("communityBody"));
       setHtml("guideCardText", t("guideCardText"));
       setText("guideCardBadgeLabel", t("guideCardBadge"));
-      const guideCardEl = document.getElementById("guideLinkCard");
-      if (guideCardEl) guideCardEl.title = t("guideCardTitle");
+      const guideCardLink = document.getElementById("guideLinkCard");
+      if (guideCardLink) guideCardLink.title = t("guideCardTitle");
       setHtml("playstoreNoteText", t("playstoreNote"));
       setText("playstoreBadgeLabel", t("playstoreBadge"));
-      const psEl = document.querySelector("a.playstore-note");
-      if (psEl) psEl.title = t("playstoreTitle");
+      const playstoreLink = document.querySelector("a.playstore-note");
+      if (playstoreLink) playstoreLink.title = t("playstoreTitle");
 
       setText("modalBrandSub", t("modalBrandSub"));
-      const modalCloseEl = document.querySelector(".els-modal-close");
-      if (modalCloseEl) modalCloseEl.setAttribute("aria-label", t("modalCloseLabel"));
+      const modalCloseBtn = document.querySelector(".els-modal-close");
+      if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
 
       if (selectedProduct && selectedProduct.id === "paket-demo") {
         selectedProduct.name = t("defaultProductName");
       }
 
       refreshActiveSelectionBanner();
-      renderOrderHistory();
       updateSummary();
-
+      renderOrderHistory();
       if (currentOrderContext) {
-        const latestList = getOrderHistoryList();
-        const latestItem = latestList.find(x => x.orderId === currentOrderContext.orderId) || currentOrderContext;
-        renderReceiptCard(latestItem, {
-          isSimulation: Boolean(latestItem.isSimulation),
-          webhookSent: Boolean(latestItem.webhookSent),
-          orderStatus: latestItem.orderStatus || (latestItem.deliveryToken ? "SELESAI" : "DIPROSES"),
-          deliveryToken: latestItem.deliveryToken || ""
-        });
+        const refreshed = getOrderHistoryList().find(x => x.orderId === currentOrderContext.orderId) || currentOrderContext;
+        currentOrderContext = refreshed;
+        renderReceiptView(refreshed);
       }
     }
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
-      safeStorageSet(window.localStorage, LANG_KEY, currentLang);
       applyLanguageUi();
     }
 
     // Application initialization
-    resetCustomerInputState();
-    applyUrlCatalogParams();
     enforceLockedInputs();
-    updateTimeGreeting();
-    setInterval(updateTimeGreeting, 60000);
-    setStablecoinAsset("USDT");
-    syncCustomWalletNetUi();
-    updateStablecoinDestHint();
-    setPaymentMethod("mepass");
     applyLanguageUi();
+    applyUrlCatalogParams();
+    updateSavedTargetCaption();
+    updateSummary();
+    renderOrderHistory();
     restoreConnectedWallet();
+    setPaymentMethod("mepass");
     fetchLiveUsdToIdr(false);
     scheduleAutomaticRateSync();
-    setTimeout(hideElsSplashScreen, 750);
+
+    setTimeout(hideElsSplashScreen, 1200);
     window.addEventListener("load", () => {
-      syncWalletConnectionFromProvider();
-      setTimeout(hideElsSplashScreen, 350);
+      setTimeout(hideElsSplashScreen, 400);
     });
   </script>
 </body>
