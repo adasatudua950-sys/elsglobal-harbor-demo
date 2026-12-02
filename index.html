@@ -4631,6 +4631,10 @@
           ? t("payBtnMainnet")
           : t("payBtnTestnet");
       }
+      if (typeof updateSummary === "function") {
+        updateSummary();
+      }
+      renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked));
     }
 
     function setPaymentMethod(method) {
@@ -4665,13 +4669,31 @@
       }
     }
 
-    function getResolvedTxHash() {
-      const mainVal = (document.getElementById("manualTxHash")?.value || "").trim();
-      const jalur2Val = (document.getElementById("jalur2TxHash")?.value || "").trim();
-      if (activePaymentMethod === "web3") {
-        return jalur2Val || mainVal;
+    function getLatestUserSubmittedHash() {
+      if (currentOrderContext && currentOrderContext.txHash) {
+        return normalizeTxHashInput(currentOrderContext.txHash);
       }
-      return mainVal || jalur2Val;
+      const hist = getOrderHistoryList();
+      if (Array.isArray(hist) && hist.length > 0 && hist[0].txHash) {
+        return normalizeTxHashInput(hist[0].txHash);
+      }
+      return "";
+    }
+
+    function getResolvedTxHash() {
+      const mainInput = document.getElementById("manualTxHash");
+      const jalur2Input = document.getElementById("jalur2TxHash");
+      const mainVal = normalizeTxHashInput(mainInput?.value || "");
+      const jalur2Val = normalizeTxHashInput(jalur2Input?.value || "");
+
+      if (activePaymentMethod === "web3") {
+        if (jalur2Val && jalur2Input?.dataset.autoDetected !== "1") return jalur2Val;
+        if (mainVal && mainInput?.dataset.autoDetected !== "1") return mainVal;
+        return getLatestUserSubmittedHash() || jalur2Val || mainVal;
+      }
+      if (mainVal && mainInput?.dataset.autoDetected !== "1") return mainVal;
+      if (jalur2Val && jalur2Input?.dataset.autoDetected !== "1") return jalur2Val;
+      return getLatestUserSubmittedHash() || mainVal || jalur2Val;
     }
 
     function pasteJalur2TxHash() {
@@ -4967,7 +4989,7 @@
       return null;
     }
 
-    // On-chain incoming transfer watcher (locks onto the latest/last detected tx hash)
+    // On-chain incoming transfer watcher (shows only the latest user transaction hash)
     function renderWatcherState(isMatched) {
       const boxEl = document.getElementById("onchainWatcherBox");
       const titleEl = document.getElementById("watcherStatusTitle");
@@ -4977,32 +4999,43 @@
       const hashRow = document.getElementById("watcherHashRow");
       const hashCode = document.getElementById("watcherDetectedHash");
       const checkBtn = document.getElementById("btnScanNow");
-      const sym = getTokenSymbol();
 
       if (!boxEl || !titleEl || !detailEl) return;
       if (checkBtn) checkBtn.textContent = t("watcherCheckNowBtn");
       const sLbl = document.getElementById("watcherSenderLabel");
       const hLbl = document.getElementById("watcherHashLabel");
       if (sLbl) sLbl.textContent = t("watcherSenderLabel");
-      if (hLbl) hLbl.textContent = t("watcherHashLabel");
+      if (hLbl) hLbl.textContent = currentLang === "en" ? "Last Tx Hash:" : "Hash Transaksi Terakhir:";
 
-      const effectiveMatched = Boolean(isMatched || isIncomingTxLocked || detectedIncomingTxHash);
-      boxEl.classList.toggle("is-matched", effectiveMatched);
+      const latestHashToShow = getResolvedTxHash();
+      const hasLatestHash = Boolean(latestHashToShow);
 
-      if (effectiveMatched && (detectedSenderAddress || detectedIncomingTxHash)) {
-        titleEl.textContent = t("watcherTitleMatched");
-        detailEl.textContent = t("watcherMatchedDetail");
-        if (senderRow && senderCode && detectedSenderAddress) {
-          senderRow.classList.remove("hidden-ui");
-          senderCode.textContent = detectedSenderAddress;
-        }
-        if (hashRow && hashCode && detectedIncomingTxHash) {
+      boxEl.classList.toggle("is-matched", hasLatestHash);
+
+      const isMainnetWatcher = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
+      const netLabel = isMainnetWatcher
+        ? `Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
+        : `Testnet (${LOCKED_CHAIN_ID})`;
+
+      if (hasLatestHash) {
+        titleEl.textContent = currentLang === "en"
+          ? `Last Transaction Hash • ${netLabel}`
+          : `Hash Transaksi Terakhir • ${netLabel}`;
+        detailEl.textContent = currentLang === "en"
+          ? `Displaying your latest transaction hash on ${netLabel} so it does not keep changing.`
+          : `Menampilkan hash transaksi terakhir Anda pada ${netLabel} agar tidak berganti-ganti.`;
+        if (senderRow) senderRow.classList.add("hidden-ui");
+        if (hashRow && hashCode) {
           hashRow.classList.remove("hidden-ui");
-          hashCode.textContent = detectedIncomingTxHash;
+          hashCode.textContent = latestHashToShow;
         }
       } else {
-        titleEl.textContent = t("watcherTitleScanning");
-        detailEl.textContent = `${t("watcherScanningDetail")} ${Number(currentExpectedMecAmount || 0).toFixed(4)} ${sym}`;
+        titleEl.textContent = currentLang === "en"
+          ? `Last Transaction Hash • ${netLabel}`
+          : `Hash Transaksi Terakhir • ${netLabel}`;
+        detailEl.textContent = currentLang === "en"
+          ? `Monitoring ${netLabel} merchant wallet (${LOCKED_MERCHANT_ADDRESS}). Paste or submit a Tx Hash to record your latest hash.`
+          : `Memantau wallet utama ${netLabel} (${LOCKED_MERCHANT_ADDRESS}). Tempel atau proses Tx Hash untuk mencatat hash terakhir Anda.`;
         if (senderRow) senderRow.classList.add("hidden-ui");
         if (hashRow) hashRow.classList.add("hidden-ui");
       }
@@ -5080,13 +5113,22 @@
     async function fetchRecentIncomingTransfers() {
       const merchantLower = getMerchantAddress().toLowerCase();
       const faucetLower = TESTNET_FAUCET_ADDRESS.toLowerCase();
-      const targetSet = new Set([merchantLower, faucetLower]);
+      const isMainnetCtx = isMainnetModeGlobal();
+      const targetSet = new Set(isMainnetCtx ? [merchantLower] : [merchantLower, faucetLower]);
+      const restBase = isMainnetCtx
+        ? "https://api.mec.me"
+        : "https://beta-hub-1317.explorer-testnet.me";
 
-      const endpoints = [
-        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
-        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
-        "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15"
-      ];
+      const endpoints = isMainnetCtx
+        ? [
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+          ]
+        : [
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+          ];
 
       for (const ep of endpoints) {
         const controller = new AbortController();
@@ -5378,9 +5420,19 @@
       }
 
       const activeMerchantTarget = LOCKED_MERCHANT_ADDRESS;
+      const isMainnetQr = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
+      const activeChainCtx = isMainnetQr ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID;
       safeSetText("qrAmountLabel", `${finalMecToSend} ${sym}`);
       safeSetText("merchantAddrDisplay", activeMerchantTarget);
-      const qrPayload = encodeURIComponent(activeMerchantTarget);
+      const qrPayload = encodeURIComponent(
+        JSON.stringify({
+          address: activeMerchantTarget,
+          chainId: activeChainCtx,
+          network: isMainnetQr ? "mainnet" : "testnet",
+          symbol: sym,
+          amount: finalMecToSend
+        })
+      );
       const qrImgEl = document.getElementById("merchantQrImg");
       if (qrImgEl) {
         const svgQr = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><rect width='160' height='160' fill='#ffffff'/><rect x='14' y='14' width='36' height='36' fill='none' stroke='#0b111e' stroke-width='6'/><rect x='24' y='24' width='16' height='16' fill='#0b111e'/><rect x='110' y='14' width='36' height='36' fill='none' stroke='#0b111e' stroke-width='6'/><rect x='120' y='24' width='16' height='16' fill='#0b111e'/><rect x='14' y='110' width='36' height='36' fill='none' stroke='#0b111e' stroke-width='6'/><rect x='24' y='120' width='16' height='16' fill='#0b111e'/><rect x='64' y='64' width='32' height='32' fill='#0b111e'/><text x='80' y='146' font-family='monospace' font-size='9' font-weight='bold' text-anchor='middle' fill='#0b111e'>MEC QR</text></svg>`;
@@ -6019,12 +6071,17 @@
       payBtn.textContent = t("sendingOrderBtn");
 
       const orderId = generateUniqueOrderId();
+      const isMepassInternal = activePaymentMethod === "mepass";
       const paymentChannelLabel = activePaymentMethod === "web3"
         ? (isMainnetMode ? `Mainnet (${LOCKED_MAINNET_CHAIN_ID})` : `Testnet (${LOCKED_CHAIN_ID})`)
         : "ME Pass QR / Internal";
-      const isMainnetTx = Boolean(isMainnetMode);
-      const networkName = isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID;
-      const explorerLinkBase = isMainnetTx ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL;
+      const isMainnetTx = isMepassInternal ? true : Boolean(isMainnetMode);
+      const networkName = isMepassInternal
+        ? LOCKED_MAINNET_CHAIN_ID
+        : (isMainnetMode ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID);
+      const explorerLinkBase = isMepassInternal
+        ? LOCKED_MAINNET_EXPLORER_URL
+        : (isMainnetMode ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL);
       const isSimulated = !isMainnetMode && isValidSimulatedHash(txHash);
       const initialStatus = t("statusPending");
       const initialToken = "";
@@ -6059,7 +6116,7 @@
         txHash,
         senderAddress: senderAddrRecord,
         walletAddress: senderAddrRecord,
-        merchantAddress: isMainnetTx ? LOCKED_MERCHANT_ADDRESS : TESTNET_FAUCET_ADDRESS,
+        merchantAddress: (activePaymentMethod === "web3" && !isMainnetMode) ? TESTNET_FAUCET_ADDRESS : LOCKED_MERCHANT_ADDRESS,
         network: networkName,
         isSimulated,
         timestamp: new Date().toISOString()
@@ -6288,18 +6345,18 @@
         <div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress || resolveSenderAddressForOrder(data.txHash, ""))}</code></div>
         <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.paymentMethod || "ME Pass QR / Internal")}</div>
         <div><strong>Jaringan:</strong> <code>${escapeHtml(
-  (String(data.paymentMethod || "").includes("Testnet") || String(data.network || "").includes("400-1"))
-    ? LOCKED_CHAIN_ID
-    : (data.network || LOCKED_MAINNET_CHAIN_ID)
-)}</code></div>
+          (String(data.paymentMethod || "").includes("Testnet") || String(data.network || "").includes("400-1"))
+            ? LOCKED_CHAIN_ID
+            : LOCKED_MAINNET_CHAIN_ID
+        )}</code></div>
         <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
         <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
         <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${formatIdr(data.basePriceIdr)}</div>
         <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.tokenSymbol)}</div>
         <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> <code>${escapeHtml(
-          (String(data.network || "").includes("400-1") || String(data.paymentMethod || "").includes("400-1"))
+          (String(data.paymentMethod || "").includes("Testnet") || String(data.network || "").includes("400-1"))
             ? TESTNET_FAUCET_ADDRESS
-            : (data.merchantAddress || LOCKED_MERCHANT_ADDRESS)
+            : LOCKED_MERCHANT_ADDRESS
         )}</code></div>
         <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${txLinkHtml}</div>
         ${tokenBlock}
