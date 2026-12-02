@@ -2820,7 +2820,7 @@
           <div id="checkoutSummary" class="summary-box">
             <div class="summary-row">
               <span id="lblSumProduct">Selected item:</span>
-              <strong id="sumProduct">Live Rate Sim</strong>
+              <strong id="sumProduct">Simulasi Harga (Live)</strong>
             </div>
             <div id="rowSumSwapNetwork" class="summary-row hidden-ui">
               <span id="lblSumSwapNetwork">Selected Network:</span>
@@ -4303,12 +4303,16 @@
       cleanUrlQueryParams();
     }
 
+    function isDefaultDemoProductName(nameStr) {
+      const clean = String(nameStr || "").trim();
+      return !clean || clean === I18N.id.defaultProductName || clean === I18N.en.defaultProductName;
+    }
+
     function syncDefaultProductLanguage() {
       const isDefaultDemoProduct =
         !selectedProduct ||
         selectedProduct.id === "paket-demo" ||
-        selectedProduct.name === I18N.id.defaultProductName ||
-        selectedProduct.name === I18N.en.defaultProductName;
+        isDefaultDemoProductName(selectedProduct.name);
 
       if (isDefaultDemoProduct) {
         selectedProduct = {
@@ -4317,6 +4321,14 @@
           name: t("defaultProductName"),
           baseIdr: Number(selectedProduct?.baseIdr) > 0 ? selectedProduct.baseIdr : 45500
         };
+        const savedSel = readSavedSelection();
+        if (savedSel && (savedSel.id === "paket-demo" || isDefaultDemoProductName(savedSel.name))) {
+          writeSavedSelection({
+            ...savedSel,
+            id: "paket-demo",
+            name: t("defaultProductName")
+          });
+        }
       }
     }
 
@@ -5279,6 +5291,7 @@
     }
 
     function updateSummary() {
+      syncDefaultProductLanguage();
       enforceLockedInputs();
 
       const sym = getTokenSymbol();
@@ -6694,6 +6707,7 @@
       const modalCloseBtn = document.querySelector(".els-modal-close");
       if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
 
+      syncDefaultProductLanguage();
       refreshActiveSelectionBanner();
       updateSummary();
       renderOrderHistory();
@@ -6705,6 +6719,15 @@
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
       safeStorageSet(window.localStorage, LANG_KEY, currentLang);
+      if (usdIdrSourceLabel === I18N.id.sourceFallback || usdIdrSourceLabel === I18N.en.sourceFallback) {
+        usdIdrSourceLabel = t("sourceFallback");
+      } else if (usdIdrSourceLabel === I18N.id.sourceFallbackShort || usdIdrSourceLabel === I18N.en.sourceFallbackShort) {
+        usdIdrSourceLabel = t("sourceFallbackShort");
+      } else if (usdIdrSourceLabel === I18N.id.sourceYesterdayCache || usdIdrSourceLabel === I18N.en.sourceYesterdayCache) {
+        usdIdrSourceLabel = t("sourceYesterdayCache");
+      } else if (usdIdrSourceLabel === I18N.id.sourceLive || usdIdrSourceLabel === I18N.en.sourceLive) {
+        usdIdrSourceLabel = t("sourceLive");
+      }
       applyLanguageUi();
     }
 
