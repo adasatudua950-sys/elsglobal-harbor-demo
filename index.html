@@ -3067,7 +3067,7 @@
         </div>
 
         <div class="field">
-          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR (Auto Harian Multi-API)</label>
+          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR (Auto Multi-API)</label>
           <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
           <div class="rate-meta-caption">
             <span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span>
@@ -3260,6 +3260,7 @@
     const FIXED_MEC_BASE_USD = 9.98;
     const FIXED_MEC_DAILY_STEP = 0.01;
     const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
+    const CACHE_TTL_MS = 60 * 60 * 1000; // 1 jam
     const HISTORY_KEY = "elsglobal_checkout_history_v1";
     const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
     const LANG_KEY = "elsglobal_ui_lang_v1";
@@ -3473,7 +3474,7 @@
         netParamsHeading: "Parameter Jaringan & Kurs",
         netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan pengujian alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
         mecDailyIdrPrefix: "Harga MEC hari ini",
-        usdIdrLabel: "Kurs USD–IDR (Auto Harian Multi-API)",
+        usdIdrLabel: "Kurs USD–IDR (Auto Multi-API)",
         rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
         rateSyncAutoPrefix: "Otomatis",
         mainnetGroupTitle: "Meta Earth Mainnet",
@@ -3745,7 +3746,7 @@
         netParamsHeading: "Network Parameters & Rates",
         netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> and <strong>Meta Earth Testnet (mechain_400-1)</strong> parameters for network transparency and <strong>MEC</strong> redemption flow testing. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
         mecDailyIdrPrefix: "Today's MEC price",
-        usdIdrLabel: "USD–IDR Rate (Daily Multi-API Auto)",
+        usdIdrLabel: "USD–IDR Rate (Auto Multi-API)",
         rateSyncChecking: "Automatic rate sync: checking...",
         rateSyncAutoPrefix: "Auto",
         mainnetGroupTitle: "Meta Earth Mainnet",
@@ -5447,8 +5448,9 @@
     async function fetchLiveUsdToIdr(forceFresh = false) {
       if (isFetchingUsdIdr) return;
       const todayKey = getLocalDateKey();
+      const nowTs = Date.now();
 
-      let hasTodayCache = false;
+      let hasFreshCache = false;
       try {
         const rawCache = safeStorageGet(window.localStorage, CACHE_KEY);
         if (rawCache) {
@@ -5457,14 +5459,17 @@
             liveUsdIdr = parsed.rate;
             usdIdrLastUpdatedAt = parsed.updatedAt || null;
             usdIdrDateKey = parsed.dateKey || "";
-            hasTodayCache = parsed.dateKey === todayKey;
-            usdIdrSourceLabel = hasTodayCache ? `${parsed.source || t("sourceLive")}` : t("sourceYesterdayCache");
+            const cacheAge = parsed.updatedAt ? (nowTs - Number(parsed.updatedAt)) : Infinity;
+            hasFreshCache = parsed.dateKey === todayKey && cacheAge >= 0 && cacheAge < CACHE_TTL_MS;
+            usdIdrSourceLabel = hasFreshCache
+              ? `${parsed.source || t("sourceLive")}`
+              : (parsed.dateKey === todayKey ? `${parsed.source || t("sourceLive")}` : t("sourceYesterdayCache"));
             updateSummary();
           }
         }
       } catch (e) {}
 
-      if (hasTodayCache && !forceFresh) {
+      if (hasFreshCache && !forceFresh) {
         return;
       }
 
@@ -5533,8 +5538,8 @@
         syncMecPriceByUtc();
         const now = new Date();
         const todayKey = getLocalDateKey(now);
-        const isMorningWindow = now.getHours() >= 5 && now.getHours() <= 10;
-        if (usdIdrDateKey !== todayKey && (isMorningWindow || now.getHours() >= 0)) {
+        const isCacheExpired = !usdIdrLastUpdatedAt || (Date.now() - usdIdrLastUpdatedAt) >= CACHE_TTL_MS;
+        if (usdIdrDateKey !== todayKey || isCacheExpired) {
           fetchLiveUsdToIdr(true);
         }
       }, 60 * 1000);
@@ -5543,7 +5548,7 @@
         if (document.visibilityState === "visible") {
           syncWalletConnectionFromProvider();
           syncMecPriceByUtc();
-          fetchLiveUsdToIdr(true);
+          fetchLiveUsdToIdr(false);
           if (activePaymentMethod === "mepass") {
             scanIncomingMecNow();
           }
