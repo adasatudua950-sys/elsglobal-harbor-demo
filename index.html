@@ -400,7 +400,7 @@
       }
       .topbar { padding: 14px; }
       .brand h1 { font-size: 16px; }
-      .wallet-box { width: 100%; justify-content: flex-end; flex-wrap: nowrap; gap: 8px; }
+      .wallet-box { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
       .status-pill {
         font-size: 11px;
         padding: 6px 12px;
@@ -409,7 +409,7 @@
         text-overflow: ellipsis;
       }
       .btn-secondary {
-        padding: 8px 12px;
+        padding: 8px 11px;
         font-size: 11px;
         flex-shrink: 0;
       }
@@ -2549,6 +2549,7 @@
       <div class="wallet-box">
         <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
         <button id="connectBtn" class="btn-secondary" type="button" onclick="handleWalletAction()">Hubungkan Wallet</button>
+        <button id="refreshPageBtn" class="btn-secondary" type="button" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
       </div>
     </div>
 
@@ -2908,7 +2909,6 @@
               <div id="onchainWatcherBox" class="onchain-watcher-box" aria-live="polite">
                 <div class="onchain-watcher-head">
                   <span><i class="fa-solid fa-satellite-dish"></i> <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span></span>
-                  <button type="button" id="btnScanNow" class="btn-mini-action" onclick="scanIncomingMecNow(true)">Cek Sekarang</button>
                 </div>
                 <div id="watcherStatusDetail">Memantau transaksi masuk ke alamat merchant di jaringan Meta Earth...</div>
                 <div id="watcherSenderRow" class="onchain-kv hidden-ui">
@@ -3272,6 +3272,7 @@
         walletConnectedLabel: "Terhubung",
         connectBtn: "Hubungkan Wallet",
         disconnectBtn: "Putuskan",
+        refreshPageBtn: "Refresh",
         kasirHeading: "Kasir Digital ElsGlobal",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Memuat...",
@@ -3375,7 +3376,7 @@
         watcherMatchedDetail: "Tx Hash terbaru/terakhir dikunci otomatis agar tidak berganti.",
         watcherSenderLabel: "Alamat Pengirim:",
         watcherHashLabel: "Tx Hash Terdeteksi:",
-        watcherCheckNowBtn: "Cek Sekarang",
+        watcherCheckNowBtn: "Refresh",
         jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
         btnJalur2Testnet: "Testnet (mechain_400-1)",
         btnJalur2Mainnet: "Mainnet (me-chain)",
@@ -3541,6 +3542,7 @@
         walletConnectedLabel: "Connected",
         connectBtn: "Connect Wallet",
         disconnectBtn: "Disconnect",
+        refreshPageBtn: "Refresh",
         kasirHeading: "ElsGlobal Digital Cashier",
         rateBadgePrefix: "USD-IDR",
         rateLoading: "Loading...",
@@ -3644,7 +3646,7 @@
         watcherMatchedDetail: "Latest/last Tx Hash auto-locked so it does not keep changing.",
         watcherSenderLabel: "Sender Address:",
         watcherHashLabel: "Detected Tx Hash:",
-        watcherCheckNowBtn: "Check Now",
+        watcherCheckNowBtn: "Refresh",
         jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
         btnJalur2Testnet: "Testnet (mechain_400-1)",
         btnJalur2Mainnet: "Mainnet (me-chain)",
@@ -4989,6 +4991,12 @@
       return null;
     }
 
+    function refreshFullPage() {
+      stopStatusPolling();
+      stopIncomingMecWatcher();
+      window.location.reload();
+    }
+
     // On-chain incoming transfer watcher (shows only the latest user transaction hash)
     function renderWatcherState(isMatched) {
       const boxEl = document.getElementById("onchainWatcherBox");
@@ -5217,19 +5225,13 @@
     function startIncomingMecWatcher() {
       stopIncomingMecWatcher();
       const manualInput = document.getElementById("manualTxHash");
-      if (manualInput && manualInput.value.trim() && !detectedIncomingTxHash) {
-        detectedIncomingTxHash = manualInput.value.trim();
-        isIncomingTxLocked = true;
+      if (manualInput) {
+        manualInput.value = "";
+        manualInput.dataset.autoDetected = "0";
       }
-      renderWatcherState(Boolean(detectedIncomingTxHash || isIncomingTxLocked));
-      if (!isIncomingTxLocked) {
-        scanIncomingMecNow(false);
-      }
-      incomingWatcherTimer = setInterval(() => {
-        if (!isIncomingTxLocked) {
-          scanIncomingMecNow(false);
-        }
-      }, 7000);
+      detectedIncomingTxHash = "";
+      isIncomingTxLocked = false;
+      renderWatcherState(false);
     }
 
     function stopIncomingMecWatcher() {
@@ -5238,7 +5240,6 @@
         incomingWatcherTimer = null;
       }
     }
-
     // Product classification and summary calculation (e-wallets display product name)
     function isEwalletProduct(productObj, productNameStr = "") {
       const idVal = String(productObj?.id || "").toLowerCase();
@@ -6094,6 +6095,7 @@
       }
       const senderAddrRecord = resolveSenderAddressForOrder(txHash, resolvedOnChainSender);
 
+      const nowIso = new Date().toISOString();
       const payload = {
         orderId,
         customerId,
@@ -6119,7 +6121,20 @@
         merchantAddress: (activePaymentMethod === "web3" && !isMainnetMode) ? TESTNET_FAUCET_ADDRESS : LOCKED_MERCHANT_ADDRESS,
         network: networkName,
         isSimulated,
-        timestamp: new Date().toISOString()
+        timestamp: nowIso,
+        status: initialStatus,
+
+        // Field selaras dengan pembacaan kolom di Google Apps Script
+        waktu: nowIso,
+        nomorTujuan: customerId,
+        produk: activeProductName,
+        hargaTagihanIdr: calc.displayPriceIdr,
+        totalEfektifIdr: calc.effectiveIdr,
+        hargaMecUsd: mecUsd.toFixed(4),
+        kursUsdIdr: usdIdr,
+        nominalMec: calc.mecAmount,
+        metodePembayaran: paymentChannelLabel,
+        kodeToken: "-"
       };
 
       let syncStatusText = t("syncLocal");
@@ -6526,6 +6541,7 @@
 
       const statusEl = document.getElementById("walletStatus");
       const connectBtn = document.getElementById("connectBtn");
+      setText("refreshPageBtnText", t("refreshPageBtn"));
       if (connectedAccount && !isWalletSessionManuallyDisconnected()) {
         if (statusEl) statusEl.textContent = t("walletConnectedLabel");
         if (connectBtn) connectBtn.textContent = t("disconnectBtn");
