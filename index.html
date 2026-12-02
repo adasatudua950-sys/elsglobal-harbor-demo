@@ -2813,11 +2813,11 @@
           <!-- Calculation summary box -->
           <div id="checkoutSummary" class="summary-box">
             <div class="summary-row">
-              <span id="lblSumProduct">Item dipilih:</span>
-              <strong id="sumProduct">Simulasi Harga (Live)</strong>
+              <span id="lblSumProduct">Selected item:</span>
+              <strong id="sumProduct">Live Rate Sim</strong>
             </div>
             <div id="rowSumSwapNetwork" class="summary-row hidden-ui">
-              <span id="lblSumSwapNetwork">Jaringan Dipilih:</span>
+              <span id="lblSumSwapNetwork">Selected Network:</span>
               <strong id="sumSwapNetwork" style="color: #7ee8ff;">ME Network (MEC)</strong>
             </div>
 
@@ -4310,6 +4310,23 @@
       cleanUrlQueryParams();
     }
 
+    function syncDefaultProductLanguage() {
+      const isDefaultDemoProduct =
+        !selectedProduct ||
+        selectedProduct.id === "paket-demo" ||
+        selectedProduct.name === I18N.id.defaultProductName ||
+        selectedProduct.name === I18N.en.defaultProductName;
+
+      if (isDefaultDemoProduct) {
+        selectedProduct = {
+          ...(selectedProduct || {}),
+          id: "paket-demo",
+          name: t("defaultProductName"),
+          baseIdr: Number(selectedProduct?.baseIdr) > 0 ? selectedProduct.baseIdr : 45500
+        };
+      }
+    }
+
     function handleComingSoonClick(e) {
       if (e) e.preventDefault();
       showElsAlert(
@@ -4321,11 +4338,7 @@
 
     function clearCatalogSelectionState() {
       clearSavedSelection();
-      selectedProduct = {
-        id: "paket-demo",
-        name: t("defaultProductName"),
-        baseIdr: 45500
-      };
+      syncDefaultProductLanguage();
       resetCustomerInputState();
       const banner = document.getElementById("selectedFromCatalogBanner");
       if (banner) {
@@ -6707,6 +6720,7 @@
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "id";
       safeStorageSet(window.localStorage, LANG_KEY, currentLang);
+      syncDefaultProductLanguage();
       applyLanguageUi();
     }
 
