@@ -122,7 +122,6 @@
       white-space: nowrap;
     }
 
-
     .home-btn {
       display: inline-flex;
       align-items: center;
@@ -210,9 +209,9 @@
     }
 
     .pill.green {
-      border-color: rgba(34, 211, 238, 0.42);
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--cyan);
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
     }
 
     .pill.amber {
@@ -580,12 +579,12 @@
     }
 
     .result-box {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(14, 165, 233, 0.08));
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(52, 211, 153, 0.08));
       border: 1px solid var(--border-strong);
       border-radius: 13px;
       padding: 16px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       min-width: 0;
     }
@@ -602,13 +601,16 @@
     }
 
     .stat-val {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: #ffffff;
       overflow-wrap: anywhere;
     }
 
-    .stat-val.emerald,
+    .stat-val.emerald {
+      color: var(--emerald);
+    }
+
     .stat-val.cyan {
       color: var(--cyan-bright);
     }
@@ -747,6 +749,9 @@
       .calc-grid {
         grid-template-columns: 1fr;
       }
+      .result-box {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Mobile Breakpoint */
@@ -836,9 +841,6 @@
         text-align: center;
         white-space: normal;
       }
-      .result-box {
-        grid-template-columns: 1fr;
-      }
       table {
         min-width: 100%;
         font-size: 0.8rem;
@@ -849,6 +851,14 @@
       .copy-btn {
         width: 100%;
         text-align: center;
+      }
+      footer {
+        font-size: 0.67rem;
+        white-space: nowrap;
+        overflow-wrap: normal;
+        letter-spacing: -0.015em;
+        padding-top: 14px;
+        margin-top: 22px;
       }
     }
   </style>
@@ -874,11 +884,11 @@
       <div class="pill-row">
         <span class="pill" data-i18n="pillStandalone">Halaman Panduan</span>
         <span class="pill green">MEC → USDT / USDC</span>
-        <span class="pill amber" data-i18n="pillNetwork">Jaringan Penerima: BEP-20 (BSC)</span>
+        <span class="pill amber" data-i18n="pillNetwork">Jaringan Aktif: ME Network &amp; BEP-20</span>
       </div>
       <h1 data-i18n="heroTitle">Alur Cara Menukar MEC ke USDT / USDC</h1>
       <p data-i18n="heroDesc">
-        Halaman panduan ini menjelaskan urutan lengkap menukar Meta Earth Coin (MEC) menjadi stablecoin USDT atau USDC di jaringan BEP-20 (BNB Smart Chain) — mulai dari pemilihan aset, pengisian nominal &amp; alamat penerima, pengiriman MEC, hingga verifikasi Tx Hash.
+        Halaman panduan ini menjelaskan alur lengkap menukar Meta Earth Coin (MEC) menjadi USDT atau USDC melalui Kasir Digital ElsGlobal × Meta Earth — mulai dari memilih aset &amp; jaringan penerima, mengisi nominal MEC (minimal 0.1 MEC) &amp; alamat tujuan, mengirim MEC, hingga deteksi otomatis / refresh / pengisian manual Tx Hash.
       </p>
     </header>
 
@@ -911,17 +921,17 @@
         </div>
       </div>
       <p class="desc" data-i18n="ovDesc">
-        Klik setiap tahap di bawah ini untuk melihat poin utama yang perlu diperhatikan sebelum melanjutkan ke transaksi.
+        Klik setiap tahap di bawah ini untuk melihat poin utama yang selaras dengan alur penukaran MEC → USDT / USDC di kasir.
       </p>
 
       <div class="stepper" id="stepperTabs">
         <button type="button" class="step-tab active" data-step="0" onclick="selectStep(0)">
           <small data-i18n="tab1Small">TAHAP 1</small>
-          <strong data-i18n="tab1Title">Pilih Token &amp; Jaringan</strong>
+          <strong data-i18n="tab1Title">Pilih Aset &amp; Jaringan</strong>
         </button>
         <button type="button" class="step-tab" data-step="1" onclick="selectStep(1)">
           <small data-i18n="tab2Small">TAHAP 2</small>
-          <strong data-i18n="tab2Title">Nominal MEC &amp; Alamat 0x</strong>
+          <strong data-i18n="tab2Title">Nominal MEC &amp; Alamat Tujuan</strong>
         </button>
         <button type="button" class="step-tab" data-step="2" onclick="selectStep(2)">
           <small data-i18n="tab3Small">TAHAP 3</small>
@@ -929,7 +939,7 @@
         </button>
         <button type="button" class="step-tab" data-step="3" onclick="selectStep(3)">
           <small data-i18n="tab4Small">TAHAP 4</small>
-          <strong data-i18n="tab4Title">Input / Tempel Tx Hash</strong>
+          <strong data-i18n="tab4Title">Deteksi Otomatis / Refresh / Hash</strong>
         </button>
         <button type="button" class="step-tab" data-step="4" onclick="selectStep(4)">
           <small data-i18n="tab5Small">TAHAP 5</small>
@@ -953,20 +963,20 @@
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s1Tag">Langkah 1</span>
-            <h3 data-i18n="s1Title">Pilih Stablecoin Tujuan (USDT atau USDC) &amp; Jaringan BEP-20</h3>
+            <h3 data-i18n="s1Title">Buka Mode Swap, Pilih USDT / USDC &amp; Jaringan Penerima</h3>
           </div>
           <p data-i18n="s1Body">
-            Tentukan aset stablecoin yang ingin diterima (<strong>USDT</strong> atau <strong>USDC</strong>) pada jaringan <strong>BEP-20 (BNB Smart Chain)</strong>. Pastikan wallet tujuan Anda mendukung token tersebut di jaringan BEP-20.
+            Pilih kartu <strong>Tukar MEC → USDT / USDC</strong> di beranda kasir, tentukan aset tujuan (<strong>USDT</strong> atau <strong>USDC</strong>), lalu pilih jaringan alamat penerima yang aktif: <strong>ME Network (MEC)</strong> (<code>me1...</code>) atau <strong>BEP-20 (BSC)</strong> (<code>0x...</code>).
           </p>
         </div>
 
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s2Tag">Langkah 2</span>
-            <h3 data-i18n="s2Title">Masukkan Nominal MEC &amp; Alamat Penerima BEP-20 (0x...)</h3>
+            <h3 data-i18n="s2Title">Masukkan Jumlah MEC (Min. 0.1 MEC) &amp; Alamat Wallet Tujuan</h3>
           </div>
           <p data-i18n="s2Body">
-            Isi jumlah <strong>MEC</strong> yang akan ditukarkan dan periksa estimasi jumlah bersih USDT/USDC yang akan diterima. Masukkan alamat wallet penerima format <strong>0x...</strong> (40 karakter heksadesimal) dengan teliti tanpa spasi berlebih.
+            Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Bersih</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.
           </p>
         </div>
 
@@ -976,11 +986,11 @@
             <h3 data-i18n="s3Title">Kirim MEC ke Alamat Wallet Merchant</h3>
           </div>
           <p data-i18n="s3Body">
-            Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi (melalui scan QR / salin alamat di ME Pass atau wallet yang Anda gunakan). Pastikan jumlah MEC yang dikirim sesuai dengan nominal pada form agar proses tidak tertunda.
+            Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi melalui scan QR / salin alamat di ME Pass atau wallet Anda (atau gunakan tab <strong>Web3 / Testnet</strong> / Faucet bila sedang menguji pada <code>mechain_400-1</code>).
           </p>
           <div class="addr-box">
             <div>
-              <div class="stat-label" data-i18n="merchantAddrLabel">Alamat Wallet Merchant MEC (Contoh / Referensi)</div>
+              <div class="stat-label" data-i18n="merchantAddrLabel">Alamat Wallet Merchant MEC (Referensi)</div>
               <code class="addr" id="merchantAddr">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
             </div>
             <button type="button" class="copy-btn" onclick="copyMerchantAddr()" data-i18n="copyBtn">Salin Alamat</button>
@@ -990,26 +1000,26 @@
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s4Tag">Langkah 4</span>
-            <h3 data-i18n="s4Title">Salin &amp; Masukkan Tx Hash Transaksi Pengiriman MEC</h3>
+            <h3 data-i18n="s4Title">Tx Hash Terdeteksi Otomatis, Klik Refresh, atau Tempel Manual</h3>
           </div>
           <p data-i18n="s4Body">
-            Setelah pengiriman MEC berhasil disiarkan ke jaringan, salin <strong>Tx Hash</strong> dari riwayat transaksi / explorer lalu tempelkan ke kolom Tx Hash sebelum menekan tombol konfirmasi.
+            Setelah Anda mengirim MEC, sistem memantau transfer masuk secara otomatis sehingga <strong>Tx Hash</strong> dapat <strong>terdeteksi otomatis</strong>. Jika belum muncul, klik tombol <strong>Refresh</strong> untuk memindai ulang, atau gunakan tombol <strong>Tempel</strong> / ketik <strong>Tx Hash</strong> secara manual pada kolom yang tersedia.
           </p>
         </div>
 
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s5Tag">Langkah 5</span>
-            <h3 data-i18n="s5Title">Klik Konfirmasi &amp; Tunggu Penyaluran USDT / USDC</h3>
+            <h3 data-i18n="s5Title">Klik Konfirmasi &amp; Pantau Status / Terima USDT / USDC</h3>
           </div>
           <p data-i18n="s5Body">
-            Tekan tombol konfirmasi transaksi dan simpan bukti/struk transaksi. Penyaluran USDT/USDC ke alamat BEP-20 dilakukan setelah transaksi MEC terverifikasi di jaringan.
+            Klik <strong>Konfirmasi &amp; Proses Transaksi</strong>, simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong>, lalu tunggu verifikasi serta penyaluran <strong>USDT / USDC</strong> ke alamat tujuan Anda.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Swap Preview (Beginner-Friendly) -->
+    <!-- Section 3: Swap Preview (Aligned with index buffer & rate logic) -->
     <section id="sec-calc" class="card">
       <div class="card-header">
         <div class="card-title-wrap">
@@ -1018,7 +1028,7 @@
         </div>
       </div>
       <p class="desc" data-i18n="calcDesc">
-        Masukkan jumlah MEC dan acuan kurs/nilai per MEC untuk melihat gambaran perkiraan USDT atau USDC yang akan diterima.
+        Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan bersih USDT atau USDC yang diterima.
       </p>
 
       <div class="preset-row">
@@ -1031,21 +1041,21 @@
 
       <div class="calc-grid">
         <div class="field">
-          <label for="simMec" data-i18n="lblMecAmount">Jumlah MEC yang Ditukar</label>
-          <input id="simMec" class="input" type="number" min="0" step="0.01" value="0.5" placeholder="Misal: masukkan jumlah MEC" oninput="recalcSim()" />
+          <label for="simMec" data-i18n="lblMecAmount">Jumlah MEC yang Ditukar (Min. 0.1)</label>
+          <input id="simMec" class="input" type="number" min="0.1" step="0.01" value="0.5" placeholder="Misal: 0.5" oninput="recalcSim()" />
         </div>
 
         <div class="field">
           <label for="simRateUsd" data-i18n="lblRateUsd">Acuan Nilai 1 MEC (USD)</label>
-          <input id="simRateUsd" class="input" type="number" min="0" step="0.01" value="0" placeholder="Misal: masukkan nilai 1 MEC (USD)" oninput="recalcSim()" />
-          <span class="field-hint" data-i18n="rateHint">Misal: masukkan nilai acuan 1 MEC dalam USD (contoh: 9.95).</span>
+          <input id="simRateUsd" class="input" type="number" min="0" step="0.01" value="0" placeholder="Misal: 10" oninput="recalcSim()" />
+          <span class="field-hint" data-i18n="rateHint">Masukkan angka sesuai keinginan, misal 10 untuk perhitungan.</span>
         </div>
 
         <div class="field">
-          <label for="simToken" data-i18n="lblTokenOut">Stablecoin Tujuan (BEP-20)</label>
+          <label for="simToken" data-i18n="lblTokenOut">Stablecoin Tujuan</label>
           <select id="simToken" class="select" onchange="recalcSim()">
-            <option value="USDT">USDT (BEP-20)</option>
-            <option value="USDC">USDC (BEP-20)</option>
+            <option value="USDT">USDT</option>
+            <option value="USDC">USDC</option>
           </select>
         </div>
       </div>
@@ -1056,13 +1066,17 @@
           <div class="stat-val cyan" id="outMec">0.5 MEC</div>
         </div>
         <div>
-          <div class="stat-label" data-i18n="statEst">Perkiraan Terima</div>
-          <div class="stat-val emerald" id="outNet">0.0000 USDT</div>
+          <div class="stat-label" data-i18n="statGross">Nilai Estimasi (USD)</div>
+          <div class="stat-val" id="outGross">4.9900 USD</div>
+        </div>
+        <div>
+          <div class="stat-label" data-i18n="statEst">Perkiraan Aset Di Terima</div>
+          <div class="stat-val emerald" id="outNet">4.6906 USDT</div>
         </div>
       </div>
 
       <div class="callout info" data-i18n="calcNote">
-        Catatan: Hasil perhitungan di atas hanya gambaran perkiraan awal. Jumlah aktual yang diterima menyesuaikan kurs dan ketentuan yang berlaku saat transaksi diproses.
+        Catatan: Estimasi terima bersih menghitung selisih buffer/biaya dari nilai USD acuan. Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.
       </div>
     </section>
 
@@ -1086,31 +1100,31 @@
           </thead>
           <tbody>
             <tr>
-              <td data-i18n="r1Col1"><strong>Jaringan Penerima</strong></td>
-              <td data-i18n="r1Col2">Pastikan menerima USDT / USDC melalui <strong>BEP-20 (BNB Smart Chain)</strong>.</td>
-              <td data-i18n="r1Col3">Token bisa tidak muncul atau butuh pemulihan jaringan berbeda.</td>
+              <td data-i18n="r1Col1"><strong>Jaringan &amp; Alamat Tujuan</strong></td>
+              <td data-i18n="r1Col2">Gunakan jaringan aktif (<strong>ME Network</strong> berawalan <code>me1...</code> atau <strong>BEP-20</strong> berawalan <code>0x...</code> + 40 hex) sesuai tujuan Anda.</td>
+              <td data-i18n="r1Col3">Format alamat tidak valid ditolak atau dana masuk ke tujuan yang tidak sesuai.</td>
             </tr>
             <tr>
-              <td data-i18n="r2Col1"><strong>Alamat 0x...</strong></td>
-              <td data-i18n="r2Col2">Periksa awalan <code>0x</code> dan seluruh karakter alamat penerima sebelum kirim.</td>
-              <td data-i18n="r2Col3">Dana terkirim ke alamat yang salah dan sulit dikembalikan.</td>
+              <td data-i18n="r2Col1"><strong>Nominal MEC (Min. 0.1)</strong></td>
+              <td data-i18n="r2Col2">Pastikan jumlah MEC minimal <strong>0.1 MEC</strong> dan kirim nominal yang sesuai dengan pesanan.</td>
+              <td data-i18n="r2Col3">Nominal di bawah batas minimum atau selisih jumlah dapat menghambat proses.</td>
             </tr>
             <tr>
-              <td data-i18n="r3Col1"><strong>Nominal MEC</strong></td>
-              <td data-i18n="r3Col2">Kirim jumlah MEC sesuai input agar nominal cocok saat diverifikasi.</td>
-              <td data-i18n="r3Col3">Verifikasi manual memerlukan pengecekan ulang selisih nominal.</td>
+              <td data-i18n="r3Col1"><strong>Auto-Deteksi, Refresh &amp; Hash</strong></td>
+              <td data-i18n="r3Col2">Biarkan <strong>Tx Hash terdeteksi otomatis</strong> setelah kirim MEC, klik <strong>Refresh</strong> bila perlu pemindaian ulang, atau <strong>tempel/isi manual</strong> Tx Hash yang valid (dan tidak pernah dipakai sebelumnya).</td>
+              <td data-i18n="r3Col3">Hash kosong, tidak valid, atau duplikat akan ditolak saat konfirmasi.</td>
             </tr>
             <tr>
-              <td data-i18n="r4Col1"><strong>Tx Hash</strong></td>
-              <td data-i18n="r4Col2">Tempelkan Tx Hash yang valid setelah status transaksi terkirim.</td>
-              <td data-i18n="r4Col3">Proses konfirmasi tidak dapat ditautkan ke bukti on-chain.</td>
+              <td data-i18n="r4Col1"><strong>Order ID &amp; Struk</strong></td>
+              <td data-i18n="r4Col2">Simpan <strong>Order ID</strong> untuk memantau status atau memulihkan struk di riwayat/pencarian.</td>
+              <td data-i18n="r4Col3">Lebih sulit melacak status pemrosesan pesanan secara mandiri.</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="callout warn" data-i18n="warnFooter">
-        Peringatan: Selalu pastikan Anda mengirim MEC ke alamat merchant resmi dan tidak membagikan seed phrase / private key kepada siapa pun.
+        Peringatan: Selalu kirim MEC ke alamat merchant resmi dan jangan pernah membagikan seed phrase atau private key kepada siapa pun.
       </div>
     </section>
 
@@ -1143,59 +1157,59 @@
         homeBtn: "← Beranda",
         homeBtnFooter: "← Kembali ke Halaman Beranda",
         pillStandalone: "Halaman Panduan",
-        pillNetwork: "Jaringan Penerima: BEP-20 (BSC)",
+        pillNetwork: "Jaringan Aktif: ME Network & BEP-20",
         heroTitle: "Alur Cara Menukar MEC ke USDT / USDC",
-        heroDesc: "Halaman panduan ini menjelaskan urutan lengkap menukar Meta Earth Coin (MEC) menjadi stablecoin USDT atau USDC di jaringan BEP-20 (BNB Smart Chain) — mulai dari pemilihan aset, pengisian nominal & alamat penerima, pengiriman MEC, hingga verifikasi Tx Hash.",
+        heroDesc: "Halaman panduan ini menjelaskan alur lengkap menukar Meta Earth Coin (MEC) menjadi USDT atau USDC melalui Kasir Digital ElsGlobal × Meta Earth — mulai dari memilih aset & jaringan penerima, mengisi nominal MEC (minimal 0.1 MEC) & alamat tujuan, mengirim MEC, hingga deteksi otomatis / refresh / pengisian manual Tx Hash.",
         navOverview: "Ringkasan Alur",
         navSteps: "Langkah Detail",
         navCalc: "Simulasi Estimasi",
         navCheck: "Checklist & Catatan",
         ovTitle: "Ringkasan Alur Interaktif (5 Tahap)",
-        ovDesc: "Klik setiap tahap di bawah ini untuk melihat poin utama yang perlu diperhatikan sebelum melanjutkan ke transaksi.",
-        tab1Small: "TAHAP 1", tab1Title: "Pilih Token & Jaringan",
-        tab2Small: "TAHAP 2", tab2Title: "Nominal MEC & Alamat 0x",
+        ovDesc: "Klik setiap tahap di bawah ini untuk melihat poin utama yang selaras dengan alur penukaran MEC → USDT / USDC di kasir.",
+        tab1Small: "TAHAP 1", tab1Title: "Pilih Aset & Jaringan",
+        tab2Small: "TAHAP 2", tab2Title: "Nominal MEC & Alamat Tujuan",
         tab3Small: "TAHAP 3", tab3Title: "Kirim MEC ke Merchant",
-        tab4Small: "TAHAP 4", tab4Title: "Input / Tempel Tx Hash",
+        tab4Small: "TAHAP 4", tab4Title: "Deteksi Otomatis / Refresh / Hash",
         tab5Small: "TAHAP 5", tab5Title: "Konfirmasi & Terima",
         stepsTitle: "Urutan Langkah Penukaran MEC → USDT / USDC",
-        s1Tag: "Langkah 1", s1Title: "Pilih Stablecoin Tujuan (USDT atau USDC) & Jaringan BEP-20",
-        s1Body: "Tentukan aset stablecoin yang ingin diterima (<strong>USDT</strong> atau <strong>USDC</strong>) pada jaringan <strong>BEP-20 (BNB Smart Chain)</strong>. Pastikan wallet tujuan Anda mendukung token tersebut di jaringan BEP-20.",
-        s2Tag: "Langkah 2", s2Title: "Masukkan Nominal MEC & Alamat Penerima BEP-20 (0x...)",
-        s2Body: "Isi jumlah <strong>MEC</strong> yang akan ditukarkan dan periksa estimasi jumlah bersih USDT/USDC yang akan diterima. Masukkan alamat wallet penerima format <strong>0x...</strong> (40 karakter heksadesimal) dengan teliti tanpa spasi berlebih.",
+        s1Tag: "Langkah 1", s1Title: "Buka Mode Swap, Pilih USDT / USDC & Jaringan Penerima",
+        s1Body: "Pilih kartu <strong>Tukar MEC → USDT / USDC</strong> di beranda kasir, tentukan aset tujuan (<strong>USDT</strong> atau <strong>USDC</strong>), lalu pilih jaringan alamat penerima yang aktif: <strong>ME Network (MEC)</strong> (<code>me1...</code>) atau <strong>BEP-20 (BSC)</strong> (<code>0x...</code>).",
+        s2Tag: "Langkah 2", s2Title: "Masukkan Jumlah MEC (Min. 0.1 MEC) & Alamat Wallet Tujuan",
+        s2Body: "Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Bersih</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.",
         s3Tag: "Langkah 3", s3Title: "Kirim MEC ke Alamat Wallet Merchant",
-        s3Body: "Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi (melalui scan QR / salin alamat di ME Pass atau wallet yang Anda gunakan). Pastikan jumlah MEC yang dikirim sesuai dengan nominal pada form agar proses tidak tertunda.",
+        s3Body: "Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi melalui scan QR / salin alamat di ME Pass atau wallet Anda (atau gunakan tab <strong>Web3 / Testnet</strong> / Faucet bila sedang menguji pada <code>mechain_400-1</code>).",
         merchantAddrLabel: "Alamat Wallet Merchant MEC (Referensi)",
         copyBtn: "Salin Alamat",
         copiedBtn: "Tersalin!",
-        s4Tag: "Langkah 4", s4Title: "Salin & Masukkan Tx Hash Transaksi Pengiriman MEC",
-        s4Body: "Setelah pengiriman MEC berhasil disiarkan ke jaringan, salin <strong>Tx Hash</strong> dari riwayat transaksi / explorer lalu tempelkan ke kolom Tx Hash sebelum menekan tombol konfirmasi.",
-        s5Tag: "Langkah 5", s5Title: "Klik Konfirmasi & Tunggu Penyaluran USDT / USDC",
-        s5Body: "Tekan tombol konfirmasi transaksi dan simpan bukti/struk transaksi. Penyaluran USDT/USDC ke alamat BEP-20 dilakukan setelah transaksi MEC terverifikasi di jaringan.",
+        s4Tag: "Langkah 4", s4Title: "Tx Hash Terdeteksi Otomatis, Klik Refresh, atau Tempel Manual",
+        s4Body: "Setelah Anda mengirim MEC, sistem memantau transfer masuk secara otomatis sehingga <strong>Tx Hash</strong> dapat <strong>terdeteksi otomatis</strong>. Jika belum muncul, klik tombol <strong>Refresh</strong> untuk memindai ulang, atau gunakan tombol <strong>Tempel</strong> / ketik <strong>Tx Hash</strong> secara manual pada kolom yang tersedia.",
+        s5Tag: "Langkah 5", s5Title: "Klik Konfirmasi & Pantau Status / Terima USDT / USDC",
+        s5Body: "Klik <strong>Konfirmasi & Proses Transaksi</strong>, simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong>, lalu tunggu verifikasi serta penyaluran <strong>USDT / USDC</strong> ke alamat tujuan Anda.",
         calcTitle: "Perkiraan Hasil Penukaran",
-        calcDesc: "Masukkan jumlah MEC dan acuan kurs/nilai per MEC untuk melihat gambaran perkiraan USDT atau USDC yang akan diterima.",
-        lblMecAmount: "Jumlah MEC yang Ditukar",
+        calcDesc: "Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan bersih USDT atau USDC yang diterima.",
+        lblMecAmount: "Jumlah MEC yang Ditukar (Min. 0.1)",
         lblRateUsd: "Acuan Nilai 1 MEC (USD)",
-        rateHint: "Misal: masukkan nilai acuan 1 MEC dalam USD (contoh: 9.95).",
-        lblTokenOut: "Stablecoin Tujuan (BEP-20)",
-        lblBuffer: "Buffer Keamanan & Biaya (%)",
+        rateHint: "Masukkan angka sesuai keinginan, misal 10 untuk perhitungan.",
+        lblTokenOut: "Stablecoin Tujuan",
         statMec: "MEC Ditukar",
-        statEst: "Perkiraan Terima",
-        calcNote: "Catatan: Hasil perhitungan di atas hanya gambaran perkiraan awal. Jumlah aktual yang diterima menyesuaikan kurs dan ketentuan yang berlaku saat transaksi diproses.",
+        statGross: "Nilai Estimasi (USD)",
+        statEst: "Perkiraan Terima Bersih",
+        calcNote: "Catatan: Estimasi terima bersih menghitung selisih buffer/biaya dari nilai USD acuan. Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.",
         checkTitle: "Checklist Keamanan & Kendala Umum",
         thAspect: "Aspek", thRule: "Hal yang Harus Diperhatikan", thRisk: "Risiko Jika Terlewat",
-        r1Col1: "<strong>Jaringan Penerima</strong>",
-        r1Col2: "Pastikan menerima USDT / USDC melalui <strong>BEP-20 (BNB Smart Chain)</strong>.",
-        r1Col3: "Token bisa tidak muncul atau butuh pemulihan jaringan berbeda.",
-        r2Col1: "<strong>Alamat 0x...</strong>",
-        r2Col2: "Periksa awalan <code>0x</code> dan seluruh karakter alamat penerima sebelum kirim.",
-        r2Col3: "Dana terkirim ke alamat yang salah dan sulit dikembalikan.",
-        r3Col1: "<strong>Nominal MEC</strong>",
-        r3Col2: "Kirim jumlah MEC sesuai input agar nominal cocok saat diverifikasi.",
-        r3Col3: "Verifikasi manual memerlukan pengecekan ulang selisih nominal.",
-        r4Col1: "<strong>Tx Hash</strong>",
-        r4Col2: "Tempelkan Tx Hash yang valid setelah status transaksi terkirim.",
-        r4Col3: "Proses konfirmasi tidak dapat ditautkan ke bukti on-chain.",
-        warnFooter: "Peringatan: Selalu pastikan Anda mengirim MEC ke alamat merchant resmi dan tidak membagikan seed phrase / private key kepada siapa pun.",
+        r1Col1: "<strong>Jaringan & Alamat Tujuan</strong>",
+        r1Col2: "Gunakan jaringan aktif (<strong>ME Network</strong> berawalan <code>me1...</code> atau <strong>BEP-20</strong> berawalan <code>0x...</code> + 40 hex) sesuai tujuan Anda.",
+        r1Col3: "Format alamat tidak valid ditolak atau dana masuk ke tujuan yang tidak sesuai.",
+        r2Col1: "<strong>Nominal MEC (Min. 0.1)</strong>",
+        r2Col2: "Pastikan jumlah MEC minimal <strong>0.1 MEC</strong> dan kirim nominal yang sesuai dengan pesanan.",
+        r2Col3: "Nominal di bawah batas minimum atau selisih jumlah dapat menghambat proses.",
+        r3Col1: "<strong>Auto-Deteksi, Refresh & Hash</strong>",
+        r3Col2: "Biarkan <strong>Tx Hash terdeteksi otomatis</strong> setelah kirim MEC, klik <strong>Refresh</strong> bila perlu pemindaian ulang, atau <strong>tempel/isi manual</strong> Tx Hash yang valid (dan tidak pernah dipakai sebelumnya).",
+        r3Col3: "Hash kosong, tidak valid, atau duplikat akan ditolak saat konfirmasi.",
+        r4Col1: "<strong>Order ID & Struk</strong>",
+        r4Col2: "Simpan <strong>Order ID</strong> untuk memantau status atau memulihkan struk di riwayat/pencarian.",
+        r4Col3: "Lebih sulit melacak status pemrosesan pesanan secara mandiri.",
+        warnFooter: "Peringatan: Selalu kirim MEC ke alamat merchant resmi dan jangan pernah membagikan seed phrase atau private key kepada siapa pun.",
         footerText: "Panduan Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth"
       },
       en: {
@@ -1203,59 +1217,59 @@
         homeBtn: "← Home",
         homeBtnFooter: "← Back to Home Page",
         pillStandalone: "Guide Page",
-        pillNetwork: "Receiving Network: BEP-20 (BSC)",
+        pillNetwork: "Active Networks: ME Network & BEP-20",
         heroTitle: "How to Swap MEC to USDT / USDC — Step-by-Step Flow",
-        heroDesc: "This guide explains the complete flow for swapping Meta Earth Coin (MEC) into USDT or USDC on BEP-20 (BNB Smart Chain) — from choosing the asset, entering amount & receiving address, sending MEC, to submitting the Tx Hash.",
+        heroDesc: "This guide explains the complete flow for swapping Meta Earth Coin (MEC) into USDT or USDC on the ElsGlobal × Meta Earth Digital Cashier — from selecting the asset & receiving network, entering the MEC amount (minimum 0.1 MEC) & recipient address, sending MEC, to automatic detection, refresh, or manual Tx Hash entry.",
         navOverview: "Flow Overview",
         navSteps: "Detailed Steps",
         navCalc: "Payout Estimator",
         navCheck: "Checklist & Notes",
         ovTitle: "Interactive 5-Stage Flow Overview",
-        ovDesc: "Click any stage below to review key details before proceeding with a swap.",
-        tab1Small: "STAGE 1", tab1Title: "Select Token & Network",
-        tab2Small: "STAGE 2", tab2Title: "MEC Amount & 0x Address",
+        ovDesc: "Click any stage below to review key details aligned with the MEC → USDT / USDC swap flow on the cashier.",
+        tab1Small: "STAGE 1", tab1Title: "Select Asset & Network",
+        tab2Small: "STAGE 2", tab2Title: "MEC Amount & Target Address",
         tab3Small: "STAGE 3", tab3Title: "Send MEC to Merchant",
-        tab4Small: "STAGE 4", tab4Title: "Paste / Enter Tx Hash",
+        tab4Small: "STAGE 4", tab4Title: "Auto-Detect / Refresh / Hash",
         tab5Small: "STAGE 5", tab5Title: "Confirm & Receive",
         stepsTitle: "Step-by-Step MEC → USDT / USDC Flow",
-        s1Tag: "Step 1", s1Title: "Choose Target Stablecoin (USDT or USDC) & BEP-20 Network",
-        s1Body: "Select the stablecoin you want to receive (<strong>USDT</strong> or <strong>USDC</strong>) on <strong>BEP-20 (BNB Smart Chain)</strong>. Make sure your destination wallet supports that token on BEP-20.",
-        s2Tag: "Step 2", s2Title: "Enter MEC Amount & BEP-20 Receiving Address (0x...)",
-        s2Body: "Enter the <strong>MEC</strong> amount to swap and review the estimated net USDT/USDC payout. Carefully enter your <strong>0x...</strong> receiving address (40 hex characters) without extra spaces.",
+        s1Tag: "Step 1", s1Title: "Open Swap Mode, Choose USDT / USDC & Receiving Network",
+        s1Body: "Select the <strong>Swap MEC → USDT / USDC</strong> card on the cashier home screen, choose your target asset (<strong>USDT</strong> or <strong>USDC</strong>), and select an active recipient network: <strong>ME Network (MEC)</strong> (<code>me1...</code>) or <strong>BEP-20 (BSC)</strong> (<code>0x...</code>).",
+        s2Tag: "Step 2", s2Title: "Enter MEC Amount (Min. 0.1 MEC) & Destination Wallet Address",
+        s2Body: "Enter the <strong>MEC</strong> amount to swap (at least <strong>0.1 MEC</strong> or use quick presets <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), review the estimated <strong>Net Receive</strong> amount, and paste your recipient wallet address for the selected network without extra spaces.",
         s3Tag: "Step 3", s3Title: "Send MEC to the Merchant Wallet Address",
-        s3Body: "Send the exact MEC amount to the official merchant wallet address (via QR scan / copy address in ME Pass or your wallet). Matching the sent MEC amount avoids verification delays.",
+        s3Body: "Send the matching MEC amount to the official merchant wallet address via QR scan or address copy in ME Pass or your wallet (or use the <strong>Web3 / Testnet</strong> tab / Faucet when testing on <code>mechain_400-1</code>).",
         merchantAddrLabel: "Merchant MEC Wallet Address (Reference)",
         copyBtn: "Copy Address",
         copiedBtn: "Copied!",
-        s4Tag: "Step 4", s4Title: "Copy & Paste the MEC Transfer Tx Hash",
-        s4Body: "Once your MEC transfer is broadcast on-chain, copy the <strong>Tx Hash</strong> from your wallet history or explorer and paste it into the Tx Hash field before confirming.",
-        s5Tag: "Step 5", s5Title: "Click Confirm & Wait for USDT / USDC Payout",
-        s5Body: "Submit confirmation and keep your transaction receipt/details. USDT/USDC is sent to your BEP-20 address after the MEC transfer is verified.",
+        s4Tag: "Step 4", s4Title: "Tx Hash Auto-Detected, Click Refresh, or Paste / Enter Manually",
+        s4Body: "After sending MEC, the system monitors incoming transfers so your <strong>Tx Hash</strong> can be <strong>auto-detected</strong>. If it has not appeared yet, click <strong>Refresh</strong> to scan again, or use <strong>Paste</strong> / type the <strong>Tx Hash</strong> manually in the input field.",
+        s5Tag: "Step 5", s5Title: "Click Confirm & Track Status / Receive USDT / USDC",
+        s5Body: "Click <strong>Confirm & Process Transaction</strong>, save your <strong>Order ID</strong> and <strong>Tx Hash</strong>, and wait for verification and <strong>USDT / USDC</strong> payout to your destination address.",
         calcTitle: "Swap Output Preview",
-        calcDesc: "Enter your MEC amount and reference value per MEC to preview an approximate USDT or USDC payout.",
-        lblMecAmount: "MEC Amount to Swap",
+        calcDesc: "Simulate the MEC amount swapped (minimum 0.1 MEC) and reference value per 1 MEC (USD) to preview estimated net USDT or USDC received.",
+        lblMecAmount: "MEC Amount to Swap (Min. 0.1)",
         lblRateUsd: "Reference Value per 1 MEC (USD)",
-        rateHint: "For example: enter a reference value per 1 MEC in USD (e.g. 9.95).",
-        lblTokenOut: "Target Stablecoin (BEP-20)",
-        lblBuffer: "Safety Buffer & Fee (%)",
+        rateHint: "Enter any number you want, for example 10 for calculation.",
+        lblTokenOut: "Target Stablecoin",
         statMec: "MEC Swapped",
-        statEst: "Estimated Payout",
-        calcNote: "Note: This preview is for rough reference only. Final received amounts follow active rates and terms when processed.",
+        statGross: "Estimated Value (USD)",
+        statEst: "Estimated Asset Received",
+        calcNote: "Note: Estimated net receive accounts for a buffer/fee deduction from the reference USD value. Actual received amounts follow daily rates (00:00 UTC) and processing terms.",
         checkTitle: "Safety Checklist & Common Issues",
         thAspect: "Aspect", thRule: "What to Check", thRisk: "Risk If Missed",
-        r1Col1: "<strong>Receiving Network</strong>",
-        r1Col2: "Ensure USDT / USDC is received via <strong>BEP-20 (BNB Smart Chain)</strong>.",
-        r1Col3: "Tokens may not display or require cross-network recovery.",
-        r2Col1: "<strong>0x... Address</strong>",
-        r2Col2: "Verify the <code>0x</code> prefix and all characters before sending.",
-        r2Col3: "Funds sent to a wrong address are difficult to recover.",
-        r3Col1: "<strong>MEC Amount</strong>",
-        r3Col2: "Send the MEC amount matching your request for smooth verification.",
-        r3Col3: "Amount mismatches may require manual re-checking.",
-        r4Col1: "<strong>Tx Hash</strong>",
-        r4Col2: "Paste a valid Tx Hash once the transfer is submitted.",
-        r4Col3: "Confirmation cannot be linked to an on-chain transaction hash.",
-        warnFooter: "Warning: Always verify you send MEC to the official merchant address and never share your seed phrase or private key with anyone.",
+        r1Col1: "<strong>Network & Target Address</strong>",
+        r1Col2: "Use an active network (<strong>ME Network</strong> starting with <code>me1...</code> or <strong>BEP-20</strong> starting with <code>0x...</code> + 40 hex chars) matching your destination.",
+        r1Col3: "Invalid address formats are rejected or funds may go to an unintended destination.",
+        r2Col1: "<strong>MEC Amount (Min. 0.1)</strong>",
+        r2Col2: "Keep the MEC amount at least <strong>0.1 MEC</strong> and send the amount matching your order.",
+        r2Col3: "Amounts below minimum or mismatched amounts can delay processing.",
+        r3Col1: "<strong>Auto-Detect, Refresh & Hash</strong>",
+        r3Col2: "Let the <strong>Tx Hash be auto-detected</strong> after sending MEC, click <strong>Refresh</strong> to rescan if needed, or <strong>paste / enter manually</strong> a valid, unused Tx Hash.",
+        r3Col3: "Missing, invalid, or previously used hashes are rejected upon confirmation.",
+        r4Col1: "<strong>Order ID & Receipt</strong>",
+        r4Col2: "Save your <strong>Order ID</strong> to track order status or restore your receipt in history/lookup.",
+        r4Col3: "Harder to independently check order progress later.",
+        warnFooter: "Warning: Always send MEC to the official merchant address and never share your seed phrase or private key with anyone.",
         footerText: "MEC to USDT / USDC Guide — ElsGlobal × Meta Earth"
       }
     };
@@ -1263,81 +1277,77 @@
     const STEP_DETAILS = {
       id: [
         {
-          heading: "Tahap 1 — Pilih Token Tujuan (USDT / USDC) & Jaringan BEP-20",
+          heading: "Tahap 1 — Pilih Aset (USDT / USDC) & Jaringan Penerima",
           bullets: [
             "Pilih antara USDT atau USDC sebagai aset stablecoin yang ingin diterima.",
-            "Gunakan jaringan BEP-20 (BNB Smart Chain) untuk alamat penerima.",
-            "Pastikan Anda memasukkan alamat BEP-20 yang benar agar USDT/USDC masuk tidak salah dan berisiko hilang."
+            "Jaringan aktif untuk penukaran adalah ME Network (MEC) dengan alamat me1... dan BEP-20 (BSC) dengan alamat 0x... (42 karakter hex).",
+            "Pastikan jaringan dan alamat tujuan sesuai dengan aset yang Anda inginkan."
           ]
         },
         {
-          heading: "Tahap 2 — Masukkan Nominal MEC & Alamat Penerima (0x...)",
+          heading: "Tahap 2 — Masukkan Nominal MEC (Min. 0.1 MEC) & Alamat Tujuan",
           bullets: [
-            "Masukkan nominal MEC yang akan ditukar dan cek estimasi terima bersih.",
-            "Isi alamat penerima BEP-20 berformat 0x diikuti 40 karakter hex (contoh: 0x1234...abcd).",
-            "Hindari copy-paste yang menyisakan spasi di awal atau akhir alamat."
+            "Masukkan jumlah MEC minimal 0.1 MEC (atau pilih preset cepat 0.1, 0.5, 1, 5 MEC).",
+            "Cek perkiraan terima bersih dan tempel alamat wallet penerima tanpa spasi di awal atau akhir."
           ]
         },
         {
           heading: "Tahap 3 — Kirim MEC ke Alamat Merchant",
           bullets: [
-            "Salin alamat wallet merchant MEC atau pindai kode QR pada halaman transaksi.",
-            "Kirimkan jumlah MEC sesuai dengan nominal pesanan.",
-            "Simpan bukti transaksi setelah pengiriman berhasil."
+            "Salin alamat wallet merchant MEC atau pindai kode QR pada halaman kasir.",
+            "Kirimkan MEC sesuai nominal pesanan; untuk pengujian jaringan uji coba tersedia tab Web3 / Testnet (mechain_400-1) dan alamat Faucet."
           ]
         },
         {
-          heading: "Tahap 4 — Input / Tempel Tx Hash Pengiriman MEC",
+          heading: "Tahap 4 — Tx Hash Terdeteksi Otomatis, Klik Refresh, atau Tempel Manual",
           bullets: [
-            "Ambil Tx Hash dari riwayat transaksi wallet atau blockchain explorer.",
-            "Tempelkan Tx Hash ke kolom yang tersedia agar transaksi dapat dilacak dan diverifikasi."
+            "Saat pengiriman MEC masuk, Tx Hash dapat terdeteksi otomatis oleh sistem.",
+            "Klik tombol Refresh untuk memperbarui pemindaian, atau gunakan tombol Tempel / isi manual Tx Hash bila ingin memasukkannya sendiri."
           ]
         },
         {
           heading: "Tahap 5 — Konfirmasi & Terima USDT / USDC",
           bullets: [
-            "Klik tombol konfirmasi transaksi setelah data dan Tx Hash terisi.",
-            "Tunggu proses verifikasi MEC dan pengiriman USDT / USDC ke alamat BEP-20 Anda."
+            "Klik Konfirmasi & Proses Transaksi setelah nominal, alamat tujuan, dan Tx Hash siap.",
+            "Simpan Order ID untuk memantau status atau memulihkan struk hingga USDT / USDC diterima."
           ]
         }
       ],
       en: [
         {
-          heading: "Stage 1 — Select Target Token (USDT / USDC) & BEP-20 Network",
+          heading: "Stage 1 — Select Asset (USDT / USDC) & Receiving Network",
           bullets: [
-            "Choose either USDT or USDC as your target stablecoin.",
-            "Use BEP-20 (BNB Smart Chain) for your receiving wallet address.",
-            "Ensure you enter the correct BEP-20 address so USDT/USDC arrives safely and does not risk being lost."
+            "Choose either USDT or USDC as the stablecoin you want to receive.",
+            "Active swap networks are ME Network (MEC) using me1... addresses and BEP-20 (BSC) using 0x... (42 hex chars) addresses.",
+            "Make sure the network and destination address match your intended payout."
           ]
         },
         {
-          heading: "Stage 2 — Enter MEC Amount & Receiving Address (0x...)",
+          heading: "Stage 2 — Enter MEC Amount (Min. 0.1 MEC) & Target Address",
           bullets: [
-            "Enter the MEC amount to swap and check the estimated net output.",
-            "Enter a valid 0x receiving address (0x + 40 hex characters).",
-            "Double-check there are no leading or trailing spaces."
+            "Enter at least 0.1 MEC (or tap quick presets 0.1, 0.5, 1, 5 MEC).",
+            "Check the estimated net receive amount and paste the recipient wallet address with no leading or trailing spaces."
           ]
         },
         {
           heading: "Stage 3 — Send MEC to the Merchant Address",
           bullets: [
-            "Copy the merchant MEC address or scan the QR code shown during checkout.",
-            "Send the exact MEC amount matching your swap request.",
-            "Keep your transfer record ready."
+            "Copy the merchant MEC address or scan the QR code shown on the cashier.",
+            "Send the matching MEC amount; for test-network walkthroughs, the Web3 / Testnet tab (mechain_400-1) and Faucet address are available."
           ]
         },
         {
-          heading: "Stage 4 — Paste / Enter MEC Transfer Tx Hash",
+          heading: "Stage 4 — Tx Hash Auto-Detected, Click Refresh, or Paste / Enter Manually",
           bullets: [
-            "Copy the Tx Hash from your wallet activity or block explorer.",
-            "Paste it into the Tx Hash field so the transfer can be verified."
+            "Once your MEC transfer arrives, the Tx Hash can be auto-detected by the system.",
+            "Click Refresh to trigger a fresh check, or use Paste / type the Tx Hash manually if you prefer to enter it directly."
           ]
         },
         {
           heading: "Stage 5 — Confirm & Receive USDT / USDC",
           bullets: [
-            "Click confirm once all fields and Tx Hash are filled.",
-            "Wait for MEC verification and USDT / USDC delivery to your BEP-20 address."
+            "Click Confirm & Process Transaction once the MEC amount, destination address, and Tx Hash are ready.",
+            "Save your Order ID to monitor status or restore your receipt until USDT / USDC is received."
           ]
         }
       ]
@@ -1394,11 +1404,15 @@
       const rate = Math.max(0, parseFloat(document.getElementById("simRateUsd").value) || 0);
       const token = document.getElementById("simToken").value || "USDT";
 
-      const est = Math.max(0, mec * rate);
+      const grossUsd = mec * rate;
+      const netUsd = Math.max(0, grossUsd * (1 - 0.06));
 
       const mecEl = document.getElementById("outMec");
+      const grossEl = document.getElementById("outGross");
+      const netEl = document.getElementById("outNet");
       if (mecEl) mecEl.textContent = `${mec} MEC`;
-      document.getElementById("outNet").textContent = `${est.toFixed(4)} ${token}`;
+      if (grossEl) grossEl.textContent = `${grossUsd.toFixed(4)} USD`;
+      if (netEl) netEl.textContent = `${netUsd.toFixed(4)} ${token}`;
     }
 
     async function copyMerchantAddr() {
