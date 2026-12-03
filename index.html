@@ -2975,9 +2975,10 @@
                   </span>
                 </div>
                 <div class="hash-row" style="margin-top: 10px;">
-                  <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
-                  <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
-                </div>
+  <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
+  <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
+  <button type="button" id="refreshJalur2PageBtn" class="btn-copy" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshJalur2PageBtnText">Refresh</span></button>
+</div>
               </div>
             </div>
           </div>
@@ -3387,7 +3388,7 @@
         jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
         jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
         jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
-        jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu tempel <strong>Tx Hash asli (64 hex)</strong> untuk verifikasi.",
+        jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu klik refresh <strong>Tx Hash asli (64 hex)</strong> akan terdeteksi otomatis.",
         jalur2MerchantLabel: "Alamat Merchant Mainnet",
         jalur2MainnetChainId: "Mainnet Chain ID",
         jalur2MainnetExplorer: "Block Explorer",
@@ -3655,7 +3656,7 @@
         jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
         jalur2MainnetTitle: "Meta Earth Mainnet",
         jalur2MainnetDescPrefix: "<strong>Mainnet (",
-        jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and paste a <strong>real Tx Hash (64 hex)</strong> for verification.",
+        jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and click refresh. The valid <strong>Tx Hash (64 hex)</strong> will be detected automatically.",
         jalur2MerchantLabel: "Mainnet Merchant Address",
         jalur2MainnetChainId: "Mainnet Chain ID",
         jalur2MainnetExplorer: "Block Explorer",
