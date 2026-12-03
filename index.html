@@ -6322,9 +6322,9 @@
       showReceipt(receiptData);
       updateSavedTargetCaption();
 
-      if (!isMainnetMode && webhookSuccess && isSheetsConfigured()) {
-        startStatusPolling(orderId);
-      }
+      if (webhookSuccess && isSheetsConfigured()) {
+  startStatusPolling(orderId);
+}
 
       payBtn.disabled = false;
       payBtn.textContent = prevBtnText;
@@ -6434,9 +6434,9 @@
       if (!isSheetsConfigured() || !orderId) return;
 
       let attempts = 0;
-      const maxAttempts = 60;
+      const maxAttempts = 120;
 
-      statusPollTimer = setInterval(async () => {
+      const checkOnce = async () => {
         attempts += 1;
         if (attempts > maxAttempts) {
           stopStatusPolling();
@@ -6450,18 +6450,35 @@
         const remoteToken = String(remote.token || "").trim();
 
         if (isCompletedOrderStatus(remoteStatus, remoteToken)) {
+          const resolvedToken =
+            remoteToken ||
+            (currentOrderContext && currentOrderContext.voucherToken) ||
+            t("receiptTokenFallback");
+
           const updated = updateOrderInHistory(orderId, {
             orderStatus: "SELESAI",
-            voucherToken: remoteToken || t("receiptTokenFallback"),
+            voucherToken: resolvedToken,
             syncText: t("syncVerifiedSent")
           });
-          if (updated && currentOrderContext && currentOrderContext.orderId === orderId) {
-            currentOrderContext = { ...currentOrderContext, ...updated };
-            showReceipt(currentOrderContext);
+
+          if (updated) {
+            if (!currentOrderContext || currentOrderContext.orderId === orderId) {
+              currentOrderContext = {
+                ...(currentOrderContext || updated),
+                ...updated,
+                orderStatus: "SELESAI",
+                voucherToken: resolvedToken
+              };
+              showReceipt(currentOrderContext);
+            }
+            renderOrderHistory();
           }
           stopStatusPolling();
         }
-      }, 5000);
+      };
+
+      checkOnce();
+      statusPollTimer = setInterval(checkOnce, 5000);
     }
 
     function renderReceiptHtml(data) {
