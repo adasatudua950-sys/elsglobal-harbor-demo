@@ -56,7 +56,138 @@
       -webkit-touch-callout: none;
     }
 
-    .input, .select, code.addr {
+    /* Custom ElsGlobal Dropdown */
+    .eg-dd {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .eg-dd-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(150deg, rgba(18, 31, 51, 0.96), rgba(13, 22, 36, 0.96));
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .eg-dd-btn:hover,
+    .eg-dd.open .eg-dd-btn {
+      border-color: var(--cyan);
+      background: linear-gradient(150deg, rgba(23, 39, 64, 0.98), rgba(16, 30, 48, 0.98));
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .eg-dd-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .eg-dd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan-bright);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      flex-shrink: 0;
+    }
+
+    .eg-dd-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--cyan);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .eg-dd.open .eg-dd-chevron {
+      transform: rotate(180deg);
+    }
+
+    .eg-dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: linear-gradient(165deg, rgba(18, 31, 51, 0.99), rgba(10, 18, 30, 0.99));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65), 0 0 22px rgba(34, 211, 238, 0.16);
+    }
+
+    .eg-dd.open .eg-dd-menu {
+      display: block;
+    }
+
+    .eg-dd-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .eg-dd-option:hover {
+      background: rgba(34, 211, 238, 0.12);
+      color: #ffffff;
+      border-color: rgba(34, 211, 238, 0.28);
+    }
+
+    .eg-dd-option.selected {
+      background: rgba(34, 211, 238, 0.18);
+      color: var(--cyan-bright);
+      border-color: var(--border-strong);
+      font-weight: 700;
+    }
+
+    .eg-dd-option small {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .eg-dd-option.selected small {
+      color: var(--cyan);
+    }
+
+    .input, .select, .eg-dd-btn, code.addr {
       -webkit-user-select: text;
       -moz-user-select: text;
       -ms-user-select: text;
@@ -1052,11 +1183,29 @@
         </div>
 
         <div class="field">
-          <label for="simToken" data-i18n="lblTokenOut">Stablecoin Tujuan</label>
-          <select id="simToken" class="select" onchange="recalcSim()">
-            <option value="USDT">USDT</option>
-            <option value="USDC">USDC</option>
-          </select>
+          <label for="tokenDropdownBtn" data-i18n="lblTokenOut">Stablecoin Tujuan</label>
+          <div class="eg-dd" id="tokenDropdown">
+            <input type="hidden" id="simToken" value="USDT" />
+            <button type="button" id="tokenDropdownBtn" class="eg-dd-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleTokenDropdown(event)">
+              <span class="eg-dd-val">
+                <span id="tokenSelectedLabel">USDT</span>
+                <span class="eg-dd-badge" id="tokenSelectedBadge">Tether</span>
+              </span>
+              <svg class="eg-dd-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="5 8 10 13 15 8"></polyline>
+              </svg>
+            </button>
+            <div class="eg-dd-menu" role="listbox" id="tokenDropdownMenu">
+              <button type="button" class="eg-dd-option selected" data-value="USDT" role="option" aria-selected="true" onclick="selectTokenOption('USDT')">
+                <span><strong>USDT</strong> <small data-i18n="optUsdtSub">Tether USD</small></span>
+                <span class="eg-dd-badge">Stablecoin</span>
+              </button>
+              <button type="button" class="eg-dd-option" data-value="USDC" role="option" aria-selected="false" onclick="selectTokenOption('USDC')">
+                <span><strong>USDC</strong> <small data-i18n="optUsdcSub">USD Coin</small></span>
+                <span class="eg-dd-badge">Stablecoin</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1066,7 +1215,7 @@
           <div class="stat-val cyan" id="outMec">0.5 MEC</div>
         </div>
         <div>
-          <div class="stat-label" data-i18n="statGross">Nilai Estimasi (USD)</div>
+          <div class="stat-label" data-i18n="statGross">Nilai Perkiraan (USD)</div>
           <div class="stat-val" id="outGross">4.9900 USD</div>
         </div>
         <div>
@@ -1191,8 +1340,10 @@
         lblRateUsd: "Acuan Nilai 1 MEC (USD)",
         rateHint: "Masukkan angka sesuai keinginan, misal 10 untuk perhitungan.",
         lblTokenOut: "Stablecoin Tujuan",
+        optUsdtSub: "Tether USD",
+        optUsdcSub: "USD Coin",
         statMec: "MEC Ditukar",
-        statGross: "Nilai Estimasi (USD)",
+        statGross: "Nilai Perkiraan (USD)",
         statEst: "Perkiraan Terima Bersih",
         calcNote: "Catatan: Estimasi terima bersih menghitung selisih buffer/biaya dari nilai USD acuan. Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.",
         checkTitle: "Checklist Keamanan & Kendala Umum",
@@ -1251,6 +1402,8 @@
         lblRateUsd: "Reference Value per 1 MEC (USD)",
         rateHint: "Enter any number you want, for example 10 for calculation.",
         lblTokenOut: "Target Stablecoin",
+        optUsdtSub: "Tether USD",
+        optUsdcSub: "USD Coin",
         statMec: "MEC Swapped",
         statGross: "Estimated Value (USD)",
         statEst: "Estimated Asset Received",
@@ -1436,6 +1589,58 @@
         }, 1600);
       }
     }
+
+    function toggleTokenDropdown(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById("tokenDropdown");
+      const btn = document.getElementById("tokenDropdownBtn");
+      if (!dd || !btn) return;
+      const isOpen = dd.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+
+    function selectTokenOption(val) {
+      const token = val === "USDC" ? "USDC" : "USDT";
+      const hidden = document.getElementById("simToken");
+      const labelEl = document.getElementById("tokenSelectedLabel");
+      const badgeEl = document.getElementById("tokenSelectedBadge");
+      const dd = document.getElementById("tokenDropdown");
+      const btn = document.getElementById("tokenDropdownBtn");
+
+      if (hidden) hidden.value = token;
+      if (labelEl) labelEl.textContent = token;
+      if (badgeEl) badgeEl.textContent = token === "USDT" ? "Tether" : "USD Coin";
+
+      document.querySelectorAll("#tokenDropdownMenu .eg-dd-option").forEach((opt) => {
+        const matched = opt.getAttribute("data-value") === token;
+        opt.classList.toggle("selected", matched);
+        opt.setAttribute("aria-selected", matched ? "true" : "false");
+      });
+
+      if (dd) dd.classList.remove("open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      recalcSim();
+    }
+
+    document.addEventListener("click", function (e) {
+      const dd = document.getElementById("tokenDropdown");
+      const btn = document.getElementById("tokenDropdownBtn");
+      if (dd && !dd.contains(e.target)) {
+        dd.classList.remove("open");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        const dd = document.getElementById("tokenDropdown");
+        const btn = document.getElementById("tokenDropdownBtn");
+        if (dd && dd.classList.contains("open")) {
+          dd.classList.remove("open");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+      }
+    });
 
     // Initialize
     renderStepDetail();
