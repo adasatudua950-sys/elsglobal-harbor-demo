@@ -2862,6 +2862,14 @@
               <span id="lblSumToken">Jumlah Penukaran MEC:</span>
               <strong id="sumToken" style="color: var(--accent);">-</strong>
             </div>
+            <div id="rowSumNetworkFee" class="summary-row hidden-ui">
+              <span id="lblSumNetworkFee">Biaya Layanan Jaringan:</span>
+              <strong id="sumNetworkFee" style="color: #fcd34d;">-</strong>
+            </div>
+            <div id="rowSumTotalMec" class="summary-row hidden-ui">
+              <span id="lblSumTotalMec">Total MEC Dikirim:</span>
+              <strong id="sumTotalMec" style="color: var(--accent);">-</strong>
+            </div>
             <div id="rowSumNetStablecoin" class="summary-row hidden-ui">
               <span id="lblSumNetStablecoin">Item diterima:</span>
               <strong id="sumNetStablecoin" style="color: #6ee7b7;">9.3624 USDT</strong>
@@ -3328,7 +3336,7 @@
         swapDestHintInvalid: "⚠ Masukkan alamat me1... (ME Network) atau 0x... 42 hex (BEP-20)",
         swapReceivePrefix: "Terima Bersih",
         lblSumNetEwallet: "E-wallet diterima:",
-        lblSumNetStablecoin: "Aset diterima:",
+        lblSumNetStablecoin: "Terima bersih tanpa potongan:",
         lblSumProductReceived: "Item diterima:",
         swapOrderPrefix: "Tukar",
         swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
@@ -3596,7 +3604,7 @@
         swapDestHintInvalid: "⚠ Enter a me1... (ME Network) or 0x... 42-hex (BEP-20) address",
         swapReceivePrefix: "Net Receive",
         lblSumNetEwallet: "Received e-wallet:",
-        lblSumNetStablecoin: "Received asset:",
+        lblSumNetStablecoin: "Net received without deductions:",
         lblSumProductReceived: "Received item:",
         swapOrderPrefix: "Swap",
         swapMissingMecTitle: "Minimum Swap 0.1 MEC",
@@ -4540,15 +4548,19 @@
     }
 
     function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
-      const mecQty = Math.max(0, Number(mecAmountInput) || 0);
-      const grossUsd = mecQty * mecUsdPrice;
-      const feeUsd = grossUsd * bufferRate;
-      const netStablecoin = Math.max(0, grossUsd - feeUsd);
+      const swapMecQty = Math.max(0, Number(mecAmountInput) || 0);
+      const networkFeeMec = swapMecQty * bufferRate;
+      const totalMecToSend = swapMecQty + networkFeeMec;
+      const netStablecoinVal = swapMecQty * mecUsdPrice;
+      const feeUsdVal = networkFeeMec * mecUsdPrice;
+
       return {
-        mecQty: Number(mecQty.toFixed(4)).toString(),
-        grossUsd: grossUsd.toFixed(4),
-        feeUsd: feeUsd.toFixed(4),
-        netStablecoin: netStablecoin.toFixed(4)
+        swapMecQty: Number(swapMecQty.toFixed(4)).toString(),
+        networkFeeMec: Number(networkFeeMec.toFixed(4)).toString(),
+        mecQty: Number(totalMecToSend.toFixed(4)).toString(),
+        grossUsd: netStablecoinVal.toFixed(4),
+        feeUsd: feeUsdVal.toFixed(4),
+        netStablecoin: netStablecoinVal.toFixed(4)
       };
     }
 
@@ -5458,13 +5470,13 @@
     }
 
     function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
-      if (isStablecoinMode) {
-        return {
-          selectedLabel: currentLang === "en" ? "Selected asset:" : "Aset dipilih:",
-          receivedLabel: currentLang === "en" ? "Received asset:" : "Aset diterima:",
-          receivedHero: currentLang === "en" ? "Received asset" : "Aset diterima"
-        };
-      }
+  if (isStablecoinMode) {
+    return {
+      selectedLabel: currentLang === "en" ? "Selected asset:" : "Aset dipilih:",
+      receivedLabel: currentLang === "en" ? "Net received without deductions:" : "Terima bersih tanpa potongan:",
+      receivedHero: currentLang === "en" ? "Net received without deductions" : "Terima bersih tanpa potongan"
+    };
+  }
       if (isEwalletProduct(productObj, productNameStr)) {
         return {
           selectedLabel: currentLang === "en" ? "Selected e-wallet:" : "E-wallet dipilih:",
@@ -5538,14 +5550,31 @@
         toggleRow("rowSumMecIdr", false);
         toggleRow("rowSumSwapNetwork", true);
         toggleRow("rowSumToken", true);
+        toggleRow("rowSumNetworkFee", true);
+        toggleRow("rowSumTotalMec", true);
         toggleRow("rowSumNetStablecoin", true);
+
+        const feeLblEl = document.getElementById("lblSumNetworkFee");
+        if (feeLblEl) {
+          feeLblEl.textContent = currentLang === "en"
+            ? "Network Service Fee:"
+            : "Biaya Layanan Jaringan:";
+        }
+        const totalLblEl = document.getElementById("lblSumTotalMec");
+        if (totalLblEl) {
+          totalLblEl.textContent = currentLang === "en"
+            ? "Total MEC to Send:"
+            : "Total MEC Dikirim:";
+        }
 
         document.getElementById("sumProduct").textContent = `${t("swapOrderPrefix")} ${sym} → ${selectedStablecoinAsset}`;
         const swapNetValEl = document.getElementById("sumSwapNetwork");
         if (swapNetValEl) swapNetValEl.textContent = netName;
         const swapNetLblEl = document.getElementById("lblSumNetStablecoin");
         if (swapNetLblEl) swapNetLblEl.textContent = dynCat.receivedLabel;
-        document.getElementById("sumToken").textContent = `${swapCalc.mecQty} ${sym}`;
+        document.getElementById("sumToken").textContent = `${swapCalc.swapMecQty} ${sym}`;
+        document.getElementById("sumNetworkFee").textContent = `${swapCalc.networkFeeMec} ${sym}`;
+        document.getElementById("sumTotalMec").textContent = `${swapCalc.mecQty} ${sym}`;
         document.getElementById("sumNetStablecoin").textContent = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
 
         const previewEl = document.getElementById("swapNetReceivePreview");
@@ -5557,6 +5586,8 @@
         const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
 
         toggleRow("rowSumSwapNetwork", false);
+        toggleRow("rowSumNetworkFee", false);
+        toggleRow("rowSumTotalMec", false);
         toggleRow("rowSumPriceIdr", true);
         toggleRow("rowSumUsdIdr", true);
         toggleRow("rowSumMecIdr", true);
