@@ -5101,8 +5101,8 @@
           ? `Last Transaction Hash • ${netLabel}`
           : `Hash Transaksi Terakhir • ${netLabel}`;
         detailEl.textContent = currentLang === "en"
-          ? `Monitoring ${netLabel} merchant wallet (${LOCKED_MERCHANT_ADDRESS}). Paste or submit a Tx Hash to record your latest hash.`
-          : `Memantau wallet utama ${netLabel} (${LOCKED_MERCHANT_ADDRESS}). Tempel atau proses Tx Hash untuk mencatat hash terakhir Anda.`;
+          ? `Monitoring primary Mainnet (me-chain) wallet (${LOCKED_MERCHANT_ADDRESS}). Refresh or Paste Tx Hash to record your latest hash.`
+: `Memantau wallet utama Mainnet (me-chain) (${LOCKED_MERCHANT_ADDRESS}). Refresh atau Tempel Tx Hash untuk mencatat hash terakhir Anda.`;
         if (senderRow) senderRow.classList.add("hidden-ui");
         if (hashRow) hashRow.classList.add("hidden-ui");
       }
