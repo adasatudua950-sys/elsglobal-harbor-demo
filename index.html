@@ -2898,7 +2898,7 @@
                   <div class="hash-row">
                     <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)" oninput="handleManualTxHashInput(this)" />
                     <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
-                    <button id="refreshPageBtn" class="btn-copy" type="button" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
+                    <button id="refreshPageBtn" class="btn-copy" type="button" onclick="refreshFullPage(this)" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
                   </div>
                 </div>
               </div>
@@ -2977,7 +2977,7 @@
                 <div class="hash-row" style="margin-top: 10px;">
   <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
   <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
-  <button type="button" id="refreshJalur2PageBtn" class="btn-copy" onclick="refreshFullPage()" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshJalur2PageBtnText">Refresh</span></button>
+  <button type="button" id="refreshJalur2PageBtn" class="btn-copy" onclick="refreshFullPage(this)" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshJalur2PageBtnText">Refresh</span></button>
 </div>
               </div>
             </div>
@@ -5010,10 +5010,53 @@
       return null;
     }
 
-    function refreshFullPage() {
-      stopStatusPolling();
-      stopIncomingMecWatcher();
-      window.location.reload();
+    async function refreshFullPage(btnEl) {
+      const savedScrollY = window.scrollY;
+      const keepMethod = activePaymentMethod;
+      const keepJalur2Net = activeJalur2Network;
+      const keepStablecoin = isStablecoinMode;
+
+      if (btnEl) btnEl.disabled = true;
+
+      try {
+        syncMecPriceByUtc();
+        await fetchLiveUsdToIdr(true);
+
+        if (keepMethod === "mepass") {
+          await scanIncomingMecNow(true);
+        } else if (keepMethod === "web3") {
+          setJalur2Network(keepJalur2Net);
+          if (!isIncomingTxLocked || !detectedIncomingTxHash) {
+            await pollIncomingTxInBackground();
+          }
+        }
+
+        if (currentOrderContext && currentOrderContext.orderId) {
+          const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId);
+          if (remote && remote.found) {
+            const isDone = isCompletedOrderStatus(remote.status, remote.token);
+            const tokenText = String(remote.token || "").trim();
+            const patched = updateOrderInHistory(currentOrderContext.orderId, {
+              orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
+              voucherToken: tokenText || currentOrderContext.voucherToken || "",
+              syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
+            });
+            if (patched) {
+              currentOrderContext = { ...currentOrderContext, ...patched };
+              showReceipt(currentOrderContext);
+            }
+          }
+        }
+
+        isStablecoinMode = keepStablecoin;
+        updateSummary();
+        renderOrderHistory();
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: savedScrollY, behavior: "instant" });
+        });
+      }
     }
 
     // On-chain incoming transfer watcher (shows only the latest user transaction hash)
@@ -5140,7 +5183,7 @@
     async function fetchRecentIncomingTransfers() {
       const merchantLower = getMerchantAddress().toLowerCase();
       const faucetLower = TESTNET_FAUCET_ADDRESS.toLowerCase();
-      const isMainnetCtx = isMainnetModeGlobal();
+      const isMainnetCtx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
       const targetSet = new Set(isMainnetCtx ? [merchantLower] : [merchantLower, faucetLower]);
       const restBase = isMainnetCtx
         ? "https://api.mec.me"
@@ -5194,6 +5237,96 @@
       return null;
     }
 
+    const USED_TX_HASHES_KEY = "elsglobal_used_tx_hashes_v1";
+    let isBaselineSeeded = false;
+
+    function getUsedTxHashSet() {
+      try {
+        const raw = safeStorageGet(window.localStorage, USED_TX_HASHES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(h => normalizeTxHashInput(h).toUpperCase()) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markTxHashAsUsed(hash) {
+      const clean = normalizeTxHashInput(hash).toUpperCase();
+      if (!clean) return;
+      const set = getUsedTxHashSet();
+      set.add(clean);
+      safeStorageSet(window.localStorage, USED_TX_HASHES_KEY, JSON.stringify(Array.from(set).slice(-200)));
+    }
+
+    async function seedExistingIncomingHashes() {
+      const merchantAddr = getMerchantAddress();
+      const endpoints = [
+        `https://api.mec.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`,
+        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
+        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`
+      ];
+
+      for (const ep of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        try {
+          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data?.tx_responses)) {
+            for (const resp of data.tx_responses) {
+              const h = normalizeTxHashInput(resp?.txhash).toUpperCase();
+              if (h) seenIncomingTxSet.add(h);
+            }
+          }
+        } catch (e) {
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      isBaselineSeeded = true;
+    }
+
+    async function pollIncomingTxInBackground() {
+      if (document.hidden) return;
+      if (!isBaselineSeeded) return;
+      if (isIncomingTxLocked && detectedIncomingTxHash) {
+        stopIncomingMecWatcher();
+        return;
+      }
+
+      const mainInput = document.getElementById("manualTxHash");
+      const jalur2Input = document.getElementById("jalur2TxHash");
+      const userTypedManual =
+        (mainInput && mainInput.value.trim() && mainInput.dataset.autoDetected !== "1") ||
+        (jalur2Input && jalur2Input.value.trim() && jalur2Input.dataset.autoDetected !== "1");
+      if (userTypedManual) return;
+
+      const found = await fetchRecentIncomingTransfers();
+      if (found && found.txHash) {
+        const candidateHash = normalizeTxHashInput(found.txHash).toUpperCase();
+        if (!candidateHash || getUsedTxHashSet().has(candidateHash)) return;
+
+        detectedIncomingTxHash = candidateHash;
+        detectedRecipientAddress = found.recipient || "";
+        if (found.sender && !detectedSenderAddress) {
+          detectedSenderAddress = found.sender;
+        }
+        isIncomingTxLocked = true;
+
+        if (mainInput) {
+          mainInput.value = candidateHash;
+          mainInput.dataset.autoDetected = "1";
+        }
+        if (jalur2Input) {
+          jalur2Input.value = candidateHash;
+          jalur2Input.dataset.autoDetected = "1";
+        }
+        renderWatcherState(true);
+        stopIncomingMecWatcher();
+      }
+    }
+
     async function scanIncomingMecNow(forceUnlock = false) {
       const manualInput = document.getElementById("manualTxHash");
       const currentManualVal = (manualInput?.value || "").trim();
@@ -5213,24 +5346,31 @@
 
       const found = await fetchRecentIncomingTransfers();
       if (found && found.txHash) {
-        detectedIncomingTxHash = found.txHash;
-        detectedRecipientAddress = found.recipient || "";
-        if (found.sender) {
-          detectedSenderAddress = found.sender;
-        }
-        isIncomingTxLocked = true;
+        const candidateHash = normalizeTxHashInput(found.txHash).toUpperCase();
+        if (!getUsedTxHashSet().has(candidateHash)) {
+          detectedIncomingTxHash = candidateHash;
+          detectedRecipientAddress = found.recipient || "";
+          if (found.sender) {
+            detectedSenderAddress = found.sender;
+          }
+          isIncomingTxLocked = true;
 
-        const jalur2Input = document.getElementById("jalur2TxHash");
-        if (manualInput) {
-          manualInput.value = found.txHash;
-          manualInput.dataset.autoDetected = "1";
+          const jalur2Input = document.getElementById("jalur2TxHash");
+          if (manualInput) {
+            manualInput.value = candidateHash;
+            manualInput.dataset.autoDetected = "1";
+          }
+          if (jalur2Input) {
+            jalur2Input.value = candidateHash;
+            jalur2Input.dataset.autoDetected = "1";
+          }
+          stopIncomingMecWatcher();
+          renderWatcherState(true);
+          return;
         }
-        if (jalur2Input) {
-          jalur2Input.value = found.txHash;
-          jalur2Input.dataset.autoDetected = "1";
-        }
-        renderWatcherState(true);
-      } else if (detectedIncomingTxHash || currentManualVal) {
+      }
+
+      if (detectedIncomingTxHash || currentManualVal) {
         if (!detectedIncomingTxHash && currentManualVal) {
           detectedIncomingTxHash = currentManualVal;
         }
@@ -5243,14 +5383,14 @@
 
     function startIncomingMecWatcher() {
       stopIncomingMecWatcher();
-      const manualInput = document.getElementById("manualTxHash");
-      if (manualInput) {
-        manualInput.value = "";
-        manualInput.dataset.autoDetected = "0";
+      if (isIncomingTxLocked && detectedIncomingTxHash) {
+        renderWatcherState(true);
+        return;
       }
-      detectedIncomingTxHash = "";
-      isIncomingTxLocked = false;
       renderWatcherState(false);
+      incomingWatcherTimer = setInterval(() => {
+        pollIncomingTxInBackground();
+      }, 4000);
     }
 
     function stopIncomingMecWatcher() {
@@ -5580,13 +5720,16 @@
           syncWalletConnectionFromProvider();
           syncMecPriceByUtc();
           fetchLiveUsdToIdr(false);
-          if (activePaymentMethod === "mepass" && !isIncomingTxLocked) {
-            scanIncomingMecNow(false);
+          if (!isIncomingTxLocked) {
+            pollIncomingTxInBackground();
           }
         }
       });
       window.addEventListener("focus", () => {
         syncWalletConnectionFromProvider();
+        if (!isIncomingTxLocked) {
+          pollIncomingTxInBackground();
+        }
       });
     }
 
@@ -6064,6 +6207,26 @@
         return;
       }
 
+      if (getUsedTxHashSet().has(txHash.toUpperCase())) {
+        showElsAlert(
+          t("invalidHashTitle"),
+          currentLang === "en"
+            ? "This Tx Hash has already been used in a previous transaction. Please use a new transfer Tx Hash."
+            : "Tx Hash ini sudah pernah digunakan pada transaksi sebelumnya. Silakan gunakan Tx Hash transfer yang baru.",
+          {
+            type: "warning",
+            okLabel: t("modalFixBtn"),
+            onOk: () => {
+              const targetInput = activePaymentMethod === "web3"
+                ? document.getElementById("jalur2TxHash")
+                : document.getElementById("manualTxHash");
+              if (targetInput) targetInput.focus();
+            }
+          }
+        );
+        return;
+      }
+
       const payBtn = document.getElementById("payBtn");
       const prevBtnText = payBtn.textContent;
       payBtn.disabled = true;
@@ -6177,6 +6340,7 @@
         explorerBase: explorerLinkBase
       };
 
+      markTxHashAsUsed(txHash);
       currentOrderContext = receiptData;
       saveOrderToHistory(receiptData);
       showReceipt(receiptData);
@@ -6272,8 +6436,7 @@
       }
       updateFlowStepperState(null);
       if (activePaymentMethod === "mepass") {
-        renderWatcherState(false);
-        scanIncomingMecNow(false);
+        startIncomingMecWatcher();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -6743,13 +6906,15 @@
         stopStatusPolling();
         stopIncomingMecWatcher();
       });
-      setPaymentMethod("mepass");
       applyLanguageUi();
       renderOrderHistory();
       updateSavedTargetCaption();
       restoreConnectedWallet();
       fetchLiveUsdToIdr(false);
       scheduleAutomaticRateSync();
+      seedExistingIncomingHashes().then(() => {
+        setPaymentMethod("mepass");
+      });
       hideElsSplashScreen();
     })();
   </script>
