@@ -5202,54 +5202,44 @@
       const faucetLower = TESTNET_FAUCET_ADDRESS.toLowerCase();
       const isMainnetCtx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
       const targetSet = new Set(isMainnetCtx ? [merchantLower] : [merchantLower, faucetLower]);
-      const restBase = isMainnetCtx
-        ? "https://api.mec.me"
-        : "https://beta-hub-1317.explorer-testnet.me";
 
       const endpoints = isMainnetCtx
         ? [
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`,
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`),
+            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`),
+            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15`)
           ]
         : [
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}`,
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`,
-            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}`,
+            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`,
+            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
           ];
 
       for (const ep of endpoints) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        try {
-          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
-          if (!res.ok) continue;
-          const data = await res.json();
+        const out = await fetchJsonWithTimeout(ep, 3500);
+        if (!out.ok || !out.data) continue;
+        const data = out.data;
 
-          if (Array.isArray(data?.tx_responses)) {
-            for (let i = 0; i < data.tx_responses.length; i++) {
-              const resp = data.tx_responses[i];
-              const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
-              const hash = normalizeTxHashInput(resp?.txhash).toUpperCase();
-              if (!hash || Number(resp?.code ?? 0) !== 0) continue;
+        if (Array.isArray(data?.tx_responses)) {
+          for (let i = 0; i < data.tx_responses.length; i++) {
+            const resp = data.tx_responses[i];
+            const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
+            const hash = normalizeTxHashInput(resp?.txhash).toUpperCase();
+            if (!hash || Number(resp?.code ?? 0) !== 0) continue;
 
-              const parsed = extractSenderAndRecipientFromTx(txItem, resp, targetSet);
-              if (!parsed || !parsed.recipient) continue;
+            const parsed = extractSenderAndRecipientFromTx(txItem, resp, targetSet);
+            if (!parsed || !parsed.recipient) continue;
 
-              if (!seenIncomingTxSet.has(hash)) {
-                seenIncomingTxSet.add(hash);
-                return {
-                  txHash: hash,
-                  sender: parsed.sender || "",
-                  recipient: parsed.recipient,
-                  isFaucet: parsed.recipient === faucetLower
-                };
-              }
+            if (!seenIncomingTxSet.has(hash)) {
+              seenIncomingTxSet.add(hash);
+              return {
+                txHash: hash,
+                sender: parsed.sender || "",
+                recipient: parsed.recipient,
+                isFaucet: parsed.recipient === faucetLower
+              };
             }
           }
-        } catch (e) {
-        } finally {
-          clearTimeout(timer);
         }
       }
       return null;
@@ -5276,32 +5266,48 @@
       safeStorageSet(window.localStorage, USED_TX_HASHES_KEY, JSON.stringify(Array.from(set).slice(-200)));
     }
 
+    function getMainnetRestEndpoints(txPath = "") {
+      const suffix = txPath ? `/${String(txPath).replace(/^\/+/, "")}` : "?order_by=ORDER_BY_DESC&pagination.limit=15";
+      return [
+        `https://api.mec.me/cosmos/tx/v1beta1/txs${suffix}`,
+        `https://explorer.mec.me/api/cosmos/tx/v1beta1/txs${suffix}`
+      ];
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) return { ok: false, status: res.status, data: null };
+        const data = await res.json();
+        return { ok: true, status: res.status, data };
+      } catch (e) {
+        return { ok: false, status: 0, data: null, networkError: true };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function seedExistingIncomingHashes() {
       const merchantAddr = getMerchantAddress();
       const endpoints = [
-        `https://api.mec.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(merchantAddr)}`,
+        ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(merchantAddr)}`),
         `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}`,
         `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(merchantAddr)}`
       ];
 
-      for (const ep of endpoints) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
-        try {
-          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (Array.isArray(data?.tx_responses)) {
-            for (const resp of data.tx_responses) {
+      await Promise.allSettled(
+        endpoints.map(async (ep) => {
+          const out = await fetchJsonWithTimeout(ep, 3200);
+          if (out.ok && Array.isArray(out.data?.tx_responses)) {
+            for (const resp of out.data.tx_responses) {
               const h = normalizeTxHashInput(resp?.txhash).toUpperCase();
               if (h) seenIncomingTxSet.add(h);
             }
           }
-        } catch (e) {
-        } finally {
-          clearTimeout(timer);
-        }
-      }
+        })
+      );
       isBaselineSeeded = true;
     }
 
@@ -6992,8 +6998,11 @@
       restoreConnectedWallet();
       fetchLiveUsdToIdr(false);
       scheduleAutomaticRateSync();
+      setPaymentMethod("mepass");
       seedExistingIncomingHashes().then(() => {
-        setPaymentMethod("mepass");
+        if (!isIncomingTxLocked && !document.hidden && activePaymentMethod === "mepass") {
+          pollIncomingTxInBackground();
+        }
       });
       hideElsSplashScreen();
     })();
