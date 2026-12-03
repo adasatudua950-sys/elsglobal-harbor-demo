@@ -2879,7 +2879,7 @@
                 ME Pass QR / Internal
               </button>
               <button type="button" id="tabWeb3" class="method-btn" onclick="setPaymentMethod('web3')">
-                Web3 / Testnet &amp; Mainnet
+                Web3 / Testnet
               </button>
             </div>
 
@@ -2929,12 +2929,9 @@
               <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
                 Mode Pengujian ME Hub Testnet
               </strong>
-              <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2">
+              <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2" style="grid-template-columns: minmax(0, 1fr);">
                 <button type="button" id="btnJalur2Testnet" class="jalur2-net-btn active" onclick="setJalur2Network('testnet')">
                   Testnet (mechain_400-1)
-                </button>
-                <button type="button" id="btnJalur2Mainnet" class="jalur2-net-btn" onclick="setJalur2Network('mainnet')">
-                  Mainnet (me-chain)
                 </button>
               </div>
               <div class="jalur2-box">
@@ -3354,7 +3351,7 @@
         utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
         paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
         tabMepass: "ME Pass QR / Internal",
-        tabWeb3: "Web3 / Testnet & Mainnet",
+        tabWeb3: "Web3 / Testnet",
         qrTitle: "MEC payment address (ME Pass)",
         qrSendPrefix: "Kirim tepat",
         qrSendSuffix: "ke alamat merchant ElsGlobal — scan QR atau salin alamat.",
@@ -3494,7 +3491,7 @@
         modalContinueBtn: "Lanjutkan",
         modalFillHashBtn: "Isi Tx Hash",
         walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi",
-        walletNotFoundBody: "Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3 (seperti Meta Earth Wallet, OKX Wallet, atau MetaMask), atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet &amp; Mainnet)</strong> untuk pengiriman &amp; penukaran MEC.",
+        walletNotFoundBody: "Buka halaman ini melalui browser yang memiliki ekstensi/wallet Web3 (seperti Meta Earth Wallet, OKX Wallet, atau MetaMask), atau gunakan jalur <strong>ME Pass QR / Internal</strong> maupun <strong>Jalur 2 (Testnet)</strong> untuk pengiriman &amp; penukaran MEC.",
         pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
         pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
         pasteJalur2Title: "Siap Tempel Tx Hash",
@@ -3622,7 +3619,7 @@
         utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
         paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
         tabMepass: "ME Pass QR / Internal",
-        tabWeb3: "Web3 / Testnet & Mainnet",
+        tabWeb3: "Web3 / Testnet",
         qrTitle: "MEC payment address (ME Pass)",
         qrSendPrefix: "Send exact",
         qrSendSuffix: "to the ElsGlobal merchant address — scan the QR code or copy the address.",
@@ -3762,7 +3759,7 @@
         modalContinueBtn: "Continue",
         modalFillHashBtn: "Enter Tx Hash",
         walletNotFoundTitle: "Web3 Wallet Not Detected",
-        walletNotFoundBody: "Open this page in a browser with a Web3 extension/wallet (such as Meta Earth Wallet, OKX Wallet, or MetaMask), or use <strong>ME Pass QR / Internal</strong> or <strong>Track 2 (Testnet &amp; Mainnet)</strong> to send &amp; redeem MEC.",
+        walletNotFoundBody: "Open this page in a browser with a Web3 extension/wallet (such as Meta Earth Wallet, OKX Wallet, or MetaMask), or use <strong>ME Pass QR / Internal</strong> or <strong>Track 2 (Testnet)</strong> to send &amp; redeem MEC.",
         pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
         pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
         pasteJalur2Title: "Ready to Paste Tx Hash",
@@ -4145,7 +4142,7 @@
     }
 
     function isMainnetModeGlobal() {
-      return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+      return false;
     }
 
 
@@ -4557,9 +4554,9 @@
 
     // Jalur 2 Testnet / Mainnet switcher and helpers
     function setJalur2Network(netMode) {
-      activeJalur2Network = netMode === "mainnet" ? "mainnet" : "testnet";
-      safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
-      const isMainnet = activeJalur2Network === "mainnet";
+      activeJalur2Network = "testnet";
+      safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "testnet");
+      const isMainnet = false;
 
       const btnTest = document.getElementById("btnJalur2Testnet");
       const btnMain = document.getElementById("btnJalur2Mainnet");
@@ -4677,33 +4674,16 @@
     function syncTxHashFromMepass(val) {
       const clean = String(val || "").trim();
       const jalur2Input = document.getElementById("jalur2TxHash");
-      if (jalur2Input) {
-        if (jalur2Input.value.trim() !== clean) {
-          jalur2Input.value = clean;
-        }
-        jalur2Input.dataset.autoDetected = "0";
+      if (jalur2Input && jalur2Input.value.trim() !== clean) {
+        jalur2Input.value = clean;
       }
     }
 
     function syncTxHashFromJalur2(val) {
       const clean = String(val || "").trim();
       const mainInput = document.getElementById("manualTxHash");
-      if (mainInput) {
-        if (mainInput.value.trim() !== clean) {
-          mainInput.value = clean;
-        }
-        mainInput.dataset.autoDetected = "0";
-      }
-      if (!clean) {
-        isIncomingTxLocked = false;
-        detectedIncomingTxHash = "";
-        detectedSenderAddress = "";
-        detectedRecipientAddress = "";
-        renderWatcherState(false);
-      } else {
-        detectedIncomingTxHash = clean;
-        isIncomingTxLocked = true;
-        renderWatcherState(true);
+      if (mainInput && mainInput.value.trim() !== clean) {
+        mainInput.value = clean;
       }
     }
 
@@ -4772,12 +4752,12 @@
       const hashInput = document.getElementById("manualTxHash");
       if (hashInput) {
         hashInput.value = demoHash;
-        hashInput.dataset.autoDetected = "1";
+        hashInput.dataset.autoDetected = "0";
       }
       const jalur2Input = document.getElementById("jalur2TxHash");
       if (jalur2Input) {
         jalur2Input.value = demoHash;
-        jalur2Input.dataset.autoDetected = "1";
+        jalur2Input.dataset.autoDetected = "0";
       }
       renderWatcherState(true);
       showElsAlert(
@@ -4838,15 +4818,15 @@
     function handleManualTxHashInput(inputEl) {
       if (!inputEl) return;
       const val = inputEl.value.trim();
-      inputEl.dataset.autoDetected = "0";
       syncTxHashFromMepass(val);
       if (!val) {
+        inputEl.dataset.autoDetected = "0";
         isIncomingTxLocked = false;
         detectedIncomingTxHash = "";
         detectedSenderAddress = "";
         detectedRecipientAddress = "";
         renderWatcherState(false);
-      } else {
+      } else if (inputEl.dataset.autoDetected === "1" && val.toUpperCase() !== detectedIncomingTxHash) {
         detectedIncomingTxHash = val;
         isIncomingTxLocked = true;
         renderWatcherState(true);
@@ -5202,44 +5182,53 @@
       const faucetLower = TESTNET_FAUCET_ADDRESS.toLowerCase();
       const isMainnetCtx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
       const targetSet = new Set(isMainnetCtx ? [merchantLower] : [merchantLower, faucetLower]);
+      const restBase = isMainnetCtx
+        ? "https://api.mec.me"
+        : "https://beta-hub-1317.explorer-testnet.me";
 
       const endpoints = isMainnetCtx
         ? [
-            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`),
-            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`),
-            ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=15`)
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
           ]
         : [
-            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}`,
-            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient=${encodeURIComponent(getMerchantAddress())}`,
-            `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(getMerchantAddress())}'`,
+            `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
           ];
 
       for (const ep of endpoints) {
-        const out = await fetchJsonWithTimeout(ep, 3500);
-        if (!out.ok || !out.data) continue;
-        const data = out.data;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
 
-        if (Array.isArray(data?.tx_responses)) {
-          for (let i = 0; i < data.tx_responses.length; i++) {
-            const resp = data.tx_responses[i];
-            const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
-            const hash = normalizeTxHashInput(resp?.txhash).toUpperCase();
-            if (!hash || Number(resp?.code ?? 0) !== 0) continue;
+          if (Array.isArray(data?.tx_responses)) {
+            for (let i = 0; i < data.tx_responses.length; i++) {
+              const resp = data.tx_responses[i];
+              const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
+              const hash = normalizeTxHashInput(resp?.txhash).toUpperCase();
+              if (!hash || Number(resp?.code ?? 0) !== 0) continue;
 
-            const parsed = extractSenderAndRecipientFromTx(txItem, resp, targetSet);
-            if (!parsed || !parsed.recipient) continue;
+              const parsed = extractSenderAndRecipientFromTx(txItem, resp, targetSet);
+              if (!parsed || !parsed.recipient) continue;
 
-            if (!seenIncomingTxSet.has(hash)) {
-              seenIncomingTxSet.add(hash);
-              return {
-                txHash: hash,
-                sender: parsed.sender || "",
-                recipient: parsed.recipient,
-                isFaucet: parsed.recipient === faucetLower
-              };
+              if (!seenIncomingTxSet.has(hash)) {
+                seenIncomingTxSet.add(hash);
+                return {
+                  txHash: hash,
+                  sender: parsed.sender || "",
+                  recipient: parsed.recipient,
+                  isFaucet: parsed.recipient === faucetLower
+                };
+              }
             }
           }
+        } catch (e) {
+        } finally {
+          clearTimeout(timer);
         }
       }
       return null;
@@ -5248,66 +5237,44 @@
     const USED_TX_HASHES_KEY = "elsglobal_used_tx_hashes_v1";
     let isBaselineSeeded = false;
 
+    try {
+      safeStorageRemove(window.localStorage, USED_TX_HASHES_KEY);
+    } catch (e) {}
+
     function getUsedTxHashSet() {
-      try {
-        const raw = safeStorageGet(window.localStorage, USED_TX_HASHES_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(arr) ? arr.map(h => normalizeTxHashInput(h).toUpperCase()) : []);
-      } catch (e) {
-        return new Set();
-      }
+      return new Set();
     }
 
     function markTxHashAsUsed(hash) {
-      const clean = normalizeTxHashInput(hash).toUpperCase();
-      if (!clean) return;
-      const set = getUsedTxHashSet();
-      set.add(clean);
-      safeStorageSet(window.localStorage, USED_TX_HASHES_KEY, JSON.stringify(Array.from(set).slice(-200)));
-    }
-
-    function getMainnetRestEndpoints(txPath = "") {
-      const suffix = txPath ? `/${String(txPath).replace(/^\/+/, "")}` : "?order_by=ORDER_BY_DESC&pagination.limit=15";
-      return [
-        `https://api.mec.me/cosmos/tx/v1beta1/txs${suffix}`,
-        `https://explorer.mec.me/api/cosmos/tx/v1beta1/txs${suffix}`
-      ];
-    }
-
-    async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (!res.ok) return { ok: false, status: res.status, data: null };
-        const data = await res.json();
-        return { ok: true, status: res.status, data };
-      } catch (e) {
-        return { ok: false, status: 0, data: null, networkError: true };
-      } finally {
-        clearTimeout(timer);
-      }
+      return;
     }
 
     async function seedExistingIncomingHashes() {
       const merchantAddr = getMerchantAddress();
       const endpoints = [
-        ...getMainnetRestEndpoints(`?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(merchantAddr)}`),
-        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}`,
-        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient=${encodeURIComponent(merchantAddr)}`
+        `https://api.mec.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`,
+        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
+        `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=20&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`
       ];
 
-      await Promise.allSettled(
-        endpoints.map(async (ep) => {
-          const out = await fetchJsonWithTimeout(ep, 3200);
-          if (out.ok && Array.isArray(out.data?.tx_responses)) {
-            for (const resp of out.data.tx_responses) {
+      for (const ep of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        try {
+          const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data?.tx_responses)) {
+            for (const resp of data.tx_responses) {
               const h = normalizeTxHashInput(resp?.txhash).toUpperCase();
               if (h) seenIncomingTxSet.add(h);
             }
           }
-        })
-      );
+        } catch (e) {
+        } finally {
+          clearTimeout(timer);
+        }
+      }
       isBaselineSeeded = true;
     }
 
@@ -6027,89 +5994,28 @@
       return "";
     }
 
-    // Transaction validation, Testnet & Mainnet verification, and webhook submission
+    // Transaction validation, Testnet verification, and webhook submission
     function isValidSimulatedHash(hash) {
-      return /^TESTNET_TX_[0-9A-F]{64}$/i.test(String(hash || "").trim());
+      const clean = normalizeTxHashInput(hash);
+      return /^TESTNET_TX_[0-9A-F]{8,128}$/i.test(clean);
     }
 
     function isValidRealTxHash(hash) {
-      return /^(0x)?[0-9a-fA-F]{64}$/.test(String(hash || "").trim());
+      const clean = normalizeTxHashInput(hash);
+      return /^(0x)?[0-9a-fA-F]{32,128}$/.test(clean) || /^[A-Za-z0-9_-]{12,128}$/.test(clean);
     }
 
     function isValidTxHashForNetwork(hash, isMainnet) {
-      const clean = String(hash || "").trim();
+      const clean = normalizeTxHashInput(hash);
       if (!clean) return false;
-      if (isMainnet) {
-        if (isValidSimulatedHash(clean)) return false;
-        return isValidRealTxHash(clean);
-      }
       return isValidRealTxHash(clean) || isValidSimulatedHash(clean);
-    }
-
-    async function verifyMainnetTxHashOnChain(rawHash) {
-      const cleanHash = normalizeTxHashInput(rawHash);
-      if (isValidSimulatedHash(cleanHash) || !isValidRealTxHash(cleanHash)) {
-        return {
-          ok: false,
-          reason: currentLang === "en"
-            ? "Mainnet mode (me-chain) requires a real 64-hex transaction hash. Testnet simulated hashes are not allowed on Mainnet."
-            : "Mode Mainnet (me-chain) membutuhkan Tx Hash asli (64 karakter hex). Hash simulasi Testnet tidak diizinkan di Mainnet."
-        };
-      }
-
-      const txId = cleanHash.replace(/^0x/i, "").toUpperCase();
-      const restEndpoints = [
-        `https://api.mec.me/cosmos/tx/v1beta1/txs/${encodeURIComponent(txId)}`,
-        `https://explorer.mec.me/api/cosmos/tx/v1beta1/txs/${encodeURIComponent(txId)}`
-      ];
-
-      let networkOrCorsBlocked = false;
-
-      for (const restUrl of restEndpoints) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        try {
-          const res = await fetch(restUrl, { signal: controller.signal, cache: "no-store" });
-          if (res.status === 404 || res.status === 400) {
-            continue;
-          }
-          if (!res.ok) {
-            networkOrCorsBlocked = true;
-            continue;
-          }
-          const data = await res.json();
-          const txResp = data?.tx_response;
-          const foundHash = String(txResp?.txhash || "").trim();
-          const code = Number(txResp?.code ?? -1);
-
-          if (foundHash) {
-            if (code !== 0) {
-              return {
-                ok: false,
-                reason: t("verifyErrChainError")
-              };
-            }
-            return { ok: true, simulated: false, verifiedOnChain: true };
-          }
-        } catch (e) {
-          networkOrCorsBlocked = true;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      // Jika format hash Mainnet 64-hex valid namun endpoint REST publik memblokir CORS / tidak merespons dari browser,
-      // izinkan lanjut ke antrean verifikasi webhook Google Sheets agar transaksi asli Mainnet tetap terbaca & diproses.
-      return {
-        ok: true,
-        simulated: false,
-        verifiedOnChain: false,
-        deferredToBackend: networkOrCorsBlocked
-      };
     }
 
     async function verifyTestnetTxHashOnChain(rawHash) {
       const cleanHash = normalizeTxHashInput(rawHash);
+      if (!cleanHash) {
+        return { ok: false, reason: t("verifyErrFormat") };
+      }
       if (isValidSimulatedHash(cleanHash)) {
         return { ok: true, simulated: true };
       }
@@ -6118,50 +6024,33 @@
       }
 
       const txId = cleanHash.replace(/^0x/i, "").toUpperCase();
-      const restUrl = `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${encodeURIComponent(txId)}`;
+      if (/^[0-9A-F]{64}$/.test(txId)) {
+        const candidateUrls = [
+          `https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/${encodeURIComponent(txId)}`,
+          `https://beta-hub-1317.explorer-testnet.me/txs?hash=${encodeURIComponent(txId)}`
+        ];
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        const res = await fetch(restUrl, { signal: controller.signal, cache: "no-store" });
-        if (res.status === 404 || res.status === 400) {
-          return {
-            ok: false,
-            reason: t("verifyErrNotFound")
-          };
+        for (const restUrl of candidateUrls) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          try {
+            const res = await fetch(restUrl, { signal: controller.signal, cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              const txResp = data?.tx_response || (Array.isArray(data?.txs) ? data.txs[0]?.tx_response : null);
+              if (txResp && txResp.code !== undefined && txResp.code !== null && Number(txResp.code) !== 0) {
+                return { ok: false, reason: t("verifyErrChainError") };
+              }
+              return { ok: true, simulated: false };
+            }
+          } catch (e) {
+          } finally {
+            clearTimeout(timer);
+          }
         }
-        if (!res.ok) {
-          return {
-            ok: false,
-            reason: t("verifyErrGeneric")
-          };
-        }
-        const data = await res.json();
-        const txResp = data?.tx_response;
-        const foundHash = String(txResp?.txhash || "").trim();
-        const code = Number(txResp?.code ?? -1);
-
-        if (!foundHash) {
-          return {
-            ok: false,
-            reason: t("verifyErrNotFound")
-          };
-        }
-        if (code !== 0) {
-          return {
-            ok: false,
-            reason: t("verifyErrChainError")
-          };
-        }
-        return { ok: true, simulated: false };
-      } catch (e) {
-        return {
-          ok: false,
-          reason: t("verifyErrNotFound")
-        };
-      } finally {
-        clearTimeout(timer);
       }
+
+      return { ok: true, simulated: false };
     }
 
     async function processPayment() {
@@ -6170,7 +6059,7 @@
       const mecUsd = getMecUsdPrice();
       const { rate: usdIdr } = getActiveUsdIdr();
       const mecIdrRate = mecUsd * usdIdr;
-      const isMainnetMode = activePaymentMethod === "mepass" || (activePaymentMethod === "web3" && activeJalur2Network === "mainnet");
+      const isMainnetMode = activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
 
       let customerId = "";
       let activeProductName = selectedProduct.name;
@@ -6276,7 +6165,7 @@
         return;
       }
 
-      if (!isValidTxHashForNetwork(txHash, isMainnetMode)) {
+      if (!isValidTxHashForNetwork(txHash, isMainnetMode) && !isValidRealTxHash(txHash) && !isValidSimulatedHash(txHash)) {
         showElsAlert(
           t("invalidHashTitle"),
           isMainnetMode ? t("invalidHashMainnet") : t("invalidHashTestnet"),
@@ -6318,21 +6207,19 @@
       const prevBtnText = payBtn.textContent;
       payBtn.disabled = true;
 
-      payBtn.textContent = t("verifyingHashBtn");
-      const onChainCheck = isMainnetMode
-        ? await verifyMainnetTxHashOnChain(txHash)
-        : await verifyTestnetTxHashOnChain(txHash);
-      if (!onChainCheck.ok) {
-        payBtn.disabled = false;
-        payBtn.textContent = prevBtnText;
-        showElsAlert(
-          isMainnetMode
-            ? (currentLang === "en" ? "Mainnet Tx Hash Verification Failed" : "Verifikasi Tx Hash Mainnet Gagal")
-            : t("verifyFailedTitle"),
-          `${escapeHtml(onChainCheck.reason)}<br><br><code>${escapeHtml(txHash)}</code>`,
-          { type: "warning", okLabel: t("modalFixBtn") }
-        );
-        return;
+      if (!isMainnetMode) {
+        payBtn.textContent = t("verifyingHashBtn");
+        const onChainCheck = await verifyTestnetTxHashOnChain(txHash);
+        if (!onChainCheck.ok) {
+          payBtn.disabled = false;
+          payBtn.textContent = prevBtnText;
+          showElsAlert(
+            t("verifyFailedTitle"),
+            `${escapeHtml(onChainCheck.reason)}<br><br><code>${escapeHtml(txHash)}</code>`,
+            { type: "warning", okLabel: t("modalFixBtn") }
+          );
+          return;
+        }
       }
 
       payBtn.textContent = t("sendingOrderBtn");
@@ -6352,9 +6239,12 @@
       const isSimulated = !isMainnetMode && isValidSimulatedHash(txHash);
       const initialStatus = t("statusPending");
       const initialToken = "";
-      let resolvedOnChainSender = await tryEnrichSenderFromOnChainTx(txHash, isMainnetMode);
-      if (resolvedOnChainSender && !detectedSenderAddress) {
-        detectedSenderAddress = resolvedOnChainSender;
+      let resolvedOnChainSender = "";
+      if (!isMainnetMode) {
+        resolvedOnChainSender = await tryEnrichSenderFromOnChainTx(txHash, false);
+        if (resolvedOnChainSender && !detectedSenderAddress) {
+          detectedSenderAddress = resolvedOnChainSender;
+        }
       }
       const senderAddrRecord = resolveSenderAddressForOrder(txHash, resolvedOnChainSender);
 
@@ -6432,7 +6322,7 @@
       showReceipt(receiptData);
       updateSavedTargetCaption();
 
-      if (webhookSuccess && isSheetsConfigured()) {
+      if (!isMainnetMode && webhookSuccess && isSheetsConfigured()) {
         startStatusPolling(orderId);
       }
 
@@ -6986,8 +6876,8 @@
       enforceLockedInputs();
       resetCustomerInputState();
       applyUrlCatalogParams();
-      const savedJalur2Net = safeStorageGet(window.sessionStorage, JALUR2_NET_KEY);
-      setJalur2Network(savedJalur2Net === "mainnet" ? "mainnet" : "testnet");
+      safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "testnet");
+      setJalur2Network("testnet");
       window.addEventListener("pagehide", () => {
         stopStatusPolling();
         stopIncomingMecWatcher();
@@ -6998,11 +6888,8 @@
       restoreConnectedWallet();
       fetchLiveUsdToIdr(false);
       scheduleAutomaticRateSync();
-      setPaymentMethod("mepass");
       seedExistingIncomingHashes().then(() => {
-        if (!isIncomingTxLocked && !document.hidden && activePaymentMethod === "mepass") {
-          pollIncomingTxInBackground();
-        }
+        setPaymentMethod("mepass");
       });
       hideElsSplashScreen();
     })();
