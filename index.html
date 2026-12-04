@@ -213,7 +213,7 @@
             <div class="swap-grid-2">
               <div class="field" style="margin-bottom: 8px;">
                 <label id="lblSwapNetwork" for="walletNetDropdownBtn">Pilih Jaringan (Alamat Wallet)</label>
-                <input type="hidden" id="stablecoinNetwork" value="ME Network (MEC)" />
+                <input type="hidden" id="stablecoinNetwork" value="BEP-20 (BSC)" />
                 <div id="walletNetworkDropdown" class="els-custom-dropdown">
                   <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
                     <span class="els-dd-trigger-left">
@@ -286,10 +286,10 @@
             </div>
 
             <div class="field" style="margin-bottom: 4px;">
-              <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
-              <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet tujuan ME Network (me1...)" oninput="handleStablecoinDestInput()" />
-              <div id="stablecoinDestHint" class="addr-live-hint">Format ME Network: diawali me1... atau BEP-20 (0x... + 40 hex)</div>
-            </div>
+  <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
+  <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat wallet tujuan BEP-20 (0x...)" oninput="handleStablecoinDestInput()" />
+  <div id="stablecoinDestHint" class="addr-live-hint">Format BEP-20: diawali 0x... + 40 karakter hex atau ME Network (me1...)</div>
+</div>
 
             <div class="swap-calc-pill">
               <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
