@@ -2501,4 +2501,90 @@ a.social-pill.is-tt:hover {
 .addr-live-hint.is-invalid {
   color: #fcd34d;
 }
-  
+
+/* Mobile QR panel: full-width info/address/hash above, QR on left + usage guide on right in QR card */
+@media (max-width: 640px) {
+  #mepassQrPanel .qr-flex {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  #mepassQrPanel .qr-info {
+    flex: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    order: 1 !important;
+  }
+
+  #mepassQrPanel .hash-row {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    padding: 8px !important;
+    border-radius: 12px !important;
+    background: rgba(21, 30, 51, 0.78) !important;
+    border: 1px solid rgba(29, 211, 248, 0.28) !important;
+  }
+
+  #mepassQrPanel .hash-row input {
+    flex: 1 1 auto !important;
+    min-width: 90px !important;
+  }
+
+  #mepassQrPanel .hash-row button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  #mepassQrPanel .qr-box {
+    order: 2 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 2px !important;
+    padding: 12px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, rgba(21, 30, 51, 0.92), rgba(11, 17, 31, 0.97)) !important;
+    border: 1px solid rgba(29, 211, 248, 0.34) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    overflow: visible !important;
+  }
+
+  #mepassQrPanel .qr-box img {
+    width: 104px !important;
+    height: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    max-height: 104px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Default (ID) */
+  #mepassQrPanel .qr-box::after {
+    content: "Petunjuk Scan QR: Buka ME Pass / wallet MEC, scan QR di kiri dengan nominal pas, lalu refresh untuk deteksi otomatis atau tempel Tx Hash dan klik Konfirmasi.";
+    white-space: normal;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  /* Saat mode English aktif (misalnya class .lang-en pada body / html) */
+  body.lang-en #mepassQrPanel .qr-box::after,
+  html.lang-en #mepassQrPanel .qr-box::after {
+    content: "QR Scan Guide: Open ME Pass / MEC wallet, scan the QR on the left with the exact amount, then refresh for auto-detection or paste the Tx Hash and click Confirm.";
+  }

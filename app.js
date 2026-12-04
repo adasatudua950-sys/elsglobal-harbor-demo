@@ -2531,7 +2531,12 @@ function updateSummary() {
   }
 
   currentExpectedMecAmount = Number(finalMecToSend) || 0;
-  safeSetText("qrAmountLabel", `${finalMecToSend} ${sym}`);
+safeSetText(
+  "qrAmountLabel",
+  isDefaultSampleItem
+    ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
+    : `${finalMecToSend} ${sym}`
+);
 
   const addr = getMerchantAddress();
   safeSetText("merchantAddrDisplay", addr);
@@ -3625,6 +3630,7 @@ async function processPayment() {
 // Language switcher implementation
 function applyLanguageUi() {
   document.documentElement.lang = t("htmlLang");
+  document.body.classList.toggle("lang-en", currentLang === "en");
 
   const btnId = document.getElementById("btnLangId");
   const btnEn = document.getElementById("btnLangEn");
