@@ -218,7 +218,7 @@
                   <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
                     <span class="els-dd-trigger-left">
                       <span class="els-dd-chain-dot"></span>
-                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">ME Network (MEC)</span>
+                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">BEP-20 (BSC)</span>
                     </span>
                     <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                       <span id="walletNetSelectedBadge" class="els-dd-tag-active">AKTIF</span>
@@ -226,17 +226,17 @@
                     </span>
                   </button>
                   <div id="walletNetDropdownMenu" class="els-dd-menu" role="listbox" aria-labelledby="lblSwapNetwork">
-                    <button type="button" class="els-dd-option is-active" data-net-value="ME Network (MEC)" data-net-active="1" onclick="selectCustomWalletNet('ME Network (MEC)', true, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
-                        <span class="els-dd-opt-name">ME Network (MEC)</span>
-                      </span>
-                      <span class="els-dd-pill-on">AKTIF</span>
-                    </button>
                     <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" data-net-active="1" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
                       <span class="els-dd-opt-left">
                         <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
                         <span class="els-dd-opt-name">BEP-20 (BSC)</span>
+                      </span>
+                      <span class="els-dd-pill-on">AKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-active" data-net-value="ME Network (MEC)" data-net-active="1" onclick="selectCustomWalletNet('ME Network (MEC)', true, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
+                        <span class="els-dd-opt-name">ME Network (MEC)</span>
                       </span>
                       <span class="els-dd-pill-on">AKTIF</span>
                     </button>
@@ -270,7 +270,7 @@
                     </button>
                   </div>
                 </div>
-                <div id="stablecoinNetNotice" class="net-notice-caption">Jaringan aktif: <strong>ME Network (MEC)</strong> &amp; <strong>BEP-20 (BSC)</strong>.</div>
+                <div id="stablecoinNetNotice" class="net-notice-caption">Jaringan aktif: <strong>BEP-20 (BSC)</strong> &amp; <strong>ME Network (MEC)</strong>.</div>
               </div>
 
               <div class="field" style="margin-bottom: 8px;">
