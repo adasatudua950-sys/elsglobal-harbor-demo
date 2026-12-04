@@ -1107,7 +1107,7 @@
             <h3 data-i18n="s2Title">Masukkan Jumlah MEC (Min. 0.1 MEC) &amp; Alamat Wallet Tujuan</h3>
           </div>
           <p data-i18n="s2Body">
-            Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Bersih</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.
+            Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Penuh (Tanpa Potongan)</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.
           </p>
         </div>
 
@@ -1150,7 +1150,7 @@
       </div>
     </section>
 
-    <!-- Section 3: Swap Preview (Aligned with index buffer & rate logic) -->
+    <!-- Section 3: Swap Preview (Aligned with index full payout logic) -->
     <section id="sec-calc" class="card">
       <div class="card-header">
         <div class="card-title-wrap">
@@ -1159,7 +1159,7 @@
         </div>
       </div>
       <p class="desc" data-i18n="calcDesc">
-        Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan bersih USDT atau USDC yang diterima.
+        Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan USDT atau USDC yang diterima penuh tanpa potongan.
       </p>
 
       <div class="preset-row">
@@ -1216,16 +1216,16 @@
         </div>
         <div>
           <div class="stat-label" data-i18n="statGross">Nilai Perkiraan (USD)</div>
-          <div class="stat-val" id="outGross">4.9900 USD</div>
+          <div class="stat-val" id="outGross">0.0000 USD</div>
         </div>
         <div>
-          <div class="stat-label" data-i18n="statEst">Perkiraan Aset Di Terima</div>
-          <div class="stat-val emerald" id="outNet">4.6906 USDT</div>
+          <div class="stat-label" data-i18n="statEst">Perkiraan Terima Penuh (Tanpa Potongan)</div>
+          <div class="stat-val emerald" id="outNet">0.0000 USDT</div>
         </div>
       </div>
 
       <div class="callout info" data-i18n="calcNote">
-        Catatan: Estimasi terima bersih menghitung selisih buffer/biaya dari nilai USD acuan. Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.
+        Catatan: Perhitungan USDT / USDC dihitung penuh (100% dari nilai USD acuan tanpa potongan). Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.
       </div>
     </section>
 
@@ -1324,7 +1324,7 @@
         s1Tag: "Langkah 1", s1Title: "Buka Mode Swap, Pilih USDT / USDC & Jaringan Penerima",
         s1Body: "Pilih kartu <strong>Tukar MEC → USDT / USDC</strong> di beranda kasir, tentukan aset tujuan (<strong>USDT</strong> atau <strong>USDC</strong>), lalu pilih jaringan alamat penerima yang aktif: <strong>ME Network (MEC)</strong> (<code>me1...</code>) atau <strong>BEP-20 (BSC)</strong> (<code>0x...</code>).",
         s2Tag: "Langkah 2", s2Title: "Masukkan Jumlah MEC (Min. 0.1 MEC) & Alamat Wallet Tujuan",
-        s2Body: "Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Bersih</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.",
+        s2Body: "Isi nominal <strong>MEC</strong> yang ingin ditukar (minimal <strong>0.1 MEC</strong> atau gunakan tombol cepat <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), pantau estimasi <strong>Terima Penuh (Tanpa Potongan)</strong>, lalu tempel alamat wallet penerima sesuai jaringan terpilih tanpa spasi berlebih.",
         s3Tag: "Langkah 3", s3Title: "Kirim MEC ke Alamat Wallet Merchant",
         s3Body: "Kirimkan nominal MEC sesuai pesanan ke alamat wallet merchant resmi melalui scan QR / salin alamat di ME Pass atau wallet Anda (atau gunakan tab <strong>Web3 / Testnet</strong> / Faucet bila sedang menguji pada <code>mechain_400-1</code>).",
         merchantAddrLabel: "Alamat Wallet Merchant MEC (Referensi)",
@@ -1335,7 +1335,7 @@
         s5Tag: "Langkah 5", s5Title: "Klik Konfirmasi & Pantau Status / Terima USDT / USDC",
         s5Body: "Klik <strong>Konfirmasi & Proses Transaksi</strong>, simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong>, lalu tunggu verifikasi serta penyaluran <strong>USDT / USDC</strong> ke alamat tujuan Anda.",
         calcTitle: "Perkiraan Hasil Penukaran",
-        calcDesc: "Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan bersih USDT atau USDC yang diterima.",
+        calcDesc: "Simulasikan jumlah MEC yang ditukar (minimal 0.1 MEC) dan nilai acuan 1 MEC (USD) untuk melihat perkiraan USDT atau USDC yang diterima penuh tanpa potongan.",
         lblMecAmount: "Jumlah MEC yang Ditukar (Min. 0.1)",
         lblRateUsd: "Acuan Nilai 1 MEC (USD)",
         rateHint: "Masukkan angka sesuai keinginan, misal 10 untuk perhitungan.",
@@ -1344,8 +1344,8 @@
         optUsdcSub: "USD Coin",
         statMec: "MEC Ditukar",
         statGross: "Nilai Perkiraan (USD)",
-        statEst: "Perkiraan Terima Bersih",
-        calcNote: "Catatan: Estimasi terima bersih menghitung selisih buffer/biaya dari nilai USD acuan. Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.",
+        statEst: "Perkiraan Terima Penuh (Tanpa Potongan)",
+        calcNote: "Catatan: Perhitungan USDT / USDC dihitung penuh (100% dari nilai USD acuan tanpa potongan). Jumlah aktual menyesuaikan harga harian (00:00 UTC) dan ketentuan saat transaksi diproses.",
         checkTitle: "Checklist Keamanan & Kendala Umum",
         thAspect: "Aspek", thRule: "Hal yang Harus Diperhatikan", thRisk: "Risiko Jika Terlewat",
         r1Col1: "<strong>Jaringan & Alamat Tujuan</strong>",
@@ -1360,7 +1360,7 @@
         r4Col1: "<strong>Order ID & Struk</strong>",
         r4Col2: "Simpan <strong>Order ID</strong> untuk memantau status atau memulihkan struk di riwayat/pencarian.",
         r4Col3: "Lebih sulit melacak status pemrosesan pesanan secara mandiri.",
-        warnFooter: "Peringatan: Selalu kirim MEC ke alamat merchant resmi dan jangan pernah membagikan seed phrase atau private key kepada siapa pun.",
+        warnFooter: "Peringatan: Selalu kirim MEC ke alamat merchant resmi Elsglobal x Meta Earth (Elsglobal.my.id) dan jangan pernah membagikan seed phrase atau private key kepada siapa pun.",
         footerText: "Panduan Tukar MEC ke USDT / USDC — ElsGlobal × Meta Earth"
       },
       en: {
@@ -1386,7 +1386,7 @@
         s1Tag: "Step 1", s1Title: "Open Swap Mode, Choose USDT / USDC & Receiving Network",
         s1Body: "Select the <strong>Swap MEC → USDT / USDC</strong> card on the cashier home screen, choose your target asset (<strong>USDT</strong> or <strong>USDC</strong>), and select an active recipient network: <strong>ME Network (MEC)</strong> (<code>me1...</code>) or <strong>BEP-20 (BSC)</strong> (<code>0x...</code>).",
         s2Tag: "Step 2", s2Title: "Enter MEC Amount (Min. 0.1 MEC) & Destination Wallet Address",
-        s2Body: "Enter the <strong>MEC</strong> amount to swap (at least <strong>0.1 MEC</strong> or use quick presets <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), review the estimated <strong>Net Receive</strong> amount, and paste your recipient wallet address for the selected network without extra spaces.",
+        s2Body: "Enter the <strong>MEC</strong> amount to swap (at least <strong>0.1 MEC</strong> or use quick presets <code>0.1</code>, <code>0.5</code>, <code>1</code>, <code>5 MEC</code>), review the estimated <strong>Full Payout (No Deduction)</strong> amount, and paste your recipient wallet address for the selected network without extra spaces.",
         s3Tag: "Step 3", s3Title: "Send MEC to the Merchant Wallet Address",
         s3Body: "Send the matching MEC amount to the official merchant wallet address via QR scan or address copy in ME Pass or your wallet (or use the <strong>Web3 / Testnet</strong> tab / Faucet when testing on <code>mechain_400-1</code>).",
         merchantAddrLabel: "Merchant MEC Wallet Address (Reference)",
@@ -1397,7 +1397,7 @@
         s5Tag: "Step 5", s5Title: "Click Confirm & Track Status / Receive USDT / USDC",
         s5Body: "Click <strong>Confirm & Process Transaction</strong>, save your <strong>Order ID</strong> and <strong>Tx Hash</strong>, and wait for verification and <strong>USDT / USDC</strong> payout to your destination address.",
         calcTitle: "Swap Output Preview",
-        calcDesc: "Simulate the MEC amount swapped (minimum 0.1 MEC) and reference value per 1 MEC (USD) to preview estimated net USDT or USDC received.",
+        calcDesc: "Simulate the MEC amount swapped (minimum 0.1 MEC) and reference value per 1 MEC (USD) to preview estimated USDT or USDC received in full with no deduction.",
         lblMecAmount: "MEC Amount to Swap (Min. 0.1)",
         lblRateUsd: "Reference Value per 1 MEC (USD)",
         rateHint: "Enter any number you want, for example 10 for calculation.",
@@ -1406,8 +1406,8 @@
         optUsdcSub: "USD Coin",
         statMec: "MEC Swapped",
         statGross: "Estimated Value (USD)",
-        statEst: "Estimated Asset Received",
-        calcNote: "Note: Estimated net receive accounts for a buffer/fee deduction from the reference USD value. Actual received amounts follow daily rates (00:00 UTC) and processing terms.",
+        statEst: "Full Payout (No Deduction)",
+        calcNote: "Note: USDT / USDC payout is calculated in full (100% of the reference USD value with no deduction). Actual received amounts follow daily rates (00:00 UTC) and processing terms.",
         checkTitle: "Safety Checklist & Common Issues",
         thAspect: "Aspect", thRule: "What to Check", thRisk: "Risk If Missed",
         r1Col1: "<strong>Network & Target Address</strong>",
@@ -1441,7 +1441,7 @@
           heading: "Tahap 2 — Masukkan Nominal MEC (Min. 0.1 MEC) & Alamat Tujuan",
           bullets: [
             "Masukkan jumlah MEC minimal 0.1 MEC (atau pilih preset cepat 0.1, 0.5, 1, 5 MEC).",
-            "Cek perkiraan terima bersih dan tempel alamat wallet penerima tanpa spasi di awal atau akhir."
+            "Cek perkiraan terima penuh (tanpa potongan) dan tempel alamat wallet penerima tanpa spasi di awal atau akhir."
           ]
         },
         {
@@ -1479,7 +1479,7 @@
           heading: "Stage 2 — Enter MEC Amount (Min. 0.1 MEC) & Target Address",
           bullets: [
             "Enter at least 0.1 MEC (or tap quick presets 0.1, 0.5, 1, 5 MEC).",
-            "Check the estimated net receive amount and paste the recipient wallet address with no leading or trailing spaces."
+            "Check the estimated full payout (no deduction) and paste the recipient wallet address with no leading or trailing spaces."
           ]
         },
         {
@@ -1558,14 +1558,14 @@
       const token = document.getElementById("simToken").value || "USDT";
 
       const grossUsd = mec * rate;
-      const netUsd = Math.max(0, grossUsd * (1 - 0.06));
+      const fullPayout = Math.max(0, grossUsd);
 
       const mecEl = document.getElementById("outMec");
       const grossEl = document.getElementById("outGross");
       const netEl = document.getElementById("outNet");
       if (mecEl) mecEl.textContent = `${mec} MEC`;
       if (grossEl) grossEl.textContent = `${grossUsd.toFixed(4)} USD`;
-      if (netEl) netEl.textContent = `${netUsd.toFixed(4)} ${token}`;
+      if (netEl) netEl.textContent = `${fullPayout.toFixed(4)} ${token}`;
     }
 
     async function copyMerchantAddr() {
