@@ -2491,7 +2491,7 @@ function updateSummary() {
     safeSetText("sumProduct", swapDisplayName);
     safeSetText("sumSwapNetwork", netName === "BEP-20 (BSC)" ? t("swapOptBep20") : netName);
     safeSetText("sumToken", `${swapCalc.swapMecQty} ${sym}`);
-    safeSetText("sumNetworkFee", `${swapCalc.networkFeeMec} ${sym} (4%)`);
+    safeSetText("sumNetworkFee", `${swapCalc.networkFeeMec} ${sym}`);
     safeSetText("sumTotalMec", `${swapCalc.mecQty} ${sym}`);
     safeSetText("lblSumNetStablecoin", itemReceivedLabel);
     safeSetText("sumNetStablecoin", `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`);
