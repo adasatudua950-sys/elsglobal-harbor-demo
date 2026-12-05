@@ -2484,12 +2484,15 @@ function updateSummary() {
     if (el) el.value = val;
   };
 
-  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
   safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
-  safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} (${source})`);
+  const statusKurs = String(source || "").toLowerCase().includes("live")
+    ? (currentLang === "en" ? "Live" : "Real-Time")
+    : (currentLang === "en" ? "Fallback" : "Cadangan");
+  safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
 
   const toggleRow = (id, show) => {
