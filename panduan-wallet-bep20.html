@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth</title>
+  <title>Panduan Konek Wallet BEP-20 (HP & PC Ekstensi) — ElsGlobal × Meta Earth</title>
   <style>
     :root {
       --bg: #070c14;
@@ -356,7 +356,7 @@
     /* Interactive Method Stepper */
     .stepper {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -698,7 +698,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .stepper {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .result-box {
         grid-template-columns: 1fr;
@@ -757,6 +757,9 @@
         padding: 9px 10px;
         font-size: 0.8rem;
       }
+      .stepper {
+        grid-template-columns: 1fr;
+      }
       .validator-grid {
         grid-template-columns: 1fr;
       }
@@ -786,7 +789,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>ElsGlobal × Meta Earth</span>
-        <span class="brand-sub" data-i18n="brandSub">Panduan BEP-20 di HP</span>
+        <span class="brand-sub" data-i18n="brandSub">Panduan BEP-20 (HP &amp; PC)</span>
       </div>
       <a class="home-btn" href="./index.html" data-i18n="homeBtn">← Beranda</a>
       <div class="lang-switch" role="group" aria-label="Language Selector">
@@ -798,13 +801,13 @@
     <!-- Hero -->
     <header class="hero">
       <div class="pill-row">
-        <span class="pill" data-i18n="pillGuide">Panduan Mobile Wallet</span>
+        <span class="pill" data-i18n="pillGuide">Panduan Wallet BEP-20</span>
         <span class="pill green">BNB Smart Chain (BEP-20)</span>
-        <span class="pill amber" data-i18n="pillNoExt">Tanpa Ekstensi Browser</span>
+        <span class="pill amber" data-i18n="pillNoExt">HP Tanpa Ekstensi &amp; PC Ekstensi</span>
       </div>
-      <h1 data-i18n="heroTitle">Cara Menghubungkan Wallet BEP-20 dari HP Tanpa Ekstensi</h1>
+      <h1 data-i18n="heroTitle">Cara Menghubungkan Wallet BEP-20 (HP Tanpa Ekstensi &amp; PC Ekstensi)</h1>
       <p data-i18n="heroDesc">
-        Browser HP biasa seperti Chrome atau Safari tidak mendukung ekstensi wallet desktop. Panduan ini menjelaskan cara menghubungkan wallet BEP-20 (Chain ID 56) di HP melalui browser bawaan aplikasi wallet, WalletConnect, maupun tempel alamat manual.
+        Di HP, browser biasa seperti Chrome atau Safari tidak mendukung ekstensi sehingga koneksi wallet bersifat opsional lewat menu Jelajah di aplikasi wallet atau WalletConnect. Di PC/komputer, Anda bisa memakai ekstensi browser—atau tetap mengisi alamat secara manual per transaksi di perangkat mana pun.
       </p>
     </header>
 
@@ -833,25 +836,29 @@
       <div class="card-header">
         <div class="card-title-wrap">
           <span class="num-circle">1</span>
-          <h2 data-i18n="mTitle">Pilih Metode Koneksi di HP</h2>
+          <h2 data-i18n="mTitle">Pilih Metode Koneksi Wallet</h2>
         </div>
       </div>
       <p class="desc" data-i18n="mDesc">
-        Klik salah satu metode di bawah ini untuk melihat cara kerjanya di perangkat seluler.
+        Klik salah satu metode di bawah ini untuk melihat cara kerjanya di HP maupun di PC/komputer berekstensi.
       </p>
 
       <div class="stepper">
         <button type="button" class="step-tab active" data-method="0" onclick="selectMethod(0)">
-          <small data-i18n="m1Small">METODE 1 • PALING MUDAH</small>
+          <small data-i18n="m1Small">METODE 1 • HP MUDAH</small>
           <strong data-i18n="m1Title">Browser Aplikasi Wallet</strong>
         </button>
         <button type="button" class="step-tab" data-method="1" onclick="selectMethod(1)">
-          <small data-i18n="m2Small">METODE 2 • DARI CHROME/SAFARI</small>
-          <strong data-i18n="m2Title">WalletConnect</strong>
+          <small data-i18n="m2Small">METODE 2 • PC / DESKTOP</small>
+          <strong data-i18n="m2Title">PC &amp; Ekstensi Browser</strong>
         </button>
         <button type="button" class="step-tab" data-method="2" onclick="selectMethod(2)">
-          <small data-i18n="m3Small">METODE 3 • TANPA KONEK</small>
-          <strong data-i18n="m3Title">Tempel Alamat Manual</strong>
+          <small data-i18n="m3Small">METODE 3 • CHROME / SAFARI HP</small>
+          <strong data-i18n="m3Title">WalletConnect</strong>
+        </button>
+        <button type="button" class="step-tab" data-method="3" onclick="selectMethod(3)">
+          <small data-i18n="m4Small">METODE 4 • OPSIONAL / MANUAL</small>
+          <strong data-i18n="m4Title">Tempel Alamat Manual</strong>
         </button>
       </div>
 
@@ -872,7 +879,7 @@
       <div class="card-header">
         <div class="card-title-wrap">
           <span class="num-circle">2</span>
-          <h2 data-i18n="sTitle">Langkah Menghubungkan Wallet BEP-20 dari HP</h2>
+          <h2 data-i18n="sTitle">Langkah Menghubungkan Wallet BEP-20 (HP &amp; PC)</h2>
         </div>
       </div>
 
@@ -880,10 +887,10 @@
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s1Tag">Langkah 1</span>
-            <h3 data-i18n="s1Title">Buka Aplikasi Wallet &amp; Masuk ke Menu Browser / Discover</h3>
+            <h3 data-i18n="s1Title">Masuk ke Jelajah di Aplikasi HP atau Buka Ekstensi di PC</h3>
           </div>
           <p data-i18n="s1Body">
-            Buka aplikasi wallet di HP seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke tab <strong>Browser</strong> atau <strong>Discover</strong> di dalam aplikasi. Browser bawaan ini sudah menyediakan provider Web3 (<code class="inline-code">window.ethereum</code>) tanpa ekstensi tambahan.
+            Di <strong>HP</strong>, buka aplikasi wallet seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke menu <strong>Jelajah</strong> (atau <em>Browser</em> / <em>Discover</em>) dan ketik atau cari <code class="inline-code">elsglobal.my.id</code> di kolom alamat/pencarian. Di <strong>PC/komputer</strong>, buka browser yang sudah terpasang ekstensi wallet (seperti <strong>MetaMask</strong>, <strong>OKX Wallet</strong>, atau <strong>Meta Earth Wallet</strong>) dan pastikan ekstensi sudah terbuka.
           </p>
         </div>
 
@@ -893,17 +900,17 @@
             <h3 data-i18n="s2Title">Pastikan Jaringan Aktif di BNB Smart Chain (BEP-20)</h3>
           </div>
           <p data-i18n="s2Body">
-            Periksa selector jaringan di aplikasi wallet atau halaman web agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, bukan jaringan lain, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> jika melakukan transaksi on-chain.
+            Periksa selector jaringan di ekstensi browser PC atau aplikasi wallet HP agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> bila melakukan transaksi on-chain.
           </p>
         </div>
 
         <div class="step-item">
           <div class="step-item-head">
             <span class="step-tag" data-i18n="s3Tag">Langkah 3</span>
-            <h3 data-i18n="s3Title">Tekan Hubungkan Wallet &amp; Setujui di Pop-Up Wallet</h3>
+            <h3 data-i18n="s3Title">Tekan Hubungkan Wallet &amp; Setujui Pop-Up (Atau Isi Manual)</h3>
           </div>
           <p data-i18n="s3Body">
-            Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi permintaan koneksi di jendela persetujuan wallet. Alamat <code class="inline-code">0x...</code> Anda akan langsung tersinkronisasi secara otomatis.
+            Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi koneksi pada pop-up ekstensi di pojok kanan atas browser PC atau jendela aplikasi HP agar alamat <code class="inline-code">0x...</code> terdeteksi otomatis. Menghubungkan wallet bersifat <strong>opsional</strong>—Anda juga tetap bisa menempel alamat <code class="inline-code">0x...</code> secara manual di setiap transaksi.
           </p>
         </div>
       </div>
@@ -971,19 +978,24 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Browser Aplikasi Wallet</strong></td>
-              <td data-i18n="r1Best">Koneksi langsung tercepat tanpa konfigurasi tambahan</td>
-              <td data-i18n="r1Note">Buka situs langsung dari tab Browser di dalam aplikasi wallet</td>
+              <td><strong data-i18n="r1Name">Browser Aplikasi Wallet (HP)</strong></td>
+              <td data-i18n="r1Best">Koneksi langsung di HP tanpa ekstensi browser</td>
+              <td data-i18n="r1Note">Masuk ke menu Jelajah di aplikasi wallet lalu ketik atau cari <code class="inline-code">elsglobal.my.id</code></td>
             </tr>
             <tr>
-              <td><strong>WalletConnect</strong></td>
-              <td data-i18n="r2Best">Pengguna yang tetap memakai Chrome/Safari HP</td>
-              <td data-i18n="r2Note">Memicu deep link ke aplikasi wallet saat dipilih</td>
+              <td><strong data-i18n="r2Name">PC &amp; Ekstensi Browser</strong></td>
+              <td data-i18n="r2Best">Pengguna komputer/laptop dengan ekstensi wallet</td>
+              <td data-i18n="r2Note">Klik ikon ekstensi di browser PC untuk menyetujui koneksi</td>
             </tr>
             <tr>
-              <td><strong>Tempel Alamat Manual</strong></td>
-              <td data-i18n="r3Best">Penerimaan dana ke alamat BEP-20 tujuan</td>
-              <td data-i18n="r3Note">Cukup salin dan tempel alamat <code class="inline-code">0x...</code> dengan teliti</td>
+              <td><strong data-i18n="r3Name">WalletConnect (HP)</strong></td>
+              <td data-i18n="r3Best">Pengguna yang tetap memakai Chrome/Safari HP</td>
+              <td data-i18n="r3Note">Memicu deep link ke aplikasi wallet saat dipilih</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="r4Name">Tempel Alamat Manual</strong></td>
+              <td data-i18n="r4Best">Pengisian manual per transaksi (opsional tanpa konek)</td>
+              <td data-i18n="r4Note">Cukup salin dan tempel alamat <code class="inline-code">0x...</code> dengan teliti</td>
             </tr>
           </tbody>
         </table>
@@ -995,7 +1007,7 @@
     </section>
 
     <footer data-i18n="footerText">
-      Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth
+      Panduan Konek Wallet BEP-20 (HP &amp; PC Ekstensi) — ElsGlobal × Meta Earth
     </footer>
     <div style="text-align: center; margin-top: 12px;">
       <a class="home-btn" href="./index.html" data-i18n="homeBtnFooter">← Kembali ke Halaman Beranda</a>
@@ -1005,37 +1017,39 @@
   <script>
     const DICT = {
       id: {
-        brandSub: "Panduan BEP-20 di HP",
+        brandSub: "Panduan BEP-20 (HP & PC)",
         homeBtn: "← Beranda",
         homeBtnFooter: "← Kembali ke Halaman Beranda",
-        pillGuide: "Panduan Mobile Wallet",
-        pillNoExt: "Tanpa Ekstensi Browser",
-        heroTitle: "Cara Menghubungkan Wallet BEP-20 dari HP Tanpa Ekstensi",
-        heroDesc: "Browser HP biasa seperti Chrome atau Safari tidak mendukung ekstensi wallet desktop. Panduan ini menjelaskan cara menghubungkan wallet BEP-20 (Chain ID 56) di HP melalui browser bawaan aplikasi wallet, WalletConnect, maupun tempel alamat manual.",
+        pillGuide: "Panduan Wallet BEP-20",
+        pillNoExt: "HP Tanpa Ekstensi & PC Ekstensi",
+        heroTitle: "Cara Menghubungkan Wallet BEP-20 (HP Tanpa Ekstensi & PC Ekstensi)",
+        heroDesc: "Di HP, browser biasa seperti Chrome atau Safari tidak mendukung ekstensi sehingga koneksi wallet bersifat opsional lewat menu Jelajah di aplikasi wallet atau WalletConnect. Di PC/komputer, Anda bisa memakai ekstensi browser—atau tetap mengisi alamat secara manual per transaksi di perangkat mana pun.",
         navMethods: "Pilihan Cara",
         navSteps: "Langkah Praktis",
         navCheck: "Cek Alamat 0x",
         navCompare: "Perbandingan & Tips",
-        mTitle: "Pilih Metode Koneksi di HP",
-        mDesc: "Klik salah satu metode di bawah ini untuk melihat cara kerjanya di perangkat seluler.",
-        m1Small: "METODE 1 • PALING MUDAH",
+        mTitle: "Pilih Metode Koneksi Wallet",
+        mDesc: "Klik salah satu metode di bawah ini untuk melihat cara kerjanya di HP maupun di PC/komputer berekstensi.",
+        m1Small: "METODE 1 • HP MUDAH",
         m1Title: "Browser Aplikasi Wallet",
-        m2Small: "METODE 2 • DARI CHROME/SAFARI",
-        m2Title: "WalletConnect",
-        m3Small: "METODE 3 • TANPA KONEK",
-        m3Title: "Tempel Alamat Manual",
+        m2Small: "METODE 2 • PC / DESKTOP",
+        m2Title: "PC & Ekstensi Browser",
+        m3Small: "METODE 3 • CHROME / SAFARI HP",
+        m3Title: "WalletConnect",
+        m4Small: "METODE 4 • OPSIONAL / MANUAL",
+        m4Title: "Tempel Alamat Manual",
         openMetaMask: "Buka Situs di MetaMask Mobile",
         openTrust: "Buka Situs di Trust Wallet",
-        sTitle: "Langkah Menghubungkan Wallet BEP-20 dari HP",
+        sTitle: "Langkah Menghubungkan Wallet BEP-20 (HP & PC)",
         s1Tag: "Langkah 1",
-        s1Title: "Buka Aplikasi Wallet & Masuk ke Menu Browser / Discover",
-        s1Body: "Buka aplikasi wallet di HP seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke tab <strong>Browser</strong> atau <strong>Discover</strong> di dalam aplikasi. Browser bawaan ini sudah menyediakan provider Web3 (<code class=\"inline-code\">window.ethereum</code>) tanpa ekstensi tambahan.",
+        s1Title: "Masuk ke Jelajah di Aplikasi HP atau Buka Ekstensi di PC",
+        s1Body: "Di <strong>HP</strong>, buka aplikasi wallet seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke menu <strong>Jelajah</strong> (atau <em>Browser</em> / <em>Discover</em>) dan ketik atau cari <code class=\"inline-code\">elsglobal.my.id</code> di kolom alamat/pencarian. Di <strong>PC/komputer</strong>, buka browser yang sudah terpasang ekstensi wallet (seperti <strong>MetaMask</strong>, <strong>OKX Wallet</strong>, atau <strong>Meta Earth Wallet</strong>) dan pastikan ekstensi sudah terbuka.",
         s2Tag: "Langkah 2",
         s2Title: "Pastikan Jaringan Aktif di BNB Smart Chain (BEP-20)",
-        s2Body: "Periksa selector jaringan di aplikasi wallet atau halaman web agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, bukan jaringan lain, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> jika melakukan transaksi on-chain.",
+        s2Body: "Periksa selector jaringan di ekstensi browser PC atau aplikasi wallet HP agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> bila melakukan transaksi on-chain.",
         s3Tag: "Langkah 3",
-        s3Title: "Tekan Hubungkan Wallet & Setujui di Pop-Up Wallet",
-        s3Body: "Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi permintaan koneksi di jendela persetujuan wallet. Alamat <code class=\"inline-code\">0x...</code> Anda akan langsung tersinkronisasi secara otomatis.",
+        s3Title: "Tekan Hubungkan Wallet & Setujui Pop-Up (Atau Isi Manual)",
+        s3Body: "Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi koneksi pada pop-up ekstensi di pojok kanan atas browser PC atau jendela aplikasi HP agar alamat <code class=\"inline-code\">0x...</code> terdeteksi otomatis. Menghubungkan wallet bersifat <strong>opsional</strong>—Anda juga tetap bisa menempel alamat <code class=\"inline-code\">0x...</code> secara manual di setiap transaksi.",
         cTitle: "Cek Cepat Format Alamat BEP-20 (0x...)",
         cDesc: "Tempel alamat wallet BEP-20 Anda di bawah ini untuk memastikan formatnya diawali <code class=\"inline-code\">0x</code> dan terdiri dari 42 karakter heksadesimal tanpa spasi.",
         pasteBtn: "Tempel Alamat",
@@ -1047,47 +1061,55 @@
         thMethod: "Metode",
         thBestFor: "Cocok Untuk",
         thNote: "Catatan",
-        r1Best: "Koneksi langsung tercepat tanpa konfigurasi tambahan",
-        r1Note: "Buka situs langsung dari tab Browser di dalam aplikasi wallet",
-        r2Best: "Pengguna yang tetap memakai Chrome/Safari HP",
-        r2Note: "Memicu deep link ke aplikasi wallet saat dipilih",
-        r3Best: "Penerimaan dana ke alamat BEP-20 tujuan",
-        r3Note: "Cukup salin dan tempel alamat <code class=\"inline-code\">0x...</code> dengan teliti",
+        r1Name: "Browser Aplikasi Wallet (HP)",
+        r1Best: "Koneksi langsung di HP tanpa ekstensi browser",
+        r1Note: "Masuk ke menu Jelajah di aplikasi wallet lalu ketik atau cari <code class=\"inline-code\">elsglobal.my.id</code>",
+        r2Name: "PC & Ekstensi Browser",
+        r2Best: "Pengguna komputer/laptop dengan ekstensi wallet",
+        r2Note: "Klik ikon ekstensi di browser PC untuk menyetujui koneksi",
+        r3Name: "WalletConnect (HP)",
+        r3Best: "Pengguna yang tetap memakai Chrome/Safari HP",
+        r3Note: "Memicu deep link ke aplikasi wallet saat dipilih",
+        r4Name: "Tempel Alamat Manual",
+        r4Best: "Pengisian manual per transaksi (opsional tanpa konek)",
+        r4Note: "Cukup salin dan tempel alamat <code class=\"inline-code\">0x...</code> dengan teliti",
         warnTip: "Keamanan: Jangan pernah menempelkan seed phrase atau private key ke situs mana pun, dan selalu pastikan jaringan penerima sesuai dengan aset (BEP-20 untuk alamat 0x...).",
-        footerText: "Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth"
+        footerText: "Panduan Konek Wallet BEP-20 (HP & PC Ekstensi) — ElsGlobal × Meta Earth"
       },
       en: {
-        brandSub: "Mobile BEP-20 Guide",
+        brandSub: "BEP-20 Guide (Mobile & PC)",
         homeBtn: "← Home",
         homeBtnFooter: "← Back to Home Page",
-        pillGuide: "Mobile Wallet Guide",
-        pillNoExt: "No Browser Extension",
-        heroTitle: "How to Connect a BEP-20 Wallet on Mobile Without Extensions",
-        heroDesc: "Standard mobile browsers like Chrome or Safari do not support desktop extensions. This guide covers connecting a BEP-20 wallet (Chain ID 56) on mobile via an in-app wallet browser, WalletConnect, or manual address entry.",
+        pillGuide: "BEP-20 Wallet Guide",
+        pillNoExt: "Mobile No-Ext & PC Extension",
+        heroTitle: "How to Connect a BEP-20 Wallet (Mobile Without Extensions & PC Extensions)",
+        heroDesc: "Standard mobile browsers like Chrome or Safari do not support extensions, making wallet connection optional via the Jelajah menu in your wallet app or WalletConnect. On PC/desktop, you can use a browser extension—or enter your address manually per transaction on any device.",
         navMethods: "Methods",
         navSteps: "Steps",
         navCheck: "Check 0x Address",
         navCompare: "Compare & Tips",
-        mTitle: "Choose a Mobile Connection Method",
-        mDesc: "Click a method below to see how it works on mobile devices.",
-        m1Small: "METHOD 1 • EASIEST",
+        mTitle: "Choose a Wallet Connection Method",
+        mDesc: "Click a method below to see how it works on mobile and on a PC/desktop with browser extensions.",
+        m1Small: "METHOD 1 • EASY MOBILE",
         m1Title: "In-App Wallet Browser",
-        m2Small: "METHOD 2 • FROM CHROME/SAFARI",
-        m2Title: "WalletConnect",
-        m3Small: "METHOD 3 • NO CONNECTION",
-        m3Title: "Paste Address Manually",
+        m2Small: "METHOD 2 • PC / DESKTOP",
+        m2Title: "PC & Browser Extension",
+        m3Small: "METHOD 3 • MOBILE CHROME / SAFARI",
+        m3Title: "WalletConnect",
+        m4Small: "METHOD 4 • OPTIONAL / MANUAL",
+        m4Title: "Paste Address Manually",
         openMetaMask: "Open Site in MetaMask Mobile",
         openTrust: "Open Site in Trust Wallet",
-        sTitle: "Steps to Connect a BEP-20 Wallet on Mobile",
+        sTitle: "Steps to Connect a BEP-20 Wallet (Mobile & PC)",
         s1Tag: "Step 1",
-        s1Title: "Open Your Wallet App & Go to Browser / Discover",
-        s1Body: "Open a mobile wallet app such as <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, or <strong>SafePal</strong>, then go to the <strong>Browser</strong> or <strong>Discover</strong> tab inside the app. Its built-in browser injects <code class=\"inline-code\">window.ethereum</code> without needing extensions.",
+        s1Title: "Go to Jelajah in Mobile App or Open Extension on PC",
+        s1Body: "On <strong>mobile</strong>, open a wallet app such as <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, or <strong>SafePal</strong>, go to <strong>Jelajah</strong> (or <em>Browser</em> / <em>Discover</em>), and type or search <code class=\"inline-code\">elsglobal.my.id</code> in the address/search bar. On <strong>PC/desktop</strong>, open a browser with a wallet extension installed (such as <strong>MetaMask</strong>, <strong>OKX Wallet</strong>, or <strong>Meta Earth Wallet</strong>) and make sure it is unlocked.",
         s2Tag: "Step 2",
         s2Title: "Ensure BNB Smart Chain (BEP-20) Is Selected",
-        s2Body: "Check that the network is set to <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, and keep a small <strong>BNB (BEP-20)</strong> balance if submitting on-chain transactions.",
+        s2Body: "Check that the network in your PC browser extension or mobile wallet is set to <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, and keep a small <strong>BNB (BEP-20)</strong> balance if submitting on-chain transactions.",
         s3Tag: "Step 3",
-        s3Title: "Tap Connect Wallet & Approve in the Wallet Prompt",
-        s3Body: "Tap <strong>Connect Wallet</strong> on the ElsGlobal page and approve the connection prompt in your wallet. Your <code class=\"inline-code\">0x...</code> address will sync automatically.",
+        s3Title: "Tap Connect Wallet & Approve Prompt (Or Enter Manually)",
+        s3Body: "Click <strong>Connect Wallet</strong> on the ElsGlobal page and approve the prompt in your PC browser extension (top-right) or mobile wallet app so your <code class=\"inline-code\">0x...</code> address is auto-detected. Connecting a wallet is <strong>optional</strong>—you can also paste your <code class=\"inline-code\">0x...</code> address manually per transaction.",
         cTitle: "Quick BEP-20 Address Format Check (0x...)",
         cDesc: "Paste your BEP-20 wallet address below to verify it starts with <code class=\"inline-code\">0x</code> and has 42 hexadecimal characters without spaces.",
         pasteBtn: "Paste Address",
@@ -1099,24 +1121,37 @@
         thMethod: "Method",
         thBestFor: "Best For",
         thNote: "Notes",
-        r1Best: "Fastest direct connection with zero extra setup",
-        r1Note: "Open the site directly inside the wallet app's Browser tab",
-        r2Best: "Users staying in mobile Chrome or Safari",
-        r2Note: "Triggers a deep link to your wallet app when selected",
-        r3Best: "Receiving funds to a target BEP-20 address",
-        r3Note: "Carefully copy and paste the <code class=\"inline-code\">0x...</code> address",
+        r1Name: "In-App Wallet Browser (Mobile)",
+        r1Best: "Direct mobile connection without extensions",
+        r1Note: "Go to Jelajah in the wallet app and type or search <code class=\"inline-code\">elsglobal.my.id</code>",
+        r2Name: "PC & Browser Extension",
+        r2Best: "Desktop/laptop users with wallet extensions",
+        r2Note: "Click the extension icon in your PC browser to approve connection",
+        r3Name: "WalletConnect (Mobile)",
+        r3Best: "Users staying in mobile Chrome or Safari",
+        r3Note: "Triggers a deep link to your wallet app when selected",
+        r4Name: "Paste Address Manually",
+        r4Best: "Manual entry per transaction (optional without connecting)",
+        r4Note: "Carefully copy and paste the <code class=\"inline-code\">0x...</code> address",
         warnTip: "Security: Never paste your seed phrase or private key into any website, and always verify the receiving network matches your asset (BEP-20 for 0x... addresses).",
-        footerText: "Mobile BEP-20 Wallet Guide — ElsGlobal × Meta Earth"
+        footerText: "BEP-20 Wallet Guide (Mobile & PC Extension) — ElsGlobal × Meta Earth"
       }
     };
 
     const METHOD_DETAILS = {
       id: [
         {
-          heading: "Browser Bawaan Aplikasi Wallet (MetaMask, Trust Wallet, SafePal)",
+          heading: "Menu Jelajah / Browser Aplikasi Wallet di HP (MetaMask, Trust Wallet, SafePal)",
           bullets: [
-            "Buka aplikasi wallet di HP lalu masuk ke menu Browser / Discover.",
-            "Akses alamat web ini di dalam aplikasi agar window.ethereum tersedia langsung saat tombol Hubungkan Wallet ditekan."
+            "Buka aplikasi wallet di HP lalu masuk ke menu Jelajah (atau Browser / Discover).",
+            "Ketik atau cari elsglobal.my.id di kolom alamat/pencarian di dalam aplikasi agar provider wallet tersedia langsung saat tombol Hubungkan Wallet ditekan."
+          ]
+        },
+        {
+          heading: "PC / Komputer dengan Ekstensi Browser (MetaMask, OKX Wallet, Meta Earth Wallet)",
+          bullets: [
+            "Buka halaman ini di browser PC yang sudah memiliki ekstensi wallet dan pastikan jaringan berada di BNB Smart Chain (BEP-20).",
+            "Klik Hubungkan Wallet lalu setujui permintaan koneksi pada pop-up ekstensi (biasanya di pojok kanan atas browser) agar alamat 0x... terdeteksi otomatis."
           ]
         },
         {
@@ -1127,19 +1162,26 @@
           ]
         },
         {
-          heading: "Tempel Alamat Manual (Tanpa Menghubungkan Wallet)",
+          heading: "Tempel Alamat Manual (Opsional — Tanpa Menghubungkan Wallet)",
           bullets: [
-            "Buka aplikasi wallet, pilih aset di jaringan BEP-20, salin alamat 0x..., lalu tempel ke kolom penerima.",
-            "Cocok untuk alur terima aset tanpa harus menghubungkan wallet secara langsung."
+            "Menghubungkan wallet bersifat opsional bila Anda hanya ingin deteksi alamat otomatis.",
+            "Anda tetap bisa membuka lewat menu Jelajah / aplikasi Web3 langsung atau menempel alamat BEP-20 (0x...) secara manual di setiap transaksi."
           ]
         }
       ],
       en: [
         {
-          heading: "In-App Wallet Browser (MetaMask, Trust Wallet, SafePal)",
+          heading: "Mobile Wallet App Jelajah / Browser (MetaMask, Trust Wallet, SafePal)",
           bullets: [
-            "Open your mobile wallet app and navigate to the Browser / Discover tab.",
-            "Open the site inside the wallet so window.ethereum works directly when you tap Connect Wallet."
+            "Open your mobile wallet app and go to Jelajah (or Browser / Discover).",
+            "Type or search elsglobal.my.id in the in-app address/search bar so the wallet provider works directly when you tap Connect Wallet."
+          ]
+        },
+        {
+          heading: "PC / Desktop with Browser Extension (MetaMask, OKX Wallet, Meta Earth Wallet)",
+          bullets: [
+            "Open this page in a PC browser with a wallet extension installed and make sure BNB Smart Chain (BEP-20) is active.",
+            "Click Connect Wallet and approve the prompt in your browser extension popup (usually top-right) so your 0x... address is detected automatically."
           ]
         },
         {
@@ -1150,10 +1192,10 @@
           ]
         },
         {
-          heading: "Paste Address Manually (No Wallet Connection)",
+          heading: "Paste Address Manually (Optional — No Wallet Connection)",
           bullets: [
-            "Open your wallet app, select the BEP-20 asset, copy your 0x... address, and paste it into the recipient field.",
-            "Ideal when you only need to specify a receiving address without connecting a wallet."
+            "Connecting a wallet is optional if you only want automatic address detection.",
+            "You can also open via Jelajah / a Web3 app directly or paste your BEP-20 (0x...) address manually per transaction."
           ]
         }
       ]
