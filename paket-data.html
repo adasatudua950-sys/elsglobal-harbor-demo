@@ -21,6 +21,14 @@
         var token = "eyJhcHAiOiI5MzEyOSIsImF1dGgiOiIyMDIyMDExNyIsInNpZ24iOiJDbklZZHVXY2xOTVdSS0ZwdkdBaUF3PT0ifQ==";
         var data_page = 100;
 
+        // Parameter MEC/Kurs/Buffer 6% (selaras dengan E-Wallet, Token PLN & Pulsa)
+        const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
+        const FALLBACK_USD_IDR = 18292;
+        const FIXED_BUFFER_RATE = 0.06;
+        const FIXED_MEC_BASE_USD = 9.98;
+        const FIXED_MEC_DAILY_STEP = 0.01;
+        const CACHE_KEY_EWALLET_RATE = "elsglobal_usd_idr_cache_v4";
+
         const urlKategori = [
             {
                 "TSEL": {
@@ -345,6 +353,19 @@
             white-space: nowrap;
         }
 
+        .product-mec-pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(14, 165, 233, 0.14);
+            color: #7dd3fc;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(56, 189, 248, 0.26);
+            white-space: nowrap;
+        }
+
         .modal-content {
             border: 1px solid var(--card-border);
             border-radius: 12px;
@@ -533,6 +554,71 @@
         let currentOperatorKey = "";
         let isFilterOpen = true;
 
+        // Perhitungan harga MEC harian, kurs saat itu & buffer 6% (selaras dengan E-Wallet, Token PLN & Pulsa)
+        let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
+
+        function muatKursDariCachePaketData() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY_EWALLET_RATE);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const rate = Number(parsed?.rate);
+                if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000) {
+                    kursUsdIdrSaatIni = Math.round(rate);
+                }
+            } catch (e) {}
+        }
+
+        function getHargaMecUsdSaatIni() {
+            const now = new Date();
+            const todayUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
+            const dayDiff = Math.max(0, Math.floor((todayUtcMidnight - BASE_UTC_MIDNIGHT) / (1000 * 60 * 60 * 24)));
+            return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
+        }
+
+        function hitungRincianMecProduk(hargaRupiah) {
+            const baseIdr = Math.max(0, Math.round(Number(hargaRupiah) || 0));
+            const mecUsd = getHargaMecUsdSaatIni();
+            const usdIdr = kursUsdIdrSaatIni || FALLBACK_USD_IDR;
+            const mecIdr = mecUsd * usdIdr;
+            const effectiveIdr = Math.round(baseIdr * (1 + FIXED_BUFFER_RATE));
+            const mecAmount = mecIdr > 0 ? Number((effectiveIdr / mecIdr).toFixed(4)).toString() : "0";
+
+            return {
+                baseIdr,
+                effectiveIdr,
+                mecUsd,
+                usdIdr,
+                mecIdr: Math.round(mecIdr),
+                mecAmount
+            };
+        }
+
+        async function sinkronKursPaketData() {
+            const endpoints = [
+                { url: "https://api.frankfurter.app/latest?from=USD&to=IDR", parse: d => d?.rates?.IDR },
+                { url: "https://open.er-api.com/v6/latest/USD", parse: d => d?.rates?.IDR },
+                { url: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", parse: d => d?.usd?.idr }
+            ];
+
+            for (const ep of endpoints) {
+                try {
+                    const res = await fetch(ep.url, { cache: "no-store" });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const rate = Number(ep.parse(data));
+                    if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000) {
+                        kursUsdIdrSaatIni = Math.round(rate);
+                        if (dataProduk != null) loopProduk(dataProduk, dataDesc);
+                        break;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        muatKursDariCachePaketData();
+        sinkronKursPaketData();
+
         function toggleFilterMenu() {
             if (isFilterOpen) {
                 $("#collapseFilterBody").slideUp(150);
@@ -713,6 +799,7 @@
             $.each(sortedData, function (i, v) {
                 var nama_produk = v.nama_produk ? v.nama_produk : "";
                 var harga_produk = formatRupiah(v.harga_produk);
+                var infoMec = hitungRincianMecProduk(v.harga_produk);
                 let hargaAsli = (v.harga_produk_asli != "0") ? `<span class="text-danger text-decoration-line-through ms-2" style="font-size: 10px;">${v.harga_produk_asli}</span>` : ``;
 
                 var isTerlaris = daftarProdukTerlaris.includes(String(v.id_produk));
@@ -739,7 +826,10 @@
                         <p class="fw-bold text-white mb-2" style="font-size: 12px; line-height: 1.35;">${nama_produk}</p>
 
                         <div class="d-flex align-items-center justify-content-between pt-1.5" style="border-top: 1px solid rgba(148, 163, 184, 0.14);">
-                            <div class="product-price-box">${harga_produk} ${hargaAsli}</div>
+                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                <div class="product-price-box">${harga_produk} ${hargaAsli}</div>
+                                <span class="product-mec-pill">≈ ${infoMec.mecAmount} MEC</span>
+                            </div>
                             <div>
                                 ${statusBadgeHtml}
                             </div>
@@ -756,6 +846,7 @@
 
             var nama_produk = v.nama_produk ? v.nama_produk : "";
             var harga_produk = formatRupiah(v.harga_produk);
+            var infoMec = hitungRincianMecProduk(v.harga_produk);
             var no = $("#nomoId").val();
             let nomor = (no == "") ? `<span class="text-danger">Masukkan nomor dahulu...</span>` : no;
 
@@ -787,9 +878,13 @@
                         <span class="fw-semibold" style="color: var(--text-muted);"><i class="fa-solid fa-phone-volume me-1 text-info"></i> Nomor Tujuan :</span>
                         <span class="fw-bold text-white font-monospace">${nomor}</span>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center pt-1.5" style="font-size: 12px;">
+                    <div class="d-flex justify-content-between align-items-center py-1" style="font-size: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);">
                         <span class="fw-semibold" style="color: var(--text-muted);"><i class="fa-solid fa-tag me-1 text-info"></i> Harga Produk :</span>
                         <span class="fw-bold f-14" style="color: #38bdf8;">${harga_produk}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-1.5" style="font-size: 12px;">
+                        <span class="fw-semibold" style="color: var(--text-muted);"><i class="fa-solid fa-coins me-1 text-info"></i> Estimasi Kirim MEC :</span>
+                        <span class="fw-bold" style="color: #38bdf8;">≈ ${infoMec.mecAmount} MEC</span>
                     </div>
                 </div>
 
@@ -808,12 +903,14 @@
             var no = $("#nomoId").val().trim();
             var namaProduk = decodeURIComponent(encodedNamaProduk);
             var hargaAngka = parseFloat(hargaProduk) || 0;
+            var infoMec = hitungRincianMecProduk(hargaAngka);
 
             const params = new URLSearchParams({
                 id_produk: String(idProduk),
                 produk: namaProduk,
                 harga: String(hargaAngka),
-                tujuan: no
+                tujuan: no,
+                estimasi_mec: String(infoMec.mecAmount)
             });
 
             window.location.href = "index.html?" + params.toString();
