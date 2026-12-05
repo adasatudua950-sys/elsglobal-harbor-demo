@@ -2760,6 +2760,20 @@ function setWalletDisconnectedUi() {
   }
   clearAutofilledBep20Address();
 }
+
+function attachAccountChangeListener(provider, label) {
+  if (!provider || typeof provider.on !== "function" || provider.__elsAccountsListenerAttached) return;
+  provider.__elsAccountsListenerAttached = true;
+  provider.on("accountsChanged", function(accounts) {
+    if (Array.isArray(accounts) && accounts.length > 0) {
+      safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
+      setWalletConnectedUi(accounts[0], label);
+    } else {
+      setWalletDisconnectedUi();
+    }
+  });
+}
+
 function setWalletConnectedUi(addr, providerLabel = "Wallet") {
   connectedAccount = addr;
   const statusEl = document.getElementById("walletStatus");
@@ -2774,6 +2788,7 @@ function setWalletConnectedUi(addr, providerLabel = "Wallet") {
   }
   syncConnectedBep20AddressToDestInput();
 }
+
 async function handleWalletAction() {
   if (connectedAccount) {
     safeStorageSet(window.localStorage, WALLET_DISCONNECTED_KEY, "1");
@@ -2803,7 +2818,6 @@ async function connectWallet() {
       { type: "info", okLabel: t("modalOkLabel") }
     );
   }, 1500);
-
   try {
     const accounts = await provider.request({ method: "eth_requestAccounts" });
     clearTimeout(pendingTimer);
