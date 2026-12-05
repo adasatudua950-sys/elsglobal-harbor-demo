@@ -1,5 +1,5 @@
 // Configuration constants and network endpoints
-const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
+const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzAGwRH48R42ye8F0WRRZSbR9afrWTUDbIYsNbYUfQn3MpDeXJzef2J3MOPXONTRob-/exec";
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
@@ -965,7 +965,7 @@ function getMerchantAddressForContext(isMainnetContext) {
 }
 
 function isMainnetModeGlobal() {
-  return false;
+  return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
 }
 
 
@@ -1426,9 +1426,10 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 
 // Jalur 2 Testnet / Mainnet switcher and helpers
 function setJalur2Network(netMode) {
-  activeJalur2Network = "testnet";
-  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "testnet");
-  const isMainnet = false;
+  const requested = netMode || activeJalur2Network || safeStorageGet(window.sessionStorage, JALUR2_NET_KEY) || "testnet";
+  activeJalur2Network = requested === "mainnet" ? "mainnet" : "testnet";
+  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
+  const isMainnet = activeJalur2Network === "mainnet";
 
   const btnTest = document.getElementById("btnJalur2Testnet");
   const btnMain = document.getElementById("btnJalur2Mainnet");
@@ -1437,7 +1438,6 @@ function setJalur2Network(netMode) {
     btnMain.classList.toggle("active", isMainnet);
     btnMain.classList.toggle("is-mainnet", isMainnet);
   }
-
   const titleEl = document.getElementById("jalur2Title");
   const descEl = document.getElementById("jalur2Desc");
   const metaGridEl = document.getElementById("jalur2MetaGrid");
@@ -1994,7 +1994,7 @@ async function refreshFullPage(btnEl) {
 
   if (btnEl) btnEl.disabled = true;
 
-  try {
+ try {
     syncMecPriceByUtc();
     await fetchLiveUsdToIdr(true);
 
@@ -2002,9 +2002,7 @@ async function refreshFullPage(btnEl) {
       await scanIncomingMecNow(true);
     } else if (keepMethod === "web3") {
       setJalur2Network(keepJalur2Net);
-      if (!isIncomingTxLocked || !detectedIncomingTxHash) {
-        await pollIncomingTxInBackground();
-      }
+      await scanIncomingMecNow(true);
     }
 
     if (currentOrderContext && currentOrderContext.orderId) {
@@ -2459,29 +2457,79 @@ async function pollIncomingTxInBackground() {
   }
 }
 
+async function fetchLatestChainTxHashForRefresh(isMainnetCtx) {
+  const merchantAddr = getMerchantAddress();
+  const merchantLower = merchantAddr.toLowerCase();
+  const faucetLower = TESTNET_FAUCET_ADDRESS.toLowerCase();
+  const targetSet = new Set(isMainnetCtx ? [merchantLower] : [merchantLower, faucetLower]);
+  const restBase = isMainnetCtx
+    ? "https://api.mec.me"
+    : "https://beta-hub-1317.explorer-testnet.me";
+
+  const endpoints = isMainnetCtx
+    ? [
+        `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`,
+        `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+      ]
+    : [
+        `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(TESTNET_FAUCET_ADDRESS)}'`,
+        `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15&events=transfer.recipient='${encodeURIComponent(merchantAddr)}'`,
+        `${restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=15`
+      ];
+
+  for (const ep of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(ep, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data?.tx_responses)) {
+        for (let i = 0; i < data.tx_responses.length; i++) {
+          const resp = data.tx_responses[i];
+          const txItem = Array.isArray(data.txs) ? data.txs[i] : null;
+          const hash = normalizeTxHashInput(resp?.txhash).toUpperCase();
+          if (!hash || Number(resp?.code ?? 0) !== 0) continue;
+          const parsed = extractSenderAndRecipientFromTx(txItem, resp, targetSet);
+          if (parsed && parsed.recipient) {
+            return {
+              txHash: hash,
+              sender: parsed.sender || "",
+              recipient: parsed.recipient
+            };
+          }
+        }
+      }
+    } catch (e) {
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 async function scanIncomingMecNow(forceUnlock = false) {
   const manualInput = document.getElementById("manualTxHash");
+  const jalur2Input = document.getElementById("jalur2TxHash");
   const currentManualVal = (manualInput?.value || "").trim();
+  const currentJalur2Val = (jalur2Input?.value || "").trim();
   const isMainnetCtx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
   const netScope = isMainnetCtx ? "mainnet" : "testnet";
 
-  if (!forceUnlock && isIncomingTxLocked && detectedIncomingTxHash) {
-    if (manualInput && !currentManualVal) {
-      manualInput.value = detectedIncomingTxHash;
-      manualInput.dataset.autoDetected = "1";
-    }
-    renderWatcherState(true);
-    return;
-  }
-
   if (forceUnlock) {
     isIncomingTxLocked = false;
+    getSeenSetForNetwork(isMainnetCtx).clear();
   }
 
-  const found = await fetchRecentIncomingTransfers();
+  let found = await fetchRecentIncomingTransfers();
+  if (!found || !found.txHash) {
+    found = await fetchLatestChainTxHashForRefresh(isMainnetCtx);
+  }
+
   if (found && found.txHash) {
     const candidateHash = normalizeTxHashInput(found.txHash).toUpperCase();
-    if (!getUsedTxHashSet(netScope).has(normalizeHashForUsageCheck(candidateHash))) {
+    const alreadyUsed = getUsedTxHashSet(netScope).has(normalizeHashForUsageCheck(candidateHash));
+    if (!alreadyUsed || forceUnlock) {
       detectedIncomingTxHash = candidateHash;
       detectedRecipientAddress = found.recipient || "";
       if (found.sender) {
@@ -2489,7 +2537,6 @@ async function scanIncomingMecNow(forceUnlock = false) {
       }
       isIncomingTxLocked = true;
 
-      const jalur2Input = document.getElementById("jalur2TxHash");
       if (manualInput) {
         manualInput.value = candidateHash;
         manualInput.dataset.autoDetected = "1";
@@ -2499,22 +2546,29 @@ async function scanIncomingMecNow(forceUnlock = false) {
         jalur2Input.dataset.autoDetected = "1";
       }
       stopIncomingMecWatcher();
+      syncActualSentMecFromInput(candidateHash);
       renderWatcherState(true);
       return;
     }
   }
 
-  if (detectedIncomingTxHash || currentManualVal) {
-    if (!detectedIncomingTxHash && currentManualVal) {
-      detectedIncomingTxHash = currentManualVal;
-    }
+  const fallbackHash = currentJalur2Val || currentManualVal || detectedIncomingTxHash;
+  if (fallbackHash) {
+    detectedIncomingTxHash = normalizeTxHashInput(fallbackHash);
     isIncomingTxLocked = true;
+    if (manualInput && !manualInput.value.trim()) {
+      manualInput.value = detectedIncomingTxHash;
+      manualInput.dataset.autoDetected = "1";
+    }
+    if (jalur2Input && !jalur2Input.value.trim()) {
+      jalur2Input.value = detectedIncomingTxHash;
+      jalur2Input.dataset.autoDetected = "1";
+    }
     renderWatcherState(true);
   } else {
     renderWatcherState(false);
   }
 }
-
 function startIncomingMecWatcher() {
   stopIncomingMecWatcher();
   if (isIncomingTxLocked && detectedIncomingTxHash) {
