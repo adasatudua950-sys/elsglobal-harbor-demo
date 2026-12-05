@@ -2588,3 +2588,4 @@ a.social-pill.is-tt:hover {
   html.lang-en #mepassQrPanel .qr-box::after {
     content: "QR Scan Guide: Open ME Pass / MEC wallet, scan the QR on the left with the exact amount, then refresh for auto-detection or paste the Tx Hash and click Confirm.";
   }
+}

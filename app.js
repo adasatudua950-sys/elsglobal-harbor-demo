@@ -156,6 +156,8 @@ const I18N = {
     lblSumUsdIdr: "Kurs USD–IDR Acuan:",
     lblSumMecIdr: "Konversi 1 MEC (IDR):",
     lblSumToken: "Jumlah Penukaran MEC:",
+    lblSumNetworkFee: "Biaya Layanan Jaringan:",
+    lblSumTotalMec: "Total MEC Dikirim:",
     utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
     paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
