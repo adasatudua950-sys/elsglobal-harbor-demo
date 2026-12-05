@@ -43,7 +43,7 @@ const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
 const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 jam
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
 const LANG_KEY = "elsglobal_ui_lang_v1";
@@ -2650,18 +2650,9 @@ function loadCachedUsdIdr() {
     if (isSameDay && age >= 0 && age < CACHE_TTL_MS) {
       return setUsdIdrState(parsed.rate, parsed.source || t("sourceLive"), Number(parsed.updatedAt), false);
     }
-
-    if (isSameDay && age >= 0) {
-      return setUsdIdrState(parsed.rate, parsed.source || t("sourceLive"), Number(parsed.updatedAt), false);
-    }
-
-    if (parsed.dateKey && parsed.dateKey < todayKey) {
-      return setUsdIdrState(parsed.rate, t("sourceYesterdayCache"), Number(parsed.updatedAt), false);
-    }
   } catch (e) {}
   return false;
 }
-
 async function fetchWithTimeout(url, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -3891,5 +3882,5 @@ hideElsSplashScreen();
 setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
-  fetchLiveUsdToIdr(false);
+  fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
