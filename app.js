@@ -1557,6 +1557,7 @@ function syncTxHashFromJalur2(val) {
   if (mainInput && mainInput.value.trim() !== clean) {
     mainInput.value = clean;
   }
+  syncActualSentMecFromInput(clean);
 }
 
 function getLatestUserSubmittedHash() {
@@ -1568,6 +1569,113 @@ function getLatestUserSubmittedHash() {
     return normalizeTxHashInput(hist[0].txHash);
   }
   return "";
+}
+
+let detectedActualMecAmount = "";
+
+function parseNormalizedMecUnit(rawAmountStr) {
+  const match = String(rawAmountStr || "").trim().replace(/,/g, ".").match(/-?\d+(?:\.\d+)?/);
+  if (!match) return "";
+  let num = Number(match[0]);
+  if (!Number.isFinite(num) || num <= 0) return "";
+
+  if (/umec/i.test(String(rawAmountStr || "")) || (!match[0].includes(".") && Number.isInteger(num) && num >= 1000)) {
+    num = num / 1e6;
+  } else if (num >= 1e14) {
+    num = num / 1e18;
+  }
+
+  return Number(num.toFixed(6)).toString();
+}
+
+function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
+  if (!respObj && !txItem) return "";
+
+  const msgs = txItem?.body?.messages || [];
+  if (Array.isArray(msgs)) {
+    for (const msg of msgs) {
+      const toAddr = String(msg?.to_address || msg?.recipient || msg?.to || "").trim().toLowerCase();
+      if (!toAddr || !targetAddressesSet.has(toAddr)) continue;
+      if (Array.isArray(msg?.amount) && msg.amount[0]?.amount !== undefined) {
+        const parsed = parseNormalizedMecUnit(msg.amount[0].amount);
+        if (parsed) return parsed;
+      }
+    }
+  }
+
+  const events = respObj?.events || [];
+  for (const ev of events) {
+    if (ev?.type !== "transfer" || !Array.isArray(ev?.attributes)) continue;
+    let isTarget = false;
+    let rawAmt = "";
+    for (const attr of ev.attributes) {
+      const k = String(attr.key || "").trim();
+      const v = String(attr.value || "").trim();
+      if (k === "recipient" && targetAddressesSet.has(v.toLowerCase())) isTarget = true;
+      if (k === "amount") rawAmt = v;
+    }
+    if (isTarget && rawAmt) {
+      const parsed = parseNormalizedMecUnit(rawAmt);
+      if (parsed) return parsed;
+    }
+  }
+
+  return "";
+}
+
+async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
+  const cleanHash = normalizeTxHashInput(rawHash).replace(/^0x/i, "").toUpperCase();
+  if (!cleanHash || !/^[0-9A-F]{64}$/.test(cleanHash)) {
+    return "";
+  }
+
+  const targetSet = new Set(
+    isMainnetCtx
+      ? [getMerchantAddress().toLowerCase()]
+      : [getMerchantAddress().toLowerCase(), TESTNET_FAUCET_ADDRESS.toLowerCase()]
+  );
+
+  const restBase = isMainnetCtx
+    ? "https://api.mec.me"
+    : "https://beta-hub-1317.explorer-testnet.me";
+
+  const endpoints = [
+    `${restBase}/cosmos/tx/v1beta1/txs/${cleanHash}`,
+    `${restBase}/cosmos/tx/v1beta1/txs/${cleanHash.toLowerCase()}`
+  ];
+
+  for (const url of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const resp = data?.tx_response || null;
+      const txItem = data?.tx || null;
+      if (!resp || Number(resp?.code ?? 0) !== 0) continue;
+
+      const mecVal = extractRecipientMecFromTxResp(resp, txItem, targetSet);
+      if (mecVal) return mecVal;
+    } catch (e) {
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return "";
+}
+
+async function syncActualSentMecFromInput(rawHash) {
+  const clean = normalizeTxHashInput(rawHash);
+  if (!clean || isValidSimulatedTestnetHash(clean) || !isValidRealBlockchainTxHash(clean)) {
+    detectedActualMecAmount = "";
+    return "";
+  }
+  const isMainnetCtx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
+  const actualVal = await resolveActualSentMecForHash(clean, isMainnetCtx);
+  detectedActualMecAmount = actualVal || "";
+  return detectedActualMecAmount;
 }
 
 function getResolvedTxHash() {
@@ -1611,7 +1719,6 @@ function pasteJalur2TxHash() {
     }
   );
 }
-
 function generateTestnetDemoHash() {
   const hexChars = "0123456789ABCDEF";
   let hashBody = "";
@@ -1702,7 +1809,8 @@ function handleManualTxHashInput(inputEl) {
     detectedIncomingTxHash = val;
     isIncomingTxLocked = true;
     renderWatcherState(true);
-  }
+ }
+  syncActualSentMecFromInput(val);
 }
 
 function pasteTxHash() {
@@ -3206,6 +3314,7 @@ function showReceipt(data) {
 function resetOrderForm() {
   stopOrderStatusPolling();
   currentOrderContext = null;
+  detectedActualMecAmount = "";
   syncFlowStepUi(1);
   clearCatalogSelectionState();
   isStablecoinMode = false;
@@ -3618,6 +3727,10 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
+    if (!detectedActualMecAmount && txHash && isValidRealBlockchainTxHash(txHash)) {
+    await syncActualSentMecFromInput(txHash);
+  }
+
   const sheetsPayload = {
     orderId,
     timestamp: new Date().toISOString(),
@@ -3631,6 +3744,8 @@ async function processPayment() {
     usdIdrRate: usdIdr,
     mecIdrRate: Math.round(mecIdrRate),
     tokenAmount: tokenAmountStr,
+    actualSentMec: detectedActualMecAmount || "",
+    unit: "MEC",
     symbol: sym,
     merchantAddress: merchant,
     senderAddress: detectedSenderAddress || "",
