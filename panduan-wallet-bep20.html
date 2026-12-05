@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth</title>
+  <style>
+    :root {
+      --bg: #070c14;
+      --surface: #0d1624;
+      --surface-2: #121f33;
+      --surface-3: #172740;
+      --border: rgba(34, 211, 238, 0.22);
+      --border-strong: rgba(34, 211, 238, 0.52);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #8fa3bd;
+      --cyan: #22d3ee;
+      --cyan-bright: #67e8f9;
+      --blue: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(34, 211, 238, 0.08);
+      --shadow-cyan: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 20px rgba(34, 211, 238, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.08), transparent 44%),
+        radial-gradient(circle at 50% 96%, rgba(14, 165, 233, 0.09), transparent 52%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 20px 14px 64px;
+      overflow-x: clip;
+    }
+
+    .input, code.addr, code.inline-code {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .page {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(11, 19, 32, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      box-shadow: var(--shadow-cyan);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .home-btn:hover {
+      background: rgba(34, 211, 238, 0.24);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .lang-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      color: #ffffff;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(145deg, rgba(16, 31, 52, 0.96), rgba(11, 20, 35, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-cyan);
+      margin-bottom: 18px;
+      min-width: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan-bright);
+    }
+
+    .pill.green {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+    }
+
+    .pill.amber {
+      border-color: rgba(34, 211, 238, 0.35);
+      background: rgba(14, 165, 233, 0.14);
+      color: #bae6fd;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .hero p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      max-width: 74ch;
+      overflow-wrap: anywhere;
+    }
+
+    /* Quick Nav */
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .quick-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.12);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      flex-shrink: 0;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .num-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-size: clamp(1.08rem, 2.2vw, 1.26rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    h3 {
+      font-size: 0.98rem;
+      line-height: 1.35;
+      color: var(--cyan-bright);
+      overflow-wrap: anywhere;
+    }
+
+    .desc {
+      color: var(--text-soft);
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Interactive Method Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .step-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .step-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .step-tab.active {
+      background: linear-gradient(155deg, rgba(34, 211, 238, 0.18), rgba(18, 31, 51, 0.95));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 8px 20px rgba(34, 211, 238, 0.12);
+    }
+
+    .step-tab small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .step-tab strong {
+      font-size: 0.88rem;
+      line-height: 1.35;
+      display: block;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .step-detail {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .step-detail h3 {
+      margin-bottom: 10px;
+    }
+
+    .step-detail ul {
+      margin-left: 18px;
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      overflow-wrap: anywhere;
+    }
+
+    .step-detail li {
+      margin-bottom: 7px;
+    }
+
+    .step-detail li:last-child {
+      margin-bottom: 0;
+    }
+
+    .deeplink-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .deeplink-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: rgba(34, 211, 238, 0.14);
+      color: #ffffff;
+      transition: all 0.18s ease;
+    }
+
+    .deeplink-btn:hover {
+      background: rgba(34, 211, 238, 0.25);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Step List */
+    .steps-stack {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .step-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 0.2s ease;
+      min-width: 0;
+    }
+
+    .step-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .step-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item-head h3 {
+      margin-bottom: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1rem;
+      line-height: 1.38;
+      color: var(--cyan-bright);
+    }
+
+    .step-item p {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      line-height: 1.62;
+      overflow-wrap: anywhere;
+    }
+
+    .step-item p strong {
+      color: #ffffff;
+    }
+
+    /* Validator Box */
+    .validator-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input::placeholder {
+      color: #7d93b0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.85rem;
+    }
+
+    .input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+
+    .copy-btn {
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(52, 211, 153, 0.08));
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .result-box > div {
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-val.emerald {
+      color: var(--emerald);
+    }
+
+    .stat-val.cyan {
+      color: var(--cyan-bright);
+    }
+
+    .stat-val.rose {
+      color: var(--rose);
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 480px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.14);
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: var(--surface-3);
+      color: var(--cyan-bright);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      color: var(--text-soft);
+    }
+
+    td strong {
+      color: #ffffff;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .callout.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+    }
+
+    .callout.info {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #cffafe;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 860px) {
+      .quick-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+      .result-box {
+        grid-template-columns: 1fr;
+      }
+      .deeplink-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 10px 56px;
+      }
+      .topbar {
+        position: sticky;
+        top: 8px;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+      }
+      .brand {
+        font-size: 0.82rem;
+        gap: 5px 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .home-btn {
+        font-size: 0.74rem;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      .lang-switch {
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-btn {
+        font-size: 0.75rem;
+        padding: 5px 9px;
+      }
+      .hero, .card {
+        padding: 16px 13px;
+        border-radius: 14px;
+      }
+      .quick-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .quick-link {
+        padding: 9px 10px;
+        font-size: 0.8rem;
+      }
+      .validator-grid {
+        grid-template-columns: 1fr;
+      }
+      .copy-btn {
+        width: 100%;
+        text-align: center;
+      }
+      table {
+        min-width: 100%;
+        font-size: 0.8rem;
+      }
+      th, td {
+        padding: 9px 8px;
+      }
+      footer {
+        font-size: 0.72rem;
+        padding-top: 14px;
+        margin-top: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header & Language Switch -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ElsGlobal × Meta Earth</span>
+        <span class="brand-sub" data-i18n="brandSub">Panduan BEP-20 di HP</span>
+      </div>
+      <a class="home-btn" href="./index.html" data-i18n="homeBtn">← Beranda</a>
+      <div class="lang-switch" role="group" aria-label="Language Selector">
+        <button type="button" id="btnId" class="lang-btn active" onclick="setLang('id')">ID</button>
+        <button type="button" id="btnEn" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="pill-row">
+        <span class="pill" data-i18n="pillGuide">Panduan Mobile Wallet</span>
+        <span class="pill green">BNB Smart Chain (BEP-20)</span>
+        <span class="pill amber" data-i18n="pillNoExt">Tanpa Ekstensi Browser</span>
+      </div>
+      <h1 data-i18n="heroTitle">Cara Menghubungkan Wallet BEP-20 dari HP Tanpa Ekstensi</h1>
+      <p data-i18n="heroDesc">
+        Browser HP biasa seperti Chrome atau Safari tidak mendukung ekstensi wallet desktop. Panduan ini menjelaskan cara menghubungkan wallet BEP-20 (Chain ID 56) di HP melalui browser bawaan aplikasi wallet, WalletConnect, maupun tempel alamat manual.
+      </p>
+    </header>
+
+    <!-- Quick Jump -->
+    <nav class="quick-nav" aria-label="Navigasi Cepat">
+      <a class="quick-link" href="#sec-methods">
+        <span class="step-badge">1</span>
+        <span data-i18n="navMethods">Pilihan Cara</span>
+      </a>
+      <a class="quick-link" href="#sec-steps">
+        <span class="step-badge">2</span>
+        <span data-i18n="navSteps">Langkah Praktis</span>
+      </a>
+      <a class="quick-link" href="#sec-check">
+        <span class="step-badge">3</span>
+        <span data-i18n="navCheck">Cek Alamat 0x</span>
+      </a>
+      <a class="quick-link" href="#sec-compare">
+        <span class="step-badge">4</span>
+        <span data-i18n="navCompare">Perbandingan &amp; Tips</span>
+      </a>
+    </nav>
+
+    <!-- Section 1: Interactive Method Switcher -->
+    <section id="sec-methods" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">1</span>
+          <h2 data-i18n="mTitle">Pilih Metode Koneksi di HP</h2>
+        </div>
+      </div>
+      <p class="desc" data-i18n="mDesc">
+        Klik salah satu metode di bawah ini untuk melihat cara kerjanya di perangkat seluler.
+      </p>
+
+      <div class="stepper">
+        <button type="button" class="step-tab active" data-method="0" onclick="selectMethod(0)">
+          <small data-i18n="m1Small">METODE 1 • PALING MUDAH</small>
+          <strong data-i18n="m1Title">Browser Aplikasi Wallet</strong>
+        </button>
+        <button type="button" class="step-tab" data-method="1" onclick="selectMethod(1)">
+          <small data-i18n="m2Small">METODE 2 • DARI CHROME/SAFARI</small>
+          <strong data-i18n="m2Title">WalletConnect</strong>
+        </button>
+        <button type="button" class="step-tab" data-method="2" onclick="selectMethod(2)">
+          <small data-i18n="m3Small">METODE 3 • TANPA KONEK</small>
+          <strong data-i18n="m3Title">Tempel Alamat Manual</strong>
+        </button>
+      </div>
+
+      <div class="step-detail" id="methodDetailBox"></div>
+
+      <div class="deeplink-row">
+        <a id="openMetaMaskBtn" href="#" class="deeplink-btn" data-i18n="openMetaMask">
+          Buka Situs di MetaMask Mobile
+        </a>
+        <a id="openTrustBtn" href="#" class="deeplink-btn" data-i18n="openTrust">
+          Buka Situs di Trust Wallet
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 2: Step-by-Step Guide -->
+    <section id="sec-steps" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">2</span>
+          <h2 data-i18n="sTitle">Langkah Menghubungkan Wallet BEP-20 dari HP</h2>
+        </div>
+      </div>
+
+      <div class="steps-stack">
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s1Tag">Langkah 1</span>
+            <h3 data-i18n="s1Title">Buka Aplikasi Wallet &amp; Masuk ke Menu Browser / Discover</h3>
+          </div>
+          <p data-i18n="s1Body">
+            Buka aplikasi wallet di HP seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke tab <strong>Browser</strong> atau <strong>Discover</strong> di dalam aplikasi. Browser bawaan ini sudah menyediakan provider Web3 (<code class="inline-code">window.ethereum</code>) tanpa ekstensi tambahan.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s2Tag">Langkah 2</span>
+            <h3 data-i18n="s2Title">Pastikan Jaringan Aktif di BNB Smart Chain (BEP-20)</h3>
+          </div>
+          <p data-i18n="s2Body">
+            Periksa selector jaringan di aplikasi wallet atau halaman web agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, bukan jaringan lain, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> jika melakukan transaksi on-chain.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-item-head">
+            <span class="step-tag" data-i18n="s3Tag">Langkah 3</span>
+            <h3 data-i18n="s3Title">Tekan Hubungkan Wallet &amp; Setujui di Pop-Up Wallet</h3>
+          </div>
+          <p data-i18n="s3Body">
+            Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi permintaan koneksi di jendela persetujuan wallet. Alamat <code class="inline-code">0x...</code> Anda akan langsung tersinkronisasi secara otomatis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Quick BEP-20 Address Checker -->
+    <section id="sec-check" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">3</span>
+          <h2 data-i18n="cTitle">Cek Cepat Format Alamat BEP-20 (0x...)</h2>
+        </div>
+      </div>
+      <p class="desc" data-i18n="cDesc">
+        Tempel alamat wallet BEP-20 Anda di bawah ini untuk memastikan formatnya diawali <code class="inline-code">0x</code> dan terdiri dari 42 karakter heksadesimal tanpa spasi.
+      </p>
+
+      <div class="validator-grid">
+        <input
+          id="bep20Input"
+          class="input"
+          type="text"
+          maxlength="64"
+          placeholder="0x1234567890abcdef1234567890abcdef12345678"
+          oninput="checkBep20Address()"
+        />
+        <button type="button" class="copy-btn" onclick="pasteOrClearAddress()" id="addrActionBtn" data-i18n="pasteBtn">
+          Tempel Alamat
+        </button>
+      </div>
+
+      <div class="result-box">
+        <div>
+          <div class="stat-label" data-i18n="stStatus">Status Format</div>
+          <div class="stat-val cyan" id="addrStatus">Menunggu Input</div>
+        </div>
+        <div>
+          <div class="stat-label" data-i18n="stLength">Panjang Karakter</div>
+          <div class="stat-val" id="addrLen">0 / 42</div>
+        </div>
+        <div>
+          <div class="stat-label" data-i18n="stNetwork">Jaringan</div>
+          <div class="stat-val emerald" id="addrNet">BEP-20 (BSC)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Comparison & Security -->
+    <section id="sec-compare" class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="num-circle">4</span>
+          <h2 data-i18n="cmpTitle">Perbandingan Cara Konek &amp; Catatan Keamanan</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thMethod">Metode</th>
+              <th data-i18n="thBestFor">Cocok Untuk</th>
+              <th data-i18n="thNote">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Browser Aplikasi Wallet</strong></td>
+              <td data-i18n="r1Best">Koneksi langsung tercepat tanpa konfigurasi tambahan</td>
+              <td data-i18n="r1Note">Buka situs langsung dari tab Browser di dalam aplikasi wallet</td>
+            </tr>
+            <tr>
+              <td><strong>WalletConnect</strong></td>
+              <td data-i18n="r2Best">Pengguna yang tetap memakai Chrome/Safari HP</td>
+              <td data-i18n="r2Note">Memicu deep link ke aplikasi wallet saat dipilih</td>
+            </tr>
+            <tr>
+              <td><strong>Tempel Alamat Manual</strong></td>
+              <td data-i18n="r3Best">Penerimaan dana ke alamat BEP-20 tujuan</td>
+              <td data-i18n="r3Note">Cukup salin dan tempel alamat <code class="inline-code">0x...</code> dengan teliti</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn" data-i18n="warnTip">
+        Keamanan: Jangan pernah menempelkan seed phrase atau private key ke situs mana pun, dan selalu pastikan jaringan penerima sesuai dengan aset (BEP-20 untuk alamat 0x...).
+      </div>
+    </section>
+
+    <footer data-i18n="footerText">
+      Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth
+    </footer>
+    <div style="text-align: center; margin-top: 12px;">
+      <a class="home-btn" href="./index.html" data-i18n="homeBtnFooter">← Kembali ke Halaman Beranda</a>
+    </div>
+  </div>
+
+  <script>
+    const DICT = {
+      id: {
+        brandSub: "Panduan BEP-20 di HP",
+        homeBtn: "← Beranda",
+        homeBtnFooter: "← Kembali ke Halaman Beranda",
+        pillGuide: "Panduan Mobile Wallet",
+        pillNoExt: "Tanpa Ekstensi Browser",
+        heroTitle: "Cara Menghubungkan Wallet BEP-20 dari HP Tanpa Ekstensi",
+        heroDesc: "Browser HP biasa seperti Chrome atau Safari tidak mendukung ekstensi wallet desktop. Panduan ini menjelaskan cara menghubungkan wallet BEP-20 (Chain ID 56) di HP melalui browser bawaan aplikasi wallet, WalletConnect, maupun tempel alamat manual.",
+        navMethods: "Pilihan Cara",
+        navSteps: "Langkah Praktis",
+        navCheck: "Cek Alamat 0x",
+        navCompare: "Perbandingan & Tips",
+        mTitle: "Pilih Metode Koneksi di HP",
+        mDesc: "Klik salah satu metode di bawah ini untuk melihat cara kerjanya di perangkat seluler.",
+        m1Small: "METODE 1 • PALING MUDAH",
+        m1Title: "Browser Aplikasi Wallet",
+        m2Small: "METODE 2 • DARI CHROME/SAFARI",
+        m2Title: "WalletConnect",
+        m3Small: "METODE 3 • TANPA KONEK",
+        m3Title: "Tempel Alamat Manual",
+        openMetaMask: "Buka Situs di MetaMask Mobile",
+        openTrust: "Buka Situs di Trust Wallet",
+        sTitle: "Langkah Menghubungkan Wallet BEP-20 dari HP",
+        s1Tag: "Langkah 1",
+        s1Title: "Buka Aplikasi Wallet & Masuk ke Menu Browser / Discover",
+        s1Body: "Buka aplikasi wallet di HP seperti <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, atau <strong>SafePal</strong>, lalu masuk ke tab <strong>Browser</strong> atau <strong>Discover</strong> di dalam aplikasi. Browser bawaan ini sudah menyediakan provider Web3 (<code class=\"inline-code\">window.ethereum</code>) tanpa ekstensi tambahan.",
+        s2Tag: "Langkah 2",
+        s2Title: "Pastikan Jaringan Aktif di BNB Smart Chain (BEP-20)",
+        s2Body: "Periksa selector jaringan di aplikasi wallet atau halaman web agar berada di <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, bukan jaringan lain, serta siapkan sedikit saldo <strong>BNB (BEP-20)</strong> jika melakukan transaksi on-chain.",
+        s3Tag: "Langkah 3",
+        s3Title: "Tekan Hubungkan Wallet & Setujui di Pop-Up Wallet",
+        s3Body: "Klik tombol <strong>Hubungkan Wallet</strong> di halaman ElsGlobal, lalu konfirmasi permintaan koneksi di jendela persetujuan wallet. Alamat <code class=\"inline-code\">0x...</code> Anda akan langsung tersinkronisasi secara otomatis.",
+        cTitle: "Cek Cepat Format Alamat BEP-20 (0x...)",
+        cDesc: "Tempel alamat wallet BEP-20 Anda di bawah ini untuk memastikan formatnya diawali <code class=\"inline-code\">0x</code> dan terdiri dari 42 karakter heksadesimal tanpa spasi.",
+        pasteBtn: "Tempel Alamat",
+        clearBtn: "Bersihkan",
+        stStatus: "Status Format",
+        stLength: "Panjang Karakter",
+        stNetwork: "Jaringan",
+        cmpTitle: "Perbandingan Cara Konek & Catatan Keamanan",
+        thMethod: "Metode",
+        thBestFor: "Cocok Untuk",
+        thNote: "Catatan",
+        r1Best: "Koneksi langsung tercepat tanpa konfigurasi tambahan",
+        r1Note: "Buka situs langsung dari tab Browser di dalam aplikasi wallet",
+        r2Best: "Pengguna yang tetap memakai Chrome/Safari HP",
+        r2Note: "Memicu deep link ke aplikasi wallet saat dipilih",
+        r3Best: "Penerimaan dana ke alamat BEP-20 tujuan",
+        r3Note: "Cukup salin dan tempel alamat <code class=\"inline-code\">0x...</code> dengan teliti",
+        warnTip: "Keamanan: Jangan pernah menempelkan seed phrase atau private key ke situs mana pun, dan selalu pastikan jaringan penerima sesuai dengan aset (BEP-20 untuk alamat 0x...).",
+        footerText: "Panduan Konek Wallet BEP-20 dari HP — ElsGlobal × Meta Earth"
+      },
+      en: {
+        brandSub: "Mobile BEP-20 Guide",
+        homeBtn: "← Home",
+        homeBtnFooter: "← Back to Home Page",
+        pillGuide: "Mobile Wallet Guide",
+        pillNoExt: "No Browser Extension",
+        heroTitle: "How to Connect a BEP-20 Wallet on Mobile Without Extensions",
+        heroDesc: "Standard mobile browsers like Chrome or Safari do not support desktop extensions. This guide covers connecting a BEP-20 wallet (Chain ID 56) on mobile via an in-app wallet browser, WalletConnect, or manual address entry.",
+        navMethods: "Methods",
+        navSteps: "Steps",
+        navCheck: "Check 0x Address",
+        navCompare: "Compare & Tips",
+        mTitle: "Choose a Mobile Connection Method",
+        mDesc: "Click a method below to see how it works on mobile devices.",
+        m1Small: "METHOD 1 • EASIEST",
+        m1Title: "In-App Wallet Browser",
+        m2Small: "METHOD 2 • FROM CHROME/SAFARI",
+        m2Title: "WalletConnect",
+        m3Small: "METHOD 3 • NO CONNECTION",
+        m3Title: "Paste Address Manually",
+        openMetaMask: "Open Site in MetaMask Mobile",
+        openTrust: "Open Site in Trust Wallet",
+        sTitle: "Steps to Connect a BEP-20 Wallet on Mobile",
+        s1Tag: "Step 1",
+        s1Title: "Open Your Wallet App & Go to Browser / Discover",
+        s1Body: "Open a mobile wallet app such as <strong>MetaMask</strong>, <strong>Trust Wallet</strong>, or <strong>SafePal</strong>, then go to the <strong>Browser</strong> or <strong>Discover</strong> tab inside the app. Its built-in browser injects <code class=\"inline-code\">window.ethereum</code> without needing extensions.",
+        s2Tag: "Step 2",
+        s2Title: "Ensure BNB Smart Chain (BEP-20) Is Selected",
+        s2Body: "Check that the network is set to <strong>BNB Smart Chain (BEP-20 / Chain ID 56)</strong>, and keep a small <strong>BNB (BEP-20)</strong> balance if submitting on-chain transactions.",
+        s3Tag: "Step 3",
+        s3Title: "Tap Connect Wallet & Approve in the Wallet Prompt",
+        s3Body: "Tap <strong>Connect Wallet</strong> on the ElsGlobal page and approve the connection prompt in your wallet. Your <code class=\"inline-code\">0x...</code> address will sync automatically.",
+        cTitle: "Quick BEP-20 Address Format Check (0x...)",
+        cDesc: "Paste your BEP-20 wallet address below to verify it starts with <code class=\"inline-code\">0x</code> and has 42 hexadecimal characters without spaces.",
+        pasteBtn: "Paste Address",
+        clearBtn: "Clear",
+        stStatus: "Format Status",
+        stLength: "Character Count",
+        stNetwork: "Network",
+        cmpTitle: "Method Comparison & Security Notes",
+        thMethod: "Method",
+        thBestFor: "Best For",
+        thNote: "Notes",
+        r1Best: "Fastest direct connection with zero extra setup",
+        r1Note: "Open the site directly inside the wallet app's Browser tab",
+        r2Best: "Users staying in mobile Chrome or Safari",
+        r2Note: "Triggers a deep link to your wallet app when selected",
+        r3Best: "Receiving funds to a target BEP-20 address",
+        r3Note: "Carefully copy and paste the <code class=\"inline-code\">0x...</code> address",
+        warnTip: "Security: Never paste your seed phrase or private key into any website, and always verify the receiving network matches your asset (BEP-20 for 0x... addresses).",
+        footerText: "Mobile BEP-20 Wallet Guide — ElsGlobal × Meta Earth"
+      }
+    };
+
+    const METHOD_DETAILS = {
+      id: [
+        {
+          heading: "Browser Bawaan Aplikasi Wallet (MetaMask, Trust Wallet, SafePal)",
+          bullets: [
+            "Buka aplikasi wallet di HP lalu masuk ke menu Browser / Discover.",
+            "Akses alamat web ini di dalam aplikasi agar window.ethereum tersedia langsung saat tombol Hubungkan Wallet ditekan."
+          ]
+        },
+        {
+          heading: "WalletConnect (Untuk Koneksi dari Chrome / Safari HP)",
+          bullets: [
+            "Membantu menghubungkan sesi dari browser HP umum ke aplikasi wallet melalui deep link.",
+            "Pastikan jaringan yang dipilih tetap BNB Smart Chain (BEP-20) sebelum menyetujui koneksi."
+          ]
+        },
+        {
+          heading: "Tempel Alamat Manual (Tanpa Menghubungkan Wallet)",
+          bullets: [
+            "Buka aplikasi wallet, pilih aset di jaringan BEP-20, salin alamat 0x..., lalu tempel ke kolom penerima.",
+            "Cocok untuk alur terima aset tanpa harus menghubungkan wallet secara langsung."
+          ]
+        }
+      ],
+      en: [
+        {
+          heading: "In-App Wallet Browser (MetaMask, Trust Wallet, SafePal)",
+          bullets: [
+            "Open your mobile wallet app and navigate to the Browser / Discover tab.",
+            "Open the site inside the wallet so window.ethereum works directly when you tap Connect Wallet."
+          ]
+        },
+        {
+          heading: "WalletConnect (From Mobile Chrome / Safari)",
+          bullets: [
+            "Connects a mobile browser session to your wallet app via deep link.",
+            "Verify that BNB Smart Chain (BEP-20) is active before approving the connection."
+          ]
+        },
+        {
+          heading: "Paste Address Manually (No Wallet Connection)",
+          bullets: [
+            "Open your wallet app, select the BEP-20 asset, copy your 0x... address, and paste it into the recipient field.",
+            "Ideal when you only need to specify a receiving address without connecting a wallet."
+          ]
+        }
+      ]
+    };
+
+    let currentLang = "id";
+    let currentMethod = 0;
+
+    function setLang(lang) {
+      currentLang = lang === "en" ? "en" : "id";
+      document.documentElement.lang = currentLang;
+      document.getElementById("btnId").classList.toggle("active", currentLang === "id");
+      document.getElementById("btnEn").classList.toggle("active", currentLang === "en");
+
+      const dict = DICT[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      renderMethodDetail();
+      checkBep20Address();
+      updateActionButtonLabel();
+    }
+
+    function selectMethod(idx) {
+      currentMethod = idx;
+      document.querySelectorAll(".step-tab").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+      renderMethodDetail();
+    }
+
+    function renderMethodDetail() {
+      const item = METHOD_DETAILS[currentLang][currentMethod];
+      const box = document.getElementById("methodDetailBox");
+      if (!item || !box) return;
+      box.innerHTML = `
+        <h3>${item.heading}</h3>
+        <ul>${item.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+      `;
+    }
+
+    function checkBep20Address() {
+      const input = document.getElementById("bep20Input");
+      const statusEl = document.getElementById("addrStatus");
+      const lenEl = document.getElementById("addrLen");
+      if (!input || !statusEl || !lenEl) return;
+
+      const raw = input.value.trim();
+      lenEl.textContent = `${raw.length} / 42`;
+
+      if (!raw) {
+        statusEl.className = "stat-val cyan";
+        statusEl.textContent = currentLang === "en" ? "Awaiting Input" : "Menunggu Input";
+        return;
+      }
+
+      const valid = /^0x[a-fA-F0-9]{40}$/.test(raw);
+      if (valid) {
+        statusEl.className = "stat-val emerald";
+        statusEl.textContent = currentLang === "en" ? "Valid BEP-20 Address" : "Format BEP-20 Valid";
+      } else {
+        statusEl.className = "stat-val rose";
+        statusEl.textContent = currentLang === "en" ? "Check 0x + 40 Hex Chars" : "Cek Awalan 0x & 40 Hex";
+      }
+      updateActionButtonLabel();
+    }
+
+    function updateActionButtonLabel() {
+      const input = document.getElementById("bep20Input");
+      const btn = document.getElementById("addrActionBtn");
+      if (!input || !btn) return;
+      btn.textContent = input.value.trim()
+        ? DICT[currentLang].clearBtn
+        : DICT[currentLang].pasteBtn;
+    }
+
+    async function pasteOrClearAddress() {
+      const input = document.getElementById("bep20Input");
+      if (!input) return;
+      if (input.value.trim()) {
+        input.value = "";
+        checkBep20Address();
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          input.value = text.trim();
+          checkBep20Address();
+        }
+      } catch (_) {
+        input.focus();
+      }
+    }
+
+    function setupDeepLinks() {
+      const targetUrl = window.location.href.replace(/panduan-wallet-bep20\.html.*$/i, "index.html");
+      const cleanUrl = targetUrl.replace(/^https?:\/\//, "");
+      const encodedUrl = encodeURIComponent(targetUrl);
+
+      const mmBtn = document.getElementById("openMetaMaskBtn");
+      const twBtn = document.getElementById("openTrustBtn");
+      if (mmBtn) mmBtn.href = `https://metamask.app.link/dapp/${cleanUrl}`;
+      if (twBtn) twBtn.href = `https://link.trustwallet.com/open_url?coin_id=20000714&url=${encodedUrl}`;
+    }
+
+    setupDeepLinks();
+    renderMethodDetail();
+    checkBep20Address();
+  </script>
+</body>
+</html>
