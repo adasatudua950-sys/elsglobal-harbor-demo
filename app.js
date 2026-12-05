@@ -3858,37 +3858,44 @@ async function processPayment() {
     await syncActualSentMecFromInput(txHash);
   }
 
-  const sheetsPayload = {
-    orderId,
-    timestamp: new Date().toISOString(),
-    customerId,
-    productId: productIdForOrder,
-    productName: productNameForOrder,
-    baseIdr: selectedProduct.baseIdr,
-    bufferPercent: Math.round(bufferRate * 100),
-    displayPriceIdr: displayPriceIdrText,
-    mecUsdPrice: mecUsd,
-    usdIdrRate: usdIdr,
-    mecIdrRate: Math.round(mecIdrRate),
-    tokenAmount: tokenAmountStr,
-    actualSentMec: detectedActualMecAmount || "",
-    unit: "MEC",
-    symbol: sym,
-    merchantAddress: merchant,
-    senderAddress: detectedSenderAddress || "",
-    method: methodLabel,
-    network: networkScope,
-    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
-    isSimulated: isSimulatedTx,
-    txHash,
-    walletAddress: connectedAccount || "",
-    swapAsset: swapMeta ? swapMeta.asset : "",
-    swapNetwork: swapMeta ? swapMeta.network : "",
-    swapDestAddress: swapMeta ? swapMeta.destAddress : "",
-    swapMecQty: swapMeta ? swapMeta.swapMecQty : "",
-    swapNetworkFeeMec: swapMeta ? swapMeta.networkFeeMec : "",
-    swapNetStablecoin: swapMeta ? swapMeta.netStablecoin : ""
-  };
+  const cleanActualSentMec =
+  detectedActualMecAmount !== undefined &&
+  detectedActualMecAmount !== null &&
+  String(detectedActualMecAmount).trim() !== ""
+    ? String(detectedActualMecAmount).trim()
+    : "";
+
+const sheetsPayload = {
+  orderId,
+  timestamp: new Date().toISOString(),
+  customerId,
+  productId: productIdForOrder,
+  productName: productNameForOrder,
+  baseIdr: selectedProduct.baseIdr,
+  bufferPercent: Math.round(bufferRate * 100),
+  displayPriceIdr: displayPriceIdrText,
+  mecUsdPrice: mecUsd,
+  usdIdrRate: usdIdr,
+  mecIdrRate: Math.round(mecIdrRate),
+  tokenAmount: tokenAmountStr,
+  actualSentMec: cleanActualSentMec,
+  unit: "MEC",
+  symbol: sym,
+  merchantAddress: merchant,
+  senderAddress: detectedSenderAddress || "",
+  method: methodLabel,
+  network: networkScope,
+  chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+  isSimulated: isSimulatedTx,
+  txHash,
+  walletAddress: connectedAccount || "",
+  swapAsset: swapMeta ? swapMeta.asset : "",
+  swapNetwork: swapMeta ? swapMeta.network : "",
+  swapDestAddress: swapMeta ? swapMeta.destAddress : "",
+  swapMecQty: swapMeta ? swapMeta.swapMecQty : "",
+  swapNetworkFeeMec: swapMeta ? swapMeta.networkFeeMec : "",
+  swapNetStablecoin: swapMeta ? swapMeta.netStablecoin : ""
+};
 
   const sheetResult = await sendOrderToGoogleSheets(sheetsPayload);
   markTxHashAsUsed(txHash, networkScope);
