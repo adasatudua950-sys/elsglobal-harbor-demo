@@ -304,7 +304,7 @@ const I18N = {
     modalContinueBtn: "Lanjutkan",
     modalFillHashBtn: "Isi Tx Hash",
     walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi (Opsional)",
-walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jika Anda ingin alamat wallet terdeteksi otomatis. Di PC, ekstensi browser tetap bisa dipakai—atau Anda tetap bisa mengisi alamat secara manual di setiap transaksi, membuka halaman ini langsung lewat <strong>aplikasi Web3</strong>, maupun menggunakan jalur <strong>ME Pass QR / Internal</strong> dan <strong>Jalur 2 (Testnet)</strong>. Silakan baca <strong>halaman panduan</strong> (termasuk panduan koneksi dari browser berekstensi) untuk langkah lengkapnya.",
+    walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jika Anda ingin alamat wallet terdeteksi otomatis. Di PC, ekstensi browser tetap bisa dipakai—atau Anda tetap bisa mengisi alamat secara manual di setiap transaksi, membuka halaman ini langsung lewat <strong>aplikasi Web3</strong>, maupun menggunakan jalur <strong>ME Pass QR / Internal</strong> dan <strong>Jalur 2 (Testnet)</strong>. Silakan baca <strong>halaman panduan</strong> (termasuk panduan koneksi dari browser berekstensi) untuk langkah lengkapnya.",
     pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
     pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
     pasteJalur2Title: "Siap Tempel Tx Hash",
@@ -582,7 +582,7 @@ walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jik
     modalContinueBtn: "Continue",
     modalFillHashBtn: "Enter Tx Hash",
     walletNotFoundTitle: "Web3 Wallet Not Detected (Optional)",
-walletNotFoundBody: "Connecting a wallet is <strong>optional</strong> if you want your wallet address auto-detected. On PC, browser extensions remain supported—or you can enter the address manually per transaction, open this page directly inside a <strong>Web3 app</strong>, or use <strong>ME Pass QR / Internal</strong> and <strong>Track 2 (Testnet)</strong>. Please read the <strong>guide page</strong> (including extension-browser connection steps) for full details.",
+    walletNotFoundBody: "Connecting a wallet is <strong>optional</strong> if you want your wallet address auto-detected. On PC, browser extensions remain supported—or you can enter the address manually per transaction, open this page directly inside a <strong>Web3 app</strong>, or use <strong>ME Pass QR / Internal</strong> and <strong>Track 2 (Testnet)</strong>. Please read the <strong>guide page</strong> (including extension-browser connection steps) for full details.",
     pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
     pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
     pasteJalur2Title: "Ready to Paste Tx Hash",
@@ -641,6 +641,7 @@ let detectedSenderAddress = "";
 let detectedIncomingTxHash = "";
 let detectedRecipientAddress = "";
 let isIncomingTxLocked = false;
+const reportedIncomingTxSet = new Set();
 
 function normalizeTxHashInput(rawHash) {
   return String(rawHash || "").trim().replace(/\s+/g, "");
@@ -968,7 +969,6 @@ function isMainnetModeGlobal() {
   return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
 }
 
-
 function getBufferRate() {
   return FIXED_BUFFER_RATE;
 }
@@ -1194,6 +1194,7 @@ function activateStablecoinMode(e) {
     swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
+
 function exitStablecoinMode() {
   isStablecoinMode = false;
   closeWalletNetDropdown();
@@ -1297,6 +1298,7 @@ function selectCustomWalletNet(netValue, isActive, e) {
   updateSummary();
   syncConnectedBep20AddressToDestInput();
 }
+
 function enforceActiveSwapNetwork() {
   const netInput = document.getElementById("stablecoinNetwork");
   let currentNet = netInput ? netInput.value : DEFAULT_STABLECOIN_NETWORK;
@@ -1379,6 +1381,7 @@ function syncConnectedBep20AddressToDestInput() {
     updateSummary();
   }
 }
+
 function clearAutofilledBep20Address() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (!destInput) return;
@@ -1395,6 +1398,7 @@ async function copyDetectedHash() {
   if (!hashToCopy || hashToCopy === "-") return;
   await copyTextSafe(hashToCopy);
 }
+
 function setStablecoinAsset(asset) {
   selectedStablecoinAsset = asset === "USDC" ? "USDC" : "USDT";
   const btnUsdt = document.getElementById("btnCoinUsdt");
@@ -1587,6 +1591,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   return Number(num.toFixed(6)).toString();
 }
+
 function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
   if (!respObj && !txItem) return "";
 
@@ -1718,6 +1723,7 @@ function pasteJalur2TxHash() {
     }
   );
 }
+
 function generateTestnetDemoHash() {
   const hexChars = "0123456789ABCDEF";
   let hashBody = "";
@@ -1808,7 +1814,7 @@ function handleManualTxHashInput(inputEl) {
     detectedIncomingTxHash = val;
     isIncomingTxLocked = true;
     renderWatcherState(true);
- }
+  }
   syncActualSentMecFromInput(val);
 }
 
@@ -1994,7 +2000,7 @@ async function refreshFullPage(btnEl) {
 
   if (btnEl) btnEl.disabled = true;
 
- try {
+  try {
     syncMecPriceByUtc();
     await fetchLiveUsdToIdr(true);
 
@@ -2161,6 +2167,54 @@ function getSeenSetForNetwork(isMainnetCtx) {
 
 function getUsedSetForNetwork(isMainnetCtx) {
   return getUsedTxHashSet(isMainnetCtx ? "mainnet" : "testnet");
+}
+
+async function sendIncomingTxToGoogleSheets(txInfo) {
+  if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) {
+    return false;
+  }
+
+  const normHash = normalizeHashForUsageCheck(txInfo.txHash);
+  const netScope = txInfo.network || (activePaymentMethod === "mepass" ? "mainnet" : (isMainnetModeGlobal() ? "mainnet" : "testnet"));
+  const dedupKey = `${netScope}:${normHash}`;
+  if (!normHash || reportedIncomingTxSet.has(dedupKey)) {
+    return false;
+  }
+
+  reportedIncomingTxSet.add(dedupKey);
+
+  const payload = {
+    eventType: "incoming_tx",
+    sheet: "TX_MEC_INCOMING",
+    timestamp: new Date().toISOString(),
+    txHash: normHash,
+    senderAddress: txInfo.sender || "",
+    recipientAddress: txInfo.recipient || getMerchantAddressForContext(netScope === "mainnet"),
+    merchantAddress: getMerchantAddressForContext(netScope === "mainnet"),
+    network: netScope,
+    chainId: netScope === "mainnet" ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    isFaucet: Boolean(txInfo.isFaucet)
+  };
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      return true;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    reportedIncomingTxSet.delete(dedupKey);
+    return false;
+  }
 }
 
 async function fetchRecentIncomingTransfers() {
@@ -2452,6 +2506,13 @@ async function pollIncomingTxInBackground() {
       jalur2Input.value = candidateHash;
       jalur2Input.dataset.autoDetected = "1";
     }
+    sendIncomingTxToGoogleSheets({
+      txHash: candidateHash,
+      sender: found.sender || "",
+      recipient: found.recipient || "",
+      isFaucet: Boolean(found.isFaucet),
+      network: netScope
+    });
     renderWatcherState(true);
     stopIncomingMecWatcher();
   }
@@ -2495,7 +2556,9 @@ async function fetchLatestChainTxHashForRefresh(isMainnetCtx) {
             return {
               txHash: hash,
               sender: parsed.sender || "",
-              recipient: parsed.recipient
+              recipient: parsed.recipient,
+              isFaucet: !isMainnetCtx && parsed.recipient === faucetLower,
+              network: isMainnetCtx ? "mainnet" : "testnet"
             };
           }
         }
@@ -2547,6 +2610,13 @@ async function scanIncomingMecNow(forceUnlock = false) {
       }
       stopIncomingMecWatcher();
       syncActualSentMecFromInput(candidateHash);
+      sendIncomingTxToGoogleSheets({
+        txHash: candidateHash,
+        sender: found.sender || "",
+        recipient: found.recipient || "",
+        isFaucet: Boolean(found.isFaucet),
+        network: netScope
+      });
       renderWatcherState(true);
       return;
     }
@@ -2569,6 +2639,7 @@ async function scanIncomingMecNow(forceUnlock = false) {
     renderWatcherState(false);
   }
 }
+
 function startIncomingMecWatcher() {
   stopIncomingMecWatcher();
   if (isIncomingTxLocked && detectedIncomingTxHash) {
@@ -2587,6 +2658,7 @@ function stopIncomingMecWatcher() {
     incomingWatcherTimer = null;
   }
 }
+
 // Product classification and summary calculation (e-wallets display product name)
 function isEwalletProduct(productObj, productNameStr = "") {
   const idVal = String(productObj?.id || "").toLowerCase();
@@ -2645,7 +2717,7 @@ function updateSummary() {
     if (el) el.value = val;
   };
 
-safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
@@ -2743,12 +2815,12 @@ safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
   }
 
   currentExpectedMecAmount = Number(finalMecToSend) || 0;
-safeSetText(
-  "qrAmountLabel",
-  isDefaultSampleItem
-    ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
-    : `${finalMecToSend} ${sym}`
-);
+  safeSetText(
+    "qrAmountLabel",
+    isDefaultSampleItem
+      ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
+      : `${finalMecToSend} ${sym}`
+  );
 
   const addr = getMerchantAddress();
   safeSetText("merchantAddrDisplay", addr);
@@ -2827,6 +2899,7 @@ function loadCachedUsdIdr() {
   } catch (e) {}
   return false;
 }
+
 async function fetchWithTimeout(url, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -3019,6 +3092,7 @@ async function restoreConnectedWallet() {
     }
   } catch (e) {}
 }
+
 // Order history and receipt rendering
 function isCompletedOrderStatus(statusVal, tokenVal) {
   const s = String(statusVal || "").trim().toUpperCase();
@@ -3780,7 +3854,7 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-    if (!detectedActualMecAmount && txHash && isValidRealBlockchainTxHash(txHash)) {
+  if (!detectedActualMecAmount && txHash && isValidRealBlockchainTxHash(txHash)) {
     await syncActualSentMecFromInput(txHash);
   }
 
