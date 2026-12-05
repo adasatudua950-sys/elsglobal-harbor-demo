@@ -1179,11 +1179,11 @@ function activateStablecoinMode(e) {
   setCheckoutPlacement(true);
   resetIncomingWatcherBaseline();
   updateSummary();
+  syncConnectedBep20AddressToDestInput();
   if (swapBox) {
     swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
-
 function exitStablecoinMode() {
   isStablecoinMode = false;
   closeWalletNetDropdown();
@@ -1194,8 +1194,8 @@ function exitStablecoinMode() {
   updateSummary();
 }
 
-const ACTIVE_STABLECOIN_NETWORKS = ["ME Network (MEC)", "BEP-20 (BSC)"];
-const DEFAULT_STABLECOIN_NETWORK = "ME Network (MEC)";
+const ACTIVE_STABLECOIN_NETWORKS = ["BEP-20 (BSC)", "ME Network (MEC)"];
+const DEFAULT_STABLECOIN_NETWORK = "BEP-20 (BSC)";
 
 function isValidSwapDestinationAddress(addr, netName) {
   const raw = String(addr || "").trim();
@@ -1285,8 +1285,8 @@ function selectCustomWalletNet(netValue, isActive, e) {
   syncCustomWalletNetUi();
   updateStablecoinDestHint();
   updateSummary();
+  syncConnectedBep20AddressToDestInput();
 }
-
 function enforceActiveSwapNetwork() {
   const netInput = document.getElementById("stablecoinNetwork");
   let currentNet = netInput ? netInput.value : DEFAULT_STABLECOIN_NETWORK;
@@ -1337,8 +1337,47 @@ function updateStablecoinDestHint() {
 }
 
 function handleStablecoinDestInput() {
+  const destInput = document.getElementById("stablecoinDestAddress");
+  if (destInput) {
+    destInput.dataset.autofilled = "0";
+  }
   updateStablecoinDestHint();
   updateSummary();
+}
+
+function syncConnectedBep20AddressToDestInput() {
+  const destInput = document.getElementById("stablecoinDestAddress");
+  const netInput = document.getElementById("stablecoinNetwork");
+  if (!destInput || !netInput) return;
+
+  const currentNet = (netInput.value || DEFAULT_STABLECOIN_NETWORK).trim();
+  const currentVal = destInput.value.trim();
+  const rawAccount = typeof connectedAccount === "string" ? connectedAccount.trim() : "";
+  const hasValidConnectedEvm = /^0x[a-fA-F0-9]{40}$/.test(rawAccount);
+
+  if (currentNet === "BEP-20 (BSC)" && hasValidConnectedEvm) {
+    if (!currentVal || destInput.dataset.autofilled === "1" || currentVal !== rawAccount) {
+      destInput.value = rawAccount;
+      destInput.dataset.autofilled = "1";
+      updateStablecoinDestHint();
+      updateSummary();
+    }
+  } else if (destInput.dataset.autofilled === "1") {
+    destInput.value = "";
+    destInput.dataset.autofilled = "0";
+    updateStablecoinDestHint();
+    updateSummary();
+  }
+}
+function clearAutofilledBep20Address() {
+  const destInput = document.getElementById("stablecoinDestAddress");
+  if (!destInput) return;
+  if (destInput.dataset.autofilled === "1") {
+    destInput.value = "";
+    destInput.dataset.autofilled = "0";
+    updateStablecoinDestHint();
+    updateSummary();
+  }
 }
 
 async function copyDetectedHash() {
@@ -1346,7 +1385,6 @@ async function copyDetectedHash() {
   if (!hashToCopy || hashToCopy === "-") return;
   await copyTextSafe(hashToCopy);
 }
-
 function setStablecoinAsset(asset) {
   selectedStablecoinAsset = asset === "USDC" ? "USDC" : "USDT";
   const btnUsdt = document.getElementById("btnCoinUsdt");
@@ -2720,8 +2758,8 @@ function setWalletDisconnectedUi() {
     btnEl.textContent = t("connectBtn");
     btnEl.classList.remove("connected");
   }
+  clearAutofilledBep20Address();
 }
-
 function setWalletConnectedUi(addr, providerLabel = "Wallet") {
   connectedAccount = addr;
   const statusEl = document.getElementById("walletStatus");
@@ -2734,8 +2772,8 @@ function setWalletConnectedUi(addr, providerLabel = "Wallet") {
     btnEl.textContent = t("disconnectBtn");
     btnEl.classList.add("connected");
   }
+  syncConnectedBep20AddressToDestInput();
 }
-
 async function handleWalletAction() {
   if (connectedAccount) {
     safeStorageSet(window.localStorage, WALLET_DISCONNECTED_KEY, "1");
@@ -2798,10 +2836,10 @@ async function restoreConnectedWallet() {
     const accounts = await provider.request({ method: "eth_accounts" });
     if (Array.isArray(accounts) && accounts.length > 0) {
       setWalletConnectedUi(accounts[0], label);
+      syncConnectedBep20AddressToDestInput();
     }
   } catch (e) {}
 }
-
 // Order history and receipt rendering
 function isCompletedOrderStatus(statusVal, tokenVal) {
   const s = String(statusVal || "").trim().toUpperCase();
@@ -3819,13 +3857,19 @@ function setLanguage(lang) {
 // Initialization on page load
 enforceLockedInputs();
 applyLanguageUi();
+enforceActiveSwapNetwork();
 setPaymentMethod("mepass");
 applyUrlCatalogParams();
 updateSummary();
 renderOrderHistory();
 loadCachedUsdIdr();
 fetchLiveUsdToIdr(false);
-restoreConnectedWallet();
+restoreConnectedWallet().then(() => {
+  enforceActiveSwapNetwork();
+  syncConnectedBep20AddressToDestInput();
+});
+enforceActiveSwapNetwork();
+syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
@@ -3835,4 +3879,3 @@ setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(false);
 }, 5 * 60 * 1000);
-  
