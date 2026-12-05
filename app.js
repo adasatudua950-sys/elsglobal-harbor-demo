@@ -1579,7 +1579,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
   let num = Number(match[0]);
   if (!Number.isFinite(num) || num <= 0) return "";
 
-  if (/umec/i.test(String(rawAmountStr || "")) || (!match[0].includes(".") && Number.isInteger(num) && num >= 1000)) {
+  if (/umec/i.test(String(rawAmountStr || "")) || (!match[0].includes(".") && Number.isInteger(num) && num >= 100)) {
     num = num / 1e6;
   } else if (num >= 1e14) {
     num = num / 1e18;
@@ -1587,7 +1587,6 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   return Number(num.toFixed(6)).toString();
 }
-
 function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
   if (!respObj && !txItem) return "";
 
