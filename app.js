@@ -432,6 +432,8 @@ walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jik
     lblSumUsdIdr: "Reference USD–IDR Rate:",
     lblSumMecIdr: "1 MEC Conversion (IDR):",
     lblSumToken: "MEC Redemption Amount:",
+    lblSumNetworkFee: "Network Service Fee:",
+    lblSumTotalMec: "Total MEC Sent:",
     utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
     paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
@@ -3773,6 +3775,8 @@ function applyLanguageUi() {
   setTxt("lblSumUsdIdr", t("lblSumUsdIdr"));
   setTxt("lblSumMecIdr", t("lblSumMecIdr"));
   setTxt("lblSumToken", t("lblSumToken"));
+  setTxt("lblSumNetworkFee", t("lblSumNetworkFee"));
+  setTxt("lblSumTotalMec", t("lblSumTotalMec"));
   setTxt("flowStep1Text", t("flowStep1"));
   setTxt("flowStep2Text", t("flowStep2"));
   setTxt("heroTargetLabel", t("heroTargetLabel"));
