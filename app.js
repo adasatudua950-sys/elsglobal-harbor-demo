@@ -1591,32 +1591,51 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   const hasDecimalDot = match[0].includes(".");
   const isMicro = /\bumec\b/i.test(rawStr) || /umec/i.test(rawStr);
-  const isAtto = /\bamec\b/i.test(rawStr) || num >= 1e14;
+  const isAtto = /\bamec\b/i.test(rawStr);
 
-  if (!hasDecimalDot) {
-    if (isAtto) {
-      num = num / 1e18;
-    } else if (isMicro || num >= 1000) {
-      num = num / 1e6;
-    }
+  if (hasDecimalDot) {
+    // Jika sudah ada titik desimal (misalnya "0.0016"), jangan dibagi lagi
+    return Number(num.toFixed(6)).toString();
+  }
+
+  if (isAtto) {
+    num = num / 1e18;
+  } else if (isMicro) {
+    // Satuan umec selalu 10^-6 MEC (contoh: 1600 umec = 0.0016 MEC)
+    num = num / 1e6;
+  } else if (num >= 1e14) {
+    num = num / 1e18;
+  } else if (num >= 1e7) {
+    num = num / 1e6;
   }
 
   return Number(num.toFixed(6)).toString();
 }
-
 function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
   if (!respObj && !txItem) return "";
+
+  const isMecDenomStr = (val) => {
+    const s = String(val || "").trim().toLowerCase();
+    if (!s) return false;
+    if (/^\d+(?:\.\d+)?$/.test(s)) return true;
+    return /(?:a|u|m)?mec\b/.test(s);
+  };
 
   const msgs = txItem?.body?.messages || [];
   if (Array.isArray(msgs)) {
     for (const msg of msgs) {
       const toAddr = String(msg?.to_address || msg?.recipient || msg?.to || "").trim().toLowerCase();
       if (!toAddr || !targetAddressesSet.has(toAddr)) continue;
-      if (Array.isArray(msg?.amount) && msg.amount[0]?.amount !== undefined) {
-        const parsed = parseNormalizedMecUnit(msg.amount[0].amount);
-        if (parsed) return parsed;
+      if (Array.isArray(msg?.amount)) {
+        const mecCoin = msg.amount.find(c => isMecDenomStr(c?.denom));
+        if (mecCoin && mecCoin.amount !== undefined) {
+          const parsed = parseNormalizedMecUnit(
+            mecCoin.denom ? `${mecCoin.amount}${mecCoin.denom}` : mecCoin.amount
+          );
+          if (parsed) return parsed;
+        }
       }
-      if (msg?.amount !== undefined && typeof msg.amount !== "object") {
+      if (msg?.amount !== undefined && typeof msg.amount !== "object" && isMecDenomStr(msg.amount)) {
         const parsed = parseNormalizedMecUnit(msg.amount);
         if (parsed) return parsed;
       }
@@ -1632,7 +1651,7 @@ function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
       const k = String(attr.key || "").trim();
       const v = String(attr.value || "").trim();
       if (k === "recipient" && targetAddressesSet.has(v.toLowerCase())) isTarget = true;
-      if (k === "amount") rawAmt = v;
+      if (k === "amount" && isMecDenomStr(v)) rawAmt = v;
     }
     if (isTarget && rawAmt) {
       const parsed = parseNormalizedMecUnit(rawAmt);
@@ -1642,7 +1661,6 @@ function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
 
   return "";
 }
-
 function normalizeTestnetMecValue_(rawAmountStr) {
   return parseNormalizedMecUnit(rawAmountStr);
 }
