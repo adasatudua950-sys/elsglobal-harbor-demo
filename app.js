@@ -1578,15 +1578,27 @@ function getLatestUserSubmittedHash() {
 let detectedActualMecAmount = "";
 
 function parseNormalizedMecUnit(rawAmountStr) {
-  const match = String(rawAmountStr || "").trim().replace(/,/g, ".").match(/-?\d+(?:\.\d+)?/);
+  if (rawAmountStr === undefined || rawAmountStr === null) return "";
+  const rawStr = String(rawAmountStr).trim();
+  if (!rawStr) return "";
+
+  const normalizedNumStr = rawStr.replace(/,/g, ".");
+  const match = normalizedNumStr.match(/-?\d+(?:\.\d+)?/);
   if (!match) return "";
+
   let num = Number(match[0]);
   if (!Number.isFinite(num) || num <= 0) return "";
 
-  if (/umec/i.test(String(rawAmountStr || "")) || (!match[0].includes(".") && Number.isInteger(num) && num >= 100)) {
-    num = num / 1e6;
-  } else if (num >= 1e14) {
-    num = num / 1e18;
+  const hasDecimalDot = match[0].includes(".");
+  const isMicro = /\bumec\b/i.test(rawStr) || /umec/i.test(rawStr);
+  const isAtto = /\bamec\b/i.test(rawStr) || num >= 1e14;
+
+  if (!hasDecimalDot) {
+    if (isAtto) {
+      num = num / 1e18;
+    } else if (isMicro || num >= 1000) {
+      num = num / 1e6;
+    }
   }
 
   return Number(num.toFixed(6)).toString();
@@ -1602,6 +1614,10 @@ function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
       if (!toAddr || !targetAddressesSet.has(toAddr)) continue;
       if (Array.isArray(msg?.amount) && msg.amount[0]?.amount !== undefined) {
         const parsed = parseNormalizedMecUnit(msg.amount[0].amount);
+        if (parsed) return parsed;
+      }
+      if (msg?.amount !== undefined && typeof msg.amount !== "object") {
+        const parsed = parseNormalizedMecUnit(msg.amount);
         if (parsed) return parsed;
       }
     }
@@ -1628,24 +1644,7 @@ function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
 }
 
 function normalizeTestnetMecValue_(rawAmountStr) {
-  if (!rawAmountStr) return "";
-  const str = String(rawAmountStr).trim();
-  const match = str.match(/-?\d+(?:\.\d+)?/);
-  if (!match) return "";
-
-  let num = Number(match[0]);
-  if (!Number.isFinite(num) || num <= 0) return "";
-
-  const isMicro = /umec/i.test(str);
-  const hasDot = match[0].indexOf(".") !== -1;
-
-  if (!hasDot && (isMicro || num >= 100)) {
-    num = num / 1e6;
-  } else if (!hasDot && num >= 1e14) {
-    num = num / 1e18;
-  }
-
-  return Number(num.toFixed(6)).toString();
+  return parseNormalizedMecUnit(rawAmountStr);
 }
 
 function extractMecForRecipientFromEvents_(events, recipientAddr) {
@@ -3968,7 +3967,7 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-  if (!detectedActualMecAmount && txHash && isValidRealBlockchainTxHash(txHash)) {
+  if (txHash && isValidRealBlockchainTxHash(txHash)) {
     await syncActualSentMecFromInput(txHash);
   }
 
