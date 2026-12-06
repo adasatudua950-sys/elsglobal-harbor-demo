@@ -1627,6 +1627,111 @@ function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
   return "";
 }
 
+function normalizeTestnetMecValue_(rawAmountStr) {
+  if (!rawAmountStr) return "";
+  const str = String(rawAmountStr).trim();
+  const match = str.match(/-?\d+(?:\.\d+)?/);
+  if (!match) return "";
+
+  let num = Number(match[0]);
+  if (!Number.isFinite(num) || num <= 0) return "";
+
+  const isMicro = /umec/i.test(str);
+  const hasDot = match[0].indexOf(".") !== -1;
+
+  if (!hasDot && (isMicro || num >= 100)) {
+    num = num / 1e6;
+  } else if (!hasDot && num >= 1e14) {
+    num = num / 1e18;
+  }
+
+  return Number(num.toFixed(6)).toString();
+}
+
+function extractMecForRecipientFromEvents_(events, recipientAddr) {
+  if (!Array.isArray(events) || !recipientAddr) return "";
+  const targetLower = String(recipientAddr).trim().toLowerCase();
+
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    if (ev?.type === "transfer" && Array.isArray(ev?.attributes)) {
+      let matchedRecipient = false;
+      let rawAmt = "";
+
+      for (let j = 0; j < ev.attributes.length; j++) {
+        const key = String(ev.attributes[j]?.key || "").trim();
+        const val = String(ev.attributes[j]?.value || "").trim();
+        if (key === "recipient" && val.toLowerCase() === targetLower) {
+          matchedRecipient = true;
+        }
+        if (key === "amount") {
+          rawAmt = val;
+        }
+      }
+
+      if (matchedRecipient && rawAmt) {
+        const parsed = normalizeTestnetMecValue_(rawAmt);
+        if (parsed) return parsed;
+      }
+    }
+  }
+  return "";
+}
+
+async function fetchTestnetTxViaRpc(txHash) {
+  const cleanHex = String(txHash || "").trim().replace(/^0x/i, "").toUpperCase();
+  if (!/^[0-9A-F]{64}$/.test(cleanHex)) return null;
+
+  const rpcUrls = [
+    typeof LOCKED_RPC_URL !== "undefined" ? LOCKED_RPC_URL : "",
+    "https://beta-hub-26657.explorer-testnet.me"
+  ].filter(Boolean);
+
+  const hashCandidates = [`0x${cleanHex}`, cleanHex];
+  if (typeof encodeHexToBase64TxHash === "function") {
+    const b64 = encodeHexToBase64TxHash(cleanHex);
+    if (b64) hashCandidates.push(b64);
+  }
+
+  for (const rpcUrl of rpcUrls) {
+    for (const hParam of hashCandidates) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tx",
+            params: { hash: hParam, prove: false }
+          }),
+          signal: controller.signal
+        });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const txResult = json?.result?.tx_result;
+        if (json?.result?.hash && txResult && Number(txResult.code ?? 0) === 0) {
+          return {
+            tx_response: {
+              txhash: cleanHex,
+              code: Number(txResult.code ?? 0),
+              events: txResult.events || []
+            },
+            tx: null
+          };
+        }
+      } catch (err) {
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
+  return null;
+}
+
 async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   const cleanHash = normalizeTxHashInput(rawHash).replace(/^0x/i, "").toUpperCase();
   if (!cleanHash || !/^[0-9A-F]{64}$/.test(cleanHash)) {
@@ -1664,6 +1769,15 @@ async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
     } catch (e) {
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  if (!isMainnetCtx) {
+    const rpcData = await fetchTestnetTxViaRpc(cleanHash);
+    const events = rpcData?.tx_response?.events || [];
+    for (const addr of targetSet) {
+      const rpcMec = extractMecForRecipientFromEvents_(events, addr);
+      if (rpcMec) return rpcMec;
     }
   }
 
