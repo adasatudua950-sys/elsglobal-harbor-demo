@@ -1612,7 +1612,10 @@ function parseNormalizedMecUnit(rawAmountStr) {
   }
 
   return Number(num.toFixed(6)).toString();
-}function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
+}
+
+function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
+  console.log("RAW_TX_EVENT:", respObj?.events, txItem?.body?.messages);
   if (!respObj && !txItem) return "";
 
   const isMecDenomStr = (val) => {
@@ -1662,6 +1665,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   return "";
 }
+
 function normalizeTestnetMecValue_(rawAmountStr) {
   return parseNormalizedMecUnit(rawAmountStr);
 }
