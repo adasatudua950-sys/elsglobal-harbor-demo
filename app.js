@@ -142,7 +142,7 @@ const I18N = {
     swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
     swapMissingMecBody: "Minimal penukaran MEC ke USDT / USDC adalah <strong>0.1 MEC</strong>. Silakan sesuaikan jumlah MEC yang dikirim.",
     swapMissingAddrTitle: "Alamat Wallet Penerima Wajib Diisi",
-    swapMissingAddrBody: "Silakan masukkan alamat wallet <strong>USDT / USDC</strong> tujuan Anda pada jaringan yang dipilih sebelum melanjutkan transaksi.",
+swapMissingAddrBody: "Silakan masukkan alamat wallet <strong>USDT / USDC</strong> tujuan Anda pada jaringan yang dipilih sebelum melanjutkan transaksi, atau hubungkan wallet Anda agar alamat penerima terdeteksi otomatis.",
     goLabel: "Pilih",
     mepassRegTitle: "Daftar Meta Earth ME Pass",
     mepassRegSub: "Belum punya akun ME Pass? Daftar lewat tautan referral resmi",
@@ -420,7 +420,7 @@ const I18N = {
     swapMissingMecTitle: "Minimum Swap 0.1 MEC",
     swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
     swapMissingAddrTitle: "Recipient Wallet Address Required",
-    swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network before continuing.",
+swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network before continuing, or connect your wallet so the recipient address is detected automatically.",
     goLabel: "Select",
     mepassRegTitle: "Register Meta Earth ME Pass",
     mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
@@ -648,9 +648,9 @@ function normalizeTxHashInput(rawHash) {
 }
 
 let selectedProduct = {
-  id: "sampel-produk",
-  name: I18N[currentLang].defaultProductName,
-  baseIdr: 50000
+  id: "",
+  name: "",
+  baseIdr: 0
 };
 
 // Helper functions for translations, storage, and UI greetings
@@ -1136,27 +1136,26 @@ function isDefaultDemoProductName(nameStr) {
 }
 
 function syncDefaultProductLanguage() {
+  if (!selectedProduct || !String(selectedProduct.id || "").trim() || Number(selectedProduct.baseIdr) <= 0) {
+    selectedProduct = {
+      id: "",
+      name: "",
+      baseIdr: 0
+    };
+    return;
+  }
+
   const isDefaultDemoProduct =
-    !selectedProduct ||
     selectedProduct.id === "paket-demo" ||
     selectedProduct.id === "sampel-produk" ||
     isDefaultDemoProductName(selectedProduct.name);
 
   if (isDefaultDemoProduct) {
     selectedProduct = {
-      ...(selectedProduct || {}),
-      id: "sampel-produk",
+      ...selectedProduct,
       name: t("defaultProductName"),
-      baseIdr: Number(selectedProduct?.baseIdr) > 0 ? selectedProduct.baseIdr : 50000
+      baseIdr: Number(selectedProduct.baseIdr) > 0 ? selectedProduct.baseIdr : 0
     };
-    const savedSel = readSavedSelection();
-    if (savedSel && (savedSel.id === "paket-demo" || savedSel.id === "sampel-produk" || isDefaultDemoProductName(savedSel.name))) {
-      writeSavedSelection({
-        ...savedSel,
-        id: "sampel-produk",
-        name: t("defaultProductName")
-      });
-    }
   }
 }
 
@@ -3864,6 +3863,21 @@ async function processPayment() {
       netStablecoin: swapCalc.netStablecoin
     };
   } else {
+        const hasSelectedProduct = Boolean(
+      selectedProduct &&
+      String(selectedProduct.id || "").trim() &&
+      Number(selectedProduct.baseIdr) > 0
+    );
+    if (!hasSelectedProduct) {
+      showElsAlert(
+        currentLang === "en" ? "Product Not Selected Yet" : "Produk Belum Dipilih",
+        currentLang === "en"
+          ? "Please select a product from the menu or catalog first before continuing the transaction."
+          : "Silakan pilih produk pada menu atau katalog terlebih dahulu sebelum melanjutkan transaksi.",
+        { type: "warning", okLabel: t("modalOkLabel") }
+      );
+      return;
+    }
     if (!customerId) {
       const latestSaved = getLatestSavedTargetInfo();
       if (!latestSaved.isDefault && latestSaved.target) {
