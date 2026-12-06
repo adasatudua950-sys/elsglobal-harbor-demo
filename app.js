@@ -1582,7 +1582,13 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr) return "";
 
-  const normalizedNumStr = rawStr.replace(/,/g, ".");
+  const isAtto = /(?:^|[^a-z])amec(?:$|[^a-z])/i.test(rawStr);
+  const isMicro = /(?:^|[^a-z])umec(?:$|[^a-z])/i.test(rawStr);
+
+  // Ambil angka sebelum satuan denom bila ada (misal "1200umec" -> "1200")
+  const denomMatch = rawStr.match(/(-?\d+(?:[.,]\d+)?)\s*(?:amec|umec|mmec|mec)?/i);
+  const rawNumToken = denomMatch ? denomMatch[1] : rawStr;
+  const normalizedNumStr = String(rawNumToken).replace(/,/g, ".");
   const match = normalizedNumStr.match(/-?\d+(?:\.\d+)?/);
   if (!match) return "";
 
@@ -1590,18 +1596,14 @@ function parseNormalizedMecUnit(rawAmountStr) {
   if (!Number.isFinite(num) || num <= 0) return "";
 
   const hasDecimalDot = match[0].includes(".");
-  const isMicro = /\bumec\b/i.test(rawStr) || /umec/i.test(rawStr);
-  const isAtto = /\bamec\b/i.test(rawStr);
 
   if (hasDecimalDot) {
-    // Jika sudah ada titik desimal (misalnya "0.0016"), jangan dibagi lagi
     return Number(num.toFixed(6)).toString();
   }
 
   if (isAtto) {
     num = num / 1e18;
   } else if (isMicro) {
-    // Satuan umec selalu 10^-6 MEC (contoh: 1600 umec = 0.0016 MEC)
     num = num / 1e6;
   } else if (num >= 1e14) {
     num = num / 1e18;
@@ -1610,8 +1612,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
   }
 
   return Number(num.toFixed(6)).toString();
-}
-function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
+}function extractRecipientMecFromTxResp(respObj, txItem, targetAddressesSet) {
   if (!respObj && !txItem) return "";
 
   const isMecDenomStr = (val) => {
