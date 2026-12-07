@@ -690,5 +690,67 @@
   </div>
 
 <script src="./app.js?v=1.1"></script>
+
+<script>
+(function() {
+    const ME_REST = "https://explorer-testnet.me";
+    const MERCHANT_TESTNET = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+    let saldoAwal = null;
+
+    const getProcessedTxs = () => JSON.parse(localStorage.getItem("els_processed_txs") || "{}");
+    const saveProcessedTx = (id, data) => {
+        const db = getProcessedTxs();
+        db[id] = { ...data, waktu: new Date().toLocaleString("id-ID") };
+        localStorage.setItem("els_processed_txs", JSON.stringify(db));
+    };
+
+    async function autoWatcherMetaEarth() {
+        try {
+            // 1. Cek saldo live merchant di Meta Earth Testnet
+            const resBal = await fetch(`${ME_REST}/cosmos/bank/v1beta1/balances/${MERCHANT_TESTNET}`);
+            const dataBal = await resBal.json();
+            const umec = dataBal?.balances?.find(b => b.denom === "umec");
+            const saldoSekarang = umec ? Number(umec.amount) / 1e6 : 0;
+
+            if (saldoAwal === null) {
+                saldoAwal = saldoSekarang;
+                console.log(`[ElsGlobal On-Chain Watcher] Terhubung! Saldo Merchant Testnet: ${saldoSekarang} MEC`);
+            } else if (saldoSekarang > saldoAwal) {
+                const masukMec = (saldoSekarang - saldoAwal).toFixed(6);
+                saldoAwal = saldoSekarang;
+                const snOtomatis = "ELS-ONCHAIN-" + Date.now();
+
+                saveProcessedTx(snOtomatis, { nominal: masukMec + " MEC", status: "SUKSES_OTOMATIS" });
+                alert(`✅ PEMBAYARAN ON-CHAIN DITERIMA!\nNominal Masuk: +${masukMec} MEC\nStruk / SN Otomatis: ${snOtomatis}`);
+            }
+
+            // 2. Verifikasi Tx Hash & Memo transaksi masuk terbaru
+            const query = encodeURIComponent(`transfer.recipient='${MERCHANT_TESTNET}'`);
+            const resTx = await fetch(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=5`);
+            const dataTx = await resTx.json();
+            const txs = dataTx?.tx_responses || [];
+            const processed = getProcessedTxs();
+
+            for (const tx of txs) {
+                if (tx.code === 0 && !processed[tx.txhash]) {
+                    const snOtomatis = "ELS-TX-" + Date.now();
+                    saveProcessedTx(tx.txhash, {
+                        txHash: tx.txhash,
+                        memo: tx.tx?.body?.memo || "-",
+                        sn: snOtomatis,
+                        status: "TERVERIFIKASI_BLOCKCHAIN"
+                    });
+                    console.log(`[TX TERVERIFIKASI OTOMATIS] Hash: ${tx.txhash} | SN: ${snOtomatis}`);
+                }
+            }
+        } catch (err) {
+            console.warn("[Watcher] Menunggu sinkronisasi blok...", err.message);
+        }
+    }
+
+    setInterval(autoWatcherMetaEarth, 4000);
+    autoWatcherMetaEarth();
+})();
+</script>
 </body>
 </html>
