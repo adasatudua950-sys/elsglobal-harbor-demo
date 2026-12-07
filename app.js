@@ -1832,33 +1832,47 @@ async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
 function parseNormalizedMecUnit(rawAmountStr) {
   if (rawAmountStr === undefined || rawAmountStr === null) return "";
   const rawStr = String(rawAmountStr).trim();
-  if (!rawStr) return "";
+  if (!rawStr || rawStr === "-") return "";
 
   const isAtto = /(?:^|[^a-z])amec(?:$|[^a-z])/i.test(rawStr);
   const isMicro = /(?:^|[^a-z])umec(?:$|[^a-z])/i.test(rawStr);
+  const isMilli = /(?:^|[^a-z])mmec(?:$|[^a-z])/i.test(rawStr);
 
-  const denomMatch = rawStr.match(/(-?\d+(?:[.,]\d+)?)\s*(?:amec|umec|mmec|mec)?/i);
-  const rawNumToken = denomMatch ? denomMatch[1] : rawStr;
-  const normalizedNumStr = String(rawNumToken).replace(/,/g, ".");
-  const match = normalizedNumStr.match(/-?\d+(?:\.\d+)?/);
+  const denomMatch = rawStr.match(/([+-]?\d[\d.,]*)\s*(?:amec|umec|mmec|mec)?/i);
+  let rawNumToken = denomMatch ? denomMatch[1] : rawStr.replace(/[^\d.,-]/g, "");
+
+  const lastComma = rawNumToken.lastIndexOf(",");
+  const lastDot = rawNumToken.lastIndexOf(".");
+  let hadDecimalSeparator = false;
+
+  if (lastComma !== -1 && lastDot !== -1) {
+    hadDecimalSeparator = true;
+    if (lastDot > lastComma) {
+      rawNumToken = rawNumToken.replace(/,/g, "");
+    } else {
+      rawNumToken = rawNumToken.replace(/\./g, "").replace(",", ".");
+    }
+  } else if (lastComma !== -1) {
+    hadDecimalSeparator = true;
+    rawNumToken = rawNumToken.replace(",", ".");
+  } else if (lastDot !== -1) {
+    hadDecimalSeparator = true;
+  }
+
+  const match = rawNumToken.match(/-?\d+(?:\.\d+)?/);
   if (!match) return "";
 
   let num = Number(match[0]);
   if (!Number.isFinite(num) || num <= 0) return "";
 
-  const hasDecimalDot = match[0].includes(".");
-  if (hasDecimalDot) {
-    return Number(num.toFixed(6)).toString();
-  }
-
-  if (isAtto) {
-    num = num / 1e18;
-  } else if (isMicro) {
-    num = num / 1e6;
-  } else if (num >= 1e14) {
-    num = num / 1e18;
-  } else if (num >= 1e7) {
-    num = num / 1e6;
+  if (!hadDecimalSeparator) {
+    if (isAtto || num >= 1e14) {
+      num = num / 1e18;
+    } else if (isMicro || num >= 1e7) {
+      num = num / 1e6;
+    } else if (isMilli) {
+      num = num / 1e3;
+    }
   }
 
   return Number(num.toFixed(6)).toString();
@@ -2240,6 +2254,30 @@ async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   return parsed?.amountMec || "";
 }
 
+async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx) {
+  const clean = canonicalHashForStorage(rawHash);
+  if (!clean || !isSheetsConfigured()) return "";
+  const netScope = isMainnetCtx ? "MAINNET" : "TESTNET";
+  try {
+    const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?mode=recent_incoming&network=${encodeURIComponent(netScope)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) return "";
+      const data = await res.json();
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const found = items.find((it) => canonicalHashForStorage(it?.txHash) === clean);
+      if (found && found.amountMec) {
+        return parseNormalizedMecUnit(found.amountMec);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (e) {}
+  return "";
+}
+
 async function syncActualSentMecFromInput(rawHash) {
   const clean = normalizeTxHashInput(rawHash);
   if (!clean || isValidSimulatedTestnetHash(clean) || !isValidRealBlockchainTxHash(clean)) {
@@ -2247,7 +2285,10 @@ async function syncActualSentMecFromInput(rawHash) {
     return "";
   }
   const { isMainnet } = getActiveTxNetworkContext();
-  const actualVal = await resolveActualSentMecForHash(clean, isMainnet);
+  let actualVal = await resolveActualSentMecForHash(clean, isMainnet);
+  if (!actualVal) {
+    actualVal = await lookupIncomingMecFromSheetByHash(clean, isMainnet);
+  }
   setUnifiedTxState({ actualMecAmount: actualVal || "" });
   return actualVal || "";
 }
