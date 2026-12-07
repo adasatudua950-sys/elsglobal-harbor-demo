@@ -1883,7 +1883,7 @@ function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
   if (/^\d+(?:\.\d+)?$/.test(s)) return true;
-  return /(?:^|\d|\s)(?:a|u|m)?mec\b/.test(s);
+  return /(?:^|\d|\s)(?:a|u|m)?mec/.test(s);
 }
 
 function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
@@ -1993,16 +1993,16 @@ function parseTransferFromMainnetExplorerHtml_(htmlText, targetAddresses) {
   let recipient = "";
   let amountMec = "";
 
-  const fromMatch = plainText.match(/\bFrom\s+(me1[a-z0-9]{25,85})\b/i);
+  const fromMatch = plainText.match(/From\s+(me1[a-z0-9]{25,85})/i);
   if (fromMatch && fromMatch[1]) {
     sender = fromMatch[1].trim();
   }
 
-  const toMatch = plainText.match(/\bTo\s+(me1[a-z0-9]{25,85})\b/i);
+  const toMatch = plainText.match(/To\s+(me1[a-z0-9]{25,85})/i);
   if (toMatch && toMatch[1]) {
     recipient = toMatch[1].trim().toLowerCase();
   } else {
-    const addrMatches = plainText.match(/\bme1[a-z0-9]{25,85}\b/gi) || [];
+    const addrMatches = plainText.match(/me1[a-z0-9]{25,85}/gi) || [];
     for (const addr of addrMatches) {
       const low = addr.toLowerCase();
       if (targetSet.has(low)) {
@@ -2023,7 +2023,7 @@ function parseTransferFromMainnetExplorerHtml_(htmlText, targetAddresses) {
   }
 
   if (!amountMec) {
-    const anyMecMatch = plainText.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:MEC|umec|amec)\b/i);
+    const anyMecMatch = plainText.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:MEC|umec|amec)/i);
     if (anyMecMatch && anyMecMatch[1]) {
       amountMec = parseNormalizedMecUnit(anyMecMatch[0]);
     }
@@ -2983,10 +2983,10 @@ async function refreshFullPage(btnEl) {
 function isEwalletProduct(productObj, productNameStr = "") {
   const idVal = String(productObj?.id || "").toLowerCase();
   const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
-  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
+  if (/(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)/.test(idVal + " " + nameVal)) {
     return false;
   }
-  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
+  return /(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)/.test(idVal + " " + nameVal);
 }
 
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
@@ -3532,11 +3532,15 @@ async function fetchOrderStatusFromSheets(orderId) {
     const tokenVal = String(
       row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || ""
     ).trim();
+    const actualSentVal = String(
+      row.actualSentMec || row.sentMec || row.mecDikirim || ""
+    ).trim();
 
     return {
-      found: Boolean(statusVal || tokenVal || row.orderId),
+      found: Boolean(statusVal || tokenVal || actualSentVal || row.orderId),
       status: statusVal,
-      token: tokenVal
+      token: tokenVal,
+      actualSentMec: actualSentVal
     };
   } catch (e) {
     return null;
@@ -3558,9 +3562,11 @@ function startOrderStatusPolling(orderId) {
     if (result && result.found) {
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+      const cleanActual = result.actualSentMec || (currentOrderContext && currentOrderContext.actualSentMec) || "";
       const updatedItem = updateOrderInHistory(orderId, {
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
+        actualSentMec: cleanActual,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
@@ -3570,6 +3576,7 @@ function startOrderStatusPolling(orderId) {
           ...(updatedItem || {}),
           orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
           voucherToken: cleanToken || currentOrderContext.voucherToken,
+          actualSentMec: cleanActual,
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
         };
         showReceipt(currentOrderContext);
@@ -3684,7 +3691,8 @@ async function copyReceiptSummary(orderId) {
     lines.push(`${t("receiptTokenLabel")} ${item.voucherToken}`);
   }
   const btn = document.getElementById("btnCopySummary");
-  const ok = await copyTextSafe(lines.join("\n"));
+  const ok = await copyTextSafe(lines.join("
+"));
   if (btn) {
     const prev = t("copySummaryBtn");
     btn.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
@@ -4011,11 +4019,12 @@ async function processPayment() {
         : `${trackPrefix} — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-  let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
-  if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
-    cleanActualSentMec = await syncActualSentMecFromInput(txHash);
-  }
-  cleanActualSentMec = String(cleanActualSentMec || "").trim();
+  // Samakan seluruh produk (Pulsa, PPOB, maupun Swap USDT/USDC):
+  // Langsung gunakan nominal tagihan MEC diperkecil 100x tanpa menarik ulang dari on-chain/off-chain
+  const numericExpectedMec = Number(tokenAmountStr);
+  const cleanActualSentMec = (Number.isFinite(numericExpectedMec) && numericExpectedMec > 0)
+    ? Number((numericExpectedMec / 100).toFixed(6)).toString()
+    : "";
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx ? getMainnetExplorerTxUrl(normalizedTxHash) : "";
