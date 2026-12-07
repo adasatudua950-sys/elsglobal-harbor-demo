@@ -258,6 +258,7 @@ const I18N = {
     syncSavedHistory: "Riwayat Tersimpan",
     statusDone: "SELESAI",
     statusPending: "MENUNGGU_VERIFIKASI",
+    statusInsufficientAmount: "JUMLAH_KURANG",
     statusProcessingShort: "Diproses",
     statusLocalShort: "Lokal",
     netParamsHeading: "Parameter Jaringan & Kurs",
@@ -536,6 +537,7 @@ const I18N = {
     syncSavedHistory: "Saved History",
     statusDone: "COMPLETED",
     statusPending: "PENDING_VERIFICATION",
+    statusInsufficientAmount: "INSUFFICIENT_AMOUNT",
     statusProcessingShort: "Processing",
     statusLocalShort: "Local",
     netParamsHeading: "Network Parameters & Rates",
@@ -1536,10 +1538,11 @@ function setPaymentMethod(method) {
   document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
   if (isMepass) {
     document.getElementById("payBtn").textContent = t("payBtnDefault");
+    startIncomingMecWatcher();
   } else {
+    stopIncomingMecWatcher();
     setJalur2Network(activeJalur2Network);
   }
-  startIncomingMecWatcher();
 }
 
 // ============================================================================
@@ -2183,7 +2186,6 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
   const items = [];
   const seenInBatch = new Set();
 
-  // 1. Cek via Cosmos REST API
   for (const ep of endpoints) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
@@ -2232,99 +2234,9 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
     }
   }
 
-  // 2. Cadangan via Tendermint RPC tx_search (jika REST API kosong/lambat)
-  if (items.length === 0 && ctx.rpcUrls.length > 0) {
-    for (const rpcUrl of ctx.rpcUrls) {
-      for (const addr of ctx.targetAddresses) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        try {
-          const res = await fetch(rpcUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              jsonrpc: "2.0",
-              id: 1,
-              method: "tx_search",
-              params: {
-                query: `transfer.recipient='${addr}'`,
-                prove: false,
-                page: "1",
-                per_page: String(limit),
-                order_by: "desc"
-              }
-            }),
-            signal: controller.signal
-          });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const txs = Array.isArray(json?.result?.txs) ? json.result.txs : [];
-          for (const txObj of txs) {
-            const hex64 = extractHex64Hash(txObj?.hash);
-            const txResult = txObj?.tx_result || {};
-            if (!hex64 || Number(txResult.code ?? 0) !== 0 || seenInBatch.has(hex64)) continue;
-
-            const normResp = { txhash: hex64, code: 0, events: txResult.events || [] };
-            const parsed = parseTransferFromTxPayload(null, normResp, ctx.targetAddresses);
-            if (!parsed) continue;
-
-            seenInBatch.add(hex64);
-            items.push({
-              txHash: hex64,
-              sender: parsed.sender || "",
-              recipient: parsed.recipient || addr.toLowerCase(),
-              amountMec: parsed.amountMec || "",
-              explorerUrl: "",
-              isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
-              network: ctx.scope
-            });
-          }
-          if (items.length > 0) break;
-        } catch (e) {
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-      if (items.length > 0) break;
-    }
-  }
-
-  // 3. Cadangan dari Google Sheets webhook (recent_incoming) jika browser terblokir CORS
-  if (items.length === 0 && isSheetsConfigured()) {
-    const netScope = ctx.isMainnet ? "MAINNET" : "TESTNET";
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    try {
-      const res = await fetch(
-        `${GOOGLE_SHEETS_WEBHOOK_URL}?mode=recent_incoming&network=${encodeURIComponent(netScope)}&_t=${Date.now()}`,
-        { signal: controller.signal, cache: "no-store" }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        const sheetItems = Array.isArray(data?.items) ? data.items : [];
-        for (const it of sheetItems) {
-          const hex64 = extractHex64Hash(it?.txHash);
-          if (!hex64 || seenInBatch.has(hex64)) continue;
-          seenInBatch.add(hex64);
-          items.push({
-            txHash: hex64,
-            sender: String(it?.from || "").trim(),
-            recipient: String(it?.to || "").trim().toLowerCase(),
-            amountMec: it?.amountMec ? parseNormalizedMecUnit(it.amountMec) : "",
-            explorerUrl: ctx.isMainnet ? getMainnetExplorerTxUrl(hex64) : "",
-            isFaucet: false,
-            network: ctx.scope
-          });
-        }
-      }
-    } catch (e) {
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   return items;
 }
+
 async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return "";
@@ -2457,28 +2369,104 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  try {
-    const [mainItems, testItems] = await Promise.all([
-      fetchRecentTransfersUnified(true, 20),
-      fetchRecentTransfersUnified(false, 20)
-    ]);
-    mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
-    testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
-  } finally {
-    // Tetap tandai siap meskipun jaringan awal lambat agar watcher tidak macet
-    isBaselineSeededByNet.mainnet = true;
-    isBaselineSeededByNet.testnet = true;
-    isMainnetBaselineSeeded = true;
-    isTestnetBaselineSeeded = true;
+  const [mainItems, testItems] = await Promise.all([
+    fetchRecentTransfersUnified(true, 20),
+    fetchRecentTransfersUnified(false, 20)
+  ]);
+
+  mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
+  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
+
+  isBaselineSeededByNet.mainnet = true;
+  isBaselineSeededByNet.testnet = true;
+  isMainnetBaselineSeeded = true;
+  isTestnetBaselineSeeded = true;
+}
+
+async function sendIncomingTxToGoogleSheets(txInfo) {
+  if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) return false;
+  const normHash = canonicalHashForStorage(txInfo.txHash);
+  const netScope = txInfo.network === "testnet" ? "testnet" : "mainnet";
+  const dedupKey = `${netScope}:${normHash}`;
+  if (!normHash || reportedIncomingTxSet.has(dedupKey)) return false;
+
+  reportedIncomingTxSet.add(dedupKey);
+  const isMainnet = netScope === "mainnet";
+
+  let resolvedAmount = String(txInfo.amountMec || "").trim();
+  if (!resolvedAmount && isMainnet && extractHex64Hash(normHash)) {
+    resolvedAmount = await resolveActualSentMecForHash(normHash, true);
   }
+
+  const payload = {
+    eventType: "incoming_tx",
+    sheet: "TX_MEC_INCOMING",
+    timestamp: new Date().toISOString(),
+    txHash: normHash,
+    explorerUrl: isMainnet ? getMainnetExplorerTxUrl(normHash) : "",
+    senderAddress: txInfo.sender || "",
+    recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
+    merchantAddress: getMerchantAddressForContext(isMainnet),
+    amountMec: resolvedAmount,
+    actualSentMec: resolvedAmount,
+    sentMec: resolvedAmount,
+    network: netScope,
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    isFaucet: Boolean(txInfo.isFaucet)
+  };
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      return true;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    reportedIncomingTxSet.delete(dedupKey);
+    return false;
+  }
+}
+
+function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto = true) {
+  if (!transferItem || !transferItem.txHash) return;
+  const netScope = isMainnetCtx ? "mainnet" : "testnet";
+  const hashVal = canonicalHashForStorage(transferItem.txHash);
+
+  setUnifiedTxState({
+    network: netScope,
+    raw: hashVal,
+    hex64: extractHex64Hash(hashVal),
+    isSimulated: isValidSimulatedTestnetHash(hashVal),
+    source: isAuto ? "auto" : "manual",
+    sender: transferItem.sender || txHashState.sender || "",
+    recipient: transferItem.recipient || "",
+    actualMecAmount: transferItem.amountMec || ""
+  });
+
+  syncTxStateToInputs(hashVal, isAuto);
+  sendIncomingTxToGoogleSheets({
+    txHash: hashVal,
+    sender: transferItem.sender || "",
+    recipient: transferItem.recipient || "",
+    amountMec: transferItem.amountMec || "",
+    isFaucet: Boolean(transferItem.isFaucet),
+    network: netScope
+  });
 }
 
 async function pollIncomingTxInBackground() {
   if (document.hidden) return;
   const { isMainnet, scope } = getActiveTxNetworkContext();
-  if (!isBaselineSeededByNet[scope]) {
-    await seedExistingIncomingHashes();
-  }
+  if (!isBaselineSeededByNet[scope]) return;
   if (isIncomingTxLocked && txHashState.raw) {
     stopIncomingMecWatcher();
     return;
@@ -2506,6 +2494,44 @@ async function pollIncomingTxInBackground() {
   stopIncomingMecWatcher();
 }
 
+async function scanIncomingMecNow(forceUnlock = false) {
+  const { isMainnet, scope } = getActiveTxNetworkContext();
+  const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
+
+  if (forceUnlock) {
+    isIncomingTxLocked = false;
+    seenTxSetByNet[scope].clear();
+  }
+
+  const usedSet = getUsedTxHashSet(scope);
+  const transfers = await fetchRecentTransfersUnified(isMainnet, 15);
+  const candidate = transfers.find((it) => {
+    if (!it.txHash) return false;
+    seenTxSetByNet[scope].add(it.txHash);
+    return !usedSet.has(it.txHash) || forceUnlock;
+  });
+
+  if (candidate) {
+    applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
+    stopIncomingMecWatcher();
+    renderWatcherState(true);
+    return;
+  }
+
+  if (currentInputVal) {
+    setUnifiedTxState({
+      network: scope,
+      raw: currentInputVal,
+      source: "manual"
+    });
+    syncTxStateToInputs(currentInputVal, false);
+    await syncActualSentMecFromInput(currentInputVal);
+    renderWatcherState(true);
+  } else {
+    renderWatcherState(false);
+  }
+}
+
 function startIncomingMecWatcher() {
   stopIncomingMecWatcher();
   if (isIncomingTxLocked && txHashState.raw) {
@@ -2513,23 +2539,11 @@ function startIncomingMecWatcher() {
     return;
   }
   renderWatcherState(false);
-  pollIncomingTxInBackground();
   incomingWatcherTimer = setInterval(() => {
     pollIncomingTxInBackground();
-  }, 2500);
+  }, 4000);
 }
 
-// Langsung cek seketika saat pengguna kembali dari aplikasi wallet (ME Pass / MetaMask / OKX)
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !isIncomingTxLocked) {
-    pollIncomingTxInBackground();
-  }
-});
-window.addEventListener("focus", () => {
-  if (!isIncomingTxLocked) {
-    pollIncomingTxInBackground();
-  }
-});
 function stopIncomingMecWatcher() {
   if (incomingWatcherTimer) {
     clearInterval(incomingWatcherTimer);
@@ -3682,6 +3696,19 @@ function showReceipt(data) {
   const box = document.getElementById("receiptBox");
   const isDone = isCompletedOrderStatus(data.orderStatus, data.voucherToken);
   const isSim = Boolean(data.isSimulated);
+
+  const rawSync = String(data.syncText || "").trim();
+  const displaySyncText =
+    currentLang === "en" && rawSync === "Terverifikasi & Terkirim"
+      ? t("syncVerifiedSent")
+      : (rawSync || t("syncLocal"));
+
+  const rawToken = String(data.voucherToken || "").trim();
+  const displayTokenText =
+    currentLang === "en" && (!rawToken || rawToken.toUpperCase() === "BERHASIL DIPROSES")
+      ? t("receiptTokenFallback")
+      : (rawToken || t("receiptTokenFallback"));
+
   box.className = isSim ? "receipt show sim-mode" : "receipt show";
   syncFlowStepUi(isDone ? 3 : 2);
 
@@ -3690,16 +3717,20 @@ function showReceipt(data) {
     : t("receiptPendingTitle");
 
   const statusBadgeColor = isDone ? "#6ee7b7" : "#fcd34d";
-  const displayStatusText = isDone ? t("statusDone") : (data.orderStatus || t("statusPending"));
+  const rawStatus = String(data.orderStatus || "").trim().toUpperCase();
+  const isInsufficient = rawStatus === "JUMLAH_KURANG" || rawStatus === "KURANG_BAYAR";
+  const displayStatusText = isDone
+    ? t("statusDone")
+    : (isInsufficient ? t("statusInsufficientAmount") : (data.orderStatus || t("statusPending")));
 
   const tokenBlockHtml = isDone
     ? `
       <div class="token-highlight">
         <div class="token-header">
           <strong>${escapeHtml(t("receiptTokenLabel"))}</strong>
-          <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(data.voucherToken || t("receiptTokenFallback"))}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
+          <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(displayTokenText)}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
         </div>
-        <div style="font-size:14px;font-weight:800;letter-spacing:0.04em;color:#6ee7b7;word-break:break-all;">${escapeHtml(data.voucherToken || t("receiptTokenFallback"))}</div>
+        <div style="font-size:14px;font-weight:800;letter-spacing:0.04em;color:#6ee7b7;word-break:break-all;">${escapeHtml(displayTokenText)}</div>
       </div>
     `
     : `
@@ -3732,7 +3763,7 @@ function showReceipt(data) {
       <div class="receipt-stage ${isDone ? "is-done" : ""}"><i class="fa-solid ${isDone ? "fa-circle-check" : "fa-clock"}"></i><span>${escapeHtml(t("stageCompleted"))}</span></div>
     </div>
     <div><strong>${escapeHtml(t("receiptOrderId"))}</strong> ${escapeHtml(data.orderId)}</div>
-    <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(data.syncText || t("syncLocal"))})</div>
+    <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(displaySyncText)})</div>
     ${senderRowHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
@@ -3973,10 +4004,11 @@ async function processPayment() {
   payBtn.textContent = t("sendingOrderBtn");
 
   const orderId = generateUniqueOrderId();
+  const trackPrefix = currentLang === "en" ? "Track 2" : "Jalur 2";
   const methodLabel = activePaymentMethod === "web3"
     ? (isMainnetTx
-        ? `Jalur 2 — Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
-        : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
+        ? `${trackPrefix} — Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
+        : `${trackPrefix} — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
   let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
