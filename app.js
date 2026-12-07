@@ -1837,14 +1837,12 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const parts = rawStr.split(",");
   const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
 
-  // Mendukung angka biasa maupun notasi ilmiah (contoh: "1354000000000000amec" atau "1.354e+15amec")
   const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
   const unitToken = (tokenMatch[2] || "").toLowerCase();
 
-  // Jika bukan notasi ilmiah, normalisasi pemisah ribuan/desimal
   if (!/e[+-]?\d+$/i.test(rawNumToken)) {
     const lastComma = rawNumToken.lastIndexOf(",");
     const lastDot = rawNumToken.lastIndexOf(".");
@@ -1867,13 +1865,15 @@ function parseNormalizedMecUnit(rawAmountStr) {
   } else if (unitToken === "mmec") {
     num = num / 1e3;
   } else {
-    // Jika tanpa satuan: deteksi otomatis skala 18 desimal (amec) atau 6 desimal (umec)
     if (num >= 1e10) {
       num = num / 1e18;
     } else if (num >= 1e4) {
       num = num / 1e6;
     }
   }
+
+  // Geser 2 desimal (tambahkan dua nol 00 di belakang koma)
+  num = num / 100;
 
   return Number(num.toFixed(6)).toString();
 }
