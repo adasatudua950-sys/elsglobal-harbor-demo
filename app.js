@@ -30,6 +30,8 @@ const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
+const LOCKED_MAINNET_TX_EXPLORER_BASE = "https://explorer.mec.me/en-US/transactions/";
+const LOCKED_MAINNET_REST_URL = "https://api.mec.me";
 const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
 const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
 const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
@@ -1575,13 +1577,20 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
+function getMainnetExplorerTxUrl(rawHash) {
+  const hex64 = extractHex64Hash(rawHash);
+  if (!hex64) return "";
+  return `${LOCKED_MAINNET_TX_EXPLORER_BASE}${hex64}?netType=hub`;
+}
+
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
   return {
     isMainnet,
     scope: isMainnet ? "mainnet" : "testnet",
     chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
-    restBase: isMainnet ? "https://api.mec.me" : "https://beta-hub-1317.explorer-testnet.me",
+    restBase: isMainnet ? LOCKED_MAINNET_REST_URL : "https://beta-hub-1317.explorer-testnet.me",
+    explorerTxBase: isMainnet ? LOCKED_MAINNET_TX_EXPLORER_BASE : LOCKED_EXPLORER_URL,
     rpcUrls: isMainnet
       ? []
       : Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean))),
@@ -1597,7 +1606,12 @@ function getActiveTxNetworkContext() {
 }
 
 function normalizeTxHashInput(rawHash) {
-  return String(rawHash || "").trim().replace(/\s+/g, "");
+  const str = String(rawHash || "").trim();
+  if (!str) return "";
+  const noQuery = str.split("?")[0];
+  const parts = noQuery.split("/");
+  const lastSeg = parts[parts.length - 1] || "";
+  return lastSeg.trim().replace(/\s+/g, "");
 }
 
 function extractHex64Hash(rawHash) {
@@ -1923,11 +1937,132 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   return { sender, recipient, amountMec };
 }
 
+function parseTransferFromMainnetExplorerHtml_(htmlText, targetAddresses) {
+  const rawHtml = String(htmlText || "");
+  if (!rawHtml) return null;
+  const targetSet = new Set(
+    (Array.isArray(targetAddresses) ? targetAddresses : [targetAddresses])
+      .map((a) => String(a || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  const plainText = rawHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!plainText) return null;
+
+  let sender = "";
+  let recipient = "";
+  let amountMec = "";
+
+  const fromMatch = plainText.match(/\bFrom\s+(me1[a-z0-9]{25,85})\b/i);
+  if (fromMatch && fromMatch[1]) {
+    sender = fromMatch[1].trim();
+  }
+
+  const toMatch = plainText.match(/\bTo\s+(me1[a-z0-9]{25,85})\b/i);
+  if (toMatch && toMatch[1]) {
+    recipient = toMatch[1].trim().toLowerCase();
+  } else {
+    const addrMatches = plainText.match(/\bme1[a-z0-9]{25,85}\b/gi) || [];
+    for (const addr of addrMatches) {
+      const low = addr.toLowerCase();
+      if (targetSet.has(low)) {
+        recipient = low;
+        break;
+      }
+    }
+  }
+
+  const transferAmtMatch = plainText.match(
+    /Transfer\s+Amount\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:MEC|umec|amec|mmec)?/i
+  );
+  if (transferAmtMatch && transferAmtMatch[1]) {
+    const unitHint = /umec/i.test(transferAmtMatch[0])
+      ? `${transferAmtMatch[1]}umec`
+      : (/amec/i.test(transferAmtMatch[0]) ? `${transferAmtMatch[1]}amec` : `${transferAmtMatch[1]} MEC`);
+    amountMec = parseNormalizedMecUnit(unitHint);
+  }
+
+  if (!amountMec) {
+    const anyMecMatch = plainText.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:MEC|umec|amec)\b/i);
+    if (anyMecMatch && anyMecMatch[1]) {
+      amountMec = parseNormalizedMecUnit(anyMecMatch[0]);
+    }
+  }
+
+  if (!sender && !recipient && !amountMec) return null;
+  return { sender, recipient, amountMec };
+}
+
+async function queryMainnetExplorerTxPage_(hex64, targetAddresses) {
+  const cleanHex = extractHex64Hash(hex64);
+  if (!cleanHex) return null;
+
+  const explorerUrls = [
+    `${LOCKED_MAINNET_TX_EXPLORER_BASE}${cleanHex}?netType=hub`,
+    `${LOCKED_MAINNET_TX_EXPLORER_BASE}${cleanHex.toLowerCase()}?netType=hub`
+  ];
+
+  for (const url of explorerUrls) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+      const html = await res.text();
+      const parsed = parseTransferFromMainnetExplorerHtml_(html, targetAddresses);
+      if (parsed && (parsed.amountMec || parsed.recipient || parsed.sender)) {
+        return {
+          found: true,
+          success: true,
+          code: 0,
+          source: "mainnet_explorer",
+          explorerUrl: url,
+          parsed
+        };
+      }
+    } catch (e) {
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return null;
+}
+
 async function querySingleTxUnified(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return null;
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
+
+  if (ctx.isMainnet) {
+    const explorerData = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
+    if (explorerData && explorerData.found && explorerData.parsed && explorerData.parsed.amountMec) {
+      return {
+        found: true,
+        success: true,
+        code: 0,
+        source: "mainnet_explorer",
+        explorerUrl: explorerData.explorerUrl,
+        parsedDirect: explorerData.parsed,
+        txResponse: {
+          txhash: hex64,
+          code: 0,
+          events: []
+        },
+        tx: null
+      };
+    }
+  }
+
   const restUrls = [
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
@@ -1949,12 +2084,33 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
         found: true,
         success: code === 0,
         code,
+        source: "rest_api",
         txResponse: resp,
         tx: txItem
       };
     } catch (e) {
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  if (ctx.isMainnet) {
+    const explorerFallback = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
+    if (explorerFallback && explorerFallback.found) {
+      return {
+        found: true,
+        success: true,
+        code: 0,
+        source: "mainnet_explorer",
+        explorerUrl: explorerFallback.explorerUrl,
+        parsedDirect: explorerFallback.parsed,
+        txResponse: {
+          txhash: hex64,
+          code: 0,
+          events: []
+        },
+        tx: null
+      };
     }
   }
 
@@ -1993,6 +2149,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
             found: true,
             success: code === 0,
             code,
+            source: "rpc",
             txResponse: normResp,
             tx: null
           };
@@ -2035,15 +2192,26 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
         const hex64 = extractHex64Hash(resp?.txhash);
         if (!hex64 || Number(resp?.code ?? 0) !== 0 || seenInBatch.has(hex64)) continue;
 
-        const parsed = parseTransferFromTxPayload(txItem, resp, ctx.targetAddresses);
-        if (!parsed || !parsed.recipient) continue;
+        let parsed = parseTransferFromTxPayload(txItem, resp, ctx.targetAddresses);
+        if (ctx.isMainnet && (!parsed || !parsed.amountMec)) {
+          const expRes = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
+          if (expRes?.parsed) {
+            parsed = {
+              sender: expRes.parsed.sender || parsed?.sender || "",
+              recipient: expRes.parsed.recipient || parsed?.recipient || "",
+              amountMec: expRes.parsed.amountMec || parsed?.amountMec || ""
+            };
+          }
+        }
+        if (!parsed || (!parsed.recipient && !parsed.amountMec)) continue;
 
         seenInBatch.add(hex64);
         items.push({
           txHash: hex64,
           sender: parsed.sender || "",
-          recipient: parsed.recipient,
+          recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
+          explorerUrl: ctx.isMainnet ? getMainnetExplorerTxUrl(hex64) : "",
           isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
           network: ctx.scope
         });
@@ -2065,6 +2233,9 @@ async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
   const txData = await querySingleTxUnified(hex64, ctx.isMainnet);
   if (!txData || !txData.found || !txData.success) return "";
+  if (txData.parsedDirect && txData.parsedDirect.amountMec) {
+    return txData.parsedDirect.amountMec;
+  }
   const parsed = parseTransferFromTxPayload(txData.tx, txData.txResponse, ctx.targetAddresses);
   return parsed?.amountMec || "";
 }
@@ -2121,11 +2292,12 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
         reason: t("verifyErrChainError")
       };
     }
-    const parsed = parseTransferFromTxPayload(chainRes.tx, chainRes.txResponse, ctx.targetAddresses);
+    const parsed = chainRes.parsedDirect || parseTransferFromTxPayload(chainRes.tx, chainRes.txResponse, ctx.targetAddresses);
     return {
       ok: true,
       simulated: false,
       txHash: hex64,
+      explorerUrl: isMainnetCtx ? getMainnetExplorerTxUrl(hex64) : "",
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2138,6 +2310,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       simulated: false,
       unverifiedRemote: true,
       txHash: hex64,
+      explorerUrl: getMainnetExplorerTxUrl(hex64),
       sender: "",
       recipient: "",
       amountMec: ""
@@ -2183,15 +2356,23 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
   reportedIncomingTxSet.add(dedupKey);
   const isMainnet = netScope === "mainnet";
 
+  let resolvedAmount = String(txInfo.amountMec || "").trim();
+  if (!resolvedAmount && isMainnet && extractHex64Hash(normHash)) {
+    resolvedAmount = await resolveActualSentMecForHash(normHash, true);
+  }
+
   const payload = {
     eventType: "incoming_tx",
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
+    explorerUrl: isMainnet ? getMainnetExplorerTxUrl(normHash) : "",
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
-    amountMec: txInfo.amountMec || "",
+    amountMec: resolvedAmount,
+    actualSentMec: resolvedAmount,
+    sentMec: resolvedAmount,
     network: netScope,
     chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isFaucet: Boolean(txInfo.isFaucet)
@@ -3506,7 +3687,9 @@ function showReceipt(data) {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
-  const explorerHref = data.isMainnetContext ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL;
+  const explorerHref = data.isMainnetContext && extractHex64Hash(data.txHash)
+    ? getMainnetExplorerTxUrl(data.txHash)
+    : (data.isMainnetContext ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL);
   const explorerBtnHtml = data.txHash && !String(data.txHash).startsWith("TESTNET_TX_")
     ? `<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer" class="btn-reset" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(t("receiptCheckExplorer"))}</a>`
     : "";
@@ -3771,6 +3954,9 @@ async function processPayment() {
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
+  const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
+  const explorerTxUrl = isMainnetTx ? getMainnetExplorerTxUrl(normalizedTxHash) : "";
+
   const sheetsPayload = {
     orderId,
     timestamp: new Date().toISOString(),
@@ -3785,6 +3971,7 @@ async function processPayment() {
     mecIdrRate: Math.round(mecIdrRate),
     tokenAmount: tokenAmountStr,
     actualSentMec: cleanActualSentMec,
+    sentMec: cleanActualSentMec,
     unit: "MEC",
     symbol: sym,
     merchantAddress: merchant,
@@ -3793,7 +3980,8 @@ async function processPayment() {
     network: networkScope,
     chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isSimulated: isSimulatedTx,
-    txHash: verifyRes.txHash || canonicalHashForStorage(txHash),
+    txHash: normalizedTxHash,
+    explorerUrl: explorerTxUrl,
     walletAddress: connectedAccount || "",
     swapAsset: swapMeta ? swapMeta.asset : "",
     swapNetwork: swapMeta ? swapMeta.network : "",
@@ -3812,6 +4000,7 @@ async function processPayment() {
     productName: productNameForOrder,
     displayPriceIdr: displayPriceIdrText,
     tokenAmount: tokenAmountStr,
+    actualSentMec: cleanActualSentMec,
     symbol: sym,
     merchantAddress: merchant,
     senderAddress: sheetsPayload.senderAddress,
@@ -3820,6 +4009,7 @@ async function processPayment() {
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
+    explorerUrl: explorerTxUrl,
     orderStatus: "MENUNGGU_VERIFIKASI",
     voucherToken: "",
     sentToSheets: sheetResult.sent,
