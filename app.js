@@ -3694,6 +3694,19 @@ function showReceipt(data) {
   const box = document.getElementById("receiptBox");
   const isDone = isCompletedOrderStatus(data.orderStatus, data.voucherToken);
   const isSim = Boolean(data.isSimulated);
+
+  const rawSync = String(data.syncText || "").trim();
+  const displaySyncText =
+    currentLang === "en" && rawSync === "Terverifikasi & Terkirim"
+      ? t("syncVerifiedSent")
+      : (rawSync || t("syncLocal"));
+
+  const rawToken = String(data.voucherToken || "").trim();
+  const displayTokenText =
+    currentLang === "en" && (!rawToken || rawToken.toUpperCase() === "BERHASIL DIPROSES")
+      ? t("receiptTokenFallback")
+      : (rawToken || t("receiptTokenFallback"));
+
   box.className = isSim ? "receipt show sim-mode" : "receipt show";
   syncFlowStepUi(isDone ? 3 : 2);
 
@@ -3709,9 +3722,9 @@ function showReceipt(data) {
       <div class="token-highlight">
         <div class="token-header">
           <strong>${escapeHtml(t("receiptTokenLabel"))}</strong>
-          <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(data.voucherToken || t("receiptTokenFallback"))}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
+          <button type="button" class="btn-copy" onclick="copyTokenValue('${escapeHtml(displayTokenText)}', this)">${escapeHtml(t("copyTokenBtn"))}</button>
         </div>
-        <div style="font-size:14px;font-weight:800;letter-spacing:0.04em;color:#6ee7b7;word-break:break-all;">${escapeHtml(data.voucherToken || t("receiptTokenFallback"))}</div>
+        <div style="font-size:14px;font-weight:800;letter-spacing:0.04em;color:#6ee7b7;word-break:break-all;">${escapeHtml(displayTokenText)}</div>
       </div>
     `
     : `
@@ -3744,7 +3757,7 @@ function showReceipt(data) {
       <div class="receipt-stage ${isDone ? "is-done" : ""}"><i class="fa-solid ${isDone ? "fa-circle-check" : "fa-clock"}"></i><span>${escapeHtml(t("stageCompleted"))}</span></div>
     </div>
     <div><strong>${escapeHtml(t("receiptOrderId"))}</strong> ${escapeHtml(data.orderId)}</div>
-    <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(data.syncText || t("syncLocal"))})</div>
+    <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(displaySyncText)})</div>
     ${senderRowHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
@@ -3985,10 +3998,11 @@ async function processPayment() {
   payBtn.textContent = t("sendingOrderBtn");
 
   const orderId = generateUniqueOrderId();
+  const trackPrefix = currentLang === "en" ? "Track 2" : "Jalur 2";
   const methodLabel = activePaymentMethod === "web3"
     ? (isMainnetTx
-        ? `Jalur 2 — Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
-        : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
+        ? `${trackPrefix} — Mainnet (${LOCKED_MAINNET_CHAIN_ID})`
+        : `${trackPrefix} — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
   let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
