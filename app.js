@@ -258,6 +258,7 @@ const I18N = {
     syncSavedHistory: "Riwayat Tersimpan",
     statusDone: "SELESAI",
     statusPending: "MENUNGGU_VERIFIKASI",
+    statusInsufficientAmount: "JUMLAH_KURANG",
     statusProcessingShort: "Diproses",
     statusLocalShort: "Lokal",
     netParamsHeading: "Parameter Jaringan & Kurs",
@@ -536,6 +537,7 @@ const I18N = {
     syncSavedHistory: "Saved History",
     statusDone: "COMPLETED",
     statusPending: "PENDING_VERIFICATION",
+    statusInsufficientAmount: "INSUFFICIENT_AMOUNT",
     statusProcessingShort: "Processing",
     statusLocalShort: "Local",
     netParamsHeading: "Network Parameters & Rates",
@@ -3715,7 +3717,11 @@ function showReceipt(data) {
     : t("receiptPendingTitle");
 
   const statusBadgeColor = isDone ? "#6ee7b7" : "#fcd34d";
-  const displayStatusText = isDone ? t("statusDone") : (data.orderStatus || t("statusPending"));
+  const rawStatus = String(data.orderStatus || "").trim().toUpperCase();
+  const isInsufficient = rawStatus === "JUMLAH_KURANG" || rawStatus === "KURANG_BAYAR";
+  const displayStatusText = isDone
+    ? t("statusDone")
+    : (isInsufficient ? t("statusInsufficientAmount") : (data.orderStatus || t("statusPending")));
 
   const tokenBlockHtml = isDone
     ? `
