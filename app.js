@@ -1544,7 +1544,25 @@ function setPaymentMethod(method) {
   const isMepass = activePaymentMethod === "mepass";
   document.getElementById("tabMepass").classList.toggle("active", isMepass);
   document.getElementById("tabWeb3").classList.toggle("active", !isMepass);
-  document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
+  const qrPanel = document.getElementById("mepassQrPanel");
+  if (qrPanel) {
+    qrPanel.style.display = isMepass ? "block" : "none";
+    if (isMepass && !document.getElementById("manualSentMecInput")) {
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      wrap.style.marginTop = "10px";
+      wrap.innerHTML = `
+        <label for="manualSentMecInput">${currentLang === "en" ? "Actual MEC Sent (e.g. 0.001)" : "Jumlah MEC yang Dikirim (contoh: 0,001)"}</label>
+        <input id="manualSentMecInput" type="text" inputmode="decimal" placeholder="${currentLang === "en" ? "Enter actual MEC sent, e.g. 0.001" : "Isi jumlah MEC yang dikirim, misal 0,001"}" oninput="handleManualSentMecInput(this)" />
+      `;
+      const txEl = document.getElementById("manualTxHash");
+      if (txEl && txEl.parentNode) {
+        txEl.parentNode.insertAdjacentElement("afterend", wrap);
+      } else {
+        qrPanel.appendChild(wrap);
+      }
+    }
+  }
   document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
   if (isMepass) {
     document.getElementById("payBtn").textContent = t("payBtnDefault");
@@ -1734,6 +1752,32 @@ function resetUnifiedTxState(clearInputs = false) {
 
   if (clearInputs) {
     syncTxStateToInputs("", false);
+  }
+}
+
+function parseUserSentMecInput(rawVal) {
+  const clean = String(rawVal ?? "").trim().replace(/,/g, ".");
+  if (!clean) return "";
+  const num = Number(clean);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return Number(num.toFixed(6)).toString();
+}
+
+function getManualSentMecValue() {
+  const inputEl =
+    document.getElementById("manualSentMecInput") ||
+    document.getElementById("sentMecAmountInput");
+  if (!inputEl) return "";
+  return parseUserSentMecInput(inputEl.value);
+}
+
+function handleManualSentMecInput(inputEl) {
+  if (!inputEl) return;
+  const parsed = parseUserSentMecInput(inputEl.value);
+  if (parsed) {
+    setUnifiedTxState({ actualMecAmount: parsed });
+  } else if (!String(inputEl.value || "").trim()) {
+    setUnifiedTxState({ actualMecAmount: "" });
   }
 }
 
@@ -3869,11 +3913,12 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-  let cleanActualSentMec = verifyRes.amountMec || "";
+  const manualSentMec = getManualSentMecValue();
+  let cleanActualSentMec = manualSentMec || verifyRes.amountMec || "";
   if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
-  cleanActualSentMec = String(cleanActualSentMec || "").trim();
+  cleanActualSentMec = String(cleanActualSentMec || manualSentMec || "").trim();
   const sentAmountStr = String(cleanActualSentMec || tokenAmountStr || "").trim();
 
   const sheetsPayload = {
