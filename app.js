@@ -1834,11 +1834,9 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr || rawStr === "-") return "";
 
-  // Tangani multi-koin dipisah koma (misal: "1000000umec,500uatom")
   const parts = rawStr.split(",");
   const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
 
-  // Ekstrak angka dan satuan secara terpisah meski menempel (contoh: "1500000umec")
   const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*)\s*(amec|umec|mmec|mec)?/i);
   if (!tokenMatch) return "";
 
@@ -1851,11 +1849,9 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   if (lastComma !== -1 && lastDot !== -1) {
     hadDecimalSeparator = true;
-    if (lastDot > lastComma) {
-      rawNumToken = rawNumToken.replace(/,/g, "");
-    } else {
-      rawNumToken = rawNumToken.replace(/\./g, "").replace(",", ".");
-    }
+    rawNumToken = lastDot > lastComma
+      ? rawNumToken.replace(/,/g, "")
+      : rawNumToken.replace(/\./g, "").replace(",", ".");
   } else if (lastComma !== -1) {
     hadDecimalSeparator = true;
     rawNumToken = rawNumToken.replace(",", ".");
@@ -1873,8 +1869,8 @@ function parseNormalizedMecUnit(rawAmountStr) {
   } else if (unitToken === "mmec") {
     num = num / 1e3;
   } else if (!hadDecimalSeparator) {
-    // Fallback jika satuan tidak tertulis dari RPC/REST
-    if (num >= 1e14) {
+    // Meta Earth (Mainnet & Testnet) menggunakan 18 desimal (1 MEC = 10^18 amec)
+    if (num >= 1e11) {
       num = num / 1e18;
     } else if (num >= 1e5) {
       num = num / 1e6;
@@ -1902,9 +1898,9 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
 
   let sender = "";
   let recipient = "";
-  let totalMatchedMec = 0;
+  let amountMec = "";
 
-  // 1. Cek dari tx.body.messages
+  // 1. Cek dari tx.body.messages terlebih dahulu
   const msgs = txItem?.body?.messages || [];
   if (Array.isArray(msgs)) {
     for (const msg of msgs) {
@@ -1912,29 +1908,30 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
       const fromAddr = String(msg?.from_address || msg?.sender || msg?.from || "").trim();
       if (!toAddr || !targetSet.has(toAddr)) continue;
 
-      if (!sender && fromAddr) sender = fromAddr;
-      if (!recipient) recipient = toAddr;
+      sender = fromAddr;
+      recipient = toAddr;
 
       if (Array.isArray(msg?.amount)) {
-        for (const c of msg.amount) {
-          if (isMecDenomStr_(c?.denom) && c?.amount !== undefined) {
-            const parsed = Number(parseNormalizedMecUnit(c.denom ? `${c.amount}${c.denom}` : c.amount));
-            if (Number.isFinite(parsed) && parsed > 0) totalMatchedMec += parsed;
-          }
+        const mecCoin = msg.amount.find((c) => isMecDenomStr_(c?.denom));
+        if (mecCoin && mecCoin.amount !== undefined) {
+          amountMec = parseNormalizedMecUnit(
+            mecCoin.denom ? `${mecCoin.amount}${mecCoin.denom}` : mecCoin.amount
+          );
         }
       } else if (msg?.amount !== undefined && typeof msg.amount !== "object" && isMecDenomStr_(msg.amount)) {
-        const parsed = Number(parseNormalizedMecUnit(msg.amount));
-        if (Number.isFinite(parsed) && parsed > 0) totalMatchedMec += parsed;
+        amountMec = parseNormalizedMecUnit(msg.amount);
       }
+
+      if (amountMec) break;
     }
   }
 
-  // 2. Cek dari tx_response.events (transfer & coin_received) jika nominal belum ketemu
+  // 2. Fallback ke tx_response.events (prioritaskan event 'transfer' saja agar tidak ganda dengan 'coin_received')
   const events = respObj?.events || [];
-  if (Array.isArray(events) && totalMatchedMec <= 0) {
-    for (const ev of events) {
-      if (!Array.isArray(ev?.attributes)) continue;
-      if (ev?.type === "transfer" || ev?.type === "coin_received") {
+  if (Array.isArray(events) && !amountMec) {
+    for (const evType of ["transfer", "coin_received"]) {
+      for (const ev of events) {
+        if (ev?.type !== evType || !Array.isArray(ev?.attributes)) continue;
         let evSender = "";
         let evRecipient = "";
         let evAmount = "";
@@ -1947,21 +1944,20 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
           if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
         }
 
-        if (evRecipient && targetSet.has(evRecipient)) {
-          if (!sender && evSender) sender = evSender;
-          if (!recipient) recipient = evRecipient;
-          if (evAmount) {
-            const parsed = Number(parseNormalizedMecUnit(evAmount));
-            if (Number.isFinite(parsed) && parsed > 0) {
-              totalMatchedMec += parsed;
-            }
+        if (evRecipient && targetSet.has(evRecipient) && evAmount) {
+          const parsed = parseNormalizedMecUnit(evAmount);
+          if (parsed) {
+            if (!sender && evSender) sender = evSender;
+            if (!recipient) recipient = evRecipient;
+            amountMec = parsed;
+            break;
           }
         }
       }
+      if (amountMec) break;
     }
   }
 
-  const amountMec = totalMatchedMec > 0 ? Number(totalMatchedMec.toFixed(6)).toString() : "";
   if (!sender && !recipient && !amountMec) return null;
   return { sender, recipient, amountMec };
 }
