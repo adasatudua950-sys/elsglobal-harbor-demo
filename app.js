@@ -34,6 +34,18 @@ const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
 const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
 const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 
+const MAINNET_REST_CANDIDATES = [
+  "https://api.mec.me",
+  "https://rest.mec.me",
+  "https://lcd.mec.me",
+  "https://mainnet-api.mec.me"
+];
+
+const MAINNET_RPC_CANDIDATES = [
+  "https://rpc.mec.me",
+  "https://mainnet-rpc.mec.me"
+];
+
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
@@ -1577,14 +1589,20 @@ let isTestnetBaselineSeeded = false;
 
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
+  const restCandidates = isMainnet
+    ? MAINNET_REST_CANDIDATES
+    : ["https://beta-hub-1317.explorer-testnet.me"];
+  const rpcCandidates = isMainnet
+    ? MAINNET_RPC_CANDIDATES
+    : Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)));
+
   return {
     isMainnet,
     scope: isMainnet ? "mainnet" : "testnet",
     chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
-    restBase: isMainnet ? "https://api.mec.me" : "https://beta-hub-1317.explorer-testnet.me",
-    rpcUrls: isMainnet
-      ? []
-      : Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean))),
+    restBase: restCandidates[0],
+    restBases: restCandidates,
+    rpcUrls: rpcCandidates,
     targetAddresses: isMainnet
       ? [getMerchantAddress()]
       : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
@@ -1854,7 +1872,7 @@ function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
   if (/^\d+(?:\.\d+)?$/.test(s)) return true;
-  return /(?:a|u|m)?mec\b/.test(s);
+  return /(?:a|u|m)?mec/.test(s);
 }
 
 function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
@@ -1923,38 +1941,56 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   return { sender, recipient, amountMec };
 }
 
+function buildRestTxByHashUrls(restBase, hex64) {
+  const cleanBase = String(restBase || "").replace(/\/+$/, "");
+  return [
+    `${cleanBase}/cosmos/tx/v1beta1/txs/${hex64}`,
+    `${cleanBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`,
+    `${cleanBase}/api/cosmos/tx/v1beta1/txs/${hex64}`
+  ];
+}
+
+function buildRestRecentTxUrls(restBase, addr, limit) {
+  const cleanBase = String(restBase || "").replace(/\/+$/, "");
+  return [
+    `${cleanBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`,
+    `${cleanBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}`,
+    `${cleanBase}/api/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`
+  ];
+}
+
 async function querySingleTxUnified(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return null;
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const restUrls = [
-    `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
-    `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
-  ];
+  const bases = Array.isArray(ctx.restBases) && ctx.restBases.length ? ctx.restBases : [ctx.restBase];
 
-  for (const url of restUrls) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    try {
-      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-      if (!res.ok) continue;
-      const data = await res.json();
-      const resp = data?.tx_response || null;
-      const txItem = data?.tx || null;
-      if (!resp) continue;
+  for (const base of bases) {
+    for (const url of buildRestTxByHashUrls(base, hex64)) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const resp = data?.tx_response || null;
+        const txItem = data?.tx || null;
+        if (!resp) continue;
 
-      const code = Number(resp?.code ?? 0);
-      return {
-        found: true,
-        success: code === 0,
-        code,
-        txResponse: resp,
-        tx: txItem
-      };
-    } catch (e) {
-    } finally {
-      clearTimeout(timer);
+        const code = Number(resp?.code ?? 0);
+        return {
+          found: true,
+          success: code === 0,
+          code,
+          endpointUsed: base,
+          txResponse: resp,
+          tx: txItem
+        };
+      } catch (e) {
+      } finally {
+        clearTimeout(timer);
+      }
     }
   }
 
@@ -1993,6 +2029,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
             found: true,
             success: code === 0,
             code,
+            endpointUsed: rpcUrl,
             txResponse: normResp,
             tx: null
           };
@@ -2009,12 +2046,14 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
 async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const endpoints = [
-    ...ctx.targetAddresses.map(
-      (addr) => `${ctx.restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`
-    ),
-    `${ctx.restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}`
-  ];
+  const bases = Array.isArray(ctx.restBases) && ctx.restBases.length ? ctx.restBases : [ctx.restBase];
+  const endpoints = [];
+
+  for (const base of bases) {
+    for (const addr of ctx.targetAddresses) {
+      endpoints.push(...buildRestRecentTxUrls(base, addr, limit));
+    }
+  }
 
   const items = [];
   const seenInBatch = new Set();
@@ -2053,6 +2092,67 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
     } catch (e) {
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  if (items.length === 0 && Array.isArray(ctx.rpcUrls) && ctx.rpcUrls.length > 0) {
+    for (const rpcUrl of ctx.rpcUrls) {
+      for (const addr of ctx.targetAddresses) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await fetch(rpcUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: 1,
+              method: "tx_search",
+              params: {
+                query: `transfer.recipient='${String(addr).toLowerCase()}'`,
+                prove: false,
+                page: "1",
+                per_page: String(limit),
+                order_by: "desc"
+              }
+            }),
+            signal: controller.signal
+          });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const txs = Array.isArray(json?.result?.txs) ? json.result.txs : [];
+
+          for (const txObj of txs) {
+            const hex64 = extractHex64Hash(txObj?.hash);
+            const txResult = txObj?.tx_result || {};
+            if (!hex64 || Number(txResult.code ?? 0) !== 0 || seenInBatch.has(hex64)) continue;
+
+            const normResp = {
+              txhash: hex64,
+              code: Number(txResult.code ?? 0),
+              events: txResult.events || []
+            };
+            const parsed = parseTransferFromTxPayload(null, normResp, ctx.targetAddresses);
+            if (!parsed || !parsed.recipient) continue;
+
+            seenInBatch.add(hex64);
+            items.push({
+              txHash: hex64,
+              sender: parsed.sender || "",
+              recipient: parsed.recipient,
+              amountMec: parsed.amountMec || "",
+              isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+              network: ctx.scope
+            });
+          }
+
+          if (items.length > 0) break;
+        } catch (e) {
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      if (items.length > 0) break;
     }
   }
 
@@ -2762,10 +2862,10 @@ async function refreshFullPage(btnEl) {
 function isEwalletProduct(productObj, productNameStr = "") {
   const idVal = String(productObj?.id || "").toLowerCase();
   const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
-  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
+  if (/(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)/.test(idVal + " " + nameVal)) {
     return false;
   }
-  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
+  return /(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)/.test(idVal + " " + nameVal);
 }
 
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
@@ -3463,7 +3563,8 @@ async function copyReceiptSummary(orderId) {
     lines.push(`${t("receiptTokenLabel")} ${item.voucherToken}`);
   }
   const btn = document.getElementById("btnCopySummary");
-  const ok = await copyTextSafe(lines.join("\n"));
+  const ok = await copyTextSafe(lines.join("
+"));
   if (btn) {
     const prev = t("copySummaryBtn");
     btn.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
