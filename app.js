@@ -34,18 +34,6 @@ const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
 const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
 const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 
-const MAINNET_REST_CANDIDATES = [
-  "https://api.mec.me",
-  "https://rest.mec.me",
-  "https://lcd.mec.me",
-  "https://mainnet-api.mec.me"
-];
-
-const MAINNET_RPC_CANDIDATES = [
-  "https://rpc.mec.me",
-  "https://mainnet-rpc.mec.me"
-];
-
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
@@ -247,7 +235,6 @@ const I18N = {
     receiptTarget: "Tujuan:",
     receiptProduct: "Produk:",
     receiptAmount: "Nominal Penukaran:",
-    receiptSentAmount: "Jumlah Dikirim:",
     receiptMerchant: "Merchant Tujuan:",
     receiptRefTx: "Ref Tx:",
     flowStep1: "Pilih & Cek",
@@ -526,7 +513,6 @@ const I18N = {
     receiptTarget: "Target:",
     receiptProduct: "Product:",
     receiptAmount: "Redemption Amount:",
-    receiptSentAmount: "Sent Amount:",
     receiptMerchant: "Merchant Address:",
     receiptRefTx: "Tx Ref:",
     flowStep1: "Select & Check",
@@ -1544,25 +1530,7 @@ function setPaymentMethod(method) {
   const isMepass = activePaymentMethod === "mepass";
   document.getElementById("tabMepass").classList.toggle("active", isMepass);
   document.getElementById("tabWeb3").classList.toggle("active", !isMepass);
-  const qrPanel = document.getElementById("mepassQrPanel");
-  if (qrPanel) {
-    qrPanel.style.display = isMepass ? "block" : "none";
-    if (isMepass && !document.getElementById("manualSentMecInput")) {
-      const wrap = document.createElement("div");
-      wrap.className = "field";
-      wrap.style.marginTop = "10px";
-      wrap.innerHTML = `
-        <label for="manualSentMecInput">${currentLang === "en" ? "Actual MEC Sent (e.g. 0.001)" : "Jumlah MEC yang Dikirim (contoh: 0,001)"}</label>
-        <input id="manualSentMecInput" type="text" inputmode="decimal" placeholder="${currentLang === "en" ? "Enter actual MEC sent, e.g. 0.001" : "Isi jumlah MEC yang dikirim, misal 0,001"}" oninput="handleManualSentMecInput(this)" />
-      `;
-      const txEl = document.getElementById("manualTxHash");
-      if (txEl && txEl.parentNode) {
-        txEl.parentNode.insertAdjacentElement("afterend", wrap);
-      } else {
-        qrPanel.appendChild(wrap);
-      }
-    }
-  }
+  document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
   document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
   if (isMepass) {
     document.getElementById("payBtn").textContent = t("payBtnDefault");
@@ -1609,20 +1577,14 @@ let isTestnetBaselineSeeded = false;
 
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
-  const restCandidates = isMainnet
-    ? MAINNET_REST_CANDIDATES
-    : ["https://beta-hub-1317.explorer-testnet.me"];
-  const rpcCandidates = isMainnet
-    ? MAINNET_RPC_CANDIDATES
-    : Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)));
-
   return {
     isMainnet,
     scope: isMainnet ? "mainnet" : "testnet",
     chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
-    restBase: restCandidates[0],
-    restBases: restCandidates,
-    rpcUrls: rpcCandidates,
+    restBase: isMainnet ? "https://api.mec.me" : "https://beta-hub-1317.explorer-testnet.me",
+    rpcUrls: isMainnet
+      ? []
+      : Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean))),
     targetAddresses: isMainnet
       ? [getMerchantAddress()]
       : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
@@ -1752,32 +1714,6 @@ function resetUnifiedTxState(clearInputs = false) {
 
   if (clearInputs) {
     syncTxStateToInputs("", false);
-  }
-}
-
-function parseUserSentMecInput(rawVal) {
-  const clean = String(rawVal ?? "").trim().replace(/,/g, ".");
-  if (!clean) return "";
-  const num = Number(clean);
-  if (!Number.isFinite(num) || num <= 0) return "";
-  return Number(num.toFixed(6)).toString();
-}
-
-function getManualSentMecValue() {
-  const inputEl =
-    document.getElementById("manualSentMecInput") ||
-    document.getElementById("sentMecAmountInput");
-  if (!inputEl) return "";
-  return parseUserSentMecInput(inputEl.value);
-}
-
-function handleManualSentMecInput(inputEl) {
-  if (!inputEl) return;
-  const parsed = parseUserSentMecInput(inputEl.value);
-  if (parsed) {
-    setUnifiedTxState({ actualMecAmount: parsed });
-  } else if (!String(inputEl.value || "").trim()) {
-    setUnifiedTxState({ actualMecAmount: "" });
   }
 }
 
@@ -1918,7 +1854,7 @@ function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
   if (/^\d+(?:\.\d+)?$/.test(s)) return true;
-  return /(?:a|u|m)?mec$/.test(s);
+  return /(?:a|u|m)?mec\b/.test(s);
 }
 
 function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
@@ -1987,56 +1923,38 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   return { sender, recipient, amountMec };
 }
 
-function buildRestTxByHashUrls(restBase, hex64) {
-  const cleanBase = String(restBase || "").replace(/\/+$/, "");
-  return [
-    `${cleanBase}/cosmos/tx/v1beta1/txs/${hex64}`,
-    `${cleanBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`,
-    `${cleanBase}/api/cosmos/tx/v1beta1/txs/${hex64}`
-  ];
-}
-
-function buildRestRecentTxUrls(restBase, addr, limit) {
-  const cleanBase = String(restBase || "").replace(/\/+$/, "");
-  return [
-    `${cleanBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`,
-    `${cleanBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}`,
-    `${cleanBase}/api/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`
-  ];
-}
-
 async function querySingleTxUnified(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return null;
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const bases = Array.isArray(ctx.restBases) && ctx.restBases.length ? ctx.restBases : [ctx.restBase];
+  const restUrls = [
+    `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
+    `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
+  ];
 
-  for (const base of bases) {
-    for (const url of buildRestTxByHashUrls(base, hex64)) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4500);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const resp = data?.tx_response || null;
-        const txItem = data?.tx || null;
-        if (!resp) continue;
+  for (const url of restUrls) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const resp = data?.tx_response || null;
+      const txItem = data?.tx || null;
+      if (!resp) continue;
 
-        const code = Number(resp?.code ?? 0);
-        return {
-          found: true,
-          success: code === 0,
-          code,
-          endpointUsed: base,
-          txResponse: resp,
-          tx: txItem
-        };
-      } catch (e) {
-      } finally {
-        clearTimeout(timer);
-      }
+      const code = Number(resp?.code ?? 0);
+      return {
+        found: true,
+        success: code === 0,
+        code,
+        txResponse: resp,
+        tx: txItem
+      };
+    } catch (e) {
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -2075,7 +1993,6 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
             found: true,
             success: code === 0,
             code,
-            endpointUsed: rpcUrl,
             txResponse: normResp,
             tx: null
           };
@@ -2092,14 +2009,12 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
 async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const bases = Array.isArray(ctx.restBases) && ctx.restBases.length ? ctx.restBases : [ctx.restBase];
-  const endpoints = [];
-
-  for (const base of bases) {
-    for (const addr of ctx.targetAddresses) {
-      endpoints.push(...buildRestRecentTxUrls(base, addr, limit));
-    }
-  }
+  const endpoints = [
+    ...ctx.targetAddresses.map(
+      (addr) => `${ctx.restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`
+    ),
+    `${ctx.restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}`
+  ];
 
   const items = [];
   const seenInBatch = new Set();
@@ -2138,67 +2053,6 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
     } catch (e) {
     } finally {
       clearTimeout(timer);
-    }
-  }
-
-  if (items.length === 0 && Array.isArray(ctx.rpcUrls) && ctx.rpcUrls.length > 0) {
-    for (const rpcUrl of ctx.rpcUrls) {
-      for (const addr of ctx.targetAddresses) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        try {
-          const res = await fetch(rpcUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              jsonrpc: "2.0",
-              id: 1,
-              method: "tx_search",
-              params: {
-                query: `transfer.recipient='${String(addr).toLowerCase()}'`,
-                prove: false,
-                page: "1",
-                per_page: String(limit),
-                order_by: "desc"
-              }
-            }),
-            signal: controller.signal
-          });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const txs = Array.isArray(json?.result?.txs) ? json.result.txs : [];
-
-          for (const txObj of txs) {
-            const hex64 = extractHex64Hash(txObj?.hash);
-            const txResult = txObj?.tx_result || {};
-            if (!hex64 || Number(txResult.code ?? 0) !== 0 || seenInBatch.has(hex64)) continue;
-
-            const normResp = {
-              txhash: hex64,
-              code: Number(txResult.code ?? 0),
-              events: txResult.events || []
-            };
-            const parsed = parseTransferFromTxPayload(null, normResp, ctx.targetAddresses);
-            if (!parsed || !parsed.recipient) continue;
-
-            seenInBatch.add(hex64);
-            items.push({
-              txHash: hex64,
-              sender: parsed.sender || "",
-              recipient: parsed.recipient,
-              amountMec: parsed.amountMec || "",
-              isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
-              network: ctx.scope
-            });
-          }
-
-          if (items.length > 0) break;
-        } catch (e) {
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-      if (items.length > 0) break;
     }
   }
 
@@ -2908,10 +2762,10 @@ async function refreshFullPage(btnEl) {
 function isEwalletProduct(productObj, productNameStr = "") {
   const idVal = String(productObj?.id || "").toLowerCase();
   const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
-  if (/(?:pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)/.test(idVal + " " + nameVal)) {
+  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
     return false;
   }
-  return /(?:e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)/.test(idVal + " " + nameVal);
+  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
 }
 
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
@@ -3602,7 +3456,6 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptTarget")} ${item.customerId}`,
     `${t("receiptProduct")} ${item.productName}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
-    `${t("receiptSentAmount")} ${item.sentAmount || item.actualSentMec || item.tokenAmount} ${item.symbol}`,
     `${t("receiptRefTx")} ${item.txHash || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : (item.orderStatus || t("statusPending"))}`
   ];
@@ -3673,7 +3526,6 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
-    <div><strong>${escapeHtml(t("receiptSentAmount"))}</strong> ${escapeHtml(data.sentAmount || data.actualSentMec || data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
     ${tokenBlockHtml}
@@ -3913,13 +3765,11 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-  const manualSentMec = getManualSentMecValue();
-  let cleanActualSentMec = manualSentMec || verifyRes.amountMec || "";
+  let cleanActualSentMec = verifyRes.amountMec || "";
   if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
-  cleanActualSentMec = String(cleanActualSentMec || manualSentMec || "").trim();
-  const sentAmountStr = String(cleanActualSentMec || tokenAmountStr || "").trim();
+  cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
   const sheetsPayload = {
     orderId,
@@ -3934,10 +3784,7 @@ async function processPayment() {
     usdIdrRate: usdIdr,
     mecIdrRate: Math.round(mecIdrRate),
     tokenAmount: tokenAmountStr,
-    jumlah_dikirim: sentAmountStr,
-    jumlahDikirim: sentAmountStr,
-    sentAmount: sentAmountStr,
-    actualSentMec: sentAmountStr,
+    actualSentMec: cleanActualSentMec,
     unit: "MEC",
     symbol: sym,
     merchantAddress: merchant,
@@ -3965,8 +3812,6 @@ async function processPayment() {
     productName: productNameForOrder,
     displayPriceIdr: displayPriceIdrText,
     tokenAmount: tokenAmountStr,
-    sentAmount: sentAmountStr,
-    actualSentMec: sentAmountStr,
     symbol: sym,
     merchantAddress: merchant,
     senderAddress: sheetsPayload.senderAddress,
@@ -4183,39 +4028,27 @@ function setLanguage(lang) {
 }
 
 // Initialization on page load
-function initElsCashierApp() {
-  try {
-    enforceLockedInputs();
-    applyLanguageUi();
-    enforceActiveSwapNetwork();
-    setPaymentMethod("mepass");
-    applyUrlCatalogParams();
-    updateSummary();
-    renderOrderHistory();
-    loadCachedUsdIdr();
-    fetchLiveUsdToIdr(false);
-    restoreConnectedWallet().then(() => {
-      enforceActiveSwapNetwork();
-      syncConnectedBep20AddressToDestInput();
-    });
-    seedExistingIncomingHashes();
-    startIncomingMecWatcher();
+enforceLockedInputs();
+applyLanguageUi();
+enforceActiveSwapNetwork();
+setPaymentMethod("mepass");
+applyUrlCatalogParams();
+updateSummary();
+renderOrderHistory();
+loadCachedUsdIdr();
+fetchLiveUsdToIdr(false);
+restoreConnectedWallet().then(() => {
+  enforceActiveSwapNetwork();
+  syncConnectedBep20AddressToDestInput();
+});
+enforceActiveSwapNetwork();
+syncConnectedBep20AddressToDestInput();
+seedExistingIncomingHashes();
+startIncomingMecWatcher();
+hideElsSplashScreen();
 
-    setInterval(syncMecPriceByUtc, 60 * 1000);
-    setInterval(updateTimeGreeting, 60 * 1000);
-    setInterval(() => {
-      fetchLiveUsdToIdr(true);
-    }, 5 * 60 * 1000);
-  } catch (err) {
-    console.error("Init error:", err);
-  } finally {
-    hideElsSplashScreen();
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initElsCashierApp, { once: true });
-} else {
-  initElsCashierApp();
-}
-setTimeout(hideElsSplashScreen, 1500);
+setInterval(syncMecPriceByUtc, 60 * 1000);
+setInterval(updateTimeGreeting, 60 * 1000);
+setInterval(() => {
+  fetchLiveUsdToIdr(true);
+}, 5 * 60 * 1000);
