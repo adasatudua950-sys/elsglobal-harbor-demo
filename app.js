@@ -1834,12 +1834,16 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr || rawStr === "-") return "";
 
-  const isAtto = /(?:^|[^a-z])amec(?:$|[^a-z])/i.test(rawStr);
-  const isMicro = /(?:^|[^a-z])umec(?:$|[^a-z])/i.test(rawStr);
-  const isMilli = /(?:^|[^a-z])mmec(?:$|[^a-z])/i.test(rawStr);
+  // Tangani multi-koin dipisah koma (misal: "1000000umec,500uatom")
+  const parts = rawStr.split(",");
+  const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
 
-  const denomMatch = rawStr.match(/([+-]?\d[\d.,]*)\s*(?:amec|umec|mmec|mec)?/i);
-  let rawNumToken = denomMatch ? denomMatch[1] : rawStr.replace(/[^\d.,-]/g, "");
+  // Ekstrak angka dan satuan secara terpisah meski menempel (contoh: "1500000umec")
+  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*)\s*(amec|umec|mmec|mec)?/i);
+  if (!tokenMatch) return "";
+
+  let rawNumToken = tokenMatch[1];
+  const unitToken = (tokenMatch[2] || "").toLowerCase();
 
   const lastComma = rawNumToken.lastIndexOf(",");
   const lastDot = rawNumToken.lastIndexOf(".");
@@ -1859,19 +1863,21 @@ function parseNormalizedMecUnit(rawAmountStr) {
     hadDecimalSeparator = true;
   }
 
-  const match = rawNumToken.match(/-?\d+(?:\.\d+)?/);
-  if (!match) return "";
-
-  let num = Number(match[0]);
+  let num = Number(rawNumToken);
   if (!Number.isFinite(num) || num <= 0) return "";
 
-  if (!hadDecimalSeparator) {
-    if (isAtto || num >= 1e14) {
+  if (unitToken === "amec") {
+    num = num / 1e18;
+  } else if (unitToken === "umec") {
+    num = num / 1e6;
+  } else if (unitToken === "mmec") {
+    num = num / 1e3;
+  } else if (!hadDecimalSeparator) {
+    // Fallback jika satuan tidak tertulis dari RPC/REST
+    if (num >= 1e14) {
       num = num / 1e18;
-    } else if (isMicro || num >= 1e7) {
+    } else if (num >= 1e5) {
       num = num / 1e6;
-    } else if (isMilli) {
-      num = num / 1e3;
     }
   }
 
@@ -1882,7 +1888,7 @@ function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
   if (/^\d+(?:\.\d+)?$/.test(s)) return true;
-  return /(?:a|u|m)?mec\b/.test(s);
+  return /(?:^|\d|\s)(?:a|u|m)?mec\b/.test(s);
 }
 
 function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
@@ -1896,8 +1902,9 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
 
   let sender = "";
   let recipient = "";
-  let amountMec = "";
+  let totalMatchedMec = 0;
 
+  // 1. Cek dari tx.body.messages
   const msgs = txItem?.body?.messages || [];
   if (Array.isArray(msgs)) {
     for (const msg of msgs) {
@@ -1905,48 +1912,56 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
       const fromAddr = String(msg?.from_address || msg?.sender || msg?.from || "").trim();
       if (!toAddr || !targetSet.has(toAddr)) continue;
 
-      sender = fromAddr;
-      recipient = toAddr;
+      if (!sender && fromAddr) sender = fromAddr;
+      if (!recipient) recipient = toAddr;
 
       if (Array.isArray(msg?.amount)) {
-        const mecCoin = msg.amount.find((c) => isMecDenomStr_(c?.denom));
-        if (mecCoin && mecCoin.amount !== undefined) {
-          amountMec = parseNormalizedMecUnit(
-            mecCoin.denom ? `${mecCoin.amount}${mecCoin.denom}` : mecCoin.amount
-          );
+        for (const c of msg.amount) {
+          if (isMecDenomStr_(c?.denom) && c?.amount !== undefined) {
+            const parsed = Number(parseNormalizedMecUnit(c.denom ? `${c.amount}${c.denom}` : c.amount));
+            if (Number.isFinite(parsed) && parsed > 0) totalMatchedMec += parsed;
+          }
         }
       } else if (msg?.amount !== undefined && typeof msg.amount !== "object" && isMecDenomStr_(msg.amount)) {
-        amountMec = parseNormalizedMecUnit(msg.amount);
+        const parsed = Number(parseNormalizedMecUnit(msg.amount));
+        if (Number.isFinite(parsed) && parsed > 0) totalMatchedMec += parsed;
       }
-      if (recipient || amountMec) break;
     }
   }
 
+  // 2. Cek dari tx_response.events (transfer & coin_received) jika nominal belum ketemu
   const events = respObj?.events || [];
-  if (Array.isArray(events)) {
+  if (Array.isArray(events) && totalMatchedMec <= 0) {
     for (const ev of events) {
-      if (ev?.type !== "transfer" || !Array.isArray(ev?.attributes)) continue;
-      let evSender = "";
-      let evRecipient = "";
-      let evAmount = "";
+      if (!Array.isArray(ev?.attributes)) continue;
+      if (ev?.type === "transfer" || ev?.type === "coin_received") {
+        let evSender = "";
+        let evRecipient = "";
+        let evAmount = "";
 
-      for (const attr of ev.attributes) {
-        const k = String(attr?.key || "").trim();
-        const v = String(attr?.value || "").trim();
-        if (k === "sender") evSender = v;
-        if (k === "recipient") evRecipient = v.toLowerCase();
-        if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
-      }
+        for (const attr of ev.attributes) {
+          const k = String(attr?.key || "").trim();
+          const v = String(attr?.value || "").trim();
+          if (k === "sender" || k === "spender") evSender = v;
+          if (k === "recipient" || k === "receiver") evRecipient = v.toLowerCase();
+          if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
+        }
 
-      if (evRecipient && targetSet.has(evRecipient)) {
-        if (!sender && evSender) sender = evSender;
-        if (!recipient) recipient = evRecipient;
-        if (!amountMec && evAmount) amountMec = parseNormalizedMecUnit(evAmount);
-        break;
+        if (evRecipient && targetSet.has(evRecipient)) {
+          if (!sender && evSender) sender = evSender;
+          if (!recipient) recipient = evRecipient;
+          if (evAmount) {
+            const parsed = Number(parseNormalizedMecUnit(evAmount));
+            if (Number.isFinite(parsed) && parsed > 0) {
+              totalMatchedMec += parsed;
+            }
+          }
+        }
       }
     }
   }
 
+  const amountMec = totalMatchedMec > 0 ? Number(totalMatchedMec.toFixed(6)).toString() : "";
   if (!sender && !recipient && !amountMec) return null;
   return { sender, recipient, amountMec };
 }
@@ -2057,26 +2072,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
 
-  if (ctx.isMainnet) {
-    const explorerData = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
-    if (explorerData && explorerData.found && explorerData.parsed && explorerData.parsed.amountMec) {
-      return {
-        found: true,
-        success: true,
-        code: 0,
-        source: "mainnet_explorer",
-        explorerUrl: explorerData.explorerUrl,
-        parsedDirect: explorerData.parsed,
-        txResponse: {
-          txhash: hex64,
-          code: 0,
-          events: []
-        },
-        tx: null
-      };
-    }
-  }
-
+  // 1. Prioritas utama: Cosmos REST API (mengembalikan JSON terstruktur & bebas blokir HTML SPA)
   const restUrls = [
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
@@ -2084,7 +2080,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
   for (const url of restUrls) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
       const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
       if (!res.ok) continue;
@@ -2108,26 +2104,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
     }
   }
 
-  if (ctx.isMainnet) {
-    const explorerFallback = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
-    if (explorerFallback && explorerFallback.found) {
-      return {
-        found: true,
-        success: true,
-        code: 0,
-        source: "mainnet_explorer",
-        explorerUrl: explorerFallback.explorerUrl,
-        parsedDirect: explorerFallback.parsed,
-        txResponse: {
-          txhash: hex64,
-          code: 0,
-          events: []
-        },
-        tx: null
-      };
-    }
-  }
-
+  // 2. Cadangan: Tendermint/CometBFT RPC
   if (ctx.rpcUrls.length > 0) {
     const b64 = encodeHexToBase64TxHash(hex64);
     const hashParams = Array.from(new Set([`0x${hex64}`, hex64, b64].filter(Boolean)));
@@ -2154,17 +2131,16 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
           if (!result || (!result.hash && !result.tx_result)) continue;
 
           const code = Number(result?.tx_result?.code ?? 0);
-          const normResp = {
-            txhash: hex64,
-            code,
-            events: result?.tx_result?.events || []
-          };
           return {
             found: true,
             success: code === 0,
             code,
             source: "rpc",
-            txResponse: normResp,
+            txResponse: {
+              txhash: hex64,
+              code,
+              events: result?.tx_result?.events || []
+            },
             tx: null
           };
         } catch (e) {
@@ -2172,6 +2148,23 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
           clearTimeout(timer);
         }
       }
+    }
+  }
+
+  // 3. Cadangan terakhir: Explorer HTML (jika tidak diblokir CORS)
+  if (ctx.isMainnet) {
+    const explorerFallback = await queryMainnetExplorerTxPage_(hex64, ctx.targetAddresses);
+    if (explorerFallback && explorerFallback.found) {
+      return {
+        found: true,
+        success: true,
+        code: 0,
+        source: "mainnet_explorer",
+        explorerUrl: explorerFallback.explorerUrl,
+        parsedDirect: explorerFallback.parsed,
+        txResponse: { txhash: hex64, code: 0, events: [] },
+        tx: null
+      };
     }
   }
 
@@ -2594,7 +2587,10 @@ function renderWatcherState(isMatched) {
     if (senderRow) senderRow.classList.add("hidden-ui");
     if (hashRow && hashCode) {
       hashRow.classList.remove("hidden-ui");
-      hashCode.textContent = latestHashToShow;
+      const actualInfo = txHashState.actualMecAmount
+        ? ` • ${currentLang === "en" ? "Actual Sent" : "Terkirim Aktual"}: ${txHashState.actualMecAmount} ${getTokenSymbol()}`
+        : "";
+      hashCode.textContent = `${latestHashToShow}${actualInfo}`;
     }
   } else {
     titleEl.textContent = currentLang === "en"
@@ -3728,6 +3724,10 @@ function showReceipt(data) {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const actualSentRowHtml = data.actualSentMec
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
+    : "";
+
   const explorerHref = data.isMainnetContext && extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
     : (data.isMainnetContext ? LOCKED_MAINNET_EXPLORER_URL : LOCKED_EXPLORER_URL);
@@ -3750,6 +3750,7 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
+    ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
     ${tokenBlockHtml}
@@ -3989,7 +3990,7 @@ async function processPayment() {
         : `Jalur 2 — Testnet (${LOCKED_CHAIN_ID})`)
     : `ME Pass QR / Internal (${LOCKED_MAINNET_CHAIN_ID})`;
 
-  let cleanActualSentMec = verifyRes.amountMec || "";
+  let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
   if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
