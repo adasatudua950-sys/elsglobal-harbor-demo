@@ -1837,26 +1837,24 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const parts = rawStr.split(",");
   const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
 
-  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*)\s*(amec|umec|mmec|mec)?/i);
+  // Mendukung angka biasa maupun notasi ilmiah (contoh: "1354000000000000amec" atau "1.354e+15amec")
+  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
   const unitToken = (tokenMatch[2] || "").toLowerCase();
 
-  const lastComma = rawNumToken.lastIndexOf(",");
-  const lastDot = rawNumToken.lastIndexOf(".");
-  let hadDecimalSeparator = false;
-
-  if (lastComma !== -1 && lastDot !== -1) {
-    hadDecimalSeparator = true;
-    rawNumToken = lastDot > lastComma
-      ? rawNumToken.replace(/,/g, "")
-      : rawNumToken.replace(/\./g, "").replace(",", ".");
-  } else if (lastComma !== -1) {
-    hadDecimalSeparator = true;
-    rawNumToken = rawNumToken.replace(",", ".");
-  } else if (lastDot !== -1) {
-    hadDecimalSeparator = true;
+  // Jika bukan notasi ilmiah, normalisasi pemisah ribuan/desimal
+  if (!/e[+-]?\d+$/i.test(rawNumToken)) {
+    const lastComma = rawNumToken.lastIndexOf(",");
+    const lastDot = rawNumToken.lastIndexOf(".");
+    if (lastComma !== -1 && lastDot !== -1) {
+      rawNumToken = lastDot > lastComma
+        ? rawNumToken.replace(/,/g, "")
+        : rawNumToken.replace(/\./g, "").replace(",", ".");
+    } else if (lastComma !== -1) {
+      rawNumToken = rawNumToken.replace(",", ".");
+    }
   }
 
   let num = Number(rawNumToken);
@@ -1868,18 +1866,17 @@ function parseNormalizedMecUnit(rawAmountStr) {
     num = num / 1e6;
   } else if (unitToken === "mmec") {
     num = num / 1e3;
-  } else if (!hadDecimalSeparator) {
-    // Meta Earth (Mainnet & Testnet) menggunakan 18 desimal (1 MEC = 10^18 amec)
-    if (num >= 1e11) {
+  } else {
+    // Jika tanpa satuan: deteksi otomatis skala 18 desimal (amec) atau 6 desimal (umec)
+    if (num >= 1e10) {
       num = num / 1e18;
-    } else if (num >= 1e5) {
+    } else if (num >= 1e4) {
       num = num / 1e6;
     }
   }
 
   return Number(num.toFixed(6)).toString();
 }
-
 function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
@@ -1900,7 +1897,7 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   let recipient = "";
   let amountMec = "";
 
-  // 1. Cek dari tx.body.messages terlebih dahulu
+  // 1. Cek dari tx.body.messages terlebih dahulu (sumber paling akurat)
   const msgs = txItem?.body?.messages || [];
   if (Array.isArray(msgs)) {
     for (const msg of msgs) {
@@ -1926,42 +1923,50 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
     }
   }
 
-  // 2. Fallback ke tx_response.events (prioritaskan event 'transfer' saja agar tidak ganda dengan 'coin_received')
+  // 2. Fallback ke tx_response.events (cocokkan sender & abaikan transfer dari faucet itu sendiri)
   const events = respObj?.events || [];
   if (Array.isArray(events) && !amountMec) {
-    for (const evType of ["transfer", "coin_received"]) {
-      for (const ev of events) {
-        if (ev?.type !== evType || !Array.isArray(ev?.attributes)) continue;
-        let evSender = "";
-        let evRecipient = "";
-        let evAmount = "";
+    const candidates = [];
+    for (const ev of events) {
+      if ((ev?.type !== "transfer" && ev?.type !== "coin_received") || !Array.isArray(ev?.attributes)) continue;
+      let evSender = "";
+      let evRecipient = "";
+      let evAmount = "";
 
-        for (const attr of ev.attributes) {
-          const k = String(attr?.key || "").trim();
-          const v = String(attr?.value || "").trim();
-          if (k === "sender" || k === "spender") evSender = v;
-          if (k === "recipient" || k === "receiver") evRecipient = v.toLowerCase();
-          if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
-        }
+      for (const attr of ev.attributes) {
+        const k = String(attr?.key || "").trim();
+        const v = String(attr?.value || "").trim();
+        if (k === "sender" || k === "spender") evSender = v;
+        if (k === "recipient" || k === "receiver") evRecipient = v.toLowerCase();
+        if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
+      }
 
-        if (evRecipient && targetSet.has(evRecipient) && evAmount) {
-          const parsed = parseNormalizedMecUnit(evAmount);
-          if (parsed) {
-            if (!sender && evSender) sender = evSender;
-            if (!recipient) recipient = evRecipient;
-            amountMec = parsed;
-            break;
-          }
+      if (evRecipient && targetSet.has(evRecipient) && evAmount) {
+        // Lewati jika sender sama dengan recipient (self-transfer / internal faucet)
+        if (evSender && evSender.toLowerCase() === evRecipient) continue;
+        const parsed = parseNormalizedMecUnit(evAmount);
+        if (parsed) {
+          candidates.push({ type: ev.type, sender: evSender, recipient: evRecipient, amountMec: parsed });
         }
       }
-      if (amountMec) break;
+    }
+
+    // Prioritaskan event 'transfer' yang cocok dengan sender dari message
+    const best =
+      candidates.find((c) => c.type === "transfer" && (!sender || c.sender.toLowerCase() === sender.toLowerCase())) ||
+      candidates.find((c) => c.type === "transfer") ||
+      candidates[0];
+
+    if (best) {
+      if (!sender && best.sender) sender = best.sender;
+      if (!recipient) recipient = best.recipient;
+      amountMec = best.amountMec;
     }
   }
 
   if (!sender && !recipient && !amountMec) return null;
   return { sender, recipient, amountMec };
 }
-
 function parseTransferFromMainnetExplorerHtml_(htmlText, targetAddresses) {
   const rawHtml = String(htmlText || "");
   if (!rawHtml) return null;
