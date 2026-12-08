@@ -793,6 +793,25 @@
         renderOrderList();
     };
 
+    // Multi-jalur fetch agar menembus blokir CORS browser secara otomatis
+    async function fetchMetaEarthApi(targetUrl) {
+        const gateways = [
+            targetUrl,
+            `https://allorigins.win{encodeURIComponent(targetUrl)}`,
+            `https://corsproxy.io{encodeURIComponent(targetUrl)}`
+        ];
+        for (const url of gateways) {
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text.trim().startsWith("{")) return JSON.parse(text);
+                }
+            } catch (e) {}
+        }
+        throw new Error("Node sedang sibuk");
+    }
+
     function applyModeUI() {
         const btn = document.getElementById("btn-toggle-hackathon");
         const panel = document.getElementById("els-live-monitor");
@@ -813,7 +832,7 @@
             renderOrderList();
             if (!watcherInterval) {
                 autoWatcherMetaEarth();
-                watcherInterval = setInterval(autoWatcherMetaEarth, 4000);
+                watcherInterval = setInterval(autoWatcherMetaEarth, 5000);
             }
         }
     }
@@ -842,25 +861,15 @@
         `).join("");
     }
 
-    async function fetchWithCorsFallback(targetUrl) {
-        try {
-            const direct = await fetch(targetUrl);
-            if (direct.ok) return await direct.json();
-        } catch (e) {}
-        // Fallback lewat CORS Proxy jika browser memblokir lintas-domain
-        const proxied = await fetch(`https://allorigins.win{encodeURIComponent(targetUrl)}`);
-        return await proxied.json();
-    }
-
     async function autoWatcherMetaEarth() {
         const statusEl = document.getElementById("els-monitor-status");
         const balEl = document.getElementById("els-live-balance");
         try {
-            const dataBal = await fetchWithCorsFallback(`${ME_REST}/cosmos/bank/v1beta1/balances/${TESTNET_ADDR}`);
+            const dataBal = await fetchMetaEarthApi(`${ME_REST}/cosmos/bank/v1beta1/balances/${TESTNET_ADDR}`);
             const umec = dataBal?.balances?.find(b => b.denom === "umec");
             const saldoSekarang = umec ? Number(umec.amount) / 1e6 : 0;
 
-            if (statusEl) statusEl.textContent = "● Live On-Chain (4s)";
+            if (statusEl) statusEl.textContent = "● Live On-Chain (5s)";
             if (balEl) balEl.textContent = `${saldoSekarang} MEC`;
 
             if (saldoAwal === null) {
@@ -878,7 +887,7 @@
             }
 
             const query = encodeURIComponent(`transfer.recipient='${TESTNET_ADDR}'`);
-            const dataTx = await fetchWithCorsFallback(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=10`);
+            const dataTx = await fetchMetaEarthApi(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=10`);
             const txs = dataTx?.tx_responses || [];
             const processed = getProcessedTxs();
 
