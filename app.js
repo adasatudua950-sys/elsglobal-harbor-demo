@@ -1545,7 +1545,7 @@ function setJalur2Network(netMode) {
         </div>
       `;
     }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
+    if (simBtnEl) simBtnEl.style.display = "none";
     if (linksEl) {
       linksEl.style.marginLeft = "auto";
       linksEl.innerHTML = `
@@ -1555,7 +1555,7 @@ function setJalur2Network(netMode) {
       `;
     }
     if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
+      hashInputEl.placeholder = t("jalur2MainnetHashPlaceholder");
     }
   } else {
     if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
