@@ -3525,7 +3525,8 @@ async function lookupOrderById() {
 
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
   const remote = await fetchOrderStatusFromSheets(orderId);
-  if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
+  if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)
+      && !(localMatch && localMatch.verificationStatus === "PENDING_MAINNET_VERIFICATION")) {
     const recoveredOrder = {
       ...(localMatch || {
         orderId,
@@ -3611,6 +3612,12 @@ function showReceipt(data) {
       ? t("syncVerifiedSent")
       : (rawSync || t("syncLocal"));
 
+  const pendingNoteText = data.verificationStatus === "PENDING_MAINNET_VERIFICATION"
+    ? (currentLang === "en"
+        ? "Hash recorded for Mainnet review. No product delivery or USDT payout will occur until the transaction is verified on-chain."
+        : "Hash sudah tercatat untuk pemeriksaan Mainnet. Produk maupun pembayaran USDT belum akan dikirim sebelum transaksi terverifikasi on-chain.")
+    : t("receiptPendingNote");
+
   const rawToken = String(data.voucherToken || "").trim();
   const displayTokenText =
     currentLang === "en" && (!rawToken || rawToken.toUpperCase() === "BERHASIL DIPROSES")
@@ -3644,7 +3651,7 @@ function showReceipt(data) {
     : `
       <div class="token-highlight" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.45);color:#fde68a;">
         <strong>${escapeHtml(t("receiptTokenLabel"))}</strong> ${escapeHtml(t("statusProcessingShort"))}...<br/>
-        <span style="font-size:11.5px;color:#cbd5e1;">${escapeHtml(t("receiptPendingNote"))}</span>
+        <span style="font-size:11.5px;color:#cbd5e1;">${escapeHtml(pendingNoteText)}</span>
       </div>
     `;
 
@@ -4035,7 +4042,9 @@ async function processPayment() {
   saveOrderToHistory(orderRecord);
   currentOrderContext = orderRecord;
   showReceipt(orderRecord);
-  startOrderStatusPolling(orderId);
+  if (!pendingMainnetVerification) {
+    startOrderStatusPolling(orderId);
+  }
 
   payBtn.disabled = false;
   payBtn.textContent = defaultBtnLabel;
