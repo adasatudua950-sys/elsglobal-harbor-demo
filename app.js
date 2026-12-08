@@ -3845,8 +3845,10 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  // MEC deposits for USDT/USDC redemption always come from ME Network Mainnet.
-  let isMainnetTx = (isStablecoinMode || activePaymentMethod === "mepass")
+  // PPOB orders and MEC-to-stablecoin redemption both receive real MEC on Mainnet.
+  // Testnet remains a separate testing path and must never block a PPOB Mainnet hash.
+  const isPpobOrder = !isStablecoinMode;
+  let isMainnetTx = (isPpobOrder || isStablecoinMode || activePaymentMethod === "mepass")
     ? true
     : isMainnetModeGlobal();
   let networkScope = isMainnetTx ? "mainnet" : "testnet";
@@ -3894,7 +3896,7 @@ async function processPayment() {
   // accept the hash as a pending report only; never treat it as a verified payment.
   let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
   let pendingMainnetVerification = false;
-  if ((!verifyRes || !verifyRes.ok) && isValidRealBlockchainTxHash(txHash)
+  if (isMainnetTx && (!verifyRes || !verifyRes.ok) && isValidRealBlockchainTxHash(txHash)
       && (!verifyRes || !String(verifyRes.reason || "").includes(t("verifyErrChainError")))) {
     pendingMainnetVerification = true;
     verifyRes = {
@@ -3997,7 +3999,9 @@ async function processPayment() {
     flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
     chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isSimulated: isSimulatedTx,
-    verificationStatus: pendingMainnetVerification ? "PENDING_MAINNET_VERIFICATION" : "VERIFIED_ON_CHAIN",
+    verificationStatus: pendingMainnetVerification
+      ? (isPpobOrder ? "PENDING_ADMIN_REVIEW" : "PENDING_MAINNET_VERIFICATION")
+      : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
@@ -4030,13 +4034,19 @@ async function processPayment() {
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
     explorerUrl: explorerTxUrl,
-    orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_MAINNET" : "MENUNGGU_VERIFIKASI",
-    verificationStatus: pendingMainnetVerification ? "PENDING_MAINNET_VERIFICATION" : "VERIFIED_ON_CHAIN",
+    orderStatus: pendingMainnetVerification
+      ? (isPpobOrder ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI_MAINNET")
+      : "MENUNGGU_VERIFIKASI",
+    verificationStatus: pendingMainnetVerification
+      ? (isPpobOrder ? "PENDING_ADMIN_REVIEW" : "PENDING_MAINNET_VERIFICATION")
+      : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
     syncText: pendingMainnetVerification
-      ? (currentLang === "en" ? "Hash recorded — Mainnet verification pending" : "Hash tercatat — menunggu verifikasi Mainnet")
+      ? (isPpobOrder
+          ? (currentLang === "en" ? "Hash recorded — awaiting admin review" : "Hash tercatat — menunggu pemeriksaan admin")
+          : (currentLang === "en" ? "Hash recorded — Mainnet verification pending" : "Hash tercatat — menunggu verifikasi Mainnet"))
       : (sheetResult.sent ? t("syncQueue") : t("syncLocal")),
     timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
   };
@@ -4044,7 +4054,9 @@ async function processPayment() {
   saveOrderToHistory(orderRecord);
   currentOrderContext = orderRecord;
   showReceipt(orderRecord);
-  if (!pendingMainnetVerification) {
+  // PPOB stays on the manual Google Sheets workflow: keep polling for admin status/token updates.
+  // Only automated stablecoin redemption waits for on-chain verification before status polling.
+  if (!pendingMainnetVerification || isPpobOrder) {
     startOrderStatusPolling(orderId);
   }
 
