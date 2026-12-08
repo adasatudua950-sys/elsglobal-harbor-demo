@@ -1465,7 +1465,8 @@ let isTestnetBaselineSeeded = false;
 // Alur pengiriman ke wallet mainnet diarahkan mengikuti alur testnet (RPC/REST/Explorer Testnet),
 // namun alamat merchant mainnet & QR mainnet tetap dipertahankan.
 function usesTestnetFlowForContext_(isMainnetCtx) {
-  return true;
+  // Mainnet must use the Mainnet REST endpoint; Testnet stays on Testnet endpoints.
+  return !Boolean(isMainnetCtx);
 }
 
 function getMainnetExplorerTxUrl(rawHash) {
@@ -1488,8 +1489,8 @@ function getActiveTxNetworkContextFor_(isMainnetCtx) {
       ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
       : [],
     targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+      ? [LOCKED_MERCHANT_ADDRESS]
+      : [TESTNET_FAUCET_ADDRESS]
   };
 }
 
@@ -2167,10 +2168,9 @@ async function syncActualSentMecFromInput(rawHash) {
   return actualVal || "";
 }
 
-// Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
+// Detect the actual chain from the transaction record, not from the selected UI tab.
 async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   const clean = normalizeTxHashInput(rawHash);
-  const netScope = isMainnetCtx ? "mainnet" : "testnet";
 
   if (!clean) {
     return {
@@ -2180,12 +2180,17 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   }
 
   if (isValidSimulatedTestnetHash(clean)) {
+    if (isMainnetCtx) {
+      return { ok: false, reason: t("verifyErrFormat") };
+    }
     return {
       ok: true,
       simulated: true,
+      network: "testnet",
+      chainId: LOCKED_CHAIN_ID,
       txHash: clean.toUpperCase(),
       sender: "",
-      recipient: "",
+      recipient: TESTNET_FAUCET_ADDRESS,
       amountMec: ""
     };
   }
@@ -2198,31 +2203,58 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
     };
   }
 
-  const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const chainRes = await querySingleTxUnified(hex64, isMainnetCtx);
+  // Always check Mainnet first. If it is not found there, check Testnet.
+  // A 64-character hash alone does not encode which network it belongs to.
+  const networkCandidates = [true, false];
+  for (const candidateIsMainnet of networkCandidates) {
+    const ctx = getActiveTxNetworkContextFor_(candidateIsMainnet);
+    const chainRes = await querySingleTxUnified(hex64, candidateIsMainnet);
+    if (!chainRes || !chainRes.found) continue;
 
-  if (chainRes && chainRes.found) {
     if (!chainRes.success) {
       return {
         ok: false,
-        reason: t("verifyErrChainError")
+        reason: t("verifyErrChainError"),
+        network: candidateIsMainnet ? "mainnet" : "testnet"
       };
     }
-    const parsed = parseTransferFromTxPayload(chainRes.tx, chainRes.txResponse, ctx.targetAddresses);
+
+    const parsed = parseTransferFromTxPayload(
+      chainRes.tx,
+      chainRes.txResponse,
+      ctx.targetAddresses
+    );
+    const expectedRecipient = candidateIsMainnet
+      ? LOCKED_MERCHANT_ADDRESS.toLowerCase()
+      : TESTNET_FAUCET_ADDRESS.toLowerCase();
+
+    // Do not accept an unrelated transaction or a transfer to the other network's address.
+    if (
+      !parsed ||
+      String(parsed.recipient || "").toLowerCase() !== expectedRecipient ||
+      !parsed.amountMec
+    ) {
+      continue;
+    }
+
     return {
       ok: true,
       simulated: false,
+      network: candidateIsMainnet ? "mainnet" : "testnet",
+      chainId: ctx.chainId,
       txHash: hex64,
-      explorerUrl: getMainnetExplorerTxUrl(hex64),
-      sender: parsed?.sender || "",
-      recipient: parsed?.recipient || "",
-      amountMec: parsed?.amountMec || ""
+      explorerUrl: candidateIsMainnet
+        ? getMainnetExplorerTxUrl(hex64)
+        : `${LOCKED_EXPLORER_URL.replace(/\\/$/, "")}/txs/${hex64}`,
+      sender: parsed.sender || "",
+      recipient: parsed.recipient || "",
+      amountMec: parsed.amountMec || ""
     };
   }
 
   return {
     ok: false,
-    reason: `${t("verifyErrNotFound")} (${netScope})`
+    reason: t("verifyErrNotFound") + " (Mainnet/Testnet)"
   };
 }
 
@@ -3799,10 +3831,9 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  const isMainnetTx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
-  const networkScope = isMainnetTx ? "mainnet" : "testnet";
-  // Pertahankan alamat wallet mainnet pada konteks pengiriman wallet mainnet
-  const merchant = getMerchantAddressForContext(isMainnetTx);
+  let isMainnetTx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
+  let networkScope = isMainnetTx ? "mainnet" : "testnet";
+  let merchant = getMerchantAddressForContext(isMainnetTx);
   const txHash = normalizeTxHashInput(getResolvedTxHash());
 
   if (!txHash) {
@@ -3834,18 +3865,6 @@ async function processPayment() {
     return;
   }
 
-  const alreadyUsed = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
-  if (alreadyUsed) {
-    showElsAlert(
-      currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
-      currentLang === "en"
-        ? "This Tx Hash has already been recorded on an order. Send a new MEC transfer and enter a fresh Tx Hash."
-        : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
-      { type: "warning", okLabel: t("modalFixBtn") }
-    );
-    return;
-  }
-
   const payBtn = document.getElementById("payBtn");
   const defaultBtnLabel = activePaymentMethod === "web3"
     ? (isMainnetTx ? t("payBtnMainnet") : t("payBtnTestnet"))
@@ -3862,6 +3881,27 @@ async function processPayment() {
     showElsAlert(
       t("verifyFailedTitle"),
       escapeHtml((verifyRes && verifyRes.reason) || t("verifyErrGeneric")),
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
+
+  // Use the network actually confirmed by the explorer, even if the other tab was selected.
+  if (verifyRes.network) {
+    isMainnetTx = verifyRes.network === "mainnet";
+    networkScope = verifyRes.network;
+    merchant = getMerchantAddressForContext(isMainnetTx);
+  }
+
+  const alreadyUsed = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
+  if (alreadyUsed) {
+    payBtn.disabled = false;
+    payBtn.textContent = defaultBtnLabel;
+    showElsAlert(
+      currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
+      currentLang === "en"
+        ? "This Tx Hash has already been recorded on an order. Send a new MEC transfer and enter a fresh Tx Hash."
+        : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
@@ -3912,8 +3952,8 @@ async function processPayment() {
     senderAddress: verifyRes.sender || detectedSenderAddress || "",
     method: methodLabel,
     network: networkScope,
-    flowMode: "testnet_flow",
-    chainId: LOCKED_CHAIN_ID,
+    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isSimulated: isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
@@ -3941,7 +3981,7 @@ async function processPayment() {
     senderAddress: sheetsPayload.senderAddress,
     methodLabel,
     network: networkScope,
-    flowMode: "testnet_flow",
+    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
