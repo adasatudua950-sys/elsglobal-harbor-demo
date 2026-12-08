@@ -3834,7 +3834,10 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  let isMainnetTx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
+  // MEC deposits for USDT/USDC redemption always come from ME Network Mainnet.
+  let isMainnetTx = (isStablecoinMode || activePaymentMethod === "mepass")
+    ? true
+    : isMainnetModeGlobal();
   let networkScope = isMainnetTx ? "mainnet" : "testnet";
   let merchant = getMerchantAddressForContext(isMainnetTx);
   const txHash = normalizeTxHashInput(getResolvedTxHash());
