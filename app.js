@@ -2255,7 +2255,9 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
 
   return {
     ok: false,
-    reason: t("verifyErrNotFound") + " (Mainnet/Testnet)"
+    reason: isMainnetCtx
+      ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
+      : (t("verifyErrNotFound") + " (Testnet)")
   };
 }
 
@@ -3879,8 +3881,26 @@ async function processPayment() {
   payBtn.disabled = true;
   payBtn.textContent = t("verifyingHashBtn");
 
-  // Jalankan verifikasi menggunakan alur testnet
-  const verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  // Verify on the selected chain. If Mainnet lookup is not yet available,
+  // accept the hash as a pending report only; never treat it as a verified payment.
+  let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  let pendingMainnetVerification = false;
+  if ((!verifyRes || !verifyRes.ok) && isMainnetTx && isValidRealBlockchainTxHash(txHash)
+      && (!verifyRes || !String(verifyRes.reason || "").includes(t("verifyErrChainError")))) {
+    pendingMainnetVerification = true;
+    verifyRes = {
+      ok: true,
+      verified: false,
+      pendingMainnetVerification: true,
+      simulated: false,
+      network: "mainnet",
+      chainId: LOCKED_MAINNET_CHAIN_ID,
+      txHash: extractHex64Hash(txHash),
+      sender: "",
+      recipient: LOCKED_MERCHANT_ADDRESS,
+      amountMec: ""
+    };
+  }
   if (!verifyRes || !verifyRes.ok) {
     payBtn.disabled = false;
     payBtn.textContent = defaultBtnLabel;
@@ -3931,8 +3951,10 @@ async function processPayment() {
       : `${trackPrefix} — Testnet`)
   : "ME Pass QR / Mainnet Wallet";
 
-  let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
-  if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
+  let cleanActualSentMec = pendingMainnetVerification
+    ? ""
+    : (verifyRes.amountMec || txHashState.actualMecAmount || "");
+  if (!pendingMainnetVerification && !cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
@@ -3966,6 +3988,8 @@ async function processPayment() {
     flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
     chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isSimulated: isSimulatedTx,
+    verificationStatus: pendingMainnetVerification ? "PENDING_MAINNET_VERIFICATION" : "VERIFIED_ON_CHAIN",
+    isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
     walletAddress: connectedAccount || "",
@@ -3997,10 +4021,14 @@ async function processPayment() {
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
     explorerUrl: explorerTxUrl,
-    orderStatus: "MENUNGGU_VERIFIKASI",
+    orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_MAINNET" : "MENUNGGU_VERIFIKASI",
+    verificationStatus: pendingMainnetVerification ? "PENDING_MAINNET_VERIFICATION" : "VERIFIED_ON_CHAIN",
+    isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
-    syncText: sheetResult.sent ? t("syncQueue") : t("syncLocal"),
+    syncText: pendingMainnetVerification
+      ? (currentLang === "en" ? "Hash recorded — Mainnet verification pending" : "Hash tercatat — menunggu verifikasi Mainnet")
+      : (sheetResult.sent ? t("syncQueue") : t("syncLocal")),
     timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
   };
 
