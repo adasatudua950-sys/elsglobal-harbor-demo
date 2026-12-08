@@ -1,0 +1,13 @@
+name = "elsglobal-mec-auto"
+main = "src/index.js"
+compatibility_date = "2026-12-09"
+
+[vars]
+ALLOWED_ORIGIN = "https://elsglobal.my.id"
+PAYOUTS_ENABLED = "false"
+DEPOSITS_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-mec-orders"
+database_id = "REPLACE_AFTER_CREATING_D1"
