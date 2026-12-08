@@ -842,12 +842,21 @@
         `).join("");
     }
 
+    async function fetchWithCorsFallback(targetUrl) {
+        try {
+            const direct = await fetch(targetUrl);
+            if (direct.ok) return await direct.json();
+        } catch (e) {}
+        // Fallback lewat CORS Proxy jika browser memblokir lintas-domain
+        const proxied = await fetch(`https://allorigins.win{encodeURIComponent(targetUrl)}`);
+        return await proxied.json();
+    }
+
     async function autoWatcherMetaEarth() {
         const statusEl = document.getElementById("els-monitor-status");
         const balEl = document.getElementById("els-live-balance");
         try {
-            const resBal = await fetch(`${ME_REST}/cosmos/bank/v1beta1/balances/${TESTNET_ADDR}`);
-            const dataBal = await resBal.json();
+            const dataBal = await fetchWithCorsFallback(`${ME_REST}/cosmos/bank/v1beta1/balances/${TESTNET_ADDR}`);
             const umec = dataBal?.balances?.find(b => b.denom === "umec");
             const saldoSekarang = umec ? Number(umec.amount) / 1e6 : 0;
 
@@ -869,8 +878,7 @@
             }
 
             const query = encodeURIComponent(`transfer.recipient='${TESTNET_ADDR}'`);
-            const resTx = await fetch(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=10`);
-            const dataTx = await resTx.json();
+            const dataTx = await fetchWithCorsFallback(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=10`);
             const txs = dataTx?.tx_responses || [];
             const processed = getProcessedTxs();
 
