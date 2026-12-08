@@ -3456,6 +3456,8 @@ async function fetchOrderStatusFromSheets(orderId) {
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
   if (!isSheetsConfigured() || !orderId) return;
+  const localOrder = getOrderHistoryList().find(item => item.orderId === orderId);
+  if (localOrder && localOrder.verificationStatus === "PENDING_MAINNET_VERIFICATION") return;
 
   let attempts = 0;
   const maxAttempts = 60;
