@@ -326,11 +326,11 @@ const I18N = {
     invalidHashTestnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
     verifyingHashBtn: "Memverifikasi Tx Hash...",
     sendingOrderBtn: "Mengirim Data Pesanan...",
-    verifyFailedTitle: "Verifikasi Tx Hash Testnet Gagal",
+    verifyFailedTitle: "Verifikasi Tx Hash Gagal",
     verifyErrFormat: "Tx Hash format harus berupa 64 karakter heksadesimal (atau Tx Hash simulasi resmi).",
-    verifyErrChainError: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain.",
-    verifyErrNotFound: "Tx Hash tidak ditemukan di jaringan ME Hub Testnet (mechain_400-1). Pastikan hash transaksi sudah terkirim & terkonfirmasi.",
-    verifyErrGeneric: "Tx Hash tidak valid pada jaringan Testnet."
+    verifyErrChainError: "Transaksi ditemukan, tetapi berstatus gagal/error di blockchain.",
+    verifyErrNotFound: "Tx Hash tidak ditemukan pada jaringan yang diperiksa. Pastikan hash sudah benar dan transaksi telah terkonfirmasi.",
+    verifyErrGeneric: "Tx Hash tidak valid atau belum dapat diverifikasi pada jaringan yang dipilih."
   },
   en: {
     htmlLang: "en",
@@ -605,11 +605,11 @@ const I18N = {
     invalidHashTestnet: "Enter a <strong>real Tx Hash (64 hex characters)</strong> from a blockchain transaction or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab. Random placeholder text is rejected automatically.",
     verifyingHashBtn: "Verifying Tx Hash...",
     sendingOrderBtn: "Submitting Order Data...",
-    verifyFailedTitle: "Testnet Tx Hash Verification Failed",
+    verifyFailedTitle: "Tx Hash Verification Failed",
     verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
-    verifyErrChainError: "Transaction was found on Testnet but failed/errored on-chain.",
-    verifyErrNotFound: "Tx Hash was not found on ME Hub Testnet (mechain_400-1). Make sure the transaction has been broadcast & confirmed.",
-    verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
+    verifyErrChainError: "Transaction was found but failed/errored on-chain.",
+    verifyErrNotFound: "Tx Hash was not found on the checked network. Make sure the hash is correct and the transaction is confirmed.",
+    verifyErrGeneric: "Tx Hash is invalid or could not yet be verified on the selected network."
   }
 };
 
@@ -1471,8 +1471,8 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
+  return `${LOCKED_MAINNET_TX_EXPLORER_BASE}${hex64}`;
 }
 
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
@@ -3842,7 +3842,7 @@ async function processPayment() {
   if (!txHash) {
     showElsAlert(
       t("missingHashTitle"),
-      t("missingHashTestnet"),
+      isMainnetTx ? t("missingHashMainnet") : t("missingHashTestnet"),
       {
         type: "warning",
         okLabel: t("modalFillHashBtn"),
@@ -3862,14 +3862,14 @@ async function processPayment() {
   if (!isValidHashForNetwork(txHash, isMainnetTx)) {
     showElsAlert(
       t("invalidHashTitle"),
-      t("invalidHashTestnet"),
+      isMainnetTx ? t("invalidHashMainnet") : t("invalidHashTestnet"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
   }
 
   const payBtn = document.getElementById("payBtn");
-  const defaultBtnLabel = activePaymentMethod === "web3"
+  let defaultBtnLabel = activePaymentMethod === "web3"
     ? (isMainnetTx ? t("payBtnMainnet") : t("payBtnTestnet"))
     : t("payBtnDefault");
 
@@ -3894,6 +3894,9 @@ async function processPayment() {
     isMainnetTx = verifyRes.network === "mainnet";
     networkScope = verifyRes.network;
     merchant = getMerchantAddressForContext(isMainnetTx);
+    defaultBtnLabel = activePaymentMethod === "web3"
+      ? (isMainnetTx ? t("payBtnMainnet") : t("payBtnTestnet"))
+      : t("payBtnDefault");
   }
 
   const alreadyUsed = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
@@ -3932,7 +3935,9 @@ async function processPayment() {
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
-  const explorerTxUrl = getMainnetExplorerTxUrl(normalizedTxHash);
+  const explorerTxUrl = isMainnetTx
+    ? getMainnetExplorerTxUrl(normalizedTxHash)
+    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
 
   const sheetsPayload = {
     orderId,
