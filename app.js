@@ -1523,7 +1523,7 @@ function setJalur2Network(netMode) {
   if (isMainnet) {
     if (titleEl) titleEl.textContent = t("jalur2MainnetTitle");
     if (descEl) {
-      descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddressForContext(true))}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddressForContext(true))}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
+      descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddressForContext(true))}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddressForContext(true))}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
     }
     const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
     if (faucetSlotEl) {
@@ -1532,16 +1532,16 @@ function setJalur2Network(netMode) {
     if (metaGridEl) {
       metaGridEl.innerHTML = `
         <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
+          <span>${escapeHtml(t("jalur2MainnetChainId"))}</span>
+          <code>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</code>
         </div>
         <div class="testnet-meta-item">
           <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
+          <code>${escapeHtml(LOCKED_MAINNET_REST_URL)}</code>
+        </div>
+        <div class="testnet-meta-item">
+          <span>${escapeHtml(t("jalur2MainnetExplorer"))}</span>
+          <code>${escapeHtml(LOCKED_MAINNET_EXPLORER_URL)}</code>
         </div>
       `;
     }
@@ -1549,8 +1549,9 @@ function setJalur2Network(netMode) {
     if (linksEl) {
       linksEl.style.marginLeft = "auto";
       linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
+        <a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("jalur2MainnetExplorer"))}</a>
+        <a href="${LOCKED_MAINNET_PORTAL_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("linkMainnetPortal"))}</a>
+        <a href="${LOCKED_MAINNET_BRIDGE_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("linkMainnetBridge"))}</a>
       `;
     }
     if (hashInputEl) {
@@ -2205,7 +2206,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
 
   // Always check Mainnet first. If it is not found there, check Testnet.
   // A 64-character hash alone does not encode which network it belongs to.
-  const networkCandidates = [true, false];
+  const networkCandidates = isMainnetCtx ? [true] : [true, false];
   for (const candidateIsMainnet of networkCandidates) {
     const ctx = getActiveTxNetworkContextFor_(candidateIsMainnet);
     const chainRes = await querySingleTxUnified(hex64, candidateIsMainnet);
@@ -2301,7 +2302,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
-    explorerUrl: getMainnetExplorerTxUrl(normHash),
+    explorerUrl: isMainnet
+      ? getMainnetExplorerTxUrl(normHash)
+      : `${LOCKED_EXPLORER_URL.replace(/\\/$/, "")}/txs/${normHash}`,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
@@ -2309,8 +2312,8 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
