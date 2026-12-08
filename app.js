@@ -2246,7 +2246,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       txHash: hex64,
       explorerUrl: candidateIsMainnet
         ? getMainnetExplorerTxUrl(hex64)
-        : `${LOCKED_EXPLORER_URL.replace(/\\/$/, "")}/txs/${hex64}`,
+        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/txs/${hex64}`,
       sender: parsed.sender || "",
       recipient: parsed.recipient || "",
       amountMec: parsed.amountMec || ""
@@ -2304,7 +2304,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     txHash: normHash,
     explorerUrl: isMainnet
       ? getMainnetExplorerTxUrl(normHash)
-      : `${LOCKED_EXPLORER_URL.replace(/\\/$/, "")}/txs/${normHash}`,
+      : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/txs/${normHash}`,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
