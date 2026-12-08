@@ -3885,7 +3885,7 @@ async function processPayment() {
   // accept the hash as a pending report only; never treat it as a verified payment.
   let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
   let pendingMainnetVerification = false;
-  if ((!verifyRes || !verifyRes.ok) && isMainnetTx && isValidRealBlockchainTxHash(txHash)
+  if ((!verifyRes || !verifyRes.ok) && isValidRealBlockchainTxHash(txHash)
       && (!verifyRes || !String(verifyRes.reason || "").includes(t("verifyErrChainError")))) {
     pendingMainnetVerification = true;
     verifyRes = {
