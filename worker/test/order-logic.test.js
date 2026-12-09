@@ -155,4 +155,7 @@ test("locked order rejects zero requested MEC and malformed locked rate", () => 
     /exactly two decimal places/
   );
 });
-\ntest("rejects a ME address with an invalid Bech32 checksum", () => {\n  assert.throws(() => createLockedOrder({ ...orderInput, expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub address/);\n});\n
+
+test("rejects a ME address with an invalid Bech32 checksum", () => {
+  assert.throws(() => createLockedOrder({ ...orderInput, expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub address/);
+});
