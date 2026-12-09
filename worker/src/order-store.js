@@ -1,3 +1,5 @@
+import { createLockedOrder } from "./order-logic.js";
+
 // D1 persistence primitives for the isolated MEC -> USDT flow.
 // The HTTP API deliberately does not call these until a trusted quote source and
 // live chain verifier are configured. Never store secrets or private keys here.
@@ -28,6 +30,7 @@ function rowMatchesOrder(row, order) {
 /** Insert a quote snapshot once; identical retries return the original row. */
 export async function createOrderOnce(db, order, idempotencyKey, now = new Date().toISOString()) {
   requireDb(db);
+  order = createLockedOrder(order);
   if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
     throw new TypeError("idempotencyKey must contain 12 to 128 characters");
   }
