@@ -31,7 +31,7 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const response = await fetchImpl(
-      `${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
+      `${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
       { headers: { accept: "application/json" } }
     );
     if (!response.ok) {
