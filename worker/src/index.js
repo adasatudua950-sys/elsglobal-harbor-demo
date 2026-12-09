@@ -70,7 +70,8 @@ async function inspectD1(db) {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
       priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history"),
-      payoutRecipientReady
+      payoutRecipientReady,
+      mecSenderReady
     };
   } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false }; }
 }
