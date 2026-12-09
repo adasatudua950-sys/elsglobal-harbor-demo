@@ -10,9 +10,13 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   const DB = {
     prepare(sql) {
       assert.match(sql, /sqlite_master/);
-      return { bind(name) {
-        assert.equal(name, "mec_usdt_orders");
-        return { async first() { return { name: "mec_usdt_orders" }; } };
+      return { bind(...names) {
+        assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
+        return { async all() { return { results: [
+          { name: "mec_usdt_orders" },
+          { name: "mec_usdt_price_settings" },
+          { name: "mec_usdt_price_history" }
+        ] }; } };
       } };
     }
   };
