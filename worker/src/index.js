@@ -130,8 +130,9 @@ export default {
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
+        quote_order_creation_enabled: Boolean(typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32 && env.DB && typeof env.DB.prepare === "function"),
         live_verification: false, payout_enabled: false,
-        note: "D1 and chain health checks are read-only. Order creation, live MEC verification, signing, and payouts remain disabled."
+        note: "Quote-only order creation is token-gated and uses the server's locked price. Live MEC verification, transaction signing, and USDT payouts remain disabled."
       });
     }
 
