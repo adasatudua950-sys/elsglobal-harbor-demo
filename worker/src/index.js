@@ -36,7 +36,7 @@ async function inspectMeMainnet(env) {
   if (endpoint.protocol !== "https:") return { configured: true, reachable: false, ready: false, reason: "https_required" };
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
-    const response = await fetchImpl(`${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
+    const response = await fetchImpl(`${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     const payload = await response.json();
     const network = payload.default_node_info?.network || null;
@@ -129,7 +129,7 @@ export default {
       }
     }
 
-    const verifyMatch = url.pathname.match(/^\\/v1\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify-mec$/);
+    const verifyMatch = url.pathname.match(/^\/v1\/orders\/([A-Za-z0-9_-]{1,80})\/verify-mec$/);
     if (request.method === "POST" && verifyMatch) {
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
