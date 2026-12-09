@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   calculateDailyPriceRollForward,
   calculateManualPriceChange,
-  formatUsdCents
+  formatUsdCents,
+  parseUsdCents
 } from "../src/price-schedule.js";
 
 test("keeps $10.07 until the UTC boundary", () => {
@@ -54,4 +55,16 @@ test("formats cents without floating point", () => {
 
 test("rejects invalid price values", () => {
   assert.throws(() => formatUsdCents(0), /positive safe integer/);
+});
+
+test("parses exact two-decimal USD prices into integer cents", () => {
+  assert.equal(parseUsdCents("10.07"), 1007);
+  assert.equal(parseUsdCents("10.08"), 1008);
+  assert.equal(parseUsdCents("0.01"), 1);
+});
+
+test("rejects malformed or non-string admin price values", () => {
+  for (const value of ["10", "10.7", "10.070", "010.07", "-1.00", "1e1", 10.07, null]) {
+    assert.throws(() => parseUsdCents(value));
+  }
 });
