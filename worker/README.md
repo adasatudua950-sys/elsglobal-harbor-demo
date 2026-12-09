@@ -1,91 +1,127 @@
 # ElsGlobal MEC → USDT Worker
 
-This directory is isolated from the static PPOB website. It does not modify
-`app.js`, PPOB product flows, or the Google Sheets report format.
+This Worker is isolated from the static PPOB website and its reports. Changes in
+this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 
-## Treasury configuration
+## Current implementation state
 
-The permanent payout wallet on BNB Smart Chain (BEP-20) is
-`0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`, chain ID `56`.
-The public address alone cannot sign transactions.
+- `GET /health` performs read-only checks of D1, the official ME Hub Mainnet
+  node identity, and (when configured) the pinned BSC token and treasury balance.
+- `GET /v1/price` returns the current ElsGlobal manual MEC/USDT reference price.
+  The price schedule advances by US$0.01 at 00:00 UTC and is stored in D1.
+- `POST /v1/orders` now creates a **quote-only order** behind the
+  `ORDER_CREATE_TOKEN` Worker secret. It reads the rate from D1 on the server;
+  clients cannot submit a rate, payout amount, order ID, or deposit address.
+  The fee is a required explicit MEC base-unit input; no fee is assumed or
+  defaulted by the Worker.
+- The order quote records the requested MEC amount, explicit fee, exact total
+  MEC deposit requirement, locked rate, exact USDT base-unit payout amount,
+  seller's registered ME sender address, and BEP-20 payout recipient.
+- Repeated requests with the same idempotency key and same seller intent return
+  the first persisted quote, including its original locked rate, even if the
+  daily reference price has since changed. Reusing the key with different
+  seller intent returns HTTP 409.
+- `POST /v1/orders/{orderId}/verify-mec` is separately protected by
+  `ORDER_VERIFY_TOKEN`. It verifies a supplied transaction hash against ME
+  Hub Mainnet and records incoming MEC evidence. It does not send USDT.
+- **No BSC signer, signing secret, or payout route is configured.**
+  `payout_enabled` remains false. No token transfer is initiated by order
+  creation or MEC verification.
 
-## Current state
+## Order creation API
 
-This is **not production-ready**:
-- `GET /health` performs read-only checks for the D1 binding, official ME Hub Mainnet REST node identity, and (when `BSC_RPC_URL` is configured) the pinned BSC payout token and treasury balance.
-- BSC health inspection is strictly read-only. It verifies chain ID 56, contract bytecode, exact expected symbol `USDT`, exact expected decimals `18`, and reads the configured treasury's token balance. The exact contract address is pinned in Worker code. A symbol/decimals match alone is not proof of issuer or redemption.
-- `BSC_RPC_URL` is configured to BNB Chain's documented public BSC Mainnet JSON-RPC endpoint `https://bsc-dataseed.bnbchain.org` for read-only `eth_chainId`, `eth_getCode`, and `eth_call` checks. BNB Chain documents a 10,000 requests / 5-minute limit for public endpoints and notes `eth_getLogs` is disabled there; this Worker does not use `eth_getLogs`. A dedicated provider may be preferable for production reliability.
-- `POST /v1/orders` intentionally returns HTTP 503.
-- Dedicated D1 binding is configured in `wrangler.toml`.
-- The base `mec_usdt_orders` table was created in the dedicated Cloudflare D1 database.
-- The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
-- The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
-- The official Meta Earth Developer Support team supplied HTTPS Mainnet endpoints: ME Hub REST `https://hub-api.me-network.me` and RPC `https://hub-rpc.me-network.me`. Both are configured as non-secret Worker vars in `wrangler.toml`. The transaction-hash verifier uses the REST API; RPC is available for a future block-subscription scanner.
-- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub Bech32 sender/recipient addresses including checksum validation, and verifies a single matching `MsgSend` of `umec` to the configured receiving address **from the exact ME sender address registered on that order**. This sender binding prevents a seller from claiming another wallet’s deposit TxHash. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
-- Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The mocked tests verify request construction and validation behavior only.
-- No signer or token transfer is configured.
-- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury transaction sender, exact treasury-to-recipient `Transfer` event, token contract, amount, successful receipt, and minimum confirmations. `confirmPayout` now invokes this verifier itself using the stored order hash, recipient, and amount; it does not trust a caller-supplied `verified` flag or receipt object. This is still not connected to a payout route.
-- It cannot accept a live order or send USDT.
+The endpoint is intended for a trusted ElsGlobal backend only. Do not put
+`ORDER_CREATE_TOKEN` in browser JavaScript, HTML, a public repository, or an
+Olshop client-side page. Configure it as a Cloudflare Worker secret. The secret
+must be at least 32 characters.
 
-## Dedicated D1 order ledger
+Example request body (all amount values are integer base-unit strings):
 
-A new, dedicated Cloudflare D1 database named `elsglobal-mec-usdt-db` is
-bound as `DB`. It is separate from all PPOB databases.
+```json
+{
+  "idempotencyKey": "checkout-session-unique-0001",
+  "requestedMecBaseUnits": "1000000",
+  "feeMecBaseUnits": "0",
+  "payoutRecipientAddress": "0x1111111111111111111111111111111111111111",
+  "expectedMeSenderAddress": "me1..."
+}
+```
 
-The base ledger stores immutable quote fields, the seller’s registered ME sender address and BEP-20 payout recipient, incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately. The order constructor and D1 persistence boundary independently recompute the exact quote from requested MEC base units, explicit fee, and the locked two-decimal USD rate; inconsistent or zero-value quote snapshots are rejected. Unique constraints protect the idempotency key and both transaction hashes. The manually verified triggers validate allowed statuses and integer base-unit amounts, and reject changes to the locked quote snapshot. Migrations 0003–0005 add the manual price schedule, immutable payout recipient, and immutable expected ME sender. Migration 0006 adds a strict order state machine, requires ME-chain evidence for exact/under/over-payment outcomes, requires BSC payout evidence before payout states, and makes incoming/outgoing chain evidence immutable. Migrations 0003–0005 were tested locally with SQLite; migration 0006's trigger logic was tested locally against a representative SQLite schema. None of migrations 0003–0006 has been applied to Cloudflare D1; inspect Wrangler migration history and the live schema first.
+The example fee is zero only to illustrate the required field; it is not an
+ElsGlobal fee policy. The API rejects omitted fee fields and does not accept
+client-supplied price fields.
 
-`src/order-store.js` provides tested D1 persistence primitives:
-- create-once immutable order snapshots and idempotency conflict detection;
-- one-time recording of incoming MEC transfers;
-- one-time recording of BSC payout submission;
-- completion only after `confirmPayout` independently queries BSC and verifies the stored TxHash, exact recipient, exact amount, treasury sender, token contract, successful receipt, and confirmation threshold.
+Successful response includes the generated order ID, locked rate, exact
+required MEC amount, exact USDT amount in 18-decimal base units, and the
+official ME Mainnet deposit address. A successful response is an order quote,
+not confirmation that MEC has been received or that USDT will be paid.
 
-These primitives are not wired to public order-creation routes. The Worker
-health endpoint only checks whether the bound D1 database contains the table.
+## Networks and wallet details
 
-## Critical blockers before real orders
+- ME Mainnet REST: `https://hub-api.me-network.me`
+- ME Mainnet RPC: `https://hub-rpc.me-network.me`
+- ME receiving address:
+  `me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc`
+- BNB Smart Chain: chain ID `56`
+- Payout treasury:
+  `0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`
+- Pinned BEP-20 token contract:
+  `0x55d398326f99059fF775485246999027B3197955`, 18 decimals.
 
-1. Test the support-provided HTTPS Mainnet endpoints from the deployed
-   Worker environment. Confirm the live node ID, transaction JSON shape,
-   native denom, and exact address/amount decoding against a known successful
-   MEC transaction. The official JS SDK previously exposed legacy HTTP
-   endpoints; do not use those when the support-provided HTTPS endpoints are
-   available.
-2. Add a trusted server-side quote source; the browser must never choose or
-   overwrite the locked rate or payout amount.
-3. The selected payout asset for the requested BEP-20 route is Binance-Peg BSC-USD, contract `0x55d398326f99059fF775485246999027B3197955`, 18 decimals. This is the Binance-Peg representation commonly labelled USDT on BNB Smart Chain, not native Tether-issued USD₮. Tether's official supported-protocol page lists XAU₮, but no USD₮ contract for BNB Smart Chain. This choice fits the existing BSC treasury and MetaMask BEP-20 workflow, but recipient wallets/exchanges must accept this exact contract. Clearly label it `USDT (BEP-20, Binance-Peg)` in user-facing instructions; never promise it is Tether-issued USD₮. Before payout, verify the live contract metadata and treasury balance, and test a small transfer to an ElsGlobal-controlled wallet.
-4. Implement a secure BSC signer, balance/gas checks, payout limits, and
-   duplicate-send protection. Verify its derived address equals the treasury.
-   Store signing material only as a Cloudflare Worker secret, never GitHub,
-   browser code, reports, or chat. Never request a seed phrase.
-5. Confirm BSC receipts before marking orders complete, and integrate report
-   fields only after end-to-end tests.
+The selected token is Binance-Peg BSC-USD, commonly labelled USDT on BNB Smart
+Chain. It is **not native Tether-issued USD₮**. User-facing instructions must
+identify it as `USDT (BEP-20, Binance-Peg)`; recipient wallets and exchanges
+must support this exact contract. A read-only symbol/decimals check is not proof
+of issuer redemption.
+
+## D1 ledger and migrations
+
+The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
+`DB`. It is separate from PPOB databases.
+
+The base order table and migrations 0002–0007 have been applied manually in
+Cloudflare D1 Console and verified by inspecting the schema/triggers. These
+include the manual price schedule, immutable payout recipient and expected ME
+sender, strict order state transitions, immutable incoming/outgoing chain
+evidence, and canonical integer base-unit amount checks. The D1 unique
+constraints protect the idempotency key and incoming/outgoing transaction
+hashes. Manual SQL application does not itself establish Wrangler migration
+history; do not rerun these migrations blindly through Wrangler.
+
+## Remaining production blockers
+
+1. Deploy the latest branch and confirm the live `/health` response reflects
+   the latest code and D1 schema.
+2. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
+   Worker secrets. Never share their values in chat or commit them to GitHub.
+3. Test the quote-only endpoint through a trusted backend, including idempotent
+   retries, duplicate keys, invalid addresses, and price roll-forward.
+4. Confirm live ME Hub transaction response compatibility against a known
+   successful Mainnet MEC transfer before accepting real deposits.
+5. Decide and document business handling for underpayment and overpayment
+   before enabling any payout process. Those outcomes currently remain
+   non-payout states.
+6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
+   protection, and independent receipt confirmation. Verify the derived signer
+   address equals the treasury. Keep signing material only in Cloudflare
+   secrets; never request or share a seed phrase.
+7. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
+   Binance-Peg contract before considering production payouts.
+
+## Deployment and tests
+
+Cloudflare Workers Builds watches branch `feature/mec-usdt-worker` with root
+directory `worker` and deploy command `npx wrangler deploy`. A successful
+GitHub Actions run does not prove Cloudflare deployment. Confirm the Cloudflare
+build and then run the deployed read-only `/health` endpoint.
+
+The isolated Node.js test suite covers order arithmetic, server-priced order
+creation, idempotent replay retaining the first locked quote, ME Mainnet
+verification, D1 state/evidence rules, BSC token inspection, and payout receipt
+verification. Tests use mocks and do not prove live chain behavior, production
+secrets, wallet signing, or real token transfers.
 
 ## Scope protection
 
-All changes are confined to `worker/`; existing website, PPOB logic, and
-report layout remain untouched.
-
-## Bridge and SDK research
-
-The official Meta Earth Bridge UI shows historical ME Network → BSC USDT
-transactions, alongside BSC/TRON deposits into ME. This confirms an ME-to-BSC
-USDT bridge direction has been used, but it is not a MEC-to-USDT conversion
-API and does not document a public programmable withdrawal endpoint.
-Meta Earth Developer Support has now directly supplied the HTTPS ME Hub
-Mainnet endpoints: REST `https://hub-api.me-network.me` and RPC
-`https://hub-rpc.me-network.me`. For transaction-hash checks, the REST API
-uses the standard Cosmos path `/cosmos/tx/v1beta1/txs/{hash}`; the RPC endpoint
-can support future block subscriptions to detect incoming transfers without
-known hashes. Support states a successful transaction included in a block is
-final, so no extra block confirmations are required. The legacy HTTP endpoints
-found in the SDK are not used by this Worker.
-
-## Test status
-
-The Node.js built-in test suite covers pure order rules, checksum-valid order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48421079194` completed successfully: **82 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
-
-
-## Cloudflare build trigger
-
-The isolated `feature/mec-usdt-worker` branch is configured for Cloudflare Workers Builds. A successful GitHub test run does not by itself prove that the latest Worker version has deployed. Confirm the Cloudflare build/deployment and run the live read-only `/health` check before treating the runtime as current.
+All changes remain confined to `worker/`. Existing storefront, PPOB logic, and
+report layouts are not modified.
