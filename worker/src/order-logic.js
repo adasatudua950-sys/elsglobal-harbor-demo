@@ -65,7 +65,7 @@ export function createLockedOrder(input) {
   if (expected !== BigInt(order.expectedTotalMecBaseUnits)) {
     throw new RangeError("expectedTotalMecBaseUnits must equal requested plus fee");
   }
-  const rateMatch = /^(0|[1-9][0-9]*)\\.([0-9]{2})$/.exec(order.lockedRate);
+  const rateMatch = /^(0|[1-9][0-9]*)\.([0-9]{2})$/.exec(order.lockedRate);
   if (!rateMatch) throw new TypeError("lockedRate must be a USD rate with exactly two decimal places");
   const priceCents = Number(rateMatch[1]) * 100 + Number(rateMatch[2]);
   if (!Number.isSafeInteger(priceCents) || priceCents <= 0) {
