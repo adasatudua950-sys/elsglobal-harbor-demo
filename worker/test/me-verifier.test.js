@@ -8,8 +8,8 @@ const txPayload = (overrides = {}) => ({
     body: {
       messages: [{
         "@type": "/cosmos.bank.v1beta1.MsgSend",
-        from_address: "me1sender",
-        to_address: "me1merchant",
+        from_address: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        to_address: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         amount: [{ denom: "umec", amount: "1040000" }]
       }]
     }
@@ -34,7 +34,7 @@ function mockFetch(payload, status = 200, network = "me-chain") {
 const base = {
   restUrl: "https://hub-api.me-network.me",
   txHash: hash,
-  expectedRecipient: "me1merchant",
+  expectedRecipient: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   expectedAmountBaseUnits: "1040000",
   fetchImpl: mockFetch(txPayload())
 };
@@ -92,7 +92,7 @@ test("accepts successful exact MEC transfer to configured recipient", async () =
   const result = await verifyMeHubTransfer(base);
   assert.equal(result.verified, true);
   assert.equal(result.amountBaseUnits, "1040000");
-  assert.equal(result.sender, "me1sender");
+  assert.equal(result.sender, "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 });
 
 test("flags underpayment and preserves actual amount", async () => {
@@ -102,8 +102,8 @@ test("flags underpayment and preserves actual amount", async () => {
       ...txPayload(),
       tx: { body: { messages: [{
         "@type": "/cosmos.bank.v1beta1.MsgSend",
-        from_address: "me1sender",
-        to_address: "me1merchant",
+        from_address: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        to_address: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         amount: [{ denom: "umec", amount: "1770" }]
       }] } }
     })
