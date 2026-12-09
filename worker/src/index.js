@@ -36,7 +36,7 @@ async function inspectMeMainnet(env) {
   if (endpoint.protocol !== "https:") return { configured: true, reachable: false, ready: false, reason: "https_required" };
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
-    const response = await fetchImpl(`${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
+    const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     const payload = await response.json();
     const network = payload.default_node_info?.network || null;
@@ -129,8 +129,9 @@ export default {
       }
     }
 
-    const verifyMatch = url.pathname.match(/^\/v1\/orders\/([A-Za-z0-9_-]{1,80})\/verify-mec$/);
-    if (request.method === "POST" && verifyMatch) {
+    const verifyParts = url.pathname.split("/");
+    const verifyOrderId = verifyParts.length === 5 && verifyParts[1] === "v1" && verifyParts[2] === "orders" && verifyParts[4] === "verify-mec" && /^[A-Za-z0-9_-]{1,80}$/.test(verifyParts[3]) ? verifyParts[3] : null;
+    if (request.method === "POST" && verifyOrderId) {
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
       let input;
@@ -140,7 +141,7 @@ export default {
       try {
         const order = await env.DB.prepare(
           "SELECT order_id, expected_total_mec_base_units, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
-        ).bind(verifyMatch[1]).first();
+).bind(verifyOrderId).first();
         if (!order) return json({ error: "order_not_found" }, 404);
         if (order.incoming_mec_tx_hash) return json({ error: "incoming_transfer_already_recorded" }, 409);
         if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) return json({ error: "order_not_waiting_for_payment" }, 409);
