@@ -30,6 +30,9 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
   if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
     throw new TypeError("idempotencyKey must contain 12 to 128 characters");
   }
+  if (!/^0x[a-fA-F0-9]{40}$/.test(String(order?.payoutRecipientAddress || ""))) {
+    throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
+  }
 
   const inserted = await db.prepare(`
     INSERT INTO mec_usdt_orders (
