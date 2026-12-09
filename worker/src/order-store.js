@@ -4,6 +4,7 @@
 
 const FIELD_COLUMNS = {
   orderId: "order_id",
+  payoutRecipientAddress: "payout_recipient_address",
   requestedMecBaseUnits: "requested_mec_base_units",
   feeMecBaseUnits: "fee_mec_base_units",
   expectedTotalMecBaseUnits: "expected_total_mec_base_units",
@@ -32,13 +33,13 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
 
   const inserted = await db.prepare(`
     INSERT INTO mec_usdt_orders (
-      order_id, idempotency_key, requested_mec_base_units, fee_mec_base_units,
+      order_id, idempotency_key, payout_recipient_address, requested_mec_base_units, fee_mec_base_units,
       expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
       quote_created_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(idempotency_key) DO NOTHING
   `).bind(
-    order.orderId, idempotencyKey, order.requestedMecBaseUnits,
+    order.orderId, idempotencyKey, order.payoutRecipientAddress, order.requestedMecBaseUnits,
     order.feeMecBaseUnits, order.expectedTotalMecBaseUnits,
     order.lockedUsdtBaseUnits, order.lockedRate, order.quoteCreatedAt, now, now
   ).run();
