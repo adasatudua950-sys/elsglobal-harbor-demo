@@ -65,6 +65,15 @@ export async function verifyMeHubTransfer({
   if (!txResponse || !tx) return { verified: false, reason: "MALFORMED_TRANSACTION_RESPONSE" };
   if (Number(txResponse.code) !== 0) return { verified: false, reason: "TRANSACTION_FAILED" };
 
+  const returnedHash = String(txResponse.txhash || "").toUpperCase();
+  if (returnedHash !== String(txHash).toUpperCase()) {
+    return { verified: false, reason: "TRANSACTION_HASH_MISMATCH" };
+  }
+  const height = String(txResponse.height || "");
+  if (!/^[1-9][0-9]*$/.test(height)) {
+    return { verified: false, reason: "TRANSACTION_HEIGHT_INVALID" };
+  }
+
   const messages = tx.body?.messages;
   if (!Array.isArray(messages)) return { verified: false, reason: "TRANSACTION_MESSAGES_UNAVAILABLE" };
 
@@ -100,7 +109,7 @@ export async function verifyMeHubTransfer({
     verified: actual >= expected,
     reason: actual < expected ? "JUMLAH_KURANG" : "VERIFIED",
     txHash: String(txResponse.txhash || txHash).toUpperCase(),
-    height: String(txResponse.height || ""),
+    height,
     sender: transfer.sender,
     recipient: transfer.recipient,
     amountBaseUnits: transfer.amountBaseUnits,
