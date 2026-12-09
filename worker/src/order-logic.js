@@ -46,6 +46,9 @@ export function assessIncomingTransfer(order, tx, expected) {
   if (actual < required) {
     return { status: "JUMLAH_KURANG", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
   }
+  if (actual > required) {
+    return { status: "JUMLAH_LEBIH", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
+  }
   return { status: "TERVERIFIKASI", eligibleForPayout: true, actualMecBaseUnits: actual.toString() };
 }
 
