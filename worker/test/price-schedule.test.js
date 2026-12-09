@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateDailyPriceRollForward,
+  calculateManualPriceChange,
+  formatUsdCents
+} from "../src/price-schedule.js";
+
+test("keeps $10.07 until the UTC boundary", () => {
+  const result = calculateDailyPriceRollForward({
+    price_cents: 1007,
+    next_change_at: "2026-12-10T00:00:00.000Z"
+  }, "2026-12-09T23:59:59.999Z");
+  assert.equal(result.changed, false);
+  assert.equal(result.priceCents, 1007);
+  assert.equal(result.nextChangeAt, "2026-12-10T00:00:00.000Z");
+});
+
+test("raises price by exactly one cent at 00:00 UTC", () => {
+  const result = calculateDailyPriceRollForward({
+    price_cents: 1007,
+    next_change_at: "2026-12-10T00:00:00.000Z"
+  }, "2026-12-10T00:00:00.000Z");
+  assert.equal(result.priceCents, 1008);
+  assert.equal(result.nextChangeAt, "2026-12-11T00:00:00.000Z");
+  assert.deepEqual(result.increments, [{
+    priceCents: 1008,
+    changeType: "DAILY_INCREMENT",
+    effectiveAt: "2026-12-10T00:00:00.000Z"
+  }]);
+});
+
+test("catches up every missed UTC daily increment without skipping", () => {
+  const result = calculateDailyPriceRollForward({
+    price_cents: 1007,
+    next_change_at: "2026-12-10T00:00:00.000Z"
+  }, "2026-12-12T08:00:00.000Z");
+  assert.equal(result.priceCents, 1010);
+  assert.equal(result.increments.length, 3);
+  assert.equal(result.nextChangeAt, "2026-12-13T00:00:00.000Z");
+});
+
+test("manual price correction takes effect now and resumes at next UTC midnight", () => {
+  const result = calculateManualPriceChange(1205, "2026-12-10T15:30:00.000Z");
+  assert.equal(result.priceCents, 1205);
+  assert.equal(result.nextChangeAt, "2026-12-11T00:00:00.000Z");
+  assert.equal(result.history.changeType, "MANUAL");
+});
+
+test("formats cents without floating point", () => {
+  assert.equal(formatUsdCents(1007), "$10.07");
+  assert.equal(formatUsdCents(1008), "$10.08");
+});
+
+test("rejects invalid price values", () => {
+  assert.throws(() => formatUsdCents(0), /positive safe integer/);
+});
