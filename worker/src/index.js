@@ -1,6 +1,7 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
-import { recordIncomingTransfer } from "./order-store.js";
+import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
+import { calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
@@ -205,10 +206,75 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/v1/orders") {
-      return json({
-        error: "execution_not_configured",
-        message: "No order or token transfer was processed. Trusted order quoting, live MEC verification, and secure BSC signing are not yet enabled."
-      }, 503);
+      // Order creation is quote-only. A server-side token is required; no
+      // browser-supplied price, payout amount, order ID, or deposit address is trusted.
+      if (!authorized(request, env.ORDER_CREATE_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") {
+        return json({ error: "database_not_ready" }, 503);
+      }
+      const contentLength = Number(request.headers.get("content-length") || 0);
+      if (contentLength > 16_384) return json({ error: "request_too_large" }, 413);
+      let input;
+      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      const allowedFields = ["idempotencyKey", "requestedMecBaseUnits", "feeMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress"];
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          Object.keys(input).some((key) => !allowedFields.includes(key)) ||
+          allowedFields.some((key) => !Object.prototype.hasOwnProperty.call(input, key))) {
+        return json({ error: "invalid_order_fields" }, 400);
+      }
+      if (typeof input.idempotencyKey !== "string" || input.idempotencyKey.trim().length < 12 || input.idempotencyKey.length > 128) {
+        return json({ error: "invalid_idempotency_key" }, 400);
+      }
+      if (typeof input.requestedMecBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.requestedMecBaseUnits) ||
+          typeof input.feeMecBaseUnits !== "string" || !/^(0|[1-9][0-9]*)$/.test(input.feeMecBaseUnits)) {
+        return json({ error: "invalid_mec_amount" }, 400);
+      }
+      try {
+        const price = await getCurrentPrice(env.DB);
+        const quote = calculateMecUsdtQuote({
+          requestedMecBaseUnits: input.requestedMecBaseUnits,
+          feeMecBaseUnits: input.feeMecBaseUnits,
+          priceCents: price.priceCents
+        });
+        const now = new Date().toISOString();
+        const orderId = `MEC-${crypto.randomUUID()}`;
+        const result = await createOrderOnce(env.DB, {
+          orderId,
+          payoutRecipientAddress: input.payoutRecipientAddress,
+          expectedMeSenderAddress: input.expectedMeSenderAddress,
+          ...quote,
+          quoteCreatedAt: now
+        }, input.idempotencyKey.trim(), now);
+        return json({
+          created: result.created,
+          idempotentReplay: !result.created,
+          currencyPair: "MEC/USDT",
+          source: "ELSGLOBAL_MANUAL_REFERENCE",
+          depositAddress: ME_MAINNET_RECEIVE_ADDRESS,
+          order: {
+            orderId: result.order.order_id,
+            status: result.order.status,
+            requestedMecBaseUnits: result.order.requested_mec_base_units,
+            feeMecBaseUnits: result.order.fee_mec_base_units,
+            expectedTotalMecBaseUnits: result.order.expected_total_mec_base_units,
+            lockedRate: result.order.locked_rate,
+            lockedUsdtBaseUnits: result.order.locked_usdt_base_units,
+            quoteCreatedAt: result.order.quote_created_at,
+            payoutRecipientAddress: result.order.payout_recipient_address,
+            expectedMeSenderAddress: result.order.expected_me_sender_address
+          },
+          payoutEnabled: false
+        }, result.created ? 201 : 200);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "order_creation_failed";
+        if (/IDEMPOTENCY_KEY_(REUSED|ALREADY_USED)/.test(message)) {
+          return json({ error: "idempotency_key_reused_with_different_order" }, 409);
+        }
+        if (/valid ME Hub address|valid BEP-20 address|must be a non-negative integer|string|greater than zero|must equal requested|locked quote fields/.test(message)) {
+          return json({ error: "invalid_order_input" }, 400);
+        }
+        return json({ error: "order_creation_failed" }, 503);
+      }
     }
     return json({ error: "not_found" }, 404);
   }
