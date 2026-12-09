@@ -93,3 +93,8 @@ transaction records, and the successful-receipt gate. GitHub Actions run `483982
 completed successfully after the BSC RPC configuration change: **48 tests passed, 0 failed**.
 These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment,
 wallet signing, or token transfers. No deployment or live payout is enabled.
+
+
+## Cloudflare build trigger
+
+This documentation-only commit is used to trigger the first Cloudflare Workers Build from the isolated `feature/mec-usdt-worker` branch. It does not change Worker runtime code or enable order execution or payouts.
