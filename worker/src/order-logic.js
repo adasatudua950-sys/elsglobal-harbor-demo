@@ -17,6 +17,7 @@ function requireNonEmpty(value, field) {
 export function createLockedOrder(input) {
   const order = {
     orderId: requireNonEmpty(input.orderId, "orderId"),
+    payoutRecipientAddress: requireNonEmpty(input.payoutRecipientAddress, "payoutRecipientAddress"),
     requestedMecBaseUnits: requireUint(input.requestedMecBaseUnits, "requestedMecBaseUnits"),
     feeMecBaseUnits: requireUint(input.feeMecBaseUnits, "feeMecBaseUnits"),
     expectedTotalMecBaseUnits: requireUint(input.expectedTotalMecBaseUnits, "expectedTotalMecBaseUnits"),
@@ -25,6 +26,9 @@ export function createLockedOrder(input) {
     quoteCreatedAt: requireNonEmpty(input.quoteCreatedAt, "quoteCreatedAt")
   };
 
+  if (!/^0x[a-fA-F0-9]{40}$/.test(order.payoutRecipientAddress)) {
+    throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
+  }
   const expected = BigInt(order.requestedMecBaseUnits) + BigInt(order.feeMecBaseUnits);
   if (expected !== BigInt(order.expectedTotalMecBaseUnits)) {
     throw new RangeError("expectedTotalMecBaseUnits must equal requested plus fee");
