@@ -213,6 +213,11 @@ export default {
       if (!env.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") {
         return json({ error: "database_not_ready" }, 503);
       }
+      const ledger = await inspectD1(env.DB);
+      const ledgerReady = ledger.ordersTableReady && ledger.priceTablesReady &&
+        ledger.payoutRecipientReady && ledger.mecSenderReady &&
+        ledger.orderStateMachineReady && ledger.orderAmountFormatReady;
+      if (!ledgerReady) return json({ error: "order_ledger_not_ready" }, 503);
       const contentLength = Number(request.headers.get("content-length") || 0);
       if (contentLength > 16_384) return json({ error: "request_too_large" }, 413);
       let input;
