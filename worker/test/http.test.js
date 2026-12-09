@@ -5,18 +5,23 @@ import worker from "../src/index.js";
 test("health endpoint is read-only and reports D1 readiness without enabling execution", async () => {
   const db = {
     prepare(sql) {
-      assert.match(sql, /sqlite_master/);
-      return {
-        bind(...names) {
-          assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
-          return this;
-        },
-        async all() { return { results: [
-          { name: "mec_usdt_orders" },
-          { name: "mec_usdt_price_settings" },
-          { name: "mec_usdt_price_history" }
-        ] }; }
-      };
+      if (sql.includes("sqlite_master")) {
+        return {
+          bind(...names) {
+            assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
+            return this;
+          },
+          async all() { return { results: [
+            { name: "mec_usdt_orders" },
+            { name: "mec_usdt_price_settings" },
+            { name: "mec_usdt_price_history" }
+          ] }; }
+        };
+      }
+      if (sql.includes("PRAGMA table_info")) {
+        return { async all() { return { results: [{ name: "payout_recipient_address" }] }; } };
+      }
+      throw new Error("Unexpected D1 query");
     }
   };
   const response = await worker.fetch(new Request("https://worker.example/health"), { DB: db });
