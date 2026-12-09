@@ -5,7 +5,7 @@ import { createOrderOnce, recordIncomingTransfer, recordPayoutSubmitted, confirm
 const order = {
   orderId: "ORD-STORE-0001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
-  expectedMeSenderAddress: "me1senderaddress1234567890",
+  expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -200,7 +200,7 @@ test("rejects an incoming MEC transfer whose sender differs from the order-bound
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-sender-guard");
   await assert.rejects(recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1anotherwalletaddress123456",
+    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0",
     actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER/);
