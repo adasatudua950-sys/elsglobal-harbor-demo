@@ -137,3 +137,21 @@ test("order requires a valid ME Hub sender address", () => {
     /valid ME Hub address/
   );
 });
+
+test("locked order rejects a payout amount that does not match requested MEC and rate", () => {
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, lockedUsdtBaseUnits: "10000000000000000000" }),
+    /do not match the exact MEC\/USDT calculation/
+  );
+});
+
+test("locked order rejects zero requested MEC and malformed locked rate", () => {
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, requestedMecBaseUnits: "0", expectedTotalMecBaseUnits: "40000", lockedUsdtBaseUnits: "0" }),
+    /greater than zero/
+  );
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, lockedRate: "10.070" }),
+    /exactly two decimal places/
+  );
+});
