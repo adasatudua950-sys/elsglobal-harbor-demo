@@ -110,13 +110,13 @@ test("incoming MEC transaction is recorded once and keeps underpayment status", 
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-0002");
   const result = await recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "JUMLAH_KURANG");
   await assert.rejects(recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:01:00.000Z"
   }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
@@ -126,7 +126,7 @@ test("does not allow a short MEC payment to be recorded as fully verified", asyn
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-short-guard");
   await assert.rejects(recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "f".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "f".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT/);
@@ -136,7 +136,7 @@ test("does not allow an overpayment to be marked fully verified", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-overpay-guard");
   await assert.rejects(recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "8".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "8".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040001", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT/);
@@ -146,7 +146,7 @@ test("overpayment can only be stored for manual review", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-overpay-review");
   const result = await recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "7".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "7".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040001", status: "PERLU_PENINJAUAN",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
@@ -157,7 +157,7 @@ test("does not allow a full MEC payment to be mislabeled as underpayment", async
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-full-guard");
   await assert.rejects(recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "9".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "9".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT/);
@@ -167,7 +167,7 @@ test("rejects payout amount that differs from the immutable quote", async () => 
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-amount-guard");
   await recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "d".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "d".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
