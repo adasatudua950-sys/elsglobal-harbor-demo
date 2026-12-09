@@ -230,3 +230,11 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
 test("rejects an ME address with an invalid Bech32 checksum before querying the chain", async () => {
   await assert.rejects(verifyMeHubTransfer({ ...base, expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub bech32 address/);
 });
+
+test("ignores a transaction message whose sender checksum is invalid", async () => {
+  const payload = txPayload();
+  payload.tx.body.messages[0].from_address = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv";
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "EXPECTED_MEC_TRANSFER_NOT_FOUND");
+});
