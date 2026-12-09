@@ -18,6 +18,30 @@ function authorized(request, token) {
   for (let i = 0; i < length; i++) diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
   return diff === 0;
 }
+async function readJsonLimited(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new SyntaxError("invalid_json");
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new RangeError("request_too_large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -218,10 +242,14 @@ export default {
         ledger.payoutRecipientReady && ledger.mecSenderReady &&
         ledger.orderStateMachineReady && ledger.orderAmountFormatReady;
       if (!ledgerReady) return json({ error: "order_ledger_not_ready" }, 503);
-      const contentLength = Number(request.headers.get("content-length") || 0);
-      if (contentLength > 16_384) return json({ error: "request_too_large" }, 413);
       let input;
-      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      try { input = await readJsonLimited(request, 16_384); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "request_too_large") {
+          return json({ error: "request_too_large" }, 413);
+        }
+        return json({ error: "invalid_json" }, 400);
+      }
       const allowedFields = ["idempotencyKey", "requestedMecBaseUnits", "feeMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress"];
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           Object.keys(input).some((key) => !allowedFields.includes(key)) ||
