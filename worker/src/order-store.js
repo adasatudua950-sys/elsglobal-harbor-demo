@@ -1,5 +1,6 @@
 import { createLockedOrder } from "./order-logic.js";
 import { isValidMeBech32Address } from "./me-address.js";
+import { verifyBep20PayoutReceipt } from "./bsc-receipt-verifier.js";
 
 // D1 persistence primitives for the isolated MEC -> USDT flow.
 // The HTTP API deliberately does not call these until a trusted quote source and
@@ -136,25 +137,39 @@ export async function recordPayoutSubmitted(db, { orderId, txHash, amountBaseUni
  * Complete only from the structured result of verifyBep20PayoutReceipt.
  * A caller-supplied boolean is not sufficient proof of an on-chain transfer.
  */
-export async function confirmPayout(db, { orderId, txHash, confirmedAt, receiptVerification }) {
+/**
+ * Complete a payout only after this function independently queries BSC using
+ * the stored transaction hash, amount, and recipient. Caller-supplied "verified"
+ * booleans or receipt objects are never accepted as proof.
+ */
+export async function confirmPayout(db, {
+  orderId, txHash, confirmedAt, rpcUrl, tokenAddress, treasuryAddress,
+  minConfirmations = 12, fetchImpl = fetch
+}) {
   requireDb(db);
-  if (!receiptVerification || receiptVerification.verified !== true) {
-    throw new Error("SUCCESSFUL_BSC_RECEIPT_VERIFICATION_REQUIRED");
+  if (typeof txHash !== "string" || !/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+    throw new TypeError("Invalid BSC payout transaction hash");
   }
   const order = await db.prepare(`
-    SELECT payout_usdt_tx_hash, payout_usdt_base_units, payout_recipient_address
+    SELECT payout_usdt_tx_hash, payout_usdt_base_units, payout_recipient_address, status
     FROM mec_usdt_orders WHERE order_id = ?
   `).bind(orderId).first();
-  if (!order) throw new Error("PAYOUT_NOT_FOUND_OR_NOT_PENDING");
-  if (String(order.payout_usdt_tx_hash || "").toLowerCase() !== String(txHash || "").toLowerCase() ||
-      String(receiptVerification.txHash || "").toLowerCase() !== String(txHash || "").toLowerCase()) {
+  if (!order || order.status !== "PAYOUT_DIPROSES" || !order.payout_usdt_tx_hash) {
+    throw new Error("PAYOUT_NOT_FOUND_OR_NOT_PENDING");
+  }
+  if (String(order.payout_usdt_tx_hash).toLowerCase() !== txHash.toLowerCase()) {
     throw new Error("VERIFIED_PAYOUT_TX_HASH_MISMATCH");
   }
-  if (String(receiptVerification.recipient || "").toLowerCase() !== String(order.payout_recipient_address || "").toLowerCase()) {
-    throw new Error("VERIFIED_PAYOUT_RECIPIENT_MISMATCH");
-  }
-  if (String(receiptVerification.amountBaseUnits || "") !== String(order.payout_usdt_base_units || "")) {
-    throw new Error("VERIFIED_PAYOUT_AMOUNT_MISMATCH");
+
+  const verification = await verifyBep20PayoutReceipt({
+    rpcUrl, txHash,
+    tokenAddress, treasuryAddress,
+    expectedRecipient: order.payout_recipient_address,
+    expectedAmountBaseUnits: String(order.payout_usdt_base_units || ""),
+    minConfirmations, fetchImpl
+  });
+  if (!verification.verified) {
+    throw new Error(`BSC_PAYOUT_NOT_CONFIRMED:${verification.reason}`);
   }
   const result = await db.prepare(`
     UPDATE mec_usdt_orders
@@ -162,5 +177,5 @@ export async function confirmPayout(db, { orderId, txHash, confirmedAt, receiptV
     WHERE order_id = ? AND payout_usdt_tx_hash = ? AND status = 'PAYOUT_DIPROSES'
   `).bind(confirmedAt, confirmedAt, orderId, txHash.toLowerCase()).run();
   if (Number(result.meta?.changes ?? 0) !== 1) throw new Error("PAYOUT_NOT_FOUND_OR_NOT_PENDING");
-  return { confirmed: true, status: "SELESAI" };
+  return { confirmed: true, status: "SELESAI", verification };
 }
