@@ -14,6 +14,7 @@ The public address alone cannot sign transactions.
 This is **not production-ready**:
 - `GET /health` performs read-only checks for the D1 binding, official ME Hub Mainnet REST node identity, and (when `BSC_RPC_URL` is configured) the pinned BSC payout token and treasury balance.
 - BSC health inspection is strictly read-only. It verifies chain ID 56, contract bytecode, exact expected symbol `USDT`, exact expected decimals `18`, and reads the configured treasury's token balance. The exact contract address is pinned in Worker code. A symbol/decimals match alone is not proof of issuer or redemption.
+- `BSC_RPC_URL` is configured to BNB Chain's documented public BSC Mainnet JSON-RPC endpoint `https://bsc-dataseed.bnbchain.org` for read-only `eth_chainId`, `eth_getCode`, and `eth_call` checks. BNB Chain documents a 10,000 requests / 5-minute limit for public endpoints and notes `eth_getLogs` is disabled there; this Worker does not use `eth_getLogs`. A dedicated provider may be preferable for production reliability.
 - `POST /v1/orders` intentionally returns HTTP 503.
 - Dedicated D1 binding is configured in `wrangler.toml`.
 - The base `mec_usdt_orders` table was created in the dedicated Cloudflare D1 database.
