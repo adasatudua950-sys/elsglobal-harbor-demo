@@ -24,7 +24,13 @@ function requireDb(db) {
 }
 
 function rowMatchesOrder(row, order) {
-  return IMMUTABLE_FIELDS.every((field) =>
+  // orderId and quoteCreatedAt are generated per attempt. A retry with the same
+  // idempotency key and same business inputs must return the first persisted
+  // quote rather than conflict merely because a new ID/time was generated.
+  const retryStableFields = IMMUTABLE_FIELDS.filter(
+    (field) => field !== "orderId" && field !== "quoteCreatedAt"
+  );
+  return retryStableFields.every((field) =>
     String(row[FIELD_COLUMNS[field]]) === String(order[field])
   );
 }
