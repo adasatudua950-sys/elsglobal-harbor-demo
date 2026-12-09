@@ -179,3 +179,36 @@ test("rejects an unencrypted HTTP mainnet endpoint", async () => {
     /must use HTTPS/
   );
 });
+
+
+test("verifies the supplied real ME Mainnet transaction structure and exact ElsGlobal recipient", async () => {
+  const realHash = "9CF43027A1888084E1B3C35F5C41295C59B3A444AE57A205B8DF068C8EFBA873";
+  const realPayload = {
+    tx: {
+      body: {
+        messages: [{
+          "@type": "/cosmos.bank.v1beta1.MsgSend",
+          from_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+          to_address: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+          amount: [{ denom: "umec", amount: "2052818" }]
+        }]
+      }
+    },
+    tx_response: { code: 0, txhash: realHash, height: "16457707" }
+  };
+  const result = await verifyMeHubTransfer({
+    restUrl: "https://hub-api.me-network.me",
+    txHash: realHash,
+    expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+    expectedAmountBaseUnits: "2052818",
+    expectedDenom: "umec",
+    fetchImpl: mockFetch(realPayload)
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.reason, "VERIFIED");
+  assert.equal(result.sender, "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt");
+  assert.equal(result.recipient, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
+  assert.equal(result.amountBaseUnits, "2052818");
+  assert.equal(result.denom, "umec");
+  assert.equal(result.height, "16457707");
+});
