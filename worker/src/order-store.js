@@ -5,6 +5,7 @@
 const FIELD_COLUMNS = {
   orderId: "order_id",
   payoutRecipientAddress: "payout_recipient_address",
+  expectedMeSenderAddress: "expected_me_sender_address",
   requestedMecBaseUnits: "requested_mec_base_units",
   feeMecBaseUnits: "fee_mec_base_units",
   expectedTotalMecBaseUnits: "expected_total_mec_base_units",
@@ -30,19 +31,22 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
   if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
     throw new TypeError("idempotencyKey must contain 12 to 128 characters");
   }
+  if (!/^me1[a-z0-9]{10,}$/.test(String(order?.expectedMeSenderAddress || ""))) {
+    throw new TypeError("expectedMeSenderAddress must be a valid ME Hub address");
+  }
   if (!/^0x[a-fA-F0-9]{40}$/.test(String(order?.payoutRecipientAddress || ""))) {
     throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
   }
 
   const inserted = await db.prepare(`
     INSERT INTO mec_usdt_orders (
-      order_id, idempotency_key, payout_recipient_address, requested_mec_base_units, fee_mec_base_units,
+      order_id, idempotency_key, payout_recipient_address, expected_me_sender_address, requested_mec_base_units, fee_mec_base_units,
       expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
       quote_created_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(idempotency_key) DO NOTHING
   `).bind(
-    order.orderId, idempotencyKey, order.payoutRecipientAddress, order.requestedMecBaseUnits,
+    order.orderId, idempotencyKey, order.payoutRecipientAddress, order.expectedMeSenderAddress, order.requestedMecBaseUnits,
     order.feeMecBaseUnits, order.expectedTotalMecBaseUnits,
     order.lockedUsdtBaseUnits, order.lockedRate, order.quoteCreatedAt, now, now
   ).run();
@@ -73,9 +77,12 @@ export async function recordIncomingTransfer(db, {
     throw new TypeError("actualMecBaseUnits must be an integer string");
   }
   const order = await db.prepare(
-    "SELECT expected_total_mec_base_units FROM mec_usdt_orders WHERE order_id = ?"
+    "SELECT expected_total_mec_base_units, expected_me_sender_address FROM mec_usdt_orders WHERE order_id = ?"
   ).bind(orderId).first();
   if (!order) throw new Error("ORDER_NOT_FOUND");
+  if (String(order.expected_me_sender_address || "").toLowerCase() !== sender.trim().toLowerCase()) {
+    throw new Error("INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER");
+  }
   const actual = BigInt(String(actualMecBaseUnits));
   const required = BigInt(String(order.expected_total_mec_base_units));
   if (status === "TERVERIFIKASI" && actual !== required) {
