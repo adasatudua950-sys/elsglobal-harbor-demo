@@ -67,7 +67,8 @@ function fakeDb() {
             if (sql.includes("payout_usdt_tx_hash")) return {
               payout_usdt_tx_hash: row.payout_usdt_tx_hash,
               payout_usdt_base_units: row.payout_usdt_base_units,
-              payout_recipient_address: row.payout_recipient_address
+              payout_recipient_address: row.payout_recipient_address,
+              status: row.status
             };
             return { expected_total_mec_base_units: row.expected_total_mec_base_units, expected_me_sender_address: row.expected_me_sender_address };
           }
