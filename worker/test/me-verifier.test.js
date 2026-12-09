@@ -32,12 +32,29 @@ function mockFetch(payload, status = 200, network = "me-chain") {
 }
 
 const base = {
-  restUrl: "https://me-mainnet-rest.example",
+  restUrl: "https://hub-api.me-network.me",
   txHash: hash,
   expectedRecipient: "me1merchant",
   expectedAmountBaseUnits: "1040000",
   fetchImpl: mockFetch(txPayload())
 };
+
+test("uses the official HTTPS ME Hub Mainnet REST endpoint and standard Cosmos routes", async () => {
+  const requested = [];
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: async (url) => {
+      requested.push(url);
+      if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+        return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+      }
+      return { ok: true, status: 200, json: async () => txPayload() };
+    }
+  });
+  assert.equal(result.verified, true);
+  assert.equal(requested[0], "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
+  assert.equal(requested[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
+});
 
 test("accepts successful exact MEC transfer to configured recipient", async () => {
   const result = await verifyMeHubTransfer(base);
