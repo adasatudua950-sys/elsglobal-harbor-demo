@@ -1462,10 +1462,9 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
-// Alur pengiriman ke wallet mainnet diarahkan mengikuti alur testnet (RPC/REST/Explorer Testnet),
-// namun alamat merchant mainnet & QR mainnet tetap dipertahankan.
+// Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
 function usesTestnetFlowForContext_(isMainnetCtx) {
-  return true;
+  return !Boolean(isMainnetCtx);
 }
 
 function getMainnetExplorerTxUrl(rawHash) {
