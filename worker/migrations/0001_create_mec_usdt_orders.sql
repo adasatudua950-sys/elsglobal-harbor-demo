@@ -1,13 +1,11 @@
 -- Dedicated MEC -> USDT order ledger. No PPOB tables or data are touched.
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS mec_usdt_orders (
   order_id TEXT PRIMARY KEY,
   idempotency_key TEXT NOT NULL UNIQUE,
-  requested_mec_base_units TEXT NOT NULL CHECK (requested_mec_base_units GLOB '[0-9]*' AND requested_mec_base_units <> ''),
-  fee_mec_base_units TEXT NOT NULL CHECK (fee_mec_base_units GLOB '[0-9]*' AND fee_mec_base_units <> ''),
-  expected_total_mec_base_units TEXT NOT NULL CHECK (expected_total_mec_base_units GLOB '[0-9]*' AND expected_total_mec_base_units <> ''),
-  locked_usdt_base_units TEXT NOT NULL CHECK (locked_usdt_base_units GLOB '[0-9]*' AND locked_usdt_base_units <> ''),
+  requested_mec_base_units TEXT NOT NULL CHECK (requested_mec_base_units <> '' AND requested_mec_base_units NOT GLOB '*[^0-9]*'),
+  fee_mec_base_units TEXT NOT NULL CHECK (fee_mec_base_units <> '' AND fee_mec_base_units NOT GLOB '*[^0-9]*'),
+  expected_total_mec_base_units TEXT NOT NULL CHECK (expected_total_mec_base_units <> '' AND expected_total_mec_base_units NOT GLOB '*[^0-9]*'),
+  locked_usdt_base_units TEXT NOT NULL CHECK (locked_usdt_base_units <> '' AND locked_usdt_base_units NOT GLOB '*[^0-9]*'),
   locked_rate TEXT NOT NULL,
   quote_created_at TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'MENUNGGU_PEMBAYARAN'
@@ -26,6 +24,5 @@ CREATE TABLE IF NOT EXISTS mec_usdt_orders (
 
 CREATE INDEX IF NOT EXISTS idx_mec_usdt_orders_status_created
   ON mec_usdt_orders(status, created_at);
-
 CREATE INDEX IF NOT EXISTS idx_mec_usdt_orders_created
   ON mec_usdt_orders(created_at DESC);
