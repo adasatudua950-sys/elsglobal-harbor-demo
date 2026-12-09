@@ -46,3 +46,39 @@ test("preflight request returns CORS headers", async () => {
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
 });
+
+test("health endpoint checks official ME Hub HTTPS node identity without enabling execution", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/health"), {
+    DB: {},
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async (url) => {
+      assert.equal(url, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ default_node_info: { network: "me-chain" } })
+      };
+    }
+  });
+  const body = await response.json();
+  assert.equal(body.me_mainnet_api.ready, true);
+  assert.equal(body.me_mainnet_api.network, "me-chain");
+  assert.equal(body.live_verification, false);
+  assert.equal(body.payout_enabled, false);
+});
+
+test("health endpoint fails closed when ME Hub reports a different network", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/health"), {
+    DB: {},
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ default_node_info: { network: "mechain_400-1" } })
+    })
+  });
+  const body = await response.json();
+  assert.equal(body.me_mainnet_api.ready, false);
+  assert.equal(body.me_mainnet_api.reason, "wrong_network");
+  assert.equal(body.payout_enabled, false);
+});
