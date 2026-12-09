@@ -2173,47 +2173,40 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   const netScope = isMainnetCtx ? "mainnet" : "testnet";
 
   if (!clean) {
-    return {
-      ok: false,
-      reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet")
-    };
+    return { ok: false, reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet") };
   }
 
   if (isValidSimulatedTestnetHash(clean)) {
-    return {
-      ok: true,
-      simulated: true,
-      txHash: clean.toUpperCase(),
-      sender: "",
-      recipient: "",
-      amountMec: ""
-    };
+    if (isMainnetCtx) return { ok: false, reason: t("verifyErrFormat") };
+    return { ok: true, simulated: true, txHash: clean.toUpperCase(), sender: "", recipient: "", amountMec: "" };
   }
 
   const hex64 = extractHex64Hash(clean);
-  if (!hex64) {
-    return {
-      ok: false,
-      reason: t("verifyErrFormat")
-    };
-  }
+  if (!hex64) return { ok: false, reason: t("verifyErrFormat") };
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
   const chainRes = await querySingleTxUnified(hex64, isMainnetCtx);
 
   if (chainRes && chainRes.found) {
-    if (!chainRes.success) {
-      return {
-        ok: false,
-        reason: t("verifyErrChainError")
-      };
-    }
+    if (!chainRes.success) return { ok: false, reason: t("verifyErrChainError") };
     const parsed = parseTransferFromTxPayload(chainRes.tx, chainRes.txResponse, ctx.targetAddresses);
+
+    // A Mainnet PPOB payment must be a MEC transfer to ElsGlobal's Mainnet address.
+    if (isMainnetCtx && (
+      !parsed ||
+      String(parsed.recipient || "").toLowerCase() !== LOCKED_MERCHANT_ADDRESS.toLowerCase() ||
+      !parsed.amountMec
+    )) {
+      return { ok: false, reason: "MAINNET_TRANSFER_MISMATCH" };
+    }
+
     return {
       ok: true,
       simulated: false,
       txHash: hex64,
-      explorerUrl: getMainnetExplorerTxUrl(hex64),
+      explorerUrl: isMainnetCtx
+        ? getMainnetExplorerTxUrl(hex64)
+        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2222,7 +2215,9 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
 
   return {
     ok: false,
-    reason: `${t("verifyErrNotFound")} (${netScope})`
+    reason: isMainnetCtx
+      ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
+      : `${t("verifyErrNotFound")} (${netScope})`
   };
 }
 
@@ -3851,16 +3846,19 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  const isMainnetTx = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
-  const networkScope = isMainnetTx ? "mainnet" : "testnet";
-  // Pertahankan alamat wallet mainnet pada konteks pengiriman wallet mainnet
-  const merchant = getMerchantAddressForContext(isMainnetTx);
+  // Semua pesanan PPOB menerima MEC Mainnet, terlepas dari tab Web3 yang sedang dipilih.
+  const isPpobOrder = !isStablecoinMode;
+  const isMainnetTx = isPpobOrder || activePaymentMethod === "mepass"
+    ? true
+    : isMainnetModeGlobal();
+  let networkScope = isMainnetTx ? "mainnet" : "testnet";
+  let merchant = getMerchantAddressForContext(isMainnetTx);
   const txHash = normalizeTxHashInput(getResolvedTxHash());
 
   if (!txHash) {
     showElsAlert(
       t("missingHashTitle"),
-      t("missingHashTestnet"),
+      isMainnetTx ? t("missingHashMainnet") : t("missingHashTestnet"),
       {
         type: "warning",
         okLabel: t("modalFillHashBtn"),
@@ -3880,7 +3878,7 @@ async function processPayment() {
   if (!isValidHashForNetwork(txHash, isMainnetTx)) {
     showElsAlert(
       t("invalidHashTitle"),
-      t("invalidHashTestnet"),
+      isMainnetTx ? t("invalidHashMainnet") : t("invalidHashTestnet"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
@@ -3906,8 +3904,33 @@ async function processPayment() {
   payBtn.disabled = true;
   payBtn.textContent = t("verifyingHashBtn");
 
-  // Jalankan verifikasi menggunakan alur testnet
-  const verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
+  // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
+  let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  let pendingMainnetVerification = false;
+  const verifyReason = String((verifyRes && verifyRes.reason) || "");
+  if (
+    isPpobOrder &&
+    isMainnetTx &&
+    (!verifyRes || !verifyRes.ok) &&
+    isValidRealBlockchainTxHash(txHash) &&
+    !verifyReason.includes(t("verifyErrChainError")) &&
+    !verifyReason.includes("MAINNET_TRANSFER_MISMATCH")
+  ) {
+    pendingMainnetVerification = true;
+    verifyRes = {
+      ok: true,
+      verified: false,
+      pendingMainnetVerification: true,
+      simulated: false,
+      network: "mainnet",
+      chainId: LOCKED_MAINNET_CHAIN_ID,
+      txHash: extractHex64Hash(txHash),
+      sender: "",
+      recipient: LOCKED_MERCHANT_ADDRESS,
+      amountMec: ""
+    };
+  }
   if (!verifyRes || !verifyRes.ok) {
     payBtn.disabled = false;
     payBtn.textContent = defaultBtnLabel;
@@ -3919,6 +3942,10 @@ async function processPayment() {
     return;
   }
 
+  if (verifyRes.network) {
+    networkScope = verifyRes.network;
+    merchant = getMerchantAddressForContext(networkScope === "mainnet");
+  }
   const isSimulatedTx = Boolean(verifyRes.simulated);
   if (verifyRes.sender && !detectedSenderAddress) {
     detectedSenderAddress = verifyRes.sender;
@@ -3934,8 +3961,10 @@ async function processPayment() {
       : `${trackPrefix} — Testnet`)
   : "ME Pass QR / Mainnet Wallet";
 
-  let cleanActualSentMec = verifyRes.amountMec || txHashState.actualMecAmount || "";
-  if (!cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
+  let cleanActualSentMec = pendingMainnetVerification
+    ? ""
+    : (verifyRes.amountMec || txHashState.actualMecAmount || "");
+  if (!pendingMainnetVerification && !cleanActualSentMec && txHash && isValidRealBlockchainTxHash(txHash)) {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
@@ -3955,7 +3984,9 @@ async function processPayment() {
   }
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
-  const explorerTxUrl = getMainnetExplorerTxUrl(normalizedTxHash);
+  const explorerTxUrl = isMainnetTx
+    ? getMainnetExplorerTxUrl(normalizedTxHash)
+    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
 
   const sheetsPayload = {
     orderId,
@@ -3978,9 +4009,11 @@ async function processPayment() {
     senderAddress: verifyRes.sender || detectedSenderAddress || "",
     method: methodLabel,
     network: networkScope,
-    flowMode: "testnet_flow",
-    chainId: LOCKED_CHAIN_ID,
+    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
     isSimulated: isSimulatedTx,
+    verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
+    isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
     walletAddress: connectedAccount || "",
@@ -4007,15 +4040,19 @@ async function processPayment() {
     senderAddress: sheetsPayload.senderAddress,
     methodLabel,
     network: networkScope,
-    flowMode: "testnet_flow",
+    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
     explorerUrl: explorerTxUrl,
-    orderStatus: "MENUNGGU_VERIFIKASI",
+    orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI",
+    verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
+    isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
-    syncText: sheetResult.sent ? t("syncQueue") : t("syncLocal"),
+    syncText: pendingMainnetVerification
+      ? (currentLang === "en" ? "Hash recorded — awaiting admin review" : "Hash tercatat — menunggu pemeriksaan admin")
+      : (sheetResult.sent ? t("syncQueue") : t("syncLocal")),
     timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
   };
 
