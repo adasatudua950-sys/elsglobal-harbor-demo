@@ -10,6 +10,7 @@ import {
 const orderInput = {
   orderId: "ORD-TEST-001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
+  expectedMeSenderAddress: "me1customeraddress1234567890",
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -17,12 +18,12 @@ const orderInput = {
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
-const expected = { chainId: "me-mainnet", assetId: "umec", recipient: "me1treasury" };
+const expected = { chainId: "me-mainnet", assetId: "umec", recipient: "me1treasury", sender: "me1customeraddress1234567890" };
 const tx = {
   chainId: "me-mainnet",
   assetId: "uMEC",
   recipient: "me1treasury",
-  sender: "me1customer",
+  sender: "me1customeraddress1234567890",
   amountBaseUnits: "1040000",
   success: true
 };
@@ -121,4 +122,18 @@ test("quote calculation rejects missing, negative, zero or malformed inputs", ()
   assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1000000", priceCents: 1007 }));
   assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1.0", feeMecBaseUnits: "0", priceCents: 1007 }));
   assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1000000", feeMecBaseUnits: "0", priceCents: 0 }));
+});
+
+test("rejects a valid MEC transfer submitted by a different ME wallet", () => {
+  const order = createLockedOrder(orderInput);
+  const result = assessIncomingTransfer(order, { ...tx, sender: "me1someoneelseaddress12345" }, expected);
+  assert.equal(result.status, "PERLU_PENINJAUAN");
+  assert.equal(result.eligibleForPayout, false);
+});
+
+test("order requires a valid ME Hub sender address", () => {
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, expectedMeSenderAddress: "0x1234" }),
+    /valid ME Hub address/
+  );
 });
