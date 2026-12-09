@@ -137,3 +137,98 @@ test("public order creation remains disabled and does not write to D1", async ()
   assert.equal(body.error, "execution_not_configured");
   assert.equal(touched, false);
 });
+
+
+test("public price endpoint returns the stored manual reference price", async () => {
+  const DB = {
+    prepare(sql) {
+      assert.match(sql, /SELECT id, price_cents, next_change_at, version/);
+      return {
+        async first() {
+          return {
+            id: 1,
+            price_cents: 1007,
+            next_change_at: "2099-01-01T00:00:00.000Z",
+            version: 1
+          };
+        }
+      };
+    },
+    async batch() { throw new Error("No update expected before next UTC midnight"); }
+  };
+  const response = await worker.fetch(request("/v1/price"), { DB });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.currency_pair, "MEC/USDT");
+  assert.equal(body.source, "ELSGLOBAL_MANUAL_REFERENCE");
+  assert.equal(body.priceUsd, "$10.07");
+  assert.equal(body.nextChangeAt, "2099-01-01T00:00:00.000Z");
+});
+
+test("manual price endpoint rejects requests without admin bearer token", async () => {
+  let touched = false;
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ priceUsd: "10.08" })
+  }), { DB });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(touched, false);
+});
+
+test("manual price endpoint updates the price only with a valid admin token", async () => {
+  const token = "P".repeat(40);
+  const statements = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          statements.push({ sql, values });
+          return this;
+        },
+        async first() {
+          assert.match(sql, /SELECT version FROM mec_usdt_price_settings/);
+          return { version: 1 };
+        }
+      };
+    },
+    async batch(items) {
+      assert.equal(items.length, 2);
+      return [{ meta: { changes: 1 } }, { meta: { changes: 1 } }];
+    }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ priceUsd: "10.08" })
+  }), { DB, PRICE_ADMIN_TOKEN: token });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.updated, true);
+  assert.equal(body.priceUsd, "$10.08");
+  assert.equal(body.nextChangeAt.endsWith("T00:00:00.000Z"), true);
+  assert.equal(statements.length, 2);
+  assert.equal(statements[0].values[0], 1008);
+  assert.equal(statements[0].values[2], 2);
+});
+
+test("manual price endpoint rejects malformed price without touching D1", async () => {
+  const token = "P".repeat(40);
+  let touched = false;
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ priceUsd: "10.8" })
+  }), { DB, PRICE_ADMIN_TOKEN: token });
+  assert.equal(response.status, 400);
+  assert.equal(touched, false);
+});
