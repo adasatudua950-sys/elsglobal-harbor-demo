@@ -74,11 +74,14 @@ export async function recordIncomingTransfer(db, {
   if (!order) throw new Error("ORDER_NOT_FOUND");
   const actual = BigInt(String(actualMecBaseUnits));
   const required = BigInt(String(order.expected_total_mec_base_units));
-  if (status === "TERVERIFIKASI" && actual < required) {
-    throw new Error("VERIFIED_STATUS_REQUIRES_FULL_MEC_AMOUNT");
+  if (status === "TERVERIFIKASI" && actual !== required) {
+    throw new Error("VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT");
   }
   if (status === "JUMLAH_KURANG" && actual >= required) {
     throw new Error("UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT");
+  }
+  if (status === "PERLU_PENINJAUAN" && actual <= required) {
+    throw new Error("REVIEW_STATUS_REQUIRES_OVERPAYMENT");
   }
   const result = await db.prepare(`
     UPDATE mec_usdt_orders
