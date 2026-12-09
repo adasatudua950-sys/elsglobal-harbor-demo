@@ -6,18 +6,19 @@ const hash = "0x" + "a".repeat(64);
 const token = "0x1111111111111111111111111111111111111111";
 const treasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const recipient = "0x2222222222222222222222222222222222222222";
+const otherSender = "0x3333333333333333333333333333333333333333";
 const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const topicAddress = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 const amount = 10070000n;
 
-function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, value = amount, txHash = hash } = {}) {
+function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash } = {}) {
   const receipt = {
     transactionHash: txHash,
     status,
     blockNumber: "0x64",
     logs: [{
       address: token,
-      topics: [transferTopic, topicAddress(treasury), topicAddress(recipient)],
+      topics: [transferTopic, topicAddress(logSender), topicAddress(recipient)],
       data: "0x" + BigInt(value).toString(16).padStart(64, "0")
     }]
   };
@@ -44,12 +45,22 @@ const base = {
   fetchImpl: mockRpc()
 };
 
-test("confirms matching successful BEP-20 transfer after required confirmations", async () => {
+test("confirms matching successful treasury-to-recipient BEP-20 transfer after required confirmations", async () => {
   const result = await verifyBep20PayoutReceipt(base);
   assert.equal(result.verified, true);
   assert.equal(result.reason, "PAYOUT_CONFIRMED");
   assert.equal(result.amountBaseUnits, amount.toString());
   assert.equal(result.confirmations, "13");
+  assert.equal(result.sender.toLowerCase(), treasury.toLowerCase());
+});
+
+test("rejects a token Transfer log whose sender is not the treasury", async () => {
+  const result = await verifyBep20PayoutReceipt({
+    ...base,
+    fetchImpl: mockRpc({ logSender: otherSender })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "EXPECTED_TREASURY_TOKEN_TRANSFER_NOT_FOUND");
 });
 
 test("does not confirm a payout while confirmations are pending", async () => {
