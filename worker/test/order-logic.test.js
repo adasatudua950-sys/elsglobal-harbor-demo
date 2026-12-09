@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createLockedOrder,
+  calculateMecUsdtQuote,
   assessIncomingTransfer,
   isDuplicateTxHash
 } from "../src/order-logic.js";
@@ -87,4 +88,37 @@ test("order rejects an invalid BEP-20 payout recipient address", () => {
     () => createLockedOrder({ ...orderInput, payoutRecipientAddress: "me1not-bep20" }),
     /valid BEP-20 address/
   );
+});
+
+test("calculates exact USDT base units from locked MEC rate without floating point", () => {
+  const quote = calculateMecUsdtQuote({
+    requestedMecBaseUnits: "1000000",
+    feeMecBaseUnits: "0",
+    priceCents: 1007
+  });
+  assert.deepEqual(quote, {
+    requestedMecBaseUnits: "1000000",
+    feeMecBaseUnits: "0",
+    expectedTotalMecBaseUnits: "1000000",
+    lockedUsdtBaseUnits: "10070000000000000000",
+    lockedRate: "10.07"
+  });
+});
+
+test("adds an explicit MEC fee to the deposit requirement but not to seller payout", () => {
+  const quote = calculateMecUsdtQuote({
+    requestedMecBaseUnits: "1000000",
+    feeMecBaseUnits: "40000",
+    priceCents: 1008
+  });
+  assert.equal(quote.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(quote.lockedUsdtBaseUnits, "10080000000000000000");
+  assert.equal(quote.lockedRate, "10.08");
+});
+
+test("quote calculation rejects missing, negative, zero or malformed inputs", () => {
+  assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "0", feeMecBaseUnits: "0", priceCents: 1007 }));
+  assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1000000", priceCents: 1007 }));
+  assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1.0", feeMecBaseUnits: "0", priceCents: 1007 }));
+  assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1000000", feeMecBaseUnits: "0", priceCents: 0 }));
 });
