@@ -148,13 +148,13 @@ test("authorized MEC verification checks Mainnet transfer and records exact paym
   assert.equal(body.amountBaseUnits, amount);
 });
 
-test("public order creation remains disabled and does not write to D1", async () => {
+test("order creation requires its server-side bearer token before touching D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
   const response = await worker.fetch(request("/v1/orders", "POST"), { DB });
   const body = await response.json();
-  assert.equal(response.status, 503);
-  assert.equal(body.error, "execution_not_configured");
+  assert.equal(response.status, 401);
+  assert.equal(body.error, "unauthorized");
   assert.equal(touched, false);
 });
 
