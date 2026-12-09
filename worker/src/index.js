@@ -37,6 +37,7 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
+    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     const payload = await response.json();
     const network = payload.default_node_info?.network || null;
