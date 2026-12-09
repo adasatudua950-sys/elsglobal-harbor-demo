@@ -34,7 +34,7 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const response = await fetchImpl(
-      `${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
+      `${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
       { headers: { accept: "application/json" } }
     );
     if (!response.ok) {
@@ -62,7 +62,8 @@ async function inspectBsc(env) {
     const result = await inspectBep20TreasuryToken({
       rpcUrl: env.BSC_RPC_URL,
       tokenAddress: BSC_USDT_CONTRACT,
-      treasuryAddress: TREASURY_BSC_ADDRESS
+      treasuryAddress: TREASURY_BSC_ADDRESS,
+      fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
     });
     return { configured: true, ready: true, ...result };
   } catch (error) {
