@@ -99,16 +99,27 @@ export async function recordIncomingTransfer(db, {
   if (status === "PERLU_PENINJAUAN" && actual <= required) {
     throw new Error("REVIEW_STATUS_REQUIRES_OVERPAYMENT");
   }
-  const result = await db.prepare(`
-    UPDATE mec_usdt_orders
-    SET incoming_mec_tx_hash = ?, incoming_sender = ?, actual_mec_base_units = ?,
-        incoming_verified_at = ?, status = ?, updated_at = ?
-    WHERE order_id = ? AND incoming_mec_tx_hash IS NULL
-      AND status IN ('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI')
-  `).bind(
-    txHash.toUpperCase(), sender.trim(), String(actualMecBaseUnits), verifiedAt,
-    status, verifiedAt, orderId
-  ).run();
+  let result;
+  try {
+    result = await db.prepare(`
+      UPDATE mec_usdt_orders
+      SET incoming_mec_tx_hash = ?, incoming_sender = ?, actual_mec_base_units = ?,
+          incoming_verified_at = ?, status = ?, updated_at = ?
+      WHERE order_id = ? AND incoming_mec_tx_hash IS NULL
+        AND status IN ('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI')
+    `).bind(
+      txHash.toUpperCase(), sender.trim(), String(actualMecBaseUnits), verifiedAt,
+      status, verifiedAt, orderId
+    ).run();
+  } catch (error) {
+    // D1 UNIQUE constraints are the final race-safe guard if two orders submit
+    // the same MEC TxHash concurrently. Normalize only this known constraint.
+    const message = error instanceof Error ? error.message : String(error);
+    if (/UNIQUE constraint failed: mec_usdt_orders\\.incoming_mec_tx_hash/i.test(message)) {
+      throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+    }
+    throw error;
+  }
   if (Number(result.meta?.changes ?? 0) !== 1) {
     throw new Error("ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED");
   }
