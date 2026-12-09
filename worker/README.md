@@ -15,8 +15,9 @@ This is **not production-ready**:
 - `GET /health` performs a read-only check for the D1 binding and order table.
 - `POST /v1/orders` intentionally returns HTTP 503.
 - Dedicated D1 binding is configured in `wrangler.toml`.
-- The base `mec_usdt_orders` table has been created manually in Cloudflare D1 Console.
-- Migration `0002_enforce_order_invariants.sql` still needs to be applied to add database-level validation and immutable quote guards.
+- The base `mec_usdt_orders` table was created in the dedicated Cloudflare D1 database.
+- The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
+- The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
 - No signer, live MEC verifier, or token transfer is configured.
 - It cannot accept a live order or send USDT.
 
@@ -27,9 +28,9 @@ bound as `DB`. It is separate from all PPOB databases.
 
 The base ledger stores immutable quote fields, incoming MEC TxID/actual amount,
 and outgoing BSC payout TxID/amount separately. Unique constraints protect the
-idempotency key and both transaction hashes. Migration 0002 adds database
-triggers to validate allowed statuses and integer base-unit amounts, and to
-reject changes to the locked quote snapshot.
+idempotency key and both transaction hashes. The manually verified triggers
+validate allowed statuses and integer base-unit amounts, and reject changes to
+the locked quote snapshot.
 
 `src/order-store.js` provides tested D1 persistence primitives:
 - create-once immutable order snapshots and idempotency conflict detection;
@@ -39,26 +40,26 @@ reject changes to the locked quote snapshot.
 
 These primitives are not wired to public order-creation routes. The Worker
 health endpoint only checks whether the bound D1 database contains the table.
-Tests use a D1-compatible mock.
 
 ## Critical blockers before real orders
 
-1. Apply migration `0002_enforce_order_invariants.sql` to the dedicated D1
-   database. Migration 0001 uses `CREATE TABLE IF NOT EXISTS`, so it will not
-   retrofit constraints onto a table created manually in the Dashboard.
-2. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
-   live network response before authorizing deposits. The official SDK exposes
-   the standard Cosmos transaction query path, but does not establish a
-   confirmed HTTPS mainnet host. The Worker intentionally rejects HTTP.
-3. Add a trusted server-side quote source; the browser must never choose or
+1. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
+   live network response before authorizing deposits. The official SDK
+   documents the standard Cosmos transaction query path
+   `/cosmos/tx/v1beta1/txs/{hash}`, but the currently published developer
+   documentation identifies the mainnet chain ID (`me-chain`) and explorer
+   without publishing a confirmed mainnet REST HTTPS host. A previously found
+   legacy source-code address, `http://118.175.0.247:11317`, is plain HTTP and
+   is deliberately rejected by the Worker; it is not approved for production.
+2. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
-4. Independently verify the exact BEP-20 stablecoin contract in the treasury
+3. Independently verify the exact BEP-20 stablecoin contract in the treasury
    and accepted by intended recipients. A token symbol is not issuer proof.
-5. Implement a secure BSC signer, balance/gas checks, payout limits, and
+4. Implement a secure BSC signer, balance/gas checks, payout limits, and
    duplicate-send protection. Verify its derived address equals the treasury.
    Store signing material only as a Cloudflare Worker secret, never GitHub,
    browser code, reports, or chat. Never request a seed phrase.
-6. Confirm BSC receipts before marking orders complete, and integrate report
+5. Confirm BSC receipts before marking orders complete, and integrate report
    fields only after end-to-end tests.
 
 ## Scope protection
@@ -72,9 +73,10 @@ The official Meta Earth Bridge UI shows historical ME Network → BSC USDT
 transactions, alongside BSC/TRON deposits into ME. This confirms an ME-to-BSC
 USDT bridge direction has been used, but it is not a MEC-to-USDT conversion
 API and does not document a public programmable withdrawal endpoint.
-The official JS SDK documents transaction queries at
-`/cosmos/tx/v1beta1/txs/{hash}`; its public documentation still requires
-an explicitly confirmed mainnet REST host before production verification.
+The official network upgrade announcement dated 2026-11-25 says V2.0.18
+completed and RPC/REST APIs were optimized. This does not, by itself, publish
+or validate a new Mainnet REST host. The Worker therefore continues to fail
+closed until an official HTTPS endpoint is confirmed.
 
 ## Test status
 
