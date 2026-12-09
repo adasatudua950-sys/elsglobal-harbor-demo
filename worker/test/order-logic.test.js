@@ -10,7 +10,7 @@ import {
 const orderInput = {
   orderId: "ORD-TEST-001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
-  expectedMeSenderAddress: "me1customeraddress1234567890",
+  expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -18,12 +18,12 @@ const orderInput = {
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
-const expected = { chainId: "me-mainnet", assetId: "umec", recipient: "me1treasury", sender: "me1customeraddress1234567890" };
+const expected = { chainId: "me-mainnet", assetId: "umec", recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc", sender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt" };
 const tx = {
   chainId: "me-mainnet",
   assetId: "uMEC",
-  recipient: "me1treasury",
-  sender: "me1customeraddress1234567890",
+  recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+  sender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   amountBaseUnits: "1040000",
   success: true
 };
@@ -62,7 +62,7 @@ test("wrong chain, recipient, asset, or failed tx cannot trigger payout", () => 
   const order = createLockedOrder(orderInput);
   for (const patch of [
     { chainId: "wrong-chain" },
-    { recipient: "me1wrong" },
+    { recipient: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" },
     { assetId: "other-token" },
     { success: false }
   ]) {
@@ -126,7 +126,7 @@ test("quote calculation rejects missing, negative, zero or malformed inputs", ()
 
 test("rejects a valid MEC transfer submitted by a different ME wallet", () => {
   const order = createLockedOrder(orderInput);
-  const result = assessIncomingTransfer(order, { ...tx, sender: "me1someoneelseaddress12345" }, expected);
+  const result = assessIncomingTransfer(order, { ...tx, sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" }, expected);
   assert.equal(result.status, "PERLU_PENINJAUAN");
   assert.equal(result.eligibleForPayout, false);
 });
@@ -155,3 +155,4 @@ test("locked order rejects zero requested MEC and malformed locked rate", () => 
     /exactly two decimal places/
   );
 });
+\ntest("rejects a ME address with an invalid Bech32 checksum", () => {\n  assert.throws(() => createLockedOrder({ ...orderInput, expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub address/);\n});\n
