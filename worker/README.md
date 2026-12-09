@@ -59,4 +59,4 @@ Run from this directory with `npm test` (Node.js built-in test runner):
 - transaction-hash duplicate comparison is case-insensitive;
 - inconsistent requested amount plus fee is rejected.
 
-These pure rules and tests are an isolated safety layer. They are not yet wired to a live ME Network RPC, persistent database, or BSC signer. The API intentionally remains disabled until those integrations are independently verified.
+These pure rules and ME transaction-verifier tests are an isolated safety layer. The verifier is not yet wired into order processing, and no confirmed mainnet REST base URL, persistent database, or BSC signer is configured. The API intentionally remains disabled until those integrations are independently verified. Tether's current supported-protocol page lists XAUt, but not USDt, for BNB Smart Chain; therefore the exact BEP-20 stablecoin contract held by this treasury must be verified against the wallet and intended exchange/deposit network before payout code is written.
