@@ -113,6 +113,15 @@ test("flags underpayment and preserves actual amount", async () => {
   assert.equal(result.amountBaseUnits, "1770");
 });
 
+test("flags overpayment for manual review instead of authorizing payout", async () => {
+  const payload = txPayload();
+  payload.tx.body.messages[0].amount[0].amount = "1040001";
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "JUMLAH_LEBIH");
+  assert.equal(result.amountBaseUnits, "1040001");
+});
+
 test("rejects a transaction response whose hash differs from the requested hash", async () => {
   const result = await verifyMeHubTransfer({
     ...base,
