@@ -9,15 +9,20 @@ function request(path, method = "GET") {
 test("health reports dedicated D1 table readiness without enabling execution", async () => {
   const DB = {
     prepare(sql) {
-      assert.match(sql, /sqlite_master/);
-      return { bind(...names) {
-        assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
-        return { async all() { return { results: [
-          { name: "mec_usdt_orders" },
-          { name: "mec_usdt_price_settings" },
-          { name: "mec_usdt_price_history" }
-        ] }; } };
-      } };
+      if (sql.includes("sqlite_master")) {
+        return { bind(...names) {
+          assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
+          return { async all() { return { results: [
+            { name: "mec_usdt_orders" },
+            { name: "mec_usdt_price_settings" },
+            { name: "mec_usdt_price_history" }
+          ] }; } };
+        } };
+      }
+      if (sql.includes("PRAGMA table_info")) {
+        return { async all() { return { results: [{ name: "payout_recipient_address" }] }; } };
+      }
+      throw new Error("Unexpected D1 query");
     }
   };
   const response = await worker.fetch(request("/health"), { DB });
