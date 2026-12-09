@@ -168,6 +168,30 @@ test("authenticated order creation locks the server price and idempotent retries
       let values = [];
       return {
         bind(...args) { values = args; return this; },
+        async all() {
+          if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
+            return { results: [
+              { name: "mec_usdt_orders" },
+              { name: "mec_usdt_price_settings" },
+              { name: "mec_usdt_price_history" }
+            ] };
+          }
+          if (sql.includes("PRAGMA table_info")) {
+            return { results: [{ name: "payout_recipient_address" }, { name: "expected_me_sender_address" }] };
+          }
+          if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
+            return { results: [
+              "mec_usdt_orders_initial_state_only",
+              "mec_usdt_orders_valid_status_transition",
+              "mec_usdt_orders_status_requires_evidence",
+              "mec_usdt_orders_incoming_evidence_immutable",
+              "mec_usdt_orders_payout_evidence_immutable",
+              "mec_usdt_orders_amounts_canonical_insert",
+              "mec_usdt_orders_amounts_canonical_update"
+            ].map(name => ({ name })) };
+          }
+          throw new Error("Unexpected schema query");
+        },
         async first() {
           if (sql.includes("mec_usdt_price_settings")) {
             return { id: 1, price_cents: currentPrice, next_change_at: "2099-01-01T00:00:00.000Z", version: 1 };
