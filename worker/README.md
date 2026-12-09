@@ -89,6 +89,7 @@ found in the SDK are not used by this Worker.
 
 The Node.js built-in test suite covers pure order rules, mocked ME verification,
 read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing
-transaction records, and the successful-receipt gate. These tests do not prove
-live mainnet connectivity, real D1 deployment, wallet signing, or token
-transfers. No deployment or live payout is enabled.
+transaction records, and the successful-receipt gate. GitHub Actions run `48398282469`
+completed successfully after the BSC RPC configuration change: **48 tests passed, 0 failed**.
+These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment,
+wallet signing, or token transfers. No deployment or live payout is enabled.
