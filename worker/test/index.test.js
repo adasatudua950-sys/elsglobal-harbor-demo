@@ -50,6 +50,80 @@ test("MEC verification endpoint requires a configured bearer token before touchi
   assert.equal(touched, false);
 });
 
+test("authorized MEC verification checks Mainnet transfer and records exact payment only", async () => {
+  const txHash = "C".repeat(64);
+  const recipient = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
+  const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
+  const amount = "2052818";
+  const DB = {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        async first() {
+          if (sql.includes("SELECT order_id, expected_total_mec_base_units")) {
+            return {
+              order_id: "ORD-REAL-TEST",
+              expected_total_mec_base_units: amount,
+              status: "MENUNGGU_PEMBAYARAN",
+              incoming_mec_tx_hash: null
+            };
+          }
+          if (sql.includes("SELECT expected_total_mec_base_units")) {
+            return { expected_total_mec_base_units: amount };
+          }
+          throw new Error("Unexpected SELECT");
+        },
+        async run() {
+          assert.match(sql, /UPDATE mec_usdt_orders/);
+          assert.equal(values[0], txHash);
+          assert.equal(values[1], sender);
+          assert.equal(values[2], amount);
+          assert.equal(values[4], "TERVERIFIKASI");
+          return { meta: { changes: 1 } };
+        }
+      };
+    }
+  };
+  const ME_MAINNET_FETCH = async (url) => {
+    if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+      return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+    }
+    assert.ok(url.endsWith("/cosmos/tx/v1beta1/txs/" + txHash));
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        tx: { body: { messages: [{
+          "@type": "/cosmos.bank.v1beta1.MsgSend",
+          from_address: sender,
+          to_address: recipient,
+          amount: [{ denom: "umec", amount }]
+        }] } },
+        tx_response: { code: 0, txhash: txHash, height: "16457707" }
+      })
+    };
+  };
+  const token = "T".repeat(40);
+  const response = await worker.fetch(
+    new Request("https://worker.example/v1/orders/ORD-REAL-TEST/verify-mec", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ txHash })
+    }),
+    { DB, ORDER_VERIFY_TOKEN: token, ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.recorded, true);
+  assert.equal(body.status, "TERVERIFIKASI");
+  assert.equal(body.payoutEnabled, false);
+  assert.equal(body.amountBaseUnits, amount);
+});
+
 test("public order creation remains disabled and does not write to D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
