@@ -160,6 +160,42 @@ test("order creation requires its server-side bearer token before touching D1", 
 });
 
 
+test("order creation fails closed when D1 migrations are incomplete", async () => {
+  let writes = 0;
+  const DB = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async all() {
+          if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
+            return { results: [{ name: "mec_usdt_orders" }] };
+          }
+          if (sql.includes("PRAGMA table_info")) return { results: [] };
+          if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) return { results: [] };
+          throw new Error("Unexpected schema query");
+        },
+        async run() { writes++; throw new Error("Must not write"); }
+      };
+    },
+    async batch() { writes++; throw new Error("Must not batch"); }
+  };
+  const token = "R".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({
+      idempotencyKey: "checkout-session-schema-01",
+      requestedMecBaseUnits: "1000000",
+      feeMecBaseUnits: "0",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
+    })
+  }), { DB, ORDER_CREATE_TOKEN: token });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "order_ledger_not_ready" });
+  assert.equal(writes, 0);
+});
+
 test("authenticated order creation locks the server price and idempotent retries retain the first quote", async () => {
   const rows = new Map();
   let currentPrice = 1007;
