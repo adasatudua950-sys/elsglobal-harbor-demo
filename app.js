@@ -2190,13 +2190,18 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
     if (!chainRes.success) return { ok: false, reason: t("verifyErrChainError") };
     const parsed = parseTransferFromTxPayload(chainRes.tx, chainRes.txResponse, ctx.targetAddresses);
 
-    // A Mainnet PPOB payment must be a MEC transfer to ElsGlobal's Mainnet address.
-    if (isMainnetCtx && (
+    // PPOB harus benar-benar masuk ke alamat penerima pada jaringan yang dipilih.
+    // Ini mencegah hash dari jaringan lain atau transfer ke alamat lain dianggap sebagai pembayaran.
+    const expectedRecipient = getMerchantAddressForContext(isMainnetCtx);
+    if (
       !parsed ||
-      String(parsed.recipient || "").toLowerCase() !== LOCKED_MERCHANT_ADDRESS.toLowerCase() ||
+      String(parsed.recipient || "").toLowerCase() !== String(expectedRecipient || "").toLowerCase() ||
       !parsed.amountMec
-    )) {
-      return { ok: false, reason: "MAINNET_TRANSFER_MISMATCH" };
+    ) {
+      return {
+        ok: false,
+        reason: isMainnetCtx ? "MAINNET_TRANSFER_MISMATCH" : "TESTNET_TRANSFER_MISMATCH"
+      };
     }
 
     return {
@@ -3845,9 +3850,10 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  // Semua pesanan PPOB menerima MEC Mainnet, terlepas dari tab Web3 yang sedang dipilih.
+  // ME Pass selalu menggunakan Mainnet. PPOB melalui Web3 mengikuti jaringan
+  // yang dipilih pengguna (Testnet atau Mainnet), agar kedua jalur dapat diuji.
   const isPpobOrder = !isStablecoinMode;
-  const isMainnetTx = isPpobOrder || activePaymentMethod === "mepass"
+  const isMainnetTx = activePaymentMethod === "mepass"
     ? true
     : isMainnetModeGlobal();
   let networkScope = isMainnetTx ? "mainnet" : "testnet";
