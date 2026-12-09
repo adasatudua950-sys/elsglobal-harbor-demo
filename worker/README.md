@@ -6,21 +6,22 @@ This directory is isolated from the static PPOB website. It does not modify
 ## Treasury configuration
 
 The permanent payout wallet on BNB Smart Chain (BEP-20) is
-`0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4`, chain ID `56`.
+`0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`, chain ID `56`.
 The public address alone cannot sign transactions.
 
 ## Current state
 
 This is **not production-ready**:
-- `GET /health` performs a read-only check for the D1 binding and order table.
+- `GET /health` performs read-only checks for the D1 binding, official ME Hub Mainnet REST node identity, and (when `BSC_RPC_URL` is configured) the pinned BSC payout token and treasury balance.
+- BSC health inspection is strictly read-only. It verifies chain ID 56, contract bytecode, exact expected symbol `USDT`, exact expected decimals `18`, and reads the configured treasury's token balance. The exact contract address is pinned in Worker code. A symbol/decimals match alone is not proof of issuer or redemption.
 - `POST /v1/orders` intentionally returns HTTP 503.
 - Dedicated D1 binding is configured in `wrangler.toml`.
 - The base `mec_usdt_orders` table was created in the dedicated Cloudflare D1 database.
 - The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
 - The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
 - The official Meta Earth Developer Support team supplied HTTPS Mainnet endpoints: ME Hub REST `https://hub-api.me-network.me` and RPC `https://hub-rpc.me-network.me`. Both are configured as non-secret Worker vars in `wrangler.toml`. The transaction-hash verifier uses the REST API; RPC is available for a future block-subscription scanner.
-- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub bech32 sender/recipient addresses, and verifies a single matching `MsgSend` of `umec` to the configured receiving address. The `umec` denom is also used by the official Meta Earth JS SDK examples. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
-- Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The web preview used during research could not fetch the endpoint, which is not evidence that the endpoint itself is down. The mocked tests verify request construction and validation behavior only.
+- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub bech32 sender/recipient addresses, and verifies a single matching `MsgSend` of `umec` to the configured receiving address. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
+- Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The mocked tests verify request construction and validation behavior only.
 - No signer or token transfer is configured.
 - `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury sender, token contract, Transfer event recipient/amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
 - It cannot accept a live order or send USDT.
@@ -55,7 +56,7 @@ health endpoint only checks whether the bound D1 database contains the table.
    available.
 2. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
-3. The selected payout asset for the requested BEP-20 route is Binance-Peg BSC-USD, contract `0x55d398326f99059fF775485246999027B3197955`, 18 decimals. This is the commonly used Binance-Peg representation labelled USDT on BNB Smart Chain, not native Tether-issued USD₮. Tether's official supported-protocol page lists XAU₮, but no USD₮ contract for BNB Smart Chain. This choice fits the existing BSC treasury and MetaMask BEP-20 workflow, but recipient wallets/exchanges must accept this exact contract. Clearly label it `USDT (BEP-20, Binance-Peg)` in user-facing instructions; never promise it is Tether-issued USD₮. Before payout, verify the live contract metadata and treasury balance, and test a small transfer to an ElsGlobal-controlled wallet.
+3. The selected payout asset for the requested BEP-20 route is Binance-Peg BSC-USD, contract `0x55d398326f99059fF775485246999027B3197955`, 18 decimals. This is the Binance-Peg representation commonly labelled USDT on BNB Smart Chain, not native Tether-issued USD₮. Tether's official supported-protocol page lists XAU₮, but no USD₮ contract for BNB Smart Chain. This choice fits the existing BSC treasury and MetaMask BEP-20 workflow, but recipient wallets/exchanges must accept this exact contract. Clearly label it `USDT (BEP-20, Binance-Peg)` in user-facing instructions; never promise it is Tether-issued USD₮. Before payout, verify the live contract metadata and treasury balance, and test a small transfer to an ElsGlobal-controlled wallet.
 4. Implement a secure BSC signer, balance/gas checks, payout limits, and
    duplicate-send protection. Verify its derived address equals the treasury.
    Store signing material only as a Cloudflare Worker secret, never GitHub,
