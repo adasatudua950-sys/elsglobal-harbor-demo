@@ -16,6 +16,41 @@ const json = (body, status = 200) =>
     }
   });
 
+async function inspectMeMainnet(env) {
+  const restUrl = env.ME_MAINNET_REST_URL;
+  if (typeof restUrl !== "string" || !restUrl.trim()) {
+    return { configured: false, reachable: false, ready: false, reason: "endpoint_not_configured" };
+  }
+  let endpoint;
+  try { endpoint = new URL(restUrl); } catch {
+    return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" };
+  }
+  if (endpoint.protocol !== "https:") {
+    return { configured: true, reachable: false, ready: false, reason: "https_required" };
+  }
+  try {
+    const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
+    const response = await fetchImpl(
+      `${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
+      { headers: { accept: "application/json" } }
+    );
+    if (!response.ok) {
+      return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
+    }
+    const payload = await response.json();
+    const network = payload.default_node_info?.network || null;
+    return {
+      configured: true,
+      reachable: true,
+      ready: network === "me-chain",
+      network,
+      reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network"
+    };
+  } catch {
+    return { configured: true, reachable: false, ready: false, reason: "endpoint_unreachable" };
+  }
+}
+
 async function inspectD1(db) {
   if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false };
   try {
@@ -45,11 +80,15 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
-      const database = await inspectD1(env.DB);
+      const [database, meMainnet] = await Promise.all([
+        inspectD1(env.DB),
+        inspectMeMainnet(env)
+      ]);
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database,
+        me_mainnet_api: meMainnet,
         payout_network: "BEP-20 (BNB Smart Chain)",
         payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract_candidate: BSC_USDT_CONTRACT_CANDIDATE,
