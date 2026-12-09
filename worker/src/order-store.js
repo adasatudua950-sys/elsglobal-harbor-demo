@@ -1,4 +1,5 @@
 import { createLockedOrder } from "./order-logic.js";
+import { isValidMeBech32Address } from "./me-address.js";
 
 // D1 persistence primitives for the isolated MEC -> USDT flow.
 // The HTTP API deliberately does not call these until a trusted quote source and
@@ -34,7 +35,7 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
   if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
     throw new TypeError("idempotencyKey must contain 12 to 128 characters");
   }
-  if (!/^me1[a-z0-9]{10,}$/.test(String(order?.expectedMeSenderAddress || ""))) {
+  if (!isValidMeBech32Address(order?.expectedMeSenderAddress)) {
     throw new TypeError("expectedMeSenderAddress must be a valid ME Hub address");
   }
   if (!/^0x[a-fA-F0-9]{40}$/.test(String(order?.payoutRecipientAddress || ""))) {
@@ -72,7 +73,7 @@ export async function recordIncomingTransfer(db, {
 }) {
   requireDb(db);
   if (!/^[A-Fa-f0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid incoming MEC transaction hash");
-  if (typeof sender !== "string" || !sender.trim()) throw new TypeError("Incoming MEC sender is required");
+  if (!isValidMeBech32Address(sender)) throw new TypeError("Incoming MEC sender must be a checksum-valid ME Hub address");
   if (!["JUMLAH_KURANG", "PERLU_PENINJAUAN", "TERVERIFIKASI"].includes(status)) {
     throw new TypeError("Incoming transfer status is not allowed");
   }
