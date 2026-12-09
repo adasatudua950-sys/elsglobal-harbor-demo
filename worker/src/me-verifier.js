@@ -24,6 +24,15 @@ export async function verifyMeHubTransfer({
   fetchImpl = fetch
 }) {
   if (!restUrl) fail("ME_MAINNET_REST_URL is not configured");
+  let parsedRestUrl;
+  try {
+    parsedRestUrl = new URL(restUrl);
+  } catch {
+    fail("ME_MAINNET_REST_URL must be a valid HTTPS URL");
+  }
+  if (parsedRestUrl.protocol !== "https:") {
+    fail("ME_MAINNET_REST_URL must use HTTPS; unencrypted RPC responses cannot authorize payouts");
+  }
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
   if (!expectedRecipient) fail("Expected MEC recipient is required");
   if (!UINT.test(String(expectedAmountBaseUnits))) fail("Expected MEC amount must be integer base units");
