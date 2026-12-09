@@ -3974,19 +3974,10 @@ async function processPayment() {
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
-  if (isStablecoinMode && swapMeta) {
-    const onChainMecNum = Number(cleanActualSentMec);
-    const effectiveMec = Number.isFinite(onChainMecNum) && onChainMecNum > 0
-      ? onChainMecNum
-      : verifiedMecAmount;
-    const recalcSwap = calculateStablecoinPayout(effectiveMec, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    swapMeta.swapMecQty = recalcSwap.swapMecQty;
-    swapMeta.networkFeeMec = recalcSwap.networkFeeMec;
-    swapMeta.netStablecoin = recalcSwap.netStablecoin;
-    tokenAmountStr = recalcSwap.mecQty;
-    displayPriceIdrText = `${recalcSwap.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${recalcSwap.swapMecQty} ${sym} Faucet → ${recalcSwap.netStablecoin} ${selectedStablecoinAsset} Faucet (${swapMeta.network})`;
-  }
+  // MEC–USDT/USDC: pertahankan nominal yang dipilih pelanggan.
+  // Jumlah aktual dari blockchain tetap dicatat terpisah pada actualSentMec/sentMec.
+  // Jangan menghitung ulang nominal pesanan dari transfer on-chain karena itu
+  // dapat menimpa jumlah pilihan pelanggan pada laporan.
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
