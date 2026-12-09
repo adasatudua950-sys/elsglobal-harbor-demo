@@ -11,5 +11,6 @@ migrations_dir = "migrations"
 [vars]
 ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
 ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
+BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 
 # Deliberately no wallet keys or production secrets in this file.
