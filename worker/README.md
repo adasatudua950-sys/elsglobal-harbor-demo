@@ -55,7 +55,7 @@ health endpoint only checks whether the bound D1 database contains the table.
    available.
 2. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
-3. Confirm the exact BSC stablecoin accepted by ElsGlobal and recipients. The current candidate `0x55d398326f99059fF775485246999027B3197955` is the Binance-Peg BSC-USD representation commonly used as USDT BEP-20 (18 decimals); it must not be described as native Tether-issued USD₮. Tether's own supported-protocol page currently lists XAU₮, but not a BNB Smart Chain USD₮ contract. The candidate contract and redemption/acceptance model must be explicitly approved before payouts.
+3. The selected payout asset for the requested BEP-20 route is Binance-Peg BSC-USD, contract `0x55d398326f99059fF775485246999027B3197955`, 18 decimals. This is the commonly used Binance-Peg representation labelled USDT on BNB Smart Chain, not native Tether-issued USD₮. Tether's official supported-protocol page lists XAU₮, but no USD₮ contract for BNB Smart Chain. This choice fits the existing BSC treasury and MetaMask BEP-20 workflow, but recipient wallets/exchanges must accept this exact contract. Clearly label it `USDT (BEP-20, Binance-Peg)` in user-facing instructions; never promise it is Tether-issued USD₮. Before payout, verify the live contract metadata and treasury balance, and test a small transfer to an ElsGlobal-controlled wallet.
 4. Implement a secure BSC signer, balance/gas checks, payout limits, and
    duplicate-send protection. Verify its derived address equals the treasury.
    Store signing material only as a Cloudflare Worker secret, never GitHub,
