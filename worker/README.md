@@ -47,3 +47,16 @@ This is **not production-ready yet**:
 
 All work in this branch is confined to the new `worker/` directory. The
 existing website, PPOB logic, and report layout remain untouched.
+
+
+## Isolated rule tests
+
+Run from this directory with `npm test` (Node.js built-in test runner):
+
+- immutable quote snapshot and exact integer-unit arithmetic;
+- underpayment is recorded as `JUMLAH_KURANG` and cannot trigger payout;
+- wrong chain, asset, recipient, or failed transaction cannot trigger payout;
+- transaction-hash duplicate comparison is case-insensitive;
+- inconsistent requested amount plus fee is rejected.
+
+These pure rules and tests are an isolated safety layer. They are not yet wired to a live ME Network RPC, persistent database, or BSC signer. The API intentionally remains disabled until those integrations are independently verified.
