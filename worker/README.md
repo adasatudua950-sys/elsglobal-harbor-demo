@@ -47,18 +47,12 @@ health endpoint only checks whether the bound D1 database contains the table.
 
 ## Critical blockers before real orders
 
-1. The official JS SDK source now confirms the configured Mainnet HUB REST
-   base URL as `http://118.175.0.247:11317`, HUB RPC as
-   `http://118.175.0.247:16657`, and Mainnet Rollup REST as
-   `http://118.175.0.247:23013`. The SDK uses the standard Cosmos transaction
-   query path `/cosmos/tx/v1beta1/txs/{hash}`; the expected Mainnet node ID is
-   `me-chain`. These are explicit source-code configuration values, not a
-   currently verified HTTPS endpoint. They use plain HTTP and are deliberately
-   rejected by the Worker; do not configure them for production payout
-   verification. Meta Earth’s 2026-11-25 V2.0.18 notice confirms RPC/REST
-   optimization but does not publish an HTTPS replacement. Obtain an official
-   HTTPS endpoint or authenticated secure gateway from Meta Earth and test its
-   node ID and transaction responses before authorizing deposits.
+1. Test the support-provided HTTPS Mainnet endpoints from the deployed
+   Worker environment. Confirm the live node ID, transaction JSON shape,
+   native denom, and exact address/amount decoding against a known successful
+   MEC transaction. The official JS SDK previously exposed legacy HTTP
+   endpoints; do not use those when the support-provided HTTPS endpoints are
+   available.
 2. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
 3. Independently verify the exact BEP-20 stablecoin contract in the treasury
