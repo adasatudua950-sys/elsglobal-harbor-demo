@@ -5,75 +5,73 @@ This directory is isolated from the static PPOB website. It does not modify
 
 ## Treasury configuration
 
-The permanent USDT payout treasury on BNB Smart Chain (BEP-20) is:
-
-`0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4`
-
-Network: BNB Smart Chain mainnet, chain ID `56`.
-
-This is the public treasury address that will send USDT to customers. The
-wallet must hold sufficient BSC USDT and BNB for gas. The public address alone
-cannot sign transactions.
+The permanent payout wallet on BNB Smart Chain (BEP-20) is
+`0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4`, chain ID `56`.
+The public address alone cannot sign transactions.
 
 ## Current state
 
-This is **not production-ready yet**:
-- `GET /health` reports the permanent treasury address and BSC chain ID.
+This is **not production-ready**:
+- `GET /health` reports the treasury and BSC chain.
 - `POST /v1/orders` intentionally returns HTTP 503.
-- No wallet private key, seed phrase, API credential, database, or token
-  transfer is configured.
-- It cannot claim an order is paid or send USDT.
+- No D1 binding, signer, live MEC verifier, or token transfer is configured.
+- It cannot accept a live order or send USDT.
 
-## Required before enabling real orders
+## Durable order ledger added
 
-1. Implement authoritative ME Network transaction lookup and validate chain,
-   recipient, sender, transaction success, asset, and actual MEC amount.
-2. Persist immutable order snapshots and transaction hashes with uniqueness /
-   idempotency protection. Never derive the quoted MEC amount from the actual
-   transfer amount.
-3. Route underpaid orders to `JUMLAH_KURANG`; do not pay them out.
-4. Implement a BSC USDT payout adapter using the treasury above, chain ID 56,
-   verified USDT contract, balance/gas checks, payout limits, and duplicate-send
-   protection.
-5. Verify that the configured signing key derives exactly the treasury address
-   above. Store the key only as a Cloudflare Worker secret; never put it in
-   GitHub, browser JavaScript, reports, or chat. Never request a seed phrase.
-6. Record the BSC payout TxID separately from the incoming MEC TxID, and only
-   mark an order complete after the BSC receipt confirms success.
-7. Test with a tightly limited test order and review the exact order/report
-   mapping before connecting the website.
+Migration `migrations/0001_create_mec_usdt_orders.sql` creates a dedicated
+MEC-USDT ledger, separate from PPOB data. It stores immutable quote fields,
+incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately.
+Unique constraints protect the idempotency key and both transaction hashes.
+
+`src/order-store.js` provides tested D1 persistence primitives:
+- create-once immutable order snapshots and idempotency conflict detection;
+- one-time recording of incoming MEC transfers;
+- one-time recording of BSC payout submission;
+- completion only after a successful BSC receipt is confirmed.
+
+These primitives are not wired to public HTTP routes and are not live database
+operations. Tests use a D1-compatible mock.
+
+## Critical blockers before real orders
+
+1. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
+   live network response before authorizing deposits. The official SDK exposes
+   the standard Cosmos transaction query path, but does not establish a
+   confirmed HTTPS mainnet host. The Worker intentionally rejects HTTP.
+2. Create a new dedicated Cloudflare D1 database, then add its returned UUID
+   as a `DB` binding and configure `migrations_dir = "migrations"`. No
+   existing PPOB database may be reused. Apply the migration only to that DB.
+3. Add a trusted server-side quote source; the browser must never choose or
+   overwrite the locked rate or payout amount.
+4. Independently verify the exact BEP-20 stablecoin contract in the treasury
+   and accepted by intended recipients. A token symbol is not issuer proof.
+5. Implement a secure BSC signer, balance/gas checks, payout limits, and
+   duplicate-send protection. Verify its derived address equals the treasury.
+   Store signing material only as a Cloudflare Worker secret, never GitHub,
+   browser code, reports, or chat. Never request a seed phrase.
+6. Confirm BSC receipts before marking orders complete, and integrate report
+   fields only after end-to-end tests.
 
 ## Scope protection
 
-All work in this branch is confined to the new `worker/` directory. The
-existing website, PPOB logic, and report layout remain untouched.
+All changes are confined to `worker/`; existing website, PPOB logic, and
+report layout remain untouched.
 
+## Bridge and SDK research
 
-## Isolated rule tests
+The official Meta Earth Bridge UI shows historical ME Network → BSC USDT
+transactions, alongside BSC/TRON deposits into ME. This confirms an ME-to-BSC
+USDT bridge direction has been used, but it is not a MEC-to-USDT conversion
+API and does not document a public programmable withdrawal endpoint.
+The official JS SDK documents transaction queries at
+`/cosmos/tx/v1beta1/txs/{hash}`; its public documentation still requires
+an explicitly confirmed mainnet REST host before production verification.
 
-Run from this directory with `npm test` (Node.js built-in test runner):
+## Test status
 
-- immutable quote snapshot and exact integer-unit arithmetic;
-- underpayment is recorded as `JUMLAH_KURANG` and cannot trigger payout;
-- wrong chain, asset, recipient, or failed transaction cannot trigger payout;
-- transaction-hash duplicate comparison is case-insensitive;
-- inconsistent requested amount plus fee is rejected.
-
-These pure rules, ME transaction-verifier tests, and read-only BSC token-inspector tests are an isolated safety layer. The verifier is not yet wired into order processing, and no confirmed mainnet REST base URL, persistent database, or BSC signer is configured. The API intentionally remains disabled until those integrations are independently verified. Tether's current supported-protocol page lists XAUt, but not USDt, for BNB Smart Chain; therefore the exact BEP-20 stablecoin contract held by this treasury must be verified against the wallet and intended exchange/deposit network before payout code is written.
-
-
-## Automated test status
-
-GitHub Actions workflow `.github/workflows/mec-usdt-tests.yml` was added
-on the isolated feature branch. The first recorded run completed successfully:
-run ID `48387140710`, job `test`, Node.js 22, command `npm test`.
-This validates the current pure-rule, ME verifier mock, and read-only BSC
-inspector test suite; it does **not** validate live mainnet connectivity,
-wallet signing, token transfers, or production readiness.
-
-## Bridge direction is not a payout implementation
-
-The public Meta Earth Bridge interface currently documents USDT/USDC transfers
-from TRON and BSC into Meta Earth. That is not evidence of a supported MEC-out
-to BSC-USDT withdrawal endpoint. The ElsGlobal worker must implement and
-independently verify its own MEC deposit verification and BSC payout path.
+The Node.js built-in test suite covers pure order rules, mocked ME verification,
+read-only BSC token inspection, D1 idempotency, separate incoming/outgoing
+transaction records, and the successful-receipt gate. These tests do not prove
+live mainnet connectivity, real D1 deployment, wallet signing, or token
+transfers. No deployment or live payout is enabled.
