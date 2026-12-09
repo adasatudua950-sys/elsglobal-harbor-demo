@@ -43,6 +43,7 @@ export function createLockedOrder(input) {
   const order = {
     orderId: requireNonEmpty(input.orderId, "orderId"),
     payoutRecipientAddress: requireNonEmpty(input.payoutRecipientAddress, "payoutRecipientAddress"),
+    expectedMeSenderAddress: requireNonEmpty(input.expectedMeSenderAddress, "expectedMeSenderAddress").toLowerCase(),
     requestedMecBaseUnits: requireUint(input.requestedMecBaseUnits, "requestedMecBaseUnits"),
     feeMecBaseUnits: requireUint(input.feeMecBaseUnits, "feeMecBaseUnits"),
     expectedTotalMecBaseUnits: requireUint(input.expectedTotalMecBaseUnits, "expectedTotalMecBaseUnits"),
@@ -53,6 +54,9 @@ export function createLockedOrder(input) {
 
   if (!/^0x[a-fA-F0-9]{40}$/.test(order.payoutRecipientAddress)) {
     throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
+  }
+  if (!/^me1[a-z0-9]{10,}$/.test(order.expectedMeSenderAddress)) {
+    throw new TypeError("expectedMeSenderAddress must be a valid ME Hub address");
   }
   const expected = BigInt(order.requestedMecBaseUnits) + BigInt(order.feeMecBaseUnits);
   if (expected !== BigInt(order.expectedTotalMecBaseUnits)) {
@@ -69,7 +73,8 @@ export function assessIncomingTransfer(order, tx, expected) {
     String(tx.chainId) === String(expected.chainId) &&
     String(tx.assetId).toLowerCase() === String(expected.assetId).toLowerCase() &&
     String(tx.recipient).toLowerCase() === String(expected.recipient).toLowerCase() &&
-    typeof tx.sender === "string" && tx.sender.trim() !== "";
+    typeof tx.sender === "string" && tx.sender.trim() !== "" &&
+    tx.sender.toLowerCase() === String(expected.sender).toLowerCase();
 
   if (!valid) return { status: "PERLU_PENINJAUAN", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
   if (actual < required) {
