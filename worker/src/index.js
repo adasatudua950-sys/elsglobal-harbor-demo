@@ -1,8 +1,9 @@
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const BSC_CHAIN_ID = 56;
-// Candidate confirmed against the official Meta Earth Bridge UI and BscScan.
-// Runtime bytecode, symbol, decimals, and treasury balance checks are still required.
-const BSC_USDT_CONTRACT_CANDIDATE = "0x55d398326f99059fF775485246999027B3197955";
+// Selected payout asset for the requested BEP-20 route: Binance-Peg BSC-USD.
+// This is not native Tether-issued USDt. Keep payouts disabled until live token,
+// treasury balance, recipient acceptance, and signer checks are completed.
+const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -91,7 +92,9 @@ export default {
         me_mainnet_api: meMainnet,
         payout_network: "BEP-20 (BNB Smart Chain)",
         payout_chain_id: BSC_CHAIN_ID,
-        payout_token_contract_candidate: BSC_USDT_CONTRACT_CANDIDATE,
+        payout_token_contract: BSC_USDT_CONTRACT,
+        payout_token_decimals: 18,
+        payout_token_issuer: "Binance-Peg (not native Tether USDt)",
         treasury_address: TREASURY_BSC_ADDRESS,
         live_verification: false,
         payout_enabled: false,
