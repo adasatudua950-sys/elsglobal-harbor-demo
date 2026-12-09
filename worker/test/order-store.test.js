@@ -4,6 +4,7 @@ import { createOrderOnce, recordIncomingTransfer, recordPayoutSubmitted, confirm
 
 const order = {
   orderId: "ORD-STORE-0001",
+  payoutRecipientAddress: "0x" + "1".repeat(40),
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -23,10 +24,10 @@ function fakeDb() {
         bind(...args) { values = args; return this; },
         async run() {
           if (sql.includes("INSERT INTO mec_usdt_orders")) {
-            const [orderId, key, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+            const [orderId, key, recipient, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
             if (rows.has(key)) return { meta: { changes: 0 } };
             rows.set(key, {
-              order_id: orderId, idempotency_key: key,
+              order_id: orderId, idempotency_key: key, payout_recipient_address: recipient,
               requested_mec_base_units: requested, fee_mec_base_units: fee,
               expected_total_mec_base_units: total, locked_usdt_base_units: usdt,
               locked_rate: rate, quote_created_at: quoteAt, created_at: createdAt,
