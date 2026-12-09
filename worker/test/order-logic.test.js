@@ -8,6 +8,7 @@ import {
 
 const orderInput = {
   orderId: "ORD-TEST-001",
+  payoutRecipientAddress: "0x" + "1".repeat(40),
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -78,5 +79,12 @@ test("order rejects inconsistent requested amount plus fee", () => {
   assert.throws(
     () => createLockedOrder({ ...orderInput, expectedTotalMecBaseUnits: "1000000" }),
     /requested plus fee/
+  );
+});
+
+test("order rejects an invalid BEP-20 payout recipient address", () => {
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, payoutRecipientAddress: "me1not-bep20" }),
+    /valid BEP-20 address/
   );
 });
