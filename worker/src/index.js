@@ -142,7 +142,7 @@ export default {
       });
     }
 
-    const verifyMatch = url.pathname.match(/^\\/v1\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify-mec$/);
+    const verifyMatch = url.pathname.match(/^\/v1\/orders\/([A-Za-z0-9_-]{1,80})\/verify-mec$/);
     if (request.method === "POST" && verifyMatch) {
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) {
         return json({ error: "unauthorized" }, 401);
