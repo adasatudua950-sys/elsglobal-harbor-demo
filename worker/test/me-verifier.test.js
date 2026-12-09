@@ -226,4 +226,7 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
   assert.equal(result.denom, "umec");
   assert.equal(result.height, "16457707");
 });
-\ntest("rejects an ME address with an invalid Bech32 checksum before querying the chain", async () => {\n  await assert.rejects(verifyMeHubTransfer({ ...base, expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub bech32 address/);\n});\n
+
+test("rejects an ME address with an invalid Bech32 checksum before querying the chain", async () => {
+  await assert.rejects(verifyMeHubTransfer({ ...base, expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub bech32 address/);
+});
