@@ -32,7 +32,7 @@ This is **not production-ready**:
 A new, dedicated Cloudflare D1 database named `elsglobal-mec-usdt-db` is
 bound as `DB`. It is separate from all PPOB databases.
 
-The base ledger stores immutable quote fields, the seller’s registered ME sender address and BEP-20 payout recipient, incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately. Unique constraints protect the idempotency key and both transaction hashes. The manually verified triggers validate allowed statuses and integer base-unit amounts, and reject changes to the locked quote snapshot. Migrations 0003–0005 add the manual price schedule, immutable payout recipient, and immutable expected ME sender. Those newer migrations have been tested locally with SQLite but have **not** yet been applied to Cloudflare D1; inspect Wrangler migration history and the live schema first.
+The base ledger stores immutable quote fields, the seller’s registered ME sender address and BEP-20 payout recipient, incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately. The order constructor and D1 persistence boundary independently recompute the exact quote from requested MEC base units, explicit fee, and the locked two-decimal USD rate; inconsistent or zero-value quote snapshots are rejected. Unique constraints protect the idempotency key and both transaction hashes. The manually verified triggers validate allowed statuses and integer base-unit amounts, and reject changes to the locked quote snapshot. Migrations 0003–0005 add the manual price schedule, immutable payout recipient, and immutable expected ME sender. Those newer migrations have been tested locally with SQLite but have **not** yet been applied to Cloudflare D1; inspect Wrangler migration history and the live schema first.
 
 `src/order-store.js` provides tested D1 persistence primitives:
 - create-once immutable order snapshots and idempotency conflict detection;
@@ -83,7 +83,7 @@ found in the SDK are not used by this Worker.
 
 ## Test status
 
-The Node.js built-in test suite covers pure order rules, order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48416822266` completed successfully: **77 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
+The Node.js built-in test suite covers pure order rules, order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48418830183` completed successfully: **79 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
 
 
 ## Cloudflare build trigger
