@@ -8,6 +8,9 @@ database_name = "elsglobal-mec-usdt-db"
 database_id = "e226185e-162e-423e-8036-929385e659a7"
 migrations_dir = "migrations"
 
+[triggers]
+crons = ["0 0 * * *"]
+
 [vars]
 ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
 ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
