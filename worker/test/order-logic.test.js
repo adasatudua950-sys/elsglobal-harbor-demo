@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createLockedOrder,
+  assessIncomingTransfer,
+  isDuplicateTxHash
+} from "../src/order-logic.js";
+
+const orderInput = {
+  orderId: "ORD-TEST-001",
+  requestedMecBaseUnits: "1000000",
+  feeMecBaseUnits: "40000",
+  expectedTotalMecBaseUnits: "1040000",
+  lockedUsdtBaseUnits: "10070000",
+  lockedRate: "10.07",
+  quoteCreatedAt: "2026-12-10T00:00:00.000Z"
+};
+const expected = { chainId: "me-mainnet", assetId: "umec", recipient: "me1treasury" };
+const tx = {
+  chainId: "me-mainnet",
+  assetId: "uMEC",
+  recipient: "me1treasury",
+  sender: "me1customer",
+  amountBaseUnits: "1040000",
+  success: true
+};
+
+test("locked quote is immutable and retained separately from actual transfer", () => {
+  const order = createLockedOrder(orderInput);
+  assert.equal(Object.isFrozen(order), true);
+  assert.equal(order.lockedUsdtBaseUnits, "10070000");
+  assert.equal(order.expectedTotalMecBaseUnits, "1040000");
+  assert.throws(() => { order.lockedUsdtBaseUnits = "1"; }, TypeError);
+});
+
+test("underpayment is recorded but never eligible for USDT payout", () => {
+  const order = createLockedOrder(orderInput);
+  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "1000000" }, expected);
+  assert.equal(result.status, "JUMLAH_KURANG");
+  assert.equal(result.actualMecBaseUnits, "1000000");
+  assert.equal(result.eligibleForPayout, false);
+});
+
+test("only a successful matching full transfer is eligible for payout", () => {
+  const order = createLockedOrder(orderInput);
+  const result = assessIncomingTransfer(order, tx, expected);
+  assert.equal(result.status, "TERVERIFIKASI");
+  assert.equal(result.eligibleForPayout, true);
+});
+
+test("wrong chain, recipient, asset, or failed tx cannot trigger payout", () => {
+  const order = createLockedOrder(orderInput);
+  for (const patch of [
+    { chainId: "wrong-chain" },
+    { recipient: "me1wrong" },
+    { assetId: "other-token" },
+    { success: false }
+  ]) {
+    const result = assessIncomingTransfer(order, { ...tx, ...patch }, expected);
+    assert.equal(result.eligibleForPayout, false);
+    assert.equal(result.status, "PERLU_PENINJAUAN");
+  }
+});
+
+test("transaction hash duplicate check is case-insensitive", () => {
+  assert.equal(isDuplicateTxHash("0xAbC123", ["0xabc123"]), true);
+  assert.equal(isDuplicateTxHash("0xdef456", ["0xabc123"]), false);
+});
+
+test("order rejects inconsistent requested amount plus fee", () => {
+  assert.throws(
+    () => createLockedOrder({ ...orderInput, expectedTotalMecBaseUnits: "1000000" }),
+    /requested plus fee/
+  );
+});
