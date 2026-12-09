@@ -41,11 +41,15 @@ BEGIN
   ) THEN RAISE(ABORT, 'MEC_VERIFICATION_EVIDENCE_REQUIRED') END;
 
   SELECT CASE WHEN NEW.status = 'JUMLAH_KURANG'
-    AND CAST(NEW.actual_mec_base_units AS INTEGER) >= CAST(NEW.expected_total_mec_base_units AS INTEGER)
+    AND (length(NEW.actual_mec_base_units) > length(NEW.expected_total_mec_base_units)
+      OR (length(NEW.actual_mec_base_units) = length(NEW.expected_total_mec_base_units)
+        AND NEW.actual_mec_base_units >= NEW.expected_total_mec_base_units))
     THEN RAISE(ABORT, 'UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT') END;
 
   SELECT CASE WHEN NEW.status = 'PERLU_PENINJAUAN'
-    AND CAST(NEW.actual_mec_base_units AS INTEGER) <= CAST(NEW.expected_total_mec_base_units AS INTEGER)
+    AND (length(NEW.actual_mec_base_units) < length(NEW.expected_total_mec_base_units)
+      OR (length(NEW.actual_mec_base_units) = length(NEW.expected_total_mec_base_units)
+        AND NEW.actual_mec_base_units <= NEW.expected_total_mec_base_units))
     THEN RAISE(ABORT, 'REVIEW_STATUS_REQUIRES_OVERPAYMENT') END;
 
   SELECT CASE WHEN NEW.status = 'TERVERIFIKASI'
