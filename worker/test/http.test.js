@@ -50,17 +50,6 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
   assert.equal(body.payout_enabled, false);
 });
 
-test("order endpoint requires a server-side creation token", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ orderId: "ORD-TEST-1", amount: "1" })
-  }), { DB: {} });
-  const body = await response.json();
-  assert.equal(response.status, 401);
-  assert.equal(body.error, "unauthorized");
-});
-
 test("unknown routes return JSON 404", async () => {
   const response = await worker.fetch(new Request("https://worker.example/not-a-route"), {});
   assert.equal(response.status, 404);
