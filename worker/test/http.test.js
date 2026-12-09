@@ -82,3 +82,22 @@ test("health endpoint fails closed when ME Hub reports a different network", asy
   assert.equal(body.me_mainnet_api.reason, "wrong_network");
   assert.equal(body.payout_enabled, false);
 });
+
+test("health endpoint clearly identifies the selected Binance-Peg BEP-20 payout asset", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/health"), {
+    DB: {},
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ default_node_info: { network: "me-chain" } })
+    })
+  });
+  const body = await response.json();
+  assert.equal(body.payout_network, "BEP-20 (BNB Smart Chain)");
+  assert.equal(body.payout_chain_id, 56);
+  assert.equal(body.payout_token_contract, "0x55d398326f99059fF775485246999027B3197955");
+  assert.equal(body.payout_token_decimals, 18);
+  assert.equal(body.payout_token_issuer, "Binance-Peg (not native Tether USDt)");
+  assert.equal(body.payout_enabled, false);
+});
