@@ -115,7 +115,7 @@ export async function recordIncomingTransfer(db, {
     // D1 UNIQUE constraints are the final race-safe guard if two orders submit
     // the same MEC TxHash concurrently. Normalize only this known constraint.
     const message = error instanceof Error ? error.message : String(error);
-    if (/UNIQUE constraint failed: mec_usdt_orders\\.incoming_mec_tx_hash/i.test(message)) {
+    if (/UNIQUE constraint failed: mec_usdt_orders\.incoming_mec_tx_hash/i.test(message)) {
       throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
     }
     throw error;
