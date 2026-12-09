@@ -3698,6 +3698,54 @@ async function sendOrderToGoogleSheets(payload) {
   }
 }
 
+async function verifyMecFaucetSwapOnTestnet(rawHash) {
+  const clean = normalizeTxHashInput(rawHash);
+  if (!clean) {
+    return { ok: false, reason: t("missingHashTestnet") };
+  }
+
+  // Mendukung Tx Hash simulasi maupun Tx Hash 64-hex asli di Testnet
+  if (isValidSimulatedTestnetHash(clean)) {
+    return {
+      ok: true,
+      simulated: true,
+      txHash: clean.toUpperCase(),
+      sender: "",
+      recipient: TESTNET_FAUCET_ADDRESS,
+      actualMec: ""
+    };
+  }
+
+  const hex64 = extractHex64Hash(clean);
+  if (!hex64) {
+    return { ok: false, reason: t("verifyErrFormat") };
+  }
+
+  const chainRes = await querySingleTxUnified(hex64, false);
+  if (!chainRes || !chainRes.found) {
+    return { ok: false, reason: t("verifyErrNotFound") };
+  }
+  if (!chainRes.success) {
+    return { ok: false, reason: t("verifyErrChainError") };
+  }
+
+  const parsed = parseTransferFromTxPayload(
+    chainRes.tx,
+    chainRes.txResponse,
+    [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+  );
+
+  return {
+    ok: true,
+    simulated: false,
+    txHash: hex64,
+    explorerUrl: getMainnetExplorerTxUrl(hex64),
+    sender: parsed?.sender || "",
+    recipient: parsed?.recipient || TESTNET_FAUCET_ADDRESS,
+    actualMec: parsed?.amountMec || ""
+  };
+}
+
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processPayment() {
   const customerInputEl = document.getElementById("customerId");
@@ -3713,6 +3761,8 @@ async function processPayment() {
   let displayPriceIdrText = "";
   let tokenAmountStr = "0";
   let swapMeta = null;
+
+  let verifiedMecAmount = 0;
 
   if (isStablecoinMode) {
     const netName = enforceActiveSwapNetwork();
@@ -3748,10 +3798,11 @@ async function processPayment() {
     }
 
     const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
+    verifiedMecAmount = Number(swapCalc.swapMecQty) || rawMecVal;
     customerId = `${destAddr} [${netName}]`;
-    productIdForOrder = `swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} (${netName})`;
-    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+    productIdForOrder = `faucet-swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
+    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} Faucet → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} Faucet (${netName})`;
+    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
     tokenAmountStr = swapCalc.mecQty;
     swapMeta = {
       asset: selectedStablecoinAsset,
@@ -3760,7 +3811,8 @@ async function processPayment() {
       swapMecQty: swapCalc.swapMecQty,
       networkFeeMec: swapCalc.networkFeeMec,
       feeRatePercent: "4%",
-      netStablecoin: swapCalc.netStablecoin
+      netStablecoin: swapCalc.netStablecoin,
+      faucetAddress: TESTNET_FAUCET_ADDRESS
     };
   } else {
     const hasSelectedProduct = Boolean(
@@ -3887,6 +3939,20 @@ async function processPayment() {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
+
+  if (isStablecoinMode && swapMeta) {
+    const onChainMecNum = Number(cleanActualSentMec);
+    const effectiveMec = Number.isFinite(onChainMecNum) && onChainMecNum > 0
+      ? onChainMecNum
+      : verifiedMecAmount;
+    const recalcSwap = calculateStablecoinPayout(effectiveMec, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
+    swapMeta.swapMecQty = recalcSwap.swapMecQty;
+    swapMeta.networkFeeMec = recalcSwap.networkFeeMec;
+    swapMeta.netStablecoin = recalcSwap.netStablecoin;
+    tokenAmountStr = recalcSwap.mecQty;
+    displayPriceIdrText = `${recalcSwap.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
+    productNameForOrder = `${t("swapOrderPrefix")} ${recalcSwap.swapMecQty} ${sym} Faucet → ${recalcSwap.netStablecoin} ${selectedStablecoinAsset} Faucet (${swapMeta.network})`;
+  }
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = getMainnetExplorerTxUrl(normalizedTxHash);
