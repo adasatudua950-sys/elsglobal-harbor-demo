@@ -1,4 +1,6 @@
-const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
+import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
+
+const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
 // Selected payout asset for the requested BEP-20 route: Binance-Peg BSC-USD.
 // This is not native Tether-issued USDt. Keep payouts disabled until live token,
@@ -32,7 +34,7 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const response = await fetchImpl(
-      `${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
+      `${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
       { headers: { accept: "application/json" } }
     );
     if (!response.ok) {
@@ -49,6 +51,26 @@ async function inspectMeMainnet(env) {
     };
   } catch {
     return { configured: true, reachable: false, ready: false, reason: "endpoint_unreachable" };
+  }
+}
+
+async function inspectBsc(env) {
+  if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) {
+    return { configured: false, ready: false, reason: "rpc_url_not_configured" };
+  }
+  try {
+    const result = await inspectBep20TreasuryToken({
+      rpcUrl: env.BSC_RPC_URL,
+      tokenAddress: BSC_USDT_CONTRACT,
+      treasuryAddress: TREASURY_BSC_ADDRESS
+    });
+    return { configured: true, ready: true, ...result };
+  } catch (error) {
+    return {
+      configured: true,
+      ready: false,
+      reason: error instanceof Error ? error.message : "bsc_inspection_failed"
+    };
   }
 }
 
@@ -81,15 +103,17 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
-      const [database, meMainnet] = await Promise.all([
+      const [database, meMainnet, bscToken] = await Promise.all([
         inspectD1(env.DB),
-        inspectMeMainnet(env)
+        inspectMeMainnet(env),
+        inspectBsc(env)
       ]);
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database,
         me_mainnet_api: meMainnet,
+        bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)",
         payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT,
@@ -98,7 +122,7 @@ export default {
         treasury_address: TREASURY_BSC_ADDRESS,
         live_verification: false,
         payout_enabled: false,
-        note: "D1 readiness is a read-only schema check. Order creation, live MEC verification, signing, and payouts remain disabled."
+        note: "D1 and chain health checks are read-only. Order creation, live MEC verification, signing, and payouts remain disabled."
       });
     }
 
