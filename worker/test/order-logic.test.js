@@ -124,6 +124,19 @@ test("quote calculation rejects missing, negative, zero or malformed inputs", ()
   assert.throws(() => calculateMecUsdtQuote({ requestedMecBaseUnits: "1000000", feeMecBaseUnits: "0", priceCents: 0 }));
 });
 
+test("rejects quote amounts that exceed the supported 256-bit token range", () => {
+  assert.throws(() => calculateMecUsdtQuote({
+    requestedMecBaseUnits: ((1n << 256n)).toString(),
+    feeMecBaseUnits: "0",
+    priceCents: 1007
+  }), /256-bit range/);
+  assert.throws(() => calculateMecUsdtQuote({
+    requestedMecBaseUnits: ((1n << 256n) - 1n).toString(),
+    feeMecBaseUnits: "0",
+    priceCents: 1007
+  }), /Calculated token amount exceeds/);
+});
+
 test("rejects a valid MEC transfer submitted by a different ME wallet", () => {
   const order = createLockedOrder(orderInput);
   const result = assessIncomingTransfer(order, { ...tx, sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" }, expected);
