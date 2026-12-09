@@ -46,6 +46,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(body.database.ordersTableReady, true);
   assert.equal(body.payout_enabled, false);
   assert.equal(body.live_verification, false);
+  assert.equal(body.quote_order_creation_enabled, false);
 });
 
 test("health fails closed when D1 is unavailable", async () => {
