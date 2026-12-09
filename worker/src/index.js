@@ -1,12 +1,10 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { recordIncomingTransfer } from "./order-store.js";
+import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
-// Selected payout asset for the requested BEP-20 route: Binance-Peg BSC-USD.
-// This is not native Tether-issued USDt. Keep payouts disabled until live token,
-// treasury balance, recipient acceptance, and signer checks are completed.
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const ME_MAINNET_RECEIVE_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 
@@ -16,193 +14,154 @@ function authorized(request, token) {
   const expected = `Bearer ${token}`;
   let diff = supplied.length ^ expected.length;
   const length = Math.max(supplied.length, expected.length);
-  for (let i = 0; i < length; i++) {
-    diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
-  }
+  for (let i = 0; i < length; i++) diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
   return diff === 0;
 }
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": "content-type, authorization, x-request-id"
-    }
-  });
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, authorization, x-request-id"
+  }
+});
 
 async function inspectMeMainnet(env) {
   const restUrl = env.ME_MAINNET_REST_URL;
-  if (typeof restUrl !== "string" || !restUrl.trim()) {
-    return { configured: false, reachable: false, ready: false, reason: "endpoint_not_configured" };
-  }
+  if (typeof restUrl !== "string" || !restUrl.trim()) return { configured: false, reachable: false, ready: false, reason: "endpoint_not_configured" };
   let endpoint;
-  try { endpoint = new URL(restUrl); } catch {
-    return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" };
-  }
-  if (endpoint.protocol !== "https:") {
-    return { configured: true, reachable: false, ready: false, reason: "https_required" };
-  }
+  try { endpoint = new URL(restUrl); } catch { return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" }; }
+  if (endpoint.protocol !== "https:") return { configured: true, reachable: false, ready: false, reason: "https_required" };
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
-    const response = await fetchImpl(
-      `${restUrl.replace(/\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`,
-      { headers: { accept: "application/json" } }
-    );
-    if (!response.ok) {
-      return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
-    }
+    const response = await fetchImpl(`${restUrl.replace(/\\/+$/, "")}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
+    if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     const payload = await response.json();
     const network = payload.default_node_info?.network || null;
-    return {
-      configured: true,
-      reachable: true,
-      ready: network === "me-chain",
-      network,
-      reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network"
-    };
-  } catch {
-    return { configured: true, reachable: false, ready: false, reason: "endpoint_unreachable" };
-  }
+    return { configured: true, reachable: true, ready: network === "me-chain", network, reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network" };
+  } catch { return { configured: true, reachable: false, ready: false, reason: "endpoint_unreachable" }; }
 }
-
 async function inspectBsc(env) {
-  if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) {
-    return { configured: false, ready: false, reason: "rpc_url_not_configured" };
-  }
+  if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) return { configured: false, ready: false, reason: "rpc_url_not_configured" };
   try {
     const result = await inspectBep20TreasuryToken({
-      rpcUrl: env.BSC_RPC_URL,
-      tokenAddress: BSC_USDT_CONTRACT,
-      treasuryAddress: TREASURY_BSC_ADDRESS,
+      rpcUrl: env.BSC_RPC_URL, tokenAddress: BSC_USDT_CONTRACT, treasuryAddress: TREASURY_BSC_ADDRESS,
       fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
     });
     return { configured: true, ready: true, ...result };
   } catch (error) {
-    return {
-      configured: true,
-      ready: false,
-      reason: error instanceof Error ? error.message : "bsc_inspection_failed"
-    };
+    return { configured: true, ready: false, reason: error instanceof Error ? error.message : "bsc_inspection_failed" };
   }
 }
-
 async function inspectD1(db) {
-  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false };
+  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false };
   try {
-    const row = await db.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?"
-    ).bind("mec_usdt_orders").first();
-    return { configured: true, ordersTableReady: row?.name === "mec_usdt_orders" };
-  } catch {
-    return { configured: true, ordersTableReady: false };
-  }
+    const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?)").bind(
+      "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"
+    ).all();
+    const names = new Set((rows.results || []).map(row => row.name));
+    return {
+      configured: true,
+      ordersTableReady: names.has("mec_usdt_orders"),
+      priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history")
+    };
+  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false }; }
 }
 
 export default {
+  async scheduled(controller, env = {}) {
+    if (!env.DB) throw new Error("D1 database binding is required for scheduled price update");
+    // Cron runs at 00:00 UTC; roll-forward also catches up safely after missed invocations.
+    await getCurrentPrice(env.DB, new Date(controller?.scheduledTime || Date.now()));
+  },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "access-control-allow-origin": "*",
-          "access-control-allow-methods": "GET, POST, OPTIONS",
-          "access-control-allow-headers": "content-type, authorization, x-request-id",
-          "access-control-max-age": "86400"
-        }
-      });
-    }
+    if (request.method === "OPTIONS") return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "content-type, authorization, x-request-id",
+        "access-control-max-age": "86400"
+      }
+    });
 
     if (request.method === "GET" && url.pathname === "/health") {
-      const [database, meMainnet, bscToken] = await Promise.all([
-        inspectD1(env.DB),
-        inspectMeMainnet(env),
-        inspectBsc(env)
-      ]);
+      const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: database.ordersTableReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
-        database,
-        me_mainnet_api: meMainnet,
-        bsc_token_inspection: bscToken,
-        payout_network: "BEP-20 (BNB Smart Chain)",
-        payout_chain_id: BSC_CHAIN_ID,
-        payout_token_contract: BSC_USDT_CONTRACT,
-        payout_token_decimals: 18,
-        payout_token_issuer: "Binance-Peg (not native Tether USDt)",
-        treasury_address: TREASURY_BSC_ADDRESS,
-        live_verification: false,
-        payout_enabled: false,
+        state: database.ordersTableReady && database.priceTablesReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
+        payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
+        payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
+        payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
+        live_verification: false, payout_enabled: false,
         note: "D1 and chain health checks are read-only. Order creation, live MEC verification, signing, and payouts remain disabled."
       });
     }
 
-    const verifyMatch = url.pathname.match(/^\/v1\/orders\/([A-Za-z0-9_-]{1,80})\/verify-mec$/);
-    if (request.method === "POST" && verifyMatch) {
-      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) {
-        return json({ error: "unauthorized" }, 401);
+    if (request.method === "GET" && url.pathname === "/v1/price") {
+      if (!env.DB) return json({ error: "database_not_ready" }, 503);
+      try {
+        const price = await getCurrentPrice(env.DB);
+        return json({ currency_pair: "MEC/USDT", source: "ELSGLOBAL_MANUAL_REFERENCE", ...price });
+      } catch {
+        return json({ error: "price_unavailable" }, 503);
       }
-      if (!env.DB || typeof env.DB.prepare !== "function") {
-        return json({ error: "database_not_ready" }, 503);
-      }
-      let input;
-      try { input = await request.json(); } catch {
-        return json({ error: "invalid_json" }, 400);
-      }
-      const txHash = input?.txHash;
-      if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) {
-        return json({ error: "invalid_me_tx_hash" }, 400);
-      }
+    }
 
+    if (request.method === "POST" && url.pathname === "/v1/admin/price") {
+      if (!authorized(request, env.PRICE_ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB) return json({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      let cents;
+      try { cents = parseUsdCents(input?.priceUsd); } catch (error) {
+        return json({ error: error instanceof Error ? error.message : "invalid_price" }, 400);
+      }
+      try {
+        const price = await setManualPrice(env.DB, cents);
+        return json({ updated: true, currency_pair: "MEC/USDT", source: "ELSGLOBAL_MANUAL_REFERENCE", ...price });
+      } catch {
+        return json({ error: "price_update_failed" }, 503);
+      }
+    }
+
+    const verifyMatch = url.pathname.match(/^\\/v1\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify-mec$/);
+    if (request.method === "POST" && verifyMatch) {
+      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      const txHash = input?.txHash;
+      if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) return json({ error: "invalid_me_tx_hash" }, 400);
       try {
         const order = await env.DB.prepare(
           "SELECT order_id, expected_total_mec_base_units, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
         ).bind(verifyMatch[1]).first();
         if (!order) return json({ error: "order_not_found" }, 404);
-        if (order.incoming_mec_tx_hash) {
-          return json({ error: "incoming_transfer_already_recorded" }, 409);
-        }
-        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) {
-          return json({ error: "order_not_waiting_for_payment" }, 409);
-        }
-
+        if (order.incoming_mec_tx_hash) return json({ error: "incoming_transfer_already_recorded" }, 409);
+        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) return json({ error: "order_not_waiting_for_payment" }, 409);
         const verification = await verifyMeHubTransfer({
-          restUrl: env.ME_MAINNET_REST_URL,
-          txHash,
-          expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
-          expectedAmountBaseUnits: String(order.expected_total_mec_base_units),
-          expectedDenom: "umec",
+          restUrl: env.ME_MAINNET_REST_URL, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
+          expectedAmountBaseUnits: String(order.expected_total_mec_base_units), expectedDenom: "umec",
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
-        if (!verification.verified &&
-            !["JUMLAH_KURANG", "JUMLAH_LEBIH"].includes(verification.reason)) {
+        if (!verification.verified && !["JUMLAH_KURANG", "JUMLAH_LEBIH"].includes(verification.reason)) {
           return json({ error: "mec_transfer_not_verified", verification }, 422);
         }
-
         const status = verification.verified ? "TERVERIFIKASI" :
           verification.reason === "JUMLAH_KURANG" ? "JUMLAH_KURANG" : "PERLU_PENINJAUAN";
         await recordIncomingTransfer(env.DB, {
-          orderId: order.order_id,
-          txHash: verification.txHash,
-          sender: verification.sender,
-          actualMecBaseUnits: verification.amountBaseUnits,
-          status,
-          verifiedAt: new Date().toISOString()
+          orderId: order.order_id, txHash: verification.txHash, sender: verification.sender,
+          actualMecBaseUnits: verification.amountBaseUnits, status, verifiedAt: new Date().toISOString()
         });
         return json({
-          recorded: true,
-          orderId: order.order_id,
-          status,
-          txHash: verification.txHash,
-          amountBaseUnits: verification.amountBaseUnits,
-          denom: verification.denom,
-          height: verification.height,
-          payoutEnabled: false
+          recorded: true, orderId: order.order_id, status, txHash: verification.txHash,
+          amountBaseUnits: verification.amountBaseUnits, denom: verification.denom,
+          height: verification.height, payoutEnabled: false
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : "verification_failed";
@@ -214,10 +173,9 @@ export default {
     if (request.method === "POST" && url.pathname === "/v1/orders") {
       return json({
         error: "execution_not_configured",
-        message: "No order or token transfer was processed. A trusted server-side quote source, live MEC verification, and secure BSC signing are not yet enabled."
+        message: "No order or token transfer was processed. Trusted order quoting, live MEC verification, and secure BSC signing are not yet enabled."
       }, 503);
     }
-
     return json({ error: "not_found" }, 404);
   }
 };
