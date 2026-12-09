@@ -62,7 +62,13 @@ function fakeDb() {
         async first() {
           if (sql.includes("WHERE order_id = ?")) {
             const row = [...rows.values()].find(x => x.order_id === values[0]);
-            return row ? { expected_total_mec_base_units: row.expected_total_mec_base_units } : null;
+            if (!row) return null;
+            if (sql.includes("payout_usdt_tx_hash")) return {
+              payout_usdt_tx_hash: row.payout_usdt_tx_hash,
+              payout_usdt_base_units: row.payout_usdt_base_units,
+              payout_recipient_address: row.payout_recipient_address
+            };
+            return { expected_total_mec_base_units: row.expected_total_mec_base_units };
           }
           const row = [...rows.values()].find(x => x.idempotency_key === values[0]);
           return row ? { ...row } : null;
@@ -70,6 +76,19 @@ function fakeDb() {
       };
     }
   };
+}
+
+async function makeVerifiedPayout(db, idempotencyKey = "checkout-key-0003") {
+  await createOrderOnce(db, order, idempotencyKey);
+  await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "b".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  await recordPayoutSubmitted(db, {
+    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
+    amountBaseUnits: "10070000000000000000", submittedAt: "2026-12-10T01:02:00.000Z"
+  });
 }
 
 test("order creation is idempotent and preserves the first quote snapshot", async () => {
@@ -101,8 +120,6 @@ test("incoming MEC transaction is recorded once and keeps underpayment status", 
     verifiedAt: "2026-12-10T01:01:00.000Z"
   }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
 });
-
-
 
 test("does not allow a short MEC payment to be recorded as fully verified", async () => {
   const db = fakeDb();
@@ -159,25 +176,21 @@ test("rejects payout amount that differs from the immutable quote", async () => 
   }), /ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED/);
 });
 
-test("payout submission and completion are separate guarded steps", async () => {
+test("payout completion requires a matching structured on-chain receipt verification", async () => {
   const db = fakeDb();
-  await createOrderOnce(db, order, "checkout-key-0003");
-  await recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "b".repeat(64), sender: "me1sender",
-    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
-    verifiedAt: "2026-12-10T01:00:00.000Z"
-  });
-  await recordPayoutSubmitted(db, {
-    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
-    amountBaseUnits: "10070000000000000000", submittedAt: "2026-12-10T01:02:00.000Z"
-  });
+  await makeVerifiedPayout(db);
+  const txHash = "0x" + "c".repeat(64);
   await assert.rejects(confirmPayout(db, {
-    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
-    confirmedAt: "2026-12-10T01:03:00.000Z", receiptSucceeded: false
-  }), /SUCCESSFUL_BSC_RECEIPT_REQUIRED/);
+    orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:03:00.000Z",
+    receiptVerification: { verified: false, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
+  }), /SUCCESSFUL_BSC_RECEIPT_VERIFICATION_REQUIRED/);
+  await assert.rejects(confirmPayout(db, {
+    orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:03:00.000Z",
+    receiptVerification: { verified: true, txHash, recipient: "0x" + "2".repeat(40), amountBaseUnits: order.lockedUsdtBaseUnits }
+  }), /VERIFIED_PAYOUT_RECIPIENT_MISMATCH/);
   const result = await confirmPayout(db, {
-    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
-    confirmedAt: "2026-12-10T01:04:00.000Z", receiptSucceeded: true
+    orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:04:00.000Z",
+    receiptVerification: { verified: true, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
   });
   assert.equal(result.status, "SELESAI");
 });
