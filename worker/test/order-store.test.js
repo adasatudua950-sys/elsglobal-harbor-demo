@@ -8,7 +8,7 @@ const order = {
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
-  lockedUsdtBaseUnits: "10070000",
+  lockedUsdtBaseUnits: "10070000000000000000",
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
@@ -78,7 +78,7 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   const retry = await createOrderOnce(db, order, "checkout-key-0001", "2026-12-10T02:00:00.000Z");
   assert.equal(first.created, true);
   assert.equal(retry.created, false);
-  assert.equal(first.order.locked_usdt_base_units, "10070000");
+  assert.equal(first.order.locked_usdt_base_units, "10070000000000000000");
   assert.equal(retry.order.created_at, first.order.created_at);
   await assert.rejects(
     createOrderOnce(db, { ...order, lockedUsdtBaseUnits: "999" }, "checkout-key-0001"),
@@ -169,7 +169,7 @@ test("payout submission and completion are separate guarded steps", async () => 
   });
   await recordPayoutSubmitted(db, {
     orderId: order.orderId, txHash: "0x" + "c".repeat(64),
-    amountBaseUnits: "10070000", submittedAt: "2026-12-10T01:02:00.000Z"
+    amountBaseUnits: "10070000000000000000", submittedAt: "2026-12-10T01:02:00.000Z"
   });
   await assert.rejects(confirmPayout(db, {
     orderId: order.orderId, txHash: "0x" + "c".repeat(64),
