@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { inspectBep20TreasuryToken } from "../src/bsc-token-inspector.js";
 
 const token = "0x1111111111111111111111111111111111111111";
-const treasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
+const treasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const word = (n) => BigInt(n).toString(16).padStart(64, "0");
 const dynamicString = (s) => {
   const bytes = Buffer.from(s, "utf8").toString("hex");
@@ -50,6 +50,20 @@ test("rejects a contract without deployed bytecode", async () => {
   await assert.rejects(
     inspectBep20TreasuryToken({ ...base, fetchImpl: mockRpc({ code: "0x" }) }),
     /no deployed bytecode/
+  );
+});
+
+test("rejects unexpected token symbol", async () => {
+  await assert.rejects(
+    inspectBep20TreasuryToken({ ...base, fetchImpl: mockRpc({ symbol: dynamicString("BUSD") }) }),
+    /Unexpected token symbol/
+  );
+});
+
+test("rejects unexpected token decimals", async () => {
+  await assert.rejects(
+    inspectBep20TreasuryToken({ ...base, fetchImpl: mockRpc({ decimals: "0x" + word(6) }) }),
+    /Unexpected token decimals/
   );
 });
 
