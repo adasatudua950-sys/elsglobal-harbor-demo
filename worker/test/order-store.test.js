@@ -5,6 +5,7 @@ import { createOrderOnce, recordIncomingTransfer, recordPayoutSubmitted, confirm
 const order = {
   orderId: "ORD-STORE-0001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
+  expectedMeSenderAddress: "me1senderaddress1234567890",
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
@@ -24,10 +25,10 @@ function fakeDb() {
         bind(...args) { values = args; return this; },
         async run() {
           if (sql.includes("INSERT INTO mec_usdt_orders")) {
-            const [orderId, key, recipient, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+            const [orderId, key, recipient, meSender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
             if (rows.has(key)) return { meta: { changes: 0 } };
             rows.set(key, {
-              order_id: orderId, idempotency_key: key, payout_recipient_address: recipient,
+              order_id: orderId, idempotency_key: key, payout_recipient_address: recipient, expected_me_sender_address: meSender,
               requested_mec_base_units: requested, fee_mec_base_units: fee,
               expected_total_mec_base_units: total, locked_usdt_base_units: usdt,
               locked_rate: rate, quote_created_at: quoteAt, created_at: createdAt,
@@ -68,7 +69,7 @@ function fakeDb() {
               payout_usdt_base_units: row.payout_usdt_base_units,
               payout_recipient_address: row.payout_recipient_address
             };
-            return { expected_total_mec_base_units: row.expected_total_mec_base_units };
+            return { expected_total_mec_base_units: row.expected_total_mec_base_units, expected_me_sender_address: row.expected_me_sender_address };
           }
           const row = [...rows.values()].find(x => x.idempotency_key === values[0]);
           return row ? { ...row } : null;
@@ -81,7 +82,7 @@ function fakeDb() {
 async function makeVerifiedPayout(db, idempotencyKey = "checkout-key-0003") {
   await createOrderOnce(db, order, idempotencyKey);
   await recordIncomingTransfer(db, {
-    orderId: order.orderId, txHash: "b".repeat(64), sender: "me1sender",
+    orderId: order.orderId, txHash: "b".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
@@ -193,4 +194,14 @@ test("payout completion requires a matching structured on-chain receipt verifica
     receiptVerification: { verified: true, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
   });
   assert.equal(result.status, "SELESAI");
+});
+
+test("rejects an incoming MEC transfer whose sender differs from the order-bound ME wallet", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-sender-guard");
+  await assert.rejects(recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1anotherwalletaddress123456",
+    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  }), /INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER/);
 });
