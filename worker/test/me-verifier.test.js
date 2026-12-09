@@ -56,6 +56,38 @@ test("uses the official HTTPS ME Hub Mainnet REST endpoint and standard Cosmos r
   assert.equal(requested[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
 });
 
+test("queries the official support-provided Mainnet REST endpoint", async () => {
+  const urls = [];
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: async (url) => {
+      urls.push(url);
+      if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+        return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+      }
+      return { ok: true, status: 200, json: async () => txPayload() };
+    }
+  });
+  assert.equal(result.verified, true);
+  assert.equal(urls[0], "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
+  assert.equal(urls[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
+});
+
+test("rejects a recipient that is not an ME Hub bech32 address", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, expectedRecipient: "0x1234" }),
+    /valid ME Hub bech32 address/
+  );
+});
+
+test("rejects a transfer with an invalid sender address", async () => {
+  const payload = txPayload();
+  payload.tx.body.messages[0].from_address = "";
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "EXPECTED_MEC_TRANSFER_NOT_FOUND");
+});
+
 test("accepts successful exact MEC transfer to configured recipient", async () => {
   const result = await verifyMeHubTransfer(base);
   assert.equal(result.verified, true);
