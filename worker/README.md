@@ -12,22 +12,24 @@ The public address alone cannot sign transactions.
 ## Current state
 
 This is **not production-ready**:
-- `GET /health` reports the treasury and BSC chain.
+- `GET /health` performs a read-only check for the D1 binding and order table.
 - `POST /v1/orders` intentionally returns HTTP 503.
-- Dedicated D1 binding is configured in `wrangler.toml`; migration still
-  needs to be applied to that database.
+- Dedicated D1 binding is configured in `wrangler.toml`.
+- The base `mec_usdt_orders` table has been created manually in Cloudflare D1 Console.
+- Migration `0002_enforce_order_invariants.sql` still needs to be applied to add database-level validation and immutable quote guards.
 - No signer, live MEC verifier, or token transfer is configured.
 - It cannot accept a live order or send USDT.
 
 ## Dedicated D1 order ledger
 
 A new, dedicated Cloudflare D1 database named `elsglobal-mec-usdt-db` is
-bound as `DB`. It is separate from all PPOB databases. Apply migration
-`migrations/0001_create_mec_usdt_orders.sql` to this database only.
+bound as `DB`. It is separate from all PPOB databases.
 
-The migration creates a MEC-USDT ledger. It stores immutable quote fields,
-incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately.
-Unique constraints protect the idempotency key and both transaction hashes.
+The base ledger stores immutable quote fields, incoming MEC TxID/actual amount,
+and outgoing BSC payout TxID/amount separately. Unique constraints protect the
+idempotency key and both transaction hashes. Migration 0002 adds database
+triggers to validate allowed statuses and integer base-unit amounts, and to
+reject changes to the locked quote snapshot.
 
 `src/order-store.js` provides tested D1 persistence primitives:
 - create-once immutable order snapshots and idempotency conflict detection;
@@ -35,17 +37,19 @@ Unique constraints protect the idempotency key and both transaction hashes.
 - one-time recording of BSC payout submission;
 - completion only after a successful BSC receipt is confirmed.
 
-These primitives are not wired to public HTTP routes and are not live database
-operations. Tests use a D1-compatible mock.
+These primitives are not wired to public order-creation routes. The Worker
+health endpoint only checks whether the bound D1 database contains the table.
+Tests use a D1-compatible mock.
 
 ## Critical blockers before real orders
 
-1. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
+1. Apply migration `0002_enforce_order_invariants.sql` to the dedicated D1
+   database. Migration 0001 uses `CREATE TABLE IF NOT EXISTS`, so it will not
+   retrofit constraints onto a table created manually in the Dashboard.
+2. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
    live network response before authorizing deposits. The official SDK exposes
    the standard Cosmos transaction query path, but does not establish a
    confirmed HTTPS mainnet host. The Worker intentionally rejects HTTP.
-2. Apply migration `0001_create_mec_usdt_orders.sql` to the dedicated D1
-   database. Do not reuse or modify any existing PPOB database.
 3. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
 4. Independently verify the exact BEP-20 stablecoin contract in the treasury
