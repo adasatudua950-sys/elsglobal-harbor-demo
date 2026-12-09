@@ -1,0 +1,6 @@
+name = "elsglobal-mec-usdt-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+# Deliberately no wallet keys, database bindings, or production secrets here.
+# Add bindings only after the chain verifier and payout adapter are tested.
