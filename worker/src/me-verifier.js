@@ -11,9 +11,9 @@ function normalizeAddress(value) {
 
 /**
  * Read-only ME Hub transaction verifier.
- * ME_MAINNET_REST_URL must be configured to the official ME Hub mainnet
- * Cosmos REST endpoint after the operator confirms the endpoint with Meta Earth.
- * No payout/signing occurs in this module.
+ * Uses the official HTTPS ME Hub Mainnet REST endpoint supplied by Meta Earth
+ * Developer Support. The caller supplies the configured URL; no payout/signing
+ * occurs in this module.
  */
 export async function verifyMeHubTransfer({
   restUrl,
@@ -34,7 +34,9 @@ export async function verifyMeHubTransfer({
     fail("ME_MAINNET_REST_URL must use HTTPS; unencrypted RPC responses cannot authorize payouts");
   }
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
-  if (!expectedRecipient) fail("Expected MEC recipient is required");
+  if (typeof expectedRecipient !== "string" || !/^me1[a-z0-9]{10,}$/.test(expectedRecipient.trim())) {
+    fail("Expected MEC recipient must be a valid ME Hub bech32 address");
+  }
   if (!UINT.test(String(expectedAmountBaseUnits))) fail("Expected MEC amount must be integer base units");
 
   const base = restUrl.replace(/\/+$/, "");
@@ -82,6 +84,7 @@ export async function verifyMeHubTransfer({
   for (const message of messages) {
     if (message["@type"] !== "/cosmos.bank.v1beta1.MsgSend") continue;
     if (normalizeAddress(message.to_address) !== recipient) continue;
+    if (typeof message.from_address !== "string" || !/^me1[a-z0-9]{10,}$/i.test(message.from_address)) continue;
     for (const coin of message.amount || []) {
       if (coin.denom !== expectedDenom) continue;
       const amount = String(coin.amount ?? "");
