@@ -59,6 +59,10 @@ function fakeDb() {
           throw new Error("Unexpected SQL in fake D1");
         },
         async first() {
+          if (sql.includes("WHERE order_id = ?")) {
+            const row = [...rows.values()].find(x => x.order_id === values[0]);
+            return row ? { expected_total_mec_base_units: row.expected_total_mec_base_units } : null;
+          }
           const row = [...rows.values()].find(x => x.idempotency_key === values[0]);
           return row ? { ...row } : null;
         }
@@ -97,6 +101,27 @@ test("incoming MEC transaction is recorded once and keeps underpayment status", 
   }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
 });
 
+
+
+test("does not allow a short MEC payment to be recorded as fully verified", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-short-guard");
+  await assert.rejects(recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "f".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1000000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  }), /VERIFIED_STATUS_REQUIRES_FULL_MEC_AMOUNT/);
+});
+
+test("does not allow a full MEC payment to be mislabeled as underpayment", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-full-guard");
+  await assert.rejects(recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "9".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1040000", status: "JUMLAH_KURANG",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  }), /UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT/);
+});
 
 test("rejects payout amount that differs from the immutable quote", async () => {
   const db = fakeDb();
