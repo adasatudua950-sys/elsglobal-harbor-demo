@@ -94,7 +94,8 @@ export async function recordPayoutSubmitted(db, { orderId, txHash, amountBaseUni
     SET payout_usdt_tx_hash = ?, payout_usdt_base_units = ?,
         payout_submitted_at = ?, status = 'PAYOUT_DIPROSES', updated_at = ?
     WHERE order_id = ? AND status = 'TERVERIFIKASI' AND payout_usdt_tx_hash IS NULL
-  `).bind(txHash.toLowerCase(), String(amountBaseUnits), submittedAt, submittedAt, orderId).run();
+      AND locked_usdt_base_units = ?
+  `).bind(txHash.toLowerCase(), String(amountBaseUnits), submittedAt, submittedAt, orderId, String(amountBaseUnits)).run();
   if (Number(result.meta?.changes ?? 0) !== 1) {
     throw new Error("ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED");
   }
