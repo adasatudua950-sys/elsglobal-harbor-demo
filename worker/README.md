@@ -43,14 +43,18 @@ health endpoint only checks whether the bound D1 database contains the table.
 
 ## Critical blockers before real orders
 
-1. Confirm the official Meta Earth mainnet HTTPS REST endpoint and verify its
-   live network response before authorizing deposits. The official SDK
-   documents the standard Cosmos transaction query path
-   `/cosmos/tx/v1beta1/txs/{hash}`, but the currently published developer
-   documentation identifies the mainnet chain ID (`me-chain`) and explorer
-   without publishing a confirmed mainnet REST HTTPS host. A previously found
-   legacy source-code address, `http://118.175.0.247:11317`, is plain HTTP and
-   is deliberately rejected by the Worker; it is not approved for production.
+1. The official JS SDK source now confirms the configured Mainnet HUB REST
+   base URL as `http://118.175.0.247:11317`, HUB RPC as
+   `http://118.175.0.247:16657`, and Mainnet Rollup REST as
+   `http://118.175.0.247:23013`. The SDK uses the standard Cosmos transaction
+   query path `/cosmos/tx/v1beta1/txs/{hash}`; the expected Mainnet node ID is
+   `me-chain`. These are explicit source-code configuration values, not a
+   currently verified HTTPS endpoint. They use plain HTTP and are deliberately
+   rejected by the Worker; do not configure them for production payout
+   verification. Meta Earth’s 2026-11-25 V2.0.18 notice confirms RPC/REST
+   optimization but does not publish an HTTPS replacement. Obtain an official
+   HTTPS endpoint or authenticated secure gateway from Meta Earth and test its
+   node ID and transaction responses before authorizing deposits.
 2. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
 3. Independently verify the exact BEP-20 stablecoin contract in the treasury
@@ -73,10 +77,15 @@ The official Meta Earth Bridge UI shows historical ME Network → BSC USDT
 transactions, alongside BSC/TRON deposits into ME. This confirms an ME-to-BSC
 USDT bridge direction has been used, but it is not a MEC-to-USDT conversion
 API and does not document a public programmable withdrawal endpoint.
-The official network upgrade announcement dated 2026-11-25 says V2.0.18
-completed and RPC/REST APIs were optimized. This does not, by itself, publish
-or validate a new Mainnet REST host. The Worker therefore continues to fail
-closed until an official HTTPS endpoint is confirmed.
+The official SDK source `src/config/define.ts` explicitly configures Mainnet
+HUB REST `http://118.175.0.247:11317`, HUB RPC
+`http://118.175.0.247:16657`, and Rollup REST
+`http://118.175.0.247:23013`. The SDK transaction service queries
+`/cosmos/tx/v1beta1/txs/{hash}`. These are useful confirmed configuration
+details, but all listed Mainnet endpoints use plain HTTP. The official
+2026-11-25 V2.0.18 notice says RPC/REST APIs were optimized, without publishing
+an HTTPS replacement. The Worker therefore continues to fail closed until a
+secure official endpoint is confirmed.
 
 ## Test status
 
