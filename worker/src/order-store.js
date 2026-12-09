@@ -2,47 +2,35 @@
 // The HTTP API deliberately does not call these until a trusted quote source and
 // live chain verifier are configured. Never store secrets or private keys here.
 
-const IMMUTABLE_FIELDS = [
-  "orderId",
-  "requestedMecBaseUnits",
-  "feeMecBaseUnits",
-  "expectedTotalMecBaseUnits",
-  "lockedUsdtBaseUnits",
-  "lockedRate",
-  "quoteCreatedAt"
-];
+const FIELD_COLUMNS = {
+  orderId: "order_id",
+  requestedMecBaseUnits: "requested_mec_base_units",
+  feeMecBaseUnits: "fee_mec_base_units",
+  expectedTotalMecBaseUnits: "expected_total_mec_base_units",
+  lockedUsdtBaseUnits: "locked_usdt_base_units",
+  lockedRate: "locked_rate",
+  quoteCreatedAt: "quote_created_at"
+};
+const IMMUTABLE_FIELDS = Object.keys(FIELD_COLUMNS);
 
 function requireDb(db) {
   if (!db || typeof db.prepare !== "function") throw new TypeError("A Cloudflare D1 database binding is required");
 }
 
 function rowMatchesOrder(row, order) {
-  return IMMUTABLE_FIELDS.every((field) => {
-    const column = ({
-      orderId: "order_id",
-      requestedMecBaseUnits: "requested_mec_base_units",
-      feeMecBaseUnits: "fee_mec_base_units",
-      expectedTotalMecBaseUnits: "expected_total_mec_base_units",
-      lockedUsdtBaseUnits: "locked_usdt_base_units",
-      lockedRate: "locked_rate",
-      quoteCreatedAt: "quote_created_at"
-    })[field];
-    return String(row[column]) === String(order[field]);
-  });
+  return IMMUTABLE_FIELDS.every((field) =>
+    String(row[FIELD_COLUMNS[field]]) === String(order[field])
+  );
 }
 
-/**
- * Insert an immutable quote snapshot exactly once.
- * Repeating the same idempotency key with identical values returns the original
- * order; reusing it for different values is rejected.
- */
+/** Insert a quote snapshot once; identical retries return the original row. */
 export async function createOrderOnce(db, order, idempotencyKey, now = new Date().toISOString()) {
   requireDb(db);
   if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
     throw new TypeError("idempotencyKey must contain 12 to 128 characters");
   }
 
-  await db.prepare(`
+  const inserted = await db.prepare(`
     INSERT INTO mec_usdt_orders (
       order_id, idempotency_key, requested_mec_base_units, fee_mec_base_units,
       expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
@@ -64,7 +52,7 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
     const sameId = row.order_id === order.orderId;
     throw new Error(sameId ? "IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE" : "IDEMPOTENCY_KEY_ALREADY_USED");
   }
-  return { created: row.created_at === now && row.updated_at === now, order: row };
+  return { created: Number(inserted.meta?.changes ?? 0) === 1, order: row };
 }
 
 /** Attach a verified incoming MEC transfer; the unique column blocks Tx reuse. */
@@ -73,6 +61,7 @@ export async function recordIncomingTransfer(db, {
 }) {
   requireDb(db);
   if (!/^[A-Fa-f0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid incoming MEC transaction hash");
+  if (typeof sender !== "string" || !sender.trim()) throw new TypeError("Incoming MEC sender is required");
   if (!["JUMLAH_KURANG", "PERLU_PENINJAUAN", "TERVERIFIKASI"].includes(status)) {
     throw new TypeError("Incoming transfer status is not allowed");
   }
@@ -86,7 +75,7 @@ export async function recordIncomingTransfer(db, {
     WHERE order_id = ? AND incoming_mec_tx_hash IS NULL
       AND status IN ('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI')
   `).bind(
-    txHash.toUpperCase(), sender, String(actualMecBaseUnits), verifiedAt,
+    txHash.toUpperCase(), sender.trim(), String(actualMecBaseUnits), verifiedAt,
     status, verifiedAt, orderId
   ).run();
   if (Number(result.meta?.changes ?? 0) !== 1) {
