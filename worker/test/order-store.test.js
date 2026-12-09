@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createOrderOnce, recordIncomingTransfer, recordPayoutSubmitted, confirmPayout } from "../src/order-store.js";
+
+const order = {
+  orderId: "ORD-STORE-0001",
+  requestedMecBaseUnits: "1000000",
+  feeMecBaseUnits: "40000",
+  expectedTotalMecBaseUnits: "1040000",
+  lockedUsdtBaseUnits: "10070000",
+  lockedRate: "10.07",
+  quoteCreatedAt: "2026-12-10T00:00:00.000Z"
+};
+
+function fakeDb() {
+  const rows = new Map();
+  const usedIncoming = new Set();
+  const usedPayout = new Set();
+  return {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        async run() {
+          if (sql.includes("INSERT INTO mec_usdt_orders")) {
+            const [orderId, key, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+            if (!rows.has(key)) rows.set(key, {
+              order_id: orderId, idempotency_key: key,
+              requested_mec_base_units: requested, fee_mec_base_units: fee,
+              expected_total_mec_base_units: total, locked_usdt_base_units: usdt,
+              locked_rate: rate, quote_created_at: quoteAt, created_at: createdAt,
+              updated_at: updatedAt, status: "MENUNGGU_PEMBAYARAN",
+              incoming_mec_tx_hash: null, payout_usdt_tx_hash: null
+            });
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("incoming_mec_tx_hash = ?")) {
+            const [hash, sender, amount, verifiedAt, status, updatedAt, id] = values;
+            const row = [...rows.values()].find(x => x.order_id === id);
+            if (!row || row.incoming_mec_tx_hash || !["MENUNGGU_PEMBAYARAN","MENUNGGU_VERIFIKASI"].includes(row.status) || usedIncoming.has(hash)) return { meta: { changes: 0 } };
+            row.incoming_mec_tx_hash = hash; row.incoming_sender = sender; row.actual_mec_base_units = amount; row.incoming_verified_at = verifiedAt; row.status = status; row.updated_at = updatedAt; usedIncoming.add(hash);
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("payout_usdt_tx_hash = ?")) {
+            const [hash, amount, submittedAt, updatedAt, id] = values;
+            const row = [...rows.values()].find(x => x.order_id === id);
+            if (!row || row.status !== "TERVERIFIKASI" || row.payout_usdt_tx_hash || usedPayout.has(hash)) return { meta: { changes: 0 } };
+            row.payout_usdt_tx_hash = hash; row.payout_usdt_base_units = amount; row.payout_submitted_at = submittedAt; row.updated_at = updatedAt; row.status = "PAYOUT_DIPROSES"; usedPayout.add(hash);
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes("payout_confirmed_at = ?")) {
+            const [confirmedAt, updatedAt, id, hash] = values;
+            const row = [...rows.values()].find(x => x.order_id === id);
+            if (!row || row.status !== "PAYOUT_DIPROSES" || row.payout_usdt_tx_hash !== hash) return { meta: { changes: 0 } };
+            row.payout_confirmed_at = confirmedAt; row.updated_at = updatedAt; row.status = "SELESAI";
+            return { meta: { changes: 1 } };
+          }
+          throw new Error("Unexpected SQL in fake D1");
+        },
+        async first() {
+          const row = [...rows.values()].find(x => x.idempotency_key === values[0]);
+          return row ? { ...row } : null;
+        }
+      };
+    }
+  };
+}
+
+test("order creation is idempotent and preserves the first quote snapshot", async () => {
+  const db = fakeDb();
+  const first = await createOrderOnce(db, order, "checkout-key-0001", "2026-12-10T01:00:00.000Z");
+  const retry = await createOrderOnce(db, order, "checkout-key-0001", "2026-12-10T02:00:00.000Z");
+  assert.equal(first.order.locked_usdt_base_units, "10070000");
+  assert.equal(retry.order.created_at, first.order.created_at);
+  await assert.rejects(
+    createOrderOnce(db, { ...order, lockedUsdtBaseUnits: "999" }, "checkout-key-0001"),
+    /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
+  );
+});
+
+test("incoming MEC transaction is recorded once and keeps underpayment status", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-0002");
+  const result = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  assert.equal(result.status, "JUMLAH_KURANG");
+  await assert.rejects(recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "a".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
+    verifiedAt: "2026-12-10T01:01:00.000Z"
+  }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
+});
+
+test("payout submission and completion are separate guarded steps", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-0003");
+  await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "b".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  await recordPayoutSubmitted(db, {
+    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
+    amountBaseUnits: "10070000", submittedAt: "2026-12-10T01:02:00.000Z"
+  });
+  await assert.rejects(confirmPayout(db, {
+    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
+    confirmedAt: "2026-12-10T01:03:00.000Z", receiptSucceeded: false
+  }), /SUCCESSFUL_BSC_RECEIPT_REQUIRED/);
+  const result = await confirmPayout(db, {
+    orderId: order.orderId, txHash: "0x" + "c".repeat(64),
+    confirmedAt: "2026-12-10T01:04:00.000Z", receiptSucceeded: true
+  });
+  assert.equal(result.status, "SELESAI");
+});
