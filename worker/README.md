@@ -21,10 +21,10 @@ This is **not production-ready**:
 - The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
 - The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
 - The official Meta Earth Developer Support team supplied HTTPS Mainnet endpoints: ME Hub REST `https://hub-api.me-network.me` and RPC `https://hub-rpc.me-network.me`. Both are configured as non-secret Worker vars in `wrangler.toml`. The transaction-hash verifier uses the REST API; RPC is available for a future block-subscription scanner.
-- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub bech32 sender/recipient addresses, and verifies a single matching `MsgSend` of `umec` to the configured receiving address **from the exact ME sender address registered on that order**. This sender binding prevents a seller from claiming another wallet’s deposit TxHash. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
+- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub Bech32 sender/recipient addresses including checksum validation, and verifies a single matching `MsgSend` of `umec` to the configured receiving address **from the exact ME sender address registered on that order**. This sender binding prevents a seller from claiming another wallet’s deposit TxHash. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
 - Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The mocked tests verify request construction and validation behavior only.
 - No signer or token transfer is configured.
-- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury transaction sender, exact treasury-to-recipient `Transfer` event, token contract, amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
+- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury transaction sender, exact treasury-to-recipient `Transfer` event, token contract, amount, successful receipt, and minimum confirmations. `confirmPayout` now invokes this verifier itself using the stored order hash, recipient, and amount; it does not trust a caller-supplied `verified` flag or receipt object. This is still not connected to a payout route.
 - It cannot accept a live order or send USDT.
 
 ## Dedicated D1 order ledger
@@ -38,7 +38,7 @@ The base ledger stores immutable quote fields, the seller’s registered ME send
 - create-once immutable order snapshots and idempotency conflict detection;
 - one-time recording of incoming MEC transfers;
 - one-time recording of BSC payout submission;
-- completion only after a structured successful BSC receipt result matches the stored TxHash, exact recipient, and exact amount.
+- completion only after `confirmPayout` independently queries BSC and verifies the stored TxHash, exact recipient, exact amount, treasury sender, token contract, successful receipt, and confirmation threshold.
 
 These primitives are not wired to public order-creation routes. The Worker
 health endpoint only checks whether the bound D1 database contains the table.
@@ -83,7 +83,7 @@ found in the SDK are not used by this Worker.
 
 ## Test status
 
-The Node.js built-in test suite covers pure order rules, order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48418830183` completed successfully: **79 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
+The Node.js built-in test suite covers pure order rules, checksum-valid order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48420075203` completed successfully: **82 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
 
 
 ## Cloudflare build trigger
