@@ -104,8 +104,15 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   assert.equal(retry.created, false);
   assert.equal(first.order.locked_usdt_base_units, "10070000000000000000");
   assert.equal(retry.order.created_at, first.order.created_at);
+  const retryAfterPriceChange = await createOrderOnce(db, {
+    ...order, orderId: "ORD-RETRY-GENERATED", quoteCreatedAt: "2026-12-11T00:00:00.000Z",
+    lockedUsdtBaseUnits: "10080000000000000000", lockedRate: "10.08"
+  }, "checkout-key-0001", "2026-12-11T00:00:00.000Z");
+  assert.equal(retryAfterPriceChange.created, false);
+  assert.equal(retryAfterPriceChange.order.order_id, order.orderId);
+  assert.equal(retryAfterPriceChange.order.locked_rate, "10.07");
   await assert.rejects(
-    createOrderOnce(db, { ...order, lockedUsdtBaseUnits: "10080000000000000000", lockedRate: "10.08" }, "checkout-key-0001"),
+    createOrderOnce(db, { ...order, feeMecBaseUnits: "50000", expectedTotalMecBaseUnits: "1050000" }, "checkout-key-0001"),
     /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
   );
 });
