@@ -108,15 +108,16 @@ export async function verifyMeHubTransfer({
   const transfer = transfers[0];
   const actual = BigInt(transfer.amountBaseUnits);
   const expected = BigInt(expectedAmountBaseUnits);
+  const amountMatchesExactly = actual === expected;
   return {
-    verified: actual >= expected,
-    reason: actual < expected ? "JUMLAH_KURANG" : "VERIFIED",
+    verified: amountMatchesExactly,
+    reason: amountMatchesExactly ? "VERIFIED" : actual < expected ? "JUMLAH_KURANG" : "JUMLAH_LEBIH",
     txHash: String(txResponse.txhash || txHash).toUpperCase(),
     height,
     sender: transfer.sender,
     recipient: transfer.recipient,
     amountBaseUnits: transfer.amountBaseUnits,
     denom: transfer.denom,
-    actualAtLeastExpected: actual >= expected
+    actualMatchesExpectedExactly: amountMatchesExactly
   };
 }
