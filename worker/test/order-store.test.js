@@ -177,23 +177,49 @@ test("rejects payout amount that differs from the immutable quote", async () => 
   }), /ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED/);
 });
 
-test("payout completion requires a matching structured on-chain receipt verification", async () => {
+test("payout completion independently verifies the BSC receipt and ignores caller-supplied proof", async () => {
   const db = fakeDb();
   await makeVerifiedPayout(db);
   const txHash = "0x" + "c".repeat(64);
+  const treasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
+  const token = "0x55d398326f99059fF775485246999027B3197955";
+  const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+  const indexed = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
+  const amountHex = "0x" + BigInt(order.lockedUsdtBaseUnits).toString(16).padStart(64, "0");
+  const mockRpc = (recipient) => async (_url, init) => {
+    const { method } = JSON.parse(init.body);
+    const values = {
+      eth_chainId: "0x38",
+      eth_getTransactionReceipt: {
+        transactionHash: txHash, status: "0x1", blockNumber: "0x64",
+        logs: [{
+          address: token,
+          topics: [transferTopic, indexed(treasury), indexed(recipient)],
+          data: amountHex
+        }]
+      },
+      eth_getTransactionByHash: { hash: txHash, from: treasury, to: token },
+      eth_blockNumber: "0x70"
+    };
+    return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: values[method] }) };
+  };
   await assert.rejects(confirmPayout(db, {
     orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:03:00.000Z",
-    receiptVerification: { verified: false, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
-  }), /SUCCESSFUL_BSC_RECEIPT_VERIFICATION_REQUIRED/);
+    receiptVerification: { verified: true, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
+  }), /BSC_RPC_URL/);
   await assert.rejects(confirmPayout(db, {
     orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:03:00.000Z",
-    receiptVerification: { verified: true, txHash, recipient: "0x" + "2".repeat(40), amountBaseUnits: order.lockedUsdtBaseUnits }
-  }), /VERIFIED_PAYOUT_RECIPIENT_MISMATCH/);
+    rpcUrl: "https://bsc-dataseed.bnbchain.org", tokenAddress: token, treasuryAddress: treasury,
+    fetchImpl: mockRpc("0x" + "2".repeat(40))
+  }), /BSC_PAYOUT_NOT_CONFIRMED/);
   const result = await confirmPayout(db, {
     orderId: order.orderId, txHash, confirmedAt: "2026-12-10T01:04:00.000Z",
-    receiptVerification: { verified: true, txHash, recipient: order.payoutRecipientAddress, amountBaseUnits: order.lockedUsdtBaseUnits }
+    rpcUrl: "https://bsc-dataseed.bnbchain.org", tokenAddress: token, treasuryAddress: treasury,
+    fetchImpl: mockRpc(order.payoutRecipientAddress)
   });
   assert.equal(result.status, "SELESAI");
+  assert.equal(result.verification.verified, true);
+  assert.equal(result.verification.amountBaseUnits, order.lockedUsdtBaseUnits);
 });
 
 test("rejects an incoming MEC transfer whose sender differs from the order-bound ME wallet", async () => {
