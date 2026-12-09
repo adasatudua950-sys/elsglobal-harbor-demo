@@ -1,3 +1,6 @@
+const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
+const BSC_CHAIN_ID = 56;
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -29,17 +32,20 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: "scaffold_only",
+        state: "treasury_configured_execution_disabled",
+        payout_network: "BEP-20 (BNB Smart Chain)",
+        payout_chain_id: BSC_CHAIN_ID,
+        treasury_address: TREASURY_BSC_ADDRESS,
         live_verification: false,
         payout_enabled: false,
-        note: "No live order processing or token transfer is enabled."
+        note: "Treasury address is configured as the permanent USDT payout wallet. Signing, order verification, and payouts remain disabled until the secure signer and transaction pipeline are installed and tested."
       });
     }
 
     if (request.method === "POST" && url.pathname === "/v1/orders") {
       return json({
         error: "execution_not_configured",
-        message: "MEC chain verification, durable order storage, and BSC payout are not configured. No transaction was processed."
+        message: "No order or token transfer was processed. MEC verification, durable idempotent order storage, and secure BSC signing are not yet enabled."
       }, 503);
     }
 
