@@ -21,10 +21,10 @@ This is **not production-ready**:
 - The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
 - The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
 - The official Meta Earth Developer Support team supplied HTTPS Mainnet endpoints: ME Hub REST `https://hub-api.me-network.me` and RPC `https://hub-rpc.me-network.me`. Both are configured as non-secret Worker vars in `wrangler.toml`. The transaction-hash verifier uses the REST API; RPC is available for a future block-subscription scanner.
-- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub bech32 sender/recipient addresses, and verifies a single matching `MsgSend` of `umec` to the configured receiving address. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
+- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, validates ME Hub bech32 sender/recipient addresses, and verifies a single matching `MsgSend` of `umec` to the configured receiving address **from the exact ME sender address registered on that order**. This sender binding prevents a seller from claiming another wallet’s deposit TxHash. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
 - Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The mocked tests verify request construction and validation behavior only.
 - No signer or token transfer is configured.
-- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury sender, token contract, Transfer event recipient/amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
+- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury transaction sender, exact treasury-to-recipient `Transfer` event, token contract, amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
 - It cannot accept a live order or send USDT.
 
 ## Dedicated D1 order ledger
@@ -32,17 +32,13 @@ This is **not production-ready**:
 A new, dedicated Cloudflare D1 database named `elsglobal-mec-usdt-db` is
 bound as `DB`. It is separate from all PPOB databases.
 
-The base ledger stores immutable quote fields, incoming MEC TxID/actual amount,
-and outgoing BSC payout TxID/amount separately. Unique constraints protect the
-idempotency key and both transaction hashes. The manually verified triggers
-validate allowed statuses and integer base-unit amounts, and reject changes to
-the locked quote snapshot.
+The base ledger stores immutable quote fields, the seller’s registered ME sender address and BEP-20 payout recipient, incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately. Unique constraints protect the idempotency key and both transaction hashes. The manually verified triggers validate allowed statuses and integer base-unit amounts, and reject changes to the locked quote snapshot. Migrations 0003–0005 add the manual price schedule, immutable payout recipient, and immutable expected ME sender. Those newer migrations have been tested locally with SQLite but have **not** yet been applied to Cloudflare D1; inspect Wrangler migration history and the live schema first.
 
 `src/order-store.js` provides tested D1 persistence primitives:
 - create-once immutable order snapshots and idempotency conflict detection;
 - one-time recording of incoming MEC transfers;
 - one-time recording of BSC payout submission;
-- completion only after a successful BSC receipt is confirmed.
+- completion only after a structured successful BSC receipt result matches the stored TxHash, exact recipient, and exact amount.
 
 These primitives are not wired to public order-creation routes. The Worker
 health endpoint only checks whether the bound D1 database contains the table.
@@ -87,14 +83,9 @@ found in the SDK are not used by this Worker.
 
 ## Test status
 
-The Node.js built-in test suite covers pure order rules, mocked ME verification,
-read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing
-transaction records, and the successful-receipt gate. GitHub Actions run `48398282469`
-completed successfully after the BSC RPC configuration change: **48 tests passed, 0 failed**.
-These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment,
-wallet signing, or token transfers. No deployment or live payout is enabled.
+The Node.js built-in test suite covers pure order rules, order-bound ME sender verification, read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing transaction records, and the successful-receipt gate. Latest GitHub Actions run `48416822266` completed successfully: **77 tests passed, 0 failed**. These are isolated/mock tests; they do not prove live mainnet connectivity, real D1 deployment, wallet signing, or token transfers. No live order creation or payout is enabled.
 
 
 ## Cloudflare build trigger
 
-This documentation-only commit is used to trigger the first Cloudflare Workers Build from the isolated `feature/mec-usdt-worker` branch. It does not change Worker runtime code or enable order execution or payouts.
+The isolated `feature/mec-usdt-worker` branch is configured for Cloudflare Workers Builds. A successful GitHub test run does not by itself prove that the latest Worker version has deployed. Confirm the Cloudflare build/deployment and run the live read-only `/health` check before treating the runtime as current.
