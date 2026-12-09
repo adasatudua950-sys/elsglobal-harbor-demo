@@ -60,3 +60,20 @@ Run from this directory with `npm test` (Node.js built-in test runner):
 - inconsistent requested amount plus fee is rejected.
 
 These pure rules, ME transaction-verifier tests, and read-only BSC token-inspector tests are an isolated safety layer. The verifier is not yet wired into order processing, and no confirmed mainnet REST base URL, persistent database, or BSC signer is configured. The API intentionally remains disabled until those integrations are independently verified. Tether's current supported-protocol page lists XAUt, but not USDt, for BNB Smart Chain; therefore the exact BEP-20 stablecoin contract held by this treasury must be verified against the wallet and intended exchange/deposit network before payout code is written.
+
+
+## Automated test status
+
+GitHub Actions workflow `.github/workflows/mec-usdt-tests.yml` was added
+on the isolated feature branch. The first recorded run completed successfully:
+run ID `48387140710`, job `test`, Node.js 22, command `npm test`.
+This validates the current pure-rule, ME verifier mock, and read-only BSC
+inspector test suite; it does **not** validate live mainnet connectivity,
+wallet signing, token transfers, or production readiness.
+
+## Bridge direction is not a payout implementation
+
+The public Meta Earth Bridge interface currently documents USDT/USDC transfers
+from TRON and BSC into Meta Earth. That is not evidence of a supported MEC-out
+to BSC-USDT withdrawal endpoint. The ElsGlobal worker must implement and
+independently verify its own MEC deposit verification and BSC payout path.
