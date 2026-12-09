@@ -2,5 +2,10 @@ name = "elsglobal-mec-usdt-worker"
 main = "src/index.js"
 compatibility_date = "2026-12-10"
 
-# Deliberately no wallet keys, database bindings, or production secrets here.
-# Add bindings only after the chain verifier and payout adapter are tested.
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-mec-usdt-db"
+database_id = "e226185e-162e-423e-8036-929385e659a7"
+migrations_dir = "migrations"
+
+# Deliberately no wallet keys or production secrets in this file.
