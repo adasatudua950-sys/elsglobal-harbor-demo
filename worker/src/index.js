@@ -16,8 +16,20 @@ const json = (body, status = 200) =>
     }
   });
 
+async function inspectD1(db) {
+  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false };
+  try {
+    const row = await db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?"
+    ).bind("mec_usdt_orders").first();
+    return { configured: true, ordersTableReady: row?.name === "mec_usdt_orders" };
+  } catch {
+    return { configured: true, ordersTableReady: false };
+  }
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") {
@@ -33,23 +45,25 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
+      const database = await inspectD1(env.DB);
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: "treasury_configured_execution_disabled",
+        state: database.ordersTableReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        database,
         payout_network: "BEP-20 (BNB Smart Chain)",
         payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract_candidate: BSC_USDT_CONTRACT_CANDIDATE,
         treasury_address: TREASURY_BSC_ADDRESS,
         live_verification: false,
         payout_enabled: false,
-        note: "Treasury address is configured as the permanent USDT payout wallet. Signing, order verification, and payouts remain disabled until the secure signer and transaction pipeline are installed and tested."
+        note: "D1 readiness is a read-only schema check. Order creation, live MEC verification, signing, and payouts remain disabled."
       });
     }
 
     if (request.method === "POST" && url.pathname === "/v1/orders") {
       return json({
         error: "execution_not_configured",
-        message: "No order or token transfer was processed. MEC verification, durable idempotent order storage, and secure BSC signing are not yet enabled."
+        message: "No order or token transfer was processed. A trusted server-side quote source, live MEC verification, and secure BSC signing are not yet enabled."
       }, 503);
     }
 
