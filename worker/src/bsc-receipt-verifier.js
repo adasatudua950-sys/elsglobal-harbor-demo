@@ -94,11 +94,15 @@ export async function verifyBep20PayoutReceipt({
     };
   }
 
+  const sender = normalize(treasuryAddress);
   const recipient = normalize(expectedRecipient);
+  // Verify BOTH indexed Transfer addresses. A treasury-originated transaction alone
+  // does not prove that the token contract transferred tokens out of the treasury.
   const matching = (receipt.logs || []).filter((log) =>
     normalize(log.address) === normalize(tokenAddress) &&
     Array.isArray(log.topics) &&
     normalize(log.topics[0]) === TRANSFER_TOPIC &&
+    topicAddress(log.topics[1]) === sender &&
     topicAddress(log.topics[2]) === recipient &&
     typeof log.data === "string" &&
     /^0x[0-9a-fA-F]{64}$/.test(log.data)
@@ -107,7 +111,7 @@ export async function verifyBep20PayoutReceipt({
   if (matching.length !== 1) {
     return {
       verified: false,
-      reason: matching.length === 0 ? "EXPECTED_TOKEN_TRANSFER_NOT_FOUND" : "AMBIGUOUS_TOKEN_TRANSFERS"
+      reason: matching.length === 0 ? "EXPECTED_TREASURY_TOKEN_TRANSFER_NOT_FOUND" : "AMBIGUOUS_TOKEN_TRANSFERS"
     };
   }
 
@@ -127,7 +131,7 @@ export async function verifyBep20PayoutReceipt({
     txHash: normalize(txHash),
     blockNumber: blockNumber.toString(),
     confirmations: confirmations.toString(),
-    sender: normalize(transaction.from),
+    sender,
     tokenAddress: normalize(tokenAddress),
     recipient,
     amountBaseUnits: actualAmount
