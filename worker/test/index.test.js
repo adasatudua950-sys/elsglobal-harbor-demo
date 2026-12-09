@@ -9,13 +9,25 @@ function request(path, method = "GET") {
 test("health reports dedicated D1 table readiness without enabling execution", async () => {
   const DB = {
     prepare(sql) {
-      if (sql.includes("sqlite_master")) {
+      if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
         return { bind(...names) {
           assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
           return { async all() { return { results: [
             { name: "mec_usdt_orders" },
             { name: "mec_usdt_price_settings" },
             { name: "mec_usdt_price_history" }
+          ] }; } };
+        } };
+      }
+      if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
+        return { bind(...names) {
+          assert.equal(names.length, 5);
+          return { async all() { return { results: [
+            { name: "mec_usdt_orders_initial_state_only" },
+            { name: "mec_usdt_orders_valid_status_transition" },
+            { name: "mec_usdt_orders_status_requires_evidence" },
+            { name: "mec_usdt_orders_incoming_evidence_immutable" },
+            { name: "mec_usdt_orders_payout_evidence_immutable" }
           ] }; } };
         } };
       }
