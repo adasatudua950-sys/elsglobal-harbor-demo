@@ -20,7 +20,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
         } };
       }
       if (sql.includes("PRAGMA table_info")) {
-        return { async all() { return { results: [{ name: "payout_recipient_address" }] }; } };
+        return { async all() { return { results: [{ name: "payout_recipient_address" }, { name: "expected_me_sender_address" }] }; } };
       }
       throw new Error("Unexpected D1 query");
     }
