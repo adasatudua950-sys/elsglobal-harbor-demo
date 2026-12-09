@@ -3,6 +3,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 // Pure order rules. Amounts are integer base-unit strings; never use JS floats.
 const UINT = /^(0|[1-9][0-9]*)$/;
 const USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT = 10_000_000_000n;
+const UINT256_MAX = (1n << 256n) - 1n;
 
 function requireUint(value, field) {
   const s = String(value ?? "");
@@ -30,8 +31,14 @@ export function calculateMecUsdtQuote({ requestedMecBaseUnits, feeMecBaseUnits, 
   if (!Number.isSafeInteger(priceCents) || priceCents <= 0) {
     throw new TypeError("priceCents must be a positive safe integer");
   }
+  if (requested > UINT256_MAX || fee > UINT256_MAX) {
+    throw new RangeError("MEC base-unit amount exceeds the supported 256-bit range");
+  }
   const expectedTotal = requested + fee;
   const usdtBaseUnits = requested * BigInt(priceCents) * USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT;
+  if (expectedTotal > UINT256_MAX || usdtBaseUnits > UINT256_MAX) {
+    throw new RangeError("Calculated token amount exceeds the supported 256-bit range");
+  }
   return {
     requestedMecBaseUnits: requested.toString(),
     feeMecBaseUnits: fee.toString(),
