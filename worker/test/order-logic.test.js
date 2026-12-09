@@ -48,6 +48,13 @@ test("only a successful matching full transfer is eligible for payout", () => {
   assert.equal(result.eligibleForPayout, true);
 });
 
+test("overpayment is held for manual review and cannot trigger payout", () => {
+  const order = createLockedOrder(orderInput);
+  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "1040001" }, expected);
+  assert.equal(result.status, "JUMLAH_LEBIH");
+  assert.equal(result.eligibleForPayout, false);
+});
+
 test("wrong chain, recipient, asset, or failed tx cannot trigger payout", () => {
   const order = createLockedOrder(orderInput);
   for (const patch of [
