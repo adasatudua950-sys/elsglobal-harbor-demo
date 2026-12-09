@@ -29,9 +29,21 @@ export async function verifyMeHubTransfer({
   if (!UINT.test(String(expectedAmountBaseUnits))) fail("Expected MEC amount must be integer base units");
 
   const base = restUrl.replace(/\/+$/, "");
+  const headers = { accept: "application/json" };
+  const networkResponse = await fetchImpl(
+    `${base}/cosmos/base/tendermint/v1beta1/node_info`,
+    { headers }
+  );
+  if (!networkResponse.ok) fail(`ME REST network check failed: HTTP ${networkResponse.status}`);
+  const networkPayload = await networkResponse.json();
+  const networkId = networkPayload.default_node_info?.network;
+  if (networkId !== "me-chain") {
+    return { verified: false, reason: "WRONG_ME_NETWORK", observedNetwork: networkId || null };
+  }
+
   const response = await fetchImpl(
     `${base}/cosmos/tx/v1beta1/txs/${txHash.toUpperCase()}`,
-    { headers: { accept: "application/json" } }
+    { headers }
   );
   if (!response.ok) {
     if (response.status === 404) return { verified: false, reason: "TRANSACTION_NOT_FOUND" };
