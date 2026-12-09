@@ -18,7 +18,10 @@ This is **not production-ready**:
 - The base `mec_usdt_orders` table was created in the dedicated Cloudflare D1 database.
 - The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
 - The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
-- No signer, live MEC verifier, or token transfer is configured.
+- The official Meta Earth Developer Support team supplied HTTPS Mainnet endpoints: ME Hub REST `https://hub-api.me-network.me` and RPC `https://hub-rpc.me-network.me`. The transaction-hash verifier uses the REST API; RPC is available for a future block-subscription scanner.
+- `src/me-verifier.js` validates the REST endpoint over HTTPS, checks node network ID `me-chain`, queries `/cosmos/tx/v1beta1/txs/{hash}`, requires successful inclusion and a valid block height, and verifies a single matching `MsgSend` of `umec` to the configured receiving address. Per Meta Earth Developer Support, a successful transaction included in a block is final; the verifier therefore does not impose extra confirmation blocks.
+- Live endpoint connectivity and exact live response compatibility still need to be tested from the deployed Worker environment. The web preview used during research could not fetch the endpoint, which is not evidence that the endpoint itself is down.
+- No signer or token transfer is configured.
 - `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury sender, token contract, Transfer event recipient/amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
 - It cannot accept a live order or send USDT.
 
@@ -78,15 +81,14 @@ The official Meta Earth Bridge UI shows historical ME Network → BSC USDT
 transactions, alongside BSC/TRON deposits into ME. This confirms an ME-to-BSC
 USDT bridge direction has been used, but it is not a MEC-to-USDT conversion
 API and does not document a public programmable withdrawal endpoint.
-The official SDK source `src/config/define.ts` explicitly configures Mainnet
-HUB REST `http://118.175.0.247:11317`, HUB RPC
-`http://118.175.0.247:16657`, and Rollup REST
-`http://118.175.0.247:23013`. The SDK transaction service queries
-`/cosmos/tx/v1beta1/txs/{hash}`. These are useful confirmed configuration
-details, but all listed Mainnet endpoints use plain HTTP. The official
-2026-11-25 V2.0.18 notice says RPC/REST APIs were optimized, without publishing
-an HTTPS replacement. The Worker therefore continues to fail closed until a
-secure official endpoint is confirmed.
+Meta Earth Developer Support has now directly supplied the HTTPS ME Hub
+Mainnet endpoints: REST `https://hub-api.me-network.me` and RPC
+`https://hub-rpc.me-network.me`. For transaction-hash checks, the REST API
+uses the standard Cosmos path `/cosmos/tx/v1beta1/txs/{hash}`; the RPC endpoint
+can support future block subscriptions to detect incoming transfers without
+known hashes. Support states a successful transaction included in a block is
+final, so no extra block confirmations are required. The legacy HTTP endpoints
+found in the SDK are not used by this Worker.
 
 ## Test status
 
