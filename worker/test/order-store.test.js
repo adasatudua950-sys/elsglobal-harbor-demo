@@ -43,9 +43,9 @@ function fakeDb() {
             return { meta: { changes: 1 } };
           }
           if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_usdt_tx_hash = ?")) {
-            const [hash, amount, submittedAt, updatedAt, id] = values;
+            const [hash, amount, submittedAt, updatedAt, id, expectedAmount] = values;
             const row = [...rows.values()].find(x => x.order_id === id);
-            if (!row || row.status !== "TERVERIFIKASI" || row.payout_usdt_tx_hash || usedPayout.has(hash)) return { meta: { changes: 0 } };
+            if (!row || row.status !== "TERVERIFIKASI" || row.payout_usdt_tx_hash || usedPayout.has(hash) || row.locked_usdt_base_units !== expectedAmount) return { meta: { changes: 0 } };
             row.payout_usdt_tx_hash = hash; row.payout_usdt_base_units = amount; row.payout_submitted_at = submittedAt; row.updated_at = updatedAt; row.status = "PAYOUT_DIPROSES"; usedPayout.add(hash);
             return { meta: { changes: 1 } };
           }
@@ -95,6 +95,21 @@ test("incoming MEC transaction is recorded once and keeps underpayment status", 
     actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:01:00.000Z"
   }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
+});
+
+
+test("rejects payout amount that differs from the immutable quote", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-amount-guard");
+  await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "d".repeat(64), sender: "me1sender",
+    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  await assert.rejects(recordPayoutSubmitted(db, {
+    orderId: order.orderId, txHash: "0x" + "e".repeat(64),
+    amountBaseUnits: "10070001", submittedAt: "2026-12-10T01:02:00.000Z"
+  }), /ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED/);
 });
 
 test("payout submission and completion are separate guarded steps", async () => {
