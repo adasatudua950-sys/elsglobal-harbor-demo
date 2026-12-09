@@ -37,16 +37,18 @@ test("health reports dedicated D1 table readiness without enabling execution", a
         return { async all() { return { results: [{ name: "payout_recipient_address" }, { name: "expected_me_sender_address" }] }; } };
       }
       throw new Error("Unexpected D1 query");
-    }
+    },
+    async batch() { return []; }
   };
-  const response = await worker.fetch(request("/health"), { DB });
+  const token = "H".repeat(40);
+  const response = await worker.fetch(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.database.configured, true);
   assert.equal(body.database.ordersTableReady, true);
   assert.equal(body.payout_enabled, false);
   assert.equal(body.live_verification, false);
-  assert.equal(body.quote_order_creation_enabled, false);
+  assert.equal(body.quote_order_creation_enabled, true);
 });
 
 test("health fails closed when D1 is unavailable", async () => {
