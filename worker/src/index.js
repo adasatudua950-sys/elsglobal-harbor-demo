@@ -57,7 +57,7 @@ async function inspectBsc(env) {
   }
 }
 async function inspectD1(db) {
-  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false };
+  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0, orderAmountFormatReady: false, installedOrderAmountTriggers: 0 };
   try {
     const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?)").bind(
       "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"
@@ -87,7 +87,7 @@ async function inspectD1(db) {
       "mec_usdt_orders_amounts_canonical_insert",
       "mec_usdt_orders_amounts_canonical_update"
     ];
-    const orderStateMachineReady = requiredTriggers.every(name => triggerNames.has(name));
+    const orderStateMachineReady = requiredTriggers.slice(0, 5).every(name => triggerNames.has(name));
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
@@ -99,7 +99,7 @@ async function inspectD1(db) {
       orderAmountFormatReady: requiredTriggers.slice(5).every(name => triggerNames.has(name)),
       installedOrderAmountTriggers: requiredTriggers.slice(5).filter(name => triggerNames.has(name)).length
     };
-  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0 }; }
+  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0, orderAmountFormatReady: false, installedOrderAmountTriggers: 0 }; }
 }
 
 export default {
