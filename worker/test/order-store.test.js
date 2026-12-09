@@ -24,7 +24,8 @@ function fakeDb() {
         async run() {
           if (sql.includes("INSERT INTO mec_usdt_orders")) {
             const [orderId, key, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
-            if (!rows.has(key)) rows.set(key, {
+            if (rows.has(key)) return { meta: { changes: 0 } };
+            rows.set(key, {
               order_id: orderId, idempotency_key: key,
               requested_mec_base_units: requested, fee_mec_base_units: fee,
               expected_total_mec_base_units: total, locked_usdt_base_units: usdt,
@@ -70,6 +71,8 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   const db = fakeDb();
   const first = await createOrderOnce(db, order, "checkout-key-0001", "2026-12-10T01:00:00.000Z");
   const retry = await createOrderOnce(db, order, "checkout-key-0001", "2026-12-10T02:00:00.000Z");
+  assert.equal(first.created, true);
+  assert.equal(retry.created, false);
   assert.equal(first.order.locked_usdt_base_units, "10070000");
   assert.equal(retry.order.created_at, first.order.created_at);
   await assert.rejects(
