@@ -1,5 +1,6 @@
 // Pure order rules. Amounts are integer base-unit strings; never use JS floats.
 const UINT = /^(0|[1-9][0-9]*)$/;
+const USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT = 10_000_000_000n;
 
 function requireUint(value, field) {
   const s = String(value ?? "");
@@ -12,6 +13,30 @@ function requireNonEmpty(value, field) {
     throw new TypeError(`${field} is required`);
   }
   return value.trim();
+}
+
+/**
+ * Build a deterministic quote using 6-decimal ME Network MEC and 18-decimal BEP-20 USDT.
+ * Fee is explicit and required; this function does not invent or default a business fee.
+ * USDT payout is calculated from the seller's requested MEC amount; fee is added to
+ * the exact MEC amount the seller must transfer.
+ */
+export function calculateMecUsdtQuote({ requestedMecBaseUnits, feeMecBaseUnits, priceCents }) {
+  const requested = BigInt(requireUint(requestedMecBaseUnits, "requestedMecBaseUnits"));
+  const fee = BigInt(requireUint(feeMecBaseUnits, "feeMecBaseUnits"));
+  if (requested <= 0n) throw new RangeError("requestedMecBaseUnits must be greater than zero");
+  if (!Number.isSafeInteger(priceCents) || priceCents <= 0) {
+    throw new TypeError("priceCents must be a positive safe integer");
+  }
+  const expectedTotal = requested + fee;
+  const usdtBaseUnits = requested * BigInt(priceCents) * USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT;
+  return {
+    requestedMecBaseUnits: requested.toString(),
+    feeMecBaseUnits: fee.toString(),
+    expectedTotalMecBaseUnits: expectedTotal.toString(),
+    lockedUsdtBaseUnits: usdtBaseUnits.toString(),
+    lockedRate: `${Math.floor(priceCents / 100)}.${String(priceCents % 100).padStart(2, "0")}`
+  };
 }
 
 export function createLockedOrder(input) {
