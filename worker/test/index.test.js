@@ -33,6 +33,23 @@ test("health fails closed when D1 is unavailable", async () => {
   assert.equal(body.payout_enabled, false);
 });
 
+test("MEC verification endpoint requires a configured bearer token before touching D1", async () => {
+  let touched = false;
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(
+    new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ txHash: "A".repeat(64) })
+    }),
+    { DB }
+  );
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.error, "unauthorized");
+  assert.equal(touched, false);
+});
+
 test("public order creation remains disabled and does not write to D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
