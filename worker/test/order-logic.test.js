@@ -13,7 +13,7 @@ const orderInput = {
   requestedMecBaseUnits: "1000000",
   feeMecBaseUnits: "40000",
   expectedTotalMecBaseUnits: "1040000",
-  lockedUsdtBaseUnits: "10070000",
+  lockedUsdtBaseUnits: "10070000000000000000",
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
@@ -30,7 +30,7 @@ const tx = {
 test("locked quote is immutable and retained separately from actual transfer", () => {
   const order = createLockedOrder(orderInput);
   assert.equal(Object.isFrozen(order), true);
-  assert.equal(order.lockedUsdtBaseUnits, "10070000");
+  assert.equal(order.lockedUsdtBaseUnits, "10070000000000000000");
   assert.equal(order.expectedTotalMecBaseUnits, "1040000");
   assert.throws(() => { order.lockedUsdtBaseUnits = "1"; }, TypeError);
 });
