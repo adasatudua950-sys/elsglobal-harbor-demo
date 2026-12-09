@@ -3799,10 +3799,10 @@ async function processPayment() {
     const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
     verifiedMecAmount = Number(swapCalc.swapMecQty) || rawMecVal;
     customerId = `${destAddr} [${netName}]`;
-    productIdForOrder = `faucet-swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} Faucet → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} Faucet (${netName})`;
-    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    tokenAmountStr = swapCalc.mecQty;
+    productIdForOrder = `swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
+    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`;
+    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+    tokenAmountStr = swapCalc.swapMecQty;
     swapMeta = {
       asset: selectedStablecoinAsset,
       network: netName,
@@ -3912,6 +3912,12 @@ async function processPayment() {
   // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
   // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
   let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  if (isStablecoinMode && (!verifyRes || !verifyRes.ok)) {
+    const altVerifyRes = await verifyTransactionHashUnified(txHash, !isMainnetTx);
+    if (altVerifyRes && altVerifyRes.ok) {
+      verifyRes = altVerifyRes;
+    }
+  }
   let pendingMainnetVerification = false;
   const verifyReason = String((verifyRes && verifyRes.reason) || "");
   if (
@@ -3974,10 +3980,17 @@ async function processPayment() {
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
-  // MEC–USDT/USDC: pertahankan nominal yang dipilih pelanggan.
-  // Jumlah aktual dari blockchain tetap dicatat terpisah pada actualSentMec/sentMec.
-  // Jangan menghitung ulang nominal pesanan dari transfer on-chain karena itu
-  // dapat menimpa jumlah pilihan pelanggan pada laporan.
+  if (isStablecoinMode && swapMeta) {
+    // Laporan tetap mencatat nominal penukaran yang dipilih pengguna (misal 1 MEC),
+    // sedangkan actualSentMec / sentMec mencatat jumlah yang benar-benar dikirim on-chain.
+    const selectedSwapCalc = calculateStablecoinPayout(verifiedMecAmount, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
+    swapMeta.swapMecQty = selectedSwapCalc.swapMecQty;
+    swapMeta.networkFeeMec = selectedSwapCalc.networkFeeMec;
+    swapMeta.netStablecoin = selectedSwapCalc.netStablecoin;
+    tokenAmountStr = selectedSwapCalc.swapMecQty;
+    displayPriceIdrText = `${selectedSwapCalc.netStablecoin} ${selectedStablecoinAsset}`;
+    productNameForOrder = `${t("swapOrderPrefix")} ${selectedSwapCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`;
+  }
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
