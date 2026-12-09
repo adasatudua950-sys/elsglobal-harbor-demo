@@ -101,3 +101,29 @@ test("health endpoint clearly identifies the selected Binance-Peg BEP-20 payout 
   assert.equal(body.payout_token_issuer, "Binance-Peg (not native Tether USDt)");
   assert.equal(body.payout_enabled, false);
 });
+
+test("health endpoint inspects pinned BSC token and treasury read-only when RPC is configured", async () => {
+  const word = (n) => BigInt(n).toString(16).padStart(64, "0");
+  const symbol = "0x" + word(32) + word(4) + "55534454".padEnd(64, "0");
+  const response = await worker.fetch(new Request("https://worker.example/health"), {
+    DB: {},
+    BSC_RPC_URL: "https://bsc-rpc.example",
+    BSC_FETCH: async (_url, options) => {
+      const body = JSON.parse(options.body);
+      let result;
+      if (body.method === "eth_chainId") result = "0x38";
+      else if (body.method === "eth_getCode") result = "0x6000";
+      else if (body.method === "eth_call" && body.params[0].data === "0x95d89b41") result = symbol;
+      else if (body.method === "eth_call" && body.params[0].data === "0x313ce567") result = "0x" + word(18);
+      else if (body.method === "eth_call") result = "0x" + word(123n * 10n ** 18n);
+      else throw new Error("Unexpected RPC call");
+      return { ok: true, status: 200, json: async () => ({ result }) };
+    }
+  });
+  const body = await response.json();
+  assert.equal(body.bsc_token_inspection.ready, true);
+  assert.equal(body.bsc_token_inspection.symbol, "USDT");
+  assert.equal(body.bsc_token_inspection.decimals, 18);
+  assert.equal(body.bsc_token_inspection.balanceBaseUnits, (123n * 10n ** 18n).toString());
+  assert.equal(body.payout_enabled, false);
+});
