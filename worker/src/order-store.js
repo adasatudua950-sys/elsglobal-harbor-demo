@@ -24,12 +24,15 @@ function requireDb(db) {
 }
 
 function rowMatchesOrder(row, order) {
-  // orderId and quoteCreatedAt are generated per attempt. A retry with the same
-  // idempotency key and same business inputs must return the first persisted
-  // quote rather than conflict merely because a new ID/time was generated.
-  const retryStableFields = IMMUTABLE_FIELDS.filter(
-    (field) => field !== "orderId" && field !== "quoteCreatedAt"
-  );
+  // A retry is identified by the idempotency key plus seller-supplied intent.
+  // Generated IDs, timestamps, and the server's locked rate must remain those
+  // of the first insert, even if the daily price changes before a retry.
+  const retryStableFields = [
+    "payoutRecipientAddress",
+    "expectedMeSenderAddress",
+    "requestedMecBaseUnits",
+    "feeMecBaseUnits"
+  ];
   return retryStableFields.every((field) =>
     String(row[FIELD_COLUMNS[field]]) === String(order[field])
   );
