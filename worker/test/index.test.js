@@ -281,6 +281,14 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(retryBody.idempotentReplay, true);
   assert.equal(retryBody.order.orderId, firstBody.order.orderId);
   assert.equal(retryBody.order.lockedRate, "10.07");
+
+  const oversized = await worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: "x".repeat(16_385)
+  }), { DB, ORDER_CREATE_TOKEN: token });
+  assert.equal(oversized.status, 413);
+  assert.deepEqual(await oversized.json(), { error: "request_too_large" });
 });
 
 test("public price endpoint returns the stored manual reference price", async () => {
