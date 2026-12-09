@@ -3980,17 +3980,9 @@ async function processPayment() {
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
 
-  if (isStablecoinMode && swapMeta) {
-    // Laporan tetap mencatat nominal penukaran yang dipilih pengguna (misal 1 MEC),
-    // sedangkan actualSentMec / sentMec mencatat jumlah yang benar-benar dikirim on-chain.
-    const selectedSwapCalc = calculateStablecoinPayout(verifiedMecAmount, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    swapMeta.swapMecQty = selectedSwapCalc.swapMecQty;
-    swapMeta.networkFeeMec = selectedSwapCalc.networkFeeMec;
-    swapMeta.netStablecoin = selectedSwapCalc.netStablecoin;
-    tokenAmountStr = selectedSwapCalc.swapMecQty;
-    displayPriceIdrText = `${selectedSwapCalc.netStablecoin} ${selectedStablecoinAsset}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${selectedSwapCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`;
-  }
+  // Nilai swap dikunci saat pelanggan mengonfirmasi pesanan.
+  // Jangan hitung ulang setelah verifikasi on-chain: nominal, biaya, dan harga
+  // harus tetap sama dengan ringkasan yang disetujui pelanggan.
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
