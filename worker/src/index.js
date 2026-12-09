@@ -57,18 +57,21 @@ async function inspectBsc(env) {
   }
 }
 async function inspectD1(db) {
-  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false };
+  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false };
   try {
     const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?)").bind(
       "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"
     ).all();
     const names = new Set((rows.results || []).map(row => row.name));
+    const columns = await db.prepare("PRAGMA table_info(mec_usdt_orders)").all();
+    const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
-      priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history")
+      priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history"),
+      payoutRecipientReady
     };
-  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false }; }
+  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false }; }
 }
 
 export default {
@@ -93,7 +96,7 @@ export default {
       const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: database.ordersTableReady && database.priceTablesReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
