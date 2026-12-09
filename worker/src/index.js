@@ -1,4 +1,6 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
+import { verifyMeHubTransfer } from "./me-verifier.js";
+import { recordIncomingTransfer } from "./order-store.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
@@ -6,6 +8,19 @@ const BSC_CHAIN_ID = 56;
 // This is not native Tether-issued USDt. Keep payouts disabled until live token,
 // treasury balance, recipient acceptance, and signer checks are completed.
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+const ME_MAINNET_RECEIVE_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
+
+function authorized(request, token) {
+  if (typeof token !== "string" || token.length < 32) return false;
+  const supplied = request.headers.get("authorization") || "";
+  const expected = `Bearer ${token}`;
+  let diff = supplied.length ^ expected.length;
+  const length = Math.max(supplied.length, expected.length);
+  for (let i = 0; i < length; i++) {
+    diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -125,6 +140,74 @@ export default {
         payout_enabled: false,
         note: "D1 and chain health checks are read-only. Order creation, live MEC verification, signing, and payouts remain disabled."
       });
+    }
+
+    const verifyMatch = url.pathname.match(/^\\/v1\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify-mec$/);
+    if (request.method === "POST" && verifyMatch) {
+      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) {
+        return json({ error: "unauthorized" }, 401);
+      }
+      if (!env.DB || typeof env.DB.prepare !== "function") {
+        return json({ error: "database_not_ready" }, 503);
+      }
+      let input;
+      try { input = await request.json(); } catch {
+        return json({ error: "invalid_json" }, 400);
+      }
+      const txHash = input?.txHash;
+      if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) {
+        return json({ error: "invalid_me_tx_hash" }, 400);
+      }
+
+      try {
+        const order = await env.DB.prepare(
+          "SELECT order_id, expected_total_mec_base_units, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
+        ).bind(verifyMatch[1]).first();
+        if (!order) return json({ error: "order_not_found" }, 404);
+        if (order.incoming_mec_tx_hash) {
+          return json({ error: "incoming_transfer_already_recorded" }, 409);
+        }
+        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) {
+          return json({ error: "order_not_waiting_for_payment" }, 409);
+        }
+
+        const verification = await verifyMeHubTransfer({
+          restUrl: env.ME_MAINNET_REST_URL,
+          txHash,
+          expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
+          expectedAmountBaseUnits: String(order.expected_total_mec_base_units),
+          expectedDenom: "umec"
+        });
+        if (!verification.verified &&
+            !["JUMLAH_KURANG", "JUMLAH_LEBIH"].includes(verification.reason)) {
+          return json({ error: "mec_transfer_not_verified", verification }, 422);
+        }
+
+        const status = verification.verified ? "TERVERIFIKASI" :
+          verification.reason === "JUMLAH_KURANG" ? "JUMLAH_KURANG" : "PERLU_PENINJAUAN";
+        await recordIncomingTransfer(env.DB, {
+          orderId: order.order_id,
+          txHash: verification.txHash,
+          sender: verification.sender,
+          actualMecBaseUnits: verification.amountBaseUnits,
+          status,
+          verifiedAt: new Date().toISOString()
+        });
+        return json({
+          recorded: true,
+          orderId: order.order_id,
+          status,
+          txHash: verification.txHash,
+          amountBaseUnits: verification.amountBaseUnits,
+          denom: verification.denom,
+          height: verification.height,
+          payoutEnabled: false
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "verification_failed";
+        const conflict = /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/.test(message);
+        return json({ error: conflict ? "transaction_already_used_or_order_changed" : "verification_failed" }, conflict ? 409 : 503);
+      }
     }
 
     if (request.method === "POST" && url.pathname === "/v1/orders") {
