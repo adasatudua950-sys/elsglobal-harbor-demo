@@ -74,12 +74,13 @@ test("authorized MEC verification checks Mainnet transfer and records exact paym
             return {
               order_id: "ORD-REAL-TEST",
               expected_total_mec_base_units: amount,
+              expected_me_sender_address: sender,
               status: "MENUNGGU_PEMBAYARAN",
               incoming_mec_tx_hash: null
             };
           }
           if (sql.includes("SELECT expected_total_mec_base_units")) {
-            return { expected_total_mec_base_units: amount };
+            return { expected_total_mec_base_units: amount, expected_me_sender_address: sender };
           }
           throw new Error("Unexpected SELECT");
         },
