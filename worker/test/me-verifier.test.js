@@ -17,8 +17,15 @@ const txPayload = (overrides = {}) => ({
   tx_response: { code: 0, txhash: hash, height: "1234", ...overrides }
 });
 
-function mockFetch(payload, status = 200) {
+function mockFetch(payload, status = 200, network = "me-chain") {
   return async (url) => {
+    if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ default_node_info: { network } })
+      };
+    }
     assert.match(url, /\/cosmos\/tx\/v1beta1\/txs\//);
     return { ok: status >= 200 && status < 300, status, json: async () => payload };
   };
@@ -79,4 +86,13 @@ test("fails closed when mainnet REST endpoint is missing", async () => {
     verifyMeHubTransfer({ ...base, restUrl: "" }),
     /ME_MAINNET_REST_URL is not configured/
   );
+});
+
+test("rejects a REST endpoint reporting a non-mainnet chain ID", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch(txPayload(), 200, "mechain_400-1")
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "WRONG_ME_NETWORK");
 });
