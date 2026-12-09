@@ -35,6 +35,7 @@ const base = {
   restUrl: "https://hub-api.me-network.me",
   txHash: hash,
   expectedRecipient: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  expectedSender: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   expectedAmountBaseUnits: "1040000",
   fetchImpl: mockFetch(txPayload())
 };
@@ -73,7 +74,7 @@ test("queries the official support-provided Mainnet REST endpoint", async () => 
   assert.equal(urls[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
 });
 
-test("rejects a recipient that is not an ME Hub bech32 address", async () => {
+test("rejects a sender that is not an ME Hub bech32 address", async () => {\n  await assert.rejects(verifyMeHubTransfer({ ...base, expectedSender: "0x1234" }), /valid ME Hub bech32 address/);\n});\n\ntest("rejects a recipient that is not an ME Hub bech32 address", async () => {
   await assert.rejects(
     verifyMeHubTransfer({ ...base, expectedRecipient: "0x1234" }),
     /valid ME Hub bech32 address/
@@ -88,7 +89,7 @@ test("rejects a transfer with an invalid sender address", async () => {
   assert.equal(result.reason, "EXPECTED_MEC_TRANSFER_NOT_FOUND");
 });
 
-test("accepts successful exact MEC transfer to configured recipient", async () => {
+test("rejects an exact amount sent from a different ME wallet", async () => {\n  const payload = txPayload();\n  payload.tx.body.messages[0].from_address = "me1cccccccccccccccccccccccccccccccccccccc";\n  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });\n  assert.equal(result.verified, false);\n  assert.equal(result.reason, "EXPECTED_MEC_SENDER_MISMATCH");\n});\n\ntest("accepts successful exact MEC transfer to configured recipient and sender", async () => {
   const result = await verifyMeHubTransfer(base);
   assert.equal(result.verified, true);
   assert.equal(result.amountBaseUnits, "1040000");
