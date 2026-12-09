@@ -1,0 +1,126 @@
+// D1 persistence primitives for the isolated MEC -> USDT flow.
+// The HTTP API deliberately does not call these until a trusted quote source and
+// live chain verifier are configured. Never store secrets or private keys here.
+
+const IMMUTABLE_FIELDS = [
+  "orderId",
+  "requestedMecBaseUnits",
+  "feeMecBaseUnits",
+  "expectedTotalMecBaseUnits",
+  "lockedUsdtBaseUnits",
+  "lockedRate",
+  "quoteCreatedAt"
+];
+
+function requireDb(db) {
+  if (!db || typeof db.prepare !== "function") throw new TypeError("A Cloudflare D1 database binding is required");
+}
+
+function rowMatchesOrder(row, order) {
+  return IMMUTABLE_FIELDS.every((field) => {
+    const column = ({
+      orderId: "order_id",
+      requestedMecBaseUnits: "requested_mec_base_units",
+      feeMecBaseUnits: "fee_mec_base_units",
+      expectedTotalMecBaseUnits: "expected_total_mec_base_units",
+      lockedUsdtBaseUnits: "locked_usdt_base_units",
+      lockedRate: "locked_rate",
+      quoteCreatedAt: "quote_created_at"
+    })[field];
+    return String(row[column]) === String(order[field]);
+  });
+}
+
+/**
+ * Insert an immutable quote snapshot exactly once.
+ * Repeating the same idempotency key with identical values returns the original
+ * order; reusing it for different values is rejected.
+ */
+export async function createOrderOnce(db, order, idempotencyKey, now = new Date().toISOString()) {
+  requireDb(db);
+  if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 12 || idempotencyKey.length > 128) {
+    throw new TypeError("idempotencyKey must contain 12 to 128 characters");
+  }
+
+  await db.prepare(`
+    INSERT INTO mec_usdt_orders (
+      order_id, idempotency_key, requested_mec_base_units, fee_mec_base_units,
+      expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
+      quote_created_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(idempotency_key) DO NOTHING
+  `).bind(
+    order.orderId, idempotencyKey, order.requestedMecBaseUnits,
+    order.feeMecBaseUnits, order.expectedTotalMecBaseUnits,
+    order.lockedUsdtBaseUnits, order.lockedRate, order.quoteCreatedAt, now, now
+  ).run();
+
+  const row = await db.prepare(
+    "SELECT * FROM mec_usdt_orders WHERE idempotency_key = ?"
+  ).bind(idempotencyKey).first();
+
+  if (!row) throw new Error("Order persistence failed");
+  if (!rowMatchesOrder(row, order)) {
+    const sameId = row.order_id === order.orderId;
+    throw new Error(sameId ? "IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE" : "IDEMPOTENCY_KEY_ALREADY_USED");
+  }
+  return { created: row.created_at === now && row.updated_at === now, order: row };
+}
+
+/** Attach a verified incoming MEC transfer; the unique column blocks Tx reuse. */
+export async function recordIncomingTransfer(db, {
+  orderId, txHash, sender, actualMecBaseUnits, status, verifiedAt
+}) {
+  requireDb(db);
+  if (!/^[A-Fa-f0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid incoming MEC transaction hash");
+  if (!["JUMLAH_KURANG", "PERLU_PENINJAUAN", "TERVERIFIKASI"].includes(status)) {
+    throw new TypeError("Incoming transfer status is not allowed");
+  }
+  if (!/^(0|[1-9][0-9]*)$/.test(String(actualMecBaseUnits))) {
+    throw new TypeError("actualMecBaseUnits must be an integer string");
+  }
+  const result = await db.prepare(`
+    UPDATE mec_usdt_orders
+    SET incoming_mec_tx_hash = ?, incoming_sender = ?, actual_mec_base_units = ?,
+        incoming_verified_at = ?, status = ?, updated_at = ?
+    WHERE order_id = ? AND incoming_mec_tx_hash IS NULL
+      AND status IN ('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI')
+  `).bind(
+    txHash.toUpperCase(), sender, String(actualMecBaseUnits), verifiedAt,
+    status, verifiedAt, orderId
+  ).run();
+  if (Number(result.meta?.changes ?? 0) !== 1) {
+    throw new Error("ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED");
+  }
+  return { recorded: true, status };
+}
+
+/** Store the broadcast hash once; payout confirmation is a separate operation. */
+export async function recordPayoutSubmitted(db, { orderId, txHash, amountBaseUnits, submittedAt }) {
+  requireDb(db);
+  if (!/^0x[a-fA-F0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid BSC payout transaction hash");
+  if (!/^[1-9][0-9]*$/.test(String(amountBaseUnits))) throw new TypeError("Invalid payout amount");
+  const result = await db.prepare(`
+    UPDATE mec_usdt_orders
+    SET payout_usdt_tx_hash = ?, payout_usdt_base_units = ?,
+        payout_submitted_at = ?, status = 'PAYOUT_DIPROSES', updated_at = ?
+    WHERE order_id = ? AND status = 'TERVERIFIKASI' AND payout_usdt_tx_hash IS NULL
+  `).bind(txHash.toLowerCase(), String(amountBaseUnits), submittedAt, submittedAt, orderId).run();
+  if (Number(result.meta?.changes ?? 0) !== 1) {
+    throw new Error("ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED");
+  }
+  return { recorded: true };
+}
+
+/** Mark complete only after an external receipt checker confirms success. */
+export async function confirmPayout(db, { orderId, txHash, confirmedAt, receiptSucceeded }) {
+  requireDb(db);
+  if (receiptSucceeded !== true) throw new Error("SUCCESSFUL_BSC_RECEIPT_REQUIRED");
+  const result = await db.prepare(`
+    UPDATE mec_usdt_orders
+    SET payout_confirmed_at = ?, status = 'SELESAI', updated_at = ?
+    WHERE order_id = ? AND payout_usdt_tx_hash = ? AND status = 'PAYOUT_DIPROSES'
+  `).bind(confirmedAt, confirmedAt, orderId, txHash.toLowerCase()).run();
+  if (Number(result.meta?.changes ?? 0) !== 1) throw new Error("PAYOUT_NOT_FOUND_OR_NOT_PENDING");
+  return { confirmed: true, status: "SELESAI" };
+}
