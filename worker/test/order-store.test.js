@@ -14,7 +14,7 @@ const order = {
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
 
-function fakeDb() {
+function fakeDb({ throwUniqueOnIncoming = false } = {}) {
   const rows = new Map();
   const usedIncoming = new Set();
   const usedPayout = new Set();
@@ -40,6 +40,9 @@ function fakeDb() {
           if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("incoming_mec_tx_hash = ?")) {
             const [hash, sender, amount, verifiedAt, status, updatedAt, id] = values;
             const row = [...rows.values()].find(x => x.order_id === id);
+            if (throwUniqueOnIncoming && usedIncoming.has(hash)) {
+              throw new Error("UNIQUE constraint failed: mec_usdt_orders.incoming_mec_tx_hash");
+            }
             if (!row || row.incoming_mec_tx_hash || !["MENUNGGU_PEMBAYARAN","MENUNGGU_VERIFIKASI"].includes(row.status) || usedIncoming.has(hash)) return { meta: { changes: 0 } };
             row.incoming_mec_tx_hash = hash; row.incoming_sender = sender; row.actual_mec_base_units = amount; row.incoming_verified_at = verifiedAt; row.status = status; row.updated_at = updatedAt; usedIncoming.add(hash);
             return { meta: { changes: 1 } };
@@ -231,4 +234,22 @@ test("rejects an incoming MEC transfer whose sender differs from the order-bound
     actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER/);
+});
+
+
+test("normalizes a D1 UNIQUE collision on incoming MEC TxHash", async () => {
+  const db = fakeDb({ throwUniqueOnIncoming: true });
+  const secondOrder = { ...order, orderId: "ORD-STORE-0002" };
+  await createOrderOnce(db, order, "checkout-key-duplicate-1");
+  await createOrderOnce(db, secondOrder, "checkout-key-duplicate-2");
+  const tx = {
+    txHash: "f".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  };
+  await recordIncomingTransfer(db, { orderId: order.orderId, ...tx });
+  await assert.rejects(
+    recordIncomingTransfer(db, { orderId: secondOrder.orderId, ...tx }),
+    /INCOMING_MEC_TX_HASH_ALREADY_USED/
+  );
 });
