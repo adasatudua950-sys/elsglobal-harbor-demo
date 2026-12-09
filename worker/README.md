@@ -19,6 +19,7 @@ This is **not production-ready**:
 - The two validation triggers were manually applied in Cloudflare D1 Console and verified in `sqlite_master`: `mec_usdt_orders_validate_insert` and `mec_usdt_orders_validate_update`.
 - The Cloudflare Wrangler migration-history table has not yet been checked; manual SQL execution does not itself prove Wrangler migration bookkeeping is complete.
 - No signer, live MEC verifier, or token transfer is configured.
+- `src/bsc-receipt-verifier.js` adds a read-only receipt checker for an already broadcast payout: BSC chain ID, matching transaction hash, treasury sender, token contract, Transfer event recipient/amount, successful receipt, and minimum confirmations. It is not connected to a payout route.
 - It cannot accept a live order or send USDT.
 
 ## Dedicated D1 order ledger
@@ -90,7 +91,7 @@ secure official endpoint is confirmed.
 ## Test status
 
 The Node.js built-in test suite covers pure order rules, mocked ME verification,
-read-only BSC token inspection, D1 idempotency, separate incoming/outgoing
+read-only BSC token inspection and payout-receipt verification, D1 idempotency, separate incoming/outgoing
 transaction records, and the successful-receipt gate. These tests do not prove
 live mainnet connectivity, real D1 deployment, wallet signing, or token
 transfers. No deployment or live payout is enabled.
