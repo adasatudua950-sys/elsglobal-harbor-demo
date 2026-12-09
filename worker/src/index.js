@@ -66,14 +66,34 @@ async function inspectD1(db) {
     const columns = await db.prepare("PRAGMA table_info(mec_usdt_orders)").all();
     const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
     const mecSenderReady = (columns.results || []).some(column => column.name === "expected_me_sender_address");
+    const triggerRows = await db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?)"
+    ).bind(
+      "mec_usdt_orders_initial_state_only",
+      "mec_usdt_orders_valid_status_transition",
+      "mec_usdt_orders_status_requires_evidence",
+      "mec_usdt_orders_incoming_evidence_immutable",
+      "mec_usdt_orders_payout_evidence_immutable"
+    ).all();
+    const triggerNames = new Set((triggerRows.results || []).map(row => row.name));
+    const requiredTriggers = [
+      "mec_usdt_orders_initial_state_only",
+      "mec_usdt_orders_valid_status_transition",
+      "mec_usdt_orders_status_requires_evidence",
+      "mec_usdt_orders_incoming_evidence_immutable",
+      "mec_usdt_orders_payout_evidence_immutable"
+    ];
+    const orderStateMachineReady = requiredTriggers.every(name => triggerNames.has(name));
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
       priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history"),
       payoutRecipientReady,
-      mecSenderReady
+      mecSenderReady,
+      orderStateMachineReady,
+      installedOrderStateMachineTriggers: requiredTriggers.filter(name => triggerNames.has(name)).length
     };
-  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false }; }
+  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0 }; }
 }
 
 export default {
@@ -98,7 +118,7 @@ export default {
       const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
