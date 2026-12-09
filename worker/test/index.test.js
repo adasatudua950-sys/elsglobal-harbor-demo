@@ -159,6 +159,69 @@ test("order creation requires its server-side bearer token before touching D1", 
 });
 
 
+test("authenticated order creation locks the server price and idempotent retries retain the first quote", async () => {
+  const rows = new Map();
+  let currentPrice = 1007;
+  const DB = {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        async first() {
+          if (sql.includes("mec_usdt_price_settings")) {
+            return { id: 1, price_cents: currentPrice, next_change_at: "2099-01-01T00:00:00.000Z", version: 1 };
+          }
+          if (sql.includes("SELECT * FROM mec_usdt_orders")) return rows.get(values[0]) || null;
+          throw new Error("Unexpected SELECT");
+        },
+        async run() {
+          if (!sql.includes("INSERT INTO mec_usdt_orders")) throw new Error("Unexpected write");
+          const [orderId, key, recipient, sender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+          if (rows.has(key)) return { meta: { changes: 0 } };
+          rows.set(key, {
+            order_id: orderId, idempotency_key: key, payout_recipient_address: recipient,
+            expected_me_sender_address: sender, requested_mec_base_units: requested,
+            fee_mec_base_units: fee, expected_total_mec_base_units: total,
+            locked_usdt_base_units: usdt, locked_rate: rate, quote_created_at: quoteAt,
+            created_at: createdAt, updated_at: updatedAt, status: "MENUNGGU_PEMBAYARAN"
+          });
+          return { meta: { changes: 1 } };
+        }
+      };
+    },
+    async batch() { throw new Error("No scheduled price change expected"); }
+  };
+  const token = "O".repeat(40);
+  const body = {
+    idempotencyKey: "checkout-session-order-01",
+    requestedMecBaseUnits: "1000000",
+    feeMecBaseUnits: "40000",
+    payoutRecipientAddress: "0x" + "1".repeat(40),
+    expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
+  };
+  const send = () => worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify(body)
+  }), { DB, ORDER_CREATE_TOKEN: token });
+  const first = await send();
+  const firstBody = await first.json();
+  assert.equal(first.status, 201);
+  assert.equal(firstBody.order.lockedRate, "10.07");
+  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
+  assert.equal(firstBody.depositAddress, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
+  assert.equal(firstBody.payoutEnabled, false);
+
+  currentPrice = 1008;
+  const retry = await send();
+  const retryBody = await retry.json();
+  assert.equal(retry.status, 200);
+  assert.equal(retryBody.idempotentReplay, true);
+  assert.equal(retryBody.order.orderId, firstBody.order.orderId);
+  assert.equal(retryBody.order.lockedRate, "10.07");
+});
+
 test("public price endpoint returns the stored manual reference price", async () => {
   const DB = {
     prepare(sql) {
