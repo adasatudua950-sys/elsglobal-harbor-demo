@@ -40,6 +40,17 @@ BEGIN
     OR NEW.incoming_verified_at IS NULL
   ) THEN RAISE(ABORT, 'MEC_VERIFICATION_EVIDENCE_REQUIRED') END;
 
+  -- Lexical length/value comparisons are safe only for canonical unsigned
+  -- decimal strings (no leading zeroes except the value "0").
+  SELECT CASE WHEN NEW.status IN ('JUMLAH_KURANG','PERLU_PENINJAUAN','TERVERIFIKASI') AND (
+    NEW.expected_total_mec_base_units = ''
+    OR NEW.expected_total_mec_base_units GLOB '*[^0-9]*'
+    OR (length(NEW.expected_total_mec_base_units) > 1 AND substr(NEW.expected_total_mec_base_units, 1, 1) = '0')
+    OR NEW.actual_mec_base_units = ''
+    OR NEW.actual_mec_base_units GLOB '*[^0-9]*'
+    OR (length(NEW.actual_mec_base_units) > 1 AND substr(NEW.actual_mec_base_units, 1, 1) = '0')
+  ) THEN RAISE(ABORT, 'MEC_BASE_UNITS_MUST_BE_CANONICAL_INTEGER_STRINGS') END;
+
   SELECT CASE WHEN NEW.status = 'JUMLAH_KURANG'
     AND (length(NEW.actual_mec_base_units) > length(NEW.expected_total_mec_base_units)
       OR (length(NEW.actual_mec_base_units) = length(NEW.expected_total_mec_base_units)
