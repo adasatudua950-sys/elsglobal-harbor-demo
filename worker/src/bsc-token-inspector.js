@@ -17,7 +17,6 @@ function decodeUint(hex) {
 function decodeSymbol(hex) {
   assert(typeof hex === "string" && /^0x[0-9a-fA-F]+$/.test(hex), "Malformed token symbol response");
   const data = hex.slice(2);
-  // Standard ABI dynamic string: offset word, length word, UTF-8 bytes.
   if (data.length >= 128) {
     const offset = Number(BigInt("0x" + data.slice(0, 64))) * 2;
     const length = Number(BigInt("0x" + data.slice(offset, offset + 64))) * 2;
@@ -27,7 +26,6 @@ function decodeSymbol(hex) {
       return new TextDecoder().decode(new Uint8Array(bytes.map((b) => parseInt(b, 16))));
     }
   }
-  // Some legacy BEP-20 contracts return bytes32 for symbol().
   return new TextDecoder().decode(
     new Uint8Array((data.slice(0, 64).match(/.{2}/g) || []).map((b) => parseInt(b, 16)))
   ).replace(/\0+$/, "");
@@ -46,16 +44,21 @@ async function rpc(fetchImpl, url, method, params) {
 }
 
 /**
- * Read-only inspection of a candidate BEP-20 token in the fixed treasury.
- * This does not transfer tokens or authorize payouts.
+ * Read-only inspection of the pinned BEP-20 payout token in the fixed treasury.
+ * It does not transfer tokens or authorize payouts. Symbol and decimals are
+ * consistency checks only; the exact contract address remains the identity pin.
  */
 export async function inspectBep20TreasuryToken({
   rpcUrl,
   tokenAddress,
   treasuryAddress,
+  expectedSymbol = "USDT",
+  expectedDecimals = 18,
   fetchImpl = fetch
 }) {
-  assert(typeof rpcUrl === "string" && new URL(rpcUrl).protocol === "https:", "BSC_RPC_URL must be HTTPS");
+  let parsed;
+  try { parsed = new URL(rpcUrl); } catch { throw new Error("BSC_RPC_URL must be a valid HTTPS URL"); }
+  assert(parsed.protocol === "https:", "BSC_RPC_URL must be HTTPS");
   assert(ADDRESS.test(tokenAddress || ""), "Invalid BEP-20 token contract address");
   assert(ADDRESS.test(treasuryAddress || ""), "Invalid BSC treasury address");
 
@@ -77,7 +80,9 @@ export async function inspectBep20TreasuryToken({
   const symbol = decodeSymbol(symbolRaw);
   const decimals = Number(decodeUint(decimalsRaw));
   const balanceBaseUnits = decodeUint(balanceRaw).toString();
-  assert(Number.isInteger(decimals) && decimals >= 0 && decimals <= 36, "Token decimals are outside supported bounds");
+  assert(symbol === expectedSymbol, `Unexpected token symbol: expected ${expectedSymbol}, received ${symbol}`);
+  assert(Number.isInteger(decimals) && decimals === expectedDecimals,
+    `Unexpected token decimals: expected ${expectedDecimals}, received ${decimals}`);
 
   return {
     chainId: 56,
@@ -86,6 +91,6 @@ export async function inspectBep20TreasuryToken({
     symbol,
     decimals,
     balanceBaseUnits,
-    note: "Read-only token metadata and treasury balance; contract identity must still be pinned to an independently trusted source."
+    note: "Read-only checks passed for the pinned contract address, chain, symbol, decimals, and treasury balance. This does not prove issuer redemption or authorize a payout."
   };
 }
