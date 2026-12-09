@@ -19,6 +19,7 @@ export async function verifyMeHubTransfer({
   restUrl,
   txHash,
   expectedRecipient,
+  expectedSender,
   expectedAmountBaseUnits,
   expectedDenom = "umec",
   fetchImpl = fetch
@@ -36,6 +37,9 @@ export async function verifyMeHubTransfer({
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
   if (typeof expectedRecipient !== "string" || !/^me1[a-z0-9]{10,}$/.test(expectedRecipient.trim())) {
     fail("Expected MEC recipient must be a valid ME Hub bech32 address");
+  }
+  if (typeof expectedSender !== "string" || !/^me1[a-z0-9]{10,}$/i.test(expectedSender.trim())) {
+    fail("Expected MEC sender must be a valid ME Hub bech32 address");
   }
   if (!UINT.test(String(expectedAmountBaseUnits))) fail("Expected MEC amount must be integer base units");
 
@@ -106,6 +110,9 @@ export async function verifyMeHubTransfer({
   }
 
   const transfer = transfers[0];
+  if (normalizeAddress(transfer.sender) !== normalizeAddress(expectedSender)) {
+    return { verified: false, reason: "EXPECTED_MEC_SENDER_MISMATCH", sender: transfer.sender };
+  }
   const actual = BigInt(transfer.amountBaseUnits);
   const expected = BigInt(expectedAmountBaseUnits);
   const amountMatchesExactly = actual === expected;
