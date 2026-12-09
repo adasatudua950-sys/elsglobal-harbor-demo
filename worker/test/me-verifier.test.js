@@ -64,6 +64,24 @@ test("flags underpayment and preserves actual amount", async () => {
   assert.equal(result.amountBaseUnits, "1770");
 });
 
+test("rejects a transaction response whose hash differs from the requested hash", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch(txPayload({ txhash: "B".repeat(64) }))
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "TRANSACTION_HASH_MISMATCH");
+});
+
+test("rejects a transaction without a valid confirmed block height", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch(txPayload({ height: "0" }))
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "TRANSACTION_HEIGHT_INVALID");
+});
+
 test("rejects failed chain transaction", async () => {
   const result = await verifyMeHubTransfer({
     ...base,
