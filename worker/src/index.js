@@ -57,7 +57,7 @@ async function inspectBsc(env) {
   }
 }
 async function inspectD1(db) {
-  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false };
+  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false };
   try {
     const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?)").bind(
       "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"
@@ -65,13 +65,14 @@ async function inspectD1(db) {
     const names = new Set((rows.results || []).map(row => row.name));
     const columns = await db.prepare("PRAGMA table_info(mec_usdt_orders)").all();
     const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
+    const mecSenderReady = (columns.results || []).some(column => column.name === "expected_me_sender_address");
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
       priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history"),
       payoutRecipientReady
     };
-  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false }; }
+  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false }; }
 }
 
 export default {
@@ -96,7 +97,7 @@ export default {
       const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
@@ -144,13 +145,14 @@ export default {
       if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) return json({ error: "invalid_me_tx_hash" }, 400);
       try {
         const order = await env.DB.prepare(
-          "SELECT order_id, expected_total_mec_base_units, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
+          "SELECT order_id, expected_total_mec_base_units, expected_me_sender_address, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
 ).bind(verifyOrderId).first();
         if (!order) return json({ error: "order_not_found" }, 404);
         if (order.incoming_mec_tx_hash) return json({ error: "incoming_transfer_already_recorded" }, 409);
         if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) return json({ error: "order_not_waiting_for_payment" }, 409);
         const verification = await verifyMeHubTransfer({
           restUrl: env.ME_MAINNET_REST_URL, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
+          expectedSender: String(order.expected_me_sender_address || ""),
           expectedAmountBaseUnits: String(order.expected_total_mec_base_units), expectedDenom: "umec",
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
