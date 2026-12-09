@@ -21,13 +21,15 @@ test("health reports dedicated D1 table readiness without enabling execution", a
       }
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return { bind(...names) {
-          assert.equal(names.length, 5);
+          assert.equal(names.length, 7);
           return { async all() { return { results: [
             { name: "mec_usdt_orders_initial_state_only" },
             { name: "mec_usdt_orders_valid_status_transition" },
             { name: "mec_usdt_orders_status_requires_evidence" },
             { name: "mec_usdt_orders_incoming_evidence_immutable" },
-            { name: "mec_usdt_orders_payout_evidence_immutable" }
+            { name: "mec_usdt_orders_payout_evidence_immutable" },
+            { name: "mec_usdt_orders_amounts_canonical_insert" },
+            { name: "mec_usdt_orders_amounts_canonical_update" }
           ] }; } };
         } };
       }
