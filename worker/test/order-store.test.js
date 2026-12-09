@@ -42,14 +42,14 @@ function fakeDb() {
             row.incoming_mec_tx_hash = hash; row.incoming_sender = sender; row.actual_mec_base_units = amount; row.incoming_verified_at = verifiedAt; row.status = status; row.updated_at = updatedAt; usedIncoming.add(hash);
             return { meta: { changes: 1 } };
           }
-          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("payout_usdt_tx_hash = ?")) {
+          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_usdt_tx_hash = ?")) {
             const [hash, amount, submittedAt, updatedAt, id] = values;
             const row = [...rows.values()].find(x => x.order_id === id);
             if (!row || row.status !== "TERVERIFIKASI" || row.payout_usdt_tx_hash || usedPayout.has(hash)) return { meta: { changes: 0 } };
             row.payout_usdt_tx_hash = hash; row.payout_usdt_base_units = amount; row.payout_submitted_at = submittedAt; row.updated_at = updatedAt; row.status = "PAYOUT_DIPROSES"; usedPayout.add(hash);
             return { meta: { changes: 1 } };
           }
-          if (sql.includes("payout_confirmed_at = ?")) {
+          if (sql.includes("SET payout_confirmed_at = ?")) {
             const [confirmedAt, updatedAt, id, hash] = values;
             const row = [...rows.values()].find(x => x.order_id === id);
             if (!row || row.status !== "PAYOUT_DIPROSES" || row.payout_usdt_tx_hash !== hash) return { meta: { changes: 0 } };
