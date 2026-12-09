@@ -121,10 +121,30 @@ export async function recordPayoutSubmitted(db, { orderId, txHash, amountBaseUni
   return { recorded: true };
 }
 
-/** Mark complete only after an external receipt checker confirms success. */
-export async function confirmPayout(db, { orderId, txHash, confirmedAt, receiptSucceeded }) {
+/**
+ * Complete only from the structured result of verifyBep20PayoutReceipt.
+ * A caller-supplied boolean is not sufficient proof of an on-chain transfer.
+ */
+export async function confirmPayout(db, { orderId, txHash, confirmedAt, receiptVerification }) {
   requireDb(db);
-  if (receiptSucceeded !== true) throw new Error("SUCCESSFUL_BSC_RECEIPT_REQUIRED");
+  if (!receiptVerification || receiptVerification.verified !== true) {
+    throw new Error("SUCCESSFUL_BSC_RECEIPT_VERIFICATION_REQUIRED");
+  }
+  const order = await db.prepare(`
+    SELECT payout_usdt_tx_hash, payout_usdt_base_units, payout_recipient_address
+    FROM mec_usdt_orders WHERE order_id = ?
+  `).bind(orderId).first();
+  if (!order) throw new Error("PAYOUT_NOT_FOUND_OR_NOT_PENDING");
+  if (String(order.payout_usdt_tx_hash || "").toLowerCase() !== String(txHash || "").toLowerCase() ||
+      String(receiptVerification.txHash || "").toLowerCase() !== String(txHash || "").toLowerCase()) {
+    throw new Error("VERIFIED_PAYOUT_TX_HASH_MISMATCH");
+  }
+  if (String(receiptVerification.recipient || "").toLowerCase() !== String(order.payout_recipient_address || "").toLowerCase()) {
+    throw new Error("VERIFIED_PAYOUT_RECIPIENT_MISMATCH");
+  }
+  if (String(receiptVerification.amountBaseUnits || "") !== String(order.payout_usdt_base_units || "")) {
+    throw new Error("VERIFIED_PAYOUT_AMOUNT_MISMATCH");
+  }
   const result = await db.prepare(`
     UPDATE mec_usdt_orders
     SET payout_confirmed_at = ?, status = 'SELESAI', updated_at = ?
