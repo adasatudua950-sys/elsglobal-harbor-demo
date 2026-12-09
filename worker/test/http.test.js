@@ -50,15 +50,15 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
   assert.equal(body.payout_enabled, false);
 });
 
-test("order endpoint fails closed and never creates an order", async () => {
+test("order endpoint requires a server-side creation token", async () => {
   const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ orderId: "ORD-TEST-1", amount: "1" })
   }), { DB: {} });
   const body = await response.json();
-  assert.equal(response.status, 503);
-  assert.equal(body.error, "execution_not_configured");
+  assert.equal(response.status, 401);
+  assert.equal(body.error, "unauthorized");
 });
 
 test("unknown routes return JSON 404", async () => {
@@ -152,4 +152,102 @@ test("health endpoint inspects pinned BSC token and treasury read-only when RPC 
   assert.equal(body.bsc_token_inspection.decimals, 18);
   assert.equal(body.bsc_token_inspection.balanceBaseUnits, (123n * 10n ** 18n).toString());
   assert.equal(body.payout_enabled, false);
+});
+
+
+test("authenticated order creation locks the server price and requires an explicit fee", async () => {
+  let inserted;
+  const db = {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        async first() {
+          if (sql.includes("mec_usdt_price_settings")) {
+            return { id: 1, price_cents: 1007, next_change_at: "2026-12-11T00:00:00.000Z", version: 1 };
+          }
+          if (sql.includes("SELECT * FROM mec_usdt_orders")) return inserted;
+          throw new Error("Unexpected first query");
+        },
+        async run() {
+          if (!sql.includes("INSERT INTO mec_usdt_orders")) throw new Error("Unexpected run query");
+          const [orderId, idempotencyKey, recipient, sender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+          inserted = {
+            order_id: orderId, idempotency_key: idempotencyKey, payout_recipient_address: recipient,
+            expected_me_sender_address: sender, requested_mec_base_units: requested,
+            fee_mec_base_units: fee, expected_total_mec_base_units: total,
+            locked_usdt_base_units: usdt, locked_rate: rate, quote_created_at: quoteAt,
+            created_at: createdAt, updated_at: updatedAt, status: "MENUNGGU_PEMBAYARAN"
+          };
+          return { meta: { changes: 1 } };
+        }
+      };
+    },
+    async batch() { throw new Error("No price roll-forward expected"); }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${"x".repeat(40)}` },
+    body: JSON.stringify({
+      idempotencyKey: "checkout-session-0001",
+      requestedMecBaseUnits: "1000000",
+      feeMecBaseUnits: "40000",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      lockedRate: "999.99"
+    })
+  }), { DB: db, ORDER_CREATE_TOKEN: "x".repeat(40) });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.error, "invalid_order_fields");
+});
+
+test("authenticated order creation uses only server price and stores a quote-only order", async () => {
+  let inserted;
+  const db = {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        async first() {
+          if (sql.includes("mec_usdt_price_settings")) {
+            return { id: 1, price_cents: 1007, next_change_at: "2026-12-11T00:00:00.000Z", version: 1 };
+          }
+          if (sql.includes("SELECT * FROM mec_usdt_orders")) return inserted;
+          throw new Error("Unexpected first query");
+        },
+        async run() {
+          if (!sql.includes("INSERT INTO mec_usdt_orders")) throw new Error("Unexpected run query");
+          const [orderId, idempotencyKey, recipient, sender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
+          inserted = {
+            order_id: orderId, idempotency_key: idempotencyKey, payout_recipient_address: recipient,
+            expected_me_sender_address: sender, requested_mec_base_units: requested,
+            fee_mec_base_units: fee, expected_total_mec_base_units: total,
+            locked_usdt_base_units: usdt, locked_rate: rate, quote_created_at: quoteAt,
+            created_at: createdAt, updated_at: updatedAt, status: "MENUNGGU_PEMBAYARAN"
+          };
+          return { meta: { changes: 1 } };
+        }
+      };
+    },
+    async batch() { throw new Error("No price roll-forward expected"); }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${"x".repeat(40)}` },
+    body: JSON.stringify({
+      idempotencyKey: "checkout-session-0002",
+      requestedMecBaseUnits: "1000000",
+      feeMecBaseUnits: "40000",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
+    })
+  }), { DB: db, ORDER_CREATE_TOKEN: "x".repeat(40) });
+  const body = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(body.order.lockedRate, "10.07");
+  assert.equal(body.order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(body.order.lockedUsdtBaseUnits, "10070000000000000000");
+  assert.equal(body.depositAddress, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
+  assert.equal(body.payoutEnabled, false);
 });
