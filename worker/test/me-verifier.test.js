@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { verifyMeHubTransfer } from "../src/me-verifier.js";
+
+const hash = "A".repeat(64);
+const txPayload = (overrides = {}) => ({
+  tx: {
+    body: {
+      messages: [{
+        "@type": "/cosmos.bank.v1beta1.MsgSend",
+        from_address: "me1sender",
+        to_address: "me1merchant",
+        amount: [{ denom: "umec", amount: "1040000" }]
+      }]
+    }
+  },
+  tx_response: { code: 0, txhash: hash, height: "1234", ...overrides }
+});
+
+function mockFetch(payload, status = 200) {
+  return async (url) => {
+    assert.match(url, /\/cosmos\/tx\/v1beta1\/txs\//);
+    return { ok: status >= 200 && status < 300, status, json: async () => payload };
+  };
+}
+
+const base = {
+  restUrl: "https://me-mainnet-rest.example",
+  txHash: hash,
+  expectedRecipient: "me1merchant",
+  expectedAmountBaseUnits: "1040000",
+  fetchImpl: mockFetch(txPayload())
+};
+
+test("accepts successful exact MEC transfer to configured recipient", async () => {
+  const result = await verifyMeHubTransfer(base);
+  assert.equal(result.verified, true);
+  assert.equal(result.amountBaseUnits, "1040000");
+  assert.equal(result.sender, "me1sender");
+});
+
+test("flags underpayment and preserves actual amount", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch({
+      ...txPayload(),
+      tx: { body: { messages: [{
+        "@type": "/cosmos.bank.v1beta1.MsgSend",
+        from_address: "me1sender",
+        to_address: "me1merchant",
+        amount: [{ denom: "umec", amount: "1770" }]
+      }] } }
+    })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "JUMLAH_KURANG");
+  assert.equal(result.amountBaseUnits, "1770");
+});
+
+test("rejects failed chain transaction", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch(txPayload({ code: 7 }))
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "TRANSACTION_FAILED");
+});
+
+test("rejects wrong recipient or denomination", async () => {
+  const payload = txPayload();
+  payload.tx.body.messages[0].to_address = "me1attacker";
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "EXPECTED_MEC_TRANSFER_NOT_FOUND");
+});
+
+test("fails closed when mainnet REST endpoint is missing", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, restUrl: "" }),
+    /ME_MAINNET_REST_URL is not configured/
+  );
+});
