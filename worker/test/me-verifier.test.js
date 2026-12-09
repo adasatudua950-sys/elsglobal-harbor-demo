@@ -96,3 +96,10 @@ test("rejects a REST endpoint reporting a non-mainnet chain ID", async () => {
   assert.equal(result.verified, false);
   assert.equal(result.reason, "WRONG_ME_NETWORK");
 });
+
+test("rejects an unencrypted HTTP mainnet endpoint", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, restUrl: "http://118.175.0.247:11317" }),
+    /must use HTTPS/
+  );
+});
