@@ -3,8 +3,9 @@ import { isValidMeBech32Address } from "./me-address.js";
 import { verifyBep20PayoutReceipt } from "./bsc-receipt-verifier.js";
 
 // D1 persistence primitives for the isolated MEC -> USDT flow.
-// The HTTP API deliberately does not call these until a trusted quote source and
-// live chain verifier are configured. Never store secrets or private keys here.
+// The HTTP API may call quote persistence only behind ORDER_CREATE_TOKEN and
+// a server-derived price. Live chain signing and payouts are separate and disabled.
+// Never store secrets or private keys here.
 
 const FIELD_COLUMNS = {
   orderId: "order_id",
