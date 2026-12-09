@@ -176,7 +176,8 @@ export default {
           txHash,
           expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
           expectedAmountBaseUnits: String(order.expected_total_mec_base_units),
-          expectedDenom: "umec"
+          expectedDenom: "umec",
+          fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         if (!verification.verified &&
             !["JUMLAH_KURANG", "JUMLAH_LEBIH"].includes(verification.reason)) {
