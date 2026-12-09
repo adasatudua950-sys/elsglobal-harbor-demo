@@ -32,14 +32,25 @@ END;
 CREATE TRIGGER IF NOT EXISTS mec_usdt_orders_status_requires_evidence
 BEFORE UPDATE OF status ON mec_usdt_orders
 BEGIN
-  SELECT CASE WHEN NEW.status = 'TERVERIFIKASI' AND (
+  SELECT CASE WHEN NEW.status IN ('JUMLAH_KURANG','PERLU_PENINJAUAN','TERVERIFIKASI') AND (
     NEW.incoming_mec_tx_hash IS NULL
     OR NEW.incoming_sender IS NULL
     OR lower(NEW.incoming_sender) != lower(NEW.expected_me_sender_address)
     OR NEW.actual_mec_base_units IS NULL
-    OR NEW.actual_mec_base_units != NEW.expected_total_mec_base_units
     OR NEW.incoming_verified_at IS NULL
   ) THEN RAISE(ABORT, 'MEC_VERIFICATION_EVIDENCE_REQUIRED') END;
+
+  SELECT CASE WHEN NEW.status = 'JUMLAH_KURANG'
+    AND CAST(NEW.actual_mec_base_units AS INTEGER) >= CAST(NEW.expected_total_mec_base_units AS INTEGER)
+    THEN RAISE(ABORT, 'UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT') END;
+
+  SELECT CASE WHEN NEW.status = 'PERLU_PENINJAUAN'
+    AND CAST(NEW.actual_mec_base_units AS INTEGER) <= CAST(NEW.expected_total_mec_base_units AS INTEGER)
+    THEN RAISE(ABORT, 'REVIEW_STATUS_REQUIRES_OVERPAYMENT') END;
+
+  SELECT CASE WHEN NEW.status = 'TERVERIFIKASI'
+    AND NEW.actual_mec_base_units != NEW.expected_total_mec_base_units
+    THEN RAISE(ABORT, 'VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT') END;
 
   SELECT CASE WHEN NEW.status IN ('PAYOUT_DIPROSES','PAYOUT_GAGAL','SELESAI') AND (
     NEW.payout_usdt_tx_hash IS NULL
