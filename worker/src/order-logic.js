@@ -59,8 +59,27 @@ export function createLockedOrder(input) {
     throw new TypeError("expectedMeSenderAddress must be a valid ME Hub address");
   }
   const expected = BigInt(order.requestedMecBaseUnits) + BigInt(order.feeMecBaseUnits);
+  if (BigInt(order.requestedMecBaseUnits) <= 0n) {
+    throw new RangeError("requestedMecBaseUnits must be greater than zero");
+  }
   if (expected !== BigInt(order.expectedTotalMecBaseUnits)) {
     throw new RangeError("expectedTotalMecBaseUnits must equal requested plus fee");
+  }
+  const rateMatch = /^(0|[1-9][0-9]*)\\.([0-9]{2})$/.exec(order.lockedRate);
+  if (!rateMatch) throw new TypeError("lockedRate must be a USD rate with exactly two decimal places");
+  const priceCents = Number(rateMatch[1]) * 100 + Number(rateMatch[2]);
+  if (!Number.isSafeInteger(priceCents) || priceCents <= 0) {
+    throw new RangeError("lockedRate must be positive and within safe integer range");
+  }
+  const calculated = calculateMecUsdtQuote({
+    requestedMecBaseUnits: order.requestedMecBaseUnits,
+    feeMecBaseUnits: order.feeMecBaseUnits,
+    priceCents
+  });
+  if (calculated.expectedTotalMecBaseUnits !== order.expectedTotalMecBaseUnits ||
+      calculated.lockedUsdtBaseUnits !== order.lockedUsdtBaseUnits ||
+      calculated.lockedRate !== order.lockedRate) {
+    throw new RangeError("locked quote fields do not match the exact MEC/USDT calculation");
   }
   return Object.freeze(order);
 }
