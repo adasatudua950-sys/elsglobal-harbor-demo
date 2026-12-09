@@ -14,13 +14,18 @@ The public address alone cannot sign transactions.
 This is **not production-ready**:
 - `GET /health` reports the treasury and BSC chain.
 - `POST /v1/orders` intentionally returns HTTP 503.
-- No D1 binding, signer, live MEC verifier, or token transfer is configured.
+- Dedicated D1 binding is configured in `wrangler.toml`; migration still
+  needs to be applied to that database.
+- No signer, live MEC verifier, or token transfer is configured.
 - It cannot accept a live order or send USDT.
 
-## Durable order ledger added
+## Dedicated D1 order ledger
 
-Migration `migrations/0001_create_mec_usdt_orders.sql` creates a dedicated
-MEC-USDT ledger, separate from PPOB data. It stores immutable quote fields,
+A new, dedicated Cloudflare D1 database named `elsglobal-mec-usdt-db` is
+bound as `DB`. It is separate from all PPOB databases. Apply migration
+`migrations/0001_create_mec_usdt_orders.sql` to this database only.
+
+The migration creates a MEC-USDT ledger. It stores immutable quote fields,
 incoming MEC TxID/actual amount, and outgoing BSC payout TxID/amount separately.
 Unique constraints protect the idempotency key and both transaction hashes.
 
@@ -39,9 +44,8 @@ operations. Tests use a D1-compatible mock.
    live network response before authorizing deposits. The official SDK exposes
    the standard Cosmos transaction query path, but does not establish a
    confirmed HTTPS mainnet host. The Worker intentionally rejects HTTP.
-2. Create a new dedicated Cloudflare D1 database, then add its returned UUID
-   as a `DB` binding and configure `migrations_dir = "migrations"`. No
-   existing PPOB database may be reused. Apply the migration only to that DB.
+2. Apply migration `0001_create_mec_usdt_orders.sql` to the dedicated D1
+   database. Do not reuse or modify any existing PPOB database.
 3. Add a trusted server-side quote source; the browser must never choose or
    overwrite the locked rate or payout amount.
 4. Independently verify the exact BEP-20 stablecoin contract in the treasury
