@@ -8,8 +8,8 @@ const txPayload = (overrides = {}) => ({
     body: {
       messages: [{
         "@type": "/cosmos.bank.v1beta1.MsgSend",
-        from_address: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        to_address: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        from_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        to_address: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
         amount: [{ denom: "umec", amount: "1040000" }]
       }]
     }
@@ -34,8 +34,8 @@ function mockFetch(payload, status = 200, network = "me-chain") {
 const base = {
   restUrl: "https://hub-api.me-network.me",
   txHash: hash,
-  expectedRecipient: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-  expectedSender: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+  expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   expectedAmountBaseUnits: "1040000",
   fetchImpl: mockFetch(txPayload())
 };
@@ -95,7 +95,7 @@ test("rejects a transfer with an invalid sender address", async () => {
 
 test("rejects an exact amount sent from a different ME wallet", async () => {
   const payload = txPayload();
-  payload.tx.body.messages[0].from_address = "me1cccccccccccccccccccccccccccccccccccccc";
+  payload.tx.body.messages[0].from_address = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
   const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
   assert.equal(result.verified, false);
   assert.equal(result.reason, "EXPECTED_MEC_SENDER_MISMATCH");
@@ -105,7 +105,7 @@ test("accepts successful exact MEC transfer to configured recipient and sender",
   const result = await verifyMeHubTransfer(base);
   assert.equal(result.verified, true);
   assert.equal(result.amountBaseUnits, "1040000");
-  assert.equal(result.sender, "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  assert.equal(result.sender, "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt");
 });
 
 test("flags underpayment and preserves actual amount", async () => {
@@ -115,8 +115,8 @@ test("flags underpayment and preserves actual amount", async () => {
       ...txPayload(),
       tx: { body: { messages: [{
         "@type": "/cosmos.bank.v1beta1.MsgSend",
-        from_address: "me1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        to_address: "me1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        from_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        to_address: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
         amount: [{ denom: "umec", amount: "1770" }]
       }] } }
     })
@@ -164,7 +164,7 @@ test("rejects failed chain transaction", async () => {
 
 test("rejects wrong recipient or denomination", async () => {
   const payload = txPayload();
-  payload.tx.body.messages[0].to_address = "me1attacker";
+  payload.tx.body.messages[0].to_address = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
   const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
   assert.equal(result.verified, false);
   assert.equal(result.reason, "EXPECTED_MEC_TRANSFER_NOT_FOUND");
@@ -226,3 +226,4 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
   assert.equal(result.denom, "umec");
   assert.equal(result.height, "16457707");
 });
+\ntest("rejects an ME address with an invalid Bech32 checksum before querying the chain", async () => {\n  await assert.rejects(verifyMeHubTransfer({ ...base, expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub bech32 address/);\n});\n
