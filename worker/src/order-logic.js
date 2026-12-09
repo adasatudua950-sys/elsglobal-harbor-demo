@@ -1,3 +1,5 @@
+import { isValidMeBech32Address } from "./me-address.js";
+
 // Pure order rules. Amounts are integer base-unit strings; never use JS floats.
 const UINT = /^(0|[1-9][0-9]*)$/;
 const USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT = 10_000_000_000n;
@@ -55,7 +57,7 @@ export function createLockedOrder(input) {
   if (!/^0x[a-fA-F0-9]{40}$/.test(order.payoutRecipientAddress)) {
     throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
   }
-  if (!/^me1[a-z0-9]{10,}$/.test(order.expectedMeSenderAddress)) {
+  if (!isValidMeBech32Address(order.expectedMeSenderAddress)) {
     throw new TypeError("expectedMeSenderAddress must be a valid ME Hub address");
   }
   const expected = BigInt(order.requestedMecBaseUnits) + BigInt(order.feeMecBaseUnits);
