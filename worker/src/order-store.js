@@ -68,6 +68,18 @@ export async function recordIncomingTransfer(db, {
   if (!/^(0|[1-9][0-9]*)$/.test(String(actualMecBaseUnits))) {
     throw new TypeError("actualMecBaseUnits must be an integer string");
   }
+  const order = await db.prepare(
+    "SELECT expected_total_mec_base_units FROM mec_usdt_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!order) throw new Error("ORDER_NOT_FOUND");
+  const actual = BigInt(String(actualMecBaseUnits));
+  const required = BigInt(String(order.expected_total_mec_base_units));
+  if (status === "TERVERIFIKASI" && actual < required) {
+    throw new Error("VERIFIED_STATUS_REQUIRES_FULL_MEC_AMOUNT");
+  }
+  if (status === "JUMLAH_KURANG" && actual >= required) {
+    throw new Error("UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT");
+  }
   const result = await db.prepare(`
     UPDATE mec_usdt_orders
     SET incoming_mec_tx_hash = ?, incoming_sender = ?, actual_mec_base_units = ?,
