@@ -87,7 +87,7 @@ export function createLockedOrder(input) {
 }
 
 export function assessIncomingTransfer(order, tx, expected) {
-  const required = BigInt(order.expectedTotalMecBaseUnits);
+  const required = BigInt(requireUint(order.expectedTotalMecBaseUnits, "expectedTotalMecBaseUnits"));
   const actual = BigInt(requireUint(tx.amountBaseUnits, "tx.amountBaseUnits"));
   const valid =
     tx.success === true &&
@@ -102,7 +102,7 @@ export function assessIncomingTransfer(order, tx, expected) {
     return { status: "JUMLAH_KURANG", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
   }
   if (actual > required) {
-    return { status: "JUMLAH_LEBIH", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
+    return { status: "PERLU_PENINJAUAN", eligibleForPayout: false, actualMecBaseUnits: actual.toString() };
   }
   return { status: "TERVERIFIKASI", eligibleForPayout: true, actualMecBaseUnits: actual.toString() };
 }
