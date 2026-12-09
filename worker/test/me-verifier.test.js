@@ -201,6 +201,7 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
     restUrl: "https://hub-api.me-network.me",
     txHash: realHash,
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+    expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
     expectedAmountBaseUnits: "2052818",
     expectedDenom: "umec",
     fetchImpl: mockFetch(realPayload)
