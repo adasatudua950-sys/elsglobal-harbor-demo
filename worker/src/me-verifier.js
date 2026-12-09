@@ -1,3 +1,5 @@
+import { isValidMeBech32Address } from "./me-address.js";
+
 const TX_HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 
@@ -35,10 +37,10 @@ export async function verifyMeHubTransfer({
     fail("ME_MAINNET_REST_URL must use HTTPS; unencrypted RPC responses cannot authorize payouts");
   }
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
-  if (typeof expectedRecipient !== "string" || !/^me1[a-z0-9]{10,}$/.test(expectedRecipient.trim())) {
+  if (typeof expectedRecipient !== "string" || !isValidMeBech32Address(expectedRecipient.trim())) {
     fail("Expected MEC recipient must be a valid ME Hub bech32 address");
   }
-  if (typeof expectedSender !== "string" || !/^me1[a-z0-9]{10,}$/i.test(expectedSender.trim())) {
+  if (typeof expectedSender !== "string" || !isValidMeBech32Address(expectedSender.trim())) {
     fail("Expected MEC sender must be a valid ME Hub bech32 address");
   }
   if (!UINT.test(String(expectedAmountBaseUnits))) fail("Expected MEC amount must be integer base units");
@@ -88,7 +90,7 @@ export async function verifyMeHubTransfer({
   for (const message of messages) {
     if (message["@type"] !== "/cosmos.bank.v1beta1.MsgSend") continue;
     if (normalizeAddress(message.to_address) !== recipient) continue;
-    if (typeof message.from_address !== "string" || !/^me1[a-z0-9]{10,}$/i.test(message.from_address)) continue;
+    if (typeof message.from_address !== "string" || !isValidMeBech32Address(message.from_address)) continue;
     for (const coin of message.amount || []) {
       if (coin.denom !== expectedDenom) continue;
       const amount = String(coin.amount ?? "");
