@@ -8,7 +8,9 @@ CREATE TABLE mec_me_block_scan_cursor (
   last_processed_height TEXT NOT NULL
     CHECK (last_processed_height <> '' AND last_processed_height NOT GLOB '*[^0-9]*'
       AND last_processed_height != '0'
-      AND (length(last_processed_height) = 1 OR substr(last_processed_height, 1, 1) != '0')),
+      AND (length(last_processed_height) = 1 OR substr(last_processed_height, 1, 1) != '0')
+      AND length(last_processed_height) <= 19
+      AND (length(last_processed_height) < 19 OR last_processed_height <= '9223372036854775807')),
   updated_at TEXT NOT NULL
 );
 
@@ -18,9 +20,16 @@ WHEN NEW.singleton_id != OLD.singleton_id
   OR NEW.chain_id != OLD.chain_id
   OR length(NEW.last_processed_height) > 19
   OR length(OLD.last_processed_height) > 19
+  OR CAST(NEW.last_processed_height AS INTEGER) > 9223372036854775807
   OR CAST(NEW.last_processed_height AS INTEGER) != CAST(OLD.last_processed_height AS INTEGER) + 1
 BEGIN
   SELECT RAISE(ABORT, 'ME_BLOCK_CURSOR_MUST_ADVANCE_EXACTLY_ONE_HEIGHT');
+END;
+
+CREATE TRIGGER mec_me_block_scan_cursor_no_delete
+BEFORE DELETE ON mec_me_block_scan_cursor
+BEGIN
+  SELECT RAISE(ABORT, 'ME_BLOCK_CURSOR_CANNOT_BE_DELETED');
 END;
 
 CREATE TABLE mec_me_block_review_queue (
@@ -28,7 +37,10 @@ CREATE TABLE mec_me_block_review_queue (
     CHECK (length(tx_hash) = 64 AND tx_hash NOT GLOB '*[^A-Fa-f0-9]*'),
   chain_id TEXT NOT NULL CHECK (chain_id = 'me-chain'),
   block_height TEXT NOT NULL
-    CHECK (block_height <> '' AND block_height NOT GLOB '*[^0-9]*' AND block_height != '0'),
+    CHECK (block_height <> '' AND block_height NOT GLOB '*[^0-9]*' AND block_height != '0'
+      AND (length(block_height) = 1 OR substr(block_height, 1, 1) != '0')
+      AND length(block_height) <= 19
+      AND (length(block_height) < 19 OR block_height <= '9223372036854775807')),
   tx_index INTEGER NOT NULL CHECK (tx_index >= 0),
   sender TEXT,
   recipient TEXT CHECK (recipient IS NULL OR recipient = 'me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc'),
