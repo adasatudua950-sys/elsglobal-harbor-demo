@@ -176,8 +176,10 @@ export async function extractIncomingMeBlockCandidates(blockPayload, {
         });
       }
     }
-    // A single transaction containing multiple matching sends is ambiguous.
-    if (matches.length !== 1) continue;
+    // Do not silently skip an ambiguous transfer: the caller must leave its
+    // block cursor unchanged and route this block for manual review.
+    if (matches.length > 1) throw new Error("ME_BLOCK_TRANSACTION_HAS_AMBIGUOUS_INCOMING_SENDS");
+    if (matches.length === 0) continue;
     candidates.push({
       txHash: await hashMeBlockTransaction(decoded.txBytes),
       height,
