@@ -115,14 +115,14 @@ history; do not rerun these migrations blindly through Wrangler.
 2. Deploy the latest branch only after the database migration is reviewed and
    applied, then confirm the live `/health` response reflects the latest code
    and D1 schema.
-2. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
+3. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
    Worker secrets only when the trusted backend is ready. Keep
    `LIVE_VERIFICATION_ENABLED` unset or false until live MEC verification has
    been separately reviewed and explicitly approved. Never share secret values
    in chat or commit them to GitHub.
-3. Test the quote-only endpoint through a trusted backend, including idempotent
+4. Test the quote-only endpoint through a trusted backend, including idempotent
    retries, duplicate keys, invalid addresses, and price roll-forward.
-4. Confirm live ME Hub transaction response compatibility against a known
+5. Confirm live ME Hub transaction response compatibility against a known
    successful Mainnet MEC transfer before accepting real deposits.
 6. After migration 0009 is applied and verified, test real ME Mainnet partial
    payments, cumulative exact payment, duplicate TxHash rejection, concurrent
