@@ -7,20 +7,25 @@ function readVarint(bytes, state) {
     if (state.offset >= bytes.length) throw new Error("PROTOBUF_TRUNCATED_VARINT");
     const byte = bytes[state.offset++];
     value |= BigInt(byte & 0x7f) << shift;
-    if ((byte & 0x80) === 0) {
-      if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("PROTOBUF_INTEGER_TOO_LARGE");
-      return Number(value);
-    }
+    if ((byte & 0x80) === 0) return value;
     shift += 7n;
   }
   throw new Error("PROTOBUF_VARINT_TOO_LONG");
 }
 
+function readSafeLength(bytes, state) {
+  const value = readVarint(bytes, state);
+  if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("PROTOBUF_LENGTH_TOO_LARGE");
+  return Number(value);
+}
+
 function readField(bytes, state) {
   if (state.offset >= bytes.length) return null;
-  const tag = readVarint(bytes, state);
-  const field = tag >>> 3;
-  const wire = tag & 7;
+  const tagValue = readVarint(bytes, state);
+  if (tagValue > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("PROTOBUF_TAG_TOO_LARGE");
+  const tag = Number(tagValue);
+  const field = Math.floor(tag / 8);
+  const wire = tag % 8;
   if (field === 0) throw new Error("PROTOBUF_INVALID_FIELD");
   if (wire === 0) return { field, wire, value: readVarint(bytes, state) };
   if (wire === 1) {
@@ -30,7 +35,7 @@ function readField(bytes, state) {
     return { field, wire, value };
   }
   if (wire === 2) {
-    const length = readVarint(bytes, state);
+    const length = readSafeLength(bytes, state);
     if (length < 0 || state.offset + length > bytes.length) throw new Error("PROTOBUF_TRUNCATED_BYTES");
     const value = bytes.subarray(state.offset, state.offset + length);
     state.offset += length;
@@ -156,7 +161,10 @@ export async function extractIncomingMeBlockCandidates(blockPayload, {
   if (typeof expectedRecipient !== "string" || !expectedRecipient.startsWith("me1")) {
     throw new TypeError("INVALID_EXPECTED_ME_RECIPIENT");
   }
-  const txs = block?.data?.txs ?? [];
+  if (!block?.data || typeof block.data !== "object") {
+    throw new Error("ME_BLOCK_DATA_MISSING");
+  }
+  const txs = block.data.txs ?? [];
   if (!Array.isArray(txs)) throw new Error("ME_BLOCK_TRANSACTIONS_MALFORMED");
 
   const candidates = [];
