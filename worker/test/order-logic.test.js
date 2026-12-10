@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createLockedOrder,
   calculateMecUsdtQuote,
+  calculateMecFeeBaseUnits,
   assessIncomingTransfer,
   isDuplicateTxHash
 } from "../src/order-logic.js";
@@ -171,4 +172,13 @@ test("locked order rejects zero requested MEC and malformed locked rate", () => 
 
 test("rejects a ME address with an invalid Bech32 checksum", () => {
   assert.throws(() => createLockedOrder({ ...orderInput, expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjv" }), /valid ME Hub address/);
+});
+
+
+test("calculates a server-side 4 percent MEC fee using integer base units", () => {
+  assert.equal(calculateMecFeeBaseUnits("1000000"), "40000");
+  assert.equal(calculateMecFeeBaseUnits("9990000"), "399600");
+  assert.equal(calculateMecFeeBaseUnits("1"), "1");
+  assert.throws(() => calculateMecFeeBaseUnits("0"));
+  assert.throws(() => calculateMecFeeBaseUnits("01"));
 });
