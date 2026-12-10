@@ -65,7 +65,18 @@
       usdcButton.title = "Backend escrow saat ini hanya mendukung USDT BEP-20.";
       usdcButton.setAttribute("aria-disabled", "true");
     }
+    const meNetworkOption = document.querySelector('.els-dd-option[data-net-value="ME Network (MEC)"]');
+    if (meNetworkOption) {
+      meNetworkOption.disabled = true;
+      meNetworkOption.classList.add("is-disabled");
+      meNetworkOption.setAttribute("aria-disabled", "true");
+      meNetworkOption.title = "Jalur escrow hanya menerima pembayaran USDT BEP-20.";
+    }
+    const networkInput = byId("stablecoinNetwork");
+    if (networkInput) networkInput.value = "BEP-20 (BSC)";
     if (typeof selectedStablecoinAsset !== "undefined") selectedStablecoinAsset = "USDT";
+    if (typeof syncCustomWalletNetUi === "function") syncCustomWalletNetUi();
+    if (byId("lblDestCoinTag")) byId("lblDestCoinTag").textContent = "USDT";
   }
 
   let turnstileScriptPromise;
