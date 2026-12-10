@@ -966,7 +966,8 @@ function getMerchantAddressForContext(isMainnetContext) {
 }
 
 function isMainnetModeGlobal() {
-  return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+  // Menu 1 (ME Pass / Internal) is Mainnet; Menu 2 (Web3) is Testnet only.
+  return activePaymentMethod === "mepass";
 }
 
 function getBufferRate() {
@@ -1498,11 +1499,12 @@ function getActiveTxNetworkContext() {
 }
 
 // Jalur 2 Testnet / Mainnet switcher and helpers
-function setJalur2Network(netMode) {
-  const requested = netMode || activeJalur2Network || safeStorageGet(window.sessionStorage, JALUR2_NET_KEY) || "testnet";
-  activeJalur2Network = requested === "mainnet" ? "mainnet" : "testnet";
-  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
-  const isMainnet = activeJalur2Network === "mainnet";
+function setJalur2Network(_netMode) {
+  // Menu 2 is permanently Testnet. Ignore stale session values or legacy calls
+  // that may request Mainnet; Mainnet belongs exclusively to Menu 1.
+  activeJalur2Network = "testnet";
+  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "testnet");
+  const isMainnet = false;
 
   const btnTest = document.getElementById("btnJalur2Testnet");
   const btnMain = document.getElementById("btnJalur2Mainnet");
@@ -3850,12 +3852,20 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  // ME Pass selalu menggunakan Mainnet. PPOB melalui Web3 mengikuti jaringan
-  // yang dipilih pengguna (Testnet atau Mainnet), agar kedua jalur dapat diuji.
+  // Menu 1 (Internal / ME Pass) always uses Mainnet.
+  // Menu 2 (Web3 On-Chain) always uses Testnet and is never eligible for a real swap payout.
   const isPpobOrder = !isStablecoinMode;
-  const isMainnetTx = activePaymentMethod === "mepass"
-    ? true
-    : isMainnetModeGlobal();
+  const isMainnetTx = activePaymentMethod === "mepass";
+  if (isStablecoinMode && !isMainnetTx) {
+    showElsAlert(
+      currentLang === "en" ? "Mainnet Required" : "Wajib Menggunakan Mainnet",
+      currentLang === "en"
+        ? "Real MEC to USDT/USDC exchange is available only through Menu 1 (Internal / Mainnet). Menu 2 is Testnet-only and cannot trigger a real payout."
+        : "Penukaran MEC ke USDT/USDC yang nyata hanya tersedia melalui Menu 1 (Internal / Mainnet). Menu 2 khusus Testnet dan tidak dapat memicu pembayaran nyata.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
   let networkScope = isMainnetTx ? "mainnet" : "testnet";
   let merchant = getMerchantAddressForContext(isMainnetTx);
   const txHash = normalizeTxHashInput(getResolvedTxHash());
@@ -3911,13 +3921,7 @@ async function processPayment() {
 
   // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
   // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
-  let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
-  if (isStablecoinMode && (!verifyRes || !verifyRes.ok)) {
-    const altVerifyRes = await verifyTransactionHashUnified(txHash, !isMainnetTx);
-    if (altVerifyRes && altVerifyRes.ok) {
-      verifyRes = altVerifyRes;
-    }
-  }
+  const verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
   let pendingMainnetVerification = false;
   const verifyReason = String((verifyRes && verifyRes.reason) || "");
   if (
@@ -3953,9 +3957,20 @@ async function processPayment() {
     return;
   }
 
+  if (verifyRes.network && verifyRes.network !== networkScope) {
+    payBtn.disabled = false;
+    payBtn.textContent = defaultBtnLabel;
+    showElsAlert(
+      currentLang === "en" ? "Network Mismatch" : "Jaringan Tidak Sesuai",
+      currentLang === "en"
+        ? "The transaction was verified on a different network than the selected payment menu. Please use the correct transaction hash."
+        : "Transaksi terverifikasi pada jaringan yang berbeda dari menu pembayaran yang dipilih. Gunakan Tx Hash dari jaringan yang sesuai.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
   if (verifyRes.network) {
-    networkScope = verifyRes.network;
-    merchant = getMerchantAddressForContext(networkScope === "mainnet");
+    merchant = getMerchantAddressForContext(isMainnetTx);
   }
   const isSimulatedTx = Boolean(verifyRes.simulated);
   if (verifyRes.sender && !detectedSenderAddress) {
