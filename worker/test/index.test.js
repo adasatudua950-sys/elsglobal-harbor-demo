@@ -656,7 +656,8 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
       }
     });
     const body = await response.json();
-    assert.equal(body.me_mainnet_api.reason, "network_error");
+    const isTimeout = expected === "transport_timeout";
+    assert.equal(body.me_mainnet_api.reason, isTimeout ? "request_timeout" : "network_error");
     assert.equal(body.me_mainnet_api.diagnosticCode, expected);
     assert.equal(JSON.stringify(body).includes("private transport message"), false);
     assert.equal(JSON.stringify(body).includes("private nested detail"), false);
