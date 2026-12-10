@@ -90,7 +90,8 @@ export async function recordIncomingTransfer(db, {
   requireDb(db);
   if (!/^[A-Fa-f0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid incoming MEC transaction hash");
   if (!isValidMeBech32Address(sender)) throw new TypeError("Incoming MEC sender must be a checksum-valid ME Hub address");
-  if (String(recipient) !== "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc") {
+  const normalizedRecipient = typeof recipient === "string" ? recipient.trim().toLowerCase() : "";
+  if (normalizedRecipient !== "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc") {
     throw new Error("INCOMING_MEC_RECIPIENT_DOES_NOT_MATCH_MAINNET_DEPOSIT");
   }
   if (denom !== "umec" || networkId !== "me-chain") throw new Error("INCOMING_MEC_NETWORK_OR_DENOM_MISMATCH");
@@ -148,7 +149,7 @@ export async function recordIncomingTransfer(db, {
           total_after_base_units
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(
-        normalizedHash, orderId, normalizedSender, recipient, amount.toString(),
+        normalizedHash, orderId, normalizedSender, normalizedRecipient, amount.toString(),
         denom, networkId, String(height), verifiedAt, Number(totals.version),
         totalAfter.toString()
       ).run();
