@@ -73,6 +73,11 @@ BEGIN
       AND lower(o.expected_me_sender_address) = lower(NEW.sender)
       AND NEW.recipient = 'me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc'
       AND r.version = NEW.expected_version
+      AND (
+        length(NEW.total_after_base_units) > length(r.total_mec_base_units)
+        OR (length(NEW.total_after_base_units) = length(r.total_mec_base_units)
+          AND NEW.total_after_base_units > r.total_mec_base_units)
+      )
   ) THEN RAISE(ABORT, 'RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE') END;
 END;
 
