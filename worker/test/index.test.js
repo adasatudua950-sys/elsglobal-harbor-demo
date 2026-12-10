@@ -11,17 +11,19 @@ test("health reports dedicated D1 table readiness without enabling execution", a
     prepare(sql) {
       if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
         return { bind(...names) {
-          assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
+          assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history", "mec_usdt_receipt_totals", "mec_usdt_incoming_transfers"]);
           return { async all() { return { results: [
             { name: "mec_usdt_orders" },
             { name: "mec_usdt_price_settings" },
-            { name: "mec_usdt_price_history" }
+            { name: "mec_usdt_price_history" },
+            { name: "mec_usdt_receipt_totals" },
+            { name: "mec_usdt_incoming_transfers" }
           ] }; } };
         } };
       }
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return { bind(...names) {
-          assert.equal(names.length, 7);
+          assert.equal(names.length, 10);
           return { async all() { return { results: [
             { name: "mec_usdt_orders_initial_state_only" },
             { name: "mec_usdt_orders_valid_status_transition" },
@@ -29,7 +31,10 @@ test("health reports dedicated D1 table readiness without enabling execution", a
             { name: "mec_usdt_orders_incoming_evidence_immutable" },
             { name: "mec_usdt_orders_payout_evidence_immutable" },
             { name: "mec_usdt_orders_amounts_canonical_insert" },
-            { name: "mec_usdt_orders_amounts_canonical_update" }
+            { name: "mec_usdt_orders_amounts_canonical_update" },
+            { name: "mec_usdt_orders_create_receipt_total" },
+            { name: "mec_usdt_incoming_transfers_validate_insert" },
+            { name: "mec_usdt_incoming_transfers_apply_insert" }
           ] }; } };
         } };
       }
@@ -46,6 +51,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(response.status, 200);
   assert.equal(body.database.configured, true);
   assert.equal(body.database.ordersTableReady, true);
+  assert.equal(body.database.cumulativeIncomingReady, true);
   assert.equal(body.payout_enabled, false);
   assert.equal(body.live_verification, false);
   assert.equal(body.order_create_token_configured, true);
@@ -79,11 +85,15 @@ test("MEC verification endpoint requires a configured bearer token before touchi
   assert.equal(touched, false);
 });
 
-test("authorized MEC verification checks Mainnet transfer and records exact payment only", async () => {
+test("authorized MEC verification records Mainnet transfers and derives cumulative status", async () => {
   const txHash = "C".repeat(64);
   const recipient = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
   const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
   const amount = "2052818";
+  let orderStatus = "MENUNGGU_PEMBAYARAN";
+  let total = "0";
+  let version = 0;
+  let inserted = false;
   const DB = {
     prepare(sql) {
       let values = [];
@@ -95,21 +105,29 @@ test("authorized MEC verification checks Mainnet transfer and records exact paym
               order_id: "ORD-REAL-TEST",
               expected_total_mec_base_units: amount,
               expected_me_sender_address: sender,
-              status: "MENUNGGU_PEMBAYARAN",
-              incoming_mec_tx_hash: null
+              status: orderStatus
             };
           }
-          if (sql.includes("SELECT expected_total_mec_base_units")) {
-            return { expected_total_mec_base_units: amount, expected_me_sender_address: sender };
+          if (sql.includes("FROM mec_usdt_incoming_transfers WHERE tx_hash")) return null;
+          if (sql.includes("SELECT expected_total_mec_base_units, expected_me_sender_address, status")) {
+            return { expected_total_mec_base_units: amount, expected_me_sender_address: sender, status: orderStatus };
           }
-          throw new Error("Unexpected SELECT");
+          if (sql.includes("SELECT total_mec_base_units, version")) return { total_mec_base_units: total, version };
+          if (sql.includes("JOIN mec_usdt_receipt_totals")) return { status: orderStatus, total_mec_base_units: total };
+          throw new Error("Unexpected SELECT: " + sql);
         },
         async run() {
-          assert.match(sql, /UPDATE mec_usdt_orders/);
+          assert.match(sql, /INSERT INTO mec_usdt_incoming_transfers/);
           assert.equal(values[0], txHash);
-          assert.equal(values[1], sender);
-          assert.equal(values[2], amount);
-          assert.equal(values[4], "TERVERIFIKASI");
+          assert.equal(values[2], sender);
+          assert.equal(values[4], amount);
+          assert.equal(values[5], "umec");
+          assert.equal(values[6], "me-chain");
+          total = values[10];
+          version++;
+          orderStatus = BigInt(total) < BigInt(amount) ? "JUMLAH_KURANG" :
+            BigInt(total) === BigInt(amount) ? "TERVERIFIKASI" : "PERLU_PENINJAUAN";
+          inserted = true;
           return { meta: { changes: 1 } };
         }
       };
@@ -138,10 +156,7 @@ test("authorized MEC verification checks Mainnet transfer and records exact paym
   const response = await worker.fetch(
     new Request("https://worker.example/v1/orders/ORD-REAL-TEST/verify-mec", {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: "Bearer " + token
-      },
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
     { DB, ORDER_VERIFY_TOKEN: token, ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
@@ -150,8 +165,9 @@ test("authorized MEC verification checks Mainnet transfer and records exact paym
   assert.equal(response.status, 200);
   assert.equal(body.recorded, true);
   assert.equal(body.status, "TERVERIFIKASI");
+  assert.equal(body.cumulativeMecBaseUnits, amount);
   assert.equal(body.payoutEnabled, false);
-  assert.equal(body.amountBaseUnits, amount);
+  assert.equal(inserted, true);
 });
 
 test("order creation requires its server-side bearer token before touching D1", async () => {
@@ -214,7 +230,9 @@ test("authenticated order creation locks the server price and idempotent retries
             return { results: [
               { name: "mec_usdt_orders" },
               { name: "mec_usdt_price_settings" },
-              { name: "mec_usdt_price_history" }
+              { name: "mec_usdt_price_history" },
+              { name: "mec_usdt_receipt_totals" },
+              { name: "mec_usdt_incoming_transfers" }
             ] };
           }
           if (sql.includes("PRAGMA table_info")) {
@@ -228,7 +246,10 @@ test("authenticated order creation locks the server price and idempotent retries
               "mec_usdt_orders_incoming_evidence_immutable",
               "mec_usdt_orders_payout_evidence_immutable",
               "mec_usdt_orders_amounts_canonical_insert",
-              "mec_usdt_orders_amounts_canonical_update"
+              "mec_usdt_orders_amounts_canonical_update",
+              "mec_usdt_orders_create_receipt_total",
+              "mec_usdt_incoming_transfers_validate_insert",
+              "mec_usdt_incoming_transfers_apply_insert"
             ].map(name => ({ name })) };
           }
           throw new Error("Unexpected schema query");
