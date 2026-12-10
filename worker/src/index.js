@@ -87,7 +87,7 @@ async function inspectD1(db) {
     payoutRecipientReady: false, mecSenderReady: false,
     orderStateMachineReady: false, installedOrderStateMachineTriggers: 0,
     orderAmountFormatReady: false, installedOrderAmountTriggers: 0,
-    cumulativeIncomingReady: false, installedCumulativeIncomingTriggers: 0
+    cumulativeIncomingReady: false, installedCumulativeIncomingTriggers: 0, exactTransferSumReady: false
   };
   if (!db || typeof db.prepare !== "function") return empty;
   try {
@@ -102,7 +102,7 @@ async function inspectD1(db) {
     const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
     const mecSenderReady = (columns.results || []).some(column => column.name === "expected_me_sender_address");
     const triggerRows = await db.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       "mec_usdt_orders_initial_state_only",
       "mec_usdt_orders_valid_status_transition",
@@ -120,6 +120,12 @@ async function inspectD1(db) {
       "mec_usdt_receipt_totals_immutable_delete"
     ).all();
     const triggerNames = new Set((triggerRows.results || []).map(row => row.name));
+    const exactTransferSumReady = (triggerRows.results || []).some(row =>
+      row.name === "mec_usdt_incoming_transfers_validate_insert" &&
+      typeof row.sql === "string" &&
+      row.sql.includes("CAST(NEW.amount_mec_base_units AS INTEGER)") &&
+      row.sql.includes("9223372036854775807")
+    );
     const stateTriggers = [
       "mec_usdt_orders_initial_state_only",
       "mec_usdt_orders_valid_status_transition",
@@ -145,7 +151,8 @@ async function inspectD1(db) {
     const cumulativeIncomingReady =
       names.has("mec_usdt_receipt_totals") &&
       names.has("mec_usdt_incoming_transfers") &&
-      cumulativeTriggers.every(name => triggerNames.has(name));
+      cumulativeTriggers.every(name => triggerNames.has(name)) &&
+      exactTransferSumReady;
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
@@ -156,6 +163,7 @@ async function inspectD1(db) {
       orderAmountFormatReady,
       installedOrderAmountTriggers: amountTriggers.filter(name => triggerNames.has(name)).length,
       cumulativeIncomingReady,
+      exactTransferSumReady,
       installedCumulativeIncomingTriggers: cumulativeTriggers.filter(name => triggerNames.has(name)).length
     };
   } catch {
