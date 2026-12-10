@@ -132,3 +132,58 @@ export async function hashMeBlockTransaction(txBytes) {
   const digest = await crypto.subtle.digest("SHA-256", txBytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
+
+/**
+ * Extract possible incoming bank sends from a standard Cosmos REST block response.
+ * Block inclusion alone is not proof of successful execution; callers MUST query
+ * each candidate by hash and require tx_response.code === 0 before recording it.
+ */
+export async function extractIncomingMeBlockCandidates(blockPayload, {
+  expectedHeight,
+  expectedChainId = "me-chain",
+  expectedRecipient,
+  expectedDenom = "umec"
+}) {
+  const block = blockPayload?.block;
+  const header = block?.header;
+  const height = String(header?.height ?? "");
+  if (String(header?.chain_id ?? "") !== expectedChainId) {
+    throw new Error("ME_BLOCK_CHAIN_ID_MISMATCH");
+  }
+  if (!/^[1-9][0-9]*$/.test(height) || height !== String(expectedHeight)) {
+    throw new Error("ME_BLOCK_HEIGHT_MISMATCH");
+  }
+  if (typeof expectedRecipient !== "string" || !expectedRecipient.startsWith("me1")) {
+    throw new TypeError("INVALID_EXPECTED_ME_RECIPIENT");
+  }
+  const txs = block?.data?.txs ?? [];
+  if (!Array.isArray(txs)) throw new Error("ME_BLOCK_TRANSACTIONS_MALFORMED");
+
+  const candidates = [];
+  for (let txIndex = 0; txIndex < txs.length; txIndex++) {
+    const decoded = decodeMeBlockTransaction(txs[txIndex]);
+    const matches = [];
+    for (const message of decoded.messages) {
+      if (String(message.toAddress).toLowerCase() !== expectedRecipient.toLowerCase()) continue;
+      if (!message.fromAddress || !Array.isArray(message.amount)) continue;
+      for (const coin of message.amount) {
+        if (coin.denom !== expectedDenom || !/^[1-9][0-9]*$/.test(String(coin.amount))) continue;
+        matches.push({
+          sender: message.fromAddress,
+          recipient: message.toAddress,
+          amountBaseUnits: String(coin.amount),
+          denom: coin.denom
+        });
+      }
+    }
+    // A single transaction containing multiple matching sends is ambiguous.
+    if (matches.length !== 1) continue;
+    candidates.push({
+      txHash: await hashMeBlockTransaction(decoded.txBytes),
+      height,
+      txIndex,
+      ...matches[0]
+    });
+  }
+  return candidates;
+}
