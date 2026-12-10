@@ -74,25 +74,51 @@ async function inspectMeMainnet(env) {
     return { configured: true, reachable: true, ready: network === "me-chain", network, reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network" };
   } catch (error) {
     const name = error && typeof error === "object" ? error.name : "";
-    const causeCode = error && typeof error === "object" && error.cause &&
-      typeof error.cause.code === "string" ? error.cause.code.toUpperCase() : "";
+    // Fetch runtimes may wrap the useful socket/TLS code several levels deep.
+    // Walk only a short cause chain and never return raw messages or raw codes.
+    let causeCode = "";
+    let causeName = "";
+    let causeDepth = 0;
+    let current = error;
+    for (let depth = 0; depth < 5 && current && typeof current === "object"; depth += 1) {
+      if (depth > 0 && !causeName && typeof current.name === "string") causeName = current.name;
+      if (!causeCode && typeof current.code === "string") causeCode = current.code.toUpperCase();
+      if (!current.cause || typeof current.cause !== "object") break;
+      current = current.cause;
+      causeDepth = depth + 1;
+    }
     const safeTransportCodes = new Map([
       ["ENOTFOUND", "dns_resolution_failed"],
       ["EAI_AGAIN", "dns_temporary_failure"],
       ["ECONNREFUSED", "connection_refused"],
       ["ECONNRESET", "connection_reset"],
       ["ETIMEDOUT", "transport_timeout"],
+      ["UND_ERR_CONNECT_TIMEOUT", "transport_timeout"],
+      ["UND_ERR_HEADERS_TIMEOUT", "transport_timeout"],
+      ["UND_ERR_SOCKET", "connection_reset"],
+      ["ERR_SOCKET_CLOSED", "connection_reset"],
       ["CERT_HAS_EXPIRED", "tls_certificate_expired"],
       ["ERR_TLS_CERT_ALTNAME_INVALID", "tls_hostname_mismatch"],
-      ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
+      ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"],
+      ["ERR_SSL_WRONG_VERSION_NUMBER", "tls_handshake_failed"]
     ]);
-    const timedOut = name === "TimeoutError" || name === "AbortError";
+    const timedOut = name === "TimeoutError" || name === "AbortError" ||
+      safeTransportCodes.get(causeCode) === "transport_timeout";
     const reason = timedOut ? "request_timeout" :
       error instanceof TypeError ? "network_error" : "request_failed";
     const diagnosticCode = timedOut ? "request_timeout" :
       error instanceof TypeError ? (safeTransportCodes.get(causeCode) || "transport_error_unclassified") :
       "request_failed";
-    return { configured: true, reachable: false, ready: false, reason, diagnosticCode };
+    const safeNames = new Set(["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"]);
+    return {
+      configured: true, reachable: false, ready: false, reason, diagnosticCode,
+      diagnosticContext: {
+        errorName: safeNames.has(name) ? name : "OtherError",
+        causeName: safeNames.has(causeName) ? causeName : (causeName ? "OtherError" : null),
+        causeDepth,
+        causePresent: Boolean(error && typeof error === "object" && error.cause)
+      }
+    };
   }
 }
 async function inspectBsc(env) {
