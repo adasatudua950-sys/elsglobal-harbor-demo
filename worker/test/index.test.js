@@ -238,6 +238,8 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
   assert.equal(retryBody.recorded, false);
   assert.equal(retryBody.idempotentReplay, true);
   assert.equal(retryBody.cumulativeMecBaseUnits, amount);
+  assert.equal(retryBody.requiredMecBaseUnits, amount);
+  assert.equal(retryBody.remainingMecBaseUnits, "0");
   assert.equal(version, 1);
 });
 
