@@ -11,18 +11,19 @@ const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4
 const topicAddress = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 const amount = 10070000n;
 
-function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash } = {}) {
+function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash, receiptBlockHash = "0x" + "b".repeat(64), transactionBlockHash = "0x" + "b".repeat(64), receiptBlockNumber = "0x64", transactionBlockNumber = "0x64" } = {}) {
   const receipt = {
     transactionHash: txHash,
     status,
-    blockNumber: "0x64",
+    blockNumber: receiptBlockNumber,
+    blockHash: receiptBlockHash,
     logs: [{
       address: token,
       topics: [transferTopic, topicAddress(logSender), topicAddress(recipient)],
       data: "0x" + BigInt(value).toString(16).padStart(64, "0")
     }]
   };
-  const transaction = { hash: txHash, from, to };
+  const transaction = { hash: txHash, from, to, blockNumber: transactionBlockNumber, blockHash: transactionBlockHash };
   return async (_url, options) => {
     const body = JSON.parse(options.body);
     let result;
@@ -104,4 +105,29 @@ test("requires HTTPS for BSC receipt verification", async () => {
     verifyBep20PayoutReceipt({ ...base, rpcUrl: "http://bsc-rpc.example" }),
     /must use HTTPS/
   );
+});
+
+test("does not allow a caller to lower the confirmation floor below 12", async () => {
+  await assert.rejects(
+    verifyBep20PayoutReceipt({ ...base, minConfirmations: 1 }),
+    /minConfirmations must be an integer from 12 to 10000/
+  );
+});
+
+test("rejects receipt and transaction block hash mismatch", async () => {
+  const result = await verifyBep20PayoutReceipt({
+    ...base,
+    fetchImpl: mockRpc({ transactionBlockHash: "0x" + "c".repeat(64) })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "PAYOUT_BLOCK_REFERENCE_MISMATCH");
+});
+
+test("rejects receipt and transaction block number mismatch", async () => {
+  const result = await verifyBep20PayoutReceipt({
+    ...base,
+    fetchImpl: mockRpc({ transactionBlockNumber: "0x65" })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "PAYOUT_BLOCK_REFERENCE_MISMATCH");
 });
