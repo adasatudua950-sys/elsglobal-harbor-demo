@@ -1,7 +1,7 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
-import { calculateMecUsdtQuote } from "./order-logic.js";
+import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
@@ -259,7 +259,7 @@ export default {
         }
         return json({ error: "invalid_json" }, 400);
       }
-      const allowedFields = ["idempotencyKey", "requestedMecBaseUnits", "feeMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress"];
+      const allowedFields = ["idempotencyKey", "requestedMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress"];
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           Object.keys(input).some((key) => !allowedFields.includes(key)) ||
           allowedFields.some((key) => !Object.prototype.hasOwnProperty.call(input, key))) {
@@ -268,15 +268,15 @@ export default {
       if (typeof input.idempotencyKey !== "string" || input.idempotencyKey.trim().length < 12 || input.idempotencyKey.length > 128) {
         return json({ error: "invalid_idempotency_key" }, 400);
       }
-      if (typeof input.requestedMecBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.requestedMecBaseUnits) ||
-          typeof input.feeMecBaseUnits !== "string" || !/^(0|[1-9][0-9]*)$/.test(input.feeMecBaseUnits)) {
+      if (typeof input.requestedMecBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.requestedMecBaseUnits)) {
         return json({ error: "invalid_mec_amount" }, 400);
       }
       try {
+        const feeMecBaseUnits = calculateMecFeeBaseUnits(input.requestedMecBaseUnits);
         const price = await getCurrentPrice(env.DB);
         const quote = calculateMecUsdtQuote({
           requestedMecBaseUnits: input.requestedMecBaseUnits,
-          feeMecBaseUnits: input.feeMecBaseUnits,
+          feeMecBaseUnits,
           priceCents: price.priceCents
         });
         const now = new Date().toISOString();
