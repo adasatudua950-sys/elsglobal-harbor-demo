@@ -134,6 +134,33 @@ test("processes blocks sequentially and advances only one height at a time", asy
   assert.equal(db.cursor.last_processed_height, "102");
 });
 
+
+test("dry-run scans and verifies candidates without writing ledger, review queue, or cursor", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [{ order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" }]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  let recorded = 0;
+  const result = await scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me", dryRun: true,
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer: async input => ({
+      verified: true, txHash: input.txHash, height: "101", sender: SENDER,
+      recipient: RECEIVER, amountBaseUnits: "1040000", denom: "umec"
+    }),
+    recordTransfer: async () => { recorded++; throw new Error("dry-run must not write ledger"); }
+  });
+  assert.equal(result.dryRun, true);
+  assert.equal(result.processedBlocks, 1);
+  assert.equal(result.eligibleTransfers, 1);
+  assert.equal(result.recordedTransfers, 0);
+  assert.equal(recorded, 0);
+  assert.equal(db.cursor.last_processed_height, "100");
+  assert.equal(db.reviews.size, 0);
+  assert.equal(db.transfers.size, 0);
+});
+
 test("records a verified candidate only when exactly one eligible sender order exists", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
