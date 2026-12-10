@@ -740,3 +740,100 @@ test("health refuses an unapproved ME RPC host before making a request", async (
   assert.equal(body.me_mainnet_rpc_api.reason, "unapproved_me_rpc_host");
   assert.equal(called, false);
 });
+
+
+test("public order gateway rejects missing or unapproved browser origins before challenge verification", async () => {
+  let challenged = false;
+  const env = {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => { challenged = true; throw new Error("must not run"); }
+  };
+  for (const origin of [null, "https://evil.example"]) {
+    const headers = { "content-type": "application/json" };
+    if (origin) headers.origin = origin;
+    const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+      method: "POST", headers, body: JSON.stringify({ turnstileToken: "T".repeat(20) })
+    }), env);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error, "origin_not_allowed");
+  }
+  assert.equal(challenged, false);
+});
+
+test("public order gateway fails closed until the Turnstile secret is configured", async () => {
+  let touched = false;
+  const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-checkout-session-01",
+      requestedMecBaseUnits: "1000000",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), { PUBLIC_APP_ORIGINS: "https://elsglobal.my.id", DB: { prepare() { touched = true; } } });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "public_gateway_not_configured");
+  assert.equal(touched, false);
+});
+
+test("public gateway validates Turnstile hostname and action and never accepts a token from another site", async () => {
+  let touched = false;
+  const token = "C".repeat(40);
+  const send = (turnstileResult) => worker.fetch(new Request("https://worker.example/v1/public/orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-checkout-session-02",
+      requestedMecBaseUnits: "1000000",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async (url, init) => {
+      assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+      assert.match(init.body, /secret=/);
+      assert.match(init.body, /response=/);
+      return { ok: true, json: async () => turnstileResult };
+    },
+    DB: { prepare() { touched = true; throw new Error("must not reach D1"); } }
+  });
+  for (const result of [
+    { success: true, hostname: "attacker.example", action: "create_order" },
+    { success: true, hostname: "elsglobal.my.id", action: "verify_mec" },
+    { success: false, hostname: "elsglobal.my.id", action: "create_order" }
+  ]) {
+    const response = await send(result);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error, "turnstile_verification_failed");
+  }
+  assert.equal(touched, false);
+});
+
+test("public gateway keeps the private order token server-side and returns exact-origin CORS", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-checkout-session-03",
+      requestedMecBaseUnits: "1000000",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+      success: true, hostname: "elsglobal.my.id", action: "create_order"
+    }) })
+  });
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+  assert.equal((await response.json()).error, "public_gateway_not_configured");
+});
