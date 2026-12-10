@@ -143,6 +143,13 @@ BEGIN
     OR NEW.actual_mec_base_units IS NULL
     OR NEW.incoming_verified_at IS NULL
     OR NOT EXISTS (SELECT 1 FROM mec_usdt_receipt_totals r WHERE r.order_id = NEW.order_id)
+    OR NOT EXISTS (
+      SELECT 1 FROM mec_usdt_incoming_transfers t
+      WHERE t.order_id = NEW.order_id
+        AND t.tx_hash = upper(NEW.incoming_mec_tx_hash)
+        AND lower(t.sender) = lower(NEW.incoming_sender)
+        AND t.amount_mec_base_units = NEW.actual_mec_base_units
+    )
   ) THEN RAISE(ABORT, 'MEC_VERIFICATION_EVIDENCE_REQUIRED') END;
 
   SELECT CASE WHEN NEW.status IN ('JUMLAH_KURANG','PERLU_PENINJAUAN','TERVERIFIKASI') AND (
