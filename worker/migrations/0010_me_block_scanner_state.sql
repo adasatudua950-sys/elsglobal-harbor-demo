@@ -81,10 +81,10 @@ WHEN NEW.tx_hash != OLD.tx_hash
   OR NEW.chain_id != OLD.chain_id
   OR NEW.block_height != OLD.block_height
   OR NEW.tx_index != OLD.tx_index
-  OR NEW.sender != OLD.sender
-  OR NEW.recipient != OLD.recipient
-  OR NEW.amount_mec_base_units != OLD.amount_mec_base_units
-  OR NEW.denom != OLD.denom
+  OR NEW.sender IS NOT OLD.sender
+  OR NEW.recipient IS NOT OLD.recipient
+  OR NEW.amount_mec_base_units IS NOT OLD.amount_mec_base_units
+  OR NEW.denom IS NOT OLD.denom
   OR NEW.review_reason != OLD.review_reason
   OR NEW.first_seen_at != OLD.first_seen_at
   OR NEW.status = OLD.status
