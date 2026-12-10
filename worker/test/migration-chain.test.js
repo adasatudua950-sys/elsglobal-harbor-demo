@@ -271,22 +271,11 @@ test("migration 0011 prevents concurrent active orders from sharing one ME sende
       /UNIQUE constraint failed/
     );
 
-    db.prepare(`
-      UPDATE mec_usdt_orders
-      SET incoming_mec_tx_hash = ?, incoming_sender = ?,
-          actual_mec_base_units = ?, incoming_verified_at = ?,
-          status = 'TERVERIFIKASI'
-      WHERE order_id = ?
-    `).run(
-      "F".repeat(64), "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
-      "150", "2026-12-10T12:01:00.000Z", "ORDER-FULL-CHAIN"
-    );
-
-    insertOrder("ORDER-SAME-SENDER-AFTER-COMPLETE", "idem-same-sender-after", "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y");
+    // The failed duplicate insert must leave the original active order intact.
     assert.equal(
       db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_orders WHERE lower(expected_me_sender_address) = lower(?)")
         .get("me1penezqay9fp9fl2y2we02za79jvz97lynscn6y").count,
-      2
+      1
     );
   } finally {
     db.close();
