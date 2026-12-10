@@ -54,6 +54,11 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   }
 });
 
+const adminJson = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+
 const PUBLIC_CORS_HEADERS = {
   "access-control-allow-methods": "POST, OPTIONS",
   "access-control-allow-headers": "content-type",
@@ -482,6 +487,43 @@ const worker = {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
+    if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (env.ME_BLOCK_SCAN_DRY_RUN_ENABLED !== "true" || env.ME_BLOCK_SCAN_ENABLED === "true") {
+        return adminJson({ error: "me_block_scan_dry_run_disabled" }, 503);
+      }
+      if (!authorized(request, env.ME_BLOCK_SCAN_DRY_RUN_TOKEN)) {
+        return adminJson({ error: "unauthorized" }, 401);
+      }
+      if (!env.DB || typeof env.DB.prepare !== "function") {
+        return adminJson({ error: "database_not_ready" }, 503);
+      }
+      try {
+        const scan = await scanMeMainnetBlocks({
+          db: env.DB,
+          restUrl: env.ME_MAINNET_REST_URL,
+          maxBlocks: env.ME_BLOCK_SCAN_MAX_BLOCKS === undefined ? 10 : Number(env.ME_BLOCK_SCAN_MAX_BLOCKS),
+          fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch,
+          dryRun: true
+        });
+        if (!scan.ready) return adminJson({ error: "me_block_scan_not_ready", reason: scan.reason }, 503);
+        return adminJson({
+          ready: true,
+          dryRun: true,
+          latestHeight: scan.latestHeight,
+          lastProcessedHeight: scan.lastProcessedHeight,
+          processedBlocks: scan.processedBlocks,
+          eligibleTransfers: scan.eligibleTransfers,
+          queuedForReview: scan.queuedForReview,
+          recordedTransfers: 0,
+          cursorAdvanced: false,
+          ledgerWrites: false,
+          reviewQueueWrites: false
+        });
+      } catch {
+        return adminJson({ error: "me_block_scan_dry_run_failed" }, 503);
+      }
+    }
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {
