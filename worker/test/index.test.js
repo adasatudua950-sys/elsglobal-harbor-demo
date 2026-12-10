@@ -89,6 +89,30 @@ test("MEC verification endpoint requires a configured bearer token before touchi
   assert.equal(touched, false);
 });
 
+test("MEC verification stays disabled even when a valid bearer token is supplied", async () => {
+  let touched = false;
+  let fetched = false;
+  const token = "G".repeat(40);
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(
+    new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ txHash: "A".repeat(64) })
+    }),
+    {
+      DB,
+      ORDER_VERIFY_TOKEN: token,
+      ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+      ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
+    }
+  );
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "live_verification_disabled" });
+  assert.equal(touched, false);
+  assert.equal(fetched, false);
+});
+
 test("authorized MEC verification records Mainnet transfers and derives cumulative status", async () => {
   const txHash = "C".repeat(64);
   const recipient = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
@@ -163,7 +187,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
-    { DB, ORDER_VERIFY_TOKEN: token, ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
   );
   const body = await response.json();
   assert.equal(response.status, 200);
