@@ -35,7 +35,7 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
             { name: "mec_usdt_orders_amounts_canonical_insert" },
             { name: "mec_usdt_orders_amounts_canonical_update" },
             { name: "mec_usdt_orders_create_receipt_total" },
-            { name: "mec_usdt_incoming_transfers_validate_insert" },
+            { name: "mec_usdt_incoming_transfers_validate_insert", sql: "CAST(NEW.amount_mec_base_units AS INTEGER) 9223372036854775807" },
             { name: "mec_usdt_incoming_transfers_apply_insert" },
             { name: "mec_usdt_incoming_transfers_immutable_update" },
             { name: "mec_usdt_incoming_transfers_immutable_delete" },
