@@ -1,0 +1,78 @@
+# Public checkout gateway setup
+
+This setup is for the ElsGlobal MEC-to-USDT checkout only. It does not enable transaction signing or USDT payouts.
+
+## Allowed browser origin
+
+The Worker allows exactly:
+
+`https://elsglobal.my.id`
+
+Do not add wildcard origins. If the checkout is later embedded on another host, verify that host first and add it explicitly.
+
+## Cloudflare Turnstile
+
+1. In Cloudflare Turnstile, create a widget and allow the hostname `elsglobal.my.id` only.
+2. Keep the **site key** public; it belongs in the checkout page when the frontend integration is added.
+3. Store the **secret key** only as a Worker secret. Never put it in `app.js`, HTML, Git, or a query string.
+4. Set the Worker variable `PUBLIC_APP_ORIGINS=https://elsglobal.my.id`.
+5. Set the secret separately for each environment, for example:
+
+```powershell
+npx wrangler secret put TURNSTILE_SECRET_KEY --config .\wrangler.staging.toml
+```
+
+The public gateway requires a Turnstile token with an action matching the endpoint:
+- `create_order` for order creation.
+- `verify_mec` for transaction verification.
+
+The Worker checks the one-time token with Cloudflare, and checks both the returned hostname and action. It then injects the existing private bearer token internally. The private order/verification tokens must never be sent by the browser.
+
+## Public API contracts
+
+### Create the locked order before the customer sends MEC
+
+`POST /v1/public/orders`
+
+JSON fields:
+- `idempotencyKey`: unique checkout-session key (12–128 characters).
+- `requestedMecBaseUnits`: requested MEC amount in 6-decimal base units, as a positive integer string.
+- `payoutRecipientAddress`: customer's BEP-20 USDT destination address.
+- `expectedMeSenderAddress`: customer's ME Mainnet sender address.
+- `turnstileToken`: fresh token from the Turnstile widget using action `create_order`.
+
+The server calculates the 4% MEC fee, reads the current server-side price, locks the quote, and returns the Mainnet deposit address. Client-supplied prices, fees, USDT payout values, order IDs, and deposit addresses are not accepted.
+
+### Verify the transfer after the order exists
+
+`POST /v1/public/orders/{orderId}/verify-mec`
+
+JSON fields:
+- `txHash`: 64-character ME Mainnet transaction hash.
+- `turnstileToken`: fresh token using action `verify_mec`.
+
+This route forwards to the existing Mainnet verifier. It does not accept a client-selected network. Menu 2/Testnet must not call this route.
+
+## Required frontend sequence
+
+The existing checkout code currently verifies a submitted hash before it creates its legacy order/report. The new escrow sequence must be changed to:
+
+1. Validate the customer's BEP-20 destination and ME Mainnet sender address.
+2. Obtain a fresh Turnstile token.
+3. Create the server-side order and display its locked quote and Mainnet deposit address.
+4. Customer sends the exact MEC total to the displayed Mainnet address.
+5. Customer submits the transaction hash and obtains a fresh Turnstile token.
+6. Call the order-specific verification endpoint and display the server's cumulative receipt status.
+
+Do not treat a browser-side chain lookup or Google Sheets webhook as proof of payment. The D1 ledger and Worker verifier are authoritative for this escrow route.
+
+## Rate limiting before public release
+
+Turnstile is bot friction, not a complete request-rate limiter. Before enabling the public checkout, add Cloudflare WAF rate-limiting rules for both `/v1/public/orders` and `/v1/public/orders/*/verify-mec`. Use a conservative per-IP threshold and monitor false positives; do not rely on the Origin header as authentication.
+
+## Safety state
+
+- `payout_enabled` remains false.
+- `LIVE_VERIFICATION_ENABLED` remains false until the ME Mainnet REST connectivity and live verification tests pass.
+- Do not enable block scanning or initialize its cursor as part of this setup.
+- Testnet orders must remain separate and cannot enter the real USDT payout path.
