@@ -228,6 +228,30 @@ test("uses redirect:error for both network identity and transaction lookups", as
 });
 
 
+
+test("treats an unindexed transaction HTTP 404 as not found, not as proof", async () => {
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(null, 404) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "TRANSACTION_NOT_FOUND");
+});
+
+test("rejects a transaction response with a missing result code as malformed", async () => {
+  const payload = txPayload();
+  delete payload.tx_response.code;
+  const result = await verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(payload) });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "MALFORMED_TRANSACTION_RESPONSE");
+});
+
+test("rejects null transaction result code instead of coercing it to success", async () => {
+  const result = await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: mockFetch(txPayload({ code: null }))
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "MALFORMED_TRANSACTION_RESPONSE");
+});
+
 test("bounds both ME Hub requests with a ten-second abort signal", async () => {
   const options = [];
   await verifyMeHubTransfer({
