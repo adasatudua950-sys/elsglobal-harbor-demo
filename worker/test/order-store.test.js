@@ -111,7 +111,11 @@ function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = nu
             }
             const row = [...rows.values()].find(x => x.order_id === values[0]);
             const total = totals.get(values[0]);
-            return row && total ? { status: row.status, total_mec_base_units: total.total_mec_base_units } : null;
+            return row && total ? {
+              status: row.status,
+              expected_total_mec_base_units: row.expected_total_mec_base_units,
+              total_mec_base_units: total.total_mec_base_units
+            } : null;
           }
           if (sql.includes("SELECT total_mec_base_units, version")) {
             return totals.get(values[0]) || null;
@@ -191,6 +195,8 @@ test("incoming MEC transfer is recorded once and keeps cumulative underpayment s
   });
   assert.equal(replay.idempotentReplay, true);
   assert.equal(replay.cumulativeMecBaseUnits, "1000000");
+  assert.equal(replay.requiredMecBaseUnits, "1040000");
+  assert.equal(replay.remainingMecBaseUnits, "40000");
 });
 
 test("same TxHash committed concurrently is recognized during optimistic retry", async () => {
@@ -449,4 +455,6 @@ test("committed MEC transfer is safely recovered when the response read fails", 
   assert.equal(recovered.idempotentReplay, true);
   assert.equal(recovered.status, "TERVERIFIKASI");
   assert.equal(recovered.cumulativeMecBaseUnits, "1040000");
+  assert.equal(recovered.requiredMecBaseUnits, "1040000");
+  assert.equal(recovered.remainingMecBaseUnits, "0");
 });
