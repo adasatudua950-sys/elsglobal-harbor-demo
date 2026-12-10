@@ -142,6 +142,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
   let total = "0";
   let version = 0;
   let inserted = false;
+  let priorTransfer = null;
   const DB = {
     prepare(sql) {
       let values = [];
@@ -156,7 +157,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
               status: orderStatus
             };
           }
-          if (sql.includes("FROM mec_usdt_incoming_transfers WHERE tx_hash")) return null;
+          if (sql.includes("FROM mec_usdt_incoming_transfers WHERE tx_hash")) return priorTransfer;
           if (sql.includes("SELECT expected_total_mec_base_units, expected_me_sender_address, status")) {
             return { expected_total_mec_base_units: amount, expected_me_sender_address: sender, status: orderStatus };
           }
@@ -175,6 +176,10 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
           version++;
           orderStatus = BigInt(total) < BigInt(amount) ? "JUMLAH_KURANG" :
             BigInt(total) === BigInt(amount) ? "TERVERIFIKASI" : "PERLU_PENINJAUAN";
+          priorTransfer = {
+            order_id: "ORD-REAL-TEST", sender, recipient, amount_mec_base_units: amount,
+            denom: "umec", network_id: "me-chain", height: "16457707"
+          };
           inserted = true;
           return { meta: { changes: 1 } };
         }
@@ -216,6 +221,21 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
   assert.equal(body.cumulativeMecBaseUnits, amount);
   assert.equal(body.payoutEnabled, false);
   assert.equal(inserted, true);
+
+  const retryResponse = await worker.fetch(
+    new Request("https://worker.example/v1/orders/ORD-REAL-TEST/verify-mec", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ txHash })
+    }),
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
+  );
+  const retryBody = await retryResponse.json();
+  assert.equal(retryResponse.status, 200);
+  assert.equal(retryBody.recorded, false);
+  assert.equal(retryBody.idempotentReplay, true);
+  assert.equal(retryBody.cumulativeMecBaseUnits, amount);
+  assert.equal(version, 1);
 });
 
 test("order creation requires its server-side bearer token before touching D1", async () => {
