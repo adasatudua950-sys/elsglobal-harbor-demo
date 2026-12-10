@@ -382,7 +382,7 @@ test("authenticated order creation locks the server price and idempotent retries
               "mec_usdt_incoming_transfers_immutable_delete",
               "mec_usdt_receipt_totals_update_guard",
               "mec_usdt_receipt_totals_immutable_delete"
-            ].map(name => ({ name })) };
+            ].map(item => typeof item === "string" ? ({ name: item }) : item) };
           }
           throw new Error("Unexpected schema query");
         },
