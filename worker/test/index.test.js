@@ -680,7 +680,7 @@ test("health finds allowlisted transport codes in nested fetch causes without le
   });
   const body = await response.json();
   assert.equal(body.me_mainnet_api.reason, "request_timeout");
-  assert.equal(body.me_mainnet_api.diagnosticCode, "request_timeout");
+  assert.equal(body.me_mainnet_api.diagnosticCode, "transport_timeout");
   assert.equal(body.me_mainnet_api.diagnosticContext.errorName, "TypeError");
   assert.equal(body.me_mainnet_api.diagnosticContext.causeName, "Error");
   assert.equal(body.me_mainnet_api.diagnosticContext.causeDepth, 2);
