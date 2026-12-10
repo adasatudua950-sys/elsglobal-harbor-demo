@@ -434,6 +434,7 @@ test("authenticated order creation locks the server price and idempotent retries
           throw new Error("Unexpected schema query");
         },
         async first() {
+          if (sql.includes("lower(expected_me_sender_address)")) return null;
           if (sql.includes("mec_usdt_price_settings")) {
             return { id: 1, price_cents: currentPrice, next_change_at: "2099-01-01T00:00:00.000Z", version: 1 };
           }
