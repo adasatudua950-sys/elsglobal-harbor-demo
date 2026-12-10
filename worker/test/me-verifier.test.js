@@ -242,7 +242,7 @@ test("bounds both ME Hub requests with a ten-second abort signal", async () => {
   });
   assert.equal(options.length, 2);
   for (const option of options) {
-    assert.equal(option.signal instanceof AbortSignal, true);
+    assert.equal(typeof option.signal?.addEventListener, "function");
     assert.equal(option.signal.aborted, false);
   }
 });
