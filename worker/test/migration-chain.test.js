@@ -99,3 +99,76 @@ test("all migrations apply in order and cumulative transfers drive the order sta
     db.close();
   }
 });
+
+
+test("migration 0008 backfills a legacy first transfer before accepting the next partial payment", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const name of migrationNames.slice(0, 7)) applyMigration(db, name);
+    db.prepare(`
+      INSERT INTO mec_usdt_orders (
+        order_id, idempotency_key, requested_mec_base_units, fee_mec_base_units,
+        expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
+        quote_created_at, status, created_at, updated_at,
+        payout_recipient_address, expected_me_sender_address
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      "ORDER-LEGACY", "idem-legacy", "150", "0", "150", "1000000000000000000",
+      "10.00", "2026-12-10T08:00:00.000Z", "MENUNGGU_PEMBAYARAN",
+      "2026-12-10T08:00:00.000Z", "2026-12-10T08:00:00.000Z",
+      "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4",
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y"
+    );
+    db.prepare(`
+      UPDATE mec_usdt_orders
+      SET incoming_mec_tx_hash = ?, incoming_sender = ?,
+          actual_mec_base_units = ?, incoming_verified_at = ?,
+          status = 'JUMLAH_KURANG'
+      WHERE order_id = ?
+    `).run(
+      "C".repeat(64), "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
+      "60", "2026-12-10T08:10:00.000Z", "ORDER-LEGACY"
+    );
+
+    for (const name of migrationNames.slice(7)) applyMigration(db, name);
+
+    const seeded = db.prepare(`
+      SELECT total_mec_base_units, version
+      FROM mec_usdt_receipt_totals WHERE order_id = ?
+    `).get("ORDER-LEGACY");
+    assert.equal(seeded.total_mec_base_units, "60");
+    assert.equal(seeded.version, 1);
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_incoming_transfers WHERE order_id = ?")
+        .get("ORDER-LEGACY").count,
+      1
+    );
+
+    db.prepare(`
+      INSERT INTO mec_usdt_incoming_transfers (
+        tx_hash, order_id, sender, recipient, amount_mec_base_units,
+        denom, network_id, height, verified_at, expected_version,
+        total_after_base_units
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      "D".repeat(64), "ORDER-LEGACY",
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
+      "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+      "90", "umec", "me-chain", "2",
+      "2026-12-10T08:20:00.000Z", 1, "150"
+    );
+
+    assert.equal(
+      db.prepare("SELECT status FROM mec_usdt_orders WHERE order_id = ?")
+        .get("ORDER-LEGACY").status,
+      "TERVERIFIKASI"
+    );
+    const finalTotal = db.prepare(
+      "SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?"
+    ).get("ORDER-LEGACY");
+    assert.equal(finalTotal.total_mec_base_units, "150");
+    assert.equal(finalTotal.version, 2);
+  } finally {
+    db.close();
+  }
+});
