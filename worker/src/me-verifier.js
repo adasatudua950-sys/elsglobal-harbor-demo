@@ -67,7 +67,7 @@ export async function verifyMeHubTransfer({
 
   const response = await fetchImpl(
     `${base}/cosmos/tx/v1beta1/txs/${txHash.toUpperCase()}`,
-    { headers, redirect: "error" }
+    requestOptions
   );
   if (!response.ok) {
     if (response.status === 404) return { verified: false, reason: "TRANSACTION_NOT_FOUND" };
