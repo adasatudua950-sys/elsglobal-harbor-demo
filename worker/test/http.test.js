@@ -23,7 +23,7 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return {
           bind(...names) {
-            assert.equal(names.length, 10);
+            assert.equal(names.length, 14);
             return this;
           },
           async all() { return { results: [
@@ -36,7 +36,11 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
             { name: "mec_usdt_orders_amounts_canonical_update" },
             { name: "mec_usdt_orders_create_receipt_total" },
             { name: "mec_usdt_incoming_transfers_validate_insert" },
-            { name: "mec_usdt_incoming_transfers_apply_insert" }
+            { name: "mec_usdt_incoming_transfers_apply_insert" },
+            { name: "mec_usdt_incoming_transfers_immutable_update" },
+            { name: "mec_usdt_incoming_transfers_immutable_delete" },
+            { name: "mec_usdt_receipt_totals_update_guard" },
+            { name: "mec_usdt_receipt_totals_immutable_delete" }
           ] }; }
         };
       }
