@@ -48,6 +48,9 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(body.database.ordersTableReady, true);
   assert.equal(body.payout_enabled, false);
   assert.equal(body.live_verification, false);
+  assert.equal(body.order_create_token_configured, true);
+  assert.equal(body.order_creation_d1_binding_ready, true);
+  assert.equal(body.order_creation_schema_ready, true);
   assert.equal(body.quote_order_creation_enabled, true);
 });
 
