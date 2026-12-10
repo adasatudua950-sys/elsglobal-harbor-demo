@@ -20,7 +20,9 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   locked rate, exact USDT base-unit payout amount, seller's registered ME sender
   address, and BEP-20 payout recipient.
 - Verified ME Mainnet transfers are recorded in a separate unique-TxHash ledger.
-  Multiple transfers for one order are accumulated with BigInt arithmetic;
+  Multiple transfers for one order are accumulated with BigInt arithmetic and
+  the database trigger enforces exact signed-64-bit cumulative addition (migration
+  0009);
   underpayment remains open for another transfer, exact cumulative payment
   becomes TERVERIFIKASI, and overpayment is held for manual review.
 - Repeated requests with the same idempotency key and same seller intent return
@@ -88,12 +90,15 @@ of issuer redemption.
 The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
 `DB`. It is separate from PPOB databases.
 
-The base order table and migrations 0002–0007 have been applied manually in
+The base order table and migrations 0002–0008 have been applied manually in
 Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
-0008 adds the cumulative incoming-transfer ledger and replaces the state/evidence
-checks and immutable-evidence guards so that they compare the cumulative receipt total. It must be applied
-manually in D1 Console before the updated Worker can create orders; the Worker
-fails closed until both new tables and all seven new triggers are present. These
+0008 added the cumulative incoming-transfer ledger and its state/evidence guards.
+Migration 0009 tightens the insert guard so each cumulative total must equal the
+previous total plus the exact transfer amount, using bounded signed-64-bit
+integer arithmetic. **Migration 0009 is not yet applied to the remote D1 database.**
+The Worker deliberately fails closed for order creation until the exact 0009
+trigger is present; do not enable execution or deploy a production workflow on
+the assumption that the remote database is ready. These
 include the manual price schedule, immutable payout recipient and expected ME
 sender, strict order state transitions, immutable incoming/outgoing chain
 evidence, and canonical integer base-unit amount checks. The D1 unique
@@ -103,8 +108,13 @@ history; do not rerun these migrations blindly through Wrangler.
 
 ## Remaining production blockers
 
-1. Deploy the latest branch and confirm the live `/health` response reflects
-   the latest code and D1 schema.
+1. Take and verify a fresh remote D1 backup, then review and explicitly approve
+   migration 0009 before applying it manually in D1 Console. It has not been
+   applied to remote D1; do not apply it through Wrangler without reconciling
+   the manually maintained migration history.
+2. Deploy the latest branch only after the database migration is reviewed and
+   applied, then confirm the live `/health` response reflects the latest code
+   and D1 schema.
 2. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
    Worker secrets only when the trusted backend is ready. Keep
    `LIVE_VERIFICATION_ENABLED` unset or false until live MEC verification has
@@ -114,14 +124,15 @@ history; do not rerun these migrations blindly through Wrangler.
    retries, duplicate keys, invalid addresses, and price roll-forward.
 4. Confirm live ME Hub transaction response compatibility against a known
    successful Mainnet MEC transfer before accepting real deposits.
-5. Apply and verify migration 0008, then test real ME Mainnet partial payments,
-   cumulative exact payment, duplicate TxHash rejection, concurrent verification,
-   and overpayment review. Underpayment and overpayment remain non-payout states.
-6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
+6. After migration 0009 is applied and verified, test real ME Mainnet partial
+   payments, cumulative exact payment, duplicate TxHash rejection, concurrent
+   verification, and overpayment review. Underpayment and overpayment remain
+   non-payout states.
+7. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
    protection, and independent receipt confirmation. Verify the derived signer
    address equals the treasury. Keep signing material only in Cloudflare
    secrets; never request or share a seed phrase.
-7. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
+8. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
    Binance-Peg contract before considering production payouts.
 
 ## Deployment and tests
