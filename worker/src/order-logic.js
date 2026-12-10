@@ -18,6 +18,15 @@ function requireNonEmpty(value, field) {
   return value.trim();
 }
 
+/** Calculate the 4% service fee in MEC base units, rounding up any fraction. */
+export function calculateMecFeeBaseUnits(requestedMecBaseUnits) {
+  const requested = BigInt(requireUint(requestedMecBaseUnits, "requestedMecBaseUnits"));
+  if (requested <= 0n) throw new RangeError("requestedMecBaseUnits must be greater than zero");
+  const fee = (requested * 400n + 9_999n) / 10_000n;
+  if (fee > UINT256_MAX) throw new RangeError("MEC fee exceeds the supported 256-bit range");
+  return fee.toString();
+}
+
 /**
  * Build a deterministic quote using 6-decimal ME Network MEC and 18-decimal BEP-20 USDT.
  * Fee is explicit and required; this function does not invent or default a business fee.
