@@ -1,0 +1,38 @@
+name: MEC escrow frontend syntax
+
+on:
+  push:
+    branches:
+      - feature/mec-usdt-worker
+    paths:
+      - "app.js"
+      - "index.html"
+      - "mec-escrow-checkout.js"
+      - ".github/workflows/mec-escrow-frontend-check.yml"
+  pull_request:
+    paths:
+      - "app.js"
+      - "index.html"
+      - "mec-escrow-checkout.js"
+      - ".github/workflows/mec-escrow-frontend-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check mec-escrow-checkout.js
+      - name: Confirm checkout loads escrow integration
+        run: |
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.0')) process.exit(1);"
