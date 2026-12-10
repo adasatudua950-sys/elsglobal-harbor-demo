@@ -65,6 +65,60 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(body.quote_order_creation_enabled, true);
 });
 
+
+test("health rejects legacy cumulative trigger without exact arithmetic from migration 0009", async () => {
+  const triggerNames = [
+    "mec_usdt_orders_initial_state_only",
+    "mec_usdt_orders_valid_status_transition",
+    "mec_usdt_orders_status_requires_evidence",
+    "mec_usdt_orders_incoming_evidence_immutable",
+    "mec_usdt_orders_payout_evidence_immutable",
+    "mec_usdt_orders_amounts_canonical_insert",
+    "mec_usdt_orders_amounts_canonical_update",
+    "mec_usdt_orders_create_receipt_total",
+    "mec_usdt_incoming_transfers_validate_insert",
+    "mec_usdt_incoming_transfers_apply_insert",
+    "mec_usdt_incoming_transfers_immutable_update",
+    "mec_usdt_incoming_transfers_immutable_delete",
+    "mec_usdt_receipt_totals_update_guard",
+    "mec_usdt_receipt_totals_immutable_delete"
+  ];
+  const DB = {
+    prepare(sql) {
+      if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
+        return { bind() { return { async all() { return { results: [
+          "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history",
+          "mec_usdt_receipt_totals", "mec_usdt_incoming_transfers"
+        ].map(name => ({ name })) }; } }; } };
+      }
+      if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
+        return { bind() { return { async all() { return { results: triggerNames.map(name => ({
+          name,
+          sql: name === "mec_usdt_incoming_transfers_validate_insert"
+            ? "CREATE TRIGGER legacy_validator BEFORE INSERT ON mec_usdt_incoming_transfers BEGIN SELECT 1; END"
+            : "CREATE TRIGGER placeholder"
+        })) }; } }; } };
+      }
+      if (sql.includes("PRAGMA table_info")) {
+        return { async all() { return { results: [
+          { name: "payout_recipient_address" }, { name: "expected_me_sender_address" }
+        ] }; } };
+      }
+      throw new Error("Unexpected D1 query");
+    },
+    async batch() { return []; }
+  };
+  const token = "L".repeat(40);
+  const response = await worker.fetch(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.database.cumulativeIncomingReady, false);
+  assert.equal(body.database.exactTransferSumReady, false);
+  assert.equal(body.order_creation_schema_ready, false);
+  assert.equal(body.quote_order_creation_enabled, false);
+  assert.equal(body.payout_enabled, false);
+});
+
 test("health fails closed when D1 is unavailable", async () => {
   const response = await worker.fetch(request("/health"), {});
   const body = await response.json();
