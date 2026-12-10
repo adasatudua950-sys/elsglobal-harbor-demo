@@ -54,6 +54,88 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   }
 });
 
+const PUBLIC_CORS_HEADERS = {
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+  "access-control-max-age": "600",
+  "vary": "Origin"
+};
+function allowedPublicOrigin(request, env) {
+  const origin = request.headers.get("origin");
+  if (!origin || typeof env.PUBLIC_APP_ORIGINS !== "string") return null;
+  return env.PUBLIC_APP_ORIGINS.split(",").map((item) => item.trim()).includes(origin) ? origin : null;
+}
+function publicJson(body, status, origin) {
+  return new Response(JSON.stringify(body), { status, headers: {
+    "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+    ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin
+  }});
+}
+async function verifyPublicTurnstile(request, input, env, origin, expectedAction) {
+  const secret = env.TURNSTILE_SECRET_KEY;
+  const token = input?.turnstileToken;
+  if (typeof secret !== "string" || secret.length < 20) return { ok: false, status: 503, error: "public_gateway_not_configured" };
+  if (typeof token !== "string" || token.length < 10 || token.length > 2048) return { ok: false, status: 400, error: "turnstile_token_required" };
+  const form = new URLSearchParams({ secret, response: token });
+  const remoteIp = request.headers.get("cf-connecting-ip");
+  if (remoteIp && /^[0-9a-fA-F:.]{3,64}$/.test(remoteIp)) form.set("remoteip", remoteIp);
+  try {
+    const fetchImpl = typeof env.TURNSTILE_FETCH === "function" ? env.TURNSTILE_FETCH : fetch;
+    const response = await fetchImpl("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: form.toString(), redirect: "error", signal: AbortSignal.timeout(8_000)
+    });
+    if (!response.ok) return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+    const result = await response.json();
+    if (result?.success !== true || result.hostname !== new URL(origin).hostname || result.action !== expectedAction) {
+      return { ok: false, status: 403, error: "turnstile_verification_failed" };
+    }
+    return { ok: true };
+  } catch { return { ok: false, status: 503, error: "turnstile_verification_unavailable" }; }
+}
+function isPublicGatewayPath(pathname) {
+  return pathname === "/v1/public/orders" || /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname);
+}
+async function handlePublicGateway(request, env, url) {
+  const origin = allowedPublicOrigin(request, env);
+  if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+    ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin
+  }});
+  if (request.method !== "POST") return publicJson({ error: "method_not_allowed" }, 405, origin);
+  let input;
+  try { input = await readJsonLimited(request.clone(), 16_384); }
+  catch (error) {
+    const tooLarge = error instanceof RangeError && error.message === "request_too_large";
+    return publicJson({ error: tooLarge ? "request_too_large" : "invalid_json" }, tooLarge ? 413 : 400, origin);
+  }
+  if (!input || typeof input !== "object" || Array.isArray(input)) return publicJson({ error: "invalid_json" }, 400, origin);
+  const isCreate = url.pathname === "/v1/public/orders";
+  const fields = isCreate
+    ? ["idempotencyKey", "requestedMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress", "turnstileToken"]
+    : ["txHash", "turnstileToken"];
+  if (Object.keys(input).some((key) => !fields.includes(key)) || !Object.prototype.hasOwnProperty.call(input, "turnstileToken")) {
+    return publicJson({ error: "invalid_public_fields" }, 400, origin);
+  }
+  const challenge = await verifyPublicTurnstile(request, input, env, origin, isCreate ? "create_order" : "verify_mec");
+  if (!challenge.ok) return publicJson({ error: challenge.error }, challenge.status, origin);
+  const cleanInput = { ...input };
+  delete cleanInput.turnstileToken;
+  const internalPath = isCreate ? "/v1/orders" : url.pathname.replace("/v1/public/orders/", "/v1/orders/");
+  const privateToken = isCreate ? env.ORDER_CREATE_TOKEN : env.ORDER_VERIFY_TOKEN;
+  if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+  const internalRequest = new Request(new URL(internalPath, url.origin), {
+    method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + privateToken },
+    body: JSON.stringify(cleanInput)
+  });
+  const internalResponse = await worker.fetch(internalRequest, env);
+  const headers = new Headers(internalResponse.headers);
+  headers.set("access-control-allow-origin", origin);
+  headers.set("vary", "Origin");
+  headers.set("cache-control", "no-store");
+  return new Response(internalResponse.body, { status: internalResponse.status, statusText: internalResponse.statusText, headers });
+}
+
 async function inspectMeMainnet(env) {
   const restUrl = env.ME_MAINNET_REST_URL;
   if (typeof restUrl !== "string" || !restUrl.trim()) return { configured: false, reachable: false, ready: false, reason: "endpoint_not_configured" };
@@ -296,7 +378,7 @@ async function inspectD1(db) {
   }
 }
 
-export default {
+const worker = {
   async scheduled(controller, env = {}) {
     if (!env.DB) throw new Error("D1 database binding is required for scheduled price update");
     // Cron runs at 00:00 UTC; roll-forward also catches up safely after missed invocations.
@@ -319,6 +401,7 @@ export default {
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {
@@ -556,3 +639,5 @@ export default {
     return json({ error: "not_found" }, 404);
   }
 };
+
+export default worker;
