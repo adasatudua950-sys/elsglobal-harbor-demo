@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decodeMeBlockTransaction, hashMeBlockTransaction } from "../src/me-block-decoder.js";
+import { decodeMeBlockTransaction, hashMeBlockTransaction, extractIncomingMeBlockCandidates } from "../src/me-block-decoder.js";
 
 function varint(value) {
   const out = [];
@@ -56,4 +56,30 @@ test("rejects an oversized transaction before decoding", () => {
 test("computes the standard uppercase SHA-256 transaction hash", async () => {
   const { raw } = fixtureTx();
   assert.match(await hashMeBlockTransaction(raw), /^[A-F0-9]{64}$/);
+});
+
+test("extracts incoming transfer candidates only from the expected ME block", async () => {
+  const { base64 } = fixtureTx();
+  const candidates = await extractIncomingMeBlockCandidates({
+    block: { header: { chain_id: "me-chain", height: "12345" }, data: { txs: [base64] } }
+  }, {
+    expectedHeight: "12345",
+    expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
+  });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].height, "12345");
+  assert.equal(candidates[0].amountBaseUnits, "1040000");
+  assert.equal(candidates[0].denom, "umec");
+  assert.match(candidates[0].txHash, /^[A-F0-9]{64}$/);
+});
+
+test("rejects wrong chain or block height before scanning transactions", async () => {
+  const payload = { block: { header: { chain_id: "other-chain", height: "12345" }, data: { txs: [] } } };
+  await assert.rejects(() => extractIncomingMeBlockCandidates(payload, {
+    expectedHeight: "12345", expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
+  }), /ME_BLOCK_CHAIN_ID_MISMATCH/);
+  payload.block.header.chain_id = "me-chain";
+  await assert.rejects(() => extractIncomingMeBlockCandidates(payload, {
+    expectedHeight: "12346", expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
+  }), /ME_BLOCK_HEIGHT_MISMATCH/);
 });
