@@ -663,6 +663,32 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
   }
 });
 
+test("health finds allowlisted transport codes in nested fetch causes without leaking details", async () => {
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => {
+      const error = new TypeError("private outer message");
+      error.cause = new Error("private middle message", {
+        cause: Object.assign(new Error("private socket message"), {
+          code: "UND_ERR_CONNECT_TIMEOUT",
+          privateDetail: "must not escape"
+        })
+      });
+      throw error;
+    }
+  });
+  const body = await response.json();
+  assert.equal(body.me_mainnet_api.reason, "request_timeout");
+  assert.equal(body.me_mainnet_api.diagnosticCode, "request_timeout");
+  assert.equal(body.me_mainnet_api.diagnosticContext.errorName, "TypeError");
+  assert.equal(body.me_mainnet_api.diagnosticContext.causeName, "Error");
+  assert.equal(body.me_mainnet_api.diagnosticContext.causeDepth, 2);
+  const serialized = JSON.stringify(body);
+  for (const secret of ["private outer message", "private middle message", "private socket message", "UND_ERR_CONNECT_TIMEOUT", "must not escape"]) {
+    assert.equal(serialized.includes(secret), false);
+  }
+});
+
 test("health uses a generic safe diagnostic for unknown transport codes", async () => {
   const response = await worker.fetch(request("/health"), {
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
