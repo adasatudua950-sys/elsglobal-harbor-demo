@@ -298,6 +298,53 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
   assert.equal(version, 1);
 });
 
+
+test("ME Hub transaction not indexed yet returns retryable 503 without writing payment evidence", async () => {
+  const txHash = "D".repeat(64);
+  const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
+  let writes = 0;
+  const DB = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async first() {
+          if (sql.includes("SELECT order_id, expected_total_mec_base_units")) {
+            return {
+              order_id: "ORD-INDEX-LAG",
+              expected_total_mec_base_units: "1040000",
+              expected_me_sender_address: sender,
+              status: "MENUNGGU_PEMBAYARAN"
+            };
+          }
+          throw new Error("Unexpected SELECT: " + sql);
+        },
+        async run() { writes++; throw new Error("No transfer may be recorded"); }
+      };
+    }
+  };
+  const token = "V".repeat(40);
+  const ME_MAINNET_FETCH = async (url) => {
+    if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+      return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+    }
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/orders/ORD-INDEX-LAG/verify-mec", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ txHash })
+  }), {
+    DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true",
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH
+  });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.error, "me_chain_data_temporarily_unavailable");
+  assert.equal(body.retryable, true);
+  assert.equal(body.verification.reason, "TRANSACTION_NOT_FOUND");
+  assert.equal(writes, 0);
+});
+
 test("order creation requires its server-side bearer token before touching D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
