@@ -30,14 +30,13 @@ CREATE TABLE mec_me_block_review_queue (
   block_height TEXT NOT NULL
     CHECK (block_height <> '' AND block_height NOT GLOB '*[^0-9]*' AND block_height != '0'),
   tx_index INTEGER NOT NULL CHECK (tx_index >= 0),
-  sender TEXT NOT NULL,
-  recipient TEXT NOT NULL
-    CHECK (recipient = 'me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc'),
-  amount_mec_base_units TEXT NOT NULL
-    CHECK (amount_mec_base_units <> '' AND amount_mec_base_units NOT GLOB '*[^0-9]*'
+  sender TEXT,
+  recipient TEXT CHECK (recipient IS NULL OR recipient = 'me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc'),
+  amount_mec_base_units TEXT
+    CHECK (amount_mec_base_units IS NULL OR (amount_mec_base_units <> '' AND amount_mec_base_units NOT GLOB '*[^0-9]*'
       AND amount_mec_base_units != '0'
-      AND (length(amount_mec_base_units) = 1 OR substr(amount_mec_base_units, 1, 1) != '0')),
-  denom TEXT NOT NULL CHECK (denom = 'umec'),
+      AND (length(amount_mec_base_units) = 1 OR substr(amount_mec_base_units, 1, 1) != '0'))),
+  denom TEXT CHECK (denom IS NULL OR denom = 'umec'),
   review_reason TEXT NOT NULL CHECK (review_reason IN (
     'NO_MATCHING_ORDER',
     'MULTIPLE_MATCHING_ORDERS',
@@ -45,13 +44,13 @@ CREATE TABLE mec_me_block_review_queue (
     'TRANSACTION_FAILED_OR_MALFORMED',
     'AMBIGUOUS_INCOMING_SENDS',
     'ORDER_NOT_ELIGIBLE',
-    'LEDGER_RECORD_FAILED'
+    'LEDGER_RECORD_FAILED',
+    'BLOCK_DECODE_FAILED'
   )),
   status TEXT NOT NULL DEFAULT 'PENDING'
     CHECK (status IN ('PENDING', 'RESOLVED', 'REJECTED')),
   resolution_note TEXT,
   first_seen_at TEXT NOT NULL,
-  last_seen_at TEXT NOT NULL,
   resolved_at TEXT
 );
 
