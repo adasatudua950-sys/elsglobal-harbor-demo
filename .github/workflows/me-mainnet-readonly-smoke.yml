@@ -29,21 +29,39 @@ jobs:
         run: |
           node --input-type=module -e '
             import { fetchLatestMeHubBlock } from "./worker/src/me-block-client.js";
-            import { extractIncomingMeBlockCandidates } from "./worker/src/me-block-decoder.js";
-            const payload = await fetchLatestMeHubBlock({
-              restUrl: "https://hub-api.me-network.me"
-            });
+            import { extractIncomingMeBlockCandidates, decodeMeBlockTransaction, hashMeBlockTransaction } from "./worker/src/me-block-decoder.js";
+            const restUrl = "https://hub-api.me-network.me";
+            const payload = await fetchLatestMeHubBlock({ restUrl });
             const block = payload.block;
+            const txs = Array.isArray(block.data.txs) ? block.data.txs : [];
             const candidates = await extractIncomingMeBlockCandidates(payload, {
               expectedHeight: String(block.header.height),
               expectedChainId: "me-chain",
               expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
               expectedDenom: "umec"
             });
+            let sampleTxLookup = null;
+            if (txs.length > 0) {
+              const decoded = decodeMeBlockTransaction(txs[0]);
+              const txHash = await hashMeBlockTransaction(decoded.txBytes);
+              const response = await fetch(restUrl + "/cosmos/tx/v1beta1/txs/" + txHash, {
+                headers: { accept: "application/json" },
+                redirect: "error"
+              });
+              if (!response.ok) throw new Error("ME transaction lookup failed: HTTP " + response.status);
+              const txPayload = await response.json();
+              const txResponse = txPayload && txPayload.tx_response;
+              if (!txResponse || String(txResponse.txhash || "").toUpperCase() !== txHash ||
+                  !/^[1-9][0-9]*$/.test(String(txResponse.height || ""))) {
+                throw new Error("ME transaction lookup returned mismatched evidence");
+              }
+              sampleTxLookup = { matchedHash: true, height: String(txResponse.height), code: txResponse.code };
+            }
             console.log(JSON.stringify({
               chainId: block.header.chain_id,
               height: String(block.header.height),
-              transactionCount: Array.isArray(block.data.txs) ? block.data.txs.length : 0,
+              transactionCount: txs.length,
+              sampleTxLookup,
               incomingCandidateCount: candidates.length,
               readOnly: true
             }));
