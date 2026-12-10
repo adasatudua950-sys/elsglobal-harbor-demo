@@ -211,7 +211,7 @@ test("rejects URL credentials and custom ports on the approved host", async () =
   );
 });
 
-test("uses redirect:error for both network identity and transaction lookups", async () => {
+test("uses manual redirect handling for both network identity and transaction lookups", async () => {
   const options = [];
   await verifyMeHubTransfer({
     ...base,
@@ -224,7 +224,7 @@ test("uses redirect:error for both network identity and transaction lookups", as
     }
   });
   assert.equal(options.length, 2);
-  assert.deepEqual(options.map(item => item.redirect), ["error", "error"]);
+  assert.deepEqual(options.map(item => item.redirect), ["manual", "manual"]);
 });
 
 
