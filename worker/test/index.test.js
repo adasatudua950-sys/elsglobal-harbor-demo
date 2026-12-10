@@ -633,3 +633,48 @@ test("health classifies ME Hub fetch network failures safely", async () => {
   assert.equal(body.me_mainnet_api.reason, "network_error");
   assert.equal(JSON.stringify(body).includes("private network detail"), false);
 });
+
+
+test("health exposes only allowlisted ME Hub transport diagnostic codes", async () => {
+  const cases = [
+    ["ENOTFOUND", "dns_resolution_failed"],
+    ["EAI_AGAIN", "dns_temporary_failure"],
+    ["ECONNREFUSED", "connection_refused"],
+    ["ECONNRESET", "connection_reset"],
+    ["ETIMEDOUT", "transport_timeout"],
+    ["CERT_HAS_EXPIRED", "tls_certificate_expired"],
+    ["ERR_TLS_CERT_ALTNAME_INVALID", "tls_hostname_mismatch"],
+    ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
+  ];
+  for (const [code, expected] of cases) {
+    const response = await worker.fetch(request("/health"), {
+      ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+      ME_MAINNET_FETCH: async () => {
+        const error = new TypeError("private transport message");
+        error.cause = { code, detail: "private nested detail" };
+        throw error;
+      }
+    });
+    const body = await response.json();
+    assert.equal(body.me_mainnet_api.reason, "network_error");
+    assert.equal(body.me_mainnet_api.diagnosticCode, expected);
+    assert.equal(JSON.stringify(body).includes("private transport message"), false);
+    assert.equal(JSON.stringify(body).includes("private nested detail"), false);
+  }
+});
+
+test("health uses a generic safe diagnostic for unknown transport codes", async () => {
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => {
+      const error = new TypeError("secret endpoint and credentials");
+      error.cause = { code: "PRIVATE_INTERNAL_CODE", detail: "must not escape" };
+      throw error;
+    }
+  });
+  const body = await response.json();
+  assert.equal(body.me_mainnet_api.reason, "network_error");
+  assert.equal(body.me_mainnet_api.diagnosticCode, "transport_error_unclassified");
+  assert.equal(JSON.stringify(body).includes("PRIVATE_INTERNAL_CODE"), false);
+  assert.equal(JSON.stringify(body).includes("must not escape"), false);
+});
