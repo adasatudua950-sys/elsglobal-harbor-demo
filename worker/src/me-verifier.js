@@ -53,7 +53,7 @@ export async function verifyMeHubTransfer({
 
   const base = restUrl.replace(/\/+$/, "");
   const headers = { accept: "application/json" };
-  const requestOptions = { headers, redirect: "error", signal: AbortSignal.timeout(ME_REST_TIMEOUT_MS) };
+  const requestOptions = { headers, redirect: "manual", signal: AbortSignal.timeout(ME_REST_TIMEOUT_MS) };
   const networkResponse = await fetchImpl(
     `${base}/cosmos/base/tendermint/v1beta1/node_info`,
     requestOptions
