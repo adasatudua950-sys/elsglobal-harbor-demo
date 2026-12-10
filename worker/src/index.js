@@ -421,6 +421,9 @@ const worker = {
       const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
       const orderVerifyTokenConfigured = typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32;
       const liveVerificationFeatureEnabled = env.LIVE_VERIFICATION_ENABLED === "true";
+      const publicOriginConfigured = typeof env.PUBLIC_APP_ORIGINS === "string" &&
+        env.PUBLIC_APP_ORIGINS.split(",").map((item) => item.trim()).includes("https://elsglobal.my.id");
+      const turnstileSecretConfigured = typeof env.TURNSTILE_SECRET_KEY === "string" && env.TURNSTILE_SECRET_KEY.length >= 20;
       const orderCreationD1BindingReady = Boolean(env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function");
       const orderCreationSchemaReady = database.ordersTableReady && database.priceTablesReady &&
         database.payoutRecipientReady && database.mecSenderReady &&
@@ -437,6 +440,10 @@ const worker = {
         order_creation_d1_binding_ready: orderCreationD1BindingReady,
         order_creation_schema_ready: orderCreationSchemaReady,
         quote_order_creation_enabled: orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
+        public_app_origin_configured: publicOriginConfigured,
+        turnstile_secret_configured: turnstileSecretConfigured,
+        public_order_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
+        public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderVerifyTokenConfigured && liveVerificationFeatureEnabled,
         order_verify_token_configured: orderVerifyTokenConfigured,
         live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured, payout_enabled: false,
         note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Transaction signing and USDT payouts remain disabled."
