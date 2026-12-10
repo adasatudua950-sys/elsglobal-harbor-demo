@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - feature/mec-mainnet-block-monitor
+      - feature/mec-usdt-worker
     paths:
       - "worker/src/me-block-client.js"
+      - "worker/src/me-verifier.js"
+      - "worker/src/me-block-decoder.js"
       - ".github/workflows/me-mainnet-readonly-smoke.yml"
   workflow_dispatch:
 
