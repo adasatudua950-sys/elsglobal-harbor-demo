@@ -136,14 +136,17 @@ export async function scanMeMainnetBlocks({
   for (let height = start + 1n; height <= stop; height += 1n) {
     const heightText = height.toString();
     const blockPayload = await fetchMeHubBlock({ restUrl, height: heightText, fetchImpl });
-    const candidates = await extractIncomingMeBlockCandidates(blockPayload, {
+    const extracted = await extractIncomingMeBlockCandidates(blockPayload, {
       expectedHeight: heightText,
       expectedChainId: "me-chain",
       expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
       expectedDenom: "umec"
     });
+    for (const item of extracted.reviewItems) {
+      if (await queueForReview(db, item, item.reviewReason, now())) queuedForReview++;
+    }
 
-    for (const candidate of candidates) {
+    for (const candidate of extracted.candidates) {
       const verification = await verifyTransfer({
         restUrl,
         txHash: candidate.txHash,
