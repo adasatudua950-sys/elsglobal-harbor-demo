@@ -122,6 +122,51 @@ async function inspectMeMainnet(env) {
     };
   }
 }
+async function inspectMeRpc(env) {
+  const rpcUrl = env.ME_MAINNET_RPC_URL;
+  if (typeof rpcUrl !== "string" || !rpcUrl.trim()) {
+    return { configured: false, reachable: false, ready: false, reason: "endpoint_not_configured" };
+  }
+  let endpoint;
+  try { endpoint = new URL(rpcUrl); } catch {
+    return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" };
+  }
+  if (endpoint.protocol !== "https:" || endpoint.hostname.toLowerCase() !== "hub-rpc.me-network.me" ||
+      endpoint.username || endpoint.password || endpoint.port) {
+    return { configured: true, reachable: false, ready: false, reason: "unapproved_me_rpc_host" };
+  }
+  try {
+    const fetchImpl = typeof env.ME_MAINNET_RPC_FETCH === "function" ? env.ME_MAINNET_RPC_FETCH : fetch;
+    const baseUrl = rpcUrl.endsWith("/") ? rpcUrl.slice(0, -1) : rpcUrl;
+    const response = await fetchImpl(`${baseUrl}/status`, {
+      headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) {
+      return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
+    }
+    let payload;
+    try { payload = await response.json(); } catch {
+      return { configured: true, reachable: false, ready: false, reason: "invalid_json_response" };
+    }
+    const network = payload.result?.node_info?.network || null;
+    const latestHeight = payload.result?.sync_info?.latest_block_height || null;
+    return {
+      configured: true, reachable: true, ready: network === "me-chain",
+      network, latestHeight,
+      reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network"
+    };
+  } catch (error) {
+    const name = error && typeof error === "object" ? error.name : "";
+    return {
+      configured: true, reachable: false, ready: false,
+      reason: name === "TimeoutError" || name === "AbortError" ? "request_timeout" : "network_error",
+      diagnosticCode: name === "TimeoutError" || name === "AbortError" ? "request_timeout" : "transport_error_unclassified",
+      diagnosticContext: {
+        errorName: ["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"].includes(name) ? name : "OtherError"
+      }
+    };
+  }
+}
 async function inspectBsc(env) {
   if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) return { configured: false, ready: false, reason: "rpc_url_not_configured" };
   try {
@@ -286,8 +331,8 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/health") {
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
-      const [database, meMainnet, bscToken, meBlockScanner] = await Promise.all([
-        inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env), inspectMeBlockScanner(env.DB, scannerEnabled)
+      const [database, meMainnet, meRpc, bscToken, meBlockScanner] = await Promise.all([
+        inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env), inspectMeBlockScanner(env.DB, scannerEnabled)
       ]);
       // Safe readiness diagnostics: never expose the secret value or its length.
       const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
@@ -301,7 +346,7 @@ export default {
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
-        database, me_mainnet_api: meMainnet, me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
+        database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc, me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
