@@ -733,6 +733,9 @@ const worker = {
         if (/IDEMPOTENCY_KEY_(REUSED|ALREADY_USED)/.test(message)) {
           return json({ error: "idempotency_key_reused_with_different_order" }, 409);
         }
+        if (message === "ME_SENDER_HAS_ACTIVE_ORDER") {
+          return json({ error: "me_sender_has_active_order" }, 409);
+        }
         if (/valid ME Hub address|valid BEP-20 address|must be a non-negative integer|string|greater than zero|must equal requested|locked quote fields/.test(message)) {
           return json({ error: "invalid_order_input" }, 400);
         }
