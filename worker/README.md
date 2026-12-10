@@ -14,16 +14,23 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   clients cannot submit a rate, payout amount, order ID, or deposit address.
   The fee is a required explicit MEC base-unit input; no fee is assumed or
   defaulted by the Worker.
-- The order quote records the requested MEC amount, explicit fee, exact total
-  MEC deposit requirement, locked rate, exact USDT base-unit payout amount,
-  seller's registered ME sender address, and BEP-20 payout recipient.
+- The Worker calculates the ElsGlobal service fee as 4% of requested MEC using
+  integer base units (rounding up any fractional base unit). The quote records
+  the requested MEC amount, calculated fee, exact total MEC deposit requirement,
+  locked rate, exact USDT base-unit payout amount, seller's registered ME sender
+  address, and BEP-20 payout recipient.
+- Verified ME Mainnet transfers are recorded in a separate unique-TxHash ledger.
+  Multiple transfers for one order are accumulated with BigInt arithmetic;
+  underpayment remains open for another transfer, exact cumulative payment
+  becomes TERVERIFIKASI, and overpayment is held for manual review.
 - Repeated requests with the same idempotency key and same seller intent return
   the first persisted quote, including its original locked rate, even if the
   daily reference price has since changed. Reusing the key with different
   seller intent returns HTTP 409.
 - `POST /v1/orders/{orderId}/verify-mec` is separately protected by
-  `ORDER_VERIFY_TOKEN`. It verifies a supplied transaction hash against ME
-  Hub Mainnet and records incoming MEC evidence. It does not send USDT.
+  `ORDER_VERIFY_TOKEN`. It verifies each supplied transaction hash against ME
+  Hub Mainnet and records it once in the incoming-transfer ledger. The ledger
+  accumulates all verified transfers; it does not send USDT.
 - **No BSC signer, signing secret, or payout route is configured.**
   `payout_enabled` remains false. No token transfer is initiated by order
   creation or MEC verification.
@@ -41,15 +48,14 @@ Example request body (all amount values are integer base-unit strings):
 {
   "idempotencyKey": "checkout-session-unique-0001",
   "requestedMecBaseUnits": "1000000",
-  "feeMecBaseUnits": "0",
   "payoutRecipientAddress": "0x1111111111111111111111111111111111111111",
   "expectedMeSenderAddress": "me1..."
 }
 ```
 
-The example fee is zero only to illustrate the required field; it is not an
-ElsGlobal fee policy. The API rejects omitted fee fields and does not accept
-client-supplied price fields.
+The 4% fee is calculated by the Worker; clients cannot supply or override the
+fee or the price. The fee is added to the requested MEC amount, while the USDT
+payout remains calculated from requested MEC only.
 
 Successful response includes the generated order ID, locked rate, exact
 required MEC amount, exact USDT amount in 18-decimal base units, and the
@@ -80,7 +86,11 @@ The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
 `DB`. It is separate from PPOB databases.
 
 The base order table and migrations 0002–0007 have been applied manually in
-Cloudflare D1 Console and verified by inspecting the schema/triggers. These
+Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
+0008 adds the cumulative incoming-transfer ledger and replaces the state/evidence
+checks so that they compare the cumulative receipt total. It must be applied
+manually in D1 Console before the updated Worker can create orders; the Worker
+fails closed until both new tables and all three new triggers are present. These
 include the manual price schedule, immutable payout recipient and expected ME
 sender, strict order state transitions, immutable incoming/outgoing chain
 evidence, and canonical integer base-unit amount checks. The D1 unique
@@ -98,9 +108,9 @@ history; do not rerun these migrations blindly through Wrangler.
    retries, duplicate keys, invalid addresses, and price roll-forward.
 4. Confirm live ME Hub transaction response compatibility against a known
    successful Mainnet MEC transfer before accepting real deposits.
-5. Decide and document business handling for underpayment and overpayment
-   before enabling any payout process. Those outcomes currently remain
-   non-payout states.
+5. Apply and verify migration 0008, then test real ME Mainnet partial payments,
+   cumulative exact payment, duplicate TxHash rejection, concurrent verification,
+   and overpayment review. Underpayment and overpayment remain non-payout states.
 6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
    protection, and independent receipt confirmation. Verify the derived signer
    address equals the treasury. Keep signing material only in Cloudflare
