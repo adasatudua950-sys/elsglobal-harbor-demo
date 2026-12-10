@@ -116,6 +116,18 @@ export async function recordIncomingTransfer(db, {
     prior.denom === denom &&
     prior.network_id === networkId &&
     String(prior.height) === String(height);
+  const replayReceipt = (current) => {
+    const cumulative = BigInt(String(current.total_mec_base_units));
+    const required = BigInt(String(current.expected_total_mec_base_units));
+    return {
+      recorded: false,
+      idempotentReplay: true,
+      status: current.status,
+      cumulativeMecBaseUnits: cumulative.toString(),
+      requiredMecBaseUnits: required.toString(),
+      remainingMecBaseUnits: (required > cumulative ? required - cumulative : 0n).toString()
+    };
+  };
   const prior = await db.prepare(
     "SELECT order_id, sender, recipient, amount_mec_base_units, denom, network_id, height FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
   ).bind(normalizedHash).first();
@@ -123,13 +135,10 @@ export async function recordIncomingTransfer(db, {
     if (prior.order_id !== orderId) throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
     if (!replayMatches(prior)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
     const current = await db.prepare(
-      "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+      "SELECT o.status, o.expected_total_mec_base_units, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
     ).bind(orderId).first();
     if (!current) throw new Error("ORDER_NOT_FOUND");
-    return {
-      recorded: false, idempotentReplay: true, status: current.status,
-      cumulativeMecBaseUnits: String(current.total_mec_base_units)
-    };
+    return replayReceipt(current);
   }
 
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -211,7 +220,7 @@ export async function recordIncomingTransfer(db, {
             "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
           ).bind(orderId).first();
           if (!current) throw new Error("ORDER_NOT_FOUND");
-          return { recorded: false, idempotentReplay: true, status: current.status, cumulativeMecBaseUnits: String(current.total_mec_base_units) };
+          return replayReceipt(current);
         }
         throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
       }
