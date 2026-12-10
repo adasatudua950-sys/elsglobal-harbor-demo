@@ -23,7 +23,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
       }
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return { bind(...names) {
-          assert.equal(names.length, 10);
+          assert.equal(names.length, 14);
           return { async all() { return { results: [
             { name: "mec_usdt_orders_initial_state_only" },
             { name: "mec_usdt_orders_valid_status_transition" },
@@ -34,7 +34,11 @@ test("health reports dedicated D1 table readiness without enabling execution", a
             { name: "mec_usdt_orders_amounts_canonical_update" },
             { name: "mec_usdt_orders_create_receipt_total" },
             { name: "mec_usdt_incoming_transfers_validate_insert" },
-            { name: "mec_usdt_incoming_transfers_apply_insert" }
+            { name: "mec_usdt_incoming_transfers_apply_insert" },
+            { name: "mec_usdt_incoming_transfers_immutable_update" },
+            { name: "mec_usdt_incoming_transfers_immutable_delete" },
+            { name: "mec_usdt_receipt_totals_update_guard" },
+            { name: "mec_usdt_receipt_totals_immutable_delete" }
           ] }; } };
         } };
       }
@@ -249,7 +253,11 @@ test("authenticated order creation locks the server price and idempotent retries
               "mec_usdt_orders_amounts_canonical_update",
               "mec_usdt_orders_create_receipt_total",
               "mec_usdt_incoming_transfers_validate_insert",
-              "mec_usdt_incoming_transfers_apply_insert"
+              "mec_usdt_incoming_transfers_apply_insert",
+              "mec_usdt_incoming_transfers_immutable_update",
+              "mec_usdt_incoming_transfers_immutable_delete",
+              "mec_usdt_receipt_totals_update_guard",
+              "mec_usdt_receipt_totals_immutable_delete"
             ].map(name => ({ name })) };
           }
           throw new Error("Unexpected schema query");
