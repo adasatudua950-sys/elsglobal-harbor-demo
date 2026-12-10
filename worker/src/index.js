@@ -3,6 +3,7 @@ import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
+import { scanMeMainnetBlocks } from "./me-block-scanner.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
@@ -82,6 +83,33 @@ async function inspectBsc(env) {
     return { configured: true, ready: true, ...result };
   } catch (error) {
     return { configured: true, ready: false, reason: error instanceof Error ? error.message : "bsc_inspection_failed" };
+  }
+}
+async function inspectMeBlockScanner(db, enabled) {
+  if (!enabled) return { enabled: false, schemaReady: false, cursorInitialized: false, ready: false, reason: "disabled" };
+  if (!db || typeof db.prepare !== "function") {
+    return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "database_not_ready" };
+  }
+  try {
+    const rows = await db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)"
+    ).bind("mec_me_block_scan_cursor", "mec_me_block_review_queue").all();
+    const names = new Set((rows.results || []).map(row => row.name));
+    const schemaReady = names.has("mec_me_block_scan_cursor") && names.has("mec_me_block_review_queue");
+    if (!schemaReady) {
+      return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "schema_not_ready" };
+    }
+    const cursor = await db.prepare(
+      "SELECT chain_id, last_processed_height FROM mec_me_block_scan_cursor WHERE singleton_id = 1"
+    ).first();
+    const cursorInitialized = Boolean(cursor && cursor.chain_id === "me-chain" && /^[1-9][0-9]*$/.test(String(cursor.last_processed_height || "")));
+    return {
+      enabled: true, schemaReady: true, cursorInitialized, ready: cursorInitialized,
+      reason: cursorInitialized ? "ready" : "cursor_not_initialized",
+      lastProcessedHeight: cursorInitialized ? String(cursor.last_processed_height) : null
+    };
+  } catch {
+    return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "scanner_readiness_check_failed" };
   }
 }
 async function inspectD1(db) {
@@ -179,6 +207,21 @@ export default {
     if (!env.DB) throw new Error("D1 database binding is required for scheduled price update");
     // Cron runs at 00:00 UTC; roll-forward also catches up safely after missed invocations.
     await getCurrentPrice(env.DB, new Date(controller?.scheduledTime || Date.now()));
+
+    // The scanner is deliberately disabled by default. Even when enabled, it
+    // refuses to run unless the operator has switched Cron to every minute.
+    if (env.ME_BLOCK_SCAN_ENABLED === "true") {
+      if (controller?.cron !== "* * * * *") {
+        throw new Error("ME_BLOCK_SCAN_REQUIRES_ONE_MINUTE_CRON");
+      }
+      const scan = await scanMeMainnetBlocks({
+        db: env.DB,
+        restUrl: env.ME_MAINNET_REST_URL,
+        maxBlocks: env.ME_BLOCK_SCAN_MAX_BLOCKS === undefined ? 10 : Number(env.ME_BLOCK_SCAN_MAX_BLOCKS),
+        fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
+      });
+      if (!scan.ready) throw new Error("ME_BLOCK_SCAN_NOT_READY:" + scan.reason);
+    }
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -193,7 +236,10 @@ export default {
     });
 
     if (request.method === "GET" && url.pathname === "/health") {
-      const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
+      const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
+      const [database, meMainnet, bscToken, meBlockScanner] = await Promise.all([
+        inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env), inspectMeBlockScanner(env.DB, scannerEnabled)
+      ]);
       // Safe readiness diagnostics: never expose the secret value or its length.
       const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
       const orderVerifyTokenConfigured = typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32;
@@ -206,7 +252,7 @@ export default {
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
-        database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
+        database, me_mainnet_api: meMainnet, me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
