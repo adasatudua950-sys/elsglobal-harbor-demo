@@ -27,10 +27,13 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   the first persisted quote, including its original locked rate, even if the
   daily reference price has since changed. Reusing the key with different
   seller intent returns HTTP 409.
-- `POST /v1/orders/{orderId}/verify-mec` is separately protected by
-  `ORDER_VERIFY_TOKEN`. It verifies each supplied transaction hash against ME
+- `POST /v1/orders/{orderId}/verify-mec` requires both the explicit
+  `LIVE_VERIFICATION_ENABLED=true` Worker variable and the
+  `ORDER_VERIFY_TOKEN` Worker secret. A bearer token alone cannot activate
+  chain verification. It verifies each supplied transaction hash against ME
   Hub Mainnet and records it once in the incoming-transfer ledger. The ledger
-  accumulates all verified transfers; it does not send USDT.
+  accumulates all verified transfers; it does not send USDT. Keep the feature
+  flag unset or false until live verification has been separately approved.
 - **No BSC signer, signing secret, or payout route is configured.**
   `payout_enabled` remains false. No token transfer is initiated by order
   creation or MEC verification.
@@ -103,7 +106,10 @@ history; do not rerun these migrations blindly through Wrangler.
 1. Deploy the latest branch and confirm the live `/health` response reflects
    the latest code and D1 schema.
 2. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
-   Worker secrets. Never share their values in chat or commit them to GitHub.
+   Worker secrets only when the trusted backend is ready. Keep
+   `LIVE_VERIFICATION_ENABLED` unset or false until live MEC verification has
+   been separately reviewed and explicitly approved. Never share secret values
+   in chat or commit them to GitHub.
 3. Test the quote-only endpoint through a trusted backend, including idempotent
    retries, duplicate keys, invalid addresses, and price roll-forward.
 4. Confirm live ME Hub transaction response compatibility against a known
