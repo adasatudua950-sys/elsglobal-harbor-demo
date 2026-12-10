@@ -8,20 +8,22 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
       if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
         return {
           bind(...names) {
-            assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"]);
+            assert.deepEqual(names, ["mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history", "mec_usdt_receipt_totals", "mec_usdt_incoming_transfers"]);
             return this;
           },
           async all() { return { results: [
             { name: "mec_usdt_orders" },
             { name: "mec_usdt_price_settings" },
-            { name: "mec_usdt_price_history" }
+            { name: "mec_usdt_price_history" },
+            { name: "mec_usdt_receipt_totals" },
+            { name: "mec_usdt_incoming_transfers" }
           ] }; }
         };
       }
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return {
           bind(...names) {
-            assert.equal(names.length, 7);
+            assert.equal(names.length, 10);
             return this;
           },
           async all() { return { results: [
@@ -31,7 +33,10 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
             { name: "mec_usdt_orders_incoming_evidence_immutable" },
             { name: "mec_usdt_orders_payout_evidence_immutable" },
             { name: "mec_usdt_orders_amounts_canonical_insert" },
-            { name: "mec_usdt_orders_amounts_canonical_update" }
+            { name: "mec_usdt_orders_amounts_canonical_update" },
+            { name: "mec_usdt_orders_create_receipt_total" },
+            { name: "mec_usdt_incoming_transfers_validate_insert" },
+            { name: "mec_usdt_incoming_transfers_apply_insert" }
           ] }; }
         };
       }
@@ -46,6 +51,7 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
   assert.equal(response.status, 200);
   assert.equal(body.state, "d1_ready_execution_disabled");
   assert.equal(body.database.ordersTableReady, true);
+  assert.equal(body.database.cumulativeIncomingReady, true);
   assert.equal(body.live_verification, false);
   assert.equal(body.payout_enabled, false);
 });
