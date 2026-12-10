@@ -20,6 +20,19 @@ It is not authorization to activate production.
 - Incoming denom: `umec`
 - Required evidence: block inclusion plus successful TxHash lookup (`tx_response.code === 0`).
 
+
+## Staging Worker configuration
+
+- Use `worker/wrangler.staging.example.toml` as the starting template.
+- Copy it locally to `worker/wrangler.staging.toml`; this local file is not committed.
+- Create a brand-new Cloudflare D1 database named `elsglobal-mec-usdt-staging-db`.
+- Replace the template's `REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID` with that staging database ID only.
+- Before any migration or deployment, compare the staging database ID with production ID `e226185e-162e-423e-8036-929385e659a7`; they must differ.
+- Apply migrations to the staging database only. Keep `ME_BLOCK_SCAN_ENABLED=false` until schema, cursor, and controlled test fixtures are ready.
+- The staging template uses a one-minute Cron but leaves the scanner disabled. This allows controlled activation in the isolated staging Worker without changing production Cron.
+- Do not deploy using the production `wrangler.toml` as part of staging validation.
+- The template deliberately contains a placeholder database ID. Wrangler commands must not be run against it until the placeholder is replaced with the verified staging ID.
+
 ## Staging sequence
 
 1. Create an isolated staging D1 database. Do not point this branch at the production D1 database.
