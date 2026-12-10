@@ -94,12 +94,7 @@ function decodeAny(bytes) {
   return { typeUrl, value };
 }
 
-/**
- * Decode a Cosmos TxRaw from a Tendermint block's base64 data.txs entry.
- * Only MsgSend messages are decoded; all other protobuf message types are ignored.
- * Malformed transaction bytes fail closed rather than being partially accepted.
- */
-export function decodeMeBlockTransaction(txBase64) {
+function decodeBase64TransactionBytes(txBase64) {
   if (typeof txBase64 !== "string" || !txBase64 || txBase64.length > Math.ceil(MAX_TX_BYTES * 4 / 3) + 8 ||
       !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(txBase64)) {
     throw new TypeError("INVALID_BLOCK_TRANSACTION_BASE64");
@@ -107,8 +102,11 @@ export function decodeMeBlockTransaction(txBase64) {
   let binary;
   try { binary = atob(txBase64); } catch { throw new TypeError("INVALID_BLOCK_TRANSACTION_BASE64"); }
   if (!binary.length || binary.length > MAX_TX_BYTES) throw new RangeError("BLOCK_TRANSACTION_SIZE_INVALID");
-  const txBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
 
+/** Decode the protobuf body after the block transaction bytes have been validated. */
+function decodeMeBlockTransactionBytes(txBytes) {
   let bodyBytes = null;
   for (const field of fields(txBytes)) {
     if (field.field === 1 && field.wire === 2) {
@@ -128,6 +126,16 @@ export function decodeMeBlockTransaction(txBase64) {
     }
   }
   return { txBytes, messages };
+}
+
+/**
+ * Decode a Cosmos TxRaw from a Tendermint block's base64 data.txs entry.
+ * Only MsgSend messages are decoded; all other protobuf message types are ignored.
+ * Malformed protobuf data is rejected; the extractor can still hash valid raw
+ * transaction bytes and durably route the malformed entry for manual review.
+ */
+export function decodeMeBlockTransaction(txBase64) {
+  return decodeMeBlockTransactionBytes(decodeBase64TransactionBytes(txBase64));
 }
 
 export async function hashMeBlockTransaction(txBytes) {
@@ -168,8 +176,20 @@ export async function extractIncomingMeBlockCandidates(blockPayload, {
   if (!Array.isArray(txs)) throw new Error("ME_BLOCK_TRANSACTIONS_MALFORMED");
 
   const candidates = [];
+  const reviewItems = [];
   for (let txIndex = 0; txIndex < txs.length; txIndex++) {
-    const decoded = decodeMeBlockTransaction(txs[txIndex]);
+    // Invalid base64/oversized entries cannot be safely hashed, so keep the
+    // block cursor unchanged and retry rather than inventing transaction identity.
+    const txBytes = decodeBase64TransactionBytes(txs[txIndex]);
+    const txHash = await hashMeBlockTransaction(txBytes);
+    let decoded;
+    try {
+      decoded = decodeMeBlockTransactionBytes(txBytes);
+    } catch {
+      reviewItems.push({ txHash, height, txIndex, reviewReason: "BLOCK_DECODE_FAILED" });
+      continue;
+    }
+
     const matches = [];
     for (const message of decoded.messages) {
       if (String(message.toAddress).toLowerCase() !== expectedRecipient.toLowerCase()) continue;
@@ -184,16 +204,20 @@ export async function extractIncomingMeBlockCandidates(blockPayload, {
         });
       }
     }
-    // Do not silently skip an ambiguous transfer: the caller must leave its
-    // block cursor unchanged and route this block for manual review.
-    if (matches.length > 1) throw new Error("ME_BLOCK_TRANSACTION_HAS_AMBIGUOUS_INCOMING_SENDS");
+    if (matches.length > 1) {
+      const senders = new Set(matches.map(item => item.sender.toLowerCase()));
+      reviewItems.push({
+        txHash, height, txIndex,
+        sender: senders.size === 1 ? matches[0].sender : null,
+        recipient: expectedRecipient,
+        amountBaseUnits: null,
+        denom: expectedDenom,
+        reviewReason: "AMBIGUOUS_INCOMING_SENDS"
+      });
+      continue;
+    }
     if (matches.length === 0) continue;
-    candidates.push({
-      txHash: await hashMeBlockTransaction(decoded.txBytes),
-      height,
-      txIndex,
-      ...matches[0]
-    });
+    candidates.push({ txHash, height, txIndex, ...matches[0] });
   }
-  return candidates;
+  return { candidates, reviewItems };
 }
