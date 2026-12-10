@@ -264,8 +264,16 @@ export default {
           "SELECT order_id, expected_total_mec_base_units, expected_me_sender_address, status FROM mec_usdt_orders WHERE order_id = ?"
         ).bind(verifyOrderId).first();
         if (!order) return json({ error: "order_not_found" }, 404);
-        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(order.status)) {
-          return json({ error: "order_not_waiting_for_payment" }, 409);
+        const eligibleForNewTransfer = ["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(order.status);
+        if (!eligibleForNewTransfer) {
+          // Permit a lost-response retry for the exact transfer already recorded
+          // against this order; recordIncomingTransfer rechecks every evidence field.
+          const priorTransfer = await env.DB.prepare(
+            "SELECT order_id FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+          ).bind(txHash.toUpperCase()).first();
+          if (priorTransfer?.order_id !== order.order_id) {
+            return json({ error: "order_not_waiting_for_payment" }, 409);
+          }
         }
         const verification = await verifyMeHubTransfer({
           restUrl: env.ME_MAINNET_REST_URL, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
