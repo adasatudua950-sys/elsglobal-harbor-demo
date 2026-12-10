@@ -223,7 +223,13 @@ export default {
       if (!authorized(request, env.PRICE_ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB) return json({ error: "database_not_ready" }, 503);
       let input;
-      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      try { input = await readJsonLimited(request, 2_048); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "request_too_large") {
+          return json({ error: "request_too_large" }, 413);
+        }
+        return json({ error: "invalid_json" }, 400);
+      }
       let cents;
       try { cents = parseUsdCents(input?.priceUsd); } catch (error) {
         return json({ error: error instanceof Error ? error.message : "invalid_price" }, 400);
@@ -244,7 +250,13 @@ export default {
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
       let input;
-      try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+      try { input = await readJsonLimited(request, 16_384); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "request_too_large") {
+          return json({ error: "request_too_large" }, 413);
+        }
+        return json({ error: "invalid_json" }, 400);
+      }
       const txHash = input?.txHash;
       if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) return json({ error: "invalid_me_tx_hash" }, 400);
       try {
