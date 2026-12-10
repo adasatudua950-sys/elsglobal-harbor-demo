@@ -33,7 +33,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
             { name: "mec_usdt_orders_amounts_canonical_insert" },
             { name: "mec_usdt_orders_amounts_canonical_update" },
             { name: "mec_usdt_orders_create_receipt_total" },
-            { name: "mec_usdt_incoming_transfers_validate_insert" },
+            { name: { name: "mec_usdt_incoming_transfers_validate_insert", sql: "CAST(NEW.amount_mec_base_units AS INTEGER) 9223372036854775807" }, sql: "CAST(NEW.amount_mec_base_units AS INTEGER) 9223372036854775807" },
             { name: "mec_usdt_incoming_transfers_apply_insert" },
             { name: "mec_usdt_incoming_transfers_immutable_update" },
             { name: "mec_usdt_incoming_transfers_immutable_delete" },
@@ -56,6 +56,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(body.database.configured, true);
   assert.equal(body.database.ordersTableReady, true);
   assert.equal(body.database.cumulativeIncomingReady, true);
+  assert.equal(body.database.exactTransferSumReady, true);
   assert.equal(body.payout_enabled, false);
   assert.equal(body.live_verification, false);
   assert.equal(body.order_create_token_configured, true);
