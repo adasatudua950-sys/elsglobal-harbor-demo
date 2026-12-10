@@ -249,6 +249,38 @@ async function inspectMeRpc(env) {
     };
   }
 }
+async function inspectOutboundControl() {
+  // Diagnostic control only: compare ME host reachability with a stable HTTPS
+  // endpoint from the same Worker runtime. No response body or raw error leaks.
+  try {
+    const response = await fetch("https://www.cloudflare.com/cdn-cgi/trace", {
+      headers: { accept: "text/plain" },
+      redirect: "error",
+      signal: AbortSignal.timeout(8_000)
+    });
+    return {
+      tested: true,
+      reachable: response.ok,
+      httpStatus: response.status,
+      reason: response.ok ? "control_https_reachable" : "control_http_error"
+    };
+  } catch (error) {
+    const name = error && typeof error === "object" ? error.name : "";
+    const message = error && typeof error.message === "string" ? error.message.toLowerCase() : "";
+    const timedOut = name === "TimeoutError" || name === "AbortError";
+    const reason = timedOut ? "request_timeout" :
+      /dns|resolve|name not resolved|getaddrinfo/.test(message) ? "dns_resolution_failed" :
+      /tls|certificate|ssl/.test(message) ? "tls_connection_failed" :
+      /connect|socket|network/.test(message) ? "connection_failed" : "transport_error_unclassified";
+    return {
+      tested: true,
+      reachable: false,
+      reason,
+      errorName: ["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"].includes(name) ? name : "OtherError"
+    };
+  }
+}
+
 async function inspectBsc(env) {
   if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) return { configured: false, ready: false, reason: "rpc_url_not_configured" };
   try {
@@ -414,8 +446,11 @@ const worker = {
 
     if (request.method === "GET" && url.pathname === "/health") {
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
-      const [database, meMainnet, meRpc, bscToken, meBlockScanner] = await Promise.all([
-        inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env), inspectMeBlockScanner(env.DB, scannerEnabled)
+      const runOutboundControlProbe = url.searchParams.get("probe_outbound") === "1";
+      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl] = await Promise.all([
+        inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env),
+        inspectMeBlockScanner(env.DB, scannerEnabled),
+        runOutboundControlProbe ? inspectOutboundControl() : Promise.resolve({ tested: false, reason: "not_requested" })
       ]);
       // Safe readiness diagnostics: never expose secret values or lengths.
       // Presence and minimum-length checks are separated so operators can
@@ -437,7 +472,9 @@ const worker = {
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
-        database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc, me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
+        database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc,
+        outbound_control_probe: outboundControl,
+        me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
