@@ -133,6 +133,25 @@ export async function recordIncomingTransfer(db, {
   }
 
   for (let attempt = 0; attempt < 4; attempt++) {
+    // Recheck the immutable ledger on every optimistic retry. Another request
+    // may have committed this same TxHash after the initial lookup but before
+    // our insert; the order status/version can then change before our retry.
+    const racedTransfer = await db.prepare(
+      "SELECT order_id, sender, recipient, amount_mec_base_units, denom, network_id, height FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+    ).bind(normalizedHash).first();
+    if (racedTransfer) {
+      if (racedTransfer.order_id !== orderId) throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+      if (!replayMatches(racedTransfer)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
+      const current = await db.prepare(
+        "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+      ).bind(orderId).first();
+      if (!current) throw new Error("ORDER_NOT_FOUND");
+      return {
+        recorded: false, idempotentReplay: true, status: current.status,
+        cumulativeMecBaseUnits: String(current.total_mec_base_units)
+      };
+    }
+
     const order = await db.prepare(
       "SELECT expected_total_mec_base_units, expected_me_sender_address, status FROM mec_usdt_orders WHERE order_id = ?"
     ).bind(orderId).first();
