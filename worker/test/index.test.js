@@ -113,6 +113,26 @@ test("MEC verification stays disabled even when a valid bearer token is supplied
   assert.equal(fetched, false);
 });
 
+test("MEC verification rejects oversized authenticated JSON before D1 or chain access", async () => {
+  let touched = false;
+  let fetched = false;
+  const token = "V".repeat(40);
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: "x".repeat(16_385)
+  }), {
+    DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true",
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
+  });
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), { error: "request_too_large" });
+  assert.equal(touched, false);
+  assert.equal(fetched, false);
+});
+
 test("authorized MEC verification records Mainnet transfers and derives cumulative status", async () => {
   const txHash = "C".repeat(64);
   const recipient = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
@@ -384,6 +404,20 @@ test("manual price endpoint rejects requests without admin bearer token", async 
   }), { DB });
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(touched, false);
+});
+
+test("manual price endpoint rejects oversized authenticated JSON before touching D1", async () => {
+  let touched = false;
+  const token = "W".repeat(40);
+  const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: "x".repeat(2_049)
+  }), { DB, PRICE_ADMIN_TOKEN: token });
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), { error: "request_too_large" });
   assert.equal(touched, false);
 });
 
