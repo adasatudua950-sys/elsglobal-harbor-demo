@@ -147,6 +147,12 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/health") {
       const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
+      // Safe readiness diagnostics: never expose the secret value or its length.
+      const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
+      const orderCreationD1BindingReady = Boolean(env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function");
+      const orderCreationSchemaReady = database.ordersTableReady && database.priceTablesReady &&
+        database.payoutRecipientReady && database.mecSenderReady &&
+        database.orderStateMachineReady && database.orderAmountFormatReady;
       return json({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
@@ -154,7 +160,10 @@ export default {
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
-        quote_order_creation_enabled: Boolean(typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32 && env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function" && database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady),
+        order_create_token_configured: orderCreateTokenConfigured,
+        order_creation_d1_binding_ready: orderCreationD1BindingReady,
+        order_creation_schema_ready: orderCreationSchemaReady,
+        quote_order_creation_enabled: orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         live_verification: false, payout_enabled: false,
         note: "Quote-only order creation is token-gated and uses the server's locked price. Live MEC verification, transaction signing, and USDT payouts remain disabled."
       });
