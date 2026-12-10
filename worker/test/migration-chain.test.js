@@ -200,6 +200,15 @@ test("migration 0010 enforces sequential cursor advancement and immutable review
       VALUES (1, 'me-chain', '0101', '2026-12-10T11:03:00.000Z')
     `).run(), /CHECK constraint failed/);
 
+    assert.throws(() => db.prepare(`
+      INSERT INTO mec_me_block_scan_cursor (singleton_id, chain_id, last_processed_height, updated_at)
+      VALUES (1, 'me-chain', '9223372036854775808', '2026-12-10T11:03:00.000Z')
+    `).run(), /CHECK constraint failed/);
+
+    assert.throws(() => db.prepare(
+      "DELETE FROM mec_me_block_scan_cursor WHERE singleton_id = 1"
+    ).run(), /ME_BLOCK_CURSOR_CANNOT_BE_DELETED/);
+
     const hash = "E".repeat(64);
     db.prepare(`
       INSERT INTO mec_me_block_review_queue (
