@@ -24,6 +24,8 @@ BEGIN
       AND length(NEW.total_after_base_units) <= 19
       AND (length(NEW.total_after_base_units) < 19
         OR NEW.total_after_base_units <= '9223372036854775807')
+      AND CAST(NEW.amount_mec_base_units AS INTEGER) <=
+          9223372036854775807 - CAST(r.total_mec_base_units AS INTEGER)
       AND CAST(NEW.total_after_base_units AS INTEGER) =
           CAST(r.total_mec_base_units AS INTEGER) +
           CAST(NEW.amount_mec_base_units AS INTEGER)
