@@ -75,10 +75,17 @@ export async function verifyMeHubTransfer({
   }
 
   const payload = await response.json();
-  const txResponse = payload.tx_response;
-  const tx = payload.tx;
-  if (!txResponse || !tx) return { verified: false, reason: "MALFORMED_TRANSACTION_RESPONSE" };
-  if (Number(txResponse.code) !== 0) return { verified: false, reason: "TRANSACTION_FAILED" };
+  const txResponse = payload?.tx_response;
+  const tx = payload?.tx;
+  if (!txResponse || typeof txResponse !== "object" || !tx || typeof tx !== "object") {
+    return { verified: false, reason: "MALFORMED_TRANSACTION_RESPONSE" };
+  }
+  if (txResponse.code !== 0 && txResponse.code !== "0") {
+    if (txResponse.code === undefined || txResponse.code === null) {
+      return { verified: false, reason: "MALFORMED_TRANSACTION_RESPONSE" };
+    }
+    return { verified: false, reason: "TRANSACTION_FAILED" };
+  }
 
   const returnedHash = String(txResponse.txhash || "").toUpperCase();
   if (returnedHash !== String(txHash).toUpperCase()) {
