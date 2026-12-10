@@ -15,7 +15,7 @@ function validateRestUrl(restUrl) {
 async function requestBlock(baseUrl, path, fetchImpl) {
   const response = await fetchImpl(`${baseUrl}${path}`, {
     headers: { accept: "application/json" },
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(ME_BLOCK_TIMEOUT_MS)
   });
   if (!response.ok) throw new Error(`ME_BLOCK_HTTP_${response.status}`);
