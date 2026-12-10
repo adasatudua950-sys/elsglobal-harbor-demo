@@ -30,6 +30,11 @@ function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = nu
           if (sql.includes("INSERT INTO mec_usdt_orders")) {
             const [orderId, key, recipient, meSender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
             if (rows.has(key)) return { meta: { changes: 0 } };
+            const activeSender = [...rows.values()].some(row =>
+              row.expected_me_sender_address.toLowerCase() === meSender.toLowerCase() &&
+              ["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(row.status)
+            );
+            if (activeSender) throw new Error("UNIQUE constraint failed: index 'idx_mec_usdt_one_active_order_per_sender'");
             const row = {
               order_id: orderId, idempotency_key: key, payout_recipient_address: recipient, expected_me_sender_address: meSender,
               requested_mec_base_units: requested, fee_mec_base_units: fee,
@@ -104,6 +109,13 @@ function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = nu
             }
             return transfers.get(values[0]) || null;
           }
+          if (sql.includes("FROM mec_usdt_orders") && sql.includes("lower(expected_me_sender_address)")) {
+            return [...rows.values()].find(row =>
+              row.expected_me_sender_address.toLowerCase() === String(values[0]).toLowerCase() &&
+              ["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(row.status) &&
+              row.idempotency_key !== values[1]
+            ) ? { order_id: "existing-active-order" } : null;
+          }
           if (sql.includes("JOIN mec_usdt_receipt_totals")) {
             if (failNextPostInsertRead && transfers.size > 0) {
               failNextPostInsertRead = false;
@@ -177,6 +189,15 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   await assert.rejects(
     createOrderOnce(db, { ...order, feeMecBaseUnits: "50000", expectedTotalMecBaseUnits: "1050000" }, "checkout-key-0001"),
     /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
+  );
+});
+
+test("prevents two active orders from sharing the same ME sender address", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-sender-active-1");
+  await assert.rejects(
+    createOrderOnce(db, { ...order, orderId: "ORD-STORE-OTHER" }, "checkout-key-sender-active-2"),
+    /ME_SENDER_HAS_ACTIVE_ORDER/
   );
 });
 
@@ -378,7 +399,10 @@ test("rejects an incoming MEC transfer whose sender differs from the order-bound
 
 test("normalizes a D1 UNIQUE collision on incoming MEC TxHash", async () => {
   const db = fakeDb({ throwUniqueOnIncoming: true });
-  const secondOrder = { ...order, orderId: "ORD-STORE-0002" };
+  const secondOrder = {
+    ...order, orderId: "ORD-STORE-0002",
+    expectedMeSenderAddress: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
+  };
   await createOrderOnce(db, order, "checkout-key-duplicate-1");
   await createOrderOnce(db, secondOrder, "checkout-key-duplicate-2");
   const tx = {
