@@ -853,3 +853,60 @@ test("public gateway keeps the private order token server-side and returns exact
   assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
   assert.equal((await response.json()).error, "public_gateway_not_configured");
 });
+
+
+test("ME block dry-run route stays disabled until explicitly enabled", async () => {
+  let touched = false;
+  let fetched = false;
+  const token = "D".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token }
+  }), {
+    ME_BLOCK_SCAN_DRY_RUN_ENABLED: "false",
+    ME_BLOCK_SCAN_ENABLED: "false",
+    ME_BLOCK_SCAN_DRY_RUN_TOKEN: token,
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } },
+    ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch chain"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "me_block_scan_dry_run_disabled" });
+  assert.equal(touched, false);
+  assert.equal(fetched, false);
+});
+
+test("ME block dry-run route requires its dedicated bearer token before D1 or chain access", async () => {
+  let touched = false;
+  let fetched = false;
+  const token = "E".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+    method: "POST"
+  }), {
+    ME_BLOCK_SCAN_DRY_RUN_ENABLED: "true",
+    ME_BLOCK_SCAN_ENABLED: "false",
+    ME_BLOCK_SCAN_DRY_RUN_TOKEN: token,
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } },
+    ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch chain"); }
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(touched, false);
+  assert.equal(fetched, false);
+});
+
+test("ME block dry-run route refuses to overlap with the live scanner", async () => {
+  let touched = false;
+  const token = "F".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token }
+  }), {
+    ME_BLOCK_SCAN_DRY_RUN_ENABLED: "true",
+    ME_BLOCK_SCAN_ENABLED: "true",
+    ME_BLOCK_SCAN_DRY_RUN_TOKEN: token,
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "me_block_scan_dry_run_disabled" });
+  assert.equal(touched, false);
+});
