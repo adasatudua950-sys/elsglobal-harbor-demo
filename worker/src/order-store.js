@@ -53,7 +53,21 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
     throw new TypeError("payoutRecipientAddress must be a valid BEP-20 address");
   }
 
-  const inserted = await db.prepare(`
+  // One active order per ME sender prevents a later MsgSend from being
+  // ambiguously attributed to multiple concurrent checkouts. A matching
+  // idempotency retry is excluded; the database unique index closes races.
+  const activeSenderOrder = await db.prepare(`
+    SELECT order_id FROM mec_usdt_orders
+    WHERE lower(expected_me_sender_address) = lower(?)
+      AND status IN ('MENUNGGU_PEMBAYARAN', 'MENUNGGU_VERIFIKASI', 'JUMLAH_KURANG')
+      AND idempotency_key != ?
+    LIMIT 1
+  `).bind(order.expectedMeSenderAddress, idempotencyKey).first();
+  if (activeSenderOrder) throw new Error("ME_SENDER_HAS_ACTIVE_ORDER");
+
+  let inserted;
+  try {
+    inserted = await db.prepare(`
     INSERT INTO mec_usdt_orders (
       order_id, idempotency_key, payout_recipient_address, expected_me_sender_address, requested_mec_base_units, fee_mec_base_units,
       expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
@@ -64,7 +78,14 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
     order.orderId, idempotencyKey, order.payoutRecipientAddress, order.expectedMeSenderAddress, order.requestedMecBaseUnits,
     order.feeMecBaseUnits, order.expectedTotalMecBaseUnits,
     order.lockedUsdtBaseUnits, order.lockedRate, order.quoteCreatedAt, now, now
-  ).run();
+    ).run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("idx_mec_usdt_one_active_order_per_sender")) {
+      throw new Error("ME_SENDER_HAS_ACTIVE_ORDER");
+    }
+    throw error;
+  }
 
   const row = await db.prepare(
     "SELECT * FROM mec_usdt_orders WHERE idempotency_key = ?"
