@@ -82,17 +82,27 @@ async function inspectBsc(env) {
   }
 }
 async function inspectD1(db) {
-  if (!db || typeof db.prepare !== "function") return { configured: false, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0, orderAmountFormatReady: false, installedOrderAmountTriggers: 0 };
+  const empty = {
+    configured: false, ordersTableReady: false, priceTablesReady: false,
+    payoutRecipientReady: false, mecSenderReady: false,
+    orderStateMachineReady: false, installedOrderStateMachineTriggers: 0,
+    orderAmountFormatReady: false, installedOrderAmountTriggers: 0,
+    cumulativeIncomingReady: false, installedCumulativeIncomingTriggers: 0
+  };
+  if (!db || typeof db.prepare !== "function") return empty;
   try {
-    const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?)").bind(
-      "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history"
+    const rows = await db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?)"
+    ).bind(
+      "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history",
+      "mec_usdt_receipt_totals", "mec_usdt_incoming_transfers"
     ).all();
     const names = new Set((rows.results || []).map(row => row.name));
     const columns = await db.prepare("PRAGMA table_info(mec_usdt_orders)").all();
     const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
     const mecSenderReady = (columns.results || []).some(column => column.name === "expected_me_sender_address");
     const triggerRows = await db.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?)"
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       "mec_usdt_orders_initial_state_only",
       "mec_usdt_orders_valid_status_transition",
@@ -100,31 +110,49 @@ async function inspectD1(db) {
       "mec_usdt_orders_incoming_evidence_immutable",
       "mec_usdt_orders_payout_evidence_immutable",
       "mec_usdt_orders_amounts_canonical_insert",
-      "mec_usdt_orders_amounts_canonical_update"
+      "mec_usdt_orders_amounts_canonical_update",
+      "mec_usdt_orders_create_receipt_total",
+      "mec_usdt_incoming_transfers_validate_insert",
+      "mec_usdt_incoming_transfers_apply_insert"
     ).all();
     const triggerNames = new Set((triggerRows.results || []).map(row => row.name));
-    const requiredTriggers = [
+    const stateTriggers = [
       "mec_usdt_orders_initial_state_only",
       "mec_usdt_orders_valid_status_transition",
       "mec_usdt_orders_status_requires_evidence",
       "mec_usdt_orders_incoming_evidence_immutable",
-      "mec_usdt_orders_payout_evidence_immutable",
+      "mec_usdt_orders_payout_evidence_immutable"
+    ];
+    const amountTriggers = [
       "mec_usdt_orders_amounts_canonical_insert",
       "mec_usdt_orders_amounts_canonical_update"
     ];
-    const orderStateMachineReady = requiredTriggers.slice(0, 5).every(name => triggerNames.has(name));
+    const cumulativeTriggers = [
+      "mec_usdt_orders_create_receipt_total",
+      "mec_usdt_incoming_transfers_validate_insert",
+      "mec_usdt_incoming_transfers_apply_insert"
+    ];
+    const orderStateMachineReady = stateTriggers.every(name => triggerNames.has(name));
+    const orderAmountFormatReady = amountTriggers.every(name => triggerNames.has(name));
+    const cumulativeIncomingReady =
+      names.has("mec_usdt_receipt_totals") &&
+      names.has("mec_usdt_incoming_transfers") &&
+      cumulativeTriggers.every(name => triggerNames.has(name));
     return {
       configured: true,
       ordersTableReady: names.has("mec_usdt_orders"),
       priceTablesReady: names.has("mec_usdt_price_settings") && names.has("mec_usdt_price_history"),
-      payoutRecipientReady,
-      mecSenderReady,
+      payoutRecipientReady, mecSenderReady,
       orderStateMachineReady,
-      installedOrderStateMachineTriggers: requiredTriggers.slice(0, 5).filter(name => triggerNames.has(name)).length,
-      orderAmountFormatReady: requiredTriggers.slice(5).every(name => triggerNames.has(name)),
-      installedOrderAmountTriggers: requiredTriggers.slice(5).filter(name => triggerNames.has(name)).length
+      installedOrderStateMachineTriggers: stateTriggers.filter(name => triggerNames.has(name)).length,
+      orderAmountFormatReady,
+      installedOrderAmountTriggers: amountTriggers.filter(name => triggerNames.has(name)).length,
+      cumulativeIncomingReady,
+      installedCumulativeIncomingTriggers: cumulativeTriggers.filter(name => triggerNames.has(name)).length
     };
-  } catch { return { configured: true, ordersTableReady: false, priceTablesReady: false, payoutRecipientReady: false, mecSenderReady: false, orderStateMachineReady: false, installedOrderStateMachineTriggers: 0, orderAmountFormatReady: false, installedOrderAmountTriggers: 0 }; }
+  } catch {
+    return { ...empty, configured: true };
+  }
 }
 
 export default {
@@ -152,10 +180,11 @@ export default {
       const orderCreationD1BindingReady = Boolean(env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function");
       const orderCreationSchemaReady = database.ordersTableReady && database.priceTablesReady &&
         database.payoutRecipientReady && database.mecSenderReady &&
-        database.orderStateMachineReady && database.orderAmountFormatReady;
+        database.orderStateMachineReady && database.orderAmountFormatReady &&
+        database.cumulativeIncomingReady;
       return json({
         service: "ElsGlobal MEC-USDT",
-        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
+        state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
@@ -207,34 +236,43 @@ export default {
       if (typeof txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(txHash)) return json({ error: "invalid_me_tx_hash" }, 400);
       try {
         const order = await env.DB.prepare(
-          "SELECT order_id, expected_total_mec_base_units, expected_me_sender_address, status, incoming_mec_tx_hash FROM mec_usdt_orders WHERE order_id = ?"
-).bind(verifyOrderId).first();
+          "SELECT order_id, expected_total_mec_base_units, expected_me_sender_address, status FROM mec_usdt_orders WHERE order_id = ?"
+        ).bind(verifyOrderId).first();
         if (!order) return json({ error: "order_not_found" }, 404);
-        if (order.incoming_mec_tx_hash) return json({ error: "incoming_transfer_already_recorded" }, 409);
-        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI"].includes(order.status)) return json({ error: "order_not_waiting_for_payment" }, 409);
+        if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(order.status)) {
+          return json({ error: "order_not_waiting_for_payment" }, 409);
+        }
         const verification = await verifyMeHubTransfer({
           restUrl: env.ME_MAINNET_REST_URL, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
           expectedSender: String(order.expected_me_sender_address || ""),
-          expectedAmountBaseUnits: String(order.expected_total_mec_base_units), expectedDenom: "umec",
+          expectedAmountBaseUnits: "0", expectedDenom: "umec", allowAnyPositiveAmount: true,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
-        if (!verification.verified && !["JUMLAH_KURANG", "JUMLAH_LEBIH"].includes(verification.reason)) {
+        if (!verification.verified) {
           return json({ error: "mec_transfer_not_verified", verification }, 422);
         }
-        const status = verification.verified ? "TERVERIFIKASI" :
-          verification.reason === "JUMLAH_KURANG" ? "JUMLAH_KURANG" : "PERLU_PENINJAUAN";
-        await recordIncomingTransfer(env.DB, {
+        const receipt = await recordIncomingTransfer(env.DB, {
           orderId: order.order_id, txHash: verification.txHash, sender: verification.sender,
-          actualMecBaseUnits: verification.amountBaseUnits, status, verifiedAt: new Date().toISOString()
+          recipient: verification.recipient, actualMecBaseUnits: verification.amountBaseUnits,
+          denom: verification.denom, networkId: "me-chain", height: verification.height,
+          verifiedAt: new Date().toISOString()
         });
         return json({
-          recorded: true, orderId: order.order_id, status, txHash: verification.txHash,
-          amountBaseUnits: verification.amountBaseUnits, denom: verification.denom,
-          height: verification.height, payoutEnabled: false
+          recorded: receipt.recorded,
+          idempotentReplay: Boolean(receipt.idempotentReplay),
+          orderId: order.order_id,
+          status: receipt.status,
+          txHash: verification.txHash,
+          amountBaseUnits: verification.amountBaseUnits,
+          cumulativeMecBaseUnits: receipt.cumulativeMecBaseUnits,
+          requiredMecBaseUnits: receipt.requiredMecBaseUnits || String(order.expected_total_mec_base_units),
+          remainingMecBaseUnits: receipt.remainingMecBaseUnits,
+          denom: verification.denom, networkId: "me-chain", height: verification.height,
+          payoutEnabled: false
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : "verification_failed";
-        const conflict = /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED|INCOMING_MEC_TX_HASH_ALREADY_USED/.test(message);
+        const conflict = /ORDER_NOT_ELIGIBLE|TX_HASH_ALREADY_USED|RECEIPT_TOTAL_VERSION_CONFLICT/.test(message);
         return json({ error: conflict ? "transaction_already_used_or_order_changed" : "verification_failed" }, conflict ? 409 : 503);
       }
     }
@@ -249,7 +287,8 @@ export default {
       const ledger = await inspectD1(env.DB);
       const ledgerReady = ledger.ordersTableReady && ledger.priceTablesReady &&
         ledger.payoutRecipientReady && ledger.mecSenderReady &&
-        ledger.orderStateMachineReady && ledger.orderAmountFormatReady;
+        ledger.orderStateMachineReady && ledger.orderAmountFormatReady &&
+        ledger.cumulativeIncomingReady;
       if (!ledgerReady) return json({ error: "order_ledger_not_ready" }, 503);
       let input;
       try { input = await readJsonLimited(request, 16_384); }
