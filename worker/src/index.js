@@ -185,6 +185,8 @@ export default {
       const [database, meMainnet, bscToken] = await Promise.all([inspectD1(env.DB), inspectMeMainnet(env), inspectBsc(env)]);
       // Safe readiness diagnostics: never expose the secret value or its length.
       const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
+      const orderVerifyTokenConfigured = typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32;
+      const liveVerificationFeatureEnabled = env.LIVE_VERIFICATION_ENABLED === "true";
       const orderCreationD1BindingReady = Boolean(env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function");
       const orderCreationSchemaReady = database.ordersTableReady && database.priceTablesReady &&
         database.payoutRecipientReady && database.mecSenderReady &&
@@ -201,8 +203,9 @@ export default {
         order_creation_d1_binding_ready: orderCreationD1BindingReady,
         order_creation_schema_ready: orderCreationSchemaReady,
         quote_order_creation_enabled: orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
-        live_verification: false, payout_enabled: false,
-        note: "Quote-only order creation is token-gated and uses the server's locked price. Live MEC verification, transaction signing, and USDT payouts remain disabled."
+        order_verify_token_configured: orderVerifyTokenConfigured,
+        live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured, payout_enabled: false,
+        note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Transaction signing and USDT payouts remain disabled."
       });
     }
 
@@ -236,6 +239,8 @@ export default {
     const verifyParts = url.pathname.split("/");
     const verifyOrderId = verifyParts.length === 5 && verifyParts[1] === "v1" && verifyParts[2] === "orders" && verifyParts[4] === "verify-mec" && /^[A-Za-z0-9_-]{1,80}$/.test(verifyParts[3]) ? verifyParts[3] : null;
     if (request.method === "POST" && verifyOrderId) {
+      // A bearer token alone must never activate live chain verification.
+      if (env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "live_verification_disabled" }, 503);
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
       let input;
