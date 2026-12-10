@@ -172,3 +172,13 @@ test("does not advance the cursor when TxHash verification is temporarily unavai
   }), /ME_BLOCK_TX_VERIFICATION_RETRY/);
   assert.equal(db.cursor.last_processed_height, "100");
 });
+
+test("does not advance past a block containing undecodable transaction bytes", async () => {
+  const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
+  const blocks = new Map([["101", block(101, ["!!!!"]) ]]);
+  await assert.rejects(() => scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1"
+  }), /INVALID_BLOCK_TRANSACTION_BASE64/);
+  assert.equal(db.cursor.last_processed_height, "100");
+});
