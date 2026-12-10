@@ -14,11 +14,12 @@ const order = {
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
 
-function fakeDb({ throwUniqueOnIncoming = false } = {}) {
+function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = null } = {}) {
   const rows = new Map();
   const totals = new Map();
   const transfers = new Map();
   const usedPayout = new Set();
+  let incomingLookupCount = 0;
   return {
     prepare(sql) {
       let values = [];
@@ -83,6 +84,23 @@ function fakeDb({ throwUniqueOnIncoming = false } = {}) {
         },
         async first() {
           if (sql.includes("FROM mec_usdt_incoming_transfers WHERE tx_hash")) {
+            incomingLookupCount++;
+            if (raceTransferOnSecondLookup && incomingLookupCount === 2) {
+              const injected = raceTransferOnSecondLookup;
+              const row = [...rows.values()].find(x => x.order_id === injected.orderId);
+              const total = totals.get(injected.orderId);
+              transfers.set(injected.txHash.toUpperCase(), {
+                order_id: injected.orderId, sender: injected.sender,
+                recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+                amount_mec_base_units: injected.amount,
+                denom: "umec", network_id: "me-chain", height: injected.height
+              });
+              total.total_mec_base_units = injected.amount;
+              total.version++;
+              row.status = BigInt(injected.amount) < BigInt(row.expected_total_mec_base_units)
+                ? "JUMLAH_KURANG" : BigInt(injected.amount) === BigInt(row.expected_total_mec_base_units)
+                  ? "TERVERIFIKASI" : "PERLU_PENINJAUAN";
+            }
             return transfers.get(values[0]) || null;
           }
           if (sql.includes("JOIN mec_usdt_receipt_totals")) {
@@ -168,6 +186,24 @@ test("incoming MEC transfer is recorded once and keeps cumulative underpayment s
   });
   assert.equal(replay.idempotentReplay, true);
   assert.equal(replay.cumulativeMecBaseUnits, "1000000");
+});
+
+test("same TxHash committed concurrently is recognized during optimistic retry", async () => {
+  const raced = {
+    orderId: order.orderId, txHash: "e".repeat(64),
+    sender: order.expectedMeSenderAddress, amount: "1040000", height: "12345"
+  };
+  const db = fakeDb({ raceTransferOnSecondLookup: raced });
+  await createOrderOnce(db, order, "checkout-key-race-replay");
+  const result = await recordIncomingTransfer(db, {
+    orderId: raced.orderId, txHash: raced.txHash, sender: raced.sender,
+    actualMecBaseUnits: raced.amount, height: raced.height,
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  assert.equal(result.recorded, false);
+  assert.equal(result.idempotentReplay, true);
+  assert.equal(result.status, "TERVERIFIKASI");
+  assert.equal(result.cumulativeMecBaseUnits, raced.amount);
 });
 
 test("incoming MEC TxHash replay rejects altered immutable evidence", async () => {
