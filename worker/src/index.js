@@ -297,7 +297,7 @@ export default {
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : "verification_failed";
-        const conflict = /ORDER_NOT_ELIGIBLE|TX_HASH_ALREADY_USED|RECEIPT_TOTAL_VERSION_CONFLICT/.test(message);
+        const conflict = /ORDER_NOT_ELIGIBLE|TX_HASH_ALREADY_USED|TX_HASH_REPLAY_EVIDENCE_MISMATCH|RECEIPT_TOTAL_VERSION_CONFLICT/.test(message);
         return json({ error: conflict ? "transaction_already_used_or_order_changed" : "verification_failed" }, conflict ? 409 : 503);
       }
     }
