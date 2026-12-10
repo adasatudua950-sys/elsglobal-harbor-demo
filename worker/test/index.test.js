@@ -705,3 +705,38 @@ test("health uses a generic safe diagnostic for unknown transport codes", async 
   assert.equal(JSON.stringify(body).includes("PRIVATE_INTERNAL_CODE"), false);
   assert.equal(JSON.stringify(body).includes("must not escape"), false);
 });
+
+test("health probes the pinned ME Mainnet RPC endpoint independently", async () => {
+  let requestedUrl = "";
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_RPC_URL: "https://hub-rpc.me-network.me",
+    ME_MAINNET_RPC_FETCH: async (url, options) => {
+      requestedUrl = String(url);
+      assert.equal(options.redirect, "error");
+      return new Response(JSON.stringify({
+        result: {
+          node_info: { network: "me-chain" },
+          sync_info: { latest_block_height: "123456"
+          }
+        }
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+  });
+  const body = await response.json();
+  assert.equal(requestedUrl, "https://hub-rpc.me-network.me/status");
+  assert.equal(body.me_mainnet_rpc_api.reachable, true);
+  assert.equal(body.me_mainnet_rpc_api.ready, true);
+  assert.equal(body.me_mainnet_rpc_api.network, "me-chain");
+  assert.equal(body.me_mainnet_rpc_api.latestHeight, "123456");
+});
+
+test("health refuses an unapproved ME RPC host before making a request", async () => {
+  let called = false;
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_RPC_URL: "https://example.com",
+    ME_MAINNET_RPC_FETCH: async () => { called = true; throw new Error("must not call"); }
+  });
+  const body = await response.json();
+  assert.equal(body.me_mainnet_rpc_api.reason, "unapproved_me_rpc_host");
+  assert.equal(called, false);
+});
