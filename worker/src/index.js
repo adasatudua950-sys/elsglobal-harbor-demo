@@ -66,12 +66,18 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
-    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(5_000) });
+    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
-    const payload = await response.json();
+    let payload;
+    try { payload = await response.json(); } catch { return { configured: true, reachable: false, ready: false, reason: "invalid_json_response" }; }
     const network = payload.default_node_info?.network || null;
     return { configured: true, reachable: true, ready: network === "me-chain", network, reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network" };
-  } catch { return { configured: true, reachable: false, ready: false, reason: "endpoint_unreachable" }; }
+  } catch (error) {
+    const name = error && typeof error === "object" ? error.name : "";
+    const reason = name === "TimeoutError" || name === "AbortError" ? "request_timeout" :
+      error instanceof TypeError ? "network_error" : "request_failed";
+    return { configured: true, reachable: false, ready: false, reason };
+  }
 }
 async function inspectBsc(env) {
   if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) return { configured: false, ready: false, reason: "rpc_url_not_configured" };

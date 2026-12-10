@@ -602,3 +602,34 @@ test("manual price endpoint rejects malformed price without touching D1", async 
   assert.equal(response.status, 400);
   assert.equal(touched, false);
 });
+
+
+test("health distinguishes ME Hub request timeouts without exposing exception details", async () => {
+  const ME_MAINNET_FETCH = async () => {
+    const error = new Error("sensitive transport detail");
+    error.name = "TimeoutError";
+    throw error;
+  };
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.me_mainnet_api.reachable, false);
+  assert.equal(body.me_mainnet_api.ready, false);
+  assert.equal(body.me_mainnet_api.reason, "request_timeout");
+  assert.equal(JSON.stringify(body).includes("sensitive transport detail"), false);
+  assert.equal(body.payout_enabled, false);
+});
+
+test("health classifies ME Hub fetch network failures safely", async () => {
+  const response = await worker.fetch(request("/health"), {
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => { throw new TypeError("private network detail"); }
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.me_mainnet_api.reason, "network_error");
+  assert.equal(JSON.stringify(body).includes("private network detail"), false);
+});
