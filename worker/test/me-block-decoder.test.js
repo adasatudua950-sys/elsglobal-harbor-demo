@@ -14,13 +14,15 @@ function bytesField(number, value) {
   return [...varint((number << 3) | 2), ...varint(bytes.length), ...bytes];
 }
 function stringField(number, value) { return bytesField(number, new TextEncoder().encode(value)); }
+function varintField(number, value) { return [...varint(number << 3), ...varint(value)]; }
 function concat(...parts) { return Uint8Array.from(parts.flat()); }
 function fixtureTx({ from = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt", to = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc", denom = "umec", amount = "1040000", duplicateSend = false } = {}) {
   const coin = concat(stringField(1, denom), stringField(2, amount));
   const msg = concat(stringField(1, from), stringField(2, to), bytesField(3, coin));
   const any = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msg));
   const otherAny = concat(stringField(1, "/cosmos.bank.v1beta1.MsgBurn"), bytesField(2, new Uint8Array([1, 2, 3])));
-  const body = concat(bytesField(1, otherAny), bytesField(1, any), ...(duplicateSend ? [bytesField(1, any)] : []));
+  // timeout_height is an unknown-to-this-decoder uint64 field; it may exceed JS safe integers.
+  const body = concat(bytesField(1, otherAny), bytesField(1, any), varintField(3, 9007199254740993n), ...(duplicateSend ? [bytesField(1, any)] : []));
   const raw = concat(bytesField(1, body), bytesField(2, new Uint8Array()));
   let binary = "";
   for (const byte of raw) binary += String.fromCharCode(byte);
@@ -92,4 +94,20 @@ test("fails closed when one block transaction contains multiple incoming sends",
     expectedHeight: "12345",
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
   }), /ME_BLOCK_TRANSACTION_HAS_AMBIGUOUS_INCOMING_SENDS/);
+});
+
+
+test("skips unknown protobuf uint64 values larger than JavaScript safe integers", () => {
+  const { base64 } = fixtureTx();
+  const decoded = decodeMeBlockTransaction(base64);
+  assert.equal(decoded.messages.length, 1);
+});
+
+test("rejects a block response with missing block data instead of treating it as empty", async () => {
+  await assert.rejects(() => extractIncomingMeBlockCandidates({
+    block: { header: { chain_id: "me-chain", height: "12345" } }
+  }, {
+    expectedHeight: "12345",
+    expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
+  }), /ME_BLOCK_DATA_MISSING/);
 });
