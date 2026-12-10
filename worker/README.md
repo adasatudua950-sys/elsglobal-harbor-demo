@@ -12,8 +12,8 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 - `POST /v1/orders` now creates a **quote-only order** behind the
   `ORDER_CREATE_TOKEN` Worker secret. It reads the rate from D1 on the server;
   clients cannot submit a rate, payout amount, order ID, or deposit address.
-  The fee is a required explicit MEC base-unit input; no fee is assumed or
-  defaulted by the Worker.
+  The Worker calculates the 4% service fee from the requested MEC amount;
+  clients cannot submit or override the fee.
 - The Worker calculates the ElsGlobal service fee as 4% of requested MEC using
   integer base units (rounding up any fractional base unit). The quote records
   the requested MEC amount, calculated fee, exact total MEC deposit requirement,
