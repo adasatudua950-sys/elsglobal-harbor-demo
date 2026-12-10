@@ -88,9 +88,9 @@ The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
 The base order table and migrations 0002–0007 have been applied manually in
 Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
 0008 adds the cumulative incoming-transfer ledger and replaces the state/evidence
-checks so that they compare the cumulative receipt total. It must be applied
+checks and immutable-evidence guards so that they compare the cumulative receipt total. It must be applied
 manually in D1 Console before the updated Worker can create orders; the Worker
-fails closed until both new tables and all three new triggers are present. These
+fails closed until both new tables and all seven new triggers are present. These
 include the manual price schedule, immutable payout recipient and expected ME
 sender, strict order state transitions, immutable incoming/outgoing chain
 evidence, and canonical integer base-unit amount checks. The D1 unique
