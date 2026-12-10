@@ -24,6 +24,7 @@ export async function verifyMeHubTransfer({
   expectedSender,
   expectedAmountBaseUnits,
   expectedDenom = "umec",
+  allowAnyPositiveAmount = false,
   fetchImpl = fetch
 }) {
   if (!restUrl) fail("ME_MAINNET_REST_URL is not configured");
@@ -116,11 +117,12 @@ export async function verifyMeHubTransfer({
     return { verified: false, reason: "EXPECTED_MEC_SENDER_MISMATCH", sender: transfer.sender };
   }
   const actual = BigInt(transfer.amountBaseUnits);
+  if (actual <= 0n) return { verified: false, reason: "INVALID_MEC_AMOUNT" };
   const expected = BigInt(expectedAmountBaseUnits);
   const amountMatchesExactly = actual === expected;
   return {
-    verified: amountMatchesExactly,
-    reason: amountMatchesExactly ? "VERIFIED" : actual < expected ? "JUMLAH_KURANG" : "JUMLAH_LEBIH",
+    verified: allowAnyPositiveAmount || amountMatchesExactly,
+    reason: allowAnyPositiveAmount ? "TRANSFER_VERIFIED" : amountMatchesExactly ? "VERIFIED" : actual < expected ? "JUMLAH_KURANG" : "JUMLAH_LEBIH",
     txHash: String(txResponse.txhash || txHash).toUpperCase(),
     height,
     sender: transfer.sender,
