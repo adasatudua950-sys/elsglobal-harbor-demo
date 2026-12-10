@@ -50,8 +50,10 @@ export async function verifyBep20PayoutReceipt({
   assert(ADDRESS.test(treasuryAddress || ""), "Invalid BSC treasury address");
   assert(ADDRESS.test(expectedRecipient || ""), "Invalid payout recipient address");
   assert(UINT.test(String(expectedAmountBaseUnits)), "Expected payout amount must be integer base units");
-  assert(Number.isSafeInteger(minConfirmations) && minConfirmations >= 1 && minConfirmations <= 10000,
-    "minConfirmations must be an integer from 1 to 10000");
+  // A caller may request a stricter threshold, but can never weaken the
+  // protocol's hard minimum of 12 BSC confirmations.
+  assert(Number.isSafeInteger(minConfirmations) && minConfirmations >= 12 && minConfirmations <= 10000,
+    "minConfirmations must be an integer from 12 to 10000");
 
   const chainId = await rpc(fetchImpl, rpcUrl, "eth_chainId", []);
   assert(BigInt(chainId) === 56n, "BSC RPC endpoint is not BNB Smart Chain mainnet (chainId 56)");
@@ -65,6 +67,14 @@ export async function verifyBep20PayoutReceipt({
   if (normalize(receipt.transactionHash) !== normalize(txHash) ||
       normalize(transaction.hash) !== normalize(txHash)) {
     return { verified: false, reason: "PAYOUT_TRANSACTION_HASH_MISMATCH" };
+  }
+  if (!HASH.test(receipt.blockHash || "") || !HASH.test(transaction.blockHash || "") ||
+      !/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(transaction.blockNumber || "")) {
+    return { verified: false, reason: "PAYOUT_BLOCK_REFERENCE_INVALID" };
+  }
+  if (normalize(transaction.blockHash) !== normalize(receipt.blockHash) ||
+      BigInt(transaction.blockNumber) !== BigInt(receipt.blockNumber || "0x0")) {
+    return { verified: false, reason: "PAYOUT_BLOCK_REFERENCE_MISMATCH" };
   }
   if (String(receipt.status).toLowerCase() !== "0x1") {
     return { verified: false, reason: "PAYOUT_TRANSACTION_FAILED" };
