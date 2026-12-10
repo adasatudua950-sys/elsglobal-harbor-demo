@@ -13,7 +13,8 @@ const migrationNames = [
   "0007_canonical_order_amounts.sql",
   "0008_cumulative_incoming_transfers.sql",
   "0009_exact_cumulative_transfer_sum.sql",
-  "0010_me_block_scanner_state.sql"
+  "0010_me_block_scanner_state.sql",
+  "0011_one_active_order_per_me_sender.sql"
 ];
 
 function applyMigration(db, name) {
@@ -242,6 +243,51 @@ test("migration 0010 enforces sequential cursor advancement and immutable review
       SET status = 'PENDING'
       WHERE tx_hash = ?
     `).run(hash), /ME_BLOCK_REVIEW_RESOLUTION_MUST_BE_EXPLICIT_AND_IMMUTABLE/);
+  } finally {
+    db.close();
+  }
+});
+
+
+test("migration 0011 prevents concurrent active orders from sharing one ME sender", () => {
+  const db = makeFullyMigratedDb();
+  try {
+    const insertOrder = (orderId, key, sender) => db.prepare(`
+      INSERT INTO mec_usdt_orders (
+        order_id, idempotency_key, requested_mec_base_units, fee_mec_base_units,
+        expected_total_mec_base_units, locked_usdt_base_units, locked_rate,
+        quote_created_at, status, created_at, updated_at,
+        payout_recipient_address, expected_me_sender_address
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      orderId, key, "150", "0", "150", "1000000000000000000",
+      "10.00", "2026-12-10T12:00:00.000Z", "MENUNGGU_PEMBAYARAN",
+      "2026-12-10T12:00:00.000Z", "2026-12-10T12:00:00.000Z",
+      "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4",
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y"
+    );
+    assert.throws(
+      () => insertOrder("ORDER-SAME-SENDER", "idem-same-sender", "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y"),
+      /UNIQUE constraint failed/
+    );
+
+    db.prepare(`
+      UPDATE mec_usdt_orders
+      SET incoming_mec_tx_hash = ?, incoming_sender = ?,
+          actual_mec_base_units = ?, incoming_verified_at = ?,
+          status = 'TERVERIFIKASI'
+      WHERE order_id = ?
+    `).run(
+      "F".repeat(64), "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
+      "150", "2026-12-10T12:01:00.000Z", "ORDER-FULL-CHAIN"
+    );
+
+    insertOrder("ORDER-SAME-SENDER-AFTER-COMPLETE", "idem-same-sender-after", "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y");
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_orders WHERE lower(expected_me_sender_address) = lower(?)")
+        .get("me1penezqay9fp9fl2y2we02za79jvz97lynscn6y").count,
+      2
+    );
   } finally {
     db.close();
   }
