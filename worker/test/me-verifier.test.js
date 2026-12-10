@@ -186,6 +186,47 @@ test("rejects a REST endpoint reporting a non-mainnet chain ID", async () => {
   assert.equal(result.reason, "WRONG_ME_NETWORK");
 });
 
+
+test("rejects an unapproved HTTPS host before making network requests", async () => {
+  let called = false;
+  await assert.rejects(
+    verifyMeHubTransfer({
+      ...base,
+      restUrl: "https://attacker.example",
+      fetchImpl: async () => { called = true; throw new Error("must not be called"); }
+    }),
+    /approved ME Hub Mainnet host/
+  );
+  assert.equal(called, false);
+});
+
+test("rejects URL credentials and custom ports on the approved host", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, restUrl: "https://user:pass@hub-api.me-network.me" }),
+    /approved ME Hub Mainnet host/
+  );
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, restUrl: "https://hub-api.me-network.me:8443" }),
+    /approved ME Hub Mainnet host/
+  );
+});
+
+test("uses redirect:error for both network identity and transaction lookups", async () => {
+  const options = [];
+  await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: async (url, init) => {
+      options.push(init);
+      if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+        return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+      }
+      return { ok: true, status: 200, json: async () => txPayload() };
+    }
+  });
+  assert.equal(options.length, 2);
+  assert.deepEqual(options.map(item => item.redirect), ["error", "error"]);
+});
+
 test("rejects an unencrypted HTTP mainnet endpoint", async () => {
   await assert.rejects(
     verifyMeHubTransfer({ ...base, restUrl: "http://118.175.0.247:11317" }),
