@@ -453,7 +453,6 @@ const worker = {
         public_app_origin_configured: publicOriginConfigured,
         public_order_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderVerifyTokenConfigured && liveVerificationFeatureEnabled,
-        order_verify_token_configured: orderVerifyTokenConfigured,
         live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured, payout_enabled: false,
         note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Transaction signing and USDT payouts remain disabled."
       });
