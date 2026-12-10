@@ -59,10 +59,13 @@ async function inspectMeMainnet(env) {
   let endpoint;
   try { endpoint = new URL(restUrl); } catch { return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" }; }
   if (endpoint.protocol !== "https:") return { configured: true, reachable: false, ready: false, reason: "https_required" };
+  if (endpoint.hostname.toLowerCase() !== "hub-api.me-network.me" || endpoint.username || endpoint.password || endpoint.port) {
+    return { configured: true, reachable: false, ready: false, reason: "unapproved_me_hub_host" };
+  }
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
-    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" } });
+    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" }, redirect: "error" });
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     const payload = await response.json();
     const network = payload.default_node_info?.network || null;
