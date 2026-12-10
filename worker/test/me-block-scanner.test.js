@@ -222,3 +222,34 @@ test("does not credit a transaction whose on-chain execution failed", async () =
   assert.equal(result.recordedTransfers, 0);
   assert.equal(db.cursor.last_processed_height, "101");
 });
+
+
+test("does not advance the cursor when a durable ledger write fails", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [{ order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" }]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  await assert.rejects(() => scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer: async input => ({
+      verified: true, txHash: input.txHash, height: "101", sender: SENDER,
+      recipient: RECEIVER, amountBaseUnits: "1040000", denom: "umec"
+    }),
+    recordTransfer: async () => { throw new Error("D1_LEDGER_WRITE_FAILED"); }
+  }), /D1_LEDGER_WRITE_FAILED/);
+  assert.equal(db.cursor.last_processed_height, "100");
+});
+
+test("does not advance the cursor when fetching a block fails", async () => {
+  const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
+  await assert.rejects(() => scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: async url => {
+      if (String(url).endsWith("/latest")) return { ok: true, status: 200, json: async () => block(101) };
+      throw new Error("ME_BLOCK_FETCH_TEMPORARY_FAILURE");
+    }
+  }), /ME_BLOCK_FETCH_TEMPORARY_FAILURE/);
+  assert.equal(db.cursor.last_processed_height, "100");
+});
