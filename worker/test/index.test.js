@@ -713,7 +713,7 @@ test("health probes the pinned ME Mainnet RPC endpoint independently", async () 
     ME_MAINNET_RPC_URL: "https://hub-rpc.me-network.me",
     ME_MAINNET_RPC_FETCH: async (url, options) => {
       requestedUrl = String(url);
-      assert.equal(options.redirect, "error");
+      assert.equal(options.redirect, "manual");
       return new Response(JSON.stringify({
         result: {
           node_info: { network: "me-chain" },
