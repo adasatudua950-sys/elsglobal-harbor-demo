@@ -261,7 +261,6 @@ test("authenticated order creation locks the server price and idempotent retries
   const body = {
     idempotencyKey: "checkout-session-order-01",
     requestedMecBaseUnits: "1000000",
-    feeMecBaseUnits: "40000",
     payoutRecipientAddress: "0x" + "1".repeat(40),
     expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
   };
