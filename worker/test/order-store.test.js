@@ -318,3 +318,43 @@ test("normalizes a D1 UNIQUE collision on incoming MEC TxHash", async () => {
     /INCOMING_MEC_TX_HASH_ALREADY_USED/
   );
 });
+
+test("partial MEC payment followed by cumulative overpayment is held for review and cannot pay out", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-partial-overpay");
+
+  const first = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "3".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  assert.equal(first.status, "JUMLAH_KURANG");
+  assert.equal(first.remainingMecBaseUnits, "40000");
+
+  const second = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "4".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "40001", verifiedAt: "2026-12-10T01:01:00.000Z"
+  });
+  assert.equal(second.status, "PERLU_PENINJAUAN");
+  assert.equal(second.cumulativeMecBaseUnits, "1040001");
+
+  await assert.rejects(recordPayoutSubmitted(db, {
+    orderId: order.orderId, txHash: "0x" + "5".repeat(64),
+    amountBaseUnits: order.lockedUsdtBaseUnits, submittedAt: "2026-12-10T01:02:00.000Z"
+  }), /ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED/);
+});
+
+test("additional MEC transfers are rejected after the exact cumulative amount is reached", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-no-extra-after-exact");
+
+  const exact = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "6".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1040000", verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  assert.equal(exact.status, "TERVERIFIKASI");
+
+  await assert.rejects(recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "7".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1", verifiedAt: "2026-12-10T01:01:00.000Z"
+  }), /ORDER_NOT_ELIGIBLE_FOR_ADDITIONAL_MEC_TRANSFER/);
+});
