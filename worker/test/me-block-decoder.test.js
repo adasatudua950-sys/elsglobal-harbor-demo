@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeMeBlockTransaction, hashMeBlockTransaction, extractIncomingMeBlockCandidates } from "../src/me-block-decoder.js";
+import { fetchLatestMeHubBlock, fetchMeHubBlock } from "../src/me-block-client.js";
 
 function varint(value) {
   const out = [];
@@ -110,4 +111,53 @@ test("rejects a block response with missing block data instead of treating it as
     expectedHeight: "12345",
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
   }), /ME_BLOCK_DATA_MISSING/);
+});
+
+
+function mockJsonResponse(payload, status = 200) {
+  return { ok: status >= 200 && status < 300, status, json: async () => payload };
+}
+function blockPayload(height = "12345") {
+  return { block: { header: { chain_id: "me-chain", height }, data: { txs: [] } } };
+}
+
+test("fetches the latest ME Hub block from the approved HTTPS REST host", async () => {
+  let requestedUrl = "";
+  const payload = blockPayload("98765");
+  const result = await fetchLatestMeHubBlock({
+    restUrl: "https://hub-api.me-network.me",
+    fetchImpl: async url => { requestedUrl = url; return mockJsonResponse(payload); }
+  });
+  assert.equal(requestedUrl, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/blocks/latest");
+  assert.equal(result.block.header.height, "98765");
+});
+
+test("fetches an exact block height and rejects a mismatched response height", async () => {
+  const result = await fetchMeHubBlock({
+    restUrl: "https://hub-api.me-network.me/",
+    height: "12345",
+    fetchImpl: async url => {
+      assert.equal(url, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/blocks/12345");
+      return mockJsonResponse(blockPayload("12345"));
+    }
+  });
+  assert.equal(result.block.header.height, "12345");
+  await assert.rejects(() => fetchMeHubBlock({
+    restUrl: "https://hub-api.me-network.me",
+    height: "12345",
+    fetchImpl: async () => mockJsonResponse(blockPayload("12346"))
+  }), /ME_BLOCK_HEIGHT_MISMATCH/);
+});
+
+test("rejects unapproved ME REST hosts and wrong-chain block responses", async () => {
+  await assert.rejects(() => fetchLatestMeHubBlock({
+    restUrl: "https://example.com",
+    fetchImpl: async () => mockJsonResponse(blockPayload())
+  }), /ME_MAINNET_REST_URL_NOT_APPROVED/);
+  await assert.rejects(() => fetchLatestMeHubBlock({
+    restUrl: "https://hub-api.me-network.me",
+    fetchImpl: async () => mockJsonResponse({
+      block: { header: { chain_id: "me-testnet", height: "12345" }, data: { txs: [] } }
+    })
+  }), /ME_BLOCK_CHAIN_ID_MISMATCH/);
 });
