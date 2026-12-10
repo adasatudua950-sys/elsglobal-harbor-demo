@@ -2270,7 +2270,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
-    explorerUrl: getMainnetExplorerTxUrl(normHash),
+    explorerUrl: isMainnet
+      ? getMainnetExplorerTxUrl(normHash)
+      : LOCKED_EXPLORER_URL.replace(/\\/+$/, "") + "/tx/" + normHash,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
@@ -2278,8 +2280,8 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
