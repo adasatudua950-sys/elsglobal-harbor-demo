@@ -227,6 +227,45 @@ test("uses redirect:error for both network identity and transaction lookups", as
   assert.deepEqual(options.map(item => item.redirect), ["error", "error"]);
 });
 
+
+test("bounds both ME Hub requests with a ten-second abort signal", async () => {
+  const options = [];
+  await verifyMeHubTransfer({
+    ...base,
+    fetchImpl: async (url, init) => {
+      options.push(init);
+      if (url.endsWith("/cosmos/base/tendermint/v1beta1/node_info")) {
+        return { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) };
+      }
+      return { ok: true, status: 200, json: async () => txPayload() };
+    }
+  });
+  assert.equal(options.length, 2);
+  for (const option of options) {
+    assert.equal(option.signal instanceof AbortSignal, true);
+    assert.equal(option.signal.aborted, false);
+  }
+});
+
+test("treats HTTP 429 as a temporary verification failure, never as payment proof", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({ ...base, fetchImpl: mockFetch(null, 429) }),
+    /ME REST transaction query failed: HTTP 429/
+  );
+});
+
+test("fails closed when the transaction API returns invalid JSON", async () => {
+  await assert.rejects(
+    verifyMeHubTransfer({
+      ...base,
+      fetchImpl: async (url) => url.endsWith("/node_info")
+        ? { ok: true, status: 200, json: async () => ({ default_node_info: { network: "me-chain" } }) }
+        : { ok: true, status: 200, json: async () => { throw new SyntaxError("invalid JSON"); } }
+    }),
+    /invalid JSON/
+  );
+});
+
 test("rejects an unencrypted HTTP mainnet endpoint", async () => {
   await assert.rejects(
     verifyMeHubTransfer({ ...base, restUrl: "http://118.175.0.247:11317" }),
