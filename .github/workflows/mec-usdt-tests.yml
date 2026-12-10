@@ -8,6 +8,7 @@ on:
     paths:
       - "worker/**"
       - ".github/workflows/mec-usdt-tests.yml"
+      - ".github/workflows/me-mainnet-readonly-smoke.yml"
   pull_request:
     paths:
       - "worker/**"
