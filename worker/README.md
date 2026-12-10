@@ -95,44 +95,42 @@ Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
 0008 added the cumulative incoming-transfer ledger and its state/evidence guards.
 Migration 0009 tightens the insert guard so each cumulative total must equal the
 previous total plus the exact transfer amount, using bounded signed-64-bit
-integer arithmetic. **Migration 0009 is not yet applied to the remote D1 database.**
-The Worker deliberately fails closed for order creation until the exact 0009
-trigger is present; do not enable execution or deploy a production workflow on
-the assumption that the remote database is ready. These
-include the manual price schedule, immutable payout recipient and expected ME
-sender, strict order state transitions, immutable incoming/outgoing chain
-evidence, and canonical integer base-unit amount checks. The D1 unique
-constraints protect the idempotency key and incoming/outgoing transaction
-hashes. Manual SQL application does not itself establish Wrangler migration
-history; do not rerun these migrations blindly through Wrangler.
+integer arithmetic. **Migration 0009 has now been applied manually to the remote
+D1 database and verified by inspecting the exact trigger SQL in
+`sqlite_master`.** A read-only audit also confirmed both existing orders remain
+in `MENUNGGU_PEMBAYARAN`, with zero cumulative receipts, version 0, and no
+incoming-transfer ledger rows. Do not rerun migration 0009. Manual SQL
+application does not itself establish Wrangler migration history; do not run
+Wrangler migrations blindly without reconciling that manually maintained
+history. These safeguards include the manual price schedule, immutable payout
+recipient and expected ME sender, strict order state transitions, immutable
+incoming/outgoing chain evidence, and canonical integer base-unit amount
+checks. The D1 unique constraints protect the idempotency key and
+incoming/outgoing transaction hashes.
 
 ## Remaining production blockers
 
-1. Take and verify a fresh remote D1 backup, then review and explicitly approve
-   migration 0009 before applying it manually in D1 Console. It has not been
-   applied to remote D1; do not apply it through Wrangler without reconciling
-   the manually maintained migration history.
-2. Deploy the latest branch only after the database migration is reviewed and
-   applied, then confirm the live `/health` response reflects the latest code
-   and D1 schema.
-3. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
+1. Confirm the latest `feature/mec-usdt-worker` commit has a successful
+   Cloudflare Workers Builds deployment, then inspect the deployed read-only
+   `/health` response. GitHub Actions success alone does not prove deployment.
+2. Configure `ORDER_CREATE_TOKEN` and `ORDER_VERIFY_TOKEN` as Cloudflare
    Worker secrets only when the trusted backend is ready. Keep
    `LIVE_VERIFICATION_ENABLED` unset or false until live MEC verification has
    been separately reviewed and explicitly approved. Never share secret values
    in chat or commit them to GitHub.
-4. Test the quote-only endpoint through a trusted backend, including idempotent
+3. Test the quote-only endpoint through a trusted backend, including idempotent
    retries, duplicate keys, invalid addresses, and price roll-forward.
-5. Confirm live ME Hub transaction response compatibility against a known
+4. Confirm live ME Hub transaction response compatibility against a known
    successful Mainnet MEC transfer before accepting real deposits.
-6. After migration 0009 is applied and verified, test real ME Mainnet partial
-   payments, cumulative exact payment, duplicate TxHash rejection, concurrent
-   verification, and overpayment review. Underpayment and overpayment remain
-   non-payout states.
-7. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
+5. Test ME Mainnet partial payments, cumulative exact payment, duplicate TxHash
+   rejection, concurrent verification, and overpayment review. Underpayment
+   and overpayment remain non-payout states. Begin with controlled test cases
+   and keep payout disabled.
+6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
    protection, and independent receipt confirmation. Verify the derived signer
    address equals the treasury. Keep signing material only in Cloudflare
    secrets; never request or share a seed phrase.
-8. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
+7. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
    Binance-Peg contract before considering production payouts.
 
 ## Deployment and tests
