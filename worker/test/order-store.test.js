@@ -16,7 +16,8 @@ const order = {
 
 function fakeDb({ throwUniqueOnIncoming = false } = {}) {
   const rows = new Map();
-  const usedIncoming = new Set();
+  const totals = new Map();
+  const transfers = new Map();
   const usedPayout = new Set();
   return {
     prepare(sql) {
@@ -27,24 +28,41 @@ function fakeDb({ throwUniqueOnIncoming = false } = {}) {
           if (sql.includes("INSERT INTO mec_usdt_orders")) {
             const [orderId, key, recipient, meSender, requested, fee, total, usdt, rate, quoteAt, createdAt, updatedAt] = values;
             if (rows.has(key)) return { meta: { changes: 0 } };
-            rows.set(key, {
+            const row = {
               order_id: orderId, idempotency_key: key, payout_recipient_address: recipient, expected_me_sender_address: meSender,
               requested_mec_base_units: requested, fee_mec_base_units: fee,
               expected_total_mec_base_units: total, locked_usdt_base_units: usdt,
               locked_rate: rate, quote_created_at: quoteAt, created_at: createdAt,
               updated_at: updatedAt, status: "MENUNGGU_PEMBAYARAN",
-              incoming_mec_tx_hash: null, payout_usdt_tx_hash: null
-            });
+              incoming_mec_tx_hash: null, incoming_sender: null, actual_mec_base_units: null,
+              incoming_verified_at: null, payout_usdt_tx_hash: null
+            };
+            rows.set(key, row);
+            totals.set(orderId, { total_mec_base_units: "0", version: 0 });
             return { meta: { changes: 1 } };
           }
-          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("incoming_mec_tx_hash = ?")) {
-            const [hash, sender, amount, verifiedAt, status, updatedAt, id] = values;
+          if (sql.includes("INSERT INTO mec_usdt_incoming_transfers")) {
+            const [hash, id, sender, recipient, amount, denom, network, height, verifiedAt, expectedVersion, totalAfter] = values;
             const row = [...rows.values()].find(x => x.order_id === id);
-            if (throwUniqueOnIncoming && usedIncoming.has(hash)) {
-              throw new Error("UNIQUE constraint failed: mec_usdt_orders.incoming_mec_tx_hash");
+            const total = totals.get(id);
+            if (transfers.has(hash) || (throwUniqueOnIncoming && hash)) {
+              if (transfers.has(hash)) throw new Error("UNIQUE constraint failed: mec_usdt_incoming_transfers.tx_hash");
             }
-            if (!row || row.incoming_mec_tx_hash || !["MENUNGGU_PEMBAYARAN","MENUNGGU_VERIFIKASI"].includes(row.status) || usedIncoming.has(hash)) return { meta: { changes: 0 } };
-            row.incoming_mec_tx_hash = hash; row.incoming_sender = sender; row.actual_mec_base_units = amount; row.incoming_verified_at = verifiedAt; row.status = status; row.updated_at = updatedAt; usedIncoming.add(hash);
+            if (!row || !total || total.version !== expectedVersion) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
+            if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(row.status)) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
+            if (row.expected_me_sender_address.toLowerCase() !== sender.toLowerCase()) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
+            transfers.set(hash, { order_id: id, amount_mec_base_units: amount, sender, recipient, denom, network, height, verifiedAt });
+            total.total_mec_base_units = totalAfter;
+            total.version++;
+            if (!row.incoming_mec_tx_hash) {
+              row.incoming_mec_tx_hash = hash;
+              row.incoming_sender = sender;
+              row.actual_mec_base_units = amount;
+              row.incoming_verified_at = verifiedAt;
+            }
+            const actual = BigInt(totalAfter), required = BigInt(row.expected_total_mec_base_units);
+            row.status = actual < required ? "JUMLAH_KURANG" : actual === required ? "TERVERIFIKASI" : "PERLU_PENINJAUAN";
+            row.updated_at = verifiedAt;
             return { meta: { changes: 1 } };
           }
           if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_usdt_tx_hash = ?")) {
@@ -61,9 +79,28 @@ function fakeDb({ throwUniqueOnIncoming = false } = {}) {
             row.payout_confirmed_at = confirmedAt; row.updated_at = updatedAt; row.status = "SELESAI";
             return { meta: { changes: 1 } };
           }
-          throw new Error("Unexpected SQL in fake D1");
+          throw new Error("Unexpected SQL in fake D1: " + sql);
         },
         async first() {
+          if (sql.includes("FROM mec_usdt_incoming_transfers WHERE tx_hash")) {
+            return transfers.get(values[0]) || null;
+          }
+          if (sql.includes("JOIN mec_usdt_receipt_totals")) {
+            const row = [...rows.values()].find(x => x.order_id === values[0]);
+            const total = totals.get(values[0]);
+            return row && total ? { status: row.status, total_mec_base_units: total.total_mec_base_units } : null;
+          }
+          if (sql.includes("SELECT total_mec_base_units, version")) {
+            return totals.get(values[0]) || null;
+          }
+          if (sql.includes("SELECT expected_total_mec_base_units, expected_me_sender_address, status")) {
+            const row = [...rows.values()].find(x => x.order_id === values[0]);
+            return row ? {
+              expected_total_mec_base_units: row.expected_total_mec_base_units,
+              expected_me_sender_address: row.expected_me_sender_address,
+              status: row.status
+            } : null;
+          }
           if (sql.includes("WHERE order_id = ?")) {
             const row = [...rows.values()].find(x => x.order_id === values[0]);
             if (!row) return null;
@@ -82,7 +119,6 @@ function fakeDb({ throwUniqueOnIncoming = false } = {}) {
     }
   };
 }
-
 async function makeVerifiedPayout(db, idempotencyKey = "checkout-key-0003") {
   await createOrderOnce(db, order, idempotencyKey);
   await recordIncomingTransfer(db, {
@@ -117,20 +153,39 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   );
 });
 
-test("incoming MEC transaction is recorded once and keeps underpayment status", async () => {
+test("incoming MEC transfer is recorded once and keeps cumulative underpayment status", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-0002");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
-    verifiedAt: "2026-12-10T01:00:00.000Z"
+    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "JUMLAH_KURANG");
-  await assert.rejects(recordIncomingTransfer(db, {
+  assert.equal(result.cumulativeMecBaseUnits, "1000000");
+  const replay = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", status: "JUMLAH_KURANG",
-    verifiedAt: "2026-12-10T01:01:00.000Z"
-  }), /ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED/);
+    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:01:00.000Z"
+  });
+  assert.equal(replay.idempotentReplay, true);
+  assert.equal(replay.cumulativeMecBaseUnits, "1000000");
+});
+
+test("multiple partial MEC transfers accumulate to the exact required total", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-cumulative");
+  const first = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "1".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
+  });
+  assert.equal(first.status, "JUMLAH_KURANG");
+  assert.equal(first.remainingMecBaseUnits, "40000");
+  const second = await recordIncomingTransfer(db, {
+    orderId: order.orderId, txHash: "2".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "40000", verifiedAt: "2026-12-10T01:01:00.000Z"
+  });
+  assert.equal(second.status, "TERVERIFIKASI");
+  assert.equal(second.cumulativeMecBaseUnits, "1040000");
+  assert.equal(second.remainingMecBaseUnits, "0");
 });
 
 test("does not allow a short MEC payment to be recorded as fully verified", async () => {
