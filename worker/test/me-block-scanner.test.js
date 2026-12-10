@@ -182,3 +182,43 @@ test("does not advance past a block containing undecodable transaction bytes", a
   }), /INVALID_BLOCK_TRANSACTION_BASE64/);
   assert.equal(db.cursor.last_processed_height, "100");
 });
+
+test("queues a transfer when multiple eligible orders share the sender", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [
+      { order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" },
+      { order_id: "order-2", expected_me_sender_address: SENDER, status: "JUMLAH_KURANG" }
+    ]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  const result = await scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer: async input => ({
+      verified: true, txHash: input.txHash, height: "101", sender: SENDER,
+      recipient: RECEIVER, amountBaseUnits: "1040000", denom: "umec"
+    })
+  });
+  assert.equal(result.queuedForReview, 1);
+  assert.equal([...db.reviews.values()][0].review_reason, "MULTIPLE_MATCHING_ORDERS");
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("does not credit a transaction whose on-chain execution failed", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [{ order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" }]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  let recorded = 0;
+  const result = await scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer: async () => ({ verified: false, reason: "TRANSACTION_FAILED" }),
+    recordTransfer: async () => { recorded++; return { recorded: true }; }
+  });
+  assert.equal(recorded, 0);
+  assert.equal(result.recordedTransfers, 0);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
