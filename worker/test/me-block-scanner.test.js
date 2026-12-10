@@ -78,6 +78,19 @@ function incomingTxBase64() {
   for (const byte of raw) binary += String.fromCharCode(byte);
   return btoa(binary);
 }
+function ambiguousIncomingTxBase64() {
+  const coinA = concat(stringField(1, "umec"), stringField(2, "500000"));
+  const coinB = concat(stringField(1, "umec"), stringField(2, "540000"));
+  const msgA = concat(stringField(1, SENDER), stringField(2, RECEIVER), bytesField(3, coinA));
+  const msgB = concat(stringField(1, SENDER), stringField(2, RECEIVER), bytesField(3, coinB));
+  const anyA = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msgA));
+  const anyB = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msgB));
+  const body = concat(bytesField(1, anyA), bytesField(1, anyB));
+  const raw = concat(bytesField(1, body), bytesField(2, new Uint8Array()));
+  let binary = "";
+  for (const byte of raw) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
 function block(height, txs = []) {
   return { block: { header: { chain_id: "me-chain", height: String(height) }, data: { txs } } };
 }
@@ -240,6 +253,33 @@ test("does not advance the cursor when a durable ledger write fails", async () =
     recordTransfer: async () => { throw new Error("D1_LEDGER_WRITE_FAILED"); }
   }), /D1_LEDGER_WRITE_FAILED/);
   assert.equal(db.cursor.last_processed_height, "100");
+});
+
+test("queues malformed protobuf transactions for review and advances without losing their hash", async () => {
+  const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
+  // Valid base64 and a hashable byte sequence, but not a valid TxRaw protobuf.
+  const malformed = btoa(String.fromCharCode(0x0a));
+  const blocks = new Map([["101", block(101, [malformed])]]);
+  const result = await scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1"
+  });
+  assert.equal(result.queuedForReview, 1);
+  assert.equal([...db.reviews.values()][0].review_reason, "BLOCK_DECODE_FAILED");
+  assert.equal([...db.reviews.keys()][0].length, 64);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("queues multiple incoming sends in one transaction for manual review", async () => {
+  const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
+  const blocks = new Map([["101", block(101, [ambiguousIncomingTxBase64()])]]);
+  const result = await scanMeMainnetBlocks({
+    db, restUrl: "https://hub-api.me-network.me",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1"
+  });
+  assert.equal(result.queuedForReview, 1);
+  assert.equal([...db.reviews.values()][0].review_reason, "AMBIGUOUS_INCOMING_SENDS");
+  assert.equal(db.cursor.last_processed_height, "101");
 });
 
 test("does not advance the cursor when fetching a block fails", async () => {
