@@ -2,6 +2,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 
 const TX_HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
+const ALLOWED_ME_REST_HOSTS = new Set(["hub-api.me-network.me"]);
 
 function fail(message) {
   throw new Error(message);
@@ -37,6 +38,9 @@ export async function verifyMeHubTransfer({
   if (parsedRestUrl.protocol !== "https:") {
     fail("ME_MAINNET_REST_URL must use HTTPS; unencrypted RPC responses cannot authorize payouts");
   }
+  if (!ALLOWED_ME_REST_HOSTS.has(parsedRestUrl.hostname.toLowerCase()) || parsedRestUrl.username || parsedRestUrl.password || parsedRestUrl.port) {
+    fail("ME_MAINNET_REST_URL must use the approved ME Hub Mainnet host");
+  }
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
   if (typeof expectedRecipient !== "string" || !isValidMeBech32Address(expectedRecipient.trim())) {
     fail("Expected MEC recipient must be a valid ME Hub bech32 address");
@@ -50,7 +54,7 @@ export async function verifyMeHubTransfer({
   const headers = { accept: "application/json" };
   const networkResponse = await fetchImpl(
     `${base}/cosmos/base/tendermint/v1beta1/node_info`,
-    { headers }
+    { headers, redirect: "error" }
   );
   if (!networkResponse.ok) fail(`ME REST network check failed: HTTP ${networkResponse.status}`);
   const networkPayload = await networkResponse.json();
