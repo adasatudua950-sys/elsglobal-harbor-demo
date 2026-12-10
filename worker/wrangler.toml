@@ -15,6 +15,7 @@ crons = ["0 0 * * *"]
 ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
 ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
 ME_BLOCK_SCAN_ENABLED = "false"
+PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
 ME_BLOCK_SCAN_MAX_BLOCKS = "10"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 
