@@ -293,7 +293,18 @@ export default {
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         if (!verification.verified) {
-          return json({ error: "mec_transfer_not_verified", verification }, 422);
+          const retryableMeHubReasons = new Set([
+            "TRANSACTION_NOT_FOUND",
+            "MALFORMED_TRANSACTION_RESPONSE",
+            "TRANSACTION_HEIGHT_INVALID",
+            "TRANSACTION_MESSAGES_UNAVAILABLE"
+          ]);
+          const retryable = retryableMeHubReasons.has(verification.reason);
+          return json({
+            error: retryable ? "me_chain_data_temporarily_unavailable" : "mec_transfer_not_verified",
+            retryable,
+            verification
+          }, retryable ? 503 : 422);
         }
         const receipt = await recordIncomingTransfer(env.DB, {
           orderId: order.order_id, txHash: verification.txHash, sender: verification.sender,
