@@ -176,3 +176,38 @@ BEGIN
   SELECT CASE WHEN NEW.status = 'SELESAI' AND NEW.payout_confirmed_at IS NULL
     THEN RAISE(ABORT, 'BSC_PAYOUT_CONFIRMATION_REQUIRED') END;
 END;
+
+-- Keep on-chain transfer evidence append-only.
+CREATE TRIGGER mec_usdt_incoming_transfers_immutable_update
+BEFORE UPDATE ON mec_usdt_incoming_transfers
+BEGIN
+  SELECT RAISE(ABORT, 'INCOMING_MEC_TRANSFER_EVIDENCE_IS_IMMUTABLE');
+END;
+
+CREATE TRIGGER mec_usdt_incoming_transfers_immutable_delete
+BEFORE DELETE ON mec_usdt_incoming_transfers
+BEGIN
+  SELECT RAISE(ABORT, 'INCOMING_MEC_TRANSFER_EVIDENCE_IS_IMMUTABLE');
+END;
+
+-- Receipt totals may only advance by one version as the result of an inserted
+-- transfer row carrying the same expected version and precomputed total.
+CREATE TRIGGER mec_usdt_receipt_totals_update_guard
+BEFORE UPDATE ON mec_usdt_receipt_totals
+WHEN NEW.version != OLD.version + 1
+  OR NOT EXISTS (
+    SELECT 1 FROM mec_usdt_incoming_transfers t
+    WHERE t.order_id = OLD.order_id
+      AND t.expected_version = OLD.version
+      AND t.total_after_base_units = NEW.total_mec_base_units
+      AND t.verified_at = NEW.updated_at
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'CUMULATIVE_RECEIPT_TOTAL_UPDATE_REQUIRES_VERIFIED_TRANSFER');
+END;
+
+CREATE TRIGGER mec_usdt_receipt_totals_immutable_delete
+BEFORE DELETE ON mec_usdt_receipt_totals
+BEGIN
+  SELECT RAISE(ABORT, 'CUMULATIVE_RECEIPT_TOTAL_CANNOT_BE_DELETED');
+END;
