@@ -72,7 +72,7 @@ test("health fails closed when D1 is unavailable", async () => {
   assert.equal(body.payout_enabled, false);
 });
 
-test("MEC verification endpoint requires a configured bearer token before touching D1", async () => {
+test("MEC verification endpoint stays disabled before token validation or touching D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
   const response = await worker.fetch(
@@ -84,8 +84,8 @@ test("MEC verification endpoint requires a configured bearer token before touchi
     { DB }
   );
   const body = await response.json();
-  assert.equal(response.status, 401);
-  assert.equal(body.error, "unauthorized");
+  assert.equal(response.status, 503);
+  assert.equal(body.error, "live_verification_disabled");
   assert.equal(touched, false);
 });
 
