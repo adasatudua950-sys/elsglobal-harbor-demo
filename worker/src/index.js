@@ -417,13 +417,18 @@ const worker = {
       const [database, meMainnet, meRpc, bscToken, meBlockScanner] = await Promise.all([
         inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env), inspectMeBlockScanner(env.DB, scannerEnabled)
       ]);
-      // Safe readiness diagnostics: never expose the secret value or its length.
-      const orderCreateTokenConfigured = typeof env.ORDER_CREATE_TOKEN === "string" && env.ORDER_CREATE_TOKEN.length >= 32;
-      const orderVerifyTokenConfigured = typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32;
+      // Safe readiness diagnostics: never expose secret values or lengths.
+      // Presence and minimum-length checks are separated so operators can
+      // distinguish a missing binding from a configured-but-short value.
+      const orderCreateTokenPresent = typeof env.ORDER_CREATE_TOKEN === "string";
+      const orderVerifyTokenPresent = typeof env.ORDER_VERIFY_TOKEN === "string";
+      const turnstileSecretPresent = typeof env.TURNSTILE_SECRET_KEY === "string";
+      const orderCreateTokenConfigured = orderCreateTokenPresent && env.ORDER_CREATE_TOKEN.length >= 32;
+      const orderVerifyTokenConfigured = orderVerifyTokenPresent && env.ORDER_VERIFY_TOKEN.length >= 32;
       const liveVerificationFeatureEnabled = env.LIVE_VERIFICATION_ENABLED === "true";
       const publicOriginConfigured = typeof env.PUBLIC_APP_ORIGINS === "string" &&
         env.PUBLIC_APP_ORIGINS.split(",").map((item) => item.trim()).includes("https://elsglobal.my.id");
-      const turnstileSecretConfigured = typeof env.TURNSTILE_SECRET_KEY === "string" && env.TURNSTILE_SECRET_KEY.length >= 20;
+      const turnstileSecretConfigured = turnstileSecretPresent && env.TURNSTILE_SECRET_KEY.length >= 20;
       const orderCreationD1BindingReady = Boolean(env.DB && typeof env.DB.prepare === "function" && typeof env.DB.batch === "function");
       const orderCreationSchemaReady = database.ordersTableReady && database.priceTablesReady &&
         database.payoutRecipientReady && database.mecSenderReady &&
@@ -436,12 +441,16 @@ const worker = {
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
+        order_create_token_present: orderCreateTokenPresent,
         order_create_token_configured: orderCreateTokenConfigured,
+        order_verify_token_present: orderVerifyTokenPresent,
+        order_verify_token_configured: orderVerifyTokenConfigured,
+        turnstile_secret_present: turnstileSecretPresent,
+        turnstile_secret_configured: turnstileSecretConfigured,
         order_creation_d1_binding_ready: orderCreationD1BindingReady,
         order_creation_schema_ready: orderCreationSchemaReady,
         quote_order_creation_enabled: orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_app_origin_configured: publicOriginConfigured,
-        turnstile_secret_configured: turnstileSecretConfigured,
         public_order_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderVerifyTokenConfigured && liveVerificationFeatureEnabled,
         order_verify_token_configured: orderVerifyTokenConfigured,
