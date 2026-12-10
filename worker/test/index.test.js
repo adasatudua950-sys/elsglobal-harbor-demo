@@ -89,7 +89,7 @@ test("health rejects legacy cumulative trigger without exact arithmetic from mig
         return { bind() { return { async all() { return { results: [
           "mec_usdt_orders", "mec_usdt_price_settings", "mec_usdt_price_history",
           "mec_usdt_receipt_totals", "mec_usdt_incoming_transfers"
-        ].map(name => ({ name })) }; } }; } };
+        ].map(item => typeof item === "string" ? ({ name: item }) : item) }; } }; } };
       }
       if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
         return { bind() { return { async all() { return { results: triggerNames.map(name => ({
