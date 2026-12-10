@@ -19,7 +19,7 @@ function fixtureTx({ from = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt", to = "m
   const coin = concat(stringField(1, denom), stringField(2, amount));
   const msg = concat(stringField(1, from), stringField(2, to), bytesField(3, coin));
   const any = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msg));
-  const body = concat(bytesField(1, any));
+  const otherAny = concat(stringField(1, "/cosmos.bank.v1beta1.MsgBurn"), bytesField(2, new Uint8Array([1, 2, 3])));\n  const body = concat(bytesField(1, otherAny), bytesField(1, any));
   const raw = concat(bytesField(1, body), bytesField(2, new Uint8Array()));
   let binary = "";
   for (const byte of raw) binary += String.fromCharCode(byte);
