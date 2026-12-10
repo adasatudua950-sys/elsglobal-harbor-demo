@@ -74,9 +74,25 @@ async function inspectMeMainnet(env) {
     return { configured: true, reachable: true, ready: network === "me-chain", network, reason: network === "me-chain" ? "mainnet_confirmed" : "wrong_network" };
   } catch (error) {
     const name = error && typeof error === "object" ? error.name : "";
-    const reason = name === "TimeoutError" || name === "AbortError" ? "request_timeout" :
+    const causeCode = error && typeof error === "object" && error.cause &&
+      typeof error.cause.code === "string" ? error.cause.code.toUpperCase() : "";
+    const safeTransportCodes = new Map([
+      ["ENOTFOUND", "dns_resolution_failed"],
+      ["EAI_AGAIN", "dns_temporary_failure"],
+      ["ECONNREFUSED", "connection_refused"],
+      ["ECONNRESET", "connection_reset"],
+      ["ETIMEDOUT", "transport_timeout"],
+      ["CERT_HAS_EXPIRED", "tls_certificate_expired"],
+      ["ERR_TLS_CERT_ALTNAME_INVALID", "tls_hostname_mismatch"],
+      ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
+    ]);
+    const timedOut = name === "TimeoutError" || name === "AbortError";
+    const reason = timedOut ? "request_timeout" :
       error instanceof TypeError ? "network_error" : "request_failed";
-    return { configured: true, reachable: false, ready: false, reason };
+    const diagnosticCode = timedOut ? "request_timeout" :
+      error instanceof TypeError ? (safeTransportCodes.get(causeCode) || "transport_error_unclassified") :
+      "request_failed";
+    return { configured: true, reachable: false, ready: false, reason, diagnosticCode };
   }
 }
 async function inspectBsc(env) {
