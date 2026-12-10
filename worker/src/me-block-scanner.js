@@ -56,7 +56,7 @@ async function queueForReview(db, candidate, reason, now) {
     String(candidate.height),
     Number(candidate.txIndex),
     candidate.sender || null,
-    candidate.recipient || null,
+    candidate.recipient ? ME_MAINNET_RECEIVE_ADDRESS : null,
     candidate.amountBaseUnits || null,
     candidate.denom || null,
     reason,
@@ -151,7 +151,7 @@ export async function scanMeMainnetBlocks({
         expectedSender: candidate.sender,
         expectedAmountBaseUnits: candidate.amountBaseUnits,
         expectedDenom: "umec",
-        allowAnyPositiveAmount: true,
+        allowAnyPositiveAmount: false,
         fetchImpl
       });
 
