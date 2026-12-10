@@ -14,47 +14,44 @@ class FakeD1 {
   }
   prepare(sql) {
     const db = this;
-    return {
-      bind(...args) {
-        return {
-          async first() {
-            if (sql.includes("SELECT chain_id, last_processed_height")) return db.cursor && { ...db.cursor };
-            if (sql.includes("SELECT order_id FROM mec_usdt_incoming_transfers")) {
-              return db.transfers.get(args[0]) || null;
-            }
-            throw new Error("Unexpected FakeD1 first query: " + sql);
-          },
-          async all() {
-            if (sql.includes("SELECT order_id FROM mec_usdt_orders")) {
-              return { results: db.orders.filter(order =>
-                order.expected_me_sender_address.toLowerCase() === String(args[0]).toLowerCase() &&
-                args.slice(1).includes(order.status)
-              ).slice(0, 2).map(order => ({ order_id: order.order_id })) };
-            }
-            throw new Error("Unexpected FakeD1 all query: " + sql);
-          },
-          async run() {
-            if (sql.includes("INSERT INTO mec_me_block_scan_cursor")) {
-              if (!db.cursor) db.cursor = { chain_id: "me-chain", last_processed_height: args[0], updated_at: args[1] };
-              return { meta: { changes: 1 } };
-            }
-            if (sql.includes("INSERT INTO mec_me_block_review_queue")) {
-              const hash = args[0];
-              if (db.reviews.has(hash)) return { meta: { changes: 0 } };
-              db.reviews.set(hash, { tx_hash: hash, block_height: args[1], review_reason: args[7] });
-              return { meta: { changes: 1 } };
-            }
-            if (sql.includes("UPDATE mec_me_block_scan_cursor")) {
-              if (db.cursor?.last_processed_height !== args[2]) return { meta: { changes: 0 } };
-              db.cursor.last_processed_height = args[0];
-              db.cursor.updated_at = args[1];
-              return { meta: { changes: 1 } };
-            }
-            throw new Error("Unexpected FakeD1 run query: " + sql);
-          }
-        };
+    const statement = args => ({
+      async first() {
+        if (sql.includes("SELECT chain_id, last_processed_height")) return db.cursor && { ...db.cursor };
+        if (sql.includes("SELECT order_id FROM mec_usdt_incoming_transfers")) {
+          return db.transfers.get(args[0]) || null;
+        }
+        throw new Error("Unexpected FakeD1 first query: " + sql);
+      },
+      async all() {
+        if (sql.includes("SELECT order_id FROM mec_usdt_orders")) {
+          return { results: db.orders.filter(order =>
+            order.expected_me_sender_address.toLowerCase() === String(args[0]).toLowerCase() &&
+            args.slice(1).includes(order.status)
+          ).slice(0, 2).map(order => ({ order_id: order.order_id })) };
+        }
+        throw new Error("Unexpected FakeD1 all query: " + sql);
+      },
+      async run() {
+        if (sql.includes("INSERT INTO mec_me_block_scan_cursor")) {
+          if (!db.cursor) db.cursor = { chain_id: "me-chain", last_processed_height: args[0], updated_at: args[1] };
+          return { meta: { changes: 1 } };
+        }
+        if (sql.includes("INSERT INTO mec_me_block_review_queue")) {
+          const hash = args[0];
+          if (db.reviews.has(hash)) return { meta: { changes: 0 } };
+          db.reviews.set(hash, { tx_hash: hash, block_height: args[1], review_reason: args[7] });
+          return { meta: { changes: 1 } };
+        }
+        if (sql.includes("UPDATE mec_me_block_scan_cursor")) {
+          if (db.cursor?.last_processed_height !== args[2]) return { meta: { changes: 0 } };
+          db.cursor.last_processed_height = args[0];
+          db.cursor.updated_at = args[1];
+          return { meta: { changes: 1 } };
+        }
+        throw new Error("Unexpected FakeD1 run query: " + sql);
       }
-    };
+    });
+    return { ...statement([]), bind: (...args) => statement(args) };
   }
 }
 
