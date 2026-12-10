@@ -14,12 +14,13 @@ const order = {
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
 };
 
-function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = null } = {}) {
+function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = null, failPostInsertRead = false } = {}) {
   const rows = new Map();
   const totals = new Map();
   const transfers = new Map();
   const usedPayout = new Set();
   let incomingLookupCount = 0;
+  let failNextPostInsertRead = failPostInsertRead;
   return {
     prepare(sql) {
       let values = [];
@@ -104,6 +105,10 @@ function fakeDb({ throwUniqueOnIncoming = false, raceTransferOnSecondLookup = nu
             return transfers.get(values[0]) || null;
           }
           if (sql.includes("JOIN mec_usdt_receipt_totals")) {
+            if (failNextPostInsertRead && transfers.size > 0) {
+              failNextPostInsertRead = false;
+              throw new Error("simulated transient D1 read failure after committed insert");
+            }
             const row = [...rows.values()].find(x => x.order_id === values[0]);
             const total = totals.get(values[0]);
             return row && total ? { status: row.status, total_mec_base_units: total.total_mec_base_units } : null;
@@ -420,4 +425,28 @@ test("additional MEC transfers are rejected after the exact cumulative amount is
     orderId: order.orderId, txHash: "7".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1", verifiedAt: "2026-12-10T01:01:00.000Z"
   }), /ORDER_NOT_ELIGIBLE_FOR_ADDITIONAL_MEC_TRANSFER/);
+});
+
+
+test("committed MEC transfer is safely recovered when the response read fails", async () => {
+  const db = fakeDb({ failPostInsertRead: true });
+  await createOrderOnce(db, order, "checkout-key-response-recovery");
+  const transfer = {
+    orderId: order.orderId, txHash: "f".repeat(64),
+    sender: order.expectedMeSenderAddress, actualMecBaseUnits: "1040000",
+    height: "223344", verifiedAt: "2026-12-10T02:00:00.000Z"
+  };
+
+  await assert.rejects(
+    recordIncomingTransfer(db, transfer),
+    /simulated transient D1 read failure/
+  );
+
+  const recovered = await recordIncomingTransfer(db, {
+    ...transfer, verifiedAt: "2026-12-10T02:01:00.000Z"
+  });
+  assert.equal(recovered.recorded, false);
+  assert.equal(recovered.idempotentReplay, true);
+  assert.equal(recovered.status, "TERVERIFIKASI");
+  assert.equal(recovered.cumulativeMecBaseUnits, "1040000");
 });
