@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/mec-usdt-worker
+      - feature/mec-mainnet-block-monitor
     paths:
       - "worker/**"
       - ".github/workflows/mec-usdt-tests.yml"

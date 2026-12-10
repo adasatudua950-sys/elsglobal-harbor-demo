@@ -1,0 +1,28 @@
+# Isolated staging Worker configuration template.
+# Copy to wrangler.staging.toml and replace the D1 database_id with a NEW
+# staging-only Cloudflare D1 database ID before running any Wrangler command.
+# Never copy the production database_id from wrangler.toml into this file.
+
+name = "elsglobal-mec-usdt-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-09"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-mec-usdt-staging-db"
+database_id = "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[triggers]
+# One-minute schedule is present only in staging so scanner behavior can be
+# exercised after the operator explicitly initializes the staging cursor.
+crons = ["* * * * *"]
+
+[vars]
+ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
+ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
+ME_BLOCK_SCAN_ENABLED = "false"
+ME_BLOCK_SCAN_MAX_BLOCKS = "10"
+BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
+
+# No production credentials, signing keys, or payout secrets belong here.

@@ -12,7 +12,8 @@ const migrationNames = [
   "0006_enforce_order_state_machine.sql",
   "0007_canonical_order_amounts.sql",
   "0008_cumulative_incoming_transfers.sql",
-  "0009_exact_cumulative_transfer_sum.sql"
+  "0009_exact_cumulative_transfer_sum.sql",
+  "0010_me_block_scanner_state.sql"
 ];
 
 function applyMigration(db, name) {
@@ -168,6 +169,79 @@ test("migration 0008 backfills a legacy first transfer before accepting the next
     ).get("ORDER-LEGACY");
     assert.equal(finalTotal.total_mec_base_units, "150");
     assert.equal(finalTotal.version, 2);
+  } finally {
+    db.close();
+  }
+});
+
+
+test("migration 0010 enforces sequential cursor advancement and immutable review evidence", () => {
+  const db = makeFullyMigratedDb();
+  try {
+    db.prepare(`
+      INSERT INTO mec_me_block_scan_cursor (singleton_id, chain_id, last_processed_height, updated_at)
+      VALUES (1, 'me-chain', '100', '2026-12-10T11:00:00.000Z')
+    `).run();
+
+    db.prepare(`
+      UPDATE mec_me_block_scan_cursor
+      SET last_processed_height = '101', updated_at = '2026-12-10T11:01:00.000Z'
+      WHERE singleton_id = 1
+    `).run();
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_me_block_scan_cursor
+      SET last_processed_height = '103', updated_at = '2026-12-10T11:02:00.000Z'
+      WHERE singleton_id = 1
+    `).run(), /ME_BLOCK_CURSOR_MUST_ADVANCE_EXACTLY_ONE_HEIGHT/);
+
+    assert.throws(() => db.prepare(`
+      INSERT INTO mec_me_block_scan_cursor (singleton_id, chain_id, last_processed_height, updated_at)
+      VALUES (1, 'me-chain', '0101', '2026-12-10T11:03:00.000Z')
+    `).run(), /CHECK constraint failed/);
+
+    assert.throws(() => db.prepare(`
+      INSERT INTO mec_me_block_scan_cursor (singleton_id, chain_id, last_processed_height, updated_at)
+      VALUES (1, 'me-chain', '9223372036854775808', '2026-12-10T11:03:00.000Z')
+    `).run(), /CHECK constraint failed/);
+
+    assert.throws(() => db.prepare(
+      "DELETE FROM mec_me_block_scan_cursor WHERE singleton_id = 1"
+    ).run(), /ME_BLOCK_CURSOR_CANNOT_BE_DELETED/);
+
+    const hash = "E".repeat(64);
+    db.prepare(`
+      INSERT INTO mec_me_block_review_queue (
+        tx_hash, chain_id, block_height, tx_index, review_reason, first_seen_at
+      ) VALUES (?, 'me-chain', '102', 0, 'BLOCK_DECODE_FAILED', '2026-12-10T11:04:00.000Z')
+    `).run(hash);
+
+    assert.throws(() => db.prepare(
+      "DELETE FROM mec_me_block_review_queue WHERE tx_hash = ?"
+    ).run(hash), /ME_BLOCK_REVIEW_EVIDENCE_CANNOT_BE_DELETED/);
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_me_block_review_queue
+      SET status = 'RESOLVED'
+      WHERE tx_hash = ?
+    `).run(hash), /ME_BLOCK_REVIEW_RESOLUTION_MUST_BE_EXPLICIT_AND_IMMUTABLE/);
+
+    db.prepare(`
+      UPDATE mec_me_block_review_queue
+      SET status = 'RESOLVED', resolution_note = 'Reviewed manually',
+          resolved_at = '2026-12-10T11:05:00.000Z'
+      WHERE tx_hash = ?
+    `).run(hash);
+
+    assert.equal(
+      db.prepare("SELECT status FROM mec_me_block_review_queue WHERE tx_hash = ?").get(hash).status,
+      "RESOLVED"
+    );
+    assert.throws(() => db.prepare(`
+      UPDATE mec_me_block_review_queue
+      SET status = 'PENDING'
+      WHERE tx_hash = ?
+    `).run(hash), /ME_BLOCK_REVIEW_RESOLUTION_MUST_BE_EXPLICIT_AND_IMMUTABLE/);
   } finally {
     db.close();
   }

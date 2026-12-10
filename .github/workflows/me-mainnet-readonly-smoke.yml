@@ -1,0 +1,47 @@
+name: ME Mainnet read-only REST smoke check
+
+on:
+  push:
+    branches:
+      - feature/mec-mainnet-block-monitor
+    paths:
+      - "worker/src/me-block-client.js"
+      - ".github/workflows/me-mainnet-readonly-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Query official ME Hub Mainnet latest block (read-only)
+        run: |
+          node --input-type=module -e '
+            import { fetchLatestMeHubBlock } from "./worker/src/me-block-client.js";
+            import { extractIncomingMeBlockCandidates } from "./worker/src/me-block-decoder.js";
+            const payload = await fetchLatestMeHubBlock({
+              restUrl: "https://hub-api.me-network.me"
+            });
+            const block = payload.block;
+            const candidates = await extractIncomingMeBlockCandidates(payload, {
+              expectedHeight: String(block.header.height),
+              expectedChainId: "me-chain",
+              expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+              expectedDenom: "umec"
+            });
+            console.log(JSON.stringify({
+              chainId: block.header.chain_id,
+              height: String(block.header.height),
+              transactionCount: Array.isArray(block.data.txs) ? block.data.txs.length : 0,
+              incomingCandidateCount: candidates.length,
+              readOnly: true
+            }));
+          '
