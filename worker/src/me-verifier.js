@@ -3,6 +3,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 const TX_HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 const ALLOWED_ME_REST_HOSTS = new Set(["hub-api.me-network.me"]);
+const ME_REST_TIMEOUT_MS = 10_000;
 
 function fail(message) {
   throw new Error(message);
@@ -52,9 +53,10 @@ export async function verifyMeHubTransfer({
 
   const base = restUrl.replace(/\/+$/, "");
   const headers = { accept: "application/json" };
+  const requestOptions = { headers, redirect: "error", signal: AbortSignal.timeout(ME_REST_TIMEOUT_MS) };
   const networkResponse = await fetchImpl(
     `${base}/cosmos/base/tendermint/v1beta1/node_info`,
-    { headers, redirect: "error" }
+    requestOptions
   );
   if (!networkResponse.ok) fail(`ME REST network check failed: HTTP ${networkResponse.status}`);
   const networkPayload = await networkResponse.json();
