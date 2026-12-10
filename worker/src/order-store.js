@@ -152,13 +152,10 @@ export async function recordIncomingTransfer(db, {
       if (racedTransfer.order_id !== orderId) throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
       if (!replayMatches(racedTransfer)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
       const current = await db.prepare(
-        "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+        "SELECT o.status, o.expected_total_mec_base_units, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
       ).bind(orderId).first();
       if (!current) throw new Error("ORDER_NOT_FOUND");
-      return {
-        recorded: false, idempotentReplay: true, status: current.status,
-        cumulativeMecBaseUnits: String(current.total_mec_base_units)
-      };
+      return replayReceipt(current);
     }
 
     const order = await db.prepare(
@@ -196,7 +193,7 @@ export async function recordIncomingTransfer(db, {
         throw new Error("INCOMING_MEC_TRANSFER_NOT_RECORDED");
       }
       const updated = await db.prepare(
-        "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+        "SELECT o.status, o.expected_total_mec_base_units, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
       ).bind(orderId).first();
       if (!updated) throw new Error("ORDER_NOT_FOUND_AFTER_TRANSFER_RECORD");
       return {
@@ -217,7 +214,7 @@ export async function recordIncomingTransfer(db, {
         if (duplicate?.order_id === orderId) {
           if (!replayMatches(duplicate)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
           const current = await db.prepare(
-            "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+            "SELECT o.status, o.expected_total_mec_base_units, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
           ).bind(orderId).first();
           if (!current) throw new Error("ORDER_NOT_FOUND");
           return replayReceipt(current);
