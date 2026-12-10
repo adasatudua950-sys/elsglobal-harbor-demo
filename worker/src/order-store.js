@@ -105,13 +105,23 @@ export async function recordIncomingTransfer(db, {
   const normalizedSender = sender.trim().toLowerCase();
   const amount = BigInt(String(actualMecBaseUnits));
 
-  // Idempotent retries of the same already-recorded transfer for the same order
-  // are safe. A hash found under another order is always a hard conflict.
+  // A replay is idempotent only when every immutable chain-evidence field
+  // matches the originally stored row. A hash found under another order or
+  // with altered evidence is a hard conflict.
+  const replayMatches = (prior) =>
+    prior?.order_id === orderId &&
+    String(prior.sender || "").trim().toLowerCase() === normalizedSender &&
+    String(prior.recipient || "").trim().toLowerCase() === normalizedRecipient &&
+    String(prior.amount_mec_base_units) === amount.toString() &&
+    prior.denom === denom &&
+    prior.network_id === networkId &&
+    String(prior.height) === String(height);
   const prior = await db.prepare(
-    "SELECT order_id, amount_mec_base_units FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+    "SELECT order_id, sender, recipient, amount_mec_base_units, denom, network_id, height FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
   ).bind(normalizedHash).first();
   if (prior) {
     if (prior.order_id !== orderId) throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+    if (!replayMatches(prior)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
     const current = await db.prepare(
       "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
     ).bind(orderId).first();
@@ -174,12 +184,14 @@ export async function recordIncomingTransfer(db, {
       if (/RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE/.test(message) && attempt < 3) continue;
       if (/UNIQUE constraint failed: mec_usdt_incoming_transfers\.tx_hash/i.test(message)) {
         const duplicate = await db.prepare(
-          "SELECT order_id FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+          "SELECT order_id, sender, recipient, amount_mec_base_units, denom, network_id, height FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
         ).bind(normalizedHash).first();
         if (duplicate?.order_id === orderId) {
+          if (!replayMatches(duplicate)) throw new Error("INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH");
           const current = await db.prepare(
             "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
           ).bind(orderId).first();
+          if (!current) throw new Error("ORDER_NOT_FOUND");
           return { recorded: false, idempotentReplay: true, status: current.status, cumulativeMecBaseUnits: String(current.total_mec_base_units) };
         }
         throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
