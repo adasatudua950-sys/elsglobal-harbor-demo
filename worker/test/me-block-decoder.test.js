@@ -63,17 +63,18 @@ test("computes the standard uppercase SHA-256 transaction hash", async () => {
 
 test("extracts incoming transfer candidates only from the expected ME block", async () => {
   const { base64 } = fixtureTx();
-  const candidates = await extractIncomingMeBlockCandidates({
+  const extracted = await extractIncomingMeBlockCandidates({
     block: { header: { chain_id: "me-chain", height: "12345" }, data: { txs: [base64] } }
   }, {
     expectedHeight: "12345",
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
   });
-  assert.equal(candidates.length, 1);
-  assert.equal(candidates[0].height, "12345");
-  assert.equal(candidates[0].amountBaseUnits, "1040000");
-  assert.equal(candidates[0].denom, "umec");
-  assert.match(candidates[0].txHash, /^[A-F0-9]{64}$/);
+  assert.equal(extracted.candidates.length, 1);
+  assert.equal(extracted.reviewItems.length, 0);
+  assert.equal(extracted.candidates[0].height, "12345");
+  assert.equal(extracted.candidates[0].amountBaseUnits, "1040000");
+  assert.equal(extracted.candidates[0].denom, "umec");
+  assert.match(extracted.candidates[0].txHash, /^[A-F0-9]{64}$/);
 });
 
 test("rejects wrong chain or block height before scanning transactions", async () => {
@@ -87,14 +88,18 @@ test("rejects wrong chain or block height before scanning transactions", async (
   }), /ME_BLOCK_HEIGHT_MISMATCH/);
 });
 
-test("fails closed when one block transaction contains multiple incoming sends", async () => {
+test("routes multiple incoming sends in one block transaction to durable review", async () => {
   const { base64 } = fixtureTx({ duplicateSend: true });
-  await assert.rejects(() => extractIncomingMeBlockCandidates({
+  const extracted = await extractIncomingMeBlockCandidates({
     block: { header: { chain_id: "me-chain", height: "12345" }, data: { txs: [base64] } }
   }, {
     expectedHeight: "12345",
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
-  }), /ME_BLOCK_TRANSACTION_HAS_AMBIGUOUS_INCOMING_SENDS/);
+  });
+  assert.equal(extracted.candidates.length, 0);
+  assert.equal(extracted.reviewItems.length, 1);
+  assert.equal(extracted.reviewItems[0].reviewReason, "AMBIGUOUS_INCOMING_SENDS");
+  assert.match(extracted.reviewItems[0].txHash, /^[A-F0-9]{64}$/);
 });
 
 
