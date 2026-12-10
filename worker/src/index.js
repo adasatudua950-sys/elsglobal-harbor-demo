@@ -83,7 +83,7 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
     const fetchImpl = typeof env.TURNSTILE_FETCH === "function" ? env.TURNSTILE_FETCH : fetch;
     const response = await fetchImpl("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: form.toString(), redirect: "error", signal: AbortSignal.timeout(8_000)
+      body: form.toString(), redirect: "manual", signal: AbortSignal.timeout(8_000)
     });
     if (!response.ok) return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
     const result = await response.json();
@@ -148,7 +148,7 @@ async function inspectMeMainnet(env) {
   try {
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
-    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(10_000) });
+    const response = await fetchImpl(`${baseUrl}/cosmos/base/tendermint/v1beta1/node_info`, { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
     let payload;
     try { payload = await response.json(); } catch { return { configured: true, reachable: false, ready: false, reason: "invalid_json_response" }; }
@@ -221,7 +221,7 @@ async function inspectMeRpc(env) {
     const fetchImpl = typeof env.ME_MAINNET_RPC_FETCH === "function" ? env.ME_MAINNET_RPC_FETCH : fetch;
     const baseUrl = rpcUrl.endsWith("/") ? rpcUrl.slice(0, -1) : rpcUrl;
     const response = await fetchImpl(`${baseUrl}/status`, {
-      headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(10_000)
+      headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10_000)
     });
     if (!response.ok) {
       return { configured: true, reachable: false, ready: false, reason: `http_${response.status}` };
@@ -255,7 +255,7 @@ async function inspectOutboundControl() {
   try {
     const response = await fetch("https://www.cloudflare.com/cdn-cgi/trace", {
       headers: { accept: "text/plain" },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000)
     });
     return {
