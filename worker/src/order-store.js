@@ -78,62 +78,118 @@ export async function createOrderOnce(db, order, idempotencyKey, now = new Date(
   return { created: Number(inserted.meta?.changes ?? 0) === 1, order: row };
 }
 
-/** Attach a verified incoming MEC transfer; the unique column blocks Tx reuse. */
+/**
+ * Record one verified ME Mainnet transfer in the cumulative receipt ledger.
+ * A D1 trigger applies the transfer, increments the receipt version and derives
+ * the order status atomically. BigInt is used for all base-unit arithmetic.
+ */
 export async function recordIncomingTransfer(db, {
-  orderId, txHash, sender, actualMecBaseUnits, status, verifiedAt
+  orderId, txHash, sender, recipient = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+  actualMecBaseUnits, denom = "umec", networkId = "me-chain", height = "1", verifiedAt
 }) {
   requireDb(db);
   if (!/^[A-Fa-f0-9]{64}$/.test(String(txHash || ""))) throw new TypeError("Invalid incoming MEC transaction hash");
   if (!isValidMeBech32Address(sender)) throw new TypeError("Incoming MEC sender must be a checksum-valid ME Hub address");
-  if (!["JUMLAH_KURANG", "PERLU_PENINJAUAN", "TERVERIFIKASI"].includes(status)) {
-    throw new TypeError("Incoming transfer status is not allowed");
+  if (String(recipient) !== "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc") {
+    throw new Error("INCOMING_MEC_RECIPIENT_DOES_NOT_MATCH_MAINNET_DEPOSIT");
   }
-  if (!/^(0|[1-9][0-9]*)$/.test(String(actualMecBaseUnits))) {
-    throw new TypeError("actualMecBaseUnits must be an integer string");
+  if (denom !== "umec" || networkId !== "me-chain") throw new Error("INCOMING_MEC_NETWORK_OR_DENOM_MISMATCH");
+  if (!/^[1-9][0-9]*$/.test(String(height))) throw new TypeError("ME transaction height must be a positive integer string");
+  if (!/^[1-9][0-9]*$/.test(String(actualMecBaseUnits))) {
+    throw new TypeError("actualMecBaseUnits must be a positive integer string");
   }
-  const order = await db.prepare(
-    "SELECT expected_total_mec_base_units, expected_me_sender_address FROM mec_usdt_orders WHERE order_id = ?"
-  ).bind(orderId).first();
-  if (!order) throw new Error("ORDER_NOT_FOUND");
-  if (String(order.expected_me_sender_address || "").toLowerCase() !== sender.trim().toLowerCase()) {
-    throw new Error("INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER");
+  if (typeof verifiedAt !== "string" || !verifiedAt) throw new TypeError("verifiedAt is required");
+
+  const normalizedHash = String(txHash).toUpperCase();
+  const normalizedSender = sender.trim().toLowerCase();
+  const amount = BigInt(String(actualMecBaseUnits));
+
+  // Idempotent retries of the same already-recorded transfer for the same order
+  // are safe. A hash found under another order is always a hard conflict.
+  const prior = await db.prepare(
+    "SELECT order_id, amount_mec_base_units FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+  ).bind(normalizedHash).first();
+  if (prior) {
+    if (prior.order_id !== orderId) throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+    const current = await db.prepare(
+      "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+    ).bind(orderId).first();
+    if (!current) throw new Error("ORDER_NOT_FOUND");
+    return {
+      recorded: false, idempotentReplay: true, status: current.status,
+      cumulativeMecBaseUnits: String(current.total_mec_base_units)
+    };
   }
-  const actual = BigInt(String(actualMecBaseUnits));
-  const required = BigInt(String(order.expected_total_mec_base_units));
-  if (status === "TERVERIFIKASI" && actual !== required) {
-    throw new Error("VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT");
-  }
-  if (status === "JUMLAH_KURANG" && actual >= required) {
-    throw new Error("UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT");
-  }
-  if (status === "PERLU_PENINJAUAN" && actual <= required) {
-    throw new Error("REVIEW_STATUS_REQUIRES_OVERPAYMENT");
-  }
-  let result;
-  try {
-    result = await db.prepare(`
-      UPDATE mec_usdt_orders
-      SET incoming_mec_tx_hash = ?, incoming_sender = ?, actual_mec_base_units = ?,
-          incoming_verified_at = ?, status = ?, updated_at = ?
-      WHERE order_id = ? AND incoming_mec_tx_hash IS NULL
-        AND status IN ('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI')
-    `).bind(
-      txHash.toUpperCase(), sender.trim(), String(actualMecBaseUnits), verifiedAt,
-      status, verifiedAt, orderId
-    ).run();
-  } catch (error) {
-    // D1 UNIQUE constraints are the final race-safe guard if two orders submit
-    // the same MEC TxHash concurrently. Normalize only this known constraint.
-    const message = error instanceof Error ? error.message : String(error);
-    if (/UNIQUE constraint failed: mec_usdt_orders\.incoming_mec_tx_hash/i.test(message)) {
-      throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const order = await db.prepare(
+      "SELECT expected_total_mec_base_units, expected_me_sender_address, status FROM mec_usdt_orders WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (!order) throw new Error("ORDER_NOT_FOUND");
+    if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(order.status)) {
+      throw new Error("ORDER_NOT_ELIGIBLE_FOR_ADDITIONAL_MEC_TRANSFER");
     }
-    throw error;
+    if (String(order.expected_me_sender_address || "").toLowerCase() !== normalizedSender) {
+      throw new Error("INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER");
+    }
+
+    const totals = await db.prepare(
+      "SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (!totals) throw new Error("CUMULATIVE_RECEIPT_LEDGER_NOT_READY");
+    const currentTotal = BigInt(String(totals.total_mec_base_units));
+    const totalAfter = currentTotal + amount;
+
+    try {
+      const result = await db.prepare(`
+        INSERT INTO mec_usdt_incoming_transfers (
+          tx_hash, order_id, sender, recipient, amount_mec_base_units,
+          denom, network_id, height, verified_at, expected_version,
+          total_after_base_units
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        normalizedHash, orderId, normalizedSender, recipient, amount.toString(),
+        denom, networkId, String(height), verifiedAt, Number(totals.version),
+        totalAfter.toString()
+      ).run();
+
+      if (Number(result.meta?.changes ?? 0) !== 1) {
+        throw new Error("INCOMING_MEC_TRANSFER_NOT_RECORDED");
+      }
+      const updated = await db.prepare(
+        "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+      ).bind(orderId).first();
+      if (!updated) throw new Error("ORDER_NOT_FOUND_AFTER_TRANSFER_RECORD");
+      return {
+        recorded: true, idempotentReplay: false, status: updated.status,
+        cumulativeMecBaseUnits: String(updated.total_mec_base_units),
+        requiredMecBaseUnits: String(order.expected_total_mec_base_units),
+        remainingMecBaseUnits: (BigInt(String(order.expected_total_mec_base_units)) > BigInt(String(updated.total_mec_base_units))
+          ? BigInt(String(order.expected_total_mec_base_units)) - BigInt(String(updated.total_mec_base_units))
+          : 0n).toString()
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE/.test(message) && attempt < 3) continue;
+      if (/UNIQUE constraint failed: mec_usdt_incoming_transfers\.tx_hash/i.test(message)) {
+        const duplicate = await db.prepare(
+          "SELECT order_id FROM mec_usdt_incoming_transfers WHERE tx_hash = ?"
+        ).bind(normalizedHash).first();
+        if (duplicate?.order_id === orderId) {
+          const current = await db.prepare(
+            "SELECT o.status, r.total_mec_base_units FROM mec_usdt_orders o JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id WHERE o.order_id = ?"
+          ).bind(orderId).first();
+          return { recorded: false, idempotentReplay: true, status: current.status, cumulativeMecBaseUnits: String(current.total_mec_base_units) };
+        }
+        throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+      }
+      if (/UNIQUE constraint failed: mec_usdt_orders\.incoming_mec_tx_hash/i.test(message)) {
+        throw new Error("INCOMING_MEC_TX_HASH_ALREADY_USED");
+      }
+      throw error;
+    }
   }
-  if (Number(result.meta?.changes ?? 0) !== 1) {
-    throw new Error("ORDER_NOT_ELIGIBLE_OR_TX_ALREADY_USED");
-  }
-  return { recorded: true, status };
+  throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_RETRY_LIMIT");
 }
 
 /** Store the broadcast hash once; payout confirmation is a separate operation. */
