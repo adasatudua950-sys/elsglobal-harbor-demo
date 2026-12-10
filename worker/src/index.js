@@ -102,12 +102,13 @@ async function inspectMeMainnet(env) {
       ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"],
       ["ERR_SSL_WRONG_VERSION_NUMBER", "tls_handshake_failed"]
     ]);
+    const transportCode = safeTransportCodes.get(causeCode);
     const timedOut = name === "TimeoutError" || name === "AbortError" ||
-      safeTransportCodes.get(causeCode) === "transport_timeout";
+      transportCode === "transport_timeout";
     const reason = timedOut ? "request_timeout" :
       error instanceof TypeError ? "network_error" : "request_failed";
-    const diagnosticCode = timedOut ? "request_timeout" :
-      error instanceof TypeError ? (safeTransportCodes.get(causeCode) || "transport_error_unclassified") :
+    const diagnosticCode = timedOut && !transportCode ? "request_timeout" :
+      error instanceof TypeError ? (transportCode || "transport_error_unclassified") :
       "request_failed";
     const safeNames = new Set(["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"]);
     return {
