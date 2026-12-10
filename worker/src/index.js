@@ -249,6 +249,54 @@ async function inspectMeRpc(env) {
     };
   }
 }
+async function inspectMeTransactionQuery(env) {
+  // Read-only diagnostic using a previously observed Mainnet sample transaction.
+  // This hash is not a payment to the ElsGlobal deposit address.
+  const sampleTxHash = "151BC905558F2E9C8AC3B40C0606A8F9524C933C78F17A1DA24F77874C4D3C1F";
+  const restUrl = env.ME_MAINNET_REST_URL;
+  if (typeof restUrl !== "string" || !restUrl.trim()) {
+    return { tested: false, reachable: false, reason: "endpoint_not_configured" };
+  }
+  try {
+    const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
+    const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
+    const response = await fetchImpl(
+      `${baseUrl}/cosmos/tx/v1beta1/txs/${sampleTxHash}`,
+      { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10_000) }
+    );
+    if (!response.ok) {
+      return { tested: true, reachable: false, httpStatus: response.status, reason: response.status === 404 ? "sample_transaction_not_found" : "transaction_query_http_error" };
+    }
+    const payload = await response.json();
+    const txResponse = payload?.tx_response;
+    const returnedHash = String(txResponse?.txhash || "").toUpperCase();
+    const height = String(txResponse?.height || "");
+    const code = txResponse?.code;
+    const messages = payload?.tx?.body?.messages;
+    const hashMatches = returnedHash === sampleTxHash;
+    const successful = code === 0 || code === "0";
+    const validHeight = /^[1-9][0-9]*$/.test(height);
+    return {
+      tested: true,
+      reachable: true,
+      httpStatus: response.status,
+      hashMatches,
+      successful,
+      height: validHeight ? height : null,
+      messageCount: Array.isArray(messages) ? messages.length : null,
+      ready: hashMatches && successful && validHeight && Array.isArray(messages),
+      reason: hashMatches && successful && validHeight && Array.isArray(messages) ? "sample_transaction_query_confirmed" : "sample_transaction_response_unverified"
+    };
+  } catch (error) {
+    const name = error && typeof error === "object" ? error.name : "";
+    return {
+      tested: true, reachable: false,
+      reason: name === "TimeoutError" || name === "AbortError" ? "request_timeout" : "transaction_query_failed",
+      errorName: ["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"].includes(name) ? name : "OtherError"
+    };
+  }
+}
+
 async function inspectOutboundControl() {
   // Diagnostic control only: compare ME host reachability with a stable HTTPS
   // endpoint from the same Worker runtime. No response body or raw error leaks.
@@ -447,10 +495,12 @@ const worker = {
     if (request.method === "GET" && url.pathname === "/health") {
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
       const runOutboundControlProbe = url.searchParams.get("probe_outbound") === "1";
-      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl] = await Promise.all([
+      const runMeTransactionProbe = url.searchParams.get("probe_me_tx") === "1";
+      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl, meTransactionProbe] = await Promise.all([
         inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env),
         inspectMeBlockScanner(env.DB, scannerEnabled),
-        runOutboundControlProbe ? inspectOutboundControl() : Promise.resolve({ tested: false, reason: "not_requested" })
+        runOutboundControlProbe ? inspectOutboundControl() : Promise.resolve({ tested: false, reason: "not_requested" }),
+        runMeTransactionProbe ? inspectMeTransactionQuery(env) : Promise.resolve({ tested: false, reason: "not_requested" })
       ]);
       // Safe readiness diagnostics: never expose secret values or lengths.
       // Presence and minimum-length checks are separated so operators can
@@ -474,6 +524,7 @@ const worker = {
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc,
         outbound_control_probe: outboundControl,
+        me_transaction_query_probe: meTransactionProbe,
         me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
