@@ -188,24 +188,26 @@ test("multiple partial MEC transfers accumulate to the exact required total", as
   assert.equal(second.remainingMecBaseUnits, "0");
 });
 
-test("does not allow a short MEC payment to be recorded as fully verified", async () => {
+test("a short MEC transfer remains underpaid regardless of caller-supplied status", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-short-guard");
-  await assert.rejects(recordIncomingTransfer(db, {
+  const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "f".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
-  }), /VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT/);
+  });
+  assert.equal(result.status, "JUMLAH_KURANG");
 });
 
-test("does not allow an overpayment to be marked fully verified", async () => {
+test("an overpayment is always routed to manual review", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-overpay-guard");
-  await assert.rejects(recordIncomingTransfer(db, {
+  const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "8".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040001", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
-  }), /VERIFIED_STATUS_REQUIRES_EXACT_MEC_AMOUNT/);
+  });
+  assert.equal(result.status, "PERLU_PENINJAUAN");
 });
 
 test("overpayment can only be stored for manual review", async () => {
@@ -219,14 +221,15 @@ test("overpayment can only be stored for manual review", async () => {
   assert.equal(result.status, "PERLU_PENINJAUAN");
 });
 
-test("does not allow a full MEC payment to be mislabeled as underpayment", async () => {
+test("an exact cumulative MEC payment is verified regardless of caller-supplied status", async () => {
   const db = fakeDb();
   await createOrderOnce(db, order, "checkout-key-full-guard");
-  await assert.rejects(recordIncomingTransfer(db, {
+  const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "9".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1040000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:00:00.000Z"
-  }), /UNDERPAYMENT_STATUS_REQUIRES_SHORT_MEC_AMOUNT/);
+  });
+  assert.equal(result.status, "TERVERIFIKASI");
 });
 
 test("rejects payout amount that differs from the immutable quote", async () => {
