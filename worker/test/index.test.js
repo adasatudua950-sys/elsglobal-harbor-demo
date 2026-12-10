@@ -434,7 +434,14 @@ test("authenticated order creation locks the server price and idempotent retries
           throw new Error("Unexpected schema query");
         },
         async first() {
-          if (sql.includes("lower(expected_me_sender_address)")) return null;
+          if (sql.includes("lower(expected_me_sender_address)")) {
+            const active = [...rows.values()].find(order =>
+              order.expected_me_sender_address.toLowerCase() === String(values[0]).toLowerCase() &&
+              order.idempotency_key !== values[1] &&
+              ["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(order.status)
+            );
+            return active ? { order_id: active.order_id } : null;
+          }
           if (sql.includes("mec_usdt_price_settings")) {
             return { id: 1, price_cents: currentPrice, next_change_at: "2099-01-01T00:00:00.000Z", version: 1 };
           }
@@ -486,6 +493,14 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(retryBody.idempotentReplay, true);
   assert.equal(retryBody.order.orderId, firstBody.order.orderId);
   assert.equal(retryBody.order.lockedRate, "10.07");
+
+  const conflicting = await worker.fetch(new Request("https://worker.example/v1/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ ...body, idempotencyKey: "checkout-session-order-02" })
+  }), { DB, ORDER_CREATE_TOKEN: token });
+  assert.equal(conflicting.status, 409);
+  assert.deepEqual(await conflicting.json(), { error: "me_sender_has_active_order" });
 
   const oversized = await worker.fetch(new Request("https://worker.example/v1/orders", {
     method: "POST",
