@@ -86,3 +86,27 @@ test("migration rejects values outside SQLite's exact signed 64-bit arithmetic r
   );
   db.close();
 });
+
+test("migration accepts the largest exact signed 64-bit cumulative total", () => {
+  const db = makeDb();
+  assert.equal(
+    insertTransfer(db, {
+      amount: "9223372036854775707",
+      totalAfter: "9223372036854775807"
+    }).changes,
+    1
+  );
+  db.close();
+});
+
+test("migration rejects an addition that would overflow signed 64-bit arithmetic", () => {
+  const db = makeDb();
+  assert.throws(
+    () => insertTransfer(db, {
+      amount: "9223372036854775808",
+      totalAfter: "9223372036854775807"
+    }),
+    /RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE/
+  );
+  db.close();
+});
