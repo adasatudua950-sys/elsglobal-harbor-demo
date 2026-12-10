@@ -138,7 +138,7 @@ export async function scanMeMainnetBlocks({
   if (typeof dryRun !== "boolean") throw new TypeError("ME_BLOCK_SCAN_DRY_RUN_MUST_BE_BOOLEAN");
   const noteForReview = async (candidate, reason) => {
     if (dryRun) { queuedForReview++; return; }
-    await noteForReview(candidate, reason);
+    if (await queueForReview(db, candidate, reason, now())) queuedForReview++;
   };
 
   for (let height = start + 1n; height <= stop; height += 1n) {
@@ -169,7 +169,7 @@ export async function scanMeMainnetBlocks({
       if (!verification.verified) {
         const reason = reviewReasonForVerification(verification.reason);
         if (reason === null) continue; // A failed Cosmos transaction moved no MEC.
-        if (await queueForReview(db, candidate, reason, now())) queuedForReview++;
+        await noteForReview(candidate, reason);
         continue;
       }
 
