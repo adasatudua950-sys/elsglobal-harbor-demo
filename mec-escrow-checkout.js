@@ -33,6 +33,7 @@
     panel.style.cssText = "display:none;margin-top:12px;padding:14px;border:1px solid rgba(110,231,183,.35);border-radius:12px;background:rgba(16,185,129,.06)";
     panel.innerHTML = [
       '<strong style="display:block;margin-bottom:8px">Pesanan MEC → USDT (BEP-20)</strong>',
+      '<div id="escrowTurnstileHost" style="margin:10px 0"></div>',
       '<div id="escrowOrderStatus" role="status" aria-live="polite" class="addr-live-hint">Menunggu pembuatan pesanan.</div>',
       '<div id="escrowOrderDetails" style="display:none;margin-top:10px">',
       '<div class="summary-row"><span>ID Pesanan</span><strong id="escrowOrderId"></strong></div>',
@@ -105,22 +106,21 @@
 
   async function getTurnstileToken(action) {
     const turnstile = await loadTurnstile();
-    const host = document.createElement("div");
-    host.style.cssText = "position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden";
-    document.body.appendChild(host);
+    const host = byId("escrowTurnstileHost");
+    if (!host) throw new Error("turnstile_container_missing");
+    host.style.display = "block";
+    host.textContent = "Selesaikan pemeriksaan keamanan Cloudflare:";
     let widgetId;
     try {
       const token = await new Promise((resolve, reject) => {
         widgetId = turnstile.render(host, {
           sitekey: TURNSTILE_SITEKEY,
-          size: "invisible",
           action,
           callback: resolve,
           "error-callback": () => reject(new Error("turnstile_challenge_failed")),
           "expired-callback": () => reject(new Error("turnstile_token_expired")),
           "timeout-callback": () => reject(new Error("turnstile_timeout"))
         });
-        turnstile.execute(widgetId);
       });
       if (typeof token !== "string" || token.length < 10) throw new Error("turnstile_token_missing");
       return token;
@@ -128,7 +128,8 @@
       if (widgetId !== undefined) {
         try { turnstile.remove(widgetId); } catch (_) {}
       }
-      host.remove();
+      host.textContent = "";
+      host.style.display = "none";
     }
   }
 
