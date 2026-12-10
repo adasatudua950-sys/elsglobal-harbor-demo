@@ -57,6 +57,8 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
   assert.equal(body.database.ordersTableReady, true);
   assert.equal(body.database.cumulativeIncomingReady, true);
   assert.equal(body.live_verification, false);
+  assert.equal(body.me_block_scanner.enabled, false);
+  assert.equal(body.me_block_scanner.reason, "disabled");
   assert.equal(body.payout_enabled, false);
 });
 
