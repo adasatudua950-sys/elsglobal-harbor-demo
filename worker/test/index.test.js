@@ -162,7 +162,10 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
             return { expected_total_mec_base_units: amount, expected_me_sender_address: sender, status: orderStatus };
           }
           if (sql.includes("SELECT total_mec_base_units, version")) return { total_mec_base_units: total, version };
-          if (sql.includes("JOIN mec_usdt_receipt_totals")) return { status: orderStatus, total_mec_base_units: total };
+          if (sql.includes("JOIN mec_usdt_receipt_totals")) return {
+            status: orderStatus, expected_total_mec_base_units: amount,
+            total_mec_base_units: total
+          };
           throw new Error("Unexpected SELECT: " + sql);
         },
         async run() {
