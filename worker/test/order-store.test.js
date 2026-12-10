@@ -51,7 +51,7 @@ function fakeDb({ throwUniqueOnIncoming = false } = {}) {
             if (!row || !total || total.version !== expectedVersion) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
             if (!["MENUNGGU_PEMBAYARAN", "MENUNGGU_VERIFIKASI", "JUMLAH_KURANG"].includes(row.status)) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
             if (row.expected_me_sender_address.toLowerCase() !== sender.toLowerCase()) throw new Error("RECEIPT_TOTAL_VERSION_CONFLICT_OR_ORDER_NOT_ELIGIBLE");
-            transfers.set(hash, { order_id: id, amount_mec_base_units: amount, sender, recipient, denom, network, height, verifiedAt });
+            transfers.set(hash, { order_id: id, amount_mec_base_units: amount, sender, recipient, denom, network_id: network, height, verified_at: verifiedAt });
             total.total_mec_base_units = totalAfter;
             total.version++;
             if (!row.incoming_mec_tx_hash) {
@@ -165,6 +165,33 @@ test("incoming MEC transfer is recorded once and keeps cumulative underpayment s
   const replay = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
     actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:01:00.000Z"
+  });
+  assert.equal(replay.idempotentReplay, true);
+  assert.equal(replay.cumulativeMecBaseUnits, "1000000");
+});
+
+test("incoming MEC TxHash replay rejects altered immutable evidence", async () => {
+  const db = fakeDb();
+  await createOrderOnce(db, order, "checkout-key-replay-evidence");
+  const original = {
+    orderId: order.orderId, txHash: "c".repeat(64), sender: order.expectedMeSenderAddress,
+    actualMecBaseUnits: "1000000", height: "12345",
+    verifiedAt: "2026-12-10T01:00:00.000Z"
+  };
+  await recordIncomingTransfer(db, original);
+
+  await assert.rejects(recordIncomingTransfer(db, {
+    ...original, actualMecBaseUnits: "1000001"
+  }), /INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH/);
+  await assert.rejects(recordIncomingTransfer(db, {
+    ...original, sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
+  }), /INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH/);
+  await assert.rejects(recordIncomingTransfer(db, {
+    ...original, height: "12346"
+  }), /INCOMING_MEC_TX_HASH_REPLAY_EVIDENCE_MISMATCH/);
+
+  const replay = await recordIncomingTransfer(db, {
+    ...original, verifiedAt: "2026-12-10T01:05:00.000Z"
   });
   assert.equal(replay.idempotentReplay, true);
   assert.equal(replay.cumulativeMecBaseUnits, "1000000");
