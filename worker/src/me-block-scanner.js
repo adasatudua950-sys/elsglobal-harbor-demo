@@ -111,7 +111,8 @@ export async function scanMeMainnetBlocks({
   now = () => new Date().toISOString(),
   fetchImpl = fetch,
   verifyTransfer = verifyMeHubTransfer,
-  recordTransfer = recordIncomingTransfer
+  recordTransfer = recordIncomingTransfer,
+  dryRun = false
 }) {
   requireDb(db);
   if (!Number.isInteger(maxBlocks) || maxBlocks < 1 || maxBlocks > 100) {
@@ -131,7 +132,14 @@ export async function scanMeMainnetBlocks({
   let processedBlocks = 0;
   let recordedTransfers = 0;
   let queuedForReview = 0;
+  let eligibleTransfers = 0;
   let lastProcessedHeight = start.toString();
+
+  if (typeof dryRun !== "boolean") throw new TypeError("ME_BLOCK_SCAN_DRY_RUN_MUST_BE_BOOLEAN");
+  const noteForReview = async (candidate, reason) => {
+    if (dryRun) { queuedForReview++; return; }
+    await noteForReview(candidate, reason);
+  };
 
   for (let height = start + 1n; height <= stop; height += 1n) {
     const heightText = height.toString();
@@ -143,7 +151,7 @@ export async function scanMeMainnetBlocks({
       expectedDenom: "umec"
     });
     for (const item of extracted.reviewItems) {
-      if (await queueForReview(db, item, item.reviewReason, now())) queuedForReview++;
+      await noteForReview(item, item.reviewReason);
     }
 
     for (const candidate of extracted.candidates) {
@@ -166,7 +174,7 @@ export async function scanMeMainnetBlocks({
       }
 
       if (String(verification.height) !== heightText) {
-        if (await queueForReview(db, candidate, "TRANSACTION_FAILED_OR_MALFORMED", now())) queuedForReview++;
+        await noteForReview(candidate, "TRANSACTION_FAILED_OR_MALFORMED");
         continue;
       }
 
@@ -185,15 +193,17 @@ export async function scanMeMainnetBlocks({
         `).bind(verification.sender, ...ELIGIBLE_ORDER_STATUSES).all();
         const orders = matches.results || [];
         if (orders.length === 0) {
-          if (await queueForReview(db, candidate, "NO_MATCHING_ORDER", now())) queuedForReview++;
+          await noteForReview(candidate, "NO_MATCHING_ORDER");
           continue;
         }
         if (orders.length > 1) {
-          if (await queueForReview(db, candidate, "MULTIPLE_MATCHING_ORDERS", now())) queuedForReview++;
+          await noteForReview(candidate, "MULTIPLE_MATCHING_ORDERS");
           continue;
         }
         orderId = orders[0].order_id;
       }
+
+      if (dryRun) { eligibleTransfers++; continue; }
 
       // Deliberately let ledger/database errors abort this run. The cursor stays
       // put and a replay is safe because recordIncomingTransfer is TxHash-idempotent.
@@ -213,17 +223,19 @@ export async function scanMeMainnetBlocks({
 
     // This is intentionally the last write for a block. A crash before it
     // causes a replay; prior ledger rows and review rows are idempotent.
-    await advanceCursorOneHeight(db, lastProcessedHeight, heightText, now());
+    if (!dryRun) await advanceCursorOneHeight(db, lastProcessedHeight, heightText, now());
     lastProcessedHeight = heightText;
     processedBlocks++;
   }
 
   return {
     ready: true,
+    dryRun,
     latestHeight: latest.toString(),
     lastProcessedHeight,
     processedBlocks,
     recordedTransfers,
+    eligibleTransfers,
     queuedForReview
   };
 }
