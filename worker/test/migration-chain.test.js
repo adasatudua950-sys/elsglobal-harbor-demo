@@ -65,31 +65,31 @@ test("all migrations apply in order and cumulative transfers drive the order sta
       hash: "A".repeat(64), amount: "60", totalAfter: "60", version: 0, height: 1
     });
     assert.equal(first.changes, 1);
-    assert.deepEqual(
+    assert.equal(
       db.prepare("SELECT status FROM mec_usdt_orders WHERE order_id = ?")
-        .get("ORDER-FULL-CHAIN"),
-      { status: "JUMLAH_KURANG" }
+        .get("ORDER-FULL-CHAIN").status,
+      "JUMLAH_KURANG"
     );
-    assert.deepEqual(
-      db.prepare("SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?")
-        .get("ORDER-FULL-CHAIN"),
-      { total_mec_base_units: "60", version: 1 }
-    );
+    const firstTotal = db.prepare(
+      "SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?"
+    ).get("ORDER-FULL-CHAIN");
+    assert.equal(firstTotal.total_mec_base_units, "60");
+    assert.equal(firstTotal.version, 1);
 
     const second = insertTransfer(db, {
       hash: "B".repeat(64), amount: "90", totalAfter: "150", version: 1, height: 2
     });
     assert.equal(second.changes, 1);
-    assert.deepEqual(
-      db.prepare("SELECT status, actual_mec_base_units FROM mec_usdt_orders WHERE order_id = ?")
-        .get("ORDER-FULL-CHAIN"),
-      { status: "TERVERIFIKASI", actual_mec_base_units: "60" }
-    );
-    assert.deepEqual(
-      db.prepare("SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?")
-        .get("ORDER-FULL-CHAIN"),
-      { total_mec_base_units: "150", version: 2 }
-    );
+    const finalOrder = db.prepare(
+      "SELECT status, actual_mec_base_units FROM mec_usdt_orders WHERE order_id = ?"
+    ).get("ORDER-FULL-CHAIN");
+    assert.equal(finalOrder.status, "TERVERIFIKASI");
+    assert.equal(finalOrder.actual_mec_base_units, "60");
+    const finalTotal = db.prepare(
+      "SELECT total_mec_base_units, version FROM mec_usdt_receipt_totals WHERE order_id = ?"
+    ).get("ORDER-FULL-CHAIN");
+    assert.equal(finalTotal.total_mec_base_units, "150");
+    assert.equal(finalTotal.version, 2);
     assert.equal(
       db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_incoming_transfers WHERE order_id = ?")
         .get("ORDER-FULL-CHAIN").count,
