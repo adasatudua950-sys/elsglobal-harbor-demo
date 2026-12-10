@@ -102,7 +102,7 @@ async function inspectD1(db) {
     const payoutRecipientReady = (columns.results || []).some(column => column.name === "payout_recipient_address");
     const mecSenderReady = (columns.results || []).some(column => column.name === "expected_me_sender_address");
     const triggerRows = await db.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       "mec_usdt_orders_initial_state_only",
       "mec_usdt_orders_valid_status_transition",
@@ -113,7 +113,11 @@ async function inspectD1(db) {
       "mec_usdt_orders_amounts_canonical_update",
       "mec_usdt_orders_create_receipt_total",
       "mec_usdt_incoming_transfers_validate_insert",
-      "mec_usdt_incoming_transfers_apply_insert"
+      "mec_usdt_incoming_transfers_apply_insert",
+      "mec_usdt_incoming_transfers_immutable_update",
+      "mec_usdt_incoming_transfers_immutable_delete",
+      "mec_usdt_receipt_totals_update_guard",
+      "mec_usdt_receipt_totals_immutable_delete"
     ).all();
     const triggerNames = new Set((triggerRows.results || []).map(row => row.name));
     const stateTriggers = [
@@ -130,7 +134,11 @@ async function inspectD1(db) {
     const cumulativeTriggers = [
       "mec_usdt_orders_create_receipt_total",
       "mec_usdt_incoming_transfers_validate_insert",
-      "mec_usdt_incoming_transfers_apply_insert"
+      "mec_usdt_incoming_transfers_apply_insert",
+      "mec_usdt_incoming_transfers_immutable_update",
+      "mec_usdt_incoming_transfers_immutable_delete",
+      "mec_usdt_receipt_totals_update_guard",
+      "mec_usdt_receipt_totals_immutable_delete"
     ];
     const orderStateMachineReady = stateTriggers.every(name => triggerNames.has(name));
     const orderAmountFormatReady = amountTriggers.every(name => triggerNames.has(name));
