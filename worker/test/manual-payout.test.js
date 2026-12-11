@@ -81,7 +81,7 @@ function makeDb() {
             return { meta: { changes: 1 } };
           }
           if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("payout_confirmed_at = ?")) {
-            if (state.status !== "PAYOUT_DIPROSES" || state.txHash !== values[2] || state.txHash !== values[3]) {
+            if (state.status !== "PAYOUT_DIPROSES" || values[2] !== orderId || state.txHash !== values[3]) {
               return { meta: { changes: 0 } };
             }
             state.confirmedAt = values[0];
