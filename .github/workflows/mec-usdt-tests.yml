@@ -5,6 +5,7 @@ on:
     branches:
       - feature/mec-usdt-worker
       - feature/mec-mainnet-block-monitor
+      - feature/manual-metamask-payout
     paths:
       - "worker/**"
       - ".github/workflows/mec-usdt-tests.yml"
