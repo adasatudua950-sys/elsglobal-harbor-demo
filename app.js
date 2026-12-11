@@ -1847,10 +1847,11 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr || rawStr === "-") return "";
 
-  // Ambil komponen MEC, bukan coin lain dalam daftar multi-denom.
-  const parts = rawStr.split(",");
-  let targetPart = parts.find((p) => /(?:a|u|m)?mec/i.test(p)) || parts[0] || rawStr;
-  let tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
+  // Ambil nominal MEC utuh. Jangan split koma lebih dulu karena koma
+  // juga dapat menjadi pemisah ribuan atau desimal pada nominal.
+  const coinParts = rawStr.match(/[+-]?\d[\d.,]*(?:e[+-]?\d+)?\s*(?:amec|umec|mmec|mec)\b/ig);
+  const targetPart = coinParts?.[0] || rawStr;
+  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
