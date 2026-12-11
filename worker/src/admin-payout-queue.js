@@ -7,20 +7,22 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-function authorized(request, token) {
-  if (typeof token !== "string" || token.length < 32) return false;
+function authorized(request, ...tokens) {
   const supplied = request.headers.get("authorization") || "";
-  const expected = `Bearer ${token}`;
-  let diff = supplied.length ^ expected.length;
-  const length = Math.max(supplied.length, expected.length);
-  for (let i = 0; i < length; i += 1) {
-    diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
-  }
-  return diff === 0;
+  return tokens.some((token) => {
+    if (typeof token !== "string" || token.length < 32) return false;
+    const expected = `Bearer ${token}`;
+    let diff = supplied.length ^ expected.length;
+    const length = Math.max(supplied.length, expected.length);
+    for (let i = 0; i < length; i += 1) {
+      diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+    }
+    return diff === 0;
+  });
 }
 
 export async function handleAdminPayoutQueue(request, env) {
-  if (!authorized(request, env.PAYOUT_ADMIN_TOKEN)) {
+  if (!authorized(request, env.SHEETS_PAYOUT_ADMIN_TOKEN, env.PAYOUT_ADMIN_TOKEN)) {
     return json({ error: "unauthorized" }, 401);
   }
   if (!env.DB || typeof env.DB.prepare !== "function") {
