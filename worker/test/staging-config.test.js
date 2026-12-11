@@ -12,7 +12,7 @@ test("staging template is isolated and cannot silently target production D1", as
   assert.match(config, /database_id = "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID"/);
   assert.doesNotMatch(config, new RegExp(productionDatabaseId));
   assert.match(config, /ME_BLOCK_SCAN_ENABLED = "false"/);
-  assert.match(config, /crons = \\["\\* \\* \\* \\* \\*"\\]/);
+  assert.match(config, /crons = \["\* \* \* \* \*"\]/);
   assert.match(config, /migrations_dir = "migrations"/);
 });
 
