@@ -170,6 +170,40 @@ test("manual payout endpoint can re-verify the same stored TxHash while payout i
   assert.equal(state.txHash, txHash);
 });
 
+test("manual payout endpoint rejects a different TxHash for an in-progress payout", async () => {
+  const { DB, state } = makeDb({
+    status: "PAYOUT_DIPROSES",
+    txHash,
+    amount
+  });
+  const differentHash = "0x" + "c".repeat(64);
+  const response = await worker.fetch(payoutRequest({ txHash: differentHash }), {
+    DB, PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
+    BSC_FETCH: async () => { throw new Error("RPC must not be called for a conflicting hash"); }
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "payout_tx_hash_conflict");
+  assert.equal(state.status, "PAYOUT_DIPROSES");
+  assert.equal(state.txHash, txHash);
+});
+
+test("manual payout endpoint rejects a different TxHash after an order is complete", async () => {
+  const { DB, state } = makeDb({
+    status: "SELESAI",
+    txHash,
+    amount
+  });
+  const differentHash = "0x" + "c".repeat(64);
+  const response = await worker.fetch(payoutRequest({ txHash: differentHash }), {
+    DB, PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
+    BSC_FETCH: async () => { throw new Error("RPC must not be called for a conflicting hash"); }
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "payout_tx_hash_conflict");
+  assert.equal(state.status, "SELESAI");
+  assert.equal(state.txHash, txHash);
+});
+
 test("manual payout endpoint never records a transaction with an incorrect transfer event", async () => {
   const { DB, state } = makeDb();
   const badFetch = async (_url, options) => {
