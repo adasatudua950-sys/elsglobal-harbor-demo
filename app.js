@@ -633,6 +633,7 @@ let connectedAccount = null;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
+let isProcessingPayment = false; // Mencegah satu klik memproses order lebih dari sekali
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
@@ -2319,14 +2320,6 @@ function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto 
   });
 
   syncTxStateToInputs(hashVal, isAuto);
-  sendIncomingTxToGoogleSheets({
-    txHash: hashVal,
-    sender: transferItem.sender || "",
-    recipient: transferItem.recipient || "",
-    amountMec: transferItem.amountMec || "",
-    isFaucet: Boolean(transferItem.isFaucet),
-    network: netScope
-  });
 }
 
 async function pollIncomingTxInBackground() {
@@ -3745,8 +3738,47 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
   };
 }
 
-// Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
+// Pengunci sinkron: dipasang sebelum proses async/await pertama.
+// Ini mencegah klik ganda membuat dua Order ID dan dua POST ke Google Sheets.
 async function processPayment() {
+  if (isProcessingPayment) {
+    console.warn("[ElsGlobal] Pengiriman transaksi sedang berlangsung; klik tambahan diabaikan.");
+    return;
+  }
+
+  isProcessingPayment = true;
+  const payBtn = document.getElementById("payBtn");
+  const getDefaultPayLabel = () => activePaymentMethod === "web3"
+    ? (isMainnetModeGlobal() ? t("payBtnMainnet") : t("payBtnTestnet"))
+    : t("payBtnDefault");
+
+  if (payBtn) {
+    payBtn.disabled = true;
+    payBtn.textContent = t("verifyingHashBtn");
+  }
+
+  try {
+    await processPaymentOnce();
+  } catch (err) {
+    console.error("[ElsGlobal] Gagal memproses transaksi:", err);
+    showElsAlert(
+      currentLang === "en" ? "Transaction Processing Error" : "Kesalahan Memproses Transaksi",
+      currentLang === "en"
+        ? "The transaction could not be processed. Please check the order history before trying again."
+        : "Transaksi belum dapat diproses. Periksa riwayat pesanan terlebih dahulu sebelum mencoba kembali.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+  } finally {
+    isProcessingPayment = false;
+    if (payBtn) {
+      payBtn.disabled = false;
+      payBtn.textContent = getDefaultPayLabel();
+    }
+  }
+}
+
+// Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
+async function processPaymentOnce() {
   const customerInputEl = document.getElementById("customerId");
   let customerId = (customerInputEl?.value || "").trim();
   const sym = getTokenSymbol();
