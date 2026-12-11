@@ -81,3 +81,23 @@ Example response shape:
 - The token contract configured by the Worker is Binance-Peg BSC-USD (commonly displayed as USDT), not native Tether USDt. The recipient must support this exact BSC contract.
 - This code change alone does not deploy the Worker, configure secrets, enable live MEC verification, or authorize a real transfer.
 - Do not use the endpoint until the new tests pass, staging deployment is reviewed, and the operator has completed a controlled small-value transaction to an ElsGlobal-controlled address.
+
+
+## Cloudflare Access admin console
+
+The visual operator page is served at `/admin/payouts`. It is deliberately fail-closed: the Worker requires a valid Cloudflare Access JWT before serving the page or proxying either admin action. The browser never receives `PAYOUT_ADMIN_TOKEN`; the Worker adds that secret only to its internal request to the existing payout handlers.
+
+Before deploying this console:
+
+1. Attach the Worker to a dedicated HTTPS hostname in Cloudflare Workers & Pages (a custom domain or route). Do not publish the console on the public Olshop storefront path.
+2. In Cloudflare Zero Trust, create a **Self-hosted** Access application for that exact hostname and the path `/admin/*` plus `/v1/admin/console/*`. Add an Allow policy for only the intended ElsGlobal operator identity (for example, the operator's exact email). Do not use an Everyone policy.
+3. From the Access application, copy its **Application Audience (AUD) Tag**. Set Worker variable `ADMIN_ACCESS_AUD` to that exact value.
+4. Set Worker variable `ADMIN_ACCESS_TEAM_DOMAIN` to the Access team domain only, for example `your-team.cloudflareaccess.com` (no scheme and no path).
+5. Keep `PAYOUT_ADMIN_TOKEN` configured as a Worker secret. Never put it in the Access app, page HTML, browser storage, or a client-side request.
+6. Test the page while signed out (must be denied), then signed in with the allowed operator (page and queue should load). Test with a non-allowed identity (must be denied).
+
+The Access application must cover both page and console API paths on the same hostname. The Worker independently verifies the JWT signature, issuer, audience, and time claims; merely knowing the page URL is not sufficient. If the Access variables are absent or invalid, the console remains unavailable.
+
+The console displays up to 50 oldest eligible orders. It formats the 18-decimal USDT base-unit integer exactly (without floating-point rounding). For an order in `PAYOUT_DIPROSES`, it displays the already-recorded TxHash and does not offer a second payout submission button. The page itself never initiates a blockchain transfer.
+
+This implementation does not create the Cloudflare Access application, bind a custom hostname, set the two Access variables, deploy the Worker, or enable payouts. Those are separate operator-controlled configuration/deployment steps.
