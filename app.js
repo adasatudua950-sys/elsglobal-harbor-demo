@@ -1882,7 +1882,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
 
   let unitScale = 0;
   if (unitToken === "amec") unitScale = 18;
-  else if (unitToken === "umec") unitScale = 6;
+  else if (unitToken === "umec") unitScale = 8;
   else if (unitToken === "mmec") unitScale = 3;
   else if (!unitToken && fraction.length === 0) {
     // Kompatibilitas data lama yang menyimpan angka integer atomik tanpa denom.
