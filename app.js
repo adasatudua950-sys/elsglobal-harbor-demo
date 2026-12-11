@@ -1009,7 +1009,7 @@ function calculateMecFromIdr(baseIdr, mecIdrRate, bufferRate) {
     displayPriceIdr,
     effectiveIdr,
     bufferIdr: Math.max(0, effectiveIdr - displayPriceIdr),
-    mecAmount: Number(mecAmount.toFixed(4)).toString()
+    mecAmount: Number(mecAmount.toFixed(6)).toString()
   };
 }
 
