@@ -1,6 +1,10 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
+import { handleManualPayoutConfirmation } from "./manual-payout.js";
+import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
+import { handleAdminOrders } from "./admin-orders.js";
+import { handleAdminConsole } from "./admin-console.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
@@ -486,6 +490,8 @@ const worker = {
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
+    const adminConsoleResponse = await handleAdminConsole(request, env);
+    if (adminConsoleResponse) return adminConsoleResponse;
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
@@ -784,6 +790,17 @@ const worker = {
         return json({ error: "order_creation_failed" }, 503);
       }
     }
+    if (request.method === "GET" && url.pathname === "/v1/admin/orders") {
+      return handleAdminOrders(request, env);
+    }
+    if (request.method === "GET" && url.pathname === "/v1/admin/payout-queue") {
+      return handleAdminPayoutQueue(request, env);
+    }
+    const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
+    if (request.method === "POST" && manualPayoutMatch) {
+      return handleManualPayoutConfirmation(request, env, manualPayoutMatch[1]);
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };
