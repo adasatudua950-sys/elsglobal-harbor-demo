@@ -89,6 +89,19 @@ const load = async () => {
         const btn=node("button","Input TxHash","primary rowbtn");btn.type="button";btn.addEventListener("click",()=>openPayout(order));e.append(btn);
       }else{
         e.append(node("div","TxHash tersimpan","muted"),node("div",order.payoutTxHash||"—","mono"));
+        if(order.status==="PAYOUT_DIPROSES" && order.payoutTxHash){
+          const retry=node("button","Verifikasi ulang","secondary rowbtn");retry.type="button";
+          retry.addEventListener("click",async()=>{
+            retry.disabled=true;say("Memeriksa ulang TxHash yang sama untuk order "+order.orderId+"…");
+            try{
+              const result=await api("/v1/admin/console/orders/"+encodeURIComponent(order.orderId)+"/confirm-payout",{method:"POST",body:JSON.stringify({txHash:order.payoutTxHash})});
+              say(result.status==="SELESAI"?"Pembayaran terverifikasi. Order "+order.orderId+" selesai.":"Respons diterima; periksa kembali status order.","success");
+              await load();
+            }catch(err){say("Verifikasi belum selesai: "+err.message+". Jangan kirim transfer kedua; gunakan TxHash yang sama untuk pemeriksaan ulang.","error");}
+            finally{retry.disabled=false;}
+          });
+          e.append(retry);
+        }
       }
       tr.append(a,b,c,d,e);tbody.append(tr);
     }
