@@ -11,7 +11,7 @@ import { handleManualPayoutConfirmation } from "./manual-payout.js";
 let cachedJwks = null;
 let cachedJwksAt = 0;
 
-const html = String.raw\`<!doctype html>
+const html = String.raw`<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -118,7 +118,7 @@ $("payoutForm").addEventListener("submit",async(event)=>{
 load();
 })();
 </script>
-</body></html>\`;
+</body></html>`;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: {
