@@ -71,7 +71,7 @@ function makeDb() {
           throw new Error("Unexpected D1 first query: " + sql);
         },
         async run() {
-          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("payout_usdt_tx_hash = ?")) {
+          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_usdt_tx_hash = ?")) {
             if (state.status !== "TERVERIFIKASI" || state.txHash !== null || values[4] !== orderId || values[5] !== amount) {
               return { meta: { changes: 0 } };
             }
@@ -80,7 +80,7 @@ function makeDb() {
             state.status = "PAYOUT_DIPROSES";
             return { meta: { changes: 1 } };
           }
-          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("payout_confirmed_at = ?")) {
+          if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_confirmed_at = ?")) {
             if (state.status !== "PAYOUT_DIPROSES" || values[2] !== orderId || state.txHash !== values[3]) {
               return { meta: { changes: 0 } };
             }
