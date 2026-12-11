@@ -1009,7 +1009,7 @@ function calculateMecFromIdr(baseIdr, mecIdrRate, bufferRate) {
     displayPriceIdr,
     effectiveIdr,
     bufferIdr: Math.max(0, effectiveIdr - displayPriceIdr),
-    mecAmount: Number(mecAmount.toFixed(4)).toString()
+    mecAmount: Number(mecAmount.toFixed(6)).toString()
   };
 }
 
@@ -1847,15 +1847,17 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr || rawStr === "-") return "";
 
-  const parts = rawStr.split(",");
-  const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
-
+  // Ambil nominal MEC utuh. Jangan split koma lebih dulu karena koma
+  // juga dapat menjadi pemisah ribuan atau desimal pada nominal.
+  const coinParts = rawStr.match(/[+-]?\d[\d.,]*(?:e[+-]?\d+)?\s*(?:amec|umec|mmec|mec)\b/ig);
+  const targetPart = coinParts?.[0] || rawStr;
   const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
   const unitToken = (tokenMatch[2] || "").toLowerCase();
 
+  // Normalisasi pemisah ribuan/desimal tanpa mengubah nilai numeriknya.
   if (!/e[+-]?\d+$/i.test(rawNumToken)) {
     const lastComma = rawNumToken.lastIndexOf(",");
     const lastDot = rawNumToken.lastIndexOf(".");
@@ -1864,32 +1866,59 @@ function parseNormalizedMecUnit(rawAmountStr) {
         ? rawNumToken.replace(/,/g, "")
         : rawNumToken.replace(/\./g, "").replace(",", ".");
     } else if (lastComma !== -1) {
-      rawNumToken = rawNumToken.replace(",", ".");
+      rawNumToken = /^\d{1,3}(,\d{3})+$/.test(rawNumToken)
+        ? rawNumToken.replace(/,/g, "")
+        : rawNumToken.replace(",", ".");
     }
   }
 
-  let num = Number(rawNumToken);
-  if (!Number.isFinite(num) || num <= 0) return "";
+  const numericMatch = rawNumToken.match(/^([+]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if (!numericMatch) return "";
 
-  if (unitToken === "amec") {
-    num = num / 1e18;
-  } else if (unitToken === "umec") {
-    num = num / 1e6;
-  } else if (unitToken === "mmec") {
-    num = num / 1e3;
+  const whole = numericMatch[2] || "0";
+  const fraction = numericMatch[3] || "";
+  const exponent = Number(numericMatch[4] || 0);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return "";
+
+  let unitScale = 0;
+  if (unitToken === "amec") unitScale = 18;
+  else if (unitToken === "umec") unitScale = 6;
+  else if (unitToken === "mmec") unitScale = 3;
+  else if (!unitToken && fraction.length === 0) {
+    // Kompatibilitas data lama yang menyimpan angka integer atomik tanpa denom.
+    const integerValue = BigInt(whole);
+    if (integerValue >= 10000000000n) unitScale = 18;
+    else if (integerValue >= 10000n) unitScale = 6;
+  }
+
+  const digitsText = (whole + fraction).replace(/^0+(?=\d)/, "");
+  let digits;
+  try {
+    digits = BigInt(digitsText || "0");
+  } catch (e) {
+    return "";
+  }
+  if (digits <= 0n) return "";
+
+  const decimalPlaces = fraction.length - exponent + unitScale;
+  let result;
+  if (decimalPlaces <= 0) {
+    result = (digits * (10n ** BigInt(-decimalPlaces))).toString();
   } else {
-    if (num >= 1e10) {
-      num = num / 1e18;
-    } else if (num >= 1e4) {
-      num = num / 1e6;
+    let digitString = digits.toString();
+    if (digitString.length <= decimalPlaces) {
+      digitString = "0".repeat(decimalPlaces - digitString.length + 1) + digitString;
     }
+    const splitAt = digitString.length - decimalPlaces;
+    result = digitString.slice(0, splitAt) + "." + digitString.slice(splitAt);
   }
 
-  // Nilai dari blockchain sudah dinormalisasi ke satuan MEC di atas.
-  // Jangan dibagi 100 lagi agar nominal on-chain tetap sama pada beranda dan Google Sheets.
-  return Number(num.toFixed(6)).toString();
+  // String desimal dipertahankan; tidak dibulatkan melalui Number/toFixed.
+  result = result.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  result = result.replace(/^0+(?=\d)/, "");
+  if (result.startsWith(".")) result = "0" + result;
+  return result || "";
 }
-
 function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
@@ -2158,11 +2187,20 @@ async function syncActualSentMecFromInput(rawHash) {
     setUnifiedTxState({ actualMecAmount: "" });
     return "";
   }
+
+  const isStillCurrentHash = () =>
+    normalizeTxHashInput(getResolvedTxHash()) === clean;
+
   const { isMainnet } = getActiveTxNetworkContext();
   let actualVal = await resolveActualSentMecForHash(clean, isMainnet);
+  if (!isStillCurrentHash()) return "";
+
   if (!actualVal) {
     actualVal = await lookupIncomingMecFromSheetByHash(clean, isMainnet);
   }
+  // Hasil fetch lama tidak boleh menimpa nominal Tx Hash yang baru dipilih.
+  if (!isStillCurrentHash()) return "";
+
   setUnifiedTxState({ actualMecAmount: actualVal || "" });
   return actualVal || "";
 }
