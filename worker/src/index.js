@@ -3,6 +3,7 @@ import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
+import { handleAdminOrders } from "./admin-orders.js";
 import { handleAdminConsole } from "./admin-console.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
@@ -788,6 +789,9 @@ const worker = {
         }
         return json({ error: "order_creation_failed" }, 503);
       }
+    }
+    if (request.method === "GET" && url.pathname === "/v1/admin/orders") {
+      return handleAdminOrders(request, env);
     }
     if (request.method === "GET" && url.pathname === "/v1/admin/payout-queue") {
       return handleAdminPayoutQueue(request, env);
