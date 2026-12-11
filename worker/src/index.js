@@ -1,6 +1,7 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
+import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
@@ -784,6 +785,11 @@ const worker = {
         return json({ error: "order_creation_failed" }, 503);
       }
     }
+    const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
+    if (request.method === "POST" && manualPayoutMatch) {
+      return handleManualPayoutConfirmation(request, env, manualPayoutMatch[1]);
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };
