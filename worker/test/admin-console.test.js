@@ -29,6 +29,7 @@ test("admin page is served only after Access verification and never contains the
   assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
   assert.match(body, /Antrean pembayaran USDT/);
   assert.match(body, /MetaMask/);
+  assert.match(body, /Verifikasi ulang/);
   assert.doesNotMatch(body, new RegExp(token));
   assert.doesNotMatch(body, /PAYOUT_ADMIN_TOKEN/);
 });
