@@ -39,12 +39,13 @@ function rpcFetch() {
   };
 }
 
-function makeDb() {
+function makeDb(initialState = {}) {
   const state = {
     status: "TERVERIFIKASI",
     txHash: null,
     amount: null,
-    confirmedAt: null
+    confirmedAt: null,
+    ...initialState
   };
   const DB = {
     prepare(sql) {
@@ -148,6 +149,25 @@ test("manual payout endpoint confirms a matching MetaMask transfer and is idempo
   assert.equal(replay.status, 200);
   assert.equal(replayBody.confirmed, true);
   assert.equal(replayBody.idempotentReplay, true);
+});
+
+test("manual payout endpoint can re-verify the same stored TxHash while payout is in progress", async () => {
+  const { DB, state } = makeDb({
+    status: "PAYOUT_DIPROSES",
+    txHash,
+    amount
+  });
+  const response = await worker.fetch(payoutRequest({ txHash }), {
+    DB, PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
+    BSC_FETCH: rpcFetch()
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.confirmed, true);
+  assert.equal(body.status, "SELESAI");
+  assert.equal(body.txHash, txHash);
+  assert.equal(state.status, "SELESAI");
+  assert.equal(state.txHash, txHash);
 });
 
 test("manual payout endpoint never records a transaction with an incorrect transfer event", async () => {
