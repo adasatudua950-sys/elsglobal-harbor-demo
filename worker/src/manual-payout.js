@@ -15,16 +15,18 @@ function json(body, status = 200) {
   });
 }
 
-function authorized(request, token) {
-  if (typeof token !== "string" || token.length < 32) return false;
+function authorized(request, ...tokens) {
   const supplied = request.headers.get("authorization") || "";
-  const expected = `Bearer ${token}`;
-  let diff = supplied.length ^ expected.length;
-  const length = Math.max(supplied.length, expected.length);
-  for (let i = 0; i < length; i += 1) {
-    diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
-  }
-  return diff === 0;
+  return tokens.some((token) => {
+    if (typeof token !== "string" || token.length < 32) return false;
+    const expected = `Bearer ${token}`;
+    let diff = supplied.length ^ expected.length;
+    const length = Math.max(supplied.length, expected.length);
+    for (let i = 0; i < length; i += 1) {
+      diff |= (supplied.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+    }
+    return diff === 0;
+  });
 }
 
 async function readJsonLimited(request, maxBytes = 2048) {
@@ -58,7 +60,7 @@ async function readJsonLimited(request, maxBytes = 2048) {
  * manually from the pinned treasury in MetaMask.
  */
 export async function handleManualPayoutConfirmation(request, env, orderId) {
-  if (!authorized(request, env.PAYOUT_ADMIN_TOKEN)) {
+  if (!authorized(request, env.SHEETS_PAYOUT_ADMIN_TOKEN, env.PAYOUT_ADMIN_TOKEN)) {
     return json({ error: "unauthorized" }, 401);
   }
   if (!env.DB || typeof env.DB.prepare !== "function") {
