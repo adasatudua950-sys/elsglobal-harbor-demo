@@ -3,6 +3,7 @@ import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
+import { handleAdminConsole } from "./admin-console.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
@@ -488,6 +489,8 @@ const worker = {
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
+    const adminConsoleResponse = await handleAdminConsole(request, env);
+    if (adminConsoleResponse) return adminConsoleResponse;
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
