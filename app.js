@@ -1885,8 +1885,8 @@ function parseNormalizedMecUnit(rawAmountStr) {
     }
   }
 
-  num = num / 100;
-
+  // Nilai dari blockchain sudah dinormalisasi ke satuan MEC di atas.
+  // Jangan dibagi 100 lagi agar nominal on-chain tetap sama pada beranda dan Google Sheets.
   return Number(num.toFixed(6)).toString();
 }
 
