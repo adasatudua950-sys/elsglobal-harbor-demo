@@ -60,7 +60,7 @@ async function readJsonLimited(request, maxBytes = 2048) {
  * manually from the pinned treasury in MetaMask.
  */
 export async function handleManualPayoutConfirmation(request, env, orderId) {
-  if (!authorized(request, env.SHEETS_PAYOUT_ADMIN_TOKEN, env.PAYOUT_ADMIN_TOKEN)) {
+  if (!authorized(request, env.PAYOUT_ADMIN_TOKEN)) {
     return json({ error: "unauthorized" }, 401);
   }
   if (!env.DB || typeof env.DB.prepare !== "function") {
