@@ -2987,8 +2987,9 @@ function updateSummary() {
     toggleRow("rowSumMecIdr", false);
     toggleRow("rowSumSwapNetwork", true);
     toggleRow("rowSumToken", true);
-    toggleRow("rowSumNetworkFee", true);
-    toggleRow("rowSumTotalMec", true);
+    // Keep network fee and total sent in calculations/order data, but hide both rows from the customer summary.
+    toggleRow("rowSumNetworkFee", false);
+    toggleRow("rowSumTotalMec", false);
     toggleRow("rowSumNetStablecoin", true);
 
     const swapDisplayName = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`;
