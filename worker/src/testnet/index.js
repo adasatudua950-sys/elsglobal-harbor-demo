@@ -82,6 +82,21 @@ function validateEnv(env) {
 function providerFor(env) {
   return new JsonRpcProvider(env.TESTNET_RPC_URL);
 }
+function rpcErrorText(error) {
+  return [
+    error?.shortMessage, error?.message, error?.error?.message,
+    error?.info?.message, error?.info?.error?.message,
+    error?.code, error?.error?.code, error?.info?.error?.code
+  ].filter(value => typeof value === "string" || typeof value === "number")
+    .map(String).join(" ");
+}
+function isNonceAlreadyUsed(error) {
+  return error?.code === "NONCE_EXPIRED" ||
+    /nonce too low|nonce has already been used|nonce expired/i.test(rpcErrorText(error));
+}
+function isKnownTransaction(error) {
+  return /already known|known transaction/i.test(rpcErrorText(error));
+}
 async function tokenFor(provider, env) {
   const network = await provider.getNetwork();
   if (network.chainId !== CHAIN_ID) throw new Error("rpc_chain_id_mismatch");
@@ -191,8 +206,7 @@ async function inspectRequest(provider, env, id) {
       const sent = await provider.broadcastTransaction(row.raw_signed_tx);
       if (sent.hash.toLowerCase() !== row.tx_hash.toLowerCase()) throw new Error("signed_transaction_hash_mismatch");
     } catch (error) {
-      const message = String(error && (error.shortMessage || error.message) || "");
-      if (/nonce too low/i.test(message)) {
+      if (isNonceAlreadyUsed(error)) {
         // The signer nonce may have been consumed by a replacement or by this
         // transaction while the RPC receipt index is lagging. Never call this
         // a failed payout; stop automatic rebroadcast and require reconciliation.
@@ -204,7 +218,7 @@ async function inspectRequest(provider, env, id) {
           return terminalResponse(env, id, "REVIEW", row.tx_hash,
             "signer_nonce_consumed_without_matching_receipt");
         }
-      } else if (!/already known|known transaction/i.test(message)) {
+      } else if (!isKnownTransaction(error)) {
         return json({ requestId: id, status: row.status, txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
       }
     }
