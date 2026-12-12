@@ -70,7 +70,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
     "terminal requests must return before the recovery rebroadcast path");
   assert.doesNotMatch(source, /raw_signed_tx\s*:/, "API responses must not expose stored signed transaction bytes");
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
-  assert.match(source, /request_id_payload_conflict/);\n  assert.match(source, /validPayoutRequestId\(input\.requestId\)/);
+  assert.match(source, /request_id_payload_conflict/);
+  assert.match(source, /validPayoutRequestId\(input\.requestId\)/);
   assert.match(source, /BigInt\(prior\.amount_base_units\) !== requestedAmount/);
   assert.match(source, /VALUES \(\?, \?, \?, 'PREPARING', \?, \?\)/);
   assert.match(source, /requestedAmount\.toString\(\), now, now/);
