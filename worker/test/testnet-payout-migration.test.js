@@ -53,3 +53,36 @@ test("migration 0002 fails safely when multiple historical REVIEW rows need reco
     db.close();
   }
 });
+
+
+test("migration 0002 fails safely when REVIEW coexists with a legacy active payout", () => {
+  const { db, insert } = makeDb();
+  try {
+    insert.run("ACTIVE-REQUEST-00001", "0x1111111111111111111111111111111111111111", "PREPARING");
+    insert.run("REVIEW-REQUEST-0001", "0x2222222222222222222222222222222222222222", "REVIEW");
+    assert.throws(() => db.exec(reviewGuard), /UNIQUE constraint failed/);
+    const indexes = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name);
+    assert.ok(indexes.includes("idx_one_active_testnet_payout"),
+      "legacy lock remains intact if REVIEW conflicts with an active payout");
+    assert.ok(!indexes.includes("idx_one_unresolved_testnet_payout"));
+  } finally {
+    db.close();
+  }
+});
+
+test("migration 0002 releases the lock only after REVIEW is reconciled to a terminal state", () => {
+  const { db, insert } = makeDb();
+  try {
+    db.exec(reviewGuard);
+    insert.run("REVIEW-REQUEST-0001", "0x1111111111111111111111111111111111111111", "REVIEW");
+    db.prepare("UPDATE testnet_payout_requests SET status = 'CONFIRMED' WHERE request_id = ? AND status = 'REVIEW'")
+      .run("REVIEW-REQUEST-0001");
+    insert.run("NEW-REQUEST-0000001", "0x2222222222222222222222222222222222222222", "PREPARING");
+    const indexes = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name);
+    assert.ok(indexes.includes("idx_one_unresolved_testnet_payout"));
+    assert.ok(!indexes.includes("idx_one_active_testnet_payout"));
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM testnet_payout_requests WHERE status IN ('PREPARING','SIGNED','SUBMITTED','REVIEW')").get().count, 1);
+  } finally {
+    db.close();
+  }
+});
