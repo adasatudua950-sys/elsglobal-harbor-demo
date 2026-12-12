@@ -4,7 +4,6 @@ import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
 import { handleAdminOrders } from "./admin-orders.js";
-import { handleAdminConsole } from "./admin-console.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
