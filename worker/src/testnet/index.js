@@ -212,8 +212,17 @@ async function inspectRequest(provider, env, id) {
     return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
       explorerUrl: explorerTx(row.tx_hash), confirmations, requiredConfirmations: MIN_CONFIRMATIONS }, 202);
   }
-  if (Number(receipt.status) !== 1) {
+  // Missing or malformed receipt status is not proof of an EVM revert.
+  if (receipt.status !== 0 && receipt.status !== 1) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "receipt_status_unavailable" }, 202);
+  }
+  if (receipt.status === 0) {
     return terminalResponse(env, id, "FAILED", row.tx_hash, "transaction_reverted");
+  }
+  if (!Array.isArray(receipt.logs)) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "receipt_logs_unavailable" }, 202);
   }
   const recipient = getAddress(row.recipient);
   const amount = BigInt(row.amount_base_units);
