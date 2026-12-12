@@ -11,7 +11,7 @@ const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4
 const topicAddress = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 const amount = 10070000n;
 
-function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash, receiptBlockHash = "0x" + "b".repeat(64), transactionBlockHash = "0x" + "b".repeat(64), canonicalBlockHash = receiptBlockHash, canonicalBlockNumber = receiptBlockNumber, receiptBlockNumber = "0x64", transactionBlockNumber = "0x64" } = {}) {
+function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash, receiptBlockHash = "0x" + "b".repeat(64), transactionBlockHash = "0x" + "b".repeat(64), canonicalBlockHash = receiptBlockHash, receiptBlockNumber = "0x64", canonicalBlockNumber = receiptBlockNumber, transactionBlockNumber = "0x64" } = {}) {
   const receipt = {
     transactionHash: txHash,
     status,
