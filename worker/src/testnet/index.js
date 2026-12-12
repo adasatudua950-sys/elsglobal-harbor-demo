@@ -124,7 +124,7 @@ async function updateRequest(db, id, status, txHash = null, raw = null, error = 
     SUBMITTED: ["SIGNED", "SUBMITTED"],
     CONFIRMED: ["SIGNED", "SUBMITTED"],
     FAILED: ["PREPARING", "SIGNED", "SUBMITTED"],
-    REVIEW: ["SIGNED", "SUBMITTED"]
+    REVIEW: ["PREPARING", "SIGNED", "SUBMITTED"]
   }[status];
   if (!allowedFrom) throw new Error("payout_status_transition_invalid");
   const slots = allowedFrom.map(() => "?").join(", ");
@@ -171,7 +171,14 @@ async function inspectRequest(provider, env, id) {
     return json({ requestId: id, status: row.status, txHash: row.tx_hash || null,
       explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null });
   }
-  if (!row.tx_hash || !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
+  // A signed/submitted row must contain both the exact signed bytes and hash.
+  // PREPARING may temporarily contain neither while the signer is working;
+  // a partial pair in any active state is inconsistent and must be reconciled.
+  if ( Boolean(row.tx_hash) !== Boolean(row.raw_signed_tx) ||
+      ((row.status === "SIGNED" || row.status === "SUBMITTED") && (!row.tx_hash || !row.raw_signed_tx))) {
+    return terminalResponse(env, id, "REVIEW", row.tx_hash || null, "inconsistent_persisted_transaction_state");
+  }
+  if (!row.tx_hash && !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
   // Validate the persisted signed bytes before any recovery rebroadcast. The
   // database row alone is not sufficient authority to send an arbitrary tx.
   if (!storedSignedTransactionMatches(row, env)) {
