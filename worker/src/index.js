@@ -265,6 +265,17 @@ async function inspectMeTransactionQuery(env) {
   if (typeof restUrl !== "string" || !restUrl.trim()) {
     return { tested: false, reachable: false, reason: "endpoint_not_configured" };
   }
+  let endpoint;
+  try { endpoint = new URL(restUrl); } catch {
+    return { tested: true, reachable: false, reason: "invalid_endpoint_url" };
+  }
+  if (endpoint.protocol !== "https:") {
+    return { tested: true, reachable: false, reason: "https_required" };
+  }
+  if (endpoint.hostname.toLowerCase() !== "hub-api.me-network.me" ||
+      endpoint.username || endpoint.password || endpoint.port) {
+    return { tested: true, reachable: false, reason: "unapproved_me_hub_host" };
+  }
   try {
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
