@@ -72,8 +72,9 @@ credentials.
   block, required confirmations, and an exact ERC-20 `Transfer` event. The
   event must match the configured token, dedicated signer, recipient, amount,
   transaction hash, receipt block hash, and block number; removed or
-  contradictory event metadata cannot confirm a payout. Missing event
-  metadata remains pending (HTTP 202), not successful.
+  contradictory event metadata cannot confirm a payout. Malformed transaction/
+  block hashes and invalid block heights are treated as unavailable proof.
+  Missing event metadata remains pending (HTTP 202), not successful.
 - Follow `TESTNET-DEPLOY-CHECKLIST.md` for read-only D1 preflight, migration
   verification, and deployment stop conditions.
 - GitHub Actions tests and the read-only RPC check do not deploy the Worker or
