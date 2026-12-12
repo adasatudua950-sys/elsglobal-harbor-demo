@@ -37,7 +37,8 @@ test("manual staging migration workflow is gated and hard-pinned away from Produ
   assert.match(workflow, /APPLY-STAGING-ONLY/);
   assert.match(workflow, /refs\/heads\/feature\/manual-metamask-payout/);
   assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
-  assert.doesNotMatch(workflow, new RegExp(productionDatabaseId));
+  assert.doesNotMatch(workflow, new RegExp('database_id = "' + productionDatabaseId + '"'));
+  assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
   assert.match(workflow, /wrangler@4 d1 migrations apply DB --remote --config wrangler\.preview-migrations\.toml/);
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
 });
