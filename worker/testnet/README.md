@@ -59,9 +59,9 @@ The commands above are reference instructions for a separately approved future
 setup; they are not permission to execute them. The current project work is
 limited to GitHub branch review and CI checks. Cloudflare Workers Builds is
 configured with deploy command `none`, so this workflow does not automatically
-deploy this Worker. Do not run the Wrangler migration, set production secrets,
-create or change Cloudflare resources, or run `wrangler deploy` unless the
-owner explicitly approves that specific operational step. No deployment or
+deploy this Worker. Do not run the Wrangler migration, set Worker secrets, create or change
+Cloudflare resources, or run `wrangler deploy` unless the owner explicitly
+approves that specific operational step. No deployment or
 on-chain payout is implied by a passing GitHub Actions run.
 
 ## Operational safety and recovery
