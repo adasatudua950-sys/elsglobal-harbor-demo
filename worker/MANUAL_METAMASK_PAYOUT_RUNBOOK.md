@@ -2,6 +2,15 @@
 
 This flow preserves the existing MetaMask treasury address and does not use a third-party signer.
 
+## Integration status
+
+The Worker currently exposes authenticated JSON endpoints for order history, the read-only payout queue, and manual payout confirmation. These are backend interfaces only:
+- No Google Sheets API client, Apps Script endpoint, or automatic row synchronization is included in this Worker branch.
+- No Telegram Bot API client, bot token, chat configuration, or automatic notification delivery is included in this Worker branch.
+- A trusted backend or Apps Script integration must be implemented and separately configured before Sheets synchronization or Telegram notifications can be considered active.
+
+Do not describe Sheets or Telegram notifications as operational until an end-to-end test proves delivery using staging credentials. Keep all integration credentials in server-side secrets, never in browser code or this repository.
+
 ## What the endpoint does
 
 `POST /v1/admin/orders/{orderId}/confirm-payout` accepts exactly one field:
