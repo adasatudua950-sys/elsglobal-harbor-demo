@@ -272,10 +272,19 @@ async function createPayout(request, env, provider) {
     const raw = await wallet.signTransaction({ chainId: CHAIN_ID, type: 0, nonce, to: details.address,
       data: call.data, value: 0n, gasLimit, gasPrice: feeData.gasPrice });
     const hash = keccak256(raw);
-    await updateRequest(env.DB, input.requestId, "SIGNED", hash, raw, null);
+    // Never broadcast until the exact signed bytes and their hash are durably
+    // recorded. This is the recovery point if the Worker crashes after signing.
+    const signedSaved = await updateRequest(env.DB, input.requestId, "SIGNED", hash, raw, null);
+    if (!signedSaved) throw new Error("signed_transaction_persistence_failed");
     const sent = await provider.broadcastTransaction(raw);
     if (sent.hash.toLowerCase() !== hash.toLowerCase()) throw new Error("broadcast_hash_mismatch");
-    await updateRequest(env.DB, input.requestId, "SUBMITTED", hash, raw, null);
+    const submittedSaved = await updateRequest(env.DB, input.requestId, "SUBMITTED", hash, raw, null);
+    if (!submittedSaved) {
+      const latest = await getRequest(env.DB, input.requestId);
+      return json({ requestId: input.requestId, status: latest?.status || "SIGNED",
+        txHash: hash, explorerUrl: explorerTx(hash),
+        note: "broadcast_succeeded_status_update_pending" }, 202);
+    }
     return json({ requestId: input.requestId, status: "SUBMITTED", txHash: hash,
       explorerUrl: explorerTx(hash), network: "BNB Smart Chain Testnet", chainId: 97,
       tokenContract: details.address, tokenSymbol: details.symbol, recipient,
