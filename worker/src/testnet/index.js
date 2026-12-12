@@ -170,6 +170,8 @@ export function classifyTransferLog(log, expected) {
     if (!parsed || getAddress(parsed.args.from) !== getAddress(expected.signerAddress) ||
         getAddress(parsed.args.to) !== getAddress(expected.recipient) ||
         BigInt(parsed.args.value) !== BigInt(expected.amountBaseUnits)) return "unrelated";
+    // Invalid hash syntax or block heights are incomplete RPC evidence,
+    // not proof of a successful transfer.
     if (typeof log.transactionHash !== "string" ||
         !/^0x[a-fA-F0-9]{64}$/.test(log.transactionHash) ||
         typeof log.blockHash !== "string" ||
