@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const config = await readFile(new URL("../wrangler.testnet.toml", import.meta.url), "utf8");
+const exampleConfig = await readFile(new URL("../wrangler.testnet.example.toml", import.meta.url), "utf8");
 const source = await readFile(new URL("../src/testnet/index.js", import.meta.url), "utf8");
 const migration = await readFile(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
@@ -16,6 +17,14 @@ test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => 
   assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
+});
+
+test("Example Testnet config includes the required payout cap and no live D1 identifier", () => {
+  assert.match(exampleConfig, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
+  assert.match(exampleConfig, /REPLACE_WITH_NEW_TESTNET_ONLY_D1_DATABASE_ID/);
+  assert.doesNotMatch(exampleConfig, /0ba8eb7e-1228-46db-851a-270ad43001b0/);
+  assert.doesNotMatch(exampleConfig, /TESTNET_PAYOUT_PRIVATE_KEY\s*=/);
+  assert.doesNotMatch(exampleConfig, /TESTNET_ADMIN_TOKEN\s*=/);
 });
 
 test("Testnet payout code checks chain ID, confirms Transfer evidence, and blocks duplicate requests", () => {
