@@ -230,7 +230,7 @@ async function createPayout(request, env, provider) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.keys(input).some(k => !["requestId", "recipient", "amount"].includes(k)) ||
-      !validId(input.requestId) || !isAddress(input.recipient) ||
+      !validPayoutRequestId(input.requestId) || !isAddress(input.recipient) ||
       typeof input.amount !== "string" || !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(input.amount)) {
     return json({ error: "invalid_payout_request" }, 400);
   }
