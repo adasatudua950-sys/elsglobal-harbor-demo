@@ -1,0 +1,88 @@
+# ElsGlobal BSC Testnet On-chain Payout
+
+This is a separate Worker entry point and configuration. It does not import
+or modify the existing MEC/Mainnet Worker. It only supports BNB Smart Chain
+Testnet (chain ID 97).
+
+## What it does
+
+- Checks the configured RPC reports chain ID 97 before signing.
+- Checks that the configured BEP-20 contract has bytecode and that its symbol
+  and decimals match the configured values.
+- Uses a dedicated Testnet private key stored as a Cloudflare Worker secret.
+- Requires tBNB for gas and a balance of the configured Testnet token.
+- Signs a transfer to the supplied recipient and broadcasts it to BSC Testnet.
+- Stores a unique request ID and signed raw transaction in an isolated
+  Testnet-only D1 ledger. Reusing a request ID never creates a second payout.
+- Checks the actual transaction receipt and exact BEP-20 Transfer event before
+  returning CONFIRMED.
+- Returns a BSC Testnet Explorer URL for the actual transaction hash.
+
+The token contract must be independently verified before it is configured.
+BNB Chain's official Testnet faucet lists USDT among the BEP-20 test assets.
+The token address must be copied from the faucet or its Testnet Explorer record
+and checked against the expected symbol and decimals. Test tokens have no
+monetary value.
+
+## Required setup
+
+1. Create a wallet used only on BSC Testnet. Never import or reuse a Mainnet
+   wallet or its private key.
+2. Obtain tBNB from the official BNB Chain Testnet faucet and obtain the faucet's
+   USDT test token (or deploy a separately audited mock BEP-20).
+3. Record the Testnet wallet address and verified token contract address.
+4. Create a NEW Cloudflare D1 database for this Testnet Worker. Do not reuse
+   the existing production or staging database.
+5. Copy wrangler.testnet.example.toml to wrangler.testnet.toml, replace only
+   the D1 ID and verified Testnet token address, and apply
+   testnet-migrations/0001_testnet_payout_requests.sql.
+6. Set Worker secrets with Wrangler:
+   - TESTNET_ADMIN_TOKEN: random secret, at least 32 characters.
+   - TESTNET_PAYOUT_PRIVATE_KEY: private key of the Testnet-only wallet.
+7. Install dependencies from the Worker package manifest and deploy only this
+   configuration: npx wrangler deploy --config wrangler.testnet.toml.
+
+Do not send private keys, seed phrases, or admin tokens in chat or commit them
+to GitHub. Do not configure chain ID 56, Mainnet RPC, Mainnet USDT contract,
+or the production treasury in this Worker.
+
+## API
+
+POST /admin/testnet/payout
+
+Authorization: Bearer TESTNET_ADMIN_TOKEN
+
+Body:
+
+{
+  "requestId": "test-payout-000001",
+  "recipient": "0x1111111111111111111111111111111111111111",
+  "amount": "1.25"
+}
+
+A successful broadcast returns status SUBMITTED, the real transaction hash,
+and its BSC Testnet Explorer URL. It is not yet a confirmed payout.
+
+GET /admin/testnet/payout/REQUEST_ID
+
+The status endpoint checks the receipt and exact Transfer event independently.
+It returns CONFIRMED only when the transaction succeeded and the token
+contract, sender, recipient, and exact amount match the stored request.
+
+A request ID is one-use, including after failure. Use a new request ID only
+after reviewing the previous attempt. If a transaction was signed but the
+broadcast response was lost, the status endpoint safely rebroadcasts the same
+signed transaction rather than creating a new transfer.
+
+## Network
+
+- Chain ID: 97
+- Native gas asset: tBNB
+- RPC: https://data-seed-prebsc-1-s1.bnbchain.org:8545
+- Explorer: https://testnet.bscscan.com
+- Faucet: https://www.bnbchain.org/en/testnet-faucet
+
+This Worker is a Testnet proof-of-transfer harness. It does not yet connect to
+the existing MEC order ledger or automatically pay out verified MEC orders.
+That integration is a separate step after this isolated on-chain transfer is
+proven. No Mainnet code or configuration is changed by this directory.
