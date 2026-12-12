@@ -174,8 +174,9 @@ async function inspectRequest(provider, env, id) {
   // A signed/submitted row must contain both the exact signed bytes and hash.
   // PREPARING may temporarily contain neither while the signer is working;
   // a partial pair in any active state is inconsistent and must be reconciled.
-  if ( Boolean(row.tx_hash) !== Boolean(row.raw_signed_tx) ||
-      ((row.status === "SIGNED" || row.status === "SUBMITTED") && (!row.tx_hash || !row.raw_signed_tx))) {
+  if (Boolean(row.tx_hash) !== Boolean(row.raw_signed_tx) ||
+      ((row.status === "SIGNED" || row.status === "SUBMITTED") && (!row.tx_hash || !row.raw_signed_tx)) ||
+      (row.status === "PREPARING" && (row.tx_hash || row.raw_signed_tx))) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash || null, "inconsistent_persisted_transaction_state");
   }
   if (!row.tx_hash && !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
