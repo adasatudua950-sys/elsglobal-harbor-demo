@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const config = await readFile(new URL("../wrangler.testnet.toml", import.meta.url), "utf8");
 const source = await readFile(new URL("../src/testnet/index.js", import.meta.url), "utf8");
 const migration = await readFile(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
+const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
 test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => {
   assert.match(config, /name = "elsglobal-bsc-testnet-payout"/);
@@ -32,4 +33,8 @@ test("Testnet ledger enforces one active payout and unique request IDs", () => {
   assert.match(migration, /request_id TEXT PRIMARY KEY/);
   assert.match(migration, /tx_hash TEXT UNIQUE/);
   assert.match(migration, /idx_one_active_testnet_payout/);
+});
+
+test("Worker dependency tree overrides the vulnerable ws release", () => {
+  assert.equal(packageJson.overrides?.ws, "^8.23.0");
 });
