@@ -356,8 +356,9 @@ async function inspectBsc(env) {
       fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
     });
     return { configured: true, ready: true, ...result };
-  } catch (error) {
-    return { configured: true, ready: false, reason: error instanceof Error ? error.message : "bsc_inspection_failed" };
+  } catch {
+    // /health is public: never expose provider-supplied RPC error messages.
+    return { configured: true, ready: false, reason: "bsc_inspection_failed" };
   }
 }
 async function inspectMeBlockScanner(db, enabled) {
