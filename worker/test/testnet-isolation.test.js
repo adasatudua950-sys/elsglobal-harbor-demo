@@ -32,7 +32,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /CHAIN_ID = 97n/);
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
   assert.match(source, /payout_amount_exceeds_testnet_limit/);
-  assert.match(source, /requestedAmount > maxAmount/);
+  assert.match(source, /parseAmountWithinLimit\(input\.amount/);
   assert.ok(source.includes(String.raw`(\.[0-9]+)?`), "decimal Testnet cap must accept a literal decimal point");
   assert.match(source, /readJsonLimited\(request, 4096\)/);
   assert.match(source, /request_too_large/);
@@ -70,7 +70,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
     "terminal requests must return before the recovery rebroadcast path");
   assert.doesNotMatch(source, /raw_signed_tx\s*:/, "API responses must not expose stored signed transaction bytes");
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
-  assert.match(source, /request_id_payload_conflict/);
+  assert.match(source, /request_id_payload_conflict/);\n  assert.match(source, /validPayoutRequestId\(input\.requestId\)/);
   assert.match(source, /BigInt\(prior\.amount_base_units\) !== requestedAmount/);
   assert.match(source, /VALUES \(\?, \?, \?, 'PREPARING', \?, \?\)/);
   assert.match(source, /requestedAmount\.toString\(\), now, now/);
