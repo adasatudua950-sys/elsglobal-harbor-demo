@@ -47,7 +47,12 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.ok(source.indexOf("if (!signedSaved)") < source.indexOf("provider.broadcastTransaction(raw)"));
   assert.match(source, /const submittedSaved = await updateRequest\(env\.DB, input\.requestId, "SUBMITTED", hash, raw, null\)/);
   assert.match(source, /broadcast_succeeded_status_update_pending/);
-  assert.match(source, /provider\.broadcastTransaction\(row\.raw_signed_tx\)/);
+  assert.match(source, /provider\\.broadcastTransaction\\(row\\.raw_signed_tx\\)/);
+  const terminalGuard = source.indexOf('if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW")');
+  const recoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
+  assert.ok(terminalGuard >= 0 && recoveryBroadcast > terminalGuard,
+    "terminal requests must return before the recovery rebroadcast path");
+  assert.doesNotMatch(source, /raw_signed_tx\\s*:/, "API responses must not expose stored signed transaction bytes");
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
