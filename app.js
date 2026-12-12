@@ -644,7 +644,6 @@ let isIncomingTxLocked = false;
 let detectedSenderAddress = "";
 let detectedIncomingTxHash = "";
 let detectedRecipientAddress = "";
-const reportedIncomingTxSet = new Set();
 
 let selectedProduct = {
   id: "",
@@ -2250,63 +2249,7 @@ async function seedExistingIncomingHashes() {
   isTestnetBaselineSeeded = true;
 }
 
-async function sendIncomingTxToGoogleSheets(txInfo) {
-  if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) return false;
-  const normHash = canonicalHashForStorage(txInfo.txHash);
-  const netScope = txInfo.network === "testnet" ? "testnet" : "mainnet";
-  const dedupKey = `${netScope}:${normHash}`;
-  if (!normHash || reportedIncomingTxSet.has(dedupKey)) return false;
-
-  reportedIncomingTxSet.add(dedupKey);
-  const isMainnet = netScope === "mainnet";
-
-  let resolvedAmount = String(txInfo.amountMec || "").trim();
-  if (!resolvedAmount && extractHex64Hash(normHash)) {
-    resolvedAmount = await resolveActualSentMecForHash(normHash, isMainnet);
-  }
-
-  const payload = {
-    eventType: "incoming_tx",
-    sheet: "TX_MEC_INCOMING",
-    timestamp: new Date().toISOString(),
-    txHash: normHash,
-    explorerUrl: isMainnet
-      ? getMainnetExplorerTxUrl(normHash)
-      : LOCKED_EXPLORER_URL.replace(/\/+$/, "") + "/tx/" + normHash,
-    senderAddress: txInfo.sender || "",
-    recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
-    merchantAddress: getMerchantAddressForContext(isMainnet),
-    amountMec: resolvedAmount,
-    actualSentMec: resolvedAmount,
-    sentMec: resolvedAmount,
-    network: netScope,
-    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
-    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
-    isFaucet: Boolean(txInfo.isFaucet)
-  };
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
-      return true;
-    } finally {
-      clearTimeout(timer);
-    }
-  } catch (err) {
-    reportedIncomingTxSet.delete(dedupKey);
-    return false;
-  }
-}
-
-function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto = true) {
+async function sendIncomingTxToGoogleSheeate(transferItem, isMainnetCtx, isAuto = true) {
   if (!transferItem || !transferItem.txHash) return;
   const netScope = isMainnetCtx ? "mainnet" : "testnet";
   const hashVal = canonicalHashForStorage(transferItem.txHash);
@@ -2323,14 +2266,6 @@ function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto 
   });
 
   syncTxStateToInputs(hashVal, isAuto);
-  sendIncomingTxToGoogleSheets({
-    txHash: hashVal,
-    sender: transferItem.sender || "",
-    recipient: transferItem.recipient || "",
-    amountMec: transferItem.amountMec || "",
-    isFaucet: Boolean(transferItem.isFaucet),
-    network: netScope
-  });
 }
 
 async function pollIncomingTxInBackground() {
