@@ -10,6 +10,7 @@ Testnet (chain ID 97).
 - Checks that the configured BEP-20 contract has bytecode and that its symbol
   and decimals match the configured values.
 - Uses a dedicated Testnet private key stored as a Cloudflare Worker secret.
+- Validates the private key as a real secp256k1 wallet scalar at startup, not merely as 32 bytes of hexadecimal; invalid keys are rejected before payout request processing.
 - Requires tBNB for gas and a balance of the configured Testnet token.
 - Enforces a configurable per-transfer maximum; the current Testnet cap is 100 USDT.
 - Signs a transfer to the supplied recipient and broadcasts it to BSC Testnet.
