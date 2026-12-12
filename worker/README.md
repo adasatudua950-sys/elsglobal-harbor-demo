@@ -47,9 +47,9 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 ## Isolated BSC Testnet payout Worker
 
 The optional Testnet payout proof is configured separately in
-`wrangler.testnet.toml` and uses `wrangler.testnet.toml`'s dedicated
-`testnet-migrations` directory. It must never be merged into the Mainnet
-payout path or supplied with Mainnet credentials.
+`wrangler.testnet.toml` and uses the dedicated `testnet-migrations` directory.
+It must never be merged into the Mainnet payout path or supplied with Mainnet
+credentials.
 
 - Chain: BNB Smart Chain Testnet (chain ID 97).
 - Token: pinned Testnet USDT contract in the Testnet Worker config.
@@ -62,9 +62,12 @@ payout path or supplied with Mainnet credentials.
   inspect existing Testnet rows for multiple `REVIEW` records and reconcile
   them manually; migration 0002 intentionally fails before replacing the
   original index if historical REVIEW rows would violate the new invariant.
+- Apply and verify migration 0002 on the dedicated Testnet D1 **before deploying
+  or enabling the Testnet Worker**. The code-level REVIEW check is an additional
+  guard, not a substitute for the database unique index under concurrent requests.
 - A payout in `REVIEW` blocks every new payout until its on-chain outcome is
-  independently reconciled. Do not clear REVIEW or release the lock merely to
-  resume testing.
+  independently reconciled. Follow `TESTNET-REVIEW-RUNBOOK.md`; do not clear
+  REVIEW or release the lock merely to resume testing.
 - GitHub Actions tests and the read-only RPC check do not deploy the Worker or
   prove that a payout has been broadcast or confirmed. Deployment, D1
   migration, secrets, and any transaction require separate explicit approval.
