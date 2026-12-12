@@ -117,6 +117,20 @@ test("manual payout endpoint rejects unauthenticated calls before touching D1", 
   assert.equal(touched, false);
 });
 
+test("manual payout endpoint rejects the read-only Sheets token before touching D1", async () => {
+  let touched = false;
+  const sheetsToken = "S".repeat(40);
+  const response = await worker.fetch(payoutRequest({ txHash }, "Bearer " + sheetsToken), {
+    DB: { prepare() { touched = true; throw new Error("must not be called"); } },
+    PAYOUT_ADMIN_TOKEN: token,
+    SHEETS_PAYOUT_ADMIN_TOKEN: sheetsToken,
+    BSC_RPC_URL: "https://bsc-rpc.example"
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(touched, false);
+});
+
 test("manual payout endpoint accepts only a TxHash and rejects extra fields", async () => {
   let touched = false;
   const response = await worker.fetch(payoutRequest({ txHash, amount }), {
