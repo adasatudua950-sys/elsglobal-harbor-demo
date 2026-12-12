@@ -20,6 +20,8 @@ test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => 
 test("Testnet payout code checks chain ID, confirms Transfer evidence, and blocks duplicate requests", () => {
   assert.match(source, /network\.chainId !== CHAIN_ID/);
   assert.match(source, /CHAIN_ID = 97n/);
+  assert.match(source, /MIN_CONFIRMATIONS = 3/);
+  assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
   assert.match(source, /TRANSFER_TOPIC/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
