@@ -119,6 +119,8 @@ async function createPayout(request, env, provider) {
   if (prior) return json({ requestId: prior.request_id, status: prior.status, txHash: prior.tx_hash || null,
     explorerUrl: prior.tx_hash ? explorerTx(prior.tx_hash) : null,
     note: "Request ID sudah digunakan; payout kedua tidak dibuat." });
+  const active = await env.DB.prepare("SELECT request_id FROM testnet_payout_requests WHERE status IN ('PREPARING', 'SIGNED', 'SUBMITTED') LIMIT 1").first();
+  if (active) return json({ error: "another_testnet_payout_is_in_progress", activeRequestId: active.request_id }, 409);
   const now = new Date().toISOString();
   const recipient = getAddress(input.recipient);
   await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, '0', 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
