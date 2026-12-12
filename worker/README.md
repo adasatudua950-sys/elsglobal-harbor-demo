@@ -68,6 +68,12 @@ credentials.
 - A payout in `REVIEW` blocks every new payout until its on-chain outcome is
   independently reconciled. Follow `TESTNET-REVIEW-RUNBOOK.md`; do not clear
   REVIEW or release the lock merely to resume testing.
+- Confirmation requires the receipt, mined transaction calldata, canonical
+  block, required confirmations, and an exact ERC-20 `Transfer` event. The
+  event must match the configured token, dedicated signer, recipient, amount,
+  transaction hash, receipt block hash, and block number; removed or
+  contradictory event metadata cannot confirm a payout. Missing event
+  metadata remains pending (HTTP 202), not successful.
 - Follow `TESTNET-DEPLOY-CHECKLIST.md` for read-only D1 preflight, migration
   verification, and deployment stop conditions.
 - GitHub Actions tests and the read-only RPC check do not deploy the Worker or
