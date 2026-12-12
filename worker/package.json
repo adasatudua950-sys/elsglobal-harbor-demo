@@ -6,5 +6,8 @@
   },
   "dependencies": {
     "ethers": "^6.15.0"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
