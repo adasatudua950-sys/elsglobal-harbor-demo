@@ -1,0 +1,33 @@
+name: Testnet isolation checks
+
+on:
+  push:
+    branches:
+      - feature/bsc-testnet-onchain-payout
+    paths:
+      - "worker/**"
+      - ".github/workflows/testnet-isolation-check.yml"
+  pull_request:
+    branches:
+      - feature/bsc-testnet-onchain-payout
+    paths:
+      - "worker/**"
+      - ".github/workflows/testnet-isolation-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Worker dependencies
+        run: npm install --prefix worker
+      - name: Run isolation tests
+        run: npm test --prefix worker
