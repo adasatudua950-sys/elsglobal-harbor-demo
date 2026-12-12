@@ -60,6 +60,13 @@ function validateEnv(env) {
       !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(env.TESTNET_MAX_PAYOUT_AMOUNT) ||
       !Number.isFinite(Number(env.TESTNET_MAX_PAYOUT_AMOUNT)) ||
       Number(env.TESTNET_MAX_PAYOUT_AMOUNT) <= 0) throw new Error("testnet_max_payout_limit_not_configured");
+  try {
+    if (parseUnits(env.TESTNET_MAX_PAYOUT_AMOUNT, Number(env.TESTNET_TOKEN_DECIMALS)) <= 0n) {
+      throw new Error("testnet_max_payout_limit_invalid");
+    }
+  } catch {
+    throw new Error("testnet_max_payout_limit_invalid");
+  }
   if (typeof env.TESTNET_ADMIN_TOKEN !== "string" || env.TESTNET_ADMIN_TOKEN.length < 32) throw new Error("testnet_admin_token_not_configured");
 }
 function providerFor(env) {
