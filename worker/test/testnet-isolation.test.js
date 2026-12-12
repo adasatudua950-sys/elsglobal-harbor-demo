@@ -36,7 +36,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /Number\(configuredDecimals\) > 18/);
   assert.match(source, /testnet_token_decimals_invalid/);
   assert.match(source, /Number\.isFinite\(Number\(env\.TESTNET_MAX_PAYOUT_AMOUNT\)\)/);
-  assert.match(source, /parseUnits\(env\.TESTNET_MAX_PAYOUT_AMOUNT, Number\(env\.TESTNET_TOKEN_DECIMALS\)\)/);
+  assert.match(source, /parseUnits\(env\.TESTNET_MAX_PAYOUT_AMOUNT, Number\(configuredDecimals\)\)/);
   assert.match(source, /parseAmountWithinLimit\(input\.amount/);
   assert.ok(source.includes(String.raw`(\.[0-9]+)?`), "decimal Testnet cap must accept a literal decimal point");
   assert.match(source, /readJsonLimited\(request, 4096\)/);
