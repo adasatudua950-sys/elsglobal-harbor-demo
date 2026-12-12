@@ -195,10 +195,15 @@ async function inspectRequest(provider, env, id) {
   // transaction, expected token contract, and dedicated Testnet signer.
   const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
   const tokenAddress = getAddress(env.TESTNET_TOKEN_ADDRESS);
-  if (!receipt.hash || receipt.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
-      !receipt.to || getAddress(receipt.to) !== tokenAddress ||
-      !receipt.from || getAddress(receipt.from) !== getAddress(signer.address) ||
-      !Number.isSafeInteger(receipt.blockNumber) || receipt.blockNumber < 0) {
+  if (typeof receipt.hash !== "string" || typeof receipt.to !== "string" ||
+      typeof receipt.from !== "string" || !Number.isSafeInteger(receipt.blockNumber)) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "receipt_metadata_unavailable" }, 202);
+  }
+  if (receipt.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
+      getAddress(receipt.to) !== tokenAddress ||
+      getAddress(receipt.from) !== getAddress(signer.address) ||
+      receipt.blockNumber < 0) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash, "receipt_transaction_mismatch");
   }
   // Verify the mined transaction's calldata too; a matching event alone is
@@ -208,14 +213,20 @@ async function inspectRequest(provider, env, id) {
     return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
       explorerUrl: explorerTx(row.tx_hash), note: "transaction_details_not_yet_available" }, 202);
   }
+  if (typeof minedTx.hash !== "string" || typeof minedTx.to !== "string" ||
+      typeof minedTx.from !== "string" || typeof minedTx.data !== "string" ||
+      typeof minedTx.value !== "bigint") {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "transaction_details_incomplete" }, 202);
+  }
   let decoded;
   try {
     decoded = iface.parseTransaction({ data: minedTx.data, value: minedTx.value });
   } catch {}
   const expectedAmount = BigInt(row.amount_base_units);
-  if (!minedTx.hash || minedTx.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
-      !minedTx.to || getAddress(minedTx.to) !== tokenAddress ||
-      !minedTx.from || getAddress(minedTx.from) !== getAddress(signer.address) ||
+  if (minedTx.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
+      getAddress(minedTx.to) !== tokenAddress ||
+      getAddress(minedTx.from) !== getAddress(signer.address) ||
       minedTx.value !== 0n || !decoded || decoded.name !== "transfer" ||
       getAddress(decoded.args.to) !== getAddress(row.recipient) ||
       BigInt(decoded.args.value) !== expectedAmount) {
