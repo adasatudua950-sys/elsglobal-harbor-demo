@@ -81,6 +81,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /broadcast_succeeded_status_update_pending/);
   assert.match(source, /Transaction\.from\(row\.raw_signed_tx\)/);
   assert.match(source, /stored_signed_transaction_mismatch/);
+  assert.match(source, /nonce too low/);
+  assert.match(source, /getTransactionCount\([\s\S]*"latest"/);
+  assert.match(source, /signer_nonce_consumed_without_matching_receipt/);
+  assert.match(source, /Never call this a failed payout/);
   assert.match(source, /tx\.chainId === CHAIN_ID/);
   assert.match(source, /getAddress\(tx\.from\) === getAddress\(signer\.address\)/);
   assert.match(source, /getAddress\(decoded\.args\.to\) === getAddress\(row\.recipient\)/);
