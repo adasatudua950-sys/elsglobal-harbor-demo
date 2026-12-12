@@ -489,8 +489,6 @@ const worker = {
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
-    const adminConsoleResponse = await handleAdminConsole(request, env);
-    if (adminConsoleResponse) return adminConsoleResponse;
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
