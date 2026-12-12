@@ -50,6 +50,29 @@ Do not send private keys, seed phrases, or admin tokens in chat or commit them
 to GitHub. Do not configure chain ID 56, Mainnet RPC, Mainnet USDT contract,
 or the production treasury in this Worker.
 
+## Operational safety and recovery
+
+- Keep this Testnet signer wallet dedicated to this Worker. Do not use the same
+  wallet for manual transfers or another automated service; concurrent use can
+  create nonce conflicts.
+- The status GET endpoint is authenticated and may rebroadcast the exact same
+  previously signed transaction when no receipt is visible. It never creates
+  or signs a second payout. Do not expose the admin token or this endpoint to
+  public clients.
+- The Worker persists the signed transaction and its hash in D1 before the
+  first broadcast. If that persistence step fails, broadcast is not attempted.
+- A request left in PREPARING without a transaction hash is not proof that
+  funds were sent. Inspect the D1 row and Worker logs before taking action.
+  Do not delete the row or reuse its request ID. Do not manually create a
+  replacement payout until confirming there is no signed transaction/hash
+  associated with the original request.
+- Protect access to the Testnet D1 database and Worker secrets. The stored raw
+  signed transaction is not a private key, but anyone who obtains it may
+  broadcast that exact signed transfer if it has not already been mined.
+- A CONFIRMED response is based on the configured RPC's receipt, transaction
+  payload, Transfer event, and three-block confirmation check. For independent
+  proof, open the returned transaction hash in BSC Testnet Explorer.
+
 ## API
 
 POST /admin/testnet/payout
