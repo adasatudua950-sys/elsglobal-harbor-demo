@@ -111,6 +111,7 @@ export async function verifyBep20PayoutReceipt({
   const matching = (receipt.logs || []).filter((log) =>
     normalize(log.address) === normalize(tokenAddress) &&
     Array.isArray(log.topics) &&
+    log.topics.length === 3 &&
     normalize(log.topics[0]) === TRANSFER_TOPIC &&
     topicAddress(log.topics[1]) === sender &&
     topicAddress(log.topics[2]) === recipient &&
@@ -133,6 +134,14 @@ export async function verifyBep20PayoutReceipt({
       reason: "PAYOUT_AMOUNT_MISMATCH",
       actualAmountBaseUnits: actualAmount
     };
+  }
+
+  // Re-check that the receipt's block is still canonical after confirmation
+  // counting and log validation. This rejects a receipt orphaned by a reorg.
+  const canonicalBlock = await rpc(fetchImpl, rpcUrl, "eth_getBlockByNumber", [receipt.blockNumber, false]);
+  if (!canonicalBlock || normalize(canonicalBlock.hash) !== normalize(receipt.blockHash) ||
+      BigInt(canonicalBlock.number || "0x0") !== blockNumber) {
+    return { verified: false, reason: "PAYOUT_BLOCK_REORGED_OR_NOT_CANONICAL" };
   }
 
   return {
