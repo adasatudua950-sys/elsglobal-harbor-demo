@@ -57,4 +57,4 @@ jobs:
 
       - name: Apply migrations to staging D1 only
         working-directory: worker
-        run: npx --yes wrangler@4 d1 migrations apply DB --remote --config wrangler.preview-migrations.toml --yes
+        run: npx --yes wrangler@4 d1 migrations apply DB --remote --config wrangler.preview-migrations.toml
