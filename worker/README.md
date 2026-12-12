@@ -58,16 +58,18 @@ credentials.
 - Signing: separate `TESTNET_PAYOUT_PRIVATE_KEY` secret, only after explicit
   security approval; never use a Mainnet key.
 - The Testnet D1 schema begins with migration 0001. Migration 0002 adds
-  `REVIEW` to the single-unresolved-payout lock. Before using the Worker,
-  inspect existing Testnet rows for multiple `REVIEW` records and reconcile
-  them manually; migration 0002 intentionally fails before replacing the
-  original index if historical REVIEW rows would violate the new invariant.
+  `REVIEW` to the single-unresolved-payout lock. Before using the Worker, inspect all unresolved Testnet rows: a REVIEW row
+  may coexist with a legacy active row because migration 0001 excluded REVIEW.
+  Reconcile any conflict before migration 0002; it intentionally fails before
+  replacing the original index if the new invariant would be violated.
 - Apply and verify migration 0002 on the dedicated Testnet D1 **before deploying
   or enabling the Testnet Worker**. The code-level REVIEW check is an additional
   guard, not a substitute for the database unique index under concurrent requests.
 - A payout in `REVIEW` blocks every new payout until its on-chain outcome is
   independently reconciled. Follow `TESTNET-REVIEW-RUNBOOK.md`; do not clear
   REVIEW or release the lock merely to resume testing.
+- Follow `TESTNET-DEPLOY-CHECKLIST.md` for read-only D1 preflight, migration
+  verification, and deployment stop conditions.
 - GitHub Actions tests and the read-only RPC check do not deploy the Worker or
   prove that a payout has been broadcast or confirmed. Deployment, D1
   migration, secrets, and any transaction require separate explicit approval.
