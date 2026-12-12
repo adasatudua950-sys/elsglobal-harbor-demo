@@ -22,7 +22,13 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /CHAIN_ID = 97n/);
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
+  assert.match(source, /receipt\.hash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
+  assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
+  assert.match(source, /getAddress\(receipt\.from\) !== getAddress\(signer\.address\)/);
+  assert.match(source, /receipt_transaction_mismatch/);
   assert.match(source, /TRANSFER_TOPIC/);
+  assert.match(source, /provider\.broadcastTransaction\(row\.raw_signed_tx\)/);
+  assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
   assert.match(source, /claim\.meta\.changes !== 1/);
