@@ -81,6 +81,18 @@ async function inspectRequest(provider, env, id) {
     receipt = await provider.getTransactionReceipt(row.tx_hash);
   }
   if (!receipt) return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
+  // Treat the receipt as untrusted RPC data: bind it to the exact signed
+  // transaction, expected token contract, and dedicated Testnet signer.
+  const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+  const tokenAddress = getAddress(env.TESTNET_TOKEN_ADDRESS);
+  if (!receipt.hash || receipt.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
+      !receipt.to || getAddress(receipt.to) !== tokenAddress ||
+      !receipt.from || getAddress(receipt.from) !== getAddress(signer.address) ||
+      !Number.isSafeInteger(receipt.blockNumber) || receipt.blockNumber < 0) {
+    await updateRequest(env.DB, id, "REVIEW", null, "", "receipt_transaction_mismatch");
+    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), error: "receipt_transaction_mismatch" });
+  }
   const latestBlock = await provider.getBlockNumber();
   const confirmations = Math.max(0, latestBlock - receipt.blockNumber + 1);
   if (confirmations < MIN_CONFIRMATIONS) {
@@ -91,8 +103,6 @@ async function inspectRequest(provider, env, id) {
     await updateRequest(env.DB, id, "FAILED", null, "", "transaction_reverted");
     return json({ requestId: id, status: "FAILED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transaction_reverted" });
   }
-  const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
-  const tokenAddress = getAddress(env.TESTNET_TOKEN_ADDRESS);
   const recipient = getAddress(row.recipient);
   const amount = BigInt(row.amount_base_units);
   let matched = false;
