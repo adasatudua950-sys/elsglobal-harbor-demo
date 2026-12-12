@@ -28,6 +28,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /receipt_transaction_mismatch/);
   assert.match(source, /provider\.getTransaction\(row\.tx_hash\)/);
   assert.match(source, /transaction_payload_mismatch/);
+  assert.match(source, /Compare-and-set status transitions/);
+  assert.match(source, /WHERE request_id = \\? AND status IN \\(\\$\\{slots\\}\\)/);
+  assert.match(source, /terminalResponse\(env, id, "CONFIRMED"/);
+  assert.match(source, /persisted winner rather than reporting a state/);
   assert.match(source, /decoded\.name !== "transfer"/);
   assert.match(source, /BigInt\(decoded\.args\.value\) !== expectedAmount/);
   assert.match(source, /Ignore malformed\/unrelated RPC log entries/);
