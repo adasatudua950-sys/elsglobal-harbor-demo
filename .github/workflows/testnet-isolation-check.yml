@@ -29,5 +29,10 @@ jobs:
           node-version: 24
       - name: Install Worker dependencies
         run: npm install --prefix worker
+      - name: Report dependency audit findings
+        working-directory: worker
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const a=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,via:v.via,fixAvailable:v.fixAvailable})); console.log("Totals:", JSON.stringify(a.metadata?.vulnerabilities || {}))'
       - name: Run isolation tests
         run: npm test --prefix worker
