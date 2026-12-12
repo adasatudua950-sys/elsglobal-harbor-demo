@@ -36,6 +36,9 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.ok(source.includes(String.raw`(\.[0-9]+)?`), "decimal Testnet cap must accept a literal decimal point");
   assert.match(source, /readJsonLimited\(request, 4096\)/);
   assert.match(source, /request_too_large/);
+  assert.match(source, /provider\.getBlock\(receipt\.blockNumber\)/);
+  assert.match(source, /receipt_block_not_canonical/);
+  assert.match(source, /canonicalBlock\.hash\.toLowerCase\(\) !== receipt\.blockHash\.toLowerCase\(\)/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
   assert.match(source, /receipt\.hash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
