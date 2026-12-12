@@ -182,6 +182,14 @@ async function inspectRequest(provider, env, id) {
       BigInt(decoded.args.value) !== expectedAmount) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash, "transaction_payload_mismatch");
   }
+  // Confirm the receipt still belongs to the canonical block at its height.
+  // A receipt returned from a stale/reorged RPC view must never be finalized.
+  const canonicalBlock = await provider.getBlock(receipt.blockNumber);
+  if (!canonicalBlock || !canonicalBlock.hash || !receipt.blockHash ||
+      canonicalBlock.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "receipt_block_not_canonical" }, 202);
+  }
   const latestBlock = await provider.getBlockNumber();
   const confirmations = Math.max(0, latestBlock - receipt.blockNumber + 1);
   if (confirmations < MIN_CONFIRMATIONS) {
