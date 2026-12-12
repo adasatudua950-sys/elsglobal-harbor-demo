@@ -64,6 +64,10 @@ test("Transfer log classifier ignores unrelated, malformed, wrong-recipient, and
     signerAddress, "0x5555555555555555555555555555555555555555", BigInt(expected.amountBaseUnits)
   ]);
   assert.equal(classifyTransferLog(makeLog({ topics: wrongRecipient.topics, data: wrongRecipient.data }), expected), "unrelated");
+  const wrongSigner = abi.encodeEventLog(abi.getEvent("Transfer"), [
+    "0x6666666666666666666666666666666666666666", recipient, BigInt(expected.amountBaseUnits)
+  ]);
+  assert.equal(classifyTransferLog(makeLog({ topics: wrongSigner.topics, data: wrongSigner.data }), expected), "unrelated");
   const wrongAmount = abi.encodeEventLog(abi.getEvent("Transfer"), [
     signerAddress, recipient, BigInt(expected.amountBaseUnits) + 1n
   ]);
