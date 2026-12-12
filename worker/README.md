@@ -36,9 +36,38 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   Hub Mainnet and records it once in the incoming-transfer ledger. The ledger
   accumulates all verified transfers; it does not send USDT. Keep the feature
   flag unset or false until live verification has been separately approved.
-- **No BSC signer, signing secret, or payout route is configured.**
+- **No Mainnet BSC signer, signing secret, or Mainnet payout route is configured.**
   `payout_enabled` remains false. No token transfer is initiated by order
-  creation or MEC verification.
+  creation or MEC verification. The separate BSC Testnet payout Worker under
+  `src/testnet/index.js` is an isolated test-only component: it uses chain ID
+  97, a dedicated Testnet D1 binding and Testnet-only secrets, and is not part
+  of this Mainnet MEC order flow. Its code is not operational until separately
+  deployed and configured; no Mainnet payout is enabled by it.
+
+## Isolated BSC Testnet payout Worker
+
+The optional Testnet payout proof is configured separately in
+`wrangler.testnet.toml` and uses `wrangler.testnet.toml`'s dedicated
+`testnet-migrations` directory. It must never be merged into the Mainnet
+payout path or supplied with Mainnet credentials.
+
+- Chain: BNB Smart Chain Testnet (chain ID 97).
+- Token: pinned Testnet USDT contract in the Testnet Worker config.
+- Maximum single payout: 100 Testnet USDT.
+- Authentication: separate `TESTNET_ADMIN_TOKEN` secret.
+- Signing: separate `TESTNET_PAYOUT_PRIVATE_KEY` secret, only after explicit
+  security approval; never use a Mainnet key.
+- The Testnet D1 schema begins with migration 0001. Migration 0002 adds
+  `REVIEW` to the single-unresolved-payout lock. Before using the Worker,
+  inspect existing Testnet rows for multiple `REVIEW` records and reconcile
+  them manually; migration 0002 intentionally fails before replacing the
+  original index if historical REVIEW rows would violate the new invariant.
+- A payout in `REVIEW` blocks every new payout until its on-chain outcome is
+  independently reconciled. Do not clear REVIEW or release the lock merely to
+  resume testing.
+- GitHub Actions tests and the read-only RPC check do not deploy the Worker or
+  prove that a payout has been broadcast or confirmed. Deployment, D1
+  migration, secrets, and any transaction require separate explicit approval.
 
 ## Order creation API
 
