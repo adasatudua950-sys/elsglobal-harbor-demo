@@ -11,6 +11,7 @@ Testnet (chain ID 97).
   and decimals match the configured values.
 - Uses a dedicated Testnet private key stored as a Cloudflare Worker secret.
 - Requires tBNB for gas and a balance of the configured Testnet token.
+- Enforces a configurable per-transfer maximum; the current Testnet cap is 100 USDT.
 - Signs a transfer to the supplied recipient and broadcasts it to BSC Testnet.
 - Stores a unique request ID and signed raw transaction in an isolated
   Testnet-only D1 ledger. Reusing a request ID never creates a second payout.
@@ -82,6 +83,7 @@ signed transaction rather than creating a new transfer.
 ## Network
 
 - Chain ID: 97
+- Maximum per payout: 100 test USDT (configurable in `TESTNET_MAX_PAYOUT_AMOUNT`)
 - Native gas asset: tBNB
 - RPC: https://data-seed-prebsc-1-s1.bnbchain.org:8545
 - Explorer: https://testnet.bscscan.com
