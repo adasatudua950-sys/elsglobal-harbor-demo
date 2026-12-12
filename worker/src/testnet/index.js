@@ -143,8 +143,10 @@ async function createPayout(request, env, provider) {
     if (!feeData.gasPrice) throw new Error("testnet_gas_price_unavailable");
     const call = await details.token.transfer.populateTransaction(recipient, amount);
     const gas = await provider.estimateGas({ from: wallet.address, to: details.address, data: call.data, value: 0n });
+    const gasLimit = gas * 120n / 100n;
+    if (gasBalance < gasLimit * feeData.gasPrice) throw new Error("testnet_tbnb_gas_balance_insufficient");
     const raw = await wallet.signTransaction({ chainId: CHAIN_ID, type: 0, nonce, to: details.address,
-      data: call.data, value: 0n, gasLimit: gas * 120n / 100n, gasPrice: feeData.gasPrice });
+      data: call.data, value: 0n, gasLimit, gasPrice: feeData.gasPrice });
     const hash = keccak256(raw);
     await updateRequest(env.DB, input.requestId, "SIGNED", hash, raw, null);
     const sent = await provider.broadcastTransaction(raw);
