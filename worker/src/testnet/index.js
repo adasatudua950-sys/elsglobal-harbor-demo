@@ -1,6 +1,7 @@
 import { Contract, Interface, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
 
 const CHAIN_ID = 97n;
+const MIN_CONFIRMATIONS = 3;
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const ABI = [
   "function symbol() view returns (string)",
@@ -80,6 +81,12 @@ async function inspectRequest(provider, env, id) {
     receipt = await provider.getTransactionReceipt(row.tx_hash);
   }
   if (!receipt) return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
+  const latestBlock = await provider.getBlockNumber();
+  const confirmations = Math.max(0, latestBlock - receipt.blockNumber + 1);
+  if (confirmations < MIN_CONFIRMATIONS) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), confirmations, requiredConfirmations: MIN_CONFIRMATIONS }, 202);
+  }
   if (Number(receipt.status) !== 1) {
     await updateRequest(env.DB, id, "FAILED", null, "", "transaction_reverted");
     return json({ requestId: id, status: "FAILED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transaction_reverted" });
