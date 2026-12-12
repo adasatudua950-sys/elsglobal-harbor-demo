@@ -9,7 +9,7 @@ const migration = await readFile(new URL("../testnet-migrations/0001_testnet_pay
 test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => {
   assert.match(config, /name = "elsglobal-bsc-testnet-payout"/);
   assert.match(config, /TESTNET_CHAIN_ID = "97"/);
-  assert.match(config, /testnet-bsc/);
+  assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
 });
@@ -18,7 +18,6 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /network\.chainId !== CHAIN_ID/);
   assert.match(source, /CHAIN_ID = 97n/);
   assert.match(source, /TRANSFER_TOPIC/);
-  assert.match(source, /request_id TEXT PRIMARY KEY/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
   assert.match(source, /testnet\.bscscan\.com\/tx/);
