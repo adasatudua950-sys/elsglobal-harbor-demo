@@ -28,6 +28,29 @@ function authorized(request, env) {
 function validId(value) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{12,100}$/.test(value);
 }
+async function readJsonLimited(request, maxBytes = 4096) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new SyntaxError("invalid_json");
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new RangeError("request_too_large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 function validateEnv(env) {
   if (!env.DB || typeof env.DB.prepare !== "function") throw new Error("testnet_database_not_configured");
   if (typeof env.TESTNET_RPC_URL !== "string" || !env.TESTNET_RPC_URL.startsWith("https://")) throw new Error("testnet_rpc_not_configured");
@@ -174,7 +197,13 @@ async function inspectRequest(provider, env, id) {
 }
 async function createPayout(request, env, provider) {
   let input;
-  try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  try { input = await readJsonLimited(request, 4096); }
+  catch (error) {
+    if (error instanceof RangeError && error.message === "request_too_large") {
+      return json({ error: "request_too_large" }, 413);
+    }
+    return json({ error: "invalid_json" }, 400);
+  }
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.keys(input).some(k => !["requestId", "recipient", "amount"].includes(k)) ||
       !validId(input.requestId) || !isAddress(input.recipient) ||
