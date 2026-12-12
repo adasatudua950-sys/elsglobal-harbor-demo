@@ -82,6 +82,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.ok(source.indexOf("if (!signedSaved)") < source.indexOf("provider.broadcastTransaction(raw)"));
   assert.match(source, /const submittedSaved = await updateRequest\(env\.DB, input\.requestId, "SUBMITTED", hash, raw, null\)/);
   assert.match(source, /broadcast_succeeded_status_update_pending/);
+  assert.match(source, /status: current\.status \|\| "SIGNED"/);
   assert.match(source, /Transaction\.from\(row\.raw_signed_tx\)/);
   assert.match(source, /stored_signed_transaction_mismatch/);
   assert.match(source, /nonce too low\|nonce has already been used\|nonce expired/);
