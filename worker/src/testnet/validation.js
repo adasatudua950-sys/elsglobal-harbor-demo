@@ -5,7 +5,7 @@ export function validPayoutRequestId(value) {
 }
 
 export function parseAmountWithinLimit(amount, decimals, maximum) {
-  if (typeof amount !== "string" || !/^(0|[1-9][0-9]*)(\\.[0-9]+)?$/.test(amount)) {
+  if (typeof amount !== "string" || !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(amount)) {
     throw new Error("invalid_payout_request");
   }
   let requested;
