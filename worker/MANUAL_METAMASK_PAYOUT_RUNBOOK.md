@@ -29,7 +29,7 @@ Configure these only in Cloudflare Worker secrets/settings, never in source code
 - `PAYOUT_ADMIN_TOKEN`: a random secret of at least 32 characters, used only by a trusted ElsGlobal backend.
 - `BSC_RPC_URL`: HTTPS BNB Smart Chain mainnet RPC endpoint.
 
-The endpoint must not be called from public browser JavaScript or an Olshop page. Keep the token on the trusted server only. Do not expose it in HTML, app.js, GitHub, logs, or chat.
+The endpoint must not be called from public browser JavaScript or an Olshop page. Keep the token on the trusted server only. Do not expose it in HTML, app.js, GitHub, logs, or chat. The `SHEETS_PAYOUT_ADMIN_TOKEN` is read-only and must never be accepted by the payout-confirmation endpoint; only the separate `PAYOUT_ADMIN_TOKEN` may confirm a manually broadcast TxHash.
 
 ## Preview/staging secrets are separate
 
