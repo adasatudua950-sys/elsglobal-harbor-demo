@@ -36,9 +36,13 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   Hub Mainnet and records it once in the incoming-transfer ledger. The ledger
   accumulates all verified transfers; it does not send USDT. Keep the feature
   flag unset or false until live verification has been separately approved.
-- **No BSC signer, signing secret, or payout route is configured.**
-  `payout_enabled` remains false. No token transfer is initiated by order
-  creation or MEC verification.
+- **No BSC signer or signing secret is configured.** The payout operation is
+  manual through MetaMask. The authenticated confirmation endpoint accepts only
+  an already-broadcast transaction hash, independently verifies the BSC receipt,
+  treasury sender, pinned token contract, exact recipient and amount, chain ID,
+  canonical block, and minimum confirmations, then records the result. It never
+  signs or broadcasts a transaction. Order creation and MEC verification never
+  initiate a USDT transfer.
 
 ## Order creation API
 
@@ -96,9 +100,11 @@ Production database `elsglobal-mec-usdt-db` was created and bound in
 `elsglobal-mec-usdt-staging-db` was also recreated for Preview. Both databases
 are new resources; do not assume the previous database contents or order
 records were restored. As of this configuration update, no migrations have
-been applied to either recreated database. The migration files 0001–0011 are
-the schema source of truth, but their remote application and Wrangler migration
-history still need to be reviewed and reconciled on staging first. Do not run
+been applied to either recreated database. The migration files 0001–0012 are
+the schema source of truth. Migration 0012 explicitly marks the placeholder
+height used for any legacy receipt backfill as unknown; it must not be presented
+as a verified chain height. Remote application and Wrangler migration history
+still need to be reviewed and reconciled on staging first. Do not run
 migrations against Production until staging has been validated and the exact
 Production migration plan has been reviewed and explicitly approved.
 
@@ -120,12 +126,14 @@ Production migration plan has been reviewed and explicitly approved.
    rejection, concurrent verification, and overpayment review. Underpayment
    and overpayment remain non-payout states. Begin with controlled test cases
    and keep payout disabled.
-6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
-   protection, and independent receipt confirmation. Verify the derived signer
-   address equals the treasury. Keep signing material only in Cloudflare
-   secrets; never request or share a seed phrase.
-7. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
-   Binance-Peg contract before considering production payouts.
+6. Before enabling manual payouts, verify the MetaMask operator is using the
+   pinned treasury account and BNB Smart Chain mainnet (chain ID 56). Confirm
+   the order amount and recipient on the wallet screen before sending. After
+   broadcasting, submit only the TxHash to the authenticated confirmation
+   endpoint; do not mark an order complete from a screenshot or explorer link.
+7. Test with a controlled small transfer to an ElsGlobal-controlled wallet,
+   then verify the exact Binance-Peg contract, recipient, amount, and receipt
+   confirmations. Keep manual human approval in the payout loop.
 
 ## Deployment and tests
 
