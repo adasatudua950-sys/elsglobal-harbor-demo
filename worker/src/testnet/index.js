@@ -1,0 +1,184 @@
+import { Contract, Interface, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
+
+const CHAIN_ID = 97n;
+const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const ABI = [
+  "function symbol() view returns (string)",
+  "function decimals() view returns (uint8)",
+  "function balanceOf(address) view returns (uint256)",
+  "function transfer(address to, uint256 value) returns (bool)",
+  "event Transfer(address indexed from, address indexed to, uint256 value)"
+];
+const iface = new Interface(ABI);
+const explorerTx = (hash) => "https://testnet.bscscan.com/tx/" + hash;
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+function equalSecret(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+function authorized(request, env) {
+  return typeof env.TESTNET_ADMIN_TOKEN === "string" && env.TESTNET_ADMIN_TOKEN.length >= 32 &&
+    equalSecret(request.headers.get("authorization") || "", "Bearer " + env.TESTNET_ADMIN_TOKEN);
+}
+function validId(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{12,100}$/.test(value);
+}
+function validateEnv(env) {
+  if (!env.DB || typeof env.DB.prepare !== "function") throw new Error("testnet_database_not_configured");
+  if (typeof env.TESTNET_RPC_URL !== "string" || !env.TESTNET_RPC_URL.startsWith("https://")) throw new Error("testnet_rpc_not_configured");
+  if (String(env.TESTNET_CHAIN_ID) !== "97") throw new Error("testnet_chain_id_must_be_97");
+  if (!/^0x[a-fA-F0-9]{40}$/.test(env.TESTNET_TOKEN_ADDRESS || "")) throw new Error("testnet_token_address_not_configured");
+  if (!/^0x[a-fA-F0-9]{64}$/.test(env.TESTNET_PAYOUT_PRIVATE_KEY || "")) throw new Error("testnet_signer_secret_not_configured");
+  if (typeof env.TESTNET_ADMIN_TOKEN !== "string" || env.TESTNET_ADMIN_TOKEN.length < 32) throw new Error("testnet_admin_token_not_configured");
+}
+function providerFor(env) {
+  return new JsonRpcProvider(env.TESTNET_RPC_URL, 97, { staticNetwork: true });
+}
+async function tokenFor(provider, env) {
+  const network = await provider.getNetwork();
+  if (network.chainId !== CHAIN_ID) throw new Error("rpc_chain_id_mismatch");
+  const address = getAddress(env.TESTNET_TOKEN_ADDRESS);
+  const code = await provider.getCode(address);
+  if (!code || code === "0x") throw new Error("testnet_token_contract_not_found");
+  const token = new Contract(address, ABI, provider);
+  const [symbol, decimals] = await Promise.all([token.symbol(), token.decimals()]);
+  if (env.TESTNET_TOKEN_SYMBOL && symbol !== env.TESTNET_TOKEN_SYMBOL) throw new Error("testnet_token_symbol_mismatch");
+  if (env.TESTNET_TOKEN_DECIMALS && Number(decimals) !== Number(env.TESTNET_TOKEN_DECIMALS)) throw new Error("testnet_token_decimals_mismatch");
+  if (!Number.isInteger(Number(decimals)) || Number(decimals) < 0 || Number(decimals) > 18) throw new Error("testnet_token_decimals_invalid");
+  return { address, symbol, decimals: Number(decimals), token };
+}
+async function getRequest(db, id) {
+  return db.prepare("SELECT request_id, recipient, amount_base_units, status, tx_hash, raw_signed_tx, error_code FROM testnet_payout_requests WHERE request_id = ?").bind(id).first();
+}
+async function updateRequest(db, id, status, txHash = null, raw = null, error = null) {
+  await db.prepare("UPDATE testnet_payout_requests SET status = ?, tx_hash = COALESCE(?, tx_hash), raw_signed_tx = COALESCE(?, raw_signed_tx), error_code = ?, updated_at = ? WHERE request_id = ?")
+    .bind(status, txHash, raw, error, new Date().toISOString(), id).run();
+}
+async function inspectRequest(provider, env, id) {
+  const row = await getRequest(env.DB, id);
+  if (!row) return json({ error: "payout_request_not_found" }, 404);
+  if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW") {
+    return json({ requestId: id, status: row.status, txHash: row.tx_hash || null,
+      explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null });
+  }
+  if (!row.tx_hash || !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
+  let receipt = await provider.getTransactionReceipt(row.tx_hash);
+  if (!receipt) {
+    try {
+      const sent = await provider.broadcastTransaction(row.raw_signed_tx);
+      if (sent.hash.toLowerCase() !== row.tx_hash.toLowerCase()) throw new Error("signed_transaction_hash_mismatch");
+    } catch (error) {
+      const message = String(error && (error.shortMessage || error.message) || "");
+      if (!/already known|known transaction|nonce too low/i.test(message)) {
+        return json({ requestId: id, status: row.status, txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
+      }
+    }
+    receipt = await provider.getTransactionReceipt(row.tx_hash);
+  }
+  if (!receipt) return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
+  if (Number(receipt.status) !== 1) {
+    await updateRequest(env.DB, id, "FAILED", null, "", "transaction_reverted");
+    return json({ requestId: id, status: "FAILED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transaction_reverted" });
+  }
+  const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+  const tokenAddress = getAddress(env.TESTNET_TOKEN_ADDRESS);
+  const recipient = getAddress(row.recipient);
+  const amount = BigInt(row.amount_base_units);
+  let matched = false;
+  for (const log of receipt.logs) {
+    if (getAddress(log.address) !== tokenAddress || !log.topics[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
+    try {
+      const parsed = iface.parseLog(log);
+      if (getAddress(parsed.args.from) === getAddress(signer.address) &&
+          getAddress(parsed.args.to) === recipient && BigInt(parsed.args.value) === amount) matched = true;
+    } catch {}
+  }
+  if (!matched) {
+    await updateRequest(env.DB, id, "REVIEW", null, "", "transfer_event_mismatch");
+    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transfer_event_mismatch" });
+  }
+  await updateRequest(env.DB, id, "CONFIRMED", null, "", null);
+  return json({ requestId: id, status: "CONFIRMED", txHash: row.tx_hash,
+    explorerUrl: explorerTx(row.tx_hash), network: "BNB Smart Chain Testnet", chainId: 97,
+    tokenContract: tokenAddress, recipient, amountBaseUnits: row.amount_base_units, blockNumber: receipt.blockNumber });
+}
+async function createPayout(request, env, provider) {
+  let input;
+  try { input = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some(k => !["requestId", "recipient", "amount"].includes(k)) ||
+      !validId(input.requestId) || !isAddress(input.recipient) ||
+      typeof input.amount !== "string" || !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(input.amount)) {
+    return json({ error: "invalid_payout_request" }, 400);
+  }
+  const prior = await getRequest(env.DB, input.requestId);
+  if (prior) return json({ requestId: prior.request_id, status: prior.status, txHash: prior.tx_hash || null,
+    explorerUrl: prior.tx_hash ? explorerTx(prior.tx_hash) : null,
+    note: "Request ID sudah digunakan; payout kedua tidak dibuat." });
+  const now = new Date().toISOString();
+  const recipient = getAddress(input.recipient);
+  await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, '0', 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
+    .bind(input.requestId, recipient, now, now).run();
+  const row = await getRequest(env.DB, input.requestId);
+  if (!row || row.status !== "PREPARING") return json({ requestId: input.requestId, status: row ? row.status : "UNKNOWN", txHash: row && row.tx_hash || null });
+  try {
+    const details = await tokenFor(provider, env);
+    const amount = parseUnits(input.amount, details.decimals);
+    if (amount <= 0n) throw new Error("payout_amount_must_be_positive");
+    await env.DB.prepare("UPDATE testnet_payout_requests SET amount_base_units = ?, updated_at = ? WHERE request_id = ?")
+      .bind(amount.toString(), new Date().toISOString(), input.requestId).run();
+    const wallet = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+    const [tokenBalance, gasBalance, nonce, feeData] = await Promise.all([
+      details.token.balanceOf(wallet.address), provider.getBalance(wallet.address),
+      provider.getTransactionCount(wallet.address, "pending"), provider.getFeeData()
+    ]);
+    if (tokenBalance < amount) throw new Error("testnet_token_balance_insufficient");
+    if (gasBalance === 0n) throw new Error("testnet_tbnb_gas_balance_missing");
+    if (!feeData.gasPrice) throw new Error("testnet_gas_price_unavailable");
+    const call = await details.token.transfer.populateTransaction(recipient, amount);
+    const gas = await provider.estimateGas({ from: wallet.address, to: details.address, data: call.data, value: 0n });
+    const raw = await wallet.signTransaction({ chainId: CHAIN_ID, type: 0, nonce, to: details.address,
+      data: call.data, value: 0n, gasLimit: gas * 120n / 100n, gasPrice: feeData.gasPrice });
+    const hash = keccak256(raw);
+    await updateRequest(env.DB, input.requestId, "SIGNED", hash, raw, null);
+    const sent = await provider.broadcastTransaction(raw);
+    if (sent.hash.toLowerCase() !== hash.toLowerCase()) throw new Error("broadcast_hash_mismatch");
+    await updateRequest(env.DB, input.requestId, "SUBMITTED", hash, raw, null);
+    return json({ requestId: input.requestId, status: "SUBMITTED", txHash: hash,
+      explorerUrl: explorerTx(hash), network: "BNB Smart Chain Testnet", chainId: 97,
+      tokenContract: details.address, tokenSymbol: details.symbol, recipient,
+      amount: input.amount, amountBaseUnits: amount.toString(), signerAddress: wallet.address }, 202);
+  } catch (error) {
+    const current = await getRequest(env.DB, input.requestId);
+    if (!current || !current.tx_hash) {
+      const code = String(error && error.message || "payout_failed").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 80);
+      await updateRequest(env.DB, input.requestId, "FAILED", null, null, code);
+      return json({ requestId: input.requestId, status: "FAILED", error: code }, 503);
+    }
+    return json({ requestId: input.requestId, status: "SIGNED", txHash: current.tx_hash,
+      explorerUrl: explorerTx(current.tx_hash), error: "broadcast_or_confirmation_pending" }, 202);
+  }
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/admin/testnet/payout")) return json({ error: "not_found" }, 404);
+    if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    try { validateEnv(env); } catch (error) { return json({ error: error.message }, 503); }
+    const provider = providerFor(env);
+    try {
+      if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
+      const match = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})$/.exec(url.pathname);
+      if (request.method === "GET" && match) {
+        const network = await provider.getNetwork();
+        if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
+        return await inspectRequest(provider, env, match[1]);
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    } catch { return json({ error: "testnet_payout_service_unavailable" }, 503); }
+  }
+};
