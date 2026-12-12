@@ -24,6 +24,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
   assert.match(source, /payout_amount_exceeds_testnet_limit/);
   assert.match(source, /requestedAmount > maxAmount/);
+  assert.ok(source.includes(String.raw`(\.[0-9]+)?`), "decimal Testnet cap must accept a literal decimal point");
   assert.match(source, /readJsonLimited\(request, 4096\)/);
   assert.match(source, /request_too_large/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
