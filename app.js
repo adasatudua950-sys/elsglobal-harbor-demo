@@ -641,6 +641,7 @@ let selectedStablecoinAsset = "USDT";
 let currentExpectedMecAmount = 0;
 let watcherSessionStartedAt = Date.now() - 120000;
 let isIncomingTxLocked = false;
+let isProcessingOrder = false;
 let detectedSenderAddress = "";
 let detectedIncomingTxHash = "";
 let detectedRecipientAddress = "";
@@ -3687,6 +3688,16 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processPayment() {
+  if (isProcessingOrder) return;
+  isProcessingOrder = true;
+  try {
+    return await processPaymentInternal();
+  } finally {
+    isProcessingOrder = false;
+  }
+}
+
+async function processPaymentInternal() {
   const customerInputEl = document.getElementById("customerId");
   let customerId = (customerInputEl?.value || "").trim();
   const sym = getTokenSymbol();
