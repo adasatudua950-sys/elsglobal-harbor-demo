@@ -41,6 +41,11 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /BigInt\(decoded\.args\.value\) !== expectedAmount/);
   assert.match(source, /Ignore malformed\/unrelated RPC log entries/);
   assert.match(source, /TRANSFER_TOPIC/);
+  assert.match(source, /const signedSaved = await updateRequest\(env\.DB, input\.requestId, "SIGNED", hash, raw, null\)/);
+  assert.match(source, /if \(!signedSaved\) throw new Error\("signed_transaction_persistence_failed"\)/);
+  assert.ok(source.indexOf("if (!signedSaved)") < source.indexOf("provider.broadcastTransaction(raw)"));
+  assert.match(source, /const submittedSaved = await updateRequest\(env\.DB, input\.requestId, "SUBMITTED", hash, raw, null\)/);
+  assert.match(source, /broadcast_succeeded_status_update_pending/);
   assert.match(source, /provider\.broadcastTransaction\(row\.raw_signed_tx\)/);
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
   assert.match(source, /Request ID sudah digunakan/);
