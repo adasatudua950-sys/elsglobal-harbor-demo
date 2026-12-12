@@ -84,7 +84,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /broadcast_succeeded_status_update_pending/);
   assert.match(source, /Transaction\.from\(row\.raw_signed_tx\)/);
   assert.match(source, /stored_signed_transaction_mismatch/);
-  assert.match(source, /nonce too low/);
+  assert.match(source, /nonce too low\|nonce has already been used\|nonce expired/);
+  assert.match(source, /error\?\.info\?\.error\?\.message/);
+  assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
+  assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /getTransactionCount\([\s\S]*"latest"/);
   assert.match(source, /signer_nonce_consumed_without_matching_receipt/);
   assert.match(source, /stop automatic rebroadcast and require reconciliation/);
