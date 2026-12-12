@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS testnet_payout_requests (
 
 CREATE INDEX IF NOT EXISTS idx_testnet_payout_status
   ON testnet_payout_requests(status, updated_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_testnet_payout
+  ON testnet_payout_requests((1))
+  WHERE status IN ('PREPARING', 'SIGNED', 'SUBMITTED');
