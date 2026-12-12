@@ -75,7 +75,16 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.ok(source.indexOf("if (!signedSaved)") < source.indexOf("provider.broadcastTransaction(raw)"));
   assert.match(source, /const submittedSaved = await updateRequest\(env\.DB, input\.requestId, "SUBMITTED", hash, raw, null\)/);
   assert.match(source, /broadcast_succeeded_status_update_pending/);
-  assert.match(source, /provider\.broadcastTransaction\(row\.raw_signed_tx\)/);
+  assert.match(source, /Transaction\.from\(row\.raw_signed_tx\)/);
+  assert.match(source, /stored_signed_transaction_mismatch/);
+  assert.match(source, /tx\.chainId === CHAIN_ID/);
+  assert.match(source, /getAddress\(tx\.from\) === getAddress\(signer\.address\)/);
+  assert.match(source, /getAddress\(decoded\.args\.to\) === getAddress\(row\.recipient\)/);
+  assert.match(source, /BigInt\(decoded\.args\.value\) === BigInt\(row\.amount_base_units\)/);
+  const storedTxGuard = source.indexOf("storedSignedTransactionMatches(row, env)");
+  const recoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
+  assert.ok(storedTxGuard >= 0 && recoveryBroadcast > storedTxGuard,
+    "persisted signed bytes must be validated before any recovery rebroadcast");
   const terminalGuard = source.indexOf('if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW")');
   const recoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
   assert.ok(terminalGuard >= 0 && recoveryBroadcast > terminalGuard,
