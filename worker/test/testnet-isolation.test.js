@@ -76,6 +76,14 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /decoded\.name !== "transfer"/);
   assert.match(source, /BigInt\(decoded\.args\.value\) !== expectedAmount/);
   assert.match(source, /Ignore malformed\/unrelated RPC log entries/);
+  assert.match(source, /matchingLogMetadataUnavailable/);
+  assert.match(source, /matchingLogMetadataMismatch/);
+  assert.match(source, /log\.transactionHash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
+  assert.match(source, /log\.blockHash\.toLowerCase\(\) !== receipt\.blockHash\.toLowerCase\(\)/);
+  assert.match(source, /log\.blockNumber !== receipt\.blockNumber/);
+  assert.match(source, /log\.removed/);
+  assert.match(source, /transfer_event_metadata_mismatch/);
+  assert.match(source, /transfer_event_metadata_unavailable/);
   assert.match(source, /TRANSFER_TOPIC/);
   assert.match(source, /const signedSaved = await updateRequest\(env\.DB, input\.requestId, "SIGNED", hash, raw, null\)/);
   assert.match(source, /if \(!signedSaved\) throw new Error\("signed_transaction_persistence_failed"\)/);
