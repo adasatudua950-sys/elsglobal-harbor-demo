@@ -2,6 +2,7 @@ import { Contract, Interface, JsonRpcProvider, Wallet, getAddress, isAddress, ke
 
 const CHAIN_ID = 97n;
 const MIN_CONFIRMATIONS = 3;
+const PREPARING_TIMEOUT_MS = 30 * 60 * 1000;
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const ABI = [
   "function symbol() view returns (string)",
@@ -79,7 +80,7 @@ async function tokenFor(provider, env) {
   return { address, symbol, decimals: Number(decimals), token };
 }
 async function getRequest(db, id) {
-  return db.prepare("SELECT request_id, recipient, amount_base_units, status, tx_hash, raw_signed_tx, error_code FROM testnet_payout_requests WHERE request_id = ?").bind(id).first();
+  return db.prepare("SELECT request_id, recipient, amount_base_units, status, tx_hash, raw_signed_tx, error_code, created_at FROM testnet_payout_requests WHERE request_id = ?").bind(id).first();
 }
 async function updateRequest(db, id, status, txHash = null, raw = null, error = null) {
   // Compare-and-set status transitions prevent concurrent status polls from
@@ -115,6 +116,23 @@ async function terminalResponse(env, id, status, txHash, error, extra = {}) {
 async function inspectRequest(provider, env, id) {
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
+  // Recover a crashed request claim only when it is old and provably has no
+  // signed transaction. The compare-and-set prevents racing a live signer.
+  if (row.status === "PREPARING" && !row.tx_hash && !row.raw_signed_tx) {
+    const createdAt = Date.parse(row.created_at);
+    if (Number.isFinite(createdAt) && Date.now() - createdAt >= PREPARING_TIMEOUT_MS) {
+      const changed = await updateRequest(env.DB, id, "FAILED", null, null, "preparing_timeout_no_signed_tx");
+      if (changed) return json({ requestId: id, status: "FAILED",
+        error: "preparing_timeout_no_signed_tx",
+        note: "Tidak ada transaksi bertanda tangan yang tersimpan; gunakan request ID baru setelah pemeriksaan." });
+      const latest = await getRequest(env.DB, id);
+      if (latest && latest.status !== "PREPARING") {
+        return json({ requestId: id, status: latest.status, txHash: latest.tx_hash || null,
+          explorerUrl: latest.tx_hash ? explorerTx(latest.tx_hash) : null,
+          error: latest.error_code || null });
+      }
+    }
+  }
   if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW") {
     return json({ requestId: id, status: row.status, txHash: row.tx_hash || null,
       explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null });
