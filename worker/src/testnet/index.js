@@ -179,6 +179,7 @@ export function classifyTransferLog(log, expected) {
         log.blockNumber !== expected.blockNumber || log.removed) return "metadata_mismatch";
     return "matched";
   } catch {
+    // Ignore malformed/unrelated RPC log entries; they are not payout proof.
     return "unrelated";
   }
 }
