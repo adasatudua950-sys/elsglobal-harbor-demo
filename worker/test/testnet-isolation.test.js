@@ -37,6 +37,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /Compare-and-set status transitions/);
   assert.ok(source.includes("WHERE request_id = ? AND status IN (${slots})"));
   assert.match(source, /terminalResponse\(env, id, "CONFIRMED"/);
+  assert.match(source, /PREPARING_TIMEOUT_MS = 30 \* 60 \* 1000/);
+  assert.match(source, /preparing_timeout_no_signed_tx/);
+  assert.match(source, /row\.status === "PREPARING" && !row\.tx_hash && !row\.raw_signed_tx/);
+  assert.match(source, /Date\.now\(\) - createdAt >= PREPARING_TIMEOUT_MS/);
   assert.match(source, /persisted winner rather than reporting a state/);
   assert.match(source, /decoded\.name !== "transfer"/);
   assert.match(source, /BigInt\(decoded\.args\.value\) !== expectedAmount/);
