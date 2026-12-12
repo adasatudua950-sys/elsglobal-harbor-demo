@@ -87,6 +87,12 @@ signed transaction rather than creating a new transfer.
 - Explorer: https://testnet.bscscan.com
 - Faucet: https://www.bnbchain.org/en/testnet-faucet
 
+## Automated checks
+
+The GitHub Actions workflow at `.github/workflows/testnet-isolation-check.yml`
+checks Testnet isolation, runs the Worker test suite, and fails on high-severity
+npm audit findings. It does not deploy the Worker or send transactions.
+
 This Worker is a Testnet proof-of-transfer harness. It does not yet connect to
 the existing MEC order ledger or automatically pay out verified MEC orders.
 That integration is a separate step after this isolated on-chain transfer is
