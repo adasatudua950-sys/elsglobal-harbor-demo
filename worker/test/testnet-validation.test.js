@@ -38,3 +38,16 @@ test("amount parser rejects signs, exponent notation, leading zeroes and malform
       { message: "invalid_payout_request" });
   }
 });
+
+test("amount parser rejects invalid token decimals and malformed payout caps", () => {
+  for (const decimals of [-1, 1.5, 19, Number.NaN]) {
+    assert.throws(() => parseAmountWithinLimit("1", decimals, "100"),
+      { message: "invalid_payout_amount_precision_or_limit" });
+  }
+  for (const maximum of ["0", "-1", "+1", "1e2", "01", ".5", "1.", " 100", "not-a-number"]) {
+    assert.throws(() => parseAmountWithinLimit("1", 18, maximum),
+      { message: "invalid_payout_amount_precision_or_limit" });
+  }
+  assert.throws(() => parseAmountWithinLimit("1", 18, "0.0000000000000000001"),
+    { message: "invalid_payout_amount_precision_or_limit" });
+});
