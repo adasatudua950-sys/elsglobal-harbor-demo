@@ -61,7 +61,7 @@ function validateEnv(env) {
       !Number.isInteger(Number(configuredDecimals)) || Number(configuredDecimals) < 0 ||
       Number(configuredDecimals) > 18) throw new Error("testnet_token_decimals_invalid");
   if (typeof env.TESTNET_MAX_PAYOUT_AMOUNT !== "string" ||
-      !/^(0|[1-9][0-9]*)(\\.[0-9]+)?$/.test(env.TESTNET_MAX_PAYOUT_AMOUNT) ||
+      !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(env.TESTNET_MAX_PAYOUT_AMOUNT) ||
       !Number.isFinite(Number(env.TESTNET_MAX_PAYOUT_AMOUNT)) ||
       Number(env.TESTNET_MAX_PAYOUT_AMOUNT) <= 0) throw new Error("testnet_max_payout_limit_not_configured");
   try {
