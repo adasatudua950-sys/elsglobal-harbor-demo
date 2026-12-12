@@ -74,6 +74,18 @@ async function updateRequest(db, id, status, txHash = null, raw = null, error = 
     .bind(status, txHash, raw, error, new Date().toISOString(), id, ...allowedFrom).run();
   return Number(result.meta?.changes ?? 0) === 1;
 }
+async function terminalResponse(env, id, status, txHash, error, extra = {}) {
+  const changed = await updateRequest(env.DB, id, status, null, "", error);
+  if (changed) return json({ requestId: id, status, txHash,
+    explorerUrl: txHash ? explorerTx(txHash) : null, ...(error ? { error } : {}), ...extra });
+  // Another concurrent poll reached a terminal state first. Return the
+  // persisted winner rather than reporting a state that was not committed.
+  const latest = await getRequest(env.DB, id);
+  return json({ requestId: id, status: latest?.status || "REVIEW",
+    txHash: latest?.tx_hash || txHash,
+    explorerUrl: (latest?.tx_hash || txHash) ? explorerTx(latest?.tx_hash || txHash) : null,
+    error: latest?.error_code || null });
+}
 async function inspectRequest(provider, env, id) {
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
@@ -104,9 +116,7 @@ async function inspectRequest(provider, env, id) {
       !receipt.to || getAddress(receipt.to) !== tokenAddress ||
       !receipt.from || getAddress(receipt.from) !== getAddress(signer.address) ||
       !Number.isSafeInteger(receipt.blockNumber) || receipt.blockNumber < 0) {
-    await updateRequest(env.DB, id, "REVIEW", null, "", "receipt_transaction_mismatch");
-    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash,
-      explorerUrl: explorerTx(row.tx_hash), error: "receipt_transaction_mismatch" });
+    return terminalResponse(env, id, "REVIEW", row.tx_hash, "receipt_transaction_mismatch");
   }
   // Verify the mined transaction's calldata too; a matching event alone is
   // insufficient evidence if a token contract ever emits misleading logs.
@@ -126,9 +136,7 @@ async function inspectRequest(provider, env, id) {
       minedTx.value !== 0n || !decoded || decoded.name !== "transfer" ||
       getAddress(decoded.args.to) !== getAddress(row.recipient) ||
       BigInt(decoded.args.value) !== expectedAmount) {
-    await updateRequest(env.DB, id, "REVIEW", null, "", "transaction_payload_mismatch");
-    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash,
-      explorerUrl: explorerTx(row.tx_hash), error: "transaction_payload_mismatch" });
+    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transaction_payload_mismatch");
   }
   const latestBlock = await provider.getBlockNumber();
   const confirmations = Math.max(0, latestBlock - receipt.blockNumber + 1);
@@ -137,8 +145,7 @@ async function inspectRequest(provider, env, id) {
       explorerUrl: explorerTx(row.tx_hash), confirmations, requiredConfirmations: MIN_CONFIRMATIONS }, 202);
   }
   if (Number(receipt.status) !== 1) {
-    await updateRequest(env.DB, id, "FAILED", null, "", "transaction_reverted");
-    return json({ requestId: id, status: "FAILED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transaction_reverted" });
+    return terminalResponse(env, id, "FAILED", row.tx_hash, "transaction_reverted");
   }
   const recipient = getAddress(row.recipient);
   const amount = BigInt(row.amount_base_units);
@@ -155,13 +162,12 @@ async function inspectRequest(provider, env, id) {
     }
   }
   if (!matched) {
-    await updateRequest(env.DB, id, "REVIEW", null, "", "transfer_event_mismatch");
-    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash), error: "transfer_event_mismatch" });
+    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_mismatch");
   }
-  await updateRequest(env.DB, id, "CONFIRMED", null, "", null);
-  return json({ requestId: id, status: "CONFIRMED", txHash: row.tx_hash,
-    explorerUrl: explorerTx(row.tx_hash), network: "BNB Smart Chain Testnet", chainId: 97,
-    tokenContract: tokenAddress, recipient, amountBaseUnits: row.amount_base_units, blockNumber: receipt.blockNumber });
+  return terminalResponse(env, id, "CONFIRMED", row.tx_hash, null, {
+    network: "BNB Smart Chain Testnet", chainId: 97,
+    tokenContract: tokenAddress, recipient, amountBaseUnits: row.amount_base_units, blockNumber: receipt.blockNumber
+  });
 }
 async function createPayout(request, env, provider) {
   let input;
