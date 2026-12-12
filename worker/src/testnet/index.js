@@ -423,7 +423,7 @@ async function createPayout(request, env, provider) {
       await updateRequest(env.DB, input.requestId, "FAILED", null, null, code);
       return json({ requestId: input.requestId, status: "FAILED", error: code }, 503);
     }
-    return json({ requestId: input.requestId, status: "SIGNED", txHash: current.tx_hash,
+    return json({ requestId: input.requestId, status: current.status || "SIGNED", txHash: current.tx_hash,
       explorerUrl: explorerTx(current.tx_hash), error: "broadcast_or_confirmation_pending" }, 202);
   }
 }
