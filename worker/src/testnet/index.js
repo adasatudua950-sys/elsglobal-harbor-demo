@@ -1,4 +1,5 @@
 import { Contract, Interface, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
+import { parseAmountWithinLimit, validPayoutRequestId } from "./validation.js";
 
 const CHAIN_ID = 97n;
 const MIN_CONFIRMATIONS = 3;
@@ -25,9 +26,6 @@ function equalSecret(a, b) {
 function authorized(request, env) {
   return typeof env.TESTNET_ADMIN_TOKEN === "string" && env.TESTNET_ADMIN_TOKEN.length >= 32 &&
     equalSecret(request.headers.get("authorization") || "", "Bearer " + env.TESTNET_ADMIN_TOKEN);
-}
-function validId(value) {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{12,100}$/.test(value);
 }
 async function readJsonLimited(request, maxBytes = 4096) {
   const reader = request.body?.getReader();
@@ -237,17 +235,15 @@ async function createPayout(request, env, provider) {
     return json({ error: "invalid_payout_request" }, 400);
   }
   let requestedAmount;
-  let maxAmount;
   try {
-    const decimals = Number(env.TESTNET_TOKEN_DECIMALS);
-    requestedAmount = parseUnits(input.amount, decimals);
-    maxAmount = parseUnits(env.TESTNET_MAX_PAYOUT_AMOUNT, decimals);
-  } catch {
-    return json({ error: "invalid_payout_amount_precision_or_limit" }, 400);
+    requestedAmount = parseAmountWithinLimit(input.amount, Number(env.TESTNET_TOKEN_DECIMALS),
+      env.TESTNET_MAX_PAYOUT_AMOUNT);
+  } catch (error) {
+    const code = String(error?.message || "invalid_payout_amount_precision_or_limit");
+    return json({ error: code,
+      ...(code === "payout_amount_exceeds_testnet_limit"
+        ? { maximumAmount: env.TESTNET_MAX_PAYOUT_AMOUNT } : {}) }, 400);
   }
-  if (requestedAmount <= 0n) return json({ error: "payout_amount_must_be_positive" }, 400);
-  if (requestedAmount > maxAmount) return json({ error: "payout_amount_exceeds_testnet_limit",
-    maximumAmount: env.TESTNET_MAX_PAYOUT_AMOUNT }, 400);
   const prior = await getRequest(env.DB, input.requestId);
   if (prior) {
     // An idempotency key is permanently bound to its original payout payload.
