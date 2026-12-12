@@ -20,6 +20,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /TRANSFER_TOPIC/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
+  assert.match(source, /claim\.meta\.changes !== 1/);
+  assert.match(source, /Only the request that inserted the row may sign/);
   assert.match(source, /testnet\.bscscan\.com\/tx/);
 });
 
