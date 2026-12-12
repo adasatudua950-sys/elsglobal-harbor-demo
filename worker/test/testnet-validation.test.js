@@ -8,6 +8,11 @@ test("request IDs require 12-100 safe ASCII characters", () => {
   assert.equal(validPayoutRequestId("invalid id with spaces"), false);
   assert.equal(validPayoutRequestId("x".repeat(101)), false);
   assert.equal(validPayoutRequestId("../request-0001"), false);
+  assert.equal(validPayoutRequestId("unicode-ñ-request"), false);
+  assert.equal(validPayoutRequestId("x".repeat(12)), true);
+  assert.equal(validPayoutRequestId("x".repeat(100)), true);
+  assert.equal(validPayoutRequestId(null), false);
+  assert.equal(validPayoutRequestId(123456789012), false);
 });
 
 test("amount parser preserves exact 18-decimal token units", () => {
