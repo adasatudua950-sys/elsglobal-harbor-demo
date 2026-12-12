@@ -44,6 +44,13 @@ test("Transfer log classifier treats absent proof metadata as unavailable, not a
   }
 });
 
+test("Transfer log classifier does not accept malformed hashes or negative block heights as proof", () => {
+  assert.equal(classifyTransferLog(makeLog({ transactionHash: "0x1234" }), expected), "metadata_unavailable");
+  assert.equal(classifyTransferLog(makeLog({ blockHash: "0x5678" }), expected), "metadata_unavailable");
+  assert.equal(classifyTransferLog(makeLog({ blockNumber: -1 }), expected), "metadata_unavailable");
+  assert.equal(classifyTransferLog(makeLog({ blockNumber: Number.MAX_SAFE_INTEGER + 1 }), expected), "metadata_unavailable");
+});
+
 test("Transfer log classifier flags contradictory transaction or block metadata", () => {
   assert.equal(classifyTransferLog(makeLog({ transactionHash: "0x" + "c".repeat(64) }), expected), "metadata_mismatch");
   assert.equal(classifyTransferLog(makeLog({ blockHash: "0x" + "d".repeat(64) }), expected), "metadata_mismatch");
