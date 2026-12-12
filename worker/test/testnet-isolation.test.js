@@ -12,6 +12,7 @@ test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => 
   assert.match(config, /TESTNET_CHAIN_ID = "97"/);
   assert.match(config, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
   assert.match(config, /TESTNET_TOKEN_ADDRESS = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"/);
+  assert.match(config, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
   assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
@@ -21,6 +22,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /network\.chainId !== CHAIN_ID/);
   assert.match(source, /CHAIN_ID = 97n/);
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
+  assert.match(source, /payout_amount_exceeds_testnet_limit/);
+  assert.match(source, /requestedAmount > maxAmount/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
   assert.match(source, /receipt\.hash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
