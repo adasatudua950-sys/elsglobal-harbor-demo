@@ -74,6 +74,9 @@ function makeDb(initialState = {}) {
         },
         async run() {
           if (sql.includes("UPDATE mec_usdt_orders") && sql.includes("SET payout_usdt_tx_hash = ?")) {
+            if (state.forceDuplicateTxHash) {
+              throw new Error("UNIQUE constraint failed: mec_usdt_orders.payout_usdt_tx_hash");
+            }
             if (state.status !== "TERVERIFIKASI" || state.txHash !== null || values[4] !== orderId || values[5] !== amount) {
               return { meta: { changes: 0 } };
             }
@@ -164,6 +167,19 @@ test("manual payout endpoint confirms a matching MetaMask transfer and is idempo
   assert.equal(replay.status, 200);
   assert.equal(replayBody.confirmed, true);
   assert.equal(replayBody.idempotentReplay, true);
+});
+
+
+test("manual payout endpoint reports a conflict when a TxHash is already assigned to another order", async () => {
+  const { DB, state } = makeDb({ forceDuplicateTxHash: true });
+  const response = await worker.fetch(payoutRequest({ txHash }), {
+    DB, PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
+    BSC_FETCH: rpcFetch()
+  });
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { error: "payout_tx_hash_already_used" });
+  assert.equal(state.status, "TERVERIFIKASI");
+  assert.equal(state.txHash, null);
 });
 
 test("manual payout endpoint can re-verify the same stored TxHash while payout is in progress", async () => {
