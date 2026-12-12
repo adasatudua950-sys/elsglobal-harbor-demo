@@ -160,6 +160,9 @@ export async function handleManualPayoutConfirmation(request, env, orderId) {
     return json({ ...result, idempotentReplay: false, orderId, txHash });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (/UNIQUE constraint failed: mec_usdt_orders\\.payout_usdt_tx_hash/i.test(message)) {
+      return json({ error: "payout_tx_hash_already_used" }, 409);
+    }
     if (message === "PAYOUT_NOT_FOUND_OR_NOT_PENDING" ||
         message === "ORDER_NOT_ELIGIBLE_OR_PAYOUT_ALREADY_RECORDED" ||
         message === "VERIFIED_PAYOUT_TX_HASH_MISMATCH") {
