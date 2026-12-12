@@ -33,7 +33,8 @@ function rpcFetch() {
     const result = method === "eth_chainId" ? "0x38" :
       method === "eth_getTransactionReceipt" ? receipt :
       method === "eth_getTransactionByHash" ? transaction :
-      method === "eth_blockNumber" ? "0x70" : undefined;
+      method === "eth_blockNumber" ? "0x70" :
+      method === "eth_getBlockByNumber" ? { number: "0x64", hash: "0x" + "b".repeat(64) } : undefined;
     assert.notEqual(result, undefined, "unexpected BSC RPC method " + method);
     return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
   };
