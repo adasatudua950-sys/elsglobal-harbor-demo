@@ -78,9 +78,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /Ignore malformed\/unrelated RPC log entries/);
   assert.match(source, /matchingLogMetadataUnavailable/);
   assert.match(source, /matchingLogMetadataMismatch/);
-  assert.match(source, /log\.transactionHash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
-  assert.match(source, /log\.blockHash\.toLowerCase\(\) !== receipt\.blockHash\.toLowerCase\(\)/);
-  assert.match(source, /log\.blockNumber !== receipt\.blockNumber/);
+  assert.match(source, /export function classifyTransferLog\(log, expected\)/);
+  assert.match(source, /log\.transactionHash\.toLowerCase\(\) !== expected\.txHash\.toLowerCase\(\)/);
+  assert.match(source, /log\.blockHash\.toLowerCase\(\) !== expected\.blockHash\.toLowerCase\(\)/);
+  assert.match(source, /log\.blockNumber !== expected\.blockNumber/);
   assert.match(source, /log\.removed/);
   assert.match(source, /transfer_event_metadata_mismatch/);
   assert.match(source, /transfer_event_metadata_unavailable/);
