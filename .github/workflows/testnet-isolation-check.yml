@@ -35,5 +35,7 @@ jobs:
           npm audit --json > /tmp/npm-audit.json || true
           node -e 'const a=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,via:v.via,fixAvailable:v.fixAvailable})); console.log("Totals:", JSON.stringify(a.metadata?.vulnerabilities || {}))'
           npm audit --audit-level=high
+      - name: Verify live BSC Testnet RPC and token contract (read-only)
+        run: npm run verify:testnet-rpc --prefix worker
       - name: Run isolation tests
         run: npm test --prefix worker
