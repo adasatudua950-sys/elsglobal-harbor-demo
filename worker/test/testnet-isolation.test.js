@@ -86,8 +86,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.ok(storedTxGuard >= 0 && recoveryBroadcast > storedTxGuard,
     "persisted signed bytes must be validated before any recovery rebroadcast");
   const terminalGuard = source.indexOf('if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW")');
-  const recoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
-  assert.ok(terminalGuard >= 0 && recoveryBroadcast > terminalGuard,
+  const terminalRecoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
+  assert.ok(terminalGuard >= 0 && terminalRecoveryBroadcast > terminalGuard,
     "terminal requests must return before the recovery rebroadcast path");
   assert.doesNotMatch(source, /raw_signed_tx\s*:/, "API responses must not expose stored signed transaction bytes");
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
