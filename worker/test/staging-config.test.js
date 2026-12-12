@@ -42,3 +42,19 @@ test("manual staging migration workflow is gated and hard-pinned away from Produ
   assert.match(workflow, /wrangler@4 d1 migrations apply DB --remote --config wrangler\.preview-migrations\.toml/);
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
 });
+
+
+test("read-only staging validation workflow is gated and targets staging only", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/staging-d1-readonly-check.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /CHECK-STAGING-ONLY/);
+  assert.match(workflow, /refs\/heads\/feature\/manual-metamask-payout/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.doesNotMatch(workflow, new RegExp('database_id = "' + productionDatabaseId + '"'));
+  assert.match(workflow, /SELECT name, applied_at FROM d1_migrations/);
+  assert.match(workflow, /PRAGMA table_info/);
+  assert.doesNotMatch(workflow, /--command ["'][^"']*\\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE)\\b/i);
+});
