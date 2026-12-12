@@ -56,6 +56,12 @@ function validateEnv(env) {
   if (String(env.TESTNET_CHAIN_ID) !== "97") throw new Error("testnet_chain_id_must_be_97");
   if (!/^0x[a-fA-F0-9]{40}$/.test(env.TESTNET_TOKEN_ADDRESS || "")) throw new Error("testnet_token_address_not_configured");
   if (!/^0x[a-fA-F0-9]{64}$/.test(env.TESTNET_PAYOUT_PRIVATE_KEY || "")) throw new Error("testnet_signer_secret_not_configured");
+  try {
+    // Reject invalid private-key scalars before a request can claim a payout row.
+    new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+  } catch {
+    throw new Error("testnet_signer_secret_invalid");
+  }
   const configuredDecimals = env.TESTNET_TOKEN_DECIMALS;
   if (typeof configuredDecimals !== "string" || !/^(0|[1-9][0-9]*)$/.test(configuredDecimals) ||
       !Number.isInteger(Number(configuredDecimals)) || Number(configuredDecimals) < 0 ||
