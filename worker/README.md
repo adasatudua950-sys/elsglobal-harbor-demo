@@ -90,23 +90,17 @@ of issuer redemption.
 The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
 `DB`. It is separate from PPOB databases.
 
-The base order table and migrations 0002–0008 have been applied manually in
-Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
-0008 added the cumulative incoming-transfer ledger and its state/evidence guards.
-Migration 0009 tightens the insert guard so each cumulative total must equal the
-previous total plus the exact transfer amount, using bounded signed-64-bit
-integer arithmetic. **Migration 0009 has now been applied manually to the remote
-D1 database and verified by inspecting the exact trigger SQL in
-`sqlite_master`.** A read-only audit also confirmed both existing orders remain
-in `MENUNGGU_PEMBAYARAN`, with zero cumulative receipts, version 0, and no
-incoming-transfer ledger rows. Do not rerun migration 0009. Manual SQL
-application does not itself establish Wrangler migration history; do not run
-Wrangler migrations blindly without reconciling that manually maintained
-history. These safeguards include the manual price schedule, immutable payout
-recipient and expected ME sender, strict order state transitions, immutable
-incoming/outgoing chain evidence, and canonical integer base-unit amount
-checks. The D1 unique constraints protect the idempotency key and
-incoming/outgoing transaction hashes.
+The previous Production D1 database ID could not be located, so a new
+Production database `elsglobal-mec-usdt-db` was created and bound in
+`wrangler.toml`. A separate staging database
+`elsglobal-mec-usdt-staging-db` was also recreated for Preview. Both databases
+are new resources; do not assume the previous database contents or order
+records were restored. As of this configuration update, no migrations have
+been applied to either recreated database. The migration files 0001–0011 are
+the schema source of truth, but their remote application and Wrangler migration
+history still need to be reviewed and reconciled on staging first. Do not run
+migrations against Production until staging has been validated and the exact
+Production migration plan has been reviewed and explicitly approved.
 
 ## Remaining production blockers
 
@@ -135,10 +129,12 @@ incoming/outgoing transaction hashes.
 
 ## Deployment and tests
 
-Cloudflare Workers Builds watches branch `feature/mec-usdt-worker` with root
-directory `worker` and deploy command `npx wrangler deploy`. A successful
-GitHub Actions run does not prove Cloudflare deployment. Confirm the Cloudflare
-build and then run the deployed read-only `/health` endpoint.
+The current Cloudflare Workers Builds configuration is intended to watch
+branch `feature/manual-metamask-payout`, with root directory `worker` and
+deploy command `npx wrangler deploy`. Confirm the actual Cloudflare dashboard
+settings before deployment. A successful GitHub Actions run does not prove
+Cloudflare deployment. Confirm the Cloudflare build and then run the deployed
+read-only `/health` endpoint.
 
 The isolated Node.js test suite covers order arithmetic, server-priced order
 creation, idempotent replay retaining the first locked quote, ME Mainnet
