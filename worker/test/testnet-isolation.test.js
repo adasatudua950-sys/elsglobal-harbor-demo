@@ -113,6 +113,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /payout_amount_configuration_mismatch/);
   assert.match(source, /Request ID sudah digunakan/);
   assert.match(source, /another_testnet_payout_is_in_progress/);
+  assert.match(source, /status IN \('PREPARING', 'SIGNED', 'SUBMITTED', 'REVIEW'\)/);
+  assert.match(source, /previous_testnet_payout_requires_reconciliation/);
   assert.match(source, /claim\.meta\.changes !== 1/);
   assert.match(source, /Atomically claim this request ID/);
   assert.match(source, /may sign; concurrent retries must never both proceed/);
