@@ -363,7 +363,8 @@ test("payout completion independently verifies the BSC receipt and ignores calle
         }]
       },
       eth_getTransactionByHash: { hash: txHash, from: treasury, to: token, blockNumber: "0x64", blockHash: "0x" + "b".repeat(64) },
-      eth_blockNumber: "0x70"
+      eth_blockNumber: "0x70",
+      eth_getBlockByNumber: { number: "0x64", hash: "0x" + "b".repeat(64) }
     };
     return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: values[method] }) };
   };
