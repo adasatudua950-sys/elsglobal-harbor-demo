@@ -24,6 +24,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
   assert.match(source, /payout_amount_exceeds_testnet_limit/);
   assert.match(source, /requestedAmount > maxAmount/);
+  assert.match(source, /readJsonLimited\(request, 4096\)/);
+  assert.match(source, /request_too_large/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
   assert.match(source, /receipt\.hash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
