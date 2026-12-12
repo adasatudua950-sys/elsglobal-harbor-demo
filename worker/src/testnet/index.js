@@ -295,16 +295,42 @@ async function inspectRequest(provider, env, id) {
   const recipient = getAddress(row.recipient);
   const amount = BigInt(row.amount_base_units);
   let matched = false;
+  let matchingLogMetadataUnavailable = false;
+  let matchingLogMetadataMismatch = false;
   for (const log of receipt.logs) {
     try {
       if (!log.address || getAddress(log.address) !== tokenAddress ||
           !log.topics?.[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
       const parsed = iface.parseLog(log);
-      if (parsed && getAddress(parsed.args.from) === getAddress(signer.address) &&
-          getAddress(parsed.args.to) === recipient && BigInt(parsed.args.value) === amount) matched = true;
+      if (!parsed || getAddress(parsed.args.from) !== getAddress(signer.address) ||
+          getAddress(parsed.args.to) !== recipient || BigInt(parsed.args.value) !== amount) continue;
+
+      // A matching Transfer event is proof only when the RPC log is bound to
+      // this exact transaction and the same canonical block as its receipt.
+      if (typeof log.transactionHash !== "string" ||
+          typeof log.blockHash !== "string" ||
+          !Number.isSafeInteger(log.blockNumber) ||
+          typeof log.removed !== "boolean") {
+        matchingLogMetadataUnavailable = true;
+        continue;
+      }
+      if (log.transactionHash.toLowerCase() !== row.tx_hash.toLowerCase() ||
+          log.blockHash.toLowerCase() !== receipt.blockHash.toLowerCase() ||
+          log.blockNumber !== receipt.blockNumber || log.removed) {
+        matchingLogMetadataMismatch = true;
+        continue;
+      }
+      matched = true;
     } catch {
       // Ignore malformed/unrelated RPC log entries; they are not payout proof.
     }
+  }
+  if (matchingLogMetadataMismatch) {
+    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_metadata_mismatch");
+  }
+  if (!matched && matchingLogMetadataUnavailable) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "transfer_event_metadata_unavailable" }, 202);
   }
   if (!matched) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_mismatch");
