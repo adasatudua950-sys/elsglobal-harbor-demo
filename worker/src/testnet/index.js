@@ -223,9 +223,18 @@ async function createPayout(request, env, provider) {
   if (requestedAmount > maxAmount) return json({ error: "payout_amount_exceeds_testnet_limit",
     maximumAmount: env.TESTNET_MAX_PAYOUT_AMOUNT }, 400);
   const prior = await getRequest(env.DB, input.requestId);
-  if (prior) return json({ requestId: prior.request_id, status: prior.status, txHash: prior.tx_hash || null,
-    explorerUrl: prior.tx_hash ? explorerTx(prior.tx_hash) : null,
-    note: "Request ID sudah digunakan; payout kedua tidak dibuat." });
+  if (prior) {
+    // An idempotency key is permanently bound to its original payout payload.
+    // Reusing it with a different recipient or amount must be an explicit conflict.
+    if (getAddress(prior.recipient) !== getAddress(input.recipient) ||
+        BigInt(prior.amount_base_units) !== requestedAmount) {
+      return json({ error: "request_id_payload_conflict",
+        note: "Request ID ini sudah terikat ke penerima dan nominal sebelumnya." }, 409);
+    }
+    return json({ requestId: prior.request_id, status: prior.status, txHash: prior.tx_hash || null,
+      explorerUrl: prior.tx_hash ? explorerTx(prior.tx_hash) : null,
+      note: "Request ID sudah digunakan; payout kedua tidak dibuat." });
+  }
   const active = await env.DB.prepare("SELECT request_id FROM testnet_payout_requests WHERE status IN ('PREPARING', 'SIGNED', 'SUBMITTED') LIMIT 1").first();
   if (active) return json({ error: "another_testnet_payout_is_in_progress", activeRequestId: active.request_id }, 409);
   const now = new Date().toISOString();
@@ -234,8 +243,8 @@ async function createPayout(request, env, provider) {
   // may sign; concurrent retries must never both proceed from PREPARING.
   let claim;
   try {
-    claim = await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, '0', 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
-      .bind(input.requestId, recipient, now, now).run();
+    claim = await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, ?, 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
+      .bind(input.requestId, recipient, requestedAmount.toString(), now, now).run();
   } catch (error) {
     const message = String(error && error.message || "");
     if (/constraint failed|unique constraint/i.test(message)) {
@@ -255,8 +264,7 @@ async function createPayout(request, env, provider) {
     const details = await tokenFor(provider, env);
     const amount = parseUnits(input.amount, details.decimals);
     if (amount <= 0n) throw new Error("payout_amount_must_be_positive");
-    await env.DB.prepare("UPDATE testnet_payout_requests SET amount_base_units = ?, updated_at = ? WHERE request_id = ?")
-      .bind(amount.toString(), new Date().toISOString(), input.requestId).run();
+    if (amount !== requestedAmount) throw new Error("payout_amount_configuration_mismatch");
     const wallet = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
     const [tokenBalance, gasBalance, nonce, feeData] = await Promise.all([
       details.token.balanceOf(wallet.address), provider.getBalance(wallet.address),
