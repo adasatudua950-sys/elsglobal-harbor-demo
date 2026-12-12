@@ -184,7 +184,19 @@ async function inspectRequest(provider, env, id) {
       if (sent.hash.toLowerCase() !== row.tx_hash.toLowerCase()) throw new Error("signed_transaction_hash_mismatch");
     } catch (error) {
       const message = String(error && (error.shortMessage || error.message) || "");
-      if (!/already known|known transaction|nonce too low/i.test(message)) {
+      if (/nonce too low/i.test(message)) {
+        // The signer nonce may have been consumed by a replacement or by this
+        // transaction while the RPC receipt index is lagging. Never call this
+        // a failed payout; stop automatic rebroadcast and require reconciliation.
+        const signedTx = Transaction.from(row.raw_signed_tx);
+        const latestNonce = await provider.getTransactionCount(
+          new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY).address, "latest"
+        );
+        if (latestNonce > signedTx.nonce) {
+          return terminalResponse(env, id, "REVIEW", row.tx_hash,
+            "signer_nonce_consumed_without_matching_receipt");
+        }
+      } else if (!/already known|known transaction/i.test(message)) {
         return json({ requestId: id, status: row.status, txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
       }
     }
