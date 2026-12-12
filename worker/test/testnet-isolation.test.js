@@ -35,7 +35,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /configuredDecimals/);
   assert.match(source, /Number\(configuredDecimals\) > 18/);
   assert.match(source, /testnet_token_decimals_invalid/);
-  assert.match(source, /new Wallet\\(env\\.TESTNET_PAYOUT_PRIVATE_KEY\\)/);
+  assert.match(source, /new Wallet\(env\.TESTNET_PAYOUT_PRIVATE_KEY\)/);
   assert.match(source, /testnet_signer_secret_invalid/);
   assert.match(source, /Number\.isFinite\(Number\(env\.TESTNET_MAX_PAYOUT_AMOUNT\)\)/);
   assert.match(source, /parseUnits\(env\.TESTNET_MAX_PAYOUT_AMOUNT, Number\(configuredDecimals\)\)/);
