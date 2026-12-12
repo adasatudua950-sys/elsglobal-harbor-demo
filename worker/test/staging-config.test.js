@@ -27,3 +27,17 @@ test("Production and Preview runtime plus staging migration config use separate 
   assert.doesNotMatch(migrationConfig, new RegExp(productionDatabaseId));
   assert.match(migrationConfig, /migrations_dir = "migrations"/);
 });
+
+test("manual staging migration workflow is gated and hard-pinned away from Production", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/staging-d1-migrations.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /APPLY-STAGING-ONLY/);
+  assert.match(workflow, /refs\/heads\/feature\/manual-metamask-payout/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.doesNotMatch(workflow, new RegExp(productionDatabaseId));
+  assert.match(workflow, /wrangler@4 d1 migrations apply DB --remote --config wrangler\.preview-migrations\.toml/);
+  assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
+});
