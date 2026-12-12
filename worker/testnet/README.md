@@ -15,8 +15,11 @@ Testnet (chain ID 97).
 - Signs a transfer to the supplied recipient and broadcasts it to BSC Testnet.
 - Stores a unique request ID and signed raw transaction in an isolated
   Testnet-only D1 ledger. Reusing a request ID never creates a second payout.
-- Waits for at least three block confirmations, then checks the actual
-  transaction receipt, decoded `transfer` calldata, and exact BEP-20 Transfer event before returning CONFIRMED. The mined transaction's sender, contract, recipient, and amount must all match the stored request.
+- Waits for at least three block confirmations and verifies the receipt's block hash
+  still matches the canonical block at that height, then checks the actual transaction
+  receipt, decoded `transfer` calldata, and exact BEP-20 Transfer event before returning
+  CONFIRMED. The mined transaction's sender, contract, recipient, and amount must all
+  match the stored request.
 - Returns a BSC Testnet Explorer URL for the actual transaction hash.
 
 The token contract must be independently verified before it is configured.
