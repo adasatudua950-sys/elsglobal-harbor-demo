@@ -66,6 +66,19 @@ test("health reports dedicated D1 table readiness without enabling execution", a
 });
 
 
+test("health does not expose provider-supplied BSC RPC errors", async () => {
+  const privateDetail = "provider response leaked-secret-token";
+  const response = await worker.fetch(request("/health"), {
+    BSC_RPC_URL: "https://rpc.example/private-path-token",
+    BSC_FETCH: async () => { throw new Error(privateDetail); }
+  });
+  const body = await response.json();
+  assert.equal(body.bsc_token_inspection.ready, false);
+  assert.equal(body.bsc_token_inspection.reason, "bsc_inspection_failed");
+  assert.equal(JSON.stringify(body).includes(privateDetail), false);
+  assert.equal(JSON.stringify(body).includes("private-path-token"), false);
+});
+
 test("health rejects legacy cumulative trigger without exact arithmetic from migration 0009", async () => {
   const triggerNames = [
     "mec_usdt_orders_initial_state_only",
