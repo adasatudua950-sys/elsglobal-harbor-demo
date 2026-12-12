@@ -171,8 +171,10 @@ export function classifyTransferLog(log, expected) {
         getAddress(parsed.args.to) !== getAddress(expected.recipient) ||
         BigInt(parsed.args.value) !== BigInt(expected.amountBaseUnits)) return "unrelated";
     if (typeof log.transactionHash !== "string" ||
+        !/^0x[a-fA-F0-9]{64}$/.test(log.transactionHash) ||
         typeof log.blockHash !== "string" ||
-        !Number.isSafeInteger(log.blockNumber) ||
+        !/^0x[a-fA-F0-9]{64}$/.test(log.blockHash) ||
+        !Number.isSafeInteger(log.blockNumber) || log.blockNumber < 0 ||
         typeof log.removed !== "boolean") return "metadata_unavailable";
     if (log.transactionHash.toLowerCase() !== expected.txHash.toLowerCase() ||
         log.blockHash.toLowerCase() !== expected.blockHash.toLowerCase() ||
@@ -291,7 +293,10 @@ async function inspectRequest(provider, env, id) {
   // Confirm the receipt still belongs to the canonical block at its height.
   // A receipt returned from a stale/reorged RPC view must never be finalized.
   const canonicalBlock = await provider.getBlock(receipt.blockNumber);
-  if (!canonicalBlock || !canonicalBlock.hash || !receipt.blockHash ||
+  if (!canonicalBlock || typeof canonicalBlock.hash !== "string" ||
+      !/^0x[a-fA-F0-9]{64}$/.test(canonicalBlock.hash) ||
+      typeof receipt.blockHash !== "string" ||
+      !/^0x[a-fA-F0-9]{64}$/.test(receipt.blockHash) ||
       canonicalBlock.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) {
     return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
       explorerUrl: explorerTx(row.tx_hash), note: "receipt_block_not_canonical" }, 202);
