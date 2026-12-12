@@ -84,7 +84,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /nonce too low/);
   assert.match(source, /getTransactionCount\([\s\S]*"latest"/);
   assert.match(source, /signer_nonce_consumed_without_matching_receipt/);
-  assert.match(source, /Never call this a failed payout/);
+  assert.match(source, /stop automatic rebroadcast and require reconciliation/);
   assert.match(source, /tx\.chainId === CHAIN_ID/);
   assert.match(source, /getAddress\(tx\.from\) === getAddress\(signer\.address\)/);
   assert.match(source, /getAddress\(decoded\.args\.to\) === getAddress\(row\.recipient\)/);
