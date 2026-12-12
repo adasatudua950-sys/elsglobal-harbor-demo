@@ -33,14 +33,13 @@ The endpoint must not be called from public browser JavaScript or an Olshop page
 
 ## Preview/staging secrets are separate
 
-Cloudflare Worker Previews do not inherit production variables, bindings, or secrets. Configure the Preview environment explicitly before testing the admin console:
-- Use a dedicated staging-only `PAYOUT_ADMIN_TOKEN` (at least 32 random characters); do not reuse the production token.
-- Configure `ADMIN_ACCESS_TEAM_DOMAIN` and the exact `ADMIN_ACCESS_AUD` for the Cloudflare Access application protecting the Preview hostname.
-- Keep the Preview D1 binding pointed at the staging database ID in `wrangler.toml` under `[previews.d1_databases]`.
-- Keep `BSC_RPC_URL` set to an HTTPS BSC mainnet RPC endpoint. The verifier is read-only; it does not broadcast transactions.
-- If Google Sheets is tested against Preview, configure a separate staging-only `SHEETS_PAYOUT_ADMIN_TOKEN` in Preview secrets. Never place either token in browser code, HTML, GitHub, or chat.
+Cloudflare Worker Previews do not inherit production variables, bindings, or secrets. Keep Preview isolated from Production:
+- Point the Preview D1 binding only at the staging database configured in `wrangler.toml` under `[previews.d1_databases]`.
+- Use a dedicated staging-only `PAYOUT_ADMIN_TOKEN` and `SHEETS_PAYOUT_ADMIN_TOKEN`; never reuse Production secrets.
+- Keep `BSC_RPC_URL` set to an HTTPS BNB Smart Chain mainnet RPC endpoint for read-only transaction verification.
+- Never put any token in browser code, HTML, GitHub, logs, or chat.
 
-Do not copy production secrets into Preview just to make a test pass. If Preview credentials or Access settings are not configured, the admin console must remain unavailable (fail closed).
+Do not copy Production secrets into Preview just to make a test pass.
 
 ## Operator procedure
 
