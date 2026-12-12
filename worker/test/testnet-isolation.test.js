@@ -32,6 +32,9 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /CHAIN_ID = 97n/);
   assert.match(source, /MIN_CONFIRMATIONS = 3/);
   assert.match(source, /payout_amount_exceeds_testnet_limit/);
+  assert.match(source, /configuredDecimals/);
+  assert.match(source, /Number\\(configuredDecimals\\) > 18/);
+  assert.match(source, /testnet_token_decimals_invalid/);
   assert.match(source, /Number\.isFinite\(Number\(env\.TESTNET_MAX_PAYOUT_AMOUNT\)\)/);
   assert.match(source, /parseUnits\(env\.TESTNET_MAX_PAYOUT_AMOUNT, Number\(env\.TESTNET_TOKEN_DECIMALS\)\)/);
   assert.match(source, /parseAmountWithinLimit\(input\.amount/);
