@@ -26,6 +26,11 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
   assert.match(source, /getAddress\(receipt\.from\) !== getAddress\(signer\.address\)/);
   assert.match(source, /receipt_transaction_mismatch/);
+  assert.match(source, /provider\.getTransaction\(row\.tx_hash\)/);
+  assert.match(source, /transaction_payload_mismatch/);
+  assert.match(source, /decoded\.name !== "transfer"/);
+  assert.match(source, /BigInt\(decoded\.args\.value\) !== expectedAmount/);
+  assert.match(source, /Ignore malformed\/unrelated RPC log entries/);
   assert.match(source, /TRANSFER_TOPIC/);
   assert.match(source, /provider\.broadcastTransaction\(row\.raw_signed_tx\)/);
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
