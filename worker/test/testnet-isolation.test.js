@@ -56,6 +56,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
   assert.match(source, /getAddress\(receipt\.from\) !== getAddress\(signer\.address\)/);
   assert.match(source, /receipt_transaction_mismatch/);
+  assert.match(source, /receipt_metadata_unavailable/);
+  assert.match(source, /transaction_details_incomplete/);
+  assert.match(source, /typeof receipt\.hash !== "string"/);
+  assert.match(source, /typeof minedTx\.data !== "string"/);
   assert.match(source, /provider\.getTransaction\(row\.tx_hash\)/);
   assert.match(source, /transaction_payload_mismatch/);
   assert.match(source, /Compare-and-set status transitions/);
