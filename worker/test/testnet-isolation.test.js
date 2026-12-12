@@ -47,6 +47,11 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /receipt_block_not_canonical/);
   assert.match(source, /canonicalBlock\.hash\.toLowerCase\(\) !== receipt\.blockHash\.toLowerCase\(\)/);
   assert.match(source, /confirmations < MIN_CONFIRMATIONS/);
+  assert.match(source, /receipt\.status !== 0 && receipt\.status !== 1/);
+  assert.match(source, /receipt_status_unavailable/);
+  assert.match(source, /receipt\.status === 0/);
+  assert.match(source, /Array\.isArray\(receipt\.logs\)/);
+  assert.match(source, /receipt_logs_unavailable/);
   assert.match(source, /receipt\.hash\.toLowerCase\(\) !== row\.tx_hash\.toLowerCase\(\)/);
   assert.match(source, /getAddress\(receipt\.to\) !== tokenAddress/);
   assert.match(source, /getAddress\(receipt\.from\) !== getAddress\(signer\.address\)/);
