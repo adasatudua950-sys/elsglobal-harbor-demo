@@ -33,14 +33,17 @@ monetary value.
 3. Record the Testnet wallet address and verified token contract address.
 4. Create a NEW Cloudflare D1 database for this Testnet Worker. Do not reuse
    the existing production or staging database.
-5. Copy wrangler.testnet.example.toml to wrangler.testnet.toml, replace only
-   the D1 ID and verified Testnet token address, and apply
-   testnet-migrations/0001_testnet_payout_requests.sql.
-6. Set Worker secrets with Wrangler:
+5. Use the dedicated worker/wrangler.testnet.toml configuration. Its D1 ID
+   is already populated for the isolated Testnet database. Verify the token
+   contract against the faucet or Testnet Explorer before deployment.
+6. Apply the migration from the repository root:
+   npx wrangler d1 migrations apply elsglobal-bsc-testnet-payout-db --remote --config worker/wrangler.testnet.toml
+7. Set Worker secrets with Wrangler:
    - TESTNET_ADMIN_TOKEN: random secret, at least 32 characters.
    - TESTNET_PAYOUT_PRIVATE_KEY: private key of the Testnet-only wallet.
-7. Install dependencies from the Worker package manifest and deploy only this
-   configuration: npx wrangler deploy --config wrangler.testnet.toml.
+8. Install dependencies from worker/package.json and deploy only this
+   configuration, from the repository root:
+   npx wrangler deploy --config worker/wrangler.testnet.toml.
 
 Do not send private keys, seed phrases, or admin tokens in chat or commit them
 to GitHub. Do not configure chain ID 56, Mainnet RPC, Mainnet USDT contract,
