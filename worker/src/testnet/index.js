@@ -162,6 +162,27 @@ async function terminalResponse(env, id, status, txHash, error, extra = {}) {
     explorerUrl: (latest?.tx_hash || txHash) ? explorerTx(latest?.tx_hash || txHash) : null,
     error: latest?.error_code || null });
 }
+export function classifyTransferLog(log, expected) {
+  try {
+    if (!log?.address || getAddress(log.address) !== getAddress(expected.tokenAddress) ||
+        !log.topics?.[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) return "unrelated";
+    const parsed = iface.parseLog(log);
+    if (!parsed || getAddress(parsed.args.from) !== getAddress(expected.signerAddress) ||
+        getAddress(parsed.args.to) !== getAddress(expected.recipient) ||
+        BigInt(parsed.args.value) !== BigInt(expected.amountBaseUnits)) return "unrelated";
+    if (typeof log.transactionHash !== "string" ||
+        typeof log.blockHash !== "string" ||
+        !Number.isSafeInteger(log.blockNumber) ||
+        typeof log.removed !== "boolean") return "metadata_unavailable";
+    if (log.transactionHash.toLowerCase() !== expected.txHash.toLowerCase() ||
+        log.blockHash.toLowerCase() !== expected.blockHash.toLowerCase() ||
+        log.blockNumber !== expected.blockNumber || log.removed) return "metadata_mismatch";
+    return "matched";
+  } catch {
+    return "unrelated";
+  }
+}
+
 async function inspectRequest(provider, env, id) {
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
@@ -293,37 +314,18 @@ async function inspectRequest(provider, env, id) {
       explorerUrl: explorerTx(row.tx_hash), note: "receipt_logs_unavailable" }, 202);
   }
   const recipient = getAddress(row.recipient);
-  const amount = BigInt(row.amount_base_units);
   let matched = false;
   let matchingLogMetadataUnavailable = false;
   let matchingLogMetadataMismatch = false;
   for (const log of receipt.logs) {
-    try {
-      if (!log.address || getAddress(log.address) !== tokenAddress ||
-          !log.topics?.[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
-      const parsed = iface.parseLog(log);
-      if (!parsed || getAddress(parsed.args.from) !== getAddress(signer.address) ||
-          getAddress(parsed.args.to) !== recipient || BigInt(parsed.args.value) !== amount) continue;
-
-      // A matching Transfer event is proof only when the RPC log is bound to
-      // this exact transaction and the same canonical block as its receipt.
-      if (typeof log.transactionHash !== "string" ||
-          typeof log.blockHash !== "string" ||
-          !Number.isSafeInteger(log.blockNumber) ||
-          typeof log.removed !== "boolean") {
-        matchingLogMetadataUnavailable = true;
-        continue;
-      }
-      if (log.transactionHash.toLowerCase() !== row.tx_hash.toLowerCase() ||
-          log.blockHash.toLowerCase() !== receipt.blockHash.toLowerCase() ||
-          log.blockNumber !== receipt.blockNumber || log.removed) {
-        matchingLogMetadataMismatch = true;
-        continue;
-      }
-      matched = true;
-    } catch {
-      // Ignore malformed/unrelated RPC log entries; they are not payout proof.
-    }
+    const result = classifyTransferLog(log, {
+      tokenAddress, signerAddress: signer.address, recipient,
+      amountBaseUnits: row.amount_base_units, txHash: row.tx_hash,
+      blockHash: receipt.blockHash, blockNumber: receipt.blockNumber
+    });
+    if (result === "matched") matched = true;
+    else if (result === "metadata_unavailable") matchingLogMetadataUnavailable = true;
+    else if (result === "metadata_mismatch") matchingLogMetadataMismatch = true;
   }
   if (matchingLogMetadataMismatch) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_metadata_mismatch");
