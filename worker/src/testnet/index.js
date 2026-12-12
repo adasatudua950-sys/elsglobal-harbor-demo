@@ -56,8 +56,23 @@ async function getRequest(db, id) {
   return db.prepare("SELECT request_id, recipient, amount_base_units, status, tx_hash, raw_signed_tx, error_code FROM testnet_payout_requests WHERE request_id = ?").bind(id).first();
 }
 async function updateRequest(db, id, status, txHash = null, raw = null, error = null) {
-  await db.prepare("UPDATE testnet_payout_requests SET status = ?, tx_hash = COALESCE(?, tx_hash), raw_signed_tx = COALESCE(?, raw_signed_tx), error_code = ?, updated_at = ? WHERE request_id = ?")
-    .bind(status, txHash, raw, error, new Date().toISOString(), id).run();
+  // Compare-and-set status transitions prevent concurrent status polls from
+  // overwriting a terminal CONFIRMED / FAILED / REVIEW decision.
+  const allowedFrom = {
+    SIGNED: ["PREPARING"],
+    SUBMITTED: ["SIGNED", "SUBMITTED"],
+    CONFIRMED: ["SIGNED", "SUBMITTED"],
+    FAILED: ["PREPARING", "SIGNED", "SUBMITTED"],
+    REVIEW: ["SIGNED", "SUBMITTED"]
+  }[status];
+  if (!allowedFrom) throw new Error("payout_status_transition_invalid");
+  const slots = allowedFrom.map(() => "?").join(", ");
+  const result = await db.prepare(`UPDATE testnet_payout_requests
+    SET status = ?, tx_hash = COALESCE(?, tx_hash),
+        raw_signed_tx = COALESCE(?, raw_signed_tx), error_code = ?, updated_at = ?
+    WHERE request_id = ? AND status IN (${slots})`)
+    .bind(status, txHash, raw, error, new Date().toISOString(), id, ...allowedFrom).run();
+  return Number(result.meta?.changes ?? 0) === 1;
 }
 async function inspectRequest(provider, env, id) {
   const row = await getRequest(env.DB, id);
