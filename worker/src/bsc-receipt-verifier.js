@@ -139,8 +139,11 @@ export async function verifyBep20PayoutReceipt({
   // Re-check that the receipt's block is still canonical after confirmation
   // counting and log validation. This rejects a receipt orphaned by a reorg.
   const canonicalBlock = await rpc(fetchImpl, rpcUrl, "eth_getBlockByNumber", [receipt.blockNumber, false]);
-  if (!canonicalBlock || normalize(canonicalBlock.hash) !== normalize(receipt.blockHash) ||
-      BigInt(canonicalBlock.number || "0x0") !== blockNumber) {
+  if (!canonicalBlock ||
+      !HASH.test(canonicalBlock.hash || "") ||
+      !/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(canonicalBlock.number || "") ||
+      normalize(canonicalBlock.hash) !== normalize(receipt.blockHash) ||
+      BigInt(canonicalBlock.number) !== blockNumber) {
     return { verified: false, reason: "PAYOUT_BLOCK_REORGED_OR_NOT_CANONICAL" };
   }
 
