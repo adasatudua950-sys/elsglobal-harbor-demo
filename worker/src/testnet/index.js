@@ -93,6 +93,28 @@ async function inspectRequest(provider, env, id) {
     return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash,
       explorerUrl: explorerTx(row.tx_hash), error: "receipt_transaction_mismatch" });
   }
+  // Verify the mined transaction's calldata too; a matching event alone is
+  // insufficient evidence if a token contract ever emits misleading logs.
+  const minedTx = await provider.getTransaction(row.tx_hash);
+  if (!minedTx) {
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "transaction_details_not_yet_available" }, 202);
+  }
+  let decoded;
+  try {
+    decoded = iface.parseTransaction({ data: minedTx.data, value: minedTx.value });
+  } catch {}
+  const expectedAmount = BigInt(row.amount_base_units);
+  if (!minedTx.hash || minedTx.hash.toLowerCase() !== row.tx_hash.toLowerCase() ||
+      !minedTx.to || getAddress(minedTx.to) !== tokenAddress ||
+      !minedTx.from || getAddress(minedTx.from) !== getAddress(signer.address) ||
+      minedTx.value !== 0n || !decoded || decoded.name !== "transfer" ||
+      getAddress(decoded.args.to) !== getAddress(row.recipient) ||
+      BigInt(decoded.args.value) !== expectedAmount) {
+    await updateRequest(env.DB, id, "REVIEW", null, "", "transaction_payload_mismatch");
+    return json({ requestId: id, status: "REVIEW", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), error: "transaction_payload_mismatch" });
+  }
   const latestBlock = await provider.getBlockNumber();
   const confirmations = Math.max(0, latestBlock - receipt.blockNumber + 1);
   if (confirmations < MIN_CONFIRMATIONS) {
@@ -107,12 +129,15 @@ async function inspectRequest(provider, env, id) {
   const amount = BigInt(row.amount_base_units);
   let matched = false;
   for (const log of receipt.logs) {
-    if (getAddress(log.address) !== tokenAddress || !log.topics[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
     try {
+      if (!log.address || getAddress(log.address) !== tokenAddress ||
+          !log.topics?.[0] || log.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
       const parsed = iface.parseLog(log);
-      if (getAddress(parsed.args.from) === getAddress(signer.address) &&
+      if (parsed && getAddress(parsed.args.from) === getAddress(signer.address) &&
           getAddress(parsed.args.to) === recipient && BigInt(parsed.args.value) === amount) matched = true;
-    } catch {}
+    } catch {
+      // Ignore malformed/unrelated RPC log entries; they are not payout proof.
+    }
   }
   if (!matched) {
     await updateRequest(env.DB, id, "REVIEW", null, "", "transfer_event_mismatch");
