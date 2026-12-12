@@ -86,3 +86,20 @@ test("migration 0002 releases the lock only after REVIEW is reconciled to a term
     db.close();
   }
 });
+
+
+test("migration 0002 refuses to trust a pre-existing index with the target name", () => {
+  const { db } = makeDb();
+  try {
+    db.exec("CREATE INDEX idx_one_unresolved_testnet_payout ON testnet_payout_requests(status) WHERE status = 'CONFIRMED'");
+    assert.throws(() => db.exec(reviewGuard), /already exists/);
+    const indexes = db.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'index'").all();
+    const oldIndex = indexes.find(row => row.name === "idx_one_active_testnet_payout");
+    const collision = indexes.find(row => row.name === "idx_one_unresolved_testnet_payout");
+    assert.ok(oldIndex, "legacy payout lock remains intact");
+    assert.match(collision.sql, /WHERE status = 'CONFIRMED'/,
+      "the migration must not silently accept an index with the wrong predicate");
+  } finally {
+    db.close();
+  }
+});
