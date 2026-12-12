@@ -2,7 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "verify:testnet-rpc": "node scripts/verify-testnet-rpc.js"
   },
   "dependencies": {
     "ethers": "^6.15.0"
