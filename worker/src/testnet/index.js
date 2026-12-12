@@ -34,6 +34,9 @@ function validateEnv(env) {
   if (String(env.TESTNET_CHAIN_ID) !== "97") throw new Error("testnet_chain_id_must_be_97");
   if (!/^0x[a-fA-F0-9]{40}$/.test(env.TESTNET_TOKEN_ADDRESS || "")) throw new Error("testnet_token_address_not_configured");
   if (!/^0x[a-fA-F0-9]{64}$/.test(env.TESTNET_PAYOUT_PRIVATE_KEY || "")) throw new Error("testnet_signer_secret_not_configured");
+  if (typeof env.TESTNET_MAX_PAYOUT_AMOUNT !== "string" ||
+      !/^(0|[1-9][0-9]*)(\\.[0-9]+)?$/.test(env.TESTNET_MAX_PAYOUT_AMOUNT) ||
+      Number(env.TESTNET_MAX_PAYOUT_AMOUNT) <= 0) throw new Error("testnet_max_payout_limit_not_configured");
   if (typeof env.TESTNET_ADMIN_TOKEN !== "string" || env.TESTNET_ADMIN_TOKEN.length < 32) throw new Error("testnet_admin_token_not_configured");
 }
 function providerFor(env) {
@@ -178,6 +181,18 @@ async function createPayout(request, env, provider) {
       typeof input.amount !== "string" || !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(input.amount)) {
     return json({ error: "invalid_payout_request" }, 400);
   }
+  let requestedAmount;
+  let maxAmount;
+  try {
+    const decimals = Number(env.TESTNET_TOKEN_DECIMALS);
+    requestedAmount = parseUnits(input.amount, decimals);
+    maxAmount = parseUnits(env.TESTNET_MAX_PAYOUT_AMOUNT, decimals);
+  } catch {
+    return json({ error: "invalid_payout_amount_precision_or_limit" }, 400);
+  }
+  if (requestedAmount <= 0n) return json({ error: "payout_amount_must_be_positive" }, 400);
+  if (requestedAmount > maxAmount) return json({ error: "payout_amount_exceeds_testnet_limit",
+    maximumAmount: env.TESTNET_MAX_PAYOUT_AMOUNT }, 400);
   const prior = await getRequest(env.DB, input.requestId);
   if (prior) return json({ requestId: prior.request_id, status: prior.status, txHash: prior.tx_hash || null,
     explorerUrl: prior.tx_hash ? explorerTx(prior.tx_hash) : null,
