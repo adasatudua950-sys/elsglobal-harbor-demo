@@ -1,4 +1,4 @@
-import { Contract, Interface, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
+import { Contract, Interface, JsonRpcProvider, Transaction, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
 import { parseAmountWithinLimit, validPayoutRequestId } from "./validation.js";
 
 const CHAIN_ID = 97n;
@@ -98,6 +98,24 @@ async function tokenFor(provider, env) {
 async function getRequest(db, id) {
   return db.prepare("SELECT request_id, recipient, amount_base_units, status, tx_hash, raw_signed_tx, error_code, created_at FROM testnet_payout_requests WHERE request_id = ?").bind(id).first();
 }
+function storedSignedTransactionMatches(row, env) {
+  try {
+    const tx = Transaction.from(row.raw_signed_tx);
+    const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+    const tokenAddress = getAddress(env.TESTNET_TOKEN_ADDRESS);
+    const decoded = iface.parseTransaction({ data: tx.data, value: tx.value });
+    return tx.isSigned() && keccak256(row.raw_signed_tx).toLowerCase() === row.tx_hash.toLowerCase() &&
+      tx.type === 0 && tx.chainId === CHAIN_ID &&
+      tx.from && getAddress(tx.from) === getAddress(signer.address) &&
+      tx.to && getAddress(tx.to) === tokenAddress && tx.value === 0n &&
+      decoded && decoded.name === "transfer" &&
+      getAddress(decoded.args.to) === getAddress(row.recipient) &&
+      BigInt(decoded.args.value) === BigInt(row.amount_base_units);
+  } catch {
+    return false;
+  }
+}
+
 async function updateRequest(db, id, status, txHash = null, raw = null, error = null) {
   // Compare-and-set status transitions prevent concurrent status polls from
   // overwriting a terminal CONFIRMED / FAILED / REVIEW decision.
@@ -154,6 +172,11 @@ async function inspectRequest(provider, env, id) {
       explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null });
   }
   if (!row.tx_hash || !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
+  // Validate the persisted signed bytes before any recovery rebroadcast. The
+  // database row alone is not sufficient authority to send an arbitrary tx.
+  if (!storedSignedTransactionMatches(row, env)) {
+    return terminalResponse(env, id, "REVIEW", row.tx_hash, "stored_signed_transaction_mismatch");
+  }
   let receipt = await provider.getTransactionReceipt(row.tx_hash);
   if (!receipt) {
     try {
