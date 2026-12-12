@@ -99,14 +99,16 @@ Production database `elsglobal-mec-usdt-db` was created and bound in
 `wrangler.toml`. A separate staging database
 `elsglobal-mec-usdt-staging-db` was also recreated for Preview. Both databases
 are new resources; do not assume the previous database contents or order
-records were restored. As of this configuration update, no migrations have
-been applied to either recreated database. The migration files 0001–0012 are
-the schema source of truth. Migration 0012 explicitly marks the placeholder
-height used for any legacy receipt backfill as unknown; it must not be presented
-as a verified chain height. Remote application and Wrangler migration history
-still need to be reviewed and reconciled on staging first. Do not run
-migrations against Production until staging has been validated and the exact
-Production migration plan has been reviewed and explicitly approved.
+records were restored. The migration files 0001–0012 are the schema source of
+truth. All 12 migrations were successfully applied to the recreated staging D1
+(`elsglobal-mec-usdt-staging-db`) by the guarded GitHub Actions workflow; the
+workflow checked the remote migration history and confirmed the staging-only
+configuration. Production D1 (`elsglobal-mec-usdt-db`) has not had these
+migrations applied and remains untouched. Migration 0012 explicitly marks the
+placeholder height used for any legacy receipt backfill as unknown; it must not
+be presented as a verified chain height. Before any Production migration, the
+staging schema and application behavior must be validated and the exact
+Production migration plan must be reviewed and explicitly approved.
 
 ## Remaining production blockers
 
