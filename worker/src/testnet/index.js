@@ -123,10 +123,27 @@ async function createPayout(request, env, provider) {
   if (active) return json({ error: "another_testnet_payout_is_in_progress", activeRequestId: active.request_id }, 409);
   const now = new Date().toISOString();
   const recipient = getAddress(input.recipient);
-  await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, '0', 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
-    .bind(input.requestId, recipient, now, now).run();
+  // Atomically claim this request ID. Only the request that inserted the row
+  // may sign; concurrent retries must never both proceed from PREPARING.
+  let claim;
+  try {
+    claim = await env.DB.prepare("INSERT INTO testnet_payout_requests (request_id, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, '0', 'PREPARING', ?, ?) ON CONFLICT(request_id) DO NOTHING")
+      .bind(input.requestId, recipient, now, now).run();
+  } catch (error) {
+    const message = String(error && error.message || "");
+    if (/constraint failed|unique constraint/i.test(message)) {
+      return json({ error: "another_testnet_payout_is_in_progress" }, 409);
+    }
+    throw error;
+  }
+  if (!claim || !claim.meta || claim.meta.changes !== 1) {
+    const existing = await getRequest(env.DB, input.requestId);
+    return json({ requestId: input.requestId, status: existing ? existing.status : "UNKNOWN",
+      txHash: existing && existing.tx_hash || null,
+      note: "Request ID sudah diklaim; percobaan ulang tidak membuat payout baru." }, 409);
+  }
   const row = await getRequest(env.DB, input.requestId);
-  if (!row || row.status !== "PREPARING") return json({ requestId: input.requestId, status: row ? row.status : "UNKNOWN", txHash: row && row.tx_hash || null });
+  if (!row || row.status !== "PREPARING") return json({ error: "payout_claim_state_invalid" }, 409);
   try {
     const details = await tokenFor(provider, env);
     const amount = parseUnits(input.amount, details.decimals);
