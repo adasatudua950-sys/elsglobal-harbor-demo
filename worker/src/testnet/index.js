@@ -36,7 +36,7 @@ function validateEnv(env) {
   if (typeof env.TESTNET_ADMIN_TOKEN !== "string" || env.TESTNET_ADMIN_TOKEN.length < 32) throw new Error("testnet_admin_token_not_configured");
 }
 function providerFor(env) {
-  return new JsonRpcProvider(env.TESTNET_RPC_URL, 97, { staticNetwork: true });
+  return new JsonRpcProvider(env.TESTNET_RPC_URL);
 }
 async function tokenFor(provider, env) {
   const network = await provider.getNetwork();
