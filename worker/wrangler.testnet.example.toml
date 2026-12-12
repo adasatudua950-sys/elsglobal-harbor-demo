@@ -2,6 +2,7 @@
 name = "elsglobal-bsc-testnet-payout"
 main = "src/testnet/index.js"
 compatibility_date = "2026-12-09"
+compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
