@@ -1,0 +1,20 @@
+# Dedicated BSC Testnet payout Worker. Never use Mainnet values here.
+name = "elsglobal-bsc-testnet-payout"
+main = "src/testnet/index.js"
+compatibility_date = "2026-12-09"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-bsc-testnet-payout-db"
+database_id = "REPLACE_WITH_NEW_TESTNET_ONLY_D1_DATABASE_ID"
+migrations_dir = "testnet-migrations"
+
+[vars]
+TESTNET_RPC_URL = "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+TESTNET_CHAIN_ID = "97"
+TESTNET_TOKEN_ADDRESS = "REPLACE_WITH_VERIFIED_BSC_TESTNET_USDT_TOKEN_ADDRESS"
+TESTNET_TOKEN_SYMBOL = "USDT"
+TESTNET_TOKEN_DECIMALS = "18"
+
+# Set TESTNET_ADMIN_TOKEN and TESTNET_PAYOUT_PRIVATE_KEY as Worker secrets.
+# Never put private keys or admin tokens in this file.
