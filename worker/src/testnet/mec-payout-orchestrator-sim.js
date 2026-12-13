@@ -143,6 +143,20 @@ export class TestnetPayoutOrchestratorSimulation {
     if (!["SIGNED", "SUBMITTED"].includes(row.status) || !row.txHash) {
       throw new Error("payout_not_pending_confirmation");
     }
+    return this.#confirmRow(row, receipt);
+  }
+
+  // REVIEW is never cleared by retrying submission. It can only be reconciled
+  // against a matching, independently supplied receipt fixture in this model.
+  reconcileReviewWithReceipt(requestId, receipt) {
+    const row = this.#require(requestId);
+    if (row.status !== "REVIEW" || !row.txHash) {
+      throw new Error("review_requires_existing_signed_transaction");
+    }
+    return this.#confirmRow(row, receipt);
+  }
+
+  #confirmRow(row, receipt) {
     if (!receipt || typeof receipt !== "object") throw new TypeError("receipt_required");
     if (Number(receipt.chainId) !== TESTNET_CHAIN_ID) throw new Error("receipt_chain_id_mismatch");
     if (String(receipt.txHash || "").toLowerCase() !== row.txHash) throw new Error("receipt_tx_hash_mismatch");
