@@ -91,6 +91,36 @@ credentials.
   prove that a payout has been broadcast or confirmed. Deployment, D1
   migration, secrets, and any transaction require separate explicit approval.
 
+## Isolated ME Hub Testnet order gateway
+
+The separate `wrangler.me-testnet.toml` Worker accepts admin-created ME Hub
+Testnet orders and verifies exact bank-send evidence. It has no BSC signer or
+broadcast capability. Its HMAC-authenticated handoff reaches only the BSC
+Testnet intent inbox, which stores a `QUEUED` review record and does not create
+an executable payout.
+
+- ME chain: `mechain_400-1`; denomination: `umec`; minimum verification depth:
+  three blocks.
+- The registered sender, deposit address, exact MEC base units, payout
+  recipient, and locked USDT base units are bound to the immutable order row.
+- A sender lock remains active through `AWAITING_MEC`, `MEC_VERIFIED`,
+  `PAYOUT_QUEUED`, and `REVIEW`. A queued intent is not a completed payout.
+- Migration `0004_keep_queued_me_orders_active.sql` replaces the unique sender
+  index so existing Testnet D1 databases also keep queued orders locked. It has
+  **not** been applied to the remote D1 in this review; apply and verify it
+  before using the updated order intake.
+- The BSC Testnet payout executor has a fail-closed feature gate:
+  `TESTNET_PAYOUT_ENABLED = "false"` in the dedicated Worker config and
+  example config. Both new payout creation and explicit rebroadcast return
+  HTTP 403 unless this variable is deliberately changed to `"true"`.
+  Keep it false until a separate security review and explicit activation
+  approval. Read-only status and reconciliation are separate routes.
+
+The ME gateway and BSC payout Worker are not yet connected for live order
+handoff: `TESTNET_PAYOUT_INTENT_URL` is not configured, the BSC Worker is not
+deployed, and the matching HMAC secret is not configured there. No live ME
+deposit or BSC payout has been tested.
+
 ## Order creation API
 
 The endpoint is intended for a trusted ElsGlobal backend only. Do not put
