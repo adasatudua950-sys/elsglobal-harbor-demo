@@ -24,6 +24,12 @@ CREATE TABLE IF NOT EXISTS me_testnet_orders (
 CREATE INDEX IF NOT EXISTS idx_me_testnet_orders_status
   ON me_testnet_orders(status, updated_at);
 
+-- One active order per sender avoids ambiguous attribution when the same
+-- wallet has more than one unpaid test order against the shared deposit address.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_me_testnet_order_per_sender
+  ON me_testnet_orders(lower(expected_sender))
+  WHERE status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'REVIEW');
+
 CREATE TABLE IF NOT EXISTS me_testnet_payout_intents (
   order_id TEXT PRIMARY KEY,
   source_tx_hash TEXT NOT NULL UNIQUE,
