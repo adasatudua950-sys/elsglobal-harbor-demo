@@ -65,8 +65,10 @@ function validOrderInput(input, depositAddress) {
   if (!isValidMeBech32Address(input.expectedSender)) return "expected_sender_invalid";
   if (!isValidMeBech32Address(depositAddress)) return "me_testnet_deposit_address_not_configured";
   if (typeof input.payoutRecipient !== "string" || !isAddress(input.payoutRecipient)) return "payout_recipient_invalid";
-  if (!/^[1-9][0-9]*$/.test(String(input.expectedMecBaseUnits ?? ""))) return "expected_mec_amount_invalid";
-  if (!/^[1-9][0-9]*$/.test(String(input.lockedUsdtBaseUnits ?? ""))) return "locked_usdt_amount_invalid";
+  if (typeof input.expectedMecBaseUnits !== "string" ||
+      !/^[1-9][0-9]*$/.test(input.expectedMecBaseUnits)) return "expected_mec_amount_invalid";
+  if (typeof input.lockedUsdtBaseUnits !== "string" ||
+      !/^[1-9][0-9]*$/.test(input.lockedUsdtBaseUnits)) return "locked_usdt_amount_invalid";
   const usdt = BigInt(input.lockedUsdtBaseUnits);
   if (usdt > MAX_USDT_BASE_UNITS) return "locked_usdt_amount_exceeds_testnet_cap";
   return null;
