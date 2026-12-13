@@ -41,7 +41,7 @@ JSON fields:
 - `expectedMeSenderAddress`: customer's ME Mainnet sender address.
 - `turnstileToken`: fresh token from the Turnstile widget using action `create_order`.
 
-The server calculates the 4% MEC fee, reads the current server-side price, locks the quote, and returns the Mainnet deposit address. Client-supplied prices, fees, USDT payout values, order IDs, and deposit addresses are not accepted.
+The server calculates the 4% MEC fee, reads the current server-side price, and locks the quote. It returns the ME Mainnet deposit address only when `LIVE_VERIFICATION_ENABLED=true` and a valid `ORDER_VERIFY_TOKEN` is configured. Otherwise `depositAddress` is `null`, `verificationEnabled` is `false`, and the browser must not invite the customer to send MEC. Client-supplied prices, fees, USDT payout values, order IDs, and deposit addresses are not accepted.
 
 ### Verify the transfer after the order exists
 
@@ -59,10 +59,10 @@ The existing checkout code currently verifies a submitted hash before it creates
 
 1. Validate the customer's BEP-20 destination and ME Mainnet sender address.
 2. Obtain a fresh Turnstile token.
-3. Create the server-side order and display its locked quote and Mainnet deposit address.
-4. Customer sends the exact MEC total to the displayed Mainnet address.
+3. Create the server-side order and display its locked quote. Display the Mainnet deposit address only if the server explicitly returns `verificationEnabled=true` and a non-null `depositAddress`.
+4. Only after the live-verification gate is enabled and tested, the customer sends the exact MEC total to the displayed Mainnet address.
 5. Customer submits the transaction hash and obtains a fresh Turnstile token.
-6. Call the order-specific verification endpoint and display the server's cumulative receipt status.
+6. Call the order-specific verification endpoint and display the server's cumulative receipt status. If the endpoint returns `live_verification_disabled`, tell the customer not to send MEC.
 
 Do not treat a browser-side chain lookup or Google Sheets webhook as proof of payment. The D1 ledger and Worker verifier are authoritative for this escrow route.
 
