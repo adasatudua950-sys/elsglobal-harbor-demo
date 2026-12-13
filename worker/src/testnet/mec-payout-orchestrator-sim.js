@@ -64,6 +64,7 @@ function fingerprint(intent) {
 export class TestnetPayoutOrchestratorSimulation {
   #requests = new Map();
   #txHashes = new Map();
+  #sourceHashes = new Map();
 
   createOrGet(intent) {
     const key = fingerprint(intent);
@@ -72,6 +73,13 @@ export class TestnetPayoutOrchestratorSimulation {
     if (prior) {
       if (prior.fingerprint !== key) throw new Error("request_id_payload_conflict");
       return { created: false, request: clone(prior) };
+    }
+    const normalizedSourceHashes = intent.evidence.sourceTransferHashes.map((hash) => hash.toUpperCase()).sort();
+    for (const hash of normalizedSourceHashes) {
+      const priorOrder = this.#sourceHashes.get(hash);
+      if (priorOrder && priorOrder !== requestId) {
+        throw new Error("source_transfer_hash_already_used");
+      }
     }
     const active = [...this.#requests.values()].find((row) => ACTIVE.has(row.status));
     if (active) {
@@ -84,13 +92,14 @@ export class TestnetPayoutOrchestratorSimulation {
       sourceOrderId: intent.evidence.sourceOrderId,
       recipient: intent.payload.recipient,
       amount: intent.payload.amount,
-      sourceTransferHashes: [...intent.evidence.sourceTransferHashes].map((hash) => hash.toUpperCase()).sort(),
+      sourceTransferHashes: normalizedSourceHashes,
       fingerprint: key,
       status: "PREPARING",
       txHash: null,
       errorCode: null
     };
     this.#requests.set(requestId, row);
+    for (const hash of normalizedSourceHashes) this.#sourceHashes.set(hash, requestId);
     return { created: true, request: clone(row) };
   }
 
