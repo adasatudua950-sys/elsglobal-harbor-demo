@@ -176,4 +176,5 @@ test("service-to-service intent inbox is HMAC-authenticated, replay-protected, a
   assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_payout_intents/);
   assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_service_nonces/);
   assert.match(meTestnetMigration, /source_tx_hash TEXT NOT NULL UNIQUE/);
+  assert.match(meTestnetMigration, /idx_one_active_me_testnet_order_per_sender/);
 });
