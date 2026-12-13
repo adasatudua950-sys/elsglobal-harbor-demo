@@ -71,7 +71,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /inconsistent_persisted_transaction_state/);
   assert.match(source, /Boolean\(row\.tx_hash\) !== Boolean\(row\.raw_signed_tx\)/);
   assert.ok(source.includes("WHERE request_id = ? AND status IN (${slots})"));
-  assert.match(source, /terminalResponse\(env, id, "CONFIRMED"/);
+  assert.match(source, /finish\("CONFIRMED"/);
   assert.match(source, /PREPARING_TIMEOUT_MS = 30 \* 60 \* 1000/);
   assert.match(source, /preparing_timeout_no_signed_tx/);
   assert.match(source, /row\.status === "PREPARING" && !row\.tx_hash && !row\.raw_signed_tx/);
