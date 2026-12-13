@@ -22,7 +22,7 @@ test("public health is static and never touches D1 or outbound providers", async
   let dbTouched = false;
   let fetched = false;
   const DB = { prepare() { dbTouched = true; throw new Error("must not inspect D1"); } };
-  const response = await worker.fetch(request("/health?probe_outbound=1&probe_me_tx=1"), {
+  const response = await worker.fetch(new Request("https://worker.example/health?probe_outbound=1&probe_me_tx=1"), {
     DB,
     ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); },
     ME_MAINNET_RPC_FETCH: async () => { fetched = true; throw new Error("must not fetch"); },
