@@ -8,7 +8,7 @@ The Worker allows exactly:
 
 `https://elsglobal.my.id`
 
-Do not add wildcard origins. If the checkout is later embedded on another host, verify that host first and add it explicitly.
+This is the confirmed MEC-USDT transaction page. The PPOB storefront `https://elsglobal.asia` is a separate service and must not be added to this gateway. Do not add wildcard origins. If the MEC-USDT checkout is later embedded on another host, verify that host first and add it explicitly.
 
 ## Cloudflare Turnstile
 
