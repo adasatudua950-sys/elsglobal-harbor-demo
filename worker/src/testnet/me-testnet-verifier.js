@@ -1,4 +1,5 @@
 // Read-only ME Hub Testnet bank-send verifier.
+import { isValidMeBech32Address } from "../me-address.js";
 // This module is intentionally not wired to either deployed Worker.
 // It only queries the published ME Testnet REST/RPC endpoints; it never signs,
 // broadcasts, submits, or persists transactions.
@@ -10,7 +11,6 @@ export const ME_TESTNET_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 export const ME_TESTNET_MIN_CONFIRMATIONS = 3;
 
 const HASH = /^[A-Fa-f0-9]{64}$/;
-const BECH32_ME = /^me1[023456789acdefghjklmnpqrstuvwxyz]{20,}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 
 async function readJson(fetchImpl, url) {
@@ -50,8 +50,8 @@ export async function verifyMeTestnetBankSend({
 }) {
   if (typeof fetchImpl !== "function") throw new TypeError("fetch_implementation_required");
   if (typeof txHash !== "string" || !HASH.test(txHash)) throw new TypeError("me_testnet_tx_hash_invalid");
-  if (typeof expectedSender !== "string" || !BECH32_ME.test(expectedSender) ||
-      typeof expectedRecipient !== "string" || !BECH32_ME.test(expectedRecipient)) {
+  if (typeof expectedSender !== "string" || !isValidMeBech32Address(expectedSender) ||
+      typeof expectedRecipient !== "string" || !isValidMeBech32Address(expectedRecipient)) {
     throw new TypeError("me_testnet_address_invalid");
   }
   if (!UINT.test(String(expectedAmountBaseUnits ?? "")) || BigInt(expectedAmountBaseUnits) <= 0n) {
