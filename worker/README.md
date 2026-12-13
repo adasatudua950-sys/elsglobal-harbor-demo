@@ -5,8 +5,8 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 
 ## Current implementation state
 
-- `GET /health` performs read-only checks of D1, the official ME Hub Mainnet
-  node identity, and (when configured) the pinned BSC token and treasury balance.
+- `GET /health` is a public liveness-only endpoint and returns `{ "status": "ok" }` without D1 or outbound network access.
+- `GET /v1/admin/diagnostics` performs detailed read-only checks of D1, ME Hub Mainnet, and (when configured) the pinned BSC token and treasury balance. It requires the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret.
 - `GET /v1/price` returns the current ElsGlobal manual MEC/USDT reference price.
   The price schedule advances by US$0.01 at 00:00 UTC and is stored in D1.
 - `POST /v1/orders` now creates a **quote-only order** behind the
@@ -170,3 +170,16 @@ secrets, wallet signing, or real token transfers.
 
 All changes remain confined to `worker/`. Existing storefront, PPOB logic, and
 report layouts are not modified.
+
+
+## Private diagnostics access
+
+The public `/health` route is intentionally limited to a static liveness response.
+Detailed readiness checks are available only at `GET /v1/admin/diagnostics`,
+protected by the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret (minimum
+32 characters). Do not put this token in HTML, browser JavaScript, storefront
+configuration, or Git. The diagnostics route does not grant permissive CORS and
+checks authorization before D1 or outbound network access. Query flags such as
+`probe_outbound` and `probe_me_tx` are honored only after successful
+authentication. Configure the secret only in the Cloudflare Worker secret
+store; never paste its value into chat or commit it.
