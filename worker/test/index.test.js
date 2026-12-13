@@ -907,7 +907,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
       assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
       assert.match(init.body, /secret=/);
       assert.match(init.body, /response=/);
-      return { ok: true, json: async () => turnstileResult };
+      return { ok: true, text: async () => JSON.stringify(turnstileResult) };
     },
     DB: { prepare() { touched = true; throw new Error("must not reach D1"); } }
   });
@@ -937,7 +937,7 @@ test("public gateway keeps the private order token server-side and returns exact
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     TURNSTILE_SECRET_KEY: "S".repeat(32),
-    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+    TURNSTILE_FETCH: async () => ({ ok: true, text: async () => JSON.stringify({
       success: true, hostname: "elsglobal.my.id", action: "create_order"
     }) })
   });
