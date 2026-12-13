@@ -46,6 +46,7 @@ test("Worker does not disclose the ME Mainnet deposit address while live verific
   const workerPath = new URL("../src/index.js", import.meta.url);
   const workerSource = readFileSync(fileURLToPath(workerPath), "utf8");
   assert.match(workerSource, /const verificationEnabled = env\.LIVE_VERIFICATION_ENABLED === "true"/);
+  assert.match(workerSource, /TURNSTILE_SECRET_KEY.*length >= 20/);
   assert.match(workerSource, /depositAddress: verificationEnabled \? ME_MAINNET_RECEIVE_ADDRESS : null/);
   assert.match(workerSource, /verificationEnabled,/);
 });
