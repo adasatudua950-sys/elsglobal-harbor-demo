@@ -83,7 +83,7 @@ test("a second distinct payout is blocked while the first request is unresolved"
   const other = {
     ...intent,
     payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
-    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
+    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002", sourceTransferHashes: ["e".repeat(64)] }
   };
   assert.throws(() => sim.createOrGet(other), /another_testnet_payout_is_in_progress/);
 });
@@ -96,7 +96,7 @@ test("pre-broadcast failure is terminal and a new order can proceed", () => {
   const other = {
     ...intent,
     payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
-    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
+    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002", sourceTransferHashes: ["e".repeat(64)] }
   };
   assert.equal(sim.createOrGet(other).created, true);
 });
@@ -122,7 +122,7 @@ test("ambiguous submitted result remains REVIEW and blocks another payout", () =
   const other = {
     ...intent,
     payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
-    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
+    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002", sourceTransferHashes: ["e".repeat(64)] }
   };
   assert.throws(
     () => sim.createOrGet(other),
@@ -139,7 +139,7 @@ test("transaction hash cannot be reused by a different payout request", () => {
   const other = {
     ...intent,
     payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
-    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
+    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002", sourceTransferHashes: ["e".repeat(64)] }
   };
   sim.createOrGet(other);
   assert.throws(
