@@ -1,6 +1,9 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
+import { handleManualPayoutConfirmation } from "./manual-payout.js";
+import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
+import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
@@ -262,6 +265,17 @@ async function inspectMeTransactionQuery(env) {
   if (typeof restUrl !== "string" || !restUrl.trim()) {
     return { tested: false, reachable: false, reason: "endpoint_not_configured" };
   }
+  let endpoint;
+  try { endpoint = new URL(restUrl); } catch {
+    return { tested: true, reachable: false, reason: "invalid_endpoint_url" };
+  }
+  if (endpoint.protocol !== "https:") {
+    return { tested: true, reachable: false, reason: "https_required" };
+  }
+  if (endpoint.hostname.toLowerCase() !== "hub-api.me-network.me" ||
+      endpoint.username || endpoint.password || endpoint.port) {
+    return { tested: true, reachable: false, reason: "unapproved_me_hub_host" };
+  }
   try {
     const baseUrl = restUrl.endsWith("/") ? restUrl.slice(0, -1) : restUrl;
     const fetchImpl = typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch;
@@ -342,8 +356,9 @@ async function inspectBsc(env) {
       fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
     });
     return { configured: true, ready: true, ...result };
-  } catch (error) {
-    return { configured: true, ready: false, reason: error instanceof Error ? error.message : "bsc_inspection_failed" };
+  } catch {
+    // /health is public: never expose provider-supplied RPC error messages.
+    return { configured: true, ready: false, reason: "bsc_inspection_failed" };
   }
 }
 async function inspectMeBlockScanner(db, enabled) {
@@ -784,6 +799,17 @@ const worker = {
         return json({ error: "order_creation_failed" }, 503);
       }
     }
+    if (request.method === "GET" && url.pathname === "/v1/admin/orders") {
+      return handleAdminOrders(request, env);
+    }
+    if (request.method === "GET" && url.pathname === "/v1/admin/payout-queue") {
+      return handleAdminPayoutQueue(request, env);
+    }
+    const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
+    if (request.method === "POST" && manualPayoutMatch) {
+      return handleManualPayoutConfirmation(request, env, manualPayoutMatch[1]);
+    }
+
     return json({ error: "not_found" }, 404);
   }
 };

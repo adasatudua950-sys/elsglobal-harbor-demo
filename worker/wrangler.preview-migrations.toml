@@ -1,0 +1,11 @@
+# Dedicated config for applying migrations to Preview/staging D1 only.
+# Run from the worker/ directory:
+# npx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.toml
+
+name = "elsglobal-mec-usdt-preview-migrations"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-mec-usdt-staging-db"
+database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"
+migrations_dir = "migrations"

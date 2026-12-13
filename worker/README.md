@@ -36,9 +36,13 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
   Hub Mainnet and records it once in the incoming-transfer ledger. The ledger
   accumulates all verified transfers; it does not send USDT. Keep the feature
   flag unset or false until live verification has been separately approved.
-- **No BSC signer, signing secret, or payout route is configured.**
-  `payout_enabled` remains false. No token transfer is initiated by order
-  creation or MEC verification.
+- **No BSC signer or signing secret is configured.** The payout operation is
+  manual through MetaMask. The authenticated confirmation endpoint accepts only
+  an already-broadcast transaction hash, independently verifies the BSC receipt,
+  treasury sender, pinned token contract, exact recipient and amount, chain ID,
+  canonical block, and minimum confirmations, then records the result. It never
+  signs or broadcasts a transaction. Order creation and MEC verification never
+  initiate a USDT transfer.
 
 ## Order creation API
 
@@ -67,6 +71,20 @@ required MEC amount, exact USDT amount in 18-decimal base units, and the
 official ME Mainnet deposit address. A successful response is an order quote,
 not confirmation that MEC has been received or that USDT will be paid.
 
+## Browser checkout gateway (not yet production-ready)
+
+The browser-facing routes are deliberately separate from the private order API:
+
+- `POST /v1/public/orders` creates a quote after an exact allowlisted Origin check and Cloudflare Turnstile verification with action `create_order`.
+- `POST /v1/public/orders/{orderId}/verify-mec` checks Turnstile with action `verify_mec`, then forwards the request to the private verification route.
+- The gateway removes `turnstileToken` before forwarding and adds the corresponding server-side `ORDER_CREATE_TOKEN` or `ORDER_VERIFY_TOKEN`. Never place either private token in browser code.
+- Browser requests must include the matching Turnstile token in `turnstileToken`. The Turnstile widget/site key must be configured for the exact storefront hostname and use the matching action name.
+- Configure `TURNSTILE_SECRET_KEY`, `ORDER_CREATE_TOKEN`, and `ORDER_VERIFY_TOKEN` as Cloudflare Worker secrets, not in `[vars]`, HTML, JavaScript, or Git. The gateway fails closed with HTTP 503 until these secrets are present.
+- The current Worker and Preview configuration allowlists only `https://elsglobal.my.id`. This is a configuration value, not confirmation that this is the live ElsGlobal checkout hostname. Before connecting the storefront, confirm the actual checkout origin and update both the Worker and Preview allowlists deliberately. Do not add broad wildcards or allow arbitrary origins.
+- The public gateway does not enable live MEC verification by itself. Keep `LIVE_VERIFICATION_ENABLED` unset or false until the live verification integration has been reviewed and approved.
+
+No browser checkout or live payment should be treated as operational until the exact storefront origin, Turnstile widget, Worker secrets, and deployed Worker version have all been configured and tested in staging.
+
 ## Networks and wallet details
 
 - ME Mainnet REST: `https://hub-api.me-network.me`
@@ -90,23 +108,21 @@ of issuer redemption.
 The dedicated Cloudflare D1 database is `elsglobal-mec-usdt-db`, bound as
 `DB`. It is separate from PPOB databases.
 
-The base order table and migrations 0002–0008 have been applied manually in
-Cloudflare D1 Console and verified by inspecting the schema/triggers. Migration
-0008 added the cumulative incoming-transfer ledger and its state/evidence guards.
-Migration 0009 tightens the insert guard so each cumulative total must equal the
-previous total plus the exact transfer amount, using bounded signed-64-bit
-integer arithmetic. **Migration 0009 has now been applied manually to the remote
-D1 database and verified by inspecting the exact trigger SQL in
-`sqlite_master`.** A read-only audit also confirmed both existing orders remain
-in `MENUNGGU_PEMBAYARAN`, with zero cumulative receipts, version 0, and no
-incoming-transfer ledger rows. Do not rerun migration 0009. Manual SQL
-application does not itself establish Wrangler migration history; do not run
-Wrangler migrations blindly without reconciling that manually maintained
-history. These safeguards include the manual price schedule, immutable payout
-recipient and expected ME sender, strict order state transitions, immutable
-incoming/outgoing chain evidence, and canonical integer base-unit amount
-checks. The D1 unique constraints protect the idempotency key and
-incoming/outgoing transaction hashes.
+The previous Production D1 database ID could not be located, so a new
+Production database `elsglobal-mec-usdt-db` was created and bound in
+`wrangler.toml`. A separate staging database
+`elsglobal-mec-usdt-staging-db` was also recreated for Preview. Both databases
+are new resources; do not assume the previous database contents or order
+records were restored. The migration files 0001–0012 are the schema source of
+truth. All 12 migrations were successfully applied to the recreated staging D1
+(`elsglobal-mec-usdt-staging-db`) by the guarded GitHub Actions workflow; the
+workflow checked the remote migration history and confirmed the staging-only
+configuration. Production D1 (`elsglobal-mec-usdt-db`) has not had these
+migrations applied and remains untouched. Migration 0012 explicitly marks the
+placeholder height used for any legacy receipt backfill as unknown; it must not
+be presented as a verified chain height. Before any Production migration, the
+staging schema and application behavior must be validated and the exact
+Production migration plan must be reviewed and explicitly approved.
 
 ## Remaining production blockers
 
@@ -126,19 +142,23 @@ incoming/outgoing transaction hashes.
    rejection, concurrent verification, and overpayment review. Underpayment
    and overpayment remain non-payout states. Begin with controlled test cases
    and keep payout disabled.
-6. Implement a secure BSC signer, balance/gas checks, limits, duplicate-send
-   protection, and independent receipt confirmation. Verify the derived signer
-   address equals the treasury. Keep signing material only in Cloudflare
-   secrets; never request or share a seed phrase.
-7. Test a small transfer to an ElsGlobal-controlled wallet and verify the exact
-   Binance-Peg contract before considering production payouts.
+6. Before enabling manual payouts, verify the MetaMask operator is using the
+   pinned treasury account and BNB Smart Chain mainnet (chain ID 56). Confirm
+   the order amount and recipient on the wallet screen before sending. After
+   broadcasting, submit only the TxHash to the authenticated confirmation
+   endpoint; do not mark an order complete from a screenshot or explorer link.
+7. Test with a controlled small transfer to an ElsGlobal-controlled wallet,
+   then verify the exact Binance-Peg contract, recipient, amount, and receipt
+   confirmations. Keep manual human approval in the payout loop.
 
 ## Deployment and tests
 
-Cloudflare Workers Builds watches branch `feature/mec-usdt-worker` with root
-directory `worker` and deploy command `npx wrangler deploy`. A successful
-GitHub Actions run does not prove Cloudflare deployment. Confirm the Cloudflare
-build and then run the deployed read-only `/health` endpoint.
+The current Cloudflare Workers Builds configuration is intended to watch
+branch `feature/manual-metamask-payout`, with root directory `worker` and
+deploy command `npx wrangler deploy`. Confirm the actual Cloudflare dashboard
+settings before deployment. A successful GitHub Actions run does not prove
+Cloudflare deployment. Confirm the Cloudflare build and then run the deployed
+read-only `/health` endpoint.
 
 The isolated Node.js test suite covers order arithmetic, server-priced order
 creation, idempotent replay retaining the first locked quote, ME Mainnet

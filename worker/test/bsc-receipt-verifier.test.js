@@ -11,7 +11,7 @@ const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4
 const topicAddress = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 const amount = 10070000n;
 
-function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash, receiptBlockHash = "0x" + "b".repeat(64), transactionBlockHash = "0x" + "b".repeat(64), receiptBlockNumber = "0x64", transactionBlockNumber = "0x64" } = {}) {
+function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token, logSender = treasury, value = amount, txHash = hash, receiptBlockHash = "0x" + "b".repeat(64), transactionBlockHash = "0x" + "b".repeat(64), canonicalBlockHash = receiptBlockHash, receiptBlockNumber = "0x64", canonicalBlockNumber = receiptBlockNumber, transactionBlockNumber = "0x64" } = {}) {
   const receipt = {
     transactionHash: txHash,
     status,
@@ -31,6 +31,7 @@ function mockRpc({ status = "0x1", latest = "0x70", from = treasury, to = token,
     else if (body.method === "eth_getTransactionReceipt") result = receipt;
     else if (body.method === "eth_getTransactionByHash") result = transaction;
     else if (body.method === "eth_blockNumber") result = latest;
+    else if (body.method === "eth_getBlockByNumber") result = { number: canonicalBlockNumber, hash: canonicalBlockHash };
     else throw new Error("Unexpected RPC method " + body.method);
     return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
   };
@@ -130,4 +131,22 @@ test("rejects receipt and transaction block number mismatch", async () => {
   });
   assert.equal(result.verified, false);
   assert.equal(result.reason, "PAYOUT_BLOCK_REFERENCE_MISMATCH");
+});
+
+test("rejects a receipt whose block is no longer canonical after confirmations", async () => {
+  const result = await verifyBep20PayoutReceipt({
+    ...base,
+    fetchImpl: mockRpc({ canonicalBlockHash: "0x" + "c".repeat(64) })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "PAYOUT_BLOCK_REORGED_OR_NOT_CANONICAL");
+});
+
+test("rejects malformed canonical block references without throwing", async () => {
+  const result = await verifyBep20PayoutReceipt({
+    ...base,
+    fetchImpl: mockRpc({ canonicalBlockNumber: "not-a-block-number" })
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "PAYOUT_BLOCK_REORGED_OR_NOT_CANONICAL");
 });

@@ -66,6 +66,19 @@ test("health reports dedicated D1 table readiness without enabling execution", a
 });
 
 
+test("health does not expose provider-supplied BSC RPC errors", async () => {
+  const privateDetail = "provider response leaked-secret-token";
+  const response = await worker.fetch(request("/health"), {
+    BSC_RPC_URL: "https://rpc.example/private-path-token",
+    BSC_FETCH: async () => { throw new Error(privateDetail); }
+  });
+  const body = await response.json();
+  assert.equal(body.bsc_token_inspection.ready, false);
+  assert.equal(body.bsc_token_inspection.reason, "bsc_inspection_failed");
+  assert.equal(JSON.stringify(body).includes(privateDetail), false);
+  assert.equal(JSON.stringify(body).includes("private-path-token"), false);
+});
+
 test("health rejects legacy cumulative trigger without exact arithmetic from migration 0009", async () => {
   const triggerNames = [
     "mec_usdt_orders_initial_state_only",
@@ -720,6 +733,30 @@ test("health uses a generic safe diagnostic for unknown transport codes", async 
   assert.equal(body.me_mainnet_api.diagnosticCode, "transport_error_unclassified");
   assert.equal(JSON.stringify(body).includes("PRIVATE_INTERNAL_CODE"), false);
   assert.equal(JSON.stringify(body).includes("must not escape"), false);
+});
+
+test("health transaction probe rejects unapproved ME endpoints before network access", async () => {
+  const urls = [
+    ["http://hub-api.me-network.me", "https_required"],
+    ["https://example.com", "unapproved_me_hub_host"],
+    ["https://user:password@hub-api.me-network.me", "unapproved_me_hub_host"],
+    ["https://hub-api.me-network.me:8443", "unapproved_me_hub_host"],
+    ["not-a-url", "invalid_endpoint_url"]
+  ];
+  for (const [endpoint, expectedReason] of urls) {
+    let called = false;
+    const response = await worker.fetch(request("/health?probe_me_tx=1"), {
+      ME_MAINNET_REST_URL: endpoint,
+      ME_MAINNET_FETCH: async () => {
+        called = true;
+        throw new Error("must not call unapproved endpoint");
+      }
+    });
+    const body = await response.json();
+    assert.equal(body.me_transaction_query_probe.reason, expectedReason);
+    assert.equal(body.me_transaction_query_probe.reachable, false);
+    assert.equal(called, false);
+  }
 });
 
 test("health probes the pinned ME Mainnet RPC endpoint independently", async () => {

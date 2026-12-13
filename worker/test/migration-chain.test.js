@@ -14,7 +14,8 @@ const migrationNames = [
   "0008_cumulative_incoming_transfers.sql",
   "0009_exact_cumulative_transfer_sum.sql",
   "0010_me_block_scanner_state.sql",
-  "0011_one_active_order_per_me_sender.sql"
+  "0011_one_active_order_per_me_sender.sql",
+  "0012_mark_legacy_receipt_heights_unknown.sql"
 ];
 
 function applyMigration(db, name) {
@@ -140,6 +141,12 @@ test("migration 0008 backfills a legacy first transfer before accepting the next
     `).get("ORDER-LEGACY");
     assert.equal(seeded.total_mec_base_units, "60");
     assert.equal(seeded.version, 1);
+    const legacyReceipt = db.prepare(`
+      SELECT height, height_is_known
+      FROM mec_usdt_incoming_transfers WHERE order_id = ?
+    `).get("ORDER-LEGACY");
+    assert.equal(legacyReceipt.height, "1");
+    assert.equal(legacyReceipt.height_is_known, 0);
     assert.equal(
       db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_incoming_transfers WHERE order_id = ?")
         .get("ORDER-LEGACY").count,
@@ -170,6 +177,11 @@ test("migration 0008 backfills a legacy first transfer before accepting the next
     ).get("ORDER-LEGACY");
     assert.equal(finalTotal.total_mec_base_units, "150");
     assert.equal(finalTotal.version, 2);
+    const newReceipt = db.prepare(`
+      SELECT height_is_known
+      FROM mec_usdt_incoming_transfers WHERE tx_hash = ?
+    `).get("D".repeat(64));
+    assert.equal(newReceipt.height_is_known, 1);
   } finally {
     db.close();
   }

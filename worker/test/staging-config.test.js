@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const productionDatabaseId = "e226185e-162e-423e-8036-929385e659a7";
+const productionDatabaseId = "e24c39b1-b914-4e3a-88ea-15e74e761c29";
+const stagingDatabaseId = "50f4bede-5d63-4f64-85b5-97f6510552d7";
 
 test("staging template is isolated and cannot silently target production D1", async () => {
   const config = await readFile(new URL("../wrangler.staging.example.toml", import.meta.url), "utf8");
@@ -11,6 +12,49 @@ test("staging template is isolated and cannot silently target production D1", as
   assert.match(config, /database_id = "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID"/);
   assert.doesNotMatch(config, new RegExp(productionDatabaseId));
   assert.match(config, /ME_BLOCK_SCAN_ENABLED = "false"/);
-  assert.match(config, /crons = \["\* \* \* \* \*"\]/);
+  assert.match(config, /crons = \["\* \* \* \* \*\"]/);
   assert.match(config, /migrations_dir = "migrations"/);
+});
+
+test("Production and Preview runtime plus staging migration config use separate D1 databases", async () => {
+  const previewConfig = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const migrationConfig = await readFile(new URL("../wrangler.preview-migrations.toml", import.meta.url), "utf8");
+
+  assert.match(previewConfig, /\[\[d1_databases\]\][\s\S]*?database_name = "elsglobal-mec-usdt-db"[\s\S]*?database_id = "e24c39b1-b914-4e3a-88ea-15e74e761c29"/);
+  assert.match(previewConfig, /\[\[previews\.d1_databases\]\][\s\S]*?database_name = "elsglobal-mec-usdt-staging-db"[\s\S]*?database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.match(migrationConfig, /database_name = "elsglobal-mec-usdt-staging-db"/);
+  assert.match(migrationConfig, new RegExp(stagingDatabaseId));
+  assert.doesNotMatch(migrationConfig, new RegExp(productionDatabaseId));
+  assert.match(migrationConfig, /migrations_dir = "migrations"/);
+});
+
+test("manual staging migration workflow is gated and hard-pinned away from Production", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/staging-d1-migrations.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /APPLY-STAGING-ONLY/);
+  assert.match(workflow, /refs\/heads\/feature\/manual-metamask-payout/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.doesNotMatch(workflow, new RegExp('database_id = "' + productionDatabaseId + '"'));
+  assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
+  assert.match(workflow, /wrangler@4 d1 migrations apply DB --remote --config wrangler\.preview-migrations\.toml/);
+  assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
+});
+
+
+test("read-only staging validation workflow is gated and targets staging only", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/staging-d1-readonly-check.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /CHECK-STAGING-ONLY/);
+  assert.match(workflow, /refs\/heads\/feature\/manual-metamask-payout/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.doesNotMatch(workflow, new RegExp('database_id = "' + productionDatabaseId + '"'));
+  assert.match(workflow, /SELECT name, applied_at FROM d1_migrations/);
+  assert.match(workflow, /PRAGMA table_info/);
+  assert.doesNotMatch(workflow, /--command ["'][^"']*\\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE)\\b/i);
 });
