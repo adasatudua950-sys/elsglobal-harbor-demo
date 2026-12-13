@@ -262,6 +262,53 @@
     }
   }
 
+  function restoreSavedOrder() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(ORDER_STORAGE_KEY) || "null"); }
+    catch (_) { saved = null; }
+    const order = saved?.order;
+    if (!order || typeof order.orderId !== "string" ||
+        !/^MEC-[A-Za-z0-9-]{8,80}$/.test(order.orderId) ||
+        !/^\\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
+        !/^\\d+$/.test(String(order.feeMecBaseUnits || "")) ||
+        !/^\\d+$/.test(String(order.expectedTotalMecBaseUnits || "")) ||
+        !/^\\d+$/.test(String(order.lockedUsdtBaseUnits || "")) ||
+        typeof order.lockedRate !== "string") return;
+
+    const panel = byId("mecEscrowOrderPanel");
+    const details = byId("escrowOrderDetails");
+    if (!panel || !details) return;
+    panel.style.display = "block";
+    details.style.display = "block";
+    byId("escrowOrderId").textContent = order.orderId;
+    byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
+    byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
+    byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
+    byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
+    byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
+
+    // Never trust a deposit address restored from browser storage. The address
+    // is deliberately hidden after reload; the backend remains authoritative.
+    const livePanel = byId("escrowLiveTransferPanel");
+    const quoteWarning = byId("escrowQuoteOnlyWarning");
+    if (saved.verificationEnabled === true) {
+      livePanel.style.display = "block";
+      const addressField = livePanel.querySelector(".field");
+      const addressHint = livePanel.querySelector(".addr-live-hint");
+      if (addressField) addressField.style.display = "none";
+      if (addressHint) {
+        addressHint.textContent = "Alamat deposit tidak dipulihkan dari penyimpanan browser. Jangan mengirim transfer baru dari halaman yang dimuat ulang.";
+        addressHint.style.display = "block";
+      }
+      quoteWarning.style.display = "none";
+      byId("escrowReceiptStatus").textContent = "Pesanan dipulihkan. Anda dapat mengirim TxHash transfer yang sudah dilakukan untuk diverifikasi; jangan mengirim transfer baru dari halaman ini.";
+    } else {
+      livePanel.style.display = "none";
+      quoteWarning.style.display = "block";
+    }
+    setStatus("Pesanan sebelumnya dipulihkan dari sesi browser. Status pembayaran tetap harus dikonfirmasi oleh Worker.", false);
+  }
+
   async function verifyEscrowMeTransfer() {
     const button = byId("escrowVerifyMeTx");
     const input = byId("escrowMeTxHash");
@@ -340,6 +387,7 @@
 
   function init() {
     ensureCheckoutFields();
+    restoreSavedOrder();
     installProcessPaymentBridge();
     const verifyButton = byId("escrowVerifyMeTx");
     if (verifyButton) verifyButton.addEventListener("click", verifyEscrowMeTransfer);
