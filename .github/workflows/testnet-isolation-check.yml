@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/bsc-testnet-onchain-payout
+      - feature/mec-bsc-testnet-integration-plan
     paths:
       - "worker/**"
       - ".github/workflows/testnet-isolation-check.yml"
@@ -26,9 +27,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "22"
       - name: Install Worker dependencies
-        run: npm install --prefix worker
+        run: npm ci --prefix worker
       - name: Report dependency audit findings
         working-directory: worker
         run: |
