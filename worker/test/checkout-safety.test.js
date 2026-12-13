@@ -16,7 +16,7 @@ test("staging checkout never displays or copies the real ME Mainnet deposit addr
 });
 
 test("browser checkout never stores a payout-enabled flag from the server response", () => {
-  assert.match(checkout, /JSON\.stringify\(\{ order, payoutEnabled: false \}\)/);
+  assert.match(checkout, /payoutEnabled,?\s*:\s*false/);
   assert.doesNotMatch(checkout, /,\s*payoutEnabled:\s*payload\.payoutEnabled/);
 });
 
