@@ -40,7 +40,7 @@ Use two distinct test modes and label their evidence accurately.
 #### Implemented orchestration state-machine simulation (isolated; not wired into a Worker)
 
 - `src/testnet/mec-payout-orchestrator-sim.js` is an in-memory state-machine model for CI only. It has no D1, RPC, fetch, signer, or Worker dependency.
-- It binds a deterministic payout request ID to the order, recipient, exact amount, source transfer hashes, verified MEC amount, and locked USDT amount.
+- It binds a deterministic payout request ID to the order, recipient, exact amount, source transfer hashes, verified MEC amount, and locked USDT amount. The simulation enforces 18-decimal integer conversion, exact equality with locked USDT base units, and the configured 100 USDT Testnet cap.
 - Identical retries return the original simulated request. Reuse of the request ID with changed evidence, amount, or recipient is rejected.
 - A single unresolved payout lock is modeled. `REVIEW` remains locked and blocks a new payout. In the simulator, a REVIEW request with a persisted transaction hash can move to `CONFIRMED` only through a separate receipt-reconciliation method with a fully matching finalized receipt fixture; this is not a real chain lookup.
 - Pre-broadcast failures can become terminal `FAILED`; a request that has a signed transaction cannot be marked failed merely because broadcast/receipt status is uncertain.
