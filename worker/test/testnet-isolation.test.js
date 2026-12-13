@@ -111,6 +111,10 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.doesNotMatch(inspectSource, /broadcastTransaction/,
     "GET status inspection must never broadcast a transaction");
   assert.match(inspectSource, /Status inspection is read-only/);
+  assert.match(inspectSource, /\{ persist = false \} = \{\}/);
+  assert.match(source, /\/reconcile/);
+  assert.match(source, /inspectRequest\(provider, env, reconcileMatch\[1\], \{ persist: true \}\)/);
+  assert.match(source, /POST \/reconcile is required to persist the FAILED transition/);
   const recoveryStart = source.indexOf("async function rebroadcastSavedPayout");
   const recoveryEnd = source.indexOf("async function createPayout", recoveryStart);
   const recoverySource = source.slice(recoveryStart, recoveryEnd);
