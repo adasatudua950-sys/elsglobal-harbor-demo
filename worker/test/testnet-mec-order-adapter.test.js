@@ -14,6 +14,7 @@ const order = {
 };
 const transfers = [
   {
+    order_id: order.order_id,
     tx_hash: "a".repeat(64),
     sender: order.expected_me_sender_address,
     recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
@@ -24,6 +25,7 @@ const transfers = [
     verified_at: "2026-12-13T00:00:00.000Z"
   },
   {
+    order_id: order.order_id,
     tx_hash: "b".repeat(64),
     sender: order.expected_me_sender_address,
     recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
@@ -85,6 +87,7 @@ test("rejects duplicate transaction hashes even when casing differs", () => {
 
 test("rejects wrong sender, deposit recipient, network, denomination, and malformed evidence", () => {
   const patches = [
+    { order_id: "ORD-SIM-OTHER" },
     { sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" },
     { recipient: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" },
     { network_id: "other-chain" },
