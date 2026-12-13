@@ -68,6 +68,14 @@ credentials.
 - A payout in `REVIEW` blocks every new payout until its on-chain outcome is
   independently reconciled. Follow `TESTNET-REVIEW-RUNBOOK.md`; do not clear
   REVIEW or release the lock merely to resume testing.
+- **Status checks are read-only:** `GET /admin/testnet/payout/{requestId}` only
+  inspects the persisted transaction and chain evidence; it never broadcasts.
+  If an already-signed transaction genuinely needs recovery, the separate
+  authenticated `POST /admin/testnet/payout/{requestId}/rebroadcast` endpoint
+  may resubmit only the exact persisted signed bytes after validating their
+  signer, chain, token, recipient, amount, and hash. It does not sign a new
+  transaction. Treat nonce-consumed or already-known responses as requiring
+  reconciliation; do not create a replacement payout automatically.
 - Confirmation requires the receipt, mined transaction calldata, canonical
   block, required confirmations, and an exact ERC-20 `Transfer` event. The
   event must match the configured token, dedicated signer, recipient, amount,
