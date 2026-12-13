@@ -24,8 +24,9 @@ function fakeDb() {
   const nonces = new Set();
   const intents = new Map();
   const hashes = new Set();
+  const orders = new Map();
   return {
-    nonces, intents,
+    nonces, intents, orders,
     prepare(sql) {
       return {
         bind(...values) {
@@ -57,6 +58,9 @@ function fakeDb() {
               throw new Error("unexpected SQL run: " + sql);
             },
             async first() {
+              if (sql.includes("SELECT * FROM me_testnet_orders")) {
+                return orders.get(values[0]) || null;
+              }
               if (sql.includes("SELECT * FROM me_testnet_payout_intents")) {
                 return intents.get(values[0]) || null;
               }
@@ -67,6 +71,22 @@ function fakeDb() {
       };
     }
   };
+}
+
+function seedOrder(db, overrides = {}) {
+  db.orders.set(body.orderId, {
+    order_id: body.orderId,
+    source_network_id: body.sourceNetworkId,
+    source_tx_hash: body.sourceTxHash,
+    expected_sender: body.sourceSender,
+    deposit_address: body.sourceDepositAddress,
+    expected_mec_base_units: body.sourceAmountBaseUnits,
+    source_height: body.sourceHeight,
+    payout_recipient: body.recipient,
+    locked_usdt_base_units: body.amountBaseUnits,
+    status: "MEC_VERIFIED",
+    ...overrides
+  });
 }
 
 function env(db, overrides = {}) {
@@ -119,6 +139,7 @@ test("rejects unauthenticated service calls before touching D1", async () => {
 
 test("independently verifies ME Testnet evidence and queues an intent without signing or broadcasting", async () => {
   const db = fakeDb();
+  seedOrder(db);
   const response = await worker.fetch(await signedRequest(), env(db));
   const result = await response.json();
   assert.equal(response.status, 202);
@@ -132,6 +153,7 @@ test("independently verifies ME Testnet evidence and queues an intent without si
 
 test("rejects replayed nonces and makes a new-nonce identical retry idempotent", async () => {
   const db = fakeDb();
+  seedOrder(db);
   const first = await worker.fetch(await signedRequest(body, { nonce: "b".repeat(32) }), env(db));
   assert.equal(first.status, 202);
   const replay = await worker.fetch(await signedRequest(body, { nonce: "b".repeat(32) }), env(db));
@@ -145,11 +167,12 @@ test("rejects replayed nonces and makes a new-nonce identical retry idempotent",
 
 test("rejects changed payout payload for an already-queued order", async () => {
   const db = fakeDb();
+  seedOrder(db);
   await worker.fetch(await signedRequest(body, { nonce: "d".repeat(32) }), env(db));
   const changed = { ...body, amountBaseUnits: "2000000000000000000" };
   const response = await worker.fetch(await signedRequest(changed, { nonce: "e".repeat(32) }), env(db));
   assert.equal(response.status, 409);
-  assert.equal((await response.json()).error, "mec_payout_intent_payload_conflict");
+  assert.equal((await response.json()).error, "mec_payout_intent_does_not_match_immutable_order");
 });
 
 test("rejects a Mainnet source network, a different deposit address, and an amount above cap", async () => {
@@ -163,6 +186,7 @@ test("rejects a Mainnet source network, a different deposit address, and an amou
   assert.equal(depositResponse.status, 400);
 
   const overCap = { ...body, amountBaseUnits: "100000000000000000001" };
+  seedOrder(db, { locked_usdt_base_units: overCap.amountBaseUnits });
   const capResponse = await worker.fetch(await signedRequest(overCap, { nonce: "1".repeat(32) }), env(db));
   assert.equal(capResponse.status, 400);
   assert.equal(db.intents.size, 0);
@@ -170,6 +194,7 @@ test("rejects a Mainnet source network, a different deposit address, and an amou
 
 test("rejects source transactions whose live ME evidence does not match the signed intent", async () => {
   const db = fakeDb();
+  seedOrder(db);
   const badFetch = async (url) => ({
     ok: true, status: 200,
     json: async () => url.startsWith(ME_TESTNET_REST_URL)
