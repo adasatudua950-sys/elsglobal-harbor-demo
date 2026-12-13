@@ -1,0 +1,129 @@
+# MEC → USDT Testnet integration plan
+
+Status: design and isolated test planning only. This document does not authorize deployment, secret creation, wallet changes, or any transfer.
+
+## 1. What exists today
+
+The repository currently contains two separate services:
+
+- The MEC escrow Worker in `src/index.js` creates quote-only orders, uses the ME Hub Mainnet verifier, records incoming MEC evidence in its MEC order ledger, and explicitly reports `payout_enabled: false`.
+- The dedicated BSC Testnet payout Worker in `src/testnet/index.js` accepts a standalone payout request, signs and broadcasts a BEP-20 test-token transfer on chain ID 97, and tracks it in the separate `elsglobal-bsc-testnet-payout-db`.
+
+They are not connected. The Testnet payout Worker does not read MEC orders or their verified deposit ledger. The MEC Worker does not submit payouts to the Testnet Worker. Passing either service's existing tests does not prove an end-to-end exchange.
+
+The MEC verifier is deliberately pinned to the approved ME Hub Mainnet REST host and the `me-chain` network. The checkout currently returns an ME Mainnet deposit address. Therefore, a real MEC deposit would be a Mainnet transaction and must not be used as a Testnet experiment.
+
+## 2. Clarify the product behavior
+
+The current MEC/USDT flow is a custodial quote-and-payout workflow, not an on-chain swap:
+
+1. ElsGlobal sets a manual MEC/USDT reference price.
+2. The order locks a quote and calculates the USDT amount.
+3. MEC is received and verified on ME Chain.
+4. A separate treasury process would send USDT on BNB Smart Chain.
+
+There is no DEX route, liquidity pool, bridge, or atomic cross-chain swap in the current code. BSC Testnet USDT is a test token and has no redeemable market value.
+
+## 3. Safe test strategy
+
+Use two distinct test modes and label their evidence accurately.
+
+### Mode A — deterministic integration simulation (first)
+
+- Use a test-only ME deposit-verification adapter that returns a fixed, locally generated fixture. It must never call the live ME Mainnet verifier and must never accept a user-supplied `verified: true` flag as proof.
+- Keep fixtures, test database, and test payout configuration isolated from all production/staging bindings.
+- Feed the verified fixture through the same order-state and idempotency rules used by the application.
+- Submit a derived payout request to a test-only BSC payout adapter.
+- For automated CI, use mocked RPC/DB implementations and assert all state transitions without signing or broadcasting.
+- This mode proves orchestration, replay protection, amount/recipient binding, failure handling, and recovery logic. It does not prove that a real ME-chain deposit occurred.
+
+### Mode B — BSC Testnet token transfer (only after a separate deployment review)
+
+- Use only the dedicated BSC Testnet Worker, chain ID 97, its dedicated Testnet D1, and the pinned Testnet token contract.
+- Fund only a newly created, disposable Testnet signer with faucet assets. Never reuse a Mainnet wallet or key.
+- Test payout requests must be created from a server-side verified test order; the browser must not choose the payout amount or override the recipient.
+- Verify the transaction, token contract, sender, recipient, amount, receipt status, canonical block, Transfer log, and required confirmations.
+- Record the Testnet transaction hash against the test order in a dedicated test ledger.
+- Clearly label all balances and transaction receipts as Testnet-only.
+
+Mode B is not authorized or deployed by this plan. It requires a separately reviewed deployment and isolated Testnet secret setup.
+
+## 4. Required integration boundary
+
+The eventual integration must not give the payout Worker direct access to the MEC Worker's production D1 or its secrets.
+
+A narrow service-to-service request should carry only:
+- stable test order ID;
+- verified ME transaction hash and network identifier;
+- exact integer MEC amount in base units;
+- locked USDT amount in base units;
+- pre-validated BEP-20 recipient;
+- a unique idempotency key and issuance timestamp;
+- an authenticated signature or equivalent service credential.
+
+The payout Worker must independently:
+- authenticate the calling service;
+- reject expired/replayed requests;
+- require an explicit test environment marker and chain ID 97;
+- derive or validate the payout amount against the immutable order quote, never accept a browser-calculated amount;
+- bind the order ID, ME transaction hash, recipient, and amount to one immutable payout request;
+- enforce a single unresolved payout lock;
+- persist the exact signed transaction and hash before broadcast;
+- require independently verifiable on-chain receipt evidence before marking the test payout confirmed.
+
+A duplicate request with identical evidence must return the original request/result. Reuse of an order ID or ME transaction hash with different evidence must be rejected and sent to review.
+
+## 5. Required order state sequence
+
+Recommended explicit states for the test orchestration:
+
+`QUOTE_CREATED → AWAITING_MEC → MEC_VERIFIED → TEST_PAYOUT_QUEUED → TEST_PAYOUT_SUBMITTED → TEST_PAYOUT_CONFIRMED`
+
+Exceptional states:
+- `UNDERPAID`: verified incoming amount is below the locked required amount;
+- `OVERPAID_REVIEW`: amount exceeds the order rule and needs a defined policy;
+- `PAYOUT_REVIEW`: signer/RPC/receipt evidence is ambiguous;
+- `PAYOUT_FAILED`: canonical on-chain revert or proven pre-broadcast failure.
+
+Never transition an ambiguous payout to failed merely because an RPC times out. Never release an unresolved payout lock automatically.
+
+## 6. Tests required before calling the flow ready
+
+### Unit and integration tests (no network writes)
+- valid test fixture produces one payout intent;
+- invalid signature, wrong environment, wrong chain, wrong recipient, wrong order, wrong amount, expired timestamp, and unknown order are rejected;
+- same idempotency key and same evidence returns the same payout request;
+- same ME transaction hash cannot be attached to two orders;
+- concurrent duplicate submissions create at most one payout request;
+- underpayment cannot trigger a payout;
+- a quote change after order creation cannot alter the locked payout amount;
+- a failed or ambiguous RPC call cannot cause a second independent payout;
+- persisted signed transaction bytes must match the request before recovery rebroadcast;
+- confirmed status requires canonical receipt, correct Transfer event, and sufficient confirmations;
+- Testnet Worker has no Mainnet RPC, Mainnet token, production D1, or production Worker binding.
+
+### Testnet-chain checks (no real MEC)
+- read-only chain ID and token metadata check;
+- inspect test signer address and test-token balance without exposing key material;
+- after separate approval, send one small test-token payout to a designated test recipient;
+- verify the transaction independently in a second Testnet RPC/explorer;
+- verify replay prevention and failure/recovery behavior using new test order IDs.
+
+## 7. Explicit blockers
+
+1. No safe ME Testnet deposit source or testnet verifier is configured in this repository.
+2. The current ME verifier and checkout deposit address are Mainnet-only.
+3. The two Workers have no authenticated order-to-payout integration.
+4. The payout Worker uses its own D1 schema, with no immutable mapping to MEC order IDs or ME deposit transaction hashes.
+5. No disposable Testnet signer/secret has been configured; none should be requested in chat or committed to the repository.
+6. No dedicated payout Worker deployment has been performed.
+
+Until blockers 1–4 are addressed in code and the simulation tests pass, the MEC → USDT end-to-end flow is **NOT READY**. A successful RPC check, dry-run bundle, CI run, or isolated token payout alone is not sufficient evidence.
+
+## 8. Non-goals and safety boundaries
+
+- Do not change the production MEC Worker, production D1, production treasury, or Mainnet token configuration.
+- Do not enable `LIVE_VERIFICATION_ENABLED`, `payout_enabled`, or any Mainnet signing path.
+- Do not add private keys, admin tokens, API keys, raw signed transactions, or other secrets to source control, logs, or chat.
+- Do not deploy or broadcast a transaction as part of this planning work.
+- Do not describe the test token as redeemable USDT or this workflow as a DEX swap.
