@@ -27,6 +27,8 @@ This is a documented route to remove the Mainnet-only source blocker, but the en
 
 The isolated adapter now requires an order-bound `expected_me_deposit_address` and `source_network_id = mechain_400-1`, checks each transfer's `network_id = mechain_400-1`, and rejects Mainnet network/address evidence. Its fixture uses only a testnet-shaped address and does not query the public endpoints.
 
+A separate read-only network smoke check, `scripts/verify-me-testnet-rpc.js`, queries the published RPC `/status` and REST `node_info` endpoints and checks both report `mechain_400-1`. It is included in CI as a non-blocking diagnostic so a temporary public endpoint outage does not hide code-test results.
+
 A separate read-only verifier, `src/testnet/me-testnet-verifier.js`, now queries the documented ME Testnet REST transaction endpoint and RPC `/status` endpoint. It checks the chain ID, transaction hash, successful result code, exactly one `MsgSend`, sender, recipient, `umec` amount, and three-block confirmation depth. Its tests use mocked HTTP responses only. The live public endpoints could not be reached from the current execution environment during this work, so endpoint availability and actual response compatibility remain unverified; this module is not wired to a Worker.
 
 Official references:
