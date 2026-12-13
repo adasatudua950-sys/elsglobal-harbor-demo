@@ -218,3 +218,16 @@ test("rejects a bad HMAC signature", async () => {
   assert.equal(response.status, 401);
   assert.equal(db.intents.size, 0);
 });
+
+test("rejects signed intents without a matching server-side verified source order", async () => {
+  const db = fakeDb();
+  const missing = await worker.fetch(await signedRequest(body, { nonce: "3".repeat(32) }), env(db));
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error, "me_testnet_source_order_not_found");
+
+  seedOrder(db, { status: "AWAITING_MEC" });
+  const unverified = await worker.fetch(await signedRequest(body, { nonce: "4".repeat(32) }), env(db));
+  assert.equal(unverified.status, 409);
+  assert.equal((await unverified.json()).error, "mec_payout_intent_does_not_match_immutable_order");
+  assert.equal(db.intents.size, 0);
+});
