@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const config = await readFile(new URL("../wrangler.testnet.toml", import.meta.url), "utf8");
+const meGatewayConfig = await readFile(new URL("../wrangler.me-testnet.toml", import.meta.url), "utf8");
+const meGatewaySource = await readFile(new URL("../src/testnet/me-order-gateway.js", import.meta.url), "utf8");
+const mePayoutAuthSource = await readFile(new URL("../src/testnet/mec-payout-auth.js", import.meta.url), "utf8");
+const meTestnetMigration = await readFile(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
 const exampleConfig = await readFile(new URL("../wrangler.testnet.example.toml", import.meta.url), "utf8");
 const source = await readFile(new URL("../src/testnet/index.js", import.meta.url), "utf8");
 const migration = await readFile(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
@@ -139,4 +143,37 @@ test("Testnet ledger enforces one active payout and unique request IDs", () => {
 
 test("Worker dependency tree overrides the vulnerable ws release", () => {
   assert.equal(packageJson.overrides?.ws, "^8.23.0");
+});
+
+
+test("ME Testnet order gateway is a separate Testnet-only Worker with no signer capability", () => {
+  assert.match(meGatewayConfig, /name = "elsglobal-me-testnet-order-gateway"/);
+  assert.match(meGatewayConfig, /main = "src\/testnet\/me-order-gateway.js"/);
+  assert.match(meGatewayConfig, /ME_TESTNET_CHAIN_ID = "mechain_400-1"/);
+  assert.match(meGatewayConfig, /beta-hub-1317\.explorer-testnet\.me/);
+  assert.match(meGatewayConfig, /beta-hub-26657\.explorer-testnet\.me/);
+  assert.match(meGatewayConfig, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
+  assert.doesNotMatch(meGatewayConfig, /PRIVATE_KEY|MAINNET|me-chain/);
+  assert.match(meGatewaySource, /ME_TESTNET_DEPOSIT_ADDRESS/);
+  assert.match(meGatewaySource, /verifyMeTestnetBankSend/);
+  assert.match(meGatewaySource, /signMecPayoutIntent/);
+  assert.match(meGatewaySource, /payoutBroadcastEnabled: false/);
+  assert.doesNotMatch(meGatewaySource, /new Wallet|signTransaction|broadcastTransaction/);
+});
+
+test("service-to-service intent inbox is HMAC-authenticated, replay-protected, and queues only", () => {
+  assert.match(source, /\/internal\/testnet\/mec-payout-intents/);
+  assert.match(source, /verifyMecPayoutIntentSignature/);
+  assert.match(source, /service_request_replay_detected/);
+  assert.match(source, /verifyMeTestnetBankSend/);
+  assert.match(source, /INSERT INTO me_testnet_payout_intents/);
+  assert.match(source, /status: existing\.status/);
+  assert.match(source, /never signs or broadcasts a payout/);
+  assert.match(mePayoutAuthSource, /HMAC/);
+  assert.match(mePayoutAuthSource, /maxSkewMs = 300_000/);
+  assert.match(mePayoutAuthSource, /x-els-signature/);
+  assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_orders/);
+  assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_payout_intents/);
+  assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_service_nonces/);
+  assert.match(meTestnetMigration, /source_tx_hash TEXT NOT NULL UNIQUE/);
 });
