@@ -13,6 +13,7 @@ const intent = {
   },
   evidence: {
     sourceOrderId: "ORD-SIM-1001",
+    sourceNetwork: "me-chain",
     sourceTransferHashes: ["a".repeat(64), "b".repeat(64)],
     verifiedMecBaseUnits: "1040000",
     lockedUsdtBaseUnits: "10070000000000000000"
@@ -180,4 +181,16 @@ test("confirmation cannot be repeated from a terminal state", () => {
     () => sim.confirm(intent.payload.requestId, receipt()),
     /payout_not_pending_confirmation/
   );
+});
+
+
+test("payout intent requires the expected BSC Testnet destination and complete MEC evidence", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  const badChain = { ...intent, destination: { ...intent.destination, chainId: 56 } };
+  const badNetwork = { ...intent, evidence: { ...intent.evidence, sourceNetwork: "other-chain" } };
+  const missingSimulationMarker = { ...intent, destination: { ...intent.destination, simulationOnly: false } };
+  const missingAmountEvidence = { ...intent, evidence: { ...intent.evidence, lockedUsdtBaseUnits: "0" } };
+  for (const candidate of [badChain, badNetwork, missingSimulationMarker, missingAmountEvidence]) {
+    assert.throws(() => sim.createOrGet(candidate), /payout_intent_invalid/);
+  }
 });
