@@ -207,3 +207,19 @@ test("health endpoint identifies testnet mode and explicitly disables payout bro
   assert.equal(result.network, ME_TESTNET_CHAIN_ID);
   assert.equal(result.payoutBroadcastEnabled, false);
 });
+
+test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  const first = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  assert.equal(first.status, 201);
+  const secondInput = {
+    ...orderInput,
+    orderId: "ME-ORDER-0002",
+    idempotencyKey: "idempotency-key-000002"
+  };
+  const second = await gateway.fetch(request("/admin/me-testnet/orders", secondInput), runtime);
+  assert.equal(second.status, 409);
+  assert.equal((await second.json()).error, "sender_has_active_me_testnet_order");
+  assert.equal(db.orders.size, 1);
+});
