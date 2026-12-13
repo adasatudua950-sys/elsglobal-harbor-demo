@@ -39,7 +39,8 @@ function build(overrides = {}, transferRows = transfers, total = "1040000") {
   return buildTestnetPayoutIntent({
     order: { ...order, ...overrides },
     verifiedTransfersFromLedger: transferRows,
-    receiptTotalBaseUnits: total
+    receiptTotalBaseUnits: total,
+    tokenDecimals: arguments.length > 3 ? arguments[3] : 18
   });
 }
 
@@ -116,5 +117,5 @@ test("rejects invalid recipient, token decimals, and empty transfer ledger", () 
   assert.throws(() => build({ payout_recipient_address: "not-an-address" }),
     /order_payout_recipient_invalid/);
   assert.throws(() => build({}, [], "1040000"), /verified_transfer_ledger_empty/);
-  assert.throws(() => build({}, transfers, "1040000").destination.chainId === 56);
+  assert.throws(() => build({}, transfers, "1040000", 19), /testnet_token_decimals_invalid/);
 });
