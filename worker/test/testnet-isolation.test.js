@@ -191,7 +191,10 @@ test("service-to-service intent inbox is HMAC-authenticated, replay-protected, a
   assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_service_nonces/);
   assert.match(meTestnetMigration, /source_tx_hash TEXT NOT NULL UNIQUE/);
   assert.match(meTestnetMigration, /idx_one_active_me_testnet_order_per_sender/);
-  assert.match(meTestnetActiveOrderMigration, /DROP INDEX IF EXISTS idx_one_active_me_testnet_order_per_sender/);
+  assert.match(meTestnetActiveOrderMigration, /CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_me_testnet_order_per_sender_v2/);
   assert.match(meTestnetActiveOrderMigration, /'PAYOUT_QUEUED'/);
+  assert.ok(meTestnetActiveOrderMigration.indexOf("CREATE UNIQUE INDEX") <
+    meTestnetActiveOrderMigration.indexOf("DROP INDEX"),
+    "create the stricter index first so duplicates cannot remove the existing lock");
   assert.match(meGatewaySource, /status IN \('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW'\)/);
 });
