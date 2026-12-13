@@ -1,0 +1,25 @@
+# Isolated ME Hub Testnet order gateway. Never use Mainnet deposit addresses.
+name = "elsglobal-me-testnet-order-gateway"
+main = "src/testnet/me-order-gateway.js"
+compatibility_date = "2026-12-09"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-bsc-testnet-payout-db"
+database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"
+migrations_dir = "testnet-migrations"
+
+[vars]
+ME_TESTNET_CHAIN_ID = "mechain_400-1"
+ME_TESTNET_REST_URL = "https://beta-hub-1317.explorer-testnet.me"
+ME_TESTNET_RPC_URL = "https://beta-hub-26657.explorer-testnet.me"
+ME_TESTNET_MIN_CONFIRMATIONS = "3"
+
+# Configure only after separate review:
+# ME_TESTNET_DEPOSIT_ADDRESS = "<dedicated ME Testnet address>"
+# TESTNET_PAYOUT_INTENT_URL = "https://<dedicated-bsc-testnet-worker>/internal/testnet/mec-payout-intents"
+#
+# Required Worker secrets (set only after separate approval):
+# ME_TESTNET_ADMIN_TOKEN
+# ME_TESTNET_PAYOUT_HMAC_SECRET
