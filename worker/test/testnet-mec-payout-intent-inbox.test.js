@@ -1,0 +1,195 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../src/testnet/index.js";
+import { signMecPayoutIntent } from "../src/testnet/mec-payout-auth.js";
+import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL } from "../src/testnet/me-testnet-verifier.js";
+
+const secret = "test-only-shared-hmac-secret-value-with-more-than-32-bytes";
+const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
+const deposit = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+const txHash = "A".repeat(64);
+const body = {
+  orderId: "ME-TEST-0001",
+  sourceNetworkId: ME_TESTNET_CHAIN_ID,
+  sourceTxHash: txHash,
+  sourceSender: sender,
+  sourceDepositAddress: deposit,
+  sourceAmountBaseUnits: "1040000",
+  sourceHeight: "100",
+  recipient: "0x1111111111111111111111111111111111111111",
+  amountBaseUnits: "1000000000000000000"
+};
+
+function fakeDb() {
+  const nonces = new Set();
+  const intents = new Map();
+  const hashes = new Set();
+  return {
+    nonces, intents,
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async run() {
+              if (sql.includes("INSERT INTO me_testnet_service_nonces")) {
+                const [nonce] = values;
+                if (nonces.has(nonce)) return { meta: { changes: 0 } };
+                nonces.add(nonce);
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("INSERT INTO me_testnet_payout_intents")) {
+                const [orderId, sourceTxHash, sourceNetworkId, sourceSender,
+                  sourceDepositAddress, sourceAmountBaseUnits, recipient,
+                  amountBaseUnits, , createdAt, updatedAt] = values;
+                if (intents.has(orderId)) return { meta: { changes: 0 } };
+                if (hashes.has(sourceTxHash)) throw new Error("UNIQUE constraint failed");
+                hashes.add(sourceTxHash);
+                intents.set(orderId, {
+                  order_id: orderId, source_tx_hash: sourceTxHash,
+                  source_network_id: sourceNetworkId, source_sender: sourceSender,
+                  source_deposit_address: sourceDepositAddress,
+                  source_amount_base_units: sourceAmountBaseUnits,
+                  recipient, amount_base_units: amountBaseUnits,
+                  status: "QUEUED", created_at: createdAt, updated_at: updatedAt
+                });
+                return { meta: { changes: 1 } };
+              }
+              throw new Error("unexpected SQL run: " + sql);
+            },
+            async first() {
+              if (sql.includes("SELECT * FROM me_testnet_payout_intents")) {
+                return intents.get(values[0]) || null;
+              }
+              throw new Error("unexpected SQL first: " + sql);
+            }
+          };
+        }
+      };
+    }
+  };
+}
+
+function env(db, overrides = {}) {
+  const txData = {
+    tx: { body: { messages: [{
+      "@type": "/cosmos.bank.v1beta1.MsgSend",
+      from_address: sender,
+      to_address: deposit,
+      amount: [{ denom: ME_TESTNET_DENOM, amount: body.sourceAmountBaseUnits }]
+    }] } },
+    tx_response: { txhash: txHash, height: "100", code: 0 }
+  };
+  const statusData = { result: {
+    node_info: { network: ME_TESTNET_CHAIN_ID },
+    sync_info: { latest_block_height: "102" }
+  } };
+  return {
+    DB: db,
+    ME_TESTNET_PAYOUT_HMAC_SECRET: secret,
+    ME_TESTNET_DEPOSIT_ADDRESS: deposit,
+    TESTNET_TOKEN_DECIMALS: "18",
+    TESTNET_MAX_PAYOUT_AMOUNT: "100",
+    ME_TESTNET_FETCH: async (url) => ({
+      ok: true, status: 200,
+      json: async () => url.startsWith(ME_TESTNET_REST_URL) ? txData : statusData
+    }),
+    ...overrides
+  };
+}
+
+async function signedRequest(payload = body, { nonce = "a".repeat(32), signatureOverride } = {}) {
+  const raw = JSON.stringify(payload);
+  const timestamp = String(Date.now());
+  const headers = await signMecPayoutIntent({ body: raw, secret, timestamp, nonce });
+  if (signatureOverride) headers["x-els-signature"] = signatureOverride;
+  return new Request("https://worker.test/internal/testnet/mec-payout-intents", {
+    method: "POST", headers, body: raw
+  });
+}
+
+test("rejects unauthenticated service calls before touching D1", async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(new Request(
+    "https://worker.test/internal/testnet/mec-payout-intents", { method: "POST", body: JSON.stringify(body) }
+  ), env(db));
+  assert.equal(response.status, 401);
+  assert.equal(db.intents.size, 0);
+  assert.equal(db.nonces.size, 0);
+});
+
+test("independently verifies ME Testnet evidence and queues an intent without signing or broadcasting", async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(await signedRequest(), env(db));
+  const result = await response.json();
+  assert.equal(response.status, 202);
+  assert.equal(result.status, "QUEUED");
+  assert.equal(result.orderId, body.orderId);
+  assert.equal(result.sourceNetwork, ME_TESTNET_CHAIN_ID);
+  assert.equal(db.intents.size, 1);
+  assert.equal(db.nonces.size, 1);
+  assert.equal("txHash" in result, false);
+});
+
+test("rejects replayed nonces and makes a new-nonce identical retry idempotent", async () => {
+  const db = fakeDb();
+  const first = await worker.fetch(await signedRequest(body, { nonce: "b".repeat(32) }), env(db));
+  assert.equal(first.status, 202);
+  const replay = await worker.fetch(await signedRequest(body, { nonce: "b".repeat(32) }), env(db));
+  assert.equal(replay.status, 409);
+  assert.equal((await replay.json()).error, "service_request_replay_detected");
+  const retry = await worker.fetch(await signedRequest(body, { nonce: "c".repeat(32) }), env(db));
+  assert.equal(retry.status, 202);
+  assert.equal((await retry.json()).status, "QUEUED");
+  assert.equal(db.intents.size, 1);
+});
+
+test("rejects changed payout payload for an already-queued order", async () => {
+  const db = fakeDb();
+  await worker.fetch(await signedRequest(body, { nonce: "d".repeat(32) }), env(db));
+  const changed = { ...body, amountBaseUnits: "2000000000000000000" };
+  const response = await worker.fetch(await signedRequest(changed, { nonce: "e".repeat(32) }), env(db));
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "mec_payout_intent_payload_conflict");
+});
+
+test("rejects a Mainnet source network, a different deposit address, and an amount above cap", async () => {
+  const db = fakeDb();
+  const wrongNetwork = { ...body, sourceNetworkId: "me-chain" };
+  const networkResponse = await worker.fetch(await signedRequest(wrongNetwork), env(db));
+  assert.equal(networkResponse.status, 400);
+
+  const wrongDeposit = { ...body, sourceDepositAddress: sender };
+  const depositResponse = await worker.fetch(await signedRequest(wrongDeposit, { nonce: "f".repeat(32) }), env(db));
+  assert.equal(depositResponse.status, 400);
+
+  const overCap = { ...body, amountBaseUnits: "100000000000000000001" };
+  const capResponse = await worker.fetch(await signedRequest(overCap, { nonce: "1".repeat(32) }), env(db));
+  assert.equal(capResponse.status, 400);
+  assert.equal(db.intents.size, 0);
+});
+
+test("rejects source transactions whose live ME evidence does not match the signed intent", async () => {
+  const db = fakeDb();
+  const badFetch = async (url) => ({
+    ok: true, status: 200,
+    json: async () => url.startsWith(ME_TESTNET_REST_URL)
+      ? { tx: { body: { messages: [{
+          "@type": "/cosmos.bank.v1beta1.MsgSend",
+          from_address: sender, to_address: sender,
+          amount: [{ denom: ME_TESTNET_DENOM, amount: body.sourceAmountBaseUnits }]
+        }] } }, tx_response: { txhash: txHash, height: "100", code: 0 } }
+      : { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
+  });
+  const response = await worker.fetch(await signedRequest(), env(db, { ME_TESTNET_FETCH: badFetch }));
+  assert.equal(response.status, 422);
+  assert.equal(db.intents.size, 0);
+  assert.equal(db.nonces.size, 0);
+});
+
+test("rejects a bad HMAC signature", async () => {
+  const db = fakeDb();
+  const request = await signedRequest(body, { nonce: "2".repeat(32), signatureOverride: "0".repeat(64) });
+  const response = await worker.fetch(request, env(db));
+  assert.equal(response.status, 401);
+  assert.equal(db.intents.size, 0);
+});
