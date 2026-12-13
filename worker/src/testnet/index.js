@@ -544,6 +544,22 @@ async function receiveMecTestnetPayoutIntent(request, env) {
     return json({ error: "invalid_mec_payout_intent" }, 400);
   }
 
+  const sourceOrder = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(input.orderId).first();
+  if (!sourceOrder) return json({ error: "me_testnet_source_order_not_found" }, 404);
+  if (!["MEC_VERIFIED", "PAYOUT_QUEUED"].includes(sourceOrder.status) ||
+      sourceOrder.source_network_id !== input.sourceNetworkId ||
+      sourceOrder.source_tx_hash?.toUpperCase() !== input.sourceTxHash.toUpperCase() ||
+      sourceOrder.expected_sender !== input.sourceSender ||
+      sourceOrder.deposit_address !== input.sourceDepositAddress ||
+      sourceOrder.expected_mec_base_units !== String(input.sourceAmountBaseUnits) ||
+      sourceOrder.source_height !== String(input.sourceHeight) ||
+      getAddress(sourceOrder.payout_recipient) !== getAddress(input.recipient) ||
+      sourceOrder.locked_usdt_base_units !== String(input.amountBaseUnits)) {
+    return json({ error: "mec_payout_intent_does_not_match_immutable_order" }, 409);
+  }
+
   let decimals;
   let maximum;
   let amount;
