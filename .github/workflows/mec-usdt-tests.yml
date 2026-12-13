@@ -31,5 +31,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install Worker dependencies
+        run: npm ci
       - name: Run isolated worker tests
         run: npm test
