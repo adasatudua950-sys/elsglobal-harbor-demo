@@ -9,6 +9,10 @@
   const TURNSTILE_SITEKEY = "0x4AAAAAAGtkDxNF1HBFJaHc";
   const INTENT_STORAGE_KEY = "els_mec_escrow_intent_v1";
   const ORDER_STORAGE_KEY = "els_mec_escrow_order_v1";
+  // In-memory fallbacks preserve idempotency during the current page session
+  // when browser storage is unavailable or blocked.
+  let volatileIntent = null;
+  let volatileOrder = null;
 
   function byId(id) { return document.getElementById(id); }
 
@@ -132,13 +136,22 @@
   function getIdempotencyKey(intent) {
     try {
       const prior = JSON.parse(sessionStorage.getItem(INTENT_STORAGE_KEY) || "null");
-      if (prior && prior.intent === intent && typeof prior.key === "string") return prior.key;
-      const key = crypto.randomUUID();
-      sessionStorage.setItem(INTENT_STORAGE_KEY, JSON.stringify({ intent, key }));
-      return key;
+      if (prior && prior.intent === intent && typeof prior.key === "string") {
+        volatileIntent = { intent, key: prior.key };
+        return prior.key;
+      }
     } catch (_) {
-      return crypto.randomUUID();
+      // Continue with the in-memory fallback when sessionStorage is unavailable.
     }
+    if (volatileIntent && volatileIntent.intent === intent) return volatileIntent.key;
+    const key = crypto.randomUUID();
+    volatileIntent = { intent, key };
+    try {
+      sessionStorage.setItem(INTENT_STORAGE_KEY, JSON.stringify(volatileIntent));
+    } catch (_) {
+      // The key remains reusable until this page is closed or reloaded.
+    }
+    return key;
   }
 
   function setStatus(message, isError) {
@@ -216,9 +229,12 @@
       // Persist only the order reference and non-secret verification state.
       // The deposit address stays in the live response/UI and is never written
       // to browser storage.
-      sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({
-        order, verificationEnabled, payoutEnabled: false
-      }));
+      volatileOrder = { order, verificationEnabled, payoutEnabled: false };
+      try {
+        sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(volatileOrder));
+      } catch (_) {
+        // Keep the order available for this page session even if storage is blocked.
+      }
       byId("escrowOrderId").textContent = order.orderId;
       byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
       byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
@@ -255,7 +271,8 @@
   function restoreSavedOrder() {
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(ORDER_STORAGE_KEY) || "null"); }
-    catch (_) { saved = null; }
+    catch (_) { saved = volatileOrder; }
+    if (!saved) saved = volatileOrder;
     const order = saved?.order;
     if (!order || typeof order.orderId !== "string" ||
         !/^MEC-[A-Za-z0-9-]{8,80}$/.test(order.orderId) ||
@@ -306,7 +323,8 @@
     if (!button || !input || !receiptStatus) return;
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(ORDER_STORAGE_KEY) || "null"); }
-    catch (_) { saved = null; }
+    catch (_) { saved = volatileOrder; }
+    if (!saved) saved = volatileOrder;
     if (!saved?.order?.orderId || saved.verificationEnabled !== true) {
       receiptStatus.textContent = "Verifikasi transfer belum diaktifkan untuk pesanan ini. Jangan kirim MEC.";
       return;
