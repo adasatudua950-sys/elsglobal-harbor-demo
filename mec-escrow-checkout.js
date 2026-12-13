@@ -242,12 +242,12 @@
         livePanel.style.display = "block";
         quoteWarning.style.display = "none";
         byId("escrowDepositAddress").textContent = payload.depositAddress;
-        byId("escrowCopyDeposit").addEventListener("click", async function () {
+        byId("escrowCopyDeposit").onclick = async function () {
           try {
             await navigator.clipboard.writeText(payload.depositAddress);
             this.textContent = "Tersalin";
           } catch (_) { this.textContent = "Gagal menyalin"; }
-        }, { once: true });
+        };
       } else {
         livePanel.style.display = "none";
         quoteWarning.style.display = "block";
