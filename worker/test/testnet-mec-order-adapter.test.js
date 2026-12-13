@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildTestnetPayoutIntent } from "../src/testnet/mec-order-adapter.js";
+import { parseAmountWithinLimit, validPayoutRequestId } from "../src/testnet/validation.js";
 
 const order = {
   order_id: "ORD-SIM-0001",
@@ -121,4 +122,29 @@ test("rejects invalid recipient, token decimals, and empty transfer ledger", () 
     /order_payout_recipient_invalid/);
   assert.throws(() => build({}, [], "1040000"), /verified_transfer_ledger_empty/);
   assert.throws(() => build({}, transfers, "1040000", 19), /testnet_token_decimals_invalid/);
+});
+
+
+test("adapter output matches the actual Testnet payout request validation contract", () => {
+  const result = build();
+  assert.equal(validPayoutRequestId(result.payload.requestId), true);
+  assert.equal(
+    parseAmountWithinLimit(result.payload.amount, 18, "100").toString(),
+    order.locked_usdt_base_units
+  );
+});
+
+test("Testnet payout validation rejects adapter amounts above the configured cap", () => {
+  const result = build({ locked_usdt_base_units: "100000000000000000001" });
+  assert.throws(
+    () => parseAmountWithinLimit(result.payload.amount, 18, "100"),
+    /payout_amount_exceeds_testnet_limit/
+  );
+});
+
+test("Testnet payout validation rejects amounts with excess token precision", () => {
+  assert.throws(
+    () => parseAmountWithinLimit("1.0000000000000000001", 18, "100"),
+    /invalid_payout_amount_precision_or_limit/
+  );
 });
