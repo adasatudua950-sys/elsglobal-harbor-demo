@@ -149,7 +149,8 @@ async function deliverPayoutIntent(order, evidence, env) {
   });
   const headers = await signMecPayoutIntent({ body, secret });
   try {
-    const response = await fetch(endpoint, {
+    const fetchImpl = typeof env.TESTNET_PAYOUT_FETCH === "function" ? env.TESTNET_PAYOUT_FETCH : fetch;
+    const response = await fetchImpl(endpoint, {
       method: "POST", headers, body, redirect: "manual",
       signal: AbortSignal.timeout(10_000)
     });
