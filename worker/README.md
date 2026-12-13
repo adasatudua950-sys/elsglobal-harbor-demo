@@ -170,3 +170,16 @@ secrets, wallet signing, or real token transfers.
 
 All changes remain confined to `worker/`. Existing storefront, PPOB logic, and
 report layouts are not modified.
+
+
+## Private diagnostics access
+
+The public `/health` route is intentionally limited to a static liveness response.
+Detailed readiness checks are available only at `GET /v1/admin/diagnostics`,
+protected by the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret (minimum
+32 characters). Do not put this token in HTML, browser JavaScript, storefront
+configuration, or Git. The diagnostics route does not grant permissive CORS and
+checks authorization before D1 or outbound network access. Query flags such as
+`probe_outbound` and `probe_me_tx` are honored only after successful
+authentication. Configure the secret only in the Cloudflare Worker secret
+store; never paste its value into chat or commit it.
