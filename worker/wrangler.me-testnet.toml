@@ -16,8 +16,9 @@ ME_TESTNET_REST_URL = "https://beta-hub-1317.explorer-testnet.me"
 ME_TESTNET_RPC_URL = "https://beta-hub-26657.explorer-testnet.me"
 ME_TESTNET_MIN_CONFIRMATIONS = "3"
 
-# Configure only after separate review:
-# ME_TESTNET_DEPOSIT_ADDRESS = "<dedicated ME Testnet address>"
+ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
+
+# Configure the internal payout-intent URL only after a separate deployment review.
 # TESTNET_PAYOUT_INTENT_URL = "https://<dedicated-bsc-testnet-worker>/internal/testnet/mec-payout-intents"
 #
 # Required Worker secrets (set only after separate approval):
