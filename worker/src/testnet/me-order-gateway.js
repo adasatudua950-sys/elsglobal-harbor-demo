@@ -191,6 +191,7 @@ async function verifyOrderDeposit(request, env, orderId) {
       expectedSender: order.expected_sender,
       expectedRecipient: order.deposit_address,
       expectedAmountBaseUnits: order.expected_mec_base_units,
+      fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch,
       minConfirmations: Number(env.ME_TESTNET_MIN_CONFIRMATIONS || 3)
     });
   } catch (error) {
