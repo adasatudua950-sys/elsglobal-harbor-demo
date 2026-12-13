@@ -36,7 +36,7 @@ function fingerprint(intent) {
       !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(payload.amount) ||
       !/[1-9]/.test(payload.amount) ||
       typeof evidence.sourceOrderId !== "string" ||
-      evidence.sourceNetwork !== "me-chain" ||
+      evidence.sourceNetwork !== "mechain_400-1" ||
       !/^[1-9][0-9]*$/.test(String(evidence.verifiedMecBaseUnits || "")) ||
       !/^[1-9][0-9]*$/.test(String(evidence.lockedUsdtBaseUnits || "")) ||
       intent.destination?.chainId !== TESTNET_CHAIN_ID ||
