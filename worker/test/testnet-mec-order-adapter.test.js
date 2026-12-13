@@ -91,8 +91,9 @@ test("rejects wrong sender, deposit recipient, network, denomination, and malfor
   const patches = [
     { order_id: "ORD-SIM-OTHER" },
     { sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" },
-    { recipient: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0" },
+    { recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc" },
     { network_id: "other-chain" },
+    { network_id: "me-chain" },
     { denom: "other" },
     { height: "0" },
     { verified_at: "not-a-date" },
