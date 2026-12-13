@@ -25,9 +25,12 @@ class GatewayD1 {
   keys = new Map();
   prepare(sql) {
     return { bind: (...v) => ({
-      first: async () => sql.includes("idempotency_key = ? OR order_id = ?")
-        ? this.keys.get(v[0]) || this.orders.get(v[1]) || null
-        : this.orders.get(v[0]) || null,
+      first: async () => sql.includes("lower(expected_sender)")
+        ? [...this.orders.values()].find(row => row.expected_sender.toLowerCase() === v[0].toLowerCase() &&
+            ["AWAITING_MEC", "MEC_VERIFIED", "REVIEW"].includes(row.status)) || null
+        : sql.includes("idempotency_key = ? OR order_id = ?")
+          ? this.keys.get(v[0]) || this.orders.get(v[1]) || null
+          : this.orders.get(v[0]) || null,
       run: async () => {
         if (sql.includes("INSERT INTO me_testnet_orders")) {
           const [id,key,network,from,to,mec,recipient,usdt,created,updated] = v;
