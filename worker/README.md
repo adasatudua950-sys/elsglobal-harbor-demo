@@ -5,8 +5,8 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 
 ## Current implementation state
 
-- `GET /health` performs read-only checks of D1, the official ME Hub Mainnet
-  node identity, and (when configured) the pinned BSC token and treasury balance.
+- `GET /health` is a public liveness-only endpoint and returns `{ "status": "ok" }` without D1 or outbound network access.
+- `GET /v1/admin/diagnostics` performs detailed read-only checks of D1, ME Hub Mainnet, and (when configured) the pinned BSC token and treasury balance. It requires the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret.
 - `GET /v1/price` returns the current ElsGlobal manual MEC/USDT reference price.
   The price schedule advances by US$0.01 at 00:00 UTC and is stored in D1.
 - `POST /v1/orders` now creates a **quote-only order** behind the
