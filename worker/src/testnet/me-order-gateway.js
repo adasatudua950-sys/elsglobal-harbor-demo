@@ -1,3 +1,4 @@
+import { isAddress, getAddress } from "ethers";
 import { isValidMeBech32Address } from "../me-address.js";
 import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
@@ -64,7 +65,7 @@ function validOrderInput(input, depositAddress) {
   if (typeof input.idempotencyKey !== "string" || !IDEMPOTENCY_KEY.test(input.idempotencyKey)) return "idempotency_key_invalid";
   if (!isValidMeBech32Address(input.expectedSender)) return "expected_sender_invalid";
   if (!isValidMeBech32Address(depositAddress)) return "me_testnet_deposit_address_not_configured";
-  if (typeof input.payoutRecipient !== "string" || !EVM_ADDRESS.test(input.payoutRecipient)) return "payout_recipient_invalid";
+  if (typeof input.payoutRecipient !== "string" || !isAddress(input.payoutRecipient)) return "payout_recipient_invalid";
   if (!/^[1-9][0-9]*$/.test(String(input.expectedMecBaseUnits ?? ""))) return "expected_mec_amount_invalid";
   if (!/^[1-9][0-9]*$/.test(String(input.lockedUsdtBaseUnits ?? ""))) return "locked_usdt_amount_invalid";
   const usdt = BigInt(input.lockedUsdtBaseUnits);
@@ -77,7 +78,7 @@ function sameOrder(row, input, depositAddress) {
     row.expected_sender === input.expectedSender &&
     row.deposit_address === depositAddress &&
     row.expected_mec_base_units === String(input.expectedMecBaseUnits) &&
-    row.payout_recipient.toLowerCase() === input.payoutRecipient.toLowerCase() &&
+    getAddress(row.payout_recipient) === getAddress(input.payoutRecipient) &&
     row.locked_usdt_base_units === String(input.lockedUsdtBaseUnits);
 }
 
@@ -111,7 +112,7 @@ async function createOrder(request, env) {
     const result = await env.DB.prepare(
       "INSERT INTO me_testnet_orders (order_id, idempotency_key, source_network_id, expected_sender, deposit_address, expected_mec_base_units, payout_recipient, locked_usdt_base_units, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_MEC', ?, ?) ON CONFLICT(idempotency_key) DO NOTHING"
     ).bind(input.orderId, input.idempotencyKey, CHAIN_ID, input.expectedSender,
-      depositAddress, String(input.expectedMecBaseUnits), input.payoutRecipient,
+      depositAddress, String(input.expectedMecBaseUnits), getAddress(input.payoutRecipient),
       String(input.lockedUsdtBaseUnits), now, now).run();
     if (Number(result.meta?.changes ?? 0) !== 1) {
       return json({ error: "order_claim_conflict" }, 409);
