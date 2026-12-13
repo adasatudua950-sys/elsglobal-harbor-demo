@@ -37,5 +37,8 @@ jobs:
           npm audit --audit-level=high
       - name: Verify live BSC Testnet RPC and token contract (read-only)
         run: npm run verify:testnet-rpc --prefix worker
+      - name: Verify ME Hub Testnet network endpoints (read-only, non-blocking)
+        run: npm run verify:me-testnet --prefix worker
+        continue-on-error: true
       - name: Run isolation tests
         run: npm test --prefix worker
