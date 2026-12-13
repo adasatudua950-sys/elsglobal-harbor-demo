@@ -106,6 +106,13 @@ async function createOrder(request, env) {
     });
   }
 
+  const activeSenderOrder = await env.DB.prepare(
+    "SELECT order_id, status FROM me_testnet_orders WHERE lower(expected_sender) = lower(?) AND status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'REVIEW') LIMIT 1"
+  ).bind(input.expectedSender).first();
+  if (activeSenderOrder) {
+    return json({ error: "sender_has_active_me_testnet_order", activeOrderId: activeSenderOrder.order_id }, 409);
+  }
+
   const now = new Date().toISOString();
   try {
     const result = await env.DB.prepare(
@@ -117,7 +124,7 @@ async function createOrder(request, env) {
       return json({ error: "order_claim_conflict" }, 409);
     }
   } catch {
-    return json({ error: "order_id_conflict" }, 409);
+    return json({ error: "sender_or_order_id_conflict" }, 409);
   }
   return json({
     orderId: input.orderId, status: "AWAITING_MEC", sourceNetwork: CHAIN_ID,
