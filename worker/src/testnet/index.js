@@ -341,6 +341,7 @@ async function inspectRequest(provider, env, id, { persist = false } = {}) {
   });
 }
 async function rebroadcastSavedPayout(env, provider, id) {
+  if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
   if (!["SIGNED", "SUBMITTED"].includes(row.status) || !row.tx_hash || !row.raw_signed_tx) {
@@ -371,6 +372,7 @@ async function rebroadcastSavedPayout(env, provider, id) {
 }
 
 async function createPayout(request, env, provider) {
+  if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
   let input;
   try { input = await readJsonLimited(request, 4096); }
   catch (error) {
