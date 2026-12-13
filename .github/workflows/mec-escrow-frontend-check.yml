@@ -36,4 +36,4 @@ jobs:
           node --check mec-escrow-checkout.js
       - name: Confirm checkout loads escrow integration
         run: |
-          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.0')) process.exit(1);"
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.1')) process.exit(1);"
