@@ -26,7 +26,7 @@ jobs:
       - name: Checkout reviewed staging implementation commit
         uses: actions/checkout@v4
         with:
-          ref: b13497ca6d2574684078003bcafd8684cc65db0d
+          ref: 03038743d67737f91aa25be42ab116f6075cd703
           path: staging-source
 
       - name: Validate staging-only configuration
