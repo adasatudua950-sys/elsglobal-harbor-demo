@@ -537,10 +537,10 @@ async function receiveMecTestnetPayoutIntent(request, env) {
       !isValidMeBech32Address(input.sourceDepositAddress) ||
       !isValidMeBech32Address(env.ME_TESTNET_DEPOSIT_ADDRESS) ||
       input.sourceDepositAddress !== env.ME_TESTNET_DEPOSIT_ADDRESS ||
-      !/^[1-9][0-9]*$/.test(String(input.sourceAmountBaseUnits ?? "")) ||
-      !/^[1-9][0-9]*$/.test(String(input.sourceHeight ?? "")) ||
+      typeof input.sourceAmountBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.sourceAmountBaseUnits) ||
+      typeof input.sourceHeight !== "string" || !/^[1-9][0-9]*$/.test(input.sourceHeight) ||
       !isAddress(input.recipient) ||
-      !/^[1-9][0-9]*$/.test(String(input.amountBaseUnits ?? ""))) {
+      typeof input.amountBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.amountBaseUnits)) {
     return json({ error: "invalid_mec_payout_intent" }, 400);
   }
 
