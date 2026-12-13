@@ -153,12 +153,28 @@ Production migration plan must be reviewed and explicitly approved.
 
 ## Deployment and tests
 
-The current Cloudflare Workers Builds configuration is intended to watch
-branch `feature/manual-metamask-payout`, with root directory `worker` and
-deploy command `npx wrangler deploy`. Confirm the actual Cloudflare dashboard
-settings before deployment. A successful GitHub Actions run does not prove
-Cloudflare deployment. Confirm the Cloudflare build and then run the deployed
-read-only `/health` endpoint.
+The Cloudflare Workers Builds configuration currently observed in Build History is
+**not safe to use for this MEC-USDT Worker**: it runs
+`npx wrangler deploy --config worker/wrangler.testnet.example.toml`, whose
+configuration names the unrelated `elsglobal-bsc-testnet-payout` Worker. The
+connected Cloudflare service expects `elsglobal-harbor-demo` and Wrangler
+warns that it will override the configured Worker name. That can direct the
+wrong Testnet example code at the connected service. The same build also fails
+to resolve `ethers` from the Testnet example source; this is separate from the
+MEC-USDT staging Worker, whose `worker/package.json` has no runtime dependency
+on `ethers`.
+
+**Do not rerun or repair that build by changing the Worker name.** Do not use
+the Testnet example config to deploy MEC-USDT code, and do not point the
+MEC-USDT staging config at `elsglobal-harbor-demo`. First create/confirm a
+dedicated Cloudflare service named `elsglobal-mec-usdt-staging`, then configure
+its build root and deploy command to use `worker/wrangler.staging.toml` only.
+The dedicated staging workflow in `.github/workflows/deploy-mec-usdt-staging.yml`
+remains manual-dispatch-only, validates the staging D1 ID, performs a dry run,
+and applies no migrations. A successful GitHub Actions test run does not prove
+deployment. After an explicitly approved staging deployment, check the
+read-only `/health` endpoint. Never treat the unrelated Testnet example build
+as evidence of MEC-USDT deployment.
 
 The isolated Node.js test suite covers order arithmetic, server-priced order
 creation, idempotent replay retaining the first locked quote, ME Mainnet
