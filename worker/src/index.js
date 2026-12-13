@@ -777,7 +777,8 @@ const worker = {
           quoteCreatedAt: now
         }, input.idempotencyKey.trim(), now);
         const verificationEnabled = env.LIVE_VERIFICATION_ENABLED === "true" &&
-          typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32;
+          typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32 &&
+          typeof env.TURNSTILE_SECRET_KEY === "string" && env.TURNSTILE_SECRET_KEY.length >= 20;
         return json({
           created: result.created,
           idempotentReplay: !result.created,
