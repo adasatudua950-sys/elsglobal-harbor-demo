@@ -102,21 +102,26 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /error\?\.info\?\.error\?\.message/);
   assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
   assert.match(source, /isKnownTransaction\(error\)/);
-  assert.match(source, /getTransactionCount\([\s\S]*"latest"/);
-  assert.match(source, /signer_nonce_consumed_without_matching_receipt/);
-  assert.match(source, /stop automatic rebroadcast and require reconciliation/);
+  assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
+  assert.match(source, /\/rebroadcast/);
+  assert.match(source, /same persisted signed transaction submitted; no new transaction signed/);
+  const inspectStart = source.indexOf("async function inspectRequest");
+  const inspectEnd = source.indexOf("async function rebroadcastSavedPayout", inspectStart);
+  const inspectSource = source.slice(inspectStart, inspectEnd);
+  assert.doesNotMatch(inspectSource, /broadcastTransaction/,
+    "GET status inspection must never broadcast a transaction");
+  assert.match(inspectSource, /Status inspection is read-only/);
+  const recoveryStart = source.indexOf("async function rebroadcastSavedPayout");
+  const recoveryEnd = source.indexOf("async function createPayout", recoveryStart);
+  const recoverySource = source.slice(recoveryStart, recoveryEnd);
+  assert.match(recoverySource, /storedSignedTransactionMatches\(row, env\)/);
+  assert.ok(recoverySource.indexOf("storedSignedTransactionMatches(row, env)") <
+    recoverySource.indexOf("provider.broadcastTransaction(row.raw_signed_tx)"),
+    "explicit recovery must validate persisted signed bytes before rebroadcast");
   assert.match(source, /tx\.chainId === CHAIN_ID/);
   assert.match(source, /getAddress\(tx\.from\) === getAddress\(signer\.address\)/);
   assert.match(source, /getAddress\(decoded\.args\.to\) === getAddress\(row\.recipient\)/);
   assert.match(source, /BigInt\(decoded\.args\.value\) === BigInt\(row\.amount_base_units\)/);
-  const storedTxGuard = source.indexOf("storedSignedTransactionMatches(row, env)");
-  const recoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
-  assert.ok(storedTxGuard >= 0 && recoveryBroadcast > storedTxGuard,
-    "persisted signed bytes must be validated before any recovery rebroadcast");
-  const terminalGuard = source.indexOf('if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW")');
-  const terminalRecoveryBroadcast = source.indexOf("provider.broadcastTransaction(row.raw_signed_tx)");
-  assert.ok(terminalGuard >= 0 && terminalRecoveryBroadcast > terminalGuard,
-    "terminal requests must return before the recovery rebroadcast path");
   assert.doesNotMatch(source, /raw_signed_tx\s*:/, "API responses must not expose stored signed transaction bytes");
   assert.doesNotMatch(source, /raw_signed_tx:\s*row\.raw_signed_tx/);
   assert.match(source, /request_id_payload_conflict/);
