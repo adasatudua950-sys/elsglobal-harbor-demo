@@ -16,11 +16,11 @@ test("staging checkout never displays or copies the real ME Mainnet deposit addr
 });
 
 test("checkout restores a saved quote after reload without trusting a stored deposit address", () => {
-  assert.match(checkout, /function restoreSavedOrder\\(\\)/);
-  assert.match(checkout, /restoreSavedOrder\\(\\);/);
+  assert.ok(checkout.includes("function restoreSavedOrder()"));
+  assert.ok(checkout.includes("restoreSavedOrder();"));
   assert.match(checkout, /Never trust a deposit address restored from browser storage/);
   assert.match(checkout, /Alamat deposit tidak dipulihkan dari penyimpanan browser/);
-  assert.match(checkout, /saved\\.verificationEnabled === true/);
+  assert.ok(checkout.includes("saved.verificationEnabled === true"));
   assert.match(checkout, /escrowReceiptStatus.*textContent/s);
 });
 
