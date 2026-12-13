@@ -534,6 +534,14 @@ async function receiveMecTestnetPayoutIntent(request, env) {
     return json({ error: "mec_payout_intent_amount_invalid_or_over_cap" }, 400);
   }
 
+  const now = new Date().toISOString();
+  const nonceClaim = await env.DB.prepare(
+    "INSERT INTO me_testnet_service_nonces (nonce, issued_at, consumed_at) VALUES (?, ?, ?) ON CONFLICT(nonce) DO NOTHING"
+  ).bind(auth.nonce, auth.timestamp, now).run();
+  if (Number(nonceClaim.meta?.changes ?? 0) !== 1) {
+    return json({ error: "service_request_replay_detected" }, 409);
+  }
+
   let evidence;
   try {
     evidence = await verifyMeTestnetBankSend({
@@ -550,14 +558,6 @@ async function receiveMecTestnetPayoutIntent(request, env) {
       evidence.amountBaseUnits !== String(input.sourceAmountBaseUnits) ||
       evidence.txHash !== input.sourceTxHash.toUpperCase()) {
     return json({ error: "mec_source_evidence_mismatch" }, 422);
-  }
-
-  const now = new Date().toISOString();
-  const nonceClaim = await env.DB.prepare(
-    "INSERT INTO me_testnet_service_nonces (nonce, issued_at, consumed_at) VALUES (?, ?, ?) ON CONFLICT(nonce) DO NOTHING"
-  ).bind(auth.nonce, auth.timestamp, now).run();
-  if (Number(nonceClaim.meta?.changes ?? 0) !== 1) {
-    return json({ error: "service_request_replay_detected" }, 409);
   }
 
   try {
