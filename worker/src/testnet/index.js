@@ -229,31 +229,10 @@ async function inspectRequest(provider, env, id) {
   if (!storedSignedTransactionMatches(row, env)) {
     return terminalResponse(env, id, "REVIEW", row.tx_hash, "stored_signed_transaction_mismatch");
   }
-  let receipt = await provider.getTransactionReceipt(row.tx_hash);
-  if (!receipt) {
-    try {
-      const sent = await provider.broadcastTransaction(row.raw_signed_tx);
-      if (sent.hash.toLowerCase() !== row.tx_hash.toLowerCase()) throw new Error("signed_transaction_hash_mismatch");
-    } catch (error) {
-      if (isNonceAlreadyUsed(error)) {
-        // The signer nonce may have been consumed by a replacement or by this
-        // transaction while the RPC receipt index is lagging. Never call this
-        // a failed payout; stop automatic rebroadcast and require reconciliation.
-        const signedTx = Transaction.from(row.raw_signed_tx);
-        const latestNonce = await provider.getTransactionCount(
-          new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY).address, "latest"
-        );
-        if (latestNonce > signedTx.nonce) {
-          return terminalResponse(env, id, "REVIEW", row.tx_hash,
-            "signer_nonce_consumed_without_matching_receipt");
-        }
-      } else if (!isKnownTransaction(error)) {
-        return json({ requestId: id, status: row.status, txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
-      }
-    }
-    receipt = await provider.getTransactionReceipt(row.tx_hash);
-  }
-  if (!receipt) return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash, explorerUrl: explorerTx(row.tx_hash) }, 202);
+  // Status inspection is read-only: it never broadcasts or resubmits a transaction.
+  const receipt = await provider.getTransactionReceipt(row.tx_hash);
+  if (!receipt) return json({ requestId: id, status: row.status, txHash: row.tx_hash,
+    explorerUrl: explorerTx(row.tx_hash), note: "transaction_not_yet_indexed; use explicit recovery action if required" }, 202);
   // Treat the receipt as untrusted RPC data: bind it to the exact signed
   // transaction, expected token contract, and dedicated Testnet signer.
   const signer = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
@@ -353,6 +332,36 @@ async function inspectRequest(provider, env, id) {
     tokenContract: tokenAddress, recipient, amountBaseUnits: row.amount_base_units, blockNumber: receipt.blockNumber
   });
 }
+async function rebroadcastSavedPayout(env, provider, id) {
+  const row = await getRequest(env.DB, id);
+  if (!row) return json({ error: "payout_request_not_found" }, 404);
+  if (!["SIGNED", "SUBMITTED"].includes(row.status) || !row.tx_hash || !row.raw_signed_tx) {
+    return json({ error: "payout_not_recoverable_in_current_state", status: row.status }, 409);
+  }
+  if (!storedSignedTransactionMatches(row, env)) {
+    return json({ error: "stored_signed_transaction_mismatch", status: "REVIEW" }, 409);
+  }
+  const receipt = await provider.getTransactionReceipt(row.tx_hash);
+  if (receipt) return json({ requestId: id, status: row.status, txHash: row.tx_hash,
+    explorerUrl: explorerTx(row.tx_hash), note: "receipt_already_available; inspect status with GET" }, 200);
+  try {
+    const sent = await provider.broadcastTransaction(row.raw_signed_tx);
+    if (sent.hash.toLowerCase() !== row.tx_hash.toLowerCase()) {
+      return json({ error: "signed_transaction_hash_mismatch" }, 409);
+    }
+    await updateRequest(env.DB, id, "SUBMITTED", row.tx_hash, row.raw_signed_tx, null);
+    return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), note: "same persisted signed transaction submitted; no new transaction signed" }, 202);
+  } catch (error) {
+    if (isNonceAlreadyUsed(error) || isKnownTransaction(error)) {
+      return json({ requestId: id, status: row.status, txHash: row.tx_hash,
+        explorerUrl: explorerTx(row.tx_hash), note: "transaction may already be known or nonce consumed; manual reconciliation required" }, 202);
+    }
+    return json({ requestId: id, status: row.status, txHash: row.tx_hash,
+      explorerUrl: explorerTx(row.tx_hash), error: "rebroadcast_unavailable" }, 503);
+  }
+}
+
 async function createPayout(request, env, provider) {
   let input;
   try { input = await readJsonLimited(request, 4096); }
@@ -655,6 +664,12 @@ export default {
     const provider = providerFor(env);
     try {
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
+      const recoveryMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/rebroadcast$/.exec(url.pathname);
+      if (request.method === "POST" && recoveryMatch) {
+        const network = await provider.getNetwork();
+        if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
+        return await rebroadcastSavedPayout(env, provider, recoveryMatch[1]);
+      }
       const match = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})$/.exec(url.pathname);
       if (request.method === "GET" && match) {
         const network = await provider.getNetwork();
