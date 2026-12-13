@@ -26,6 +26,10 @@ function fakeDb() {
         bind(...values) {
           return {
             async first() {
+              if (sql.includes("lower(expected_sender)")) {
+                return [...orders.values()].find(row => row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
+                  ["AWAITING_MEC", "MEC_VERIFIED", "REVIEW"].includes(row.status)) || null;
+              }
               if (sql.includes("WHERE idempotency_key = ? OR order_id = ?")) {
                 return idempotency.get(values[0]) || orders.get(values[1]) || null;
               }
