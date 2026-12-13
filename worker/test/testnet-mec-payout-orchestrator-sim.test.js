@@ -194,3 +194,31 @@ test("payout intent requires the expected BSC Testnet destination and complete M
     assert.throws(() => sim.createOrGet(candidate), /payout_intent_invalid/);
   }
 });
+
+
+test("REVIEW can only reconcile to CONFIRMED with matching finalized receipt evidence", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  sim.createOrGet(intent);
+  sim.markSigned(intent.payload.requestId, txHash);
+  sim.markSubmitted(intent.payload.requestId, txHash);
+  sim.markReview(intent.payload.requestId, "rpc_timeout_after_broadcast");
+  assert.throws(
+    () => sim.reconcileReviewWithReceipt(intent.payload.requestId, receipt({ recipient: "0x2222222222222222222222222222222222222222" })),
+    /receipt_recipient_mismatch/
+  );
+  assert.equal(sim.get(intent.payload.requestId).status, "REVIEW");
+  const resolved = sim.reconcileReviewWithReceipt(intent.payload.requestId, receipt());
+  assert.equal(resolved.status, "CONFIRMED");
+  assert.equal(sim.get(intent.payload.requestId).status, "CONFIRMED");
+});
+
+test("REVIEW without a persisted signed transaction cannot be cleared by receipt reconciliation", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  sim.createOrGet(intent);
+  sim.markReview(intent.payload.requestId, "preparation_ambiguous");
+  assert.throws(
+    () => sim.reconcileReviewWithReceipt(intent.payload.requestId, receipt()),
+    /review_requires_existing_signed_transaction/
+  );
+  assert.equal(sim.get(intent.payload.requestId).status, "REVIEW");
+});
