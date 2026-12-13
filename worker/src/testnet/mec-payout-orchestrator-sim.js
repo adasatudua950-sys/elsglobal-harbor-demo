@@ -18,7 +18,7 @@ function clone(value) {
 }
 
 function amountToBaseUnits(amount) {
-  if (typeof amount !== "string" || !/^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$/.test(amount)) {
+  if (typeof amount !== "string" || !/^(0|[1-9][0-9]*)(\.[0-9]{1,18})?$/.test(amount)) {
     throw new TypeError("payout_amount_invalid");
   }
   const [whole, fraction = ""] = amount.split(".");
