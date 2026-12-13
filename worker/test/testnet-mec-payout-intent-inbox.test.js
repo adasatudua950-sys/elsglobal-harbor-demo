@@ -183,7 +183,7 @@ test("rejects source transactions whose live ME evidence does not match the sign
   const response = await worker.fetch(await signedRequest(), env(db, { ME_TESTNET_FETCH: badFetch }));
   assert.equal(response.status, 422);
   assert.equal(db.intents.size, 0);
-  assert.equal(db.nonces.size, 0);
+  assert.equal(db.nonces.size, 1, "authenticated nonces are consumed before external verification to stop replay floods");
 });
 
 test("rejects a bad HMAC signature", async () => {
