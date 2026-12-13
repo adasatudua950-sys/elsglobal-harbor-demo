@@ -1,0 +1,56 @@
+name: Validate MEC-USDT checkout frontend
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "mec-escrow-checkout.js"
+      - ".github/workflows/validate-escrow-checkout-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check mec-escrow-checkout.js
+      - name: Check frontend wiring and quote-only safety copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq '<script src="./app.js?v=1.3"></script>' index.html
+          grep -Fq '<script src="./mec-escrow-checkout.js?v=1.1"></script>' index.html
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const source = fs.readFileSync("mec-escrow-checkout.js", "utf8");
+          const required = [
+            'https://elsglobal-mec-usdt-staging.ekaslhantue.workers.dev',
+            'getTurnstileToken("create_order")',
+            '"/v1/public/orders"',
+            'verificationEnabled === true',
+            'payoutEnabled: false',
+            'Jangan kirim MEC atau USDT.'
+          ];
+          for (const item of required) {
+            if (!source.includes(item)) {
+              console.error("Missing required checkout safety marker:", item);
+              process.exit(1);
+            }
+          }
+          for (const forbidden of ["ORDER_CREATE_TOKEN", "ORDER_VERIFY_TOKEN", "TURNSTILE_SECRET_KEY"]) {
+            if (source.includes(forbidden)) {
+              console.error("Private server secret name must not appear in frontend:", forbidden);
+              process.exit(1);
+            }
+          }
+          console.log("Frontend wiring and quote-only safety markers verified.");
+          NODE
