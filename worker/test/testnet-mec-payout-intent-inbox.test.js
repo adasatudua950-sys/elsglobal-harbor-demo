@@ -22,21 +22,33 @@ const body = {
 
 function fakeDb() {
   const nonces = new Set();
+  const nonceTimes = new Map();
   const intents = new Map();
   const hashes = new Set();
   const orders = new Map();
   return {
-    nonces, intents, orders,
+    nonces, nonceTimes, intents, orders,
     prepare(sql) {
       return {
         bind(...values) {
           return {
             async run() {
               if (sql.includes("INSERT INTO me_testnet_service_nonces")) {
-                const [nonce] = values;
+                const [nonce, issuedAt, consumedAt] = values;
                 if (nonces.has(nonce)) return { meta: { changes: 0 } };
                 nonces.add(nonce);
+                nonceTimes.set(nonce, consumedAt);
                 return { meta: { changes: 1 } };
+              }
+              if (sql.includes("DELETE FROM me_testnet_service_nonces")) {
+                const [cutoff] = values;
+                for (const [nonce, consumedAt] of nonceTimes) {
+                  if (consumedAt < cutoff) {
+                    nonceTimes.delete(nonce);
+                    nonces.delete(nonce);
+                  }
+                }
+                return { meta: { changes: 0 } };
               }
               if (sql.includes("INSERT INTO me_testnet_payout_intents")) {
                 const [orderId, sourceTxHash, sourceNetworkId, sourceSender,
@@ -165,7 +177,7 @@ test("rejects replayed nonces and makes a new-nonce identical retry idempotent",
   assert.equal(db.intents.size, 1);
 });
 
-test("rejects changed payout payload for an already-queued order", async () => {
+test("prunes nonce records older than 24 hours while retaining recent replay protection", async () => {\n  const db = fakeDb();\n  seedOrder(db);\n  db.nonces.add("9".repeat(32));\n  db.nonceTimes.set("9".repeat(32), new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString());\n  db.nonces.add("8".repeat(32));\n  db.nonceTimes.set("8".repeat(32), new Date(Date.now() - 60 * 60 * 1000).toISOString());\n\n  const response = await worker.fetch(await signedRequest(body, { nonce: "7".repeat(32) }), env(db));\n  assert.equal(response.status, 202);\n  assert.equal(db.nonces.has("9".repeat(32)), false, "expired nonce record is pruned");\n  assert.equal(db.nonces.has("8".repeat(32)), true, "recent nonce record remains protected");\n  assert.equal(db.nonces.has("7".repeat(32)), true, "current nonce is retained");\n});\n\ntest("rejects changed payout payload for an already-queued order", async () => {
   const db = fakeDb();
   seedOrder(db);
   await worker.fetch(await signedRequest(body, { nonce: "d".repeat(32) }), env(db));
