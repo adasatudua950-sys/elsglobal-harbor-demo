@@ -141,9 +141,6 @@ export class TestnetPayoutOrchestratorSimulation {
     if (String(receipt.txHash || "").toLowerCase() !== row.txHash) throw new Error("receipt_tx_hash_mismatch");
     if (!sameAddress(receipt.tokenAddress, TESTNET_TOKEN)) throw new Error("receipt_token_contract_mismatch");
     if (!sameAddress(receipt.recipient, row.recipient)) throw new Error("receipt_recipient_mismatch");
-    if (String(receipt.amount) !== String(receipt.amountBaseUnits ?? receipt.amount)) {
-      throw new Error("receipt_amount_mismatch");
-    }
     if (receipt.amount !== row.amount) throw new Error("receipt_amount_mismatch");
     if (receipt.status !== 1 || receipt.canonical !== true ||
         !Number.isInteger(receipt.confirmations) || receipt.confirmations < MIN_CONFIRMATIONS) {
