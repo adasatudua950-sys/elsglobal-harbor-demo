@@ -191,7 +191,13 @@ export function classifyTransferLog(log, expected) {
   }
 }
 
-async function inspectRequest(provider, env, id) {
+async function inspectRequest(provider, env, id, { persist = false } = {}) {
+  const finish = async (status, txHash, error, extra = {}) => {
+    if (persist) return terminalResponse(env, id, status, txHash, error, extra);
+    return json({ requestId: id, status, txHash,
+      explorerUrl: txHash ? explorerTx(txHash) : null,
+      ...(error ? { error } : {}), ...extra });
+  };
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
   // Recover a crashed request claim only when it is old and provably has no
@@ -199,6 +205,8 @@ async function inspectRequest(provider, env, id) {
   if (row.status === "PREPARING" && !row.tx_hash && !row.raw_signed_tx) {
     const createdAt = Date.parse(row.created_at);
     if (Number.isFinite(createdAt) && Date.now() - createdAt >= PREPARING_TIMEOUT_MS) {
+      if (!persist) return json({ requestId: id, status: "PREPARING",
+        note: "preparing_timeout_detected; POST /reconcile is required to persist the FAILED transition" }, 202);
       const changed = await updateRequest(env.DB, id, "FAILED", null, null, "preparing_timeout_no_signed_tx");
       if (changed) return json({ requestId: id, status: "FAILED",
         error: "preparing_timeout_no_signed_tx",
@@ -221,13 +229,13 @@ async function inspectRequest(provider, env, id) {
   if (Boolean(row.tx_hash) !== Boolean(row.raw_signed_tx) ||
       ((row.status === "SIGNED" || row.status === "SUBMITTED") && (!row.tx_hash || !row.raw_signed_tx)) ||
       (row.status === "PREPARING" && (row.tx_hash || row.raw_signed_tx))) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash || null, "inconsistent_persisted_transaction_state");
+    return finish("REVIEW", row.tx_hash || null, "inconsistent_persisted_transaction_state");
   }
   if (!row.tx_hash && !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
   // Validate the persisted signed bytes before any recovery rebroadcast. The
   // database row alone is not sufficient authority to send an arbitrary tx.
   if (!storedSignedTransactionMatches(row, env)) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash, "stored_signed_transaction_mismatch");
+    return finish("REVIEW", row.tx_hash, "stored_signed_transaction_mismatch");
   }
   // Status inspection is read-only: it never broadcasts or resubmits a transaction.
   const receipt = await provider.getTransactionReceipt(row.tx_hash);
@@ -246,7 +254,7 @@ async function inspectRequest(provider, env, id) {
       getAddress(receipt.to) !== tokenAddress ||
       getAddress(receipt.from) !== getAddress(signer.address) ||
       receipt.blockNumber < 0) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash, "receipt_transaction_mismatch");
+    return finish("REVIEW", row.tx_hash, "receipt_transaction_mismatch");
   }
   // Verify the mined transaction's calldata too; a matching event alone is
   // insufficient evidence if a token contract ever emits misleading logs.
@@ -272,7 +280,7 @@ async function inspectRequest(provider, env, id) {
       minedTx.value !== 0n || !decoded || decoded.name !== "transfer" ||
       getAddress(decoded.args.to) !== getAddress(row.recipient) ||
       BigInt(decoded.args.value) !== expectedAmount) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transaction_payload_mismatch");
+    return finish("REVIEW", row.tx_hash, "transaction_payload_mismatch");
   }
   // Confirm the receipt still belongs to the canonical block at its height.
   // A receipt returned from a stale/reorged RPC view must never be finalized.
@@ -297,7 +305,7 @@ async function inspectRequest(provider, env, id) {
       explorerUrl: explorerTx(row.tx_hash), note: "receipt_status_unavailable" }, 202);
   }
   if (receipt.status === 0) {
-    return terminalResponse(env, id, "FAILED", row.tx_hash, "transaction_reverted");
+    return finish("FAILED", row.tx_hash, "transaction_reverted");
   }
   if (!Array.isArray(receipt.logs)) {
     return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
@@ -318,16 +326,16 @@ async function inspectRequest(provider, env, id) {
     else if (result === "metadata_mismatch") matchingLogMetadataMismatch = true;
   }
   if (matchingLogMetadataMismatch) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_metadata_mismatch");
+    return finish("REVIEW", row.tx_hash, "transfer_event_metadata_mismatch");
   }
   if (!matched && matchingLogMetadataUnavailable) {
     return json({ requestId: id, status: "SUBMITTED", txHash: row.tx_hash,
       explorerUrl: explorerTx(row.tx_hash), note: "transfer_event_metadata_unavailable" }, 202);
   }
   if (!matched) {
-    return terminalResponse(env, id, "REVIEW", row.tx_hash, "transfer_event_mismatch");
+    return finish("REVIEW", row.tx_hash, "transfer_event_mismatch");
   }
-  return terminalResponse(env, id, "CONFIRMED", row.tx_hash, null, {
+  return finish("CONFIRMED", row.tx_hash, null, {
     network: "BNB Smart Chain Testnet", chainId: 97,
     tokenContract: tokenAddress, recipient, amountBaseUnits: row.amount_base_units, blockNumber: receipt.blockNumber
   });
@@ -664,6 +672,12 @@ export default {
     const provider = providerFor(env);
     try {
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
+      const reconcileMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/reconcile$/.exec(url.pathname);
+      if (request.method === "POST" && reconcileMatch) {
+        const network = await provider.getNetwork();
+        if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
+        return await inspectRequest(provider, env, reconcileMatch[1], { persist: true });
+      }
       const recoveryMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/rebroadcast$/.exec(url.pathname);
       if (request.method === "POST" && recoveryMatch) {
         const network = await provider.getNetwork();
