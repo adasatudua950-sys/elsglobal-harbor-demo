@@ -97,7 +97,8 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
       // Extract only provider error-code identifiers; never log response text or credentials.
       let errorCodes = [];
       try {
-        const payload = await response.clone().json();
+        const responseText = await response.text();
+        const payload = JSON.parse(responseText);
         if (Array.isArray(payload?.["error-codes"])) {
           errorCodes = payload["error-codes"]
             .filter((code) => typeof code === "string" && /^[a-z0-9_]{1,64}$/.test(code))
