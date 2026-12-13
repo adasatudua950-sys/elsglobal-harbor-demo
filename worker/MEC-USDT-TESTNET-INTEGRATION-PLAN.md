@@ -210,6 +210,7 @@ This section supersedes earlier deployment/configuration statements in Sections 
 - GitHub Actions completed the isolated Worker test suite with 250 passing tests and zero failures. The Testnet isolation workflow also succeeded; its dependency audit reported zero vulnerabilities.
 - The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
 - Additional inbox hardening requires `sourceAmountBaseUnits`, `sourceHeight`, and `amountBaseUnits` to arrive as decimal strings; numeric JSON values are rejected to prevent precision loss or ambiguous canonicalization. CI covers these rejections.
+- ME Testnet admin order creation now applies the same strict decimal-string rule to expected MEC and locked USDT base units before storing values, preventing numeric JSON inputs from being silently rounded. The shared verifier comment was also corrected to reflect its actual use by both Testnet services.
 - The full HMAC helper was inspected. Sender and receiver use HMAC-SHA256 over timestamp, nonce, and exact raw request body. The receiver enforces a five-minute timestamp window and persists consumed nonces in D1.
 
 ### Remaining blockers
