@@ -539,6 +539,12 @@ const worker = {
         return adminJson({ error: "me_block_scan_dry_run_failed" }, 503);
       }
     }
+    // Keep admin diagnostics private and non-CORS; reject preflights explicitly
+    // rather than allowing the generic public OPTIONS handler to advertise access.
+    if (request.method === "OPTIONS" && url.pathname === "/v1/admin/diagnostics") {
+      return adminJson({ error: "not_found" }, 404);
+    }
+
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {
@@ -552,11 +558,6 @@ const worker = {
     // Public liveness only: never touch D1, chain RPCs, or optional outbound probes here.
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ status: "ok" });
-    }
-    // Keep admin diagnostics private and non-CORS; reject preflights explicitly
-    // rather than allowing the generic public OPTIONS handler to advertise access.
-    if (request.method === "OPTIONS" && url.pathname === "/v1/admin/diagnostics") {
-      return adminJson({ error: "not_found" }, 404);
     }
     if (request.method === "GET" && url.pathname === "/v1/admin/diagnostics") {
       if (!authorized(request, env.HEALTH_DIAGNOSTICS_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
