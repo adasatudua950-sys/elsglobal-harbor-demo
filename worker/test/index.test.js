@@ -5,7 +5,7 @@ import worker from "../src/index.js";
 const HEALTH_DIAGNOSTICS_TOKEN = "D".repeat(40);
 
 function request(path, method = "GET") {
-  const normalizedPath = path.replace(/^\\/health(?=\\?|$)/, "/v1/admin/diagnostics");
+  const normalizedPath = path.startsWith("/health") ? path.replace("/health", "/v1/admin/diagnostics") : path;
   const headers = normalizedizedHeaders(normalizedPath);
   return new Request(`https://worker.example${normalizedPath}`, { method, headers });
 }
