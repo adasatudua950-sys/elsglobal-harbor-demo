@@ -6,7 +6,7 @@
   "use strict";
 
   const API_BASE = "https://elsglobal-mec-usdt-staging.ekaslhantue.workers.dev";
-  const TURNSTILE_SITEKEY = "0x4AAAAAAGpTZ6E6l8iyPIq7";
+  const TURNSTILE_SITEKEY = "0x4AAAAAAGtkDxNF1HBFJaHc";
   const INTENT_STORAGE_KEY = "els_mec_escrow_intent_v1";
   const ORDER_STORAGE_KEY = "els_mec_escrow_order_v1";
 
