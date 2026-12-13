@@ -8,10 +8,11 @@ const checkout = readFileSync(fileURLToPath(checkoutPath), "utf8");
 
 test("staging checkout never displays or copies the real ME Mainnet deposit address", () => {
   assert.doesNotMatch(checkout, /MAINNET_DEPOSIT_ADDRESS/);
-  assert.doesNotMatch(checkout, /escrowDepositAddress/);
-  assert.doesNotMatch(checkout, /escrowCopyDeposit/);
+  assert.match(checkout, /id="escrowLiveTransferPanel" style="display:none/);
+  assert.match(checkout, /payload\.depositAddress === "string"/);
+  assert.match(checkout, /verificationEnabled \? payload\.depositAddress : null/);
   assert.match(checkout, /Jangan kirim MEC atau USDT/);
-  assert.match(checkout, /Alamat deposit dan verifikasi transfer tidak tersedia/);
+  assert.match(checkout, /Verifikasi live belum aktif; jangan kirim MEC atau USDT/);
 });
 
 test("browser checkout never stores a payout-enabled flag from the server response", () => {
@@ -29,4 +30,22 @@ test("MEC-USDT staging allowlists only the confirmed MEC checkout origin and kee
   assert.match(stagingConfig, /ME_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(stagingConfig, /name = "elsglobal-mec-usdt-staging"/);
   assert.match(stagingConfig, /database_name = "elsglobal-mec-usdt-staging-db"/);
+});
+
+
+test("checkout submits an order-specific TxHash only with a fresh verify_mec Turnstile token", () => {
+  assert.match(checkout, /getTurnstileToken\("verify_mec"\)/);
+  assert.match(checkout, /\/v1\/public\/orders\//);
+  assert.match(checkout, /\/verify-mec/);
+  assert.match(checkout, /JSON\.stringify\(\{ txHash, turnstileToken \}\)/);
+  assert.match(checkout, /live_verification_disabled/);
+  assert.match(checkout, /Payout otomatis: nonaktif/);
+});
+
+test("Worker does not disclose the ME Mainnet deposit address while live verification is disabled", () => {
+  const workerPath = new URL("../src/index.js", import.meta.url);
+  const workerSource = readFileSync(fileURLToPath(workerPath), "utf8");
+  assert.match(workerSource, /const verificationEnabled = env\.LIVE_VERIFICATION_ENABLED === "true"/);
+  assert.match(workerSource, /depositAddress: verificationEnabled \? ME_MAINNET_RECEIVE_ADDRESS : null/);
+  assert.match(workerSource, /verificationEnabled,/);
 });
