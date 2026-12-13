@@ -37,7 +37,18 @@ Use two distinct test modes and label their evidence accurately.
 - For automated CI, use mocked RPC/DB implementations and assert all state transitions without signing or broadcasting.
 - This mode proves orchestration, replay protection, amount/recipient binding, failure handling, and recovery logic. It does not prove that a real ME-chain deposit occurred.
 
-#### Implemented simulation component (isolated; not wired into a Worker)
+#### Implemented orchestration state-machine simulation (isolated; not wired into a Worker)
+
+- `src/testnet/mec-payout-orchestrator-sim.js` is an in-memory state-machine model for CI only. It has no D1, RPC, fetch, signer, or Worker dependency.
+- It binds a deterministic payout request ID to the order, recipient, exact amount, source transfer hashes, verified MEC amount, and locked USDT amount.
+- Identical retries return the original simulated request. Reuse of the request ID with changed evidence, amount, or recipient is rejected.
+- A single unresolved payout lock is modeled. `REVIEW` remains locked and blocks a new payout until an explicit reconciliation decision.
+- Pre-broadcast failures can become terminal `FAILED`; a request that has a signed transaction cannot be marked failed merely because broadcast/receipt status is uncertain.
+- Transaction hashes cannot be reused across different payout requests.
+- Simulated confirmation requires chain ID 97, the configured Testnet token contract, exact transaction hash, recipient and amount, successful receipt, canonical evidence, and at least three confirmations.
+- The simulator never signs, broadcasts, reads a real receipt, or writes to D1. Its receipt objects are test fixtures, not chain evidence.
+
+### Implemented simulation component (isolated; not wired into a Worker)
 
 - `src/testnet/mec-order-adapter.js` builds a deterministic payout intent from a server-side order row and its already-verified incoming-transfer ledger rows.
 - It independently checks the order's terminal verification status, locked MEC total, cumulative ledger total, each transfer's sender/deposit recipient/network/denom/height/timestamp, duplicate transaction hashes, payout recipient, and locked USDT amount.
@@ -98,6 +109,16 @@ Never transition an ambiguous payout to failed merely because an RPC times out. 
 ## 6. Tests required before calling the flow ready
 
 ### Unit and integration tests (no network writes)
+
+Implemented in local/CI-only fixtures:
+- deterministic adapter output and exact token amount validation;
+- same-order idempotency and concurrent duplicate claim simulation;
+- payload/evidence mutation rejection;
+- one-unresolved-payout lock and `REVIEW` lock retention;
+- pre-broadcast failure handling and prohibition on auto-failing signed requests;
+- transaction-hash reuse rejection;
+- strict mocked receipt checks for chain, token, tx hash, recipient, amount, success, canonical status, and confirmations.
+
 - valid test fixture produces one payout intent;
 - invalid signature, wrong environment, wrong chain, wrong recipient, wrong order, wrong amount, expired timestamp, and unknown order are rejected;
 - same idempotency key and same evidence returns the same payout request;
