@@ -97,3 +97,21 @@ test("service nonces are unique and payout intents remain QUEUED, not executable
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM testnet_payout_requests").get().n, 0);
   } finally { db.close(); }
 });
+
+test("ME Testnet schema prevents concurrent unpaid orders for one sender", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    assert.throws(() => insertOrder(db, {
+      orderId: "ME-TEST-ORDER-0002",
+      idempotencyKey: "me-test-idempotency-0002"
+    }), /UNIQUE constraint failed/);
+    db.prepare("UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED' WHERE order_id = ?")
+      .run(order.orderId);
+    assert.doesNotThrow(() => insertOrder(db, {
+      orderId: "ME-TEST-ORDER-0002",
+      idempotencyKey: "me-test-idempotency-0002"
+    }));
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 2);
+  } finally { db.close(); }
+});
