@@ -82,13 +82,22 @@ export class TestnetPayoutOrchestratorSimulation {
   #sourceHashes = new Map();
 
   createOrGet(intent) {
-    const key = fingerprint(intent);
-    const requestId = intent.payload.requestId;
+    const requestId = intent?.payload?.requestId;
+    if (typeof requestId !== "string" || !/^mec-order-[A-Za-z0-9_-]{1,80}$/.test(requestId)) {
+      throw new TypeError("payout_intent_invalid");
+    }
     const prior = this.#requests.get(requestId);
     if (prior) {
-      if (prior.fingerprint !== key) throw new Error("request_id_payload_conflict");
+      let retryFingerprint;
+      try {
+        retryFingerprint = fingerprint(intent);
+      } catch {
+        throw new Error("request_id_payload_conflict");
+      }
+      if (prior.fingerprint !== retryFingerprint) throw new Error("request_id_payload_conflict");
       return { created: false, request: clone(prior) };
     }
+    const key = fingerprint(intent);
     const normalizedSourceHashes = intent.evidence.sourceTransferHashes.map((hash) => hash.toUpperCase()).sort();
     for (const hash of normalizedSourceHashes) {
       const priorOrder = this.#sourceHashes.get(hash);
