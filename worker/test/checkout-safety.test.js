@@ -10,7 +10,7 @@ test("staging checkout never displays or copies the real ME Mainnet deposit addr
   assert.doesNotMatch(checkout, /MAINNET_DEPOSIT_ADDRESS/);
   assert.match(checkout, /id="escrowLiveTransferPanel" style="display:none/);
   assert.match(checkout, /payload\.depositAddress === "string"/);
-  assert.match(checkout, /verificationEnabled \? payload\.depositAddress : null/);
+  assert.doesNotMatch(checkout, /depositAddress:\s*verificationEnabled\s*\?/);
   assert.match(checkout, /Jangan kirim MEC atau USDT/);
   assert.match(checkout, /Verifikasi live belum aktif; jangan kirim MEC atau USDT/);
 });
@@ -19,6 +19,8 @@ test("checkout restores a saved quote after reload without trusting a stored dep
   assert.ok(checkout.includes("function restoreSavedOrder()"));
   assert.ok(checkout.includes("restoreSavedOrder();"));
   assert.match(checkout, /Never trust a deposit address restored from browser storage/);
+  assert.doesNotMatch(checkout, /depositAddress:\s*verificationEnabled\s*\?/);
+  assert.match(checkout, /deposit address stays in the live response\\/UI and is never written/);
   assert.match(checkout, /Alamat deposit tidak dipulihkan dari penyimpanan browser/);
   assert.ok(checkout.includes("saved.verificationEnabled === true"));
   assert.match(checkout, /escrowReceiptStatus.*textContent/s);
