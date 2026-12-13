@@ -109,7 +109,7 @@ async function createOrder(request, env) {
   }
 
   const activeSenderOrder = await env.DB.prepare(
-    "SELECT order_id, status FROM me_testnet_orders WHERE lower(expected_sender) = lower(?) AND status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'REVIEW') LIMIT 1"
+    "SELECT order_id, status FROM me_testnet_orders WHERE lower(expected_sender) = lower(?) AND status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') LIMIT 1"
   ).bind(input.expectedSender).first();
   if (activeSenderOrder) {
     return json({ error: "sender_has_active_me_testnet_order", activeOrderId: activeSenderOrder.order_id }, 409);
