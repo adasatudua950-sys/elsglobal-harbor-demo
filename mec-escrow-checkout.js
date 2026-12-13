@@ -7,7 +7,6 @@
 
   const API_BASE = "https://elsglobal-mec-usdt-staging.ekaslhantue.workers.dev";
   const TURNSTILE_SITEKEY = "0x4AAAAAAGpTZ6E6l8iyPIq7";
-  const MAINNET_DEPOSIT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
   const INTENT_STORAGE_KEY = "els_mec_escrow_intent_v1";
   const ORDER_STORAGE_KEY = "els_mec_escrow_order_v1";
 
@@ -42,23 +41,10 @@
       '<div class="summary-row"><span>Total MEC yang harus dikirim</span><strong id="escrowTotalMec" style="color:#6ee7b7"></strong></div>',
       '<div class="summary-row"><span>Kurs terkunci</span><strong id="escrowLockedRate"></strong></div>',
       '<div class="summary-row"><span>Kuotasi USDT</span><strong id="escrowLockedUsdt"></strong></div>',
-      '<div class="field" style="margin-top:10px">',
-      '<label>Alamat deposit MEC Mainnet ElsGlobal</label>',
-      '<div class="addr-row"><code id="escrowDepositAddress" class="addr-code"></code><button type="button" id="escrowCopyDeposit" class="btn-copy">Salin</button></div>',
-      '</div>',
-      '<div class="addr-live-hint" style="margin-top:10px;color:#fcd34d">PENTING: Tahap staging ini hanya menguji pembuatan pesanan. Verifikasi Mainnet dan pembayaran USDT masih NONAKTIF. Jangan kirim MEC asli.</div>',
+      '<div class="addr-live-hint" style="margin-top:10px;color:#fcd34d">PENTING: Ini hanya staging untuk menguji kuotasi pesanan. Jangan kirim MEC atau USDT. Alamat deposit dan verifikasi transfer tidak tersedia pada tahap ini.</div>',
       '</div>'
     ].join("");
     senderField.insertAdjacentElement("afterend", panel);
-
-    byId("escrowCopyDeposit").addEventListener("click", async function () {
-      try {
-        await navigator.clipboard.writeText(MAINNET_DEPOSIT_ADDRESS);
-        this.textContent = "Tersalin";
-      } catch (_) {
-        this.textContent = "Gagal menyalin";
-      }
-    });
 
     const usdcButton = byId("btnCoinUsdc");
     if (usdcButton) {
@@ -229,15 +215,14 @@
         throw new Error(messages[payload.error] || ("Worker menolak permintaan (" + (payload.error || response.status) + ")."));
       }
       const order = payload.order;
-      if (!order || !order.orderId || !payload.depositAddress) throw new Error("Respons Worker tidak lengkap; pesanan tidak dapat ditampilkan.");
-      sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, depositAddress: payload.depositAddress, payoutEnabled: payload.payoutEnabled === true }));
+      if (!order || !order.orderId) throw new Error("Respons Worker tidak lengkap; pesanan tidak dapat ditampilkan.");
+      sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, payoutEnabled: false }));
       byId("escrowOrderId").textContent = order.orderId;
       byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
       byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
       byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
       byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
       byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
-      byId("escrowDepositAddress").textContent = payload.depositAddress;
       details.style.display = "block";
       setStatus("Pesanan staging berhasil dibuat dan kuotasi terkunci. Status pembayaran belum diverifikasi.", false);
     } catch (error) {
