@@ -549,7 +549,17 @@ const worker = {
       }
     });
 
+    // Public liveness only: never touch D1, chain RPCs, or optional outbound probes here.
     if (request.method === "GET" && url.pathname === "/health") {
+      return json({ status: "ok" });
+    }
+    // Keep admin diagnostics private and non-CORS; reject preflights explicitly
+    // rather than allowing the generic public OPTIONS handler to advertise access.
+    if (request.method === "OPTIONS" && url.pathname === "/v1/admin/diagnostics") {
+      return adminJson({ error: "not_found" }, 404);
+    }
+    if (request.method === "GET" && url.pathname === "/v1/admin/diagnostics") {
+      if (!authorized(request, env.HEALTH_DIAGNOSTICS_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
       const runOutboundControlProbe = url.searchParams.get("probe_outbound") === "1";
       const runMeTransactionProbe = url.searchParams.get("probe_me_tx") === "1";
@@ -576,7 +586,7 @@ const worker = {
         database.payoutRecipientReady && database.mecSenderReady &&
         database.orderStateMachineReady && database.orderAmountFormatReady &&
         database.cumulativeIncomingReady;
-      return json({
+      return adminJson({
         service: "ElsGlobal MEC-USDT",
         state: database.ordersTableReady && database.priceTablesReady && database.payoutRecipientReady && database.mecSenderReady && database.orderStateMachineReady && database.orderAmountFormatReady && database.cumulativeIncomingReady ? "d1_ready_execution_disabled" : "database_not_ready_execution_disabled",
         database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc,
