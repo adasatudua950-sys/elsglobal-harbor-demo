@@ -1,6 +1,5 @@
 import { isValidMeBech32Address } from "../me-address.js";
 
-const ME_MAINNET_DEPOSIT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 const EVM_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
@@ -49,6 +48,9 @@ export function buildTestnetPayoutIntent({
   if (!isValidMeBech32Address(order.expected_me_sender_address)) {
     throw new TypeError("order_me_sender_invalid");
   }
+  if (!isValidMeBech32Address(order.expected_me_deposit_address)) {
+    throw new TypeError("order_me_testnet_deposit_invalid");
+  }
   if (typeof order.payout_recipient_address !== "string" ||
       !EVM_ADDRESS.test(order.payout_recipient_address)) {
     throw new TypeError("order_payout_recipient_invalid");
@@ -86,10 +88,10 @@ export function buildTestnetPayoutIntent({
         transfer.sender !== order.expected_me_sender_address) {
       throw new Error("transfer_sender_mismatch");
     }
-    if (String(transfer.recipient || "").toLowerCase() !== ME_MAINNET_DEPOSIT_ADDRESS) {
+    if (String(transfer.recipient || "").toLowerCase() !== order.expected_me_deposit_address) {
       throw new Error("transfer_deposit_recipient_mismatch");
     }
-    if (transfer.denom !== "umec" || transfer.network_id !== "me-chain") {
+    if (transfer.denom !== "umec" || transfer.network_id !== "mechain_400-1") {
       throw new Error("transfer_network_or_denom_mismatch");
     }
     if (!/^[1-9][0-9]*$/.test(String(transfer.height || ""))) {
@@ -120,7 +122,7 @@ export function buildTestnetPayoutIntent({
     }),
     evidence: Object.freeze({
       sourceOrderId: order.order_id,
-      sourceNetwork: "me-chain",
+      sourceNetwork: "mechain_400-1",
       sourceTransferHashes: Object.freeze([...seenHashes]),
       verifiedMecBaseUnits: requiredMec.toString(),
       lockedUsdtBaseUnits: lockedUsdt.toString()
