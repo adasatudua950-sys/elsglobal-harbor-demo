@@ -35,12 +35,12 @@ const transfers = [
   }
 ];
 
-function build(overrides = {}, transferRows = transfers, total = "1040000") {
+function build(overrides = {}, transferRows = transfers, total = "1040000", tokenDecimals = 18) {
   return buildTestnetPayoutIntent({
     order: { ...order, ...overrides },
     verifiedTransfersFromLedger: transferRows,
     receiptTotalBaseUnits: total,
-    tokenDecimals: arguments.length > 3 ? arguments[3] : 18
+    tokenDecimals
   });
 }
 
