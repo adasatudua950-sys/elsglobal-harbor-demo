@@ -887,6 +887,52 @@ test("public order gateway fails closed until the Turnstile secret is configured
   assert.equal(touched, false);
 });
 
+test("public gateway logs sanitized Siteverify error codes for HTTP 400 responses", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  const secret = "S".repeat(32);
+  const token = "T".repeat(40);
+  try {
+    const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
+      method: "POST",
+      headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+      body: JSON.stringify({
+        idempotencyKey: "public-checkout-diagnostic-01",
+        requestedMecBaseUnits: "1000000",
+        payoutRecipientAddress: "0x" + "1".repeat(40),
+        expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        turnstileToken: token
+      })
+    }), {
+      PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+      TURNSTILE_SECRET_KEY: secret,
+      TURNSTILE_FETCH: async (_url, init) => {
+        assert.equal(init.method, "POST");
+        assert.match(init.body, /secret=/);
+        assert.match(init.body, /response=/);
+        return new Response(JSON.stringify({
+          success: false,
+          "error-codes": ["invalid-input-secret", "invalid-input-response"]
+        }), { status: 400, headers: { "content-type": "application/json" } });
+      }
+    });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "turnstile_verification_unavailable" });
+    assert.equal(warnings.length, 1);
+    assert.equal(warnings[0][0], "turnstile_siteverify_http_error");
+    assert.deepEqual(warnings[0][1], {
+      status: 400,
+      errorCodes: ["invalid-input-secret", "invalid-input-response"]
+    });
+    const serializedWarnings = JSON.stringify(warnings);
+    assert.equal(serializedWarnings.includes(secret), false);
+    assert.equal(serializedWarnings.includes(token), false);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
 test("public gateway validates Turnstile hostname and action and never accepts a token from another site", async () => {
   let touched = false;
   const token = "C".repeat(40);
@@ -907,7 +953,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
       assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
       assert.match(init.body, /secret=/);
       assert.match(init.body, /response=/);
-      return { ok: true, json: async () => turnstileResult };
+      return { ok: true, text: async () => JSON.stringify(turnstileResult) };
     },
     DB: { prepare() { touched = true; throw new Error("must not reach D1"); } }
   });
@@ -937,7 +983,7 @@ test("public gateway keeps the private order token server-side and returns exact
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     TURNSTILE_SECRET_KEY: "S".repeat(32),
-    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+    TURNSTILE_FETCH: async () => ({ ok: true, text: async () => JSON.stringify({
       success: true, hostname: "elsglobal.my.id", action: "create_order"
     }) })
   });
