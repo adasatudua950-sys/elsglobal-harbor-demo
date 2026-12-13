@@ -128,6 +128,16 @@ test("rejects wrong denom, amount, and insufficient confirmations", async () => 
   await assert.rejects(verifyMeTestnetBankSend(args(mockFetch({ status: shallow.status }).fetchImpl)), /not_finalized/);
 });
 
+test("rejects ME addresses with an invalid Bech32 checksum", async () => {
+  const { fetchImpl, calls } = mockFetch();
+  const invalidSender = sender.slice(0, -1) + (sender.endsWith("q") ? "p" : "q");
+  await assert.rejects(
+    verifyMeTestnetBankSend(args(fetchImpl, { expectedSender: invalidSender })),
+    /me_testnet_address_invalid/
+  );
+  assert.equal(calls.length, 0);
+});
+
 test("rejects malformed request arguments before making any network call", async () => {
   const { fetchImpl, calls } = mockFetch();
   await assert.rejects(verifyMeTestnetBankSend(args(fetchImpl, { txHash: "bad" })), /tx_hash_invalid/);
