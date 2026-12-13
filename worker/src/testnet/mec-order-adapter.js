@@ -42,6 +42,9 @@ export function buildTestnetPayoutIntent({
   if (order.status !== "TERVERIFIKASI") {
     throw new Error("order_not_fully_verified");
   }
+  if (order.source_network_id !== "mechain_400-1") {
+    throw new Error("order_not_on_me_testnet");
+  }
   if (typeof order.order_id !== "string" || !ORDER_ID.test(order.order_id)) {
     throw new TypeError("order_id_invalid");
   }
