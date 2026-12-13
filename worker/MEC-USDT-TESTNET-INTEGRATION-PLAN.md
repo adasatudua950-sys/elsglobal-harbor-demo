@@ -37,6 +37,14 @@ Use two distinct test modes and label their evidence accurately.
 - For automated CI, use mocked RPC/DB implementations and assert all state transitions without signing or broadcasting.
 - This mode proves orchestration, replay protection, amount/recipient binding, failure handling, and recovery logic. It does not prove that a real ME-chain deposit occurred.
 
+#### Implemented simulation component (isolated; not wired into a Worker)
+
+- `src/testnet/mec-order-adapter.js` builds a deterministic payout intent from a server-side order row and its already-verified incoming-transfer ledger rows.
+- It independently checks the order's terminal verification status, locked MEC total, cumulative ledger total, each transfer's sender/deposit recipient/network/denom/height/timestamp, duplicate transaction hashes, payout recipient, and locked USDT amount.
+- It emits only the existing Testnet payout API fields (`requestId`, `recipient`, `amount`) plus a separate evidence summary. The request ID is deterministically bound to the order ID.
+- Unit tests use local fixtures only. The adapter does not call ME Hub, read D1, contact BSC RPC, sign, broadcast, or mutate any order/payout row.
+- This component is a pure mapping/validation layer, not a live service-to-service integration. It must not be exposed as an endpoint or wired to production/Mainnet data without a separate review.
+
 ### Mode B — BSC Testnet token transfer (only after a separate deployment review)
 
 - Use only the dedicated BSC Testnet Worker, chain ID 97, its dedicated Testnet D1, and the pinned Testnet token contract.
