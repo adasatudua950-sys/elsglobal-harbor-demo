@@ -6,6 +6,7 @@ import { parseAmountWithinLimit, validPayoutRequestId } from "../src/testnet/val
 const order = {
   order_id: "ORD-SIM-0001",
   status: "TERVERIFIKASI",
+  source_network_id: "mechain_400-1",
   expected_me_sender_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   expected_me_deposit_address: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0",
   expected_total_mec_base_units: "1040000",
@@ -69,9 +70,10 @@ test("formats token amounts exactly without floating point", () => {
   assert.equal(result.payload.amount, "1.000000000000000001");
 });
 
-test("rejects an order that is not fully verified", () => {
+test("rejects unverified orders and orders not bound to ME Testnet", () => {
   assert.throws(() => build({ status: "JUMLAH_KURANG" }), /order_not_fully_verified/);
   assert.throws(() => build({ status: "PERLU_PENINJAUAN" }), /order_not_fully_verified/);
+  assert.throws(() => build({ source_network_id: "me-chain" }), /order_not_on_me_testnet/);
 });
 
 test("rejects a transfer sum or ledger total that differs from the locked MEC requirement", () => {
