@@ -93,13 +93,38 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
       body: form.toString(), redirect: "manual", signal: AbortSignal.timeout(8_000)
     });
-    if (!response.ok) return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
-    const result = await response.json();
-    if (result?.success !== true || result.hostname !== new URL(origin).hostname || result.action !== expectedAction) {
+    const responseText = await response.text();
+    let result = null;
+    try { result = JSON.parse(responseText); } catch { /* Do not log or expose raw upstream response text. */ }
+    const errorCodes = Array.isArray(result?.["error-codes"])
+      ? result["error-codes"].filter((code) => typeof code === "string").slice(0, 5)
+      : [];
+    if (!response.ok) {
+      console.warn("turnstile_siteverify_http_error", {
+        status: response.status,
+        errorCodes
+      });
+      return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+    }
+    const hostnameMatched = result?.hostname === new URL(origin).hostname;
+    const actionMatched = result?.action === expectedAction;
+    if (result?.success !== true || !hostnameMatched || !actionMatched) {
+      console.warn("turnstile_verification_rejected", {
+        success: result?.success === true,
+        errorCodes,
+        hostnameMatched,
+        actionMatched
+      });
       return { ok: false, status: 403, error: "turnstile_verification_failed" };
     }
     return { ok: true };
-  } catch { return { ok: false, status: 503, error: "turnstile_verification_unavailable" }; }
+  } catch (error) {
+    const errorName = error && typeof error.name === "string" &&
+      ["TypeError", "Error", "AbortError", "TimeoutError", "DOMException"].includes(error.name)
+      ? error.name : "OtherError";
+    console.warn("turnstile_siteverify_request_error", { errorName });
+    return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+  }
 }
 function isPublicGatewayPath(pathname) {
   return pathname === "/v1/public/orders" || /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname);
