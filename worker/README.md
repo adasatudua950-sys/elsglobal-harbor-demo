@@ -105,10 +105,11 @@ an executable payout.
   recipient, and locked USDT base units are bound to the immutable order row.
 - A sender lock remains active through `AWAITING_MEC`, `MEC_VERIFIED`,
   `PAYOUT_QUEUED`, and `REVIEW`. A queued intent is not a completed payout.
-- Migration `0004_keep_queued_me_orders_active.sql` replaces the unique sender
-  index so existing Testnet D1 databases also keep queued orders locked. It has
-  **not** been applied to the remote D1 in this review; apply and verify it
-  before using the updated order intake.
+- Migration `0004_keep_queued_me_orders_active.sql` adds a stricter unique
+  sender index before dropping the older index. If legacy duplicate queued
+  orders exist, the new-index step fails while the old lock remains intact.
+  It has **not** been applied to the remote D1 in this review; inspect duplicate
+  queued senders, then apply and verify it before using the updated order intake.
 - The BSC Testnet payout executor has a fail-closed feature gate:
   `TESTNET_PAYOUT_ENABLED = "false"` in the dedicated Worker config and
   example config. Both new payout creation and explicit rebroadcast return
