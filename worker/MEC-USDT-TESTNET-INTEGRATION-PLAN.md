@@ -207,8 +207,9 @@ This section supersedes earlier deployment/configuration statements in Sections 
 - Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migration `0003_me_testnet_order_intents.sql` applied remotely; a subsequent migration check reported no pending migrations.
 - The gateway admin token and ME Testnet payout HMAC secret have been set as Worker secrets on the ME gateway. Secret values are not stored in this repository.
 - The deployed admin route was reached with authentication; an intentionally invalid order ID was rejected with HTTP 400 (`order_id_invalid`). No order was created.
-- GitHub Actions completed the isolated Worker test suite with 249 passing tests and zero failures. The Testnet isolation workflow also succeeded; its dependency audit reported zero vulnerabilities.
+- GitHub Actions completed the isolated Worker test suite with 250 passing tests and zero failures. The Testnet isolation workflow also succeeded; its dependency audit reported zero vulnerabilities.
 - The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
+- Additional inbox hardening requires `sourceAmountBaseUnits`, `sourceHeight`, and `amountBaseUnits` to arrive as decimal strings; numeric JSON values are rejected to prevent precision loss or ambiguous canonicalization. CI covers these rejections.
 - The full HMAC helper was inspected. Sender and receiver use HMAC-SHA256 over timestamp, nonce, and exact raw request body. The receiver enforces a five-minute timestamp window and persists consumed nonces in D1.
 
 ### Remaining blockers
