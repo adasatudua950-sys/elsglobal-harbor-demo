@@ -7,6 +7,7 @@ const order = {
   order_id: "ORD-SIM-0001",
   status: "TERVERIFIKASI",
   expected_me_sender_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+  expected_me_deposit_address: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0",
   expected_total_mec_base_units: "1040000",
   payout_recipient_address: "0x1111111111111111111111111111111111111111",
   locked_usdt_base_units: "10070000000000000000",
@@ -18,10 +19,10 @@ const transfers = [
     order_id: order.order_id,
     tx_hash: "a".repeat(64),
     sender: order.expected_me_sender_address,
-    recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+    recipient: order.expected_me_deposit_address,
     amount_mec_base_units: "600000",
     denom: "umec",
-    network_id: "me-chain",
+    network_id: "mechain_400-1",
     height: "101",
     verified_at: "2026-12-13T00:00:00.000Z"
   },
@@ -29,10 +30,10 @@ const transfers = [
     order_id: order.order_id,
     tx_hash: "b".repeat(64),
     sender: order.expected_me_sender_address,
-    recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+    recipient: order.expected_me_deposit_address,
     amount_mec_base_units: "440000",
     denom: "umec",
-    network_id: "me-chain",
+    network_id: "mechain_400-1",
     height: "102",
     verified_at: "2026-12-13T00:01:00.000Z"
   }
