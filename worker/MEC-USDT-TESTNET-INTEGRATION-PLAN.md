@@ -89,6 +89,22 @@ Use two distinct test modes and label their evidence accurately.
 
 Mode B is not authorized or deployed by this plan. It requires a separately reviewed deployment and isolated Testnet secret setup.
 
+### Implemented ME Testnet order gateway and authenticated intent inbox (code only; not deployed)
+
+- `src/testnet/me-order-gateway.js` is a separate Worker entrypoint configured by `wrangler.me-testnet.toml`. It is not part of the current Mainnet MEC checkout Worker.
+- Admin-only `POST /admin/me-testnet/orders` creates an immutable Testnet order with a fixed ME Testnet deposit address, expected sender, exact `umec` amount, EVM recipient, and locked USDT base units. It is idempotent by order ID + idempotency key and enforces a 100 USDT Testnet cap.
+- Admin-only `POST /admin/me-testnet/orders/{orderId}/verify` accepts only a transaction hash. The gateway independently reads the ME Testnet REST transaction and RPC status, requiring a successful single `MsgSend`, exact sender, deposit address, `umec` amount, ME Testnet chain ID, and minimum three-block confirmation depth.
+- Successful deposits move the order to `MEC_VERIFIED`. The gateway then signs a narrow service-to-service payout-intent payload using HMAC-SHA256, timestamp, and a unique nonce. If the downstream service is not configured or unavailable, the order remains `MEC_VERIFIED` and can retry delivery; no payout is lost or silently repeated.
+- The BSC Testnet Worker exposes `POST /internal/testnet/mec-payout-intents`. It verifies the HMAC signature (five-minute timestamp window), consumes the nonce in D1 to prevent replay, independently re-verifies the ME Testnet transaction, and persists a unique `QUEUED` intent.
+- The internal inbox does **not** create a row in `testnet_payout_requests`, does not call the signer, and does not sign or broadcast BSC transactions. A queued intent is evidence for a later, separate review—not an executable payout.
+- Migration `0003_me_testnet_order_intents.sql` creates isolated order, queued-intent, and replay-nonce tables in the dedicated Testnet D1. It has not been applied to remote D1.
+- `wrangler.me-testnet.toml` points only to the dedicated Testnet D1 and official ME Testnet endpoints. Required configuration is deliberately not populated: a dedicated ME Testnet deposit address, gateway admin token, shared HMAC secret, and downstream BSC Testnet intent URL must be supplied/set only after review.
+- Tests cover order idempotency, exact deposit matching, source-network isolation, HMAC signature and timestamp checks, nonce replay rejection, cross-service idempotency, payload mutation rejection, payout cap, and the fact that the inbox only queues.
+
+### Read-only live transaction smoke check
+
+The CI smoke script now attempts to discover a recent indexed ME Testnet `MsgSend` transaction and pass its public transaction data through the same verifier used by the gateway. This is read-only and sends no transaction. The check is non-blocking because public Testnet indexing may temporarily return no suitable transaction.
+
 ## 5. Required integration boundary
 
 The eventual integration must not give the payout Worker direct access to the MEC Worker's production D1 or its secrets.
@@ -162,9 +178,9 @@ Implemented in local/CI-only fixtures:
 
 ## 8. Explicit blockers
 
-1. Official ME Hub Testnet endpoints are documented and the RPC/REST network identity check passes in GitHub Actions. The transaction-specific verifier still needs validation against an actual ME Testnet transaction, and a test-only order source plus dedicated ME Testnet deposit flow must be created.
-2. The current ME verifier and checkout deposit address are Mainnet-only.
-3. The two Workers have no authenticated order-to-payout integration.
+1. The isolated ME Testnet order gateway and authenticated intent inbox are implemented in code, but they are not deployed and migration 0003 has not been applied remotely. The live transaction smoke check must still demonstrate a real indexed MsgSend before the transaction parser is considered live-validated.
+2. The current public checkout remains Mainnet-only. The new gateway requires a separate ME Testnet deposit address and does not alter the checkout.
+3. The HMAC-authenticated order-to-intent handoff is implemented but not deployed/configured. The queued intent is not yet connected to an executable payout path.
 4. The payout Worker uses its own D1 schema, with no immutable mapping to MEC order IDs or ME deposit transaction hashes.
 5. No disposable Testnet signer/secret has been configured; none should be requested in chat or committed to the repository.
 6. No dedicated payout Worker deployment has been performed.
