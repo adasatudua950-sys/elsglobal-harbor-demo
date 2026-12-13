@@ -194,3 +194,36 @@ Until blockers 1–4 are addressed in code and the simulation tests pass, the ME
 - Do not add private keys, admin tokens, API keys, raw signed transactions, or other secrets to source control, logs, or chat.
 - Do not deploy or broadcast a transaction as part of this planning work.
 - Do not describe the test token as redeemable USDT or this workflow as a DEX swap.
+
+
+## 10. Operational status update — 2026-12-14
+
+This section supersedes earlier deployment/configuration statements in Sections 2, 4, and 8 where those statements conflict with the verified operational state below.
+
+### Completed since the original plan was written
+
+- The dedicated ME Testnet gateway Worker `elsglobal-me-testnet-order-gateway` has been deployed at `https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev`.
+- Its health endpoint reports chain ID `mechain_400-1`, mode `testnet-only`, and `payoutBroadcastEnabled: false`.
+- Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migration `0003_me_testnet_order_intents.sql` applied remotely; a subsequent migration check reported no pending migrations.
+- The gateway admin token and ME Testnet payout HMAC secret have been set as Worker secrets on the ME gateway. Secret values are not stored in this repository.
+- The deployed admin route was reached with authentication; an intentionally invalid order ID was rejected with HTTP 400 (`order_id_invalid`). No order was created.
+- GitHub Actions completed the isolated Worker test suite with 249 passing tests and zero failures. The Testnet isolation workflow also succeeded; its dependency audit reported zero vulnerabilities.
+- The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
+- The full HMAC helper was inspected. Sender and receiver use HMAC-SHA256 over timestamp, nonce, and exact raw request body. The receiver enforces a five-minute timestamp window and persists consumed nonces in D1.
+
+### Remaining blockers
+
+- The dedicated BSC Testnet payout Worker `elsglobal-bsc-testnet-payout` has **not** been deployed.
+- `TESTNET_PAYOUT_INTENT_URL` is not configured on the ME gateway, so it cannot yet deliver a payout intent.
+- The same HMAC secret has not been confirmed/configured on a BSC Worker. The secret value must never be copied into source control or chat.
+- No BSC Testnet signer key has been configured, and no payout has been authorized.
+- No real ME Testnet order or deposit has been created. No MEC or BSC token transaction has been sent.
+- The public ElsGlobal checkout remains on its existing Mainnet path and is not connected to this Testnet gateway.
+
+### Safe next stage
+
+The BSC internal inbox route is separate from the administrative payout route. It validates the HMAC request, binds every field to the immutable ME Testnet order in the shared dedicated D1, independently re-verifies the ME Testnet transfer, and writes only a `QUEUED` intent. It does not create an executable payout request, sign, or broadcast.
+
+A future inbox-only deployment could be considered without configuring the BSC signer, but it still requires a dedicated BSC Worker deployment, the matching HMAC secret, the ME Testnet deposit-address binding, and the internal intent URL. Those deployment and secret changes are not performed by this plan.
+
+**Readiness remains NOT READY for end-to-end MEC → USDT payout.** A deployed ME gateway, successful CI, an applied D1 migration, or a queued intent is not proof that BSC payout is connected or operational. Keep this PR in draft; do not merge or deploy the BSC payout Worker as part of this documentation update.
