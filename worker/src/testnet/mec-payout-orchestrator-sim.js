@@ -17,6 +17,14 @@ function clone(value) {
   return structuredClone(value);
 }
 
+function amountToBaseUnits(amount) {
+  if (typeof amount !== "string" || !/^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$/.test(amount)) {
+    throw new TypeError("payout_amount_invalid");
+  }
+  const [whole, fraction = ""] = amount.split(".");
+  return BigInt(whole) * 10n ** 18n + BigInt((fraction + "0".repeat(18)).slice(0, 18));
+}
+
 function fingerprint(intent) {
   const payload = intent?.payload;
   const evidence = intent?.evidence;
@@ -38,6 +46,13 @@ function fingerprint(intent) {
       evidence.sourceTransferHashes.length === 0 ||
       evidence.sourceTransferHashes.some((hash) => !/^[A-Fa-f0-9]{64}$/.test(hash))) {
     throw new TypeError("payout_intent_invalid");
+  }
+  const amountBaseUnits = amountToBaseUnits(payload.amount);
+  if (amountBaseUnits <= 0n || amountBaseUnits > 100n * 10n ** 18n) {
+    throw new RangeError("payout_amount_exceeds_testnet_limit");
+  }
+  if (amountBaseUnits !== BigInt(evidence.lockedUsdtBaseUnits)) {
+    throw new Error("payout_amount_locked_quote_mismatch");
   }
   if (payload.requestId !== "mec-order-" + evidence.sourceOrderId) {
     throw new Error("payout_intent_order_binding_mismatch");
