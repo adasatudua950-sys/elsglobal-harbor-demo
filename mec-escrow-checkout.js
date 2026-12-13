@@ -269,10 +269,10 @@
     const order = saved?.order;
     if (!order || typeof order.orderId !== "string" ||
         !/^MEC-[A-Za-z0-9-]{8,80}$/.test(order.orderId) ||
-        !/^\\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
-        !/^\\d+$/.test(String(order.feeMecBaseUnits || "")) ||
-        !/^\\d+$/.test(String(order.expectedTotalMecBaseUnits || "")) ||
-        !/^\\d+$/.test(String(order.lockedUsdtBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.feeMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.expectedTotalMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.lockedUsdtBaseUnits || "")) ||
         typeof order.lockedRate !== "string") return;
 
     const panel = byId("mecEscrowOrderPanel");
