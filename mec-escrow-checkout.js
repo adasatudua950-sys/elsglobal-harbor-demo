@@ -53,24 +53,8 @@
     ].join("");
     senderField.insertAdjacentElement("afterend", panel);
 
-    const usdcButton = byId("btnCoinUsdc");
-    if (usdcButton) {
-      usdcButton.disabled = true;
-      usdcButton.title = "Backend escrow saat ini hanya mendukung USDT BEP-20.";
-      usdcButton.setAttribute("aria-disabled", "true");
-    }
-    const meNetworkOption = document.querySelector('.els-dd-option[data-net-value="ME Network (MEC)"]');
-    if (meNetworkOption) {
-      meNetworkOption.disabled = true;
-      meNetworkOption.classList.add("is-disabled");
-      meNetworkOption.setAttribute("aria-disabled", "true");
-      meNetworkOption.title = "Jalur escrow hanya menerima pembayaran USDT BEP-20.";
-    }
-    const networkInput = byId("stablecoinNetwork");
-    if (networkInput) networkInput.value = "BEP-20 (BSC)";
-    if (typeof selectedStablecoinAsset !== "undefined") selectedStablecoinAsset = "USDT";
-    if (typeof syncCustomWalletNetUi === "function") syncCustomWalletNetUi();
-    if (byId("lblDestCoinTag")) byId("lblDestCoinTag").textContent = "USDT";
+    // Do not globally disable other stablecoin/network choices. The escrow
+    // route validates its own supported asset/network at submission time.
   }
 
   let turnstileScriptPromise;
@@ -181,6 +165,10 @@
     try {
       if (typeof selectedStablecoinAsset !== "undefined" && selectedStablecoinAsset !== "USDT") {
         throw new Error("Saat ini jalur escrow hanya mendukung USDT BEP-20.");
+      }
+      const networkInput = byId("stablecoinNetwork");
+      if (networkInput && networkInput.value !== "BEP-20 (BSC)") {
+        throw new Error("Pilih jaringan USDT BEP-20 (BSC) untuk jalur escrow.");
       }
       const requestedMecBaseUnits = mecToBaseUnits(amountInput.value);
       const payoutRecipientAddress = recipientInput.value.trim();
