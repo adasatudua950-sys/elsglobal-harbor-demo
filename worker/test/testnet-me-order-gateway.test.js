@@ -1,0 +1,205 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import gateway from "../src/testnet/me-order-gateway.js";
+import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL } from "../src/testnet/me-testnet-verifier.js";
+
+const adminToken = "test-only-me-testnet-admin-token-with-32-bytes";
+const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
+const deposit = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+const txHash = "C".repeat(64);
+const orderInput = {
+  orderId: "ME-ORDER-0001",
+  idempotencyKey: "idempotency-key-000001",
+  expectedSender: sender,
+  payoutRecipient: "0x1111111111111111111111111111111111111111",
+  expectedMecBaseUnits: "1040000",
+  lockedUsdtBaseUnits: "10070000000000000000"
+};
+
+function fakeDb() {
+  const orders = new Map();
+  const idempotency = new Map();
+  return {
+    orders,
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (sql.includes("WHERE idempotency_key = ? OR order_id = ?")) {
+                return idempotency.get(values[0]) || orders.get(values[1]) || null;
+              }
+              if (sql.includes("WHERE order_id = ?")) return orders.get(values[0]) || null;
+              throw new Error("unexpected SQL first: " + sql);
+            },
+            async run() {
+              if (sql.includes("INSERT INTO me_testnet_orders")) {
+                const [orderId, key, network, expectedSender, depositAddress,
+                  expectedMec, recipient, usdt, createdAt, updatedAt] = values;
+                if (idempotency.has(key) || orders.has(orderId)) return { meta: { changes: 0 } };
+                const row = {
+                  order_id: orderId, idempotency_key: key, source_network_id: network,
+                  expected_sender: expectedSender, deposit_address: depositAddress,
+                  expected_mec_base_units: expectedMec, payout_recipient: recipient,
+                  locked_usdt_base_units: usdt, status: "AWAITING_MEC",
+                  source_tx_hash: null, verified_mec_base_units: null, source_height: null,
+                  source_evidence_json: null, payout_intent_status: null,
+                  created_at: createdAt, updated_at: updatedAt
+                };
+                orders.set(orderId, row);
+                idempotency.set(key, row);
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("UPDATE me_testnet_orders SET status = 'MEC_VERIFIED'")) {
+                const [hash, amount, height, evidence, updatedAt, orderId, sameHash] = values;
+                const row = orders.get(orderId);
+                if (!row || !["AWAITING_MEC", "MEC_VERIFIED"].includes(row.status) ||
+                    (row.source_tx_hash && row.source_tx_hash !== sameHash)) return { meta: { changes: 0 } };
+                Object.assign(row, {
+                  status: "MEC_VERIFIED", source_tx_hash: hash,
+                  verified_mec_base_units: amount, source_height: height,
+                  source_evidence_json: evidence, updated_at: updatedAt
+                });
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED'")) {
+                const [updatedAt, orderId, hash] = values;
+                const row = orders.get(orderId);
+                if (!row || row.source_tx_hash !== hash || row.status !== "MEC_VERIFIED") {
+                  return { meta: { changes: 0 } };
+                }
+                Object.assign(row, { status: "PAYOUT_QUEUED", payout_intent_status: "QUEUED", updated_at: updatedAt });
+                return { meta: { changes: 1 } };
+              }
+              throw new Error("unexpected SQL run: " + sql);
+            }
+          };
+        }
+      };
+    }
+  };
+}
+
+function env(db, overrides = {}) {
+  const txData = {
+    tx: { body: { messages: [{
+      "@type": "/cosmos.bank.v1beta1.MsgSend",
+      from_address: sender, to_address: deposit,
+      amount: [{ denom: ME_TESTNET_DENOM, amount: orderInput.expectedMecBaseUnits }]
+    }] } },
+    tx_response: { txhash: txHash, height: "100", code: 0 }
+  };
+  const statusData = { result: {
+    node_info: { network: ME_TESTNET_CHAIN_ID },
+    sync_info: { latest_block_height: "102" }
+  } };
+  return {
+    DB: db,
+    ME_TESTNET_ADMIN_TOKEN: adminToken,
+    ME_TESTNET_DEPOSIT_ADDRESS: deposit,
+    ME_TESTNET_MIN_CONFIRMATIONS: "3",
+    ME_TESTNET_FETCH: async (url) => ({
+      ok: true, status: 200,
+      json: async () => url.startsWith(ME_TESTNET_REST_URL) ? txData : statusData
+    }),
+    ...overrides
+  };
+}
+
+function request(path, payload, token = adminToken) {
+  return new Request("https://gateway.test" + path, {
+    method: "POST",
+    headers: token ? { authorization: "Bearer " + token, "content-type": "application/json" } : { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+
+test("creates an isolated ME Testnet order and returns its dedicated deposit address", async () => {
+  const db = fakeDb();
+  const response = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), env(db));
+  const result = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(result.status, "AWAITING_MEC");
+  assert.equal(result.sourceNetwork, ME_TESTNET_CHAIN_ID);
+  assert.equal(result.depositAddress, deposit);
+  assert.equal(result.denom, "umec");
+  assert.equal(db.orders.size, 1);
+});
+
+test("same idempotency key returns the original order; changed order data conflicts", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  const retry = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  assert.equal(retry.status, 200);
+  const changed = { ...orderInput, lockedUsdtBaseUnits: "2000000000000000000" };
+  const conflict = await gateway.fetch(request("/admin/me-testnet/orders", changed), runtime);
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).error, "order_idempotency_conflict");
+  assert.equal(db.orders.size, 1);
+});
+
+test("requires admin authentication, a dedicated ME Testnet deposit address, and the payout cap", async () => {
+  const db = fakeDb();
+  const unauthorized = await gateway.fetch(request("/admin/me-testnet/orders", orderInput, null), env(db));
+  assert.equal(unauthorized.status, 401);
+
+  const noDeposit = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), env(db, {
+    ME_TESTNET_DEPOSIT_ADDRESS: undefined
+  }));
+  assert.equal(noDeposit.status, 400);
+  assert.equal((await noDeposit.json()).error, "me_testnet_deposit_address_not_configured");
+
+  const overCap = { ...orderInput, lockedUsdtBaseUnits: "100000000000000000001" };
+  const cap = await gateway.fetch(request("/admin/me-testnet/orders", overCap), env(db));
+  assert.equal(cap.status, 400);
+  assert.equal((await cap.json()).error, "locked_usdt_amount_exceeds_testnet_cap");
+  assert.equal(db.orders.size, 0);
+});
+
+test("verifies an actual-shaped ME Testnet deposit and stops at MEC_VERIFIED without payout service config", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  const create = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  assert.equal(create.status, 201);
+
+  const verify = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await verify.json();
+  assert.equal(verify.status, 202);
+  assert.equal(result.status, "MEC_VERIFIED");
+  assert.equal(result.payoutIntentStatus, "PENDING_DELIVERY");
+  assert.equal(result.verifiedMecBaseUnits, orderInput.expectedMecBaseUnits);
+  assert.equal(db.orders.get(orderInput.orderId).source_tx_hash, txHash);
+  assert.equal(db.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
+});
+
+test("rejects a deposit that does not match the order sender, recipient, or amount", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    ME_TESTNET_FETCH: async (url) => ({
+      ok: true, status: 200,
+      json: async () => url.startsWith(ME_TESTNET_REST_URL)
+        ? { tx: { body: { messages: [{
+            "@type": "/cosmos.bank.v1beta1.MsgSend",
+            from_address: sender, to_address: sender,
+            amount: [{ denom: ME_TESTNET_DENOM, amount: orderInput.expectedMecBaseUnits }]
+          }] } }, tx_response: { txhash: txHash, height: "100", code: 0 } }
+        : { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
+    })
+  });
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  assert.equal(response.status, 422);
+  assert.equal(db.orders.get(orderInput.orderId).status, "AWAITING_MEC");
+});
+
+test("health endpoint identifies testnet mode and explicitly disables payout broadcast", async () => {
+  const response = await gateway.fetch(new Request("https://gateway.test/health"), {});
+  const result = await response.json();
+  assert.equal(result.network, ME_TESTNET_CHAIN_ID);
+  assert.equal(result.payoutBroadcastEnabled, false);
+});
