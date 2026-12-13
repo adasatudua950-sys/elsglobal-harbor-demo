@@ -42,7 +42,7 @@ The current MEC/USDT flow is a custodial quote-and-payout workflow, not an on-ch
 
 There is no DEX route, liquidity pool, bridge, or atomic cross-chain swap in the current code. BSC Testnet USDT is a test token and has no redeemable market value.
 
-## 3. Safe test strategy
+## 4. Safe test strategy
 
 Use two distinct test modes and label their evidence accurately.
 
@@ -85,7 +85,7 @@ Use two distinct test modes and label their evidence accurately.
 
 Mode B is not authorized or deployed by this plan. It requires a separately reviewed deployment and isolated Testnet secret setup.
 
-## 4. Required integration boundary
+## 5. Required integration boundary
 
 The eventual integration must not give the payout Worker direct access to the MEC Worker's production D1 or its secrets.
 
@@ -110,7 +110,7 @@ The payout Worker must independently:
 
 A duplicate request with identical evidence must return the original request/result. Reuse of an order ID or ME transaction hash with different evidence must be rejected and sent to review.
 
-## 5. Required order state sequence
+## 6. Required order state sequence
 
 Recommended explicit states for the test orchestration:
 
@@ -124,7 +124,7 @@ Exceptional states:
 
 Never transition an ambiguous payout to failed merely because an RPC times out. Never release an unresolved payout lock automatically.
 
-## 6. Tests required before calling the flow ready
+## 7. Tests required before calling the flow ready
 
 ### Unit and integration tests (no network writes)
 
@@ -156,7 +156,7 @@ Implemented in local/CI-only fixtures:
 - verify the transaction independently in a second Testnet RPC/explorer;
 - verify replay prevention and failure/recovery behavior using new test order IDs.
 
-## 7. Explicit blockers
+## 8. Explicit blockers
 
 1. Official ME Hub Testnet endpoints are documented, but no ME Testnet verifier, test-only order source, or dedicated ME Testnet deposit address is configured in this repository. Endpoint reachability and transaction lookup semantics still need read-only validation.
 2. The current ME verifier and checkout deposit address are Mainnet-only.
@@ -167,7 +167,7 @@ Implemented in local/CI-only fixtures:
 
 Until blockers 1–4 are addressed in code and the simulation tests pass, the MEC → USDT end-to-end flow is **NOT READY**. A successful RPC check, dry-run bundle, CI run, or isolated token payout alone is not sufficient evidence.
 
-## 8. Non-goals and safety boundaries
+## 9. Non-goals and safety boundaries
 
 - Do not change the production MEC Worker, production D1, production treasury, or Mainnet token configuration.
 - Do not enable `LIVE_VERIFICATION_ENABLED`, `payout_enabled`, or any Mainnet signing path.
