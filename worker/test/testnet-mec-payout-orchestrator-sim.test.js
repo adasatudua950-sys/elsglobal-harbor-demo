@@ -254,3 +254,24 @@ test("simulated USDT amount must exactly match locked 18-decimal base units", ()
   assert.throws(() => sim.createOrGet(excessPrecision), /payout_amount_invalid/);
   assert.throws(() => sim.createOrGet(aboveCap), /payout_amount_exceeds_testnet_limit/);
 });
+
+
+test("replaying a confirmed order returns the same terminal result and never creates a second payout", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  sim.createOrGet(intent);
+  sim.markSigned(intent.payload.requestId, txHash);
+  sim.confirm(intent.payload.requestId, receipt());
+  const replay = sim.createOrGet(intent);
+  assert.equal(replay.created, false);
+  assert.equal(replay.request.status, "CONFIRMED");
+  assert.equal(replay.request.txHash, txHash);
+});
+
+test("replaying a failed order returns FAILED and does not silently reopen payout", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  sim.createOrGet(intent);
+  sim.markPreBroadcastFailure(intent.payload.requestId);
+  const replay = sim.createOrGet(intent);
+  assert.equal(replay.created, false);
+  assert.equal(replay.request.status, "FAILED");
+});
