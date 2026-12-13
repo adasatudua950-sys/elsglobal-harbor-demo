@@ -18,3 +18,15 @@ test("browser checkout never stores a payout-enabled flag from the server respon
   assert.match(checkout, /JSON\.stringify\(\{ order, payoutEnabled: false \}\)/);
   assert.doesNotMatch(checkout, /payoutEnabled: payload\.payoutEnabled/);
 });
+
+const stagingConfigPath = new URL("../wrangler.staging.toml", import.meta.url);
+const stagingConfig = readFileSync(fileURLToPath(stagingConfigPath), "utf8");
+
+test("MEC-USDT staging allowlists only the confirmed MEC checkout origin and keeps live features disabled", () => {
+  assert.match(stagingConfig, /PUBLIC_APP_ORIGINS = "https:\/\/elsglobal\.my\.id"/);
+  assert.doesNotMatch(stagingConfig, /elsglobal\.asia/);
+  assert.match(stagingConfig, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(stagingConfig, /ME_BLOCK_SCAN_ENABLED = "false"/);
+  assert.match(stagingConfig, /name = "elsglobal-mec-usdt-staging"/);
+  assert.match(stagingConfig, /database_name = "elsglobal-mec-usdt-staging-db"/);
+});
