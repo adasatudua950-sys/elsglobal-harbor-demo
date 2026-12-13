@@ -41,6 +41,17 @@ test("catches up every missed UTC daily increment without skipping", () => {
   assert.equal(result.nextChangeAt, "2026-12-13T00:00:00.000Z");
 });
 
+test("bounds each daily catch-up plan to 50 history inserts and leaves remaining days due", () => {
+  const result = calculateDailyPriceRollForward({
+    price_cents: 1000,
+    next_change_at: "2025-01-01T00:00:00.000Z"
+  }, "2026-12-13T00:00:00.000Z");
+  assert.equal(result.increments.length, 50);
+  assert.equal(result.priceCents, 1050);
+  assert.equal(result.nextChangeAt, "2025-02-20T00:00:00.000Z");
+  assert.ok(new Date(result.nextChangeAt).getTime() <= Date.parse("2026-12-13T00:00:00.000Z"));
+});
+
 test("manual price correction takes effect now and resumes at next UTC midnight", () => {
   const result = calculateManualPriceChange(1205, "2026-12-10T15:30:00.000Z");
   assert.equal(result.priceCents, 1205);
