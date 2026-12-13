@@ -19,6 +19,7 @@ test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => 
   assert.match(config, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
   assert.match(config, /TESTNET_TOKEN_ADDRESS = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"/);
   assert.match(config, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
+  assert.match(config, /TESTNET_PAYOUT_ENABLED = "false"/);
   assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
@@ -104,6 +105,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
   assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
+  assert.match(source, /async function createPayout\(request, env, provider\) \{\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
+  assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\) \{\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
   assert.match(source, /\/rebroadcast/);
   assert.match(source, /same persisted signed transaction submitted; no new transaction signed/);
   const inspectStart = source.indexOf("async function inspectRequest");
