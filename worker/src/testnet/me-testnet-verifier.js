@@ -16,7 +16,7 @@ const UINT = /^(0|[1-9][0-9]*)$/;
 async function readJson(fetchImpl, url) {
   let response;
   try {
-    response = await fetchImpl(url, { method: "GET", headers: { accept: "application/json" } });
+    response = await fetchImpl(url, { method: "GET", headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10_000) });
   } catch {
     throw new Error("me_testnet_endpoint_unreachable");
   }
