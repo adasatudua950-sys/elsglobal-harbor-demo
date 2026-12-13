@@ -2,9 +2,64 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
 
+const HEALTH_DIAGNOSTICS_TOKEN = "D".repeat(40);
+
 function request(path, method = "GET") {
-  return new Request(`https://worker.example${path}`, { method });
+  const normalizedPath = path.replace(/^\\/health(?=\\?|$)/, "/v1/admin/diagnostics");
+  const headers = normalizedizedHeaders(normalizedPath);
+  return new Request(`https://worker.example${normalizedPath}`, { method, headers });
 }
+function normalizedizedHeaders(path) {
+  return path.startsWith("/v1/admin/diagnostics")
+    ? { authorization: `Bearer ${HEALTH_DIAGNOSTICS_TOKEN}` }
+    : {};
+}
+async function fetchWorker(req, env = {}) {
+  return worker.fetch(req, { ...env, HEALTH_DIAGNOSTICS_TOKEN });
+}
+
+test("public health is static and never touches D1 or outbound providers", async () => {
+  let dbTouched = false;
+  let fetched = false;
+  const DB = { prepare() { dbTouched = true; throw new Error("must not inspect D1"); } };
+  const response = await worker.fetch(request("/health?probe_outbound=1&probe_me_tx=1"), {
+    DB,
+    ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); },
+    ME_MAINNET_RPC_FETCH: async () => { fetched = true; throw new Error("must not fetch"); },
+    BSC_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: "ok" });
+  assert.equal(dbTouched, false);
+  assert.equal(fetched, false);
+});
+
+test("private diagnostics rejects missing or short credentials before D1 or network access", async () => {
+  let dbTouched = false;
+  let fetched = false;
+  const DB = { prepare() { dbTouched = true; throw new Error("must not inspect D1"); } };
+  const noToken = await worker.fetch(request("/v1/admin/diagnostics"), { DB,
+    ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
+  });
+  assert.equal(noToken.status, 401);
+  assert.deepEqual(await noToken.json(), { error: "unauthorized" });
+  const shortToken = "S".repeat(31);
+  const shortRequest = new Request("https://worker.example/v1/admin/diagnostics", {
+    headers: { authorization: "Bearer " + shortToken }
+  });
+  const shortResponse = await worker.fetch(shortRequest, { DB, HEALTH_DIAGNOSTICS_TOKEN: shortToken });
+  assert.equal(shortResponse.status, 401);
+  assert.equal(dbTouched, false);
+  assert.equal(fetched, false);
+});
+
+test("private diagnostics preflight does not advertise permissive CORS", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/diagnostics", {
+    method: "OPTIONS", headers: { origin: "https://attacker.example" }
+  }), { HEALTH_DIAGNOSTICS_TOKEN: HEALTH_DIAGNOSTICS_TOKEN });
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
 
 test("health reports dedicated D1 table readiness without enabling execution", async () => {
   const DB = {
@@ -50,7 +105,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
     async batch() { return []; }
   };
   const token = "H".repeat(40);
-  const response = await worker.fetch(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
+  const response = await fetchWorker(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.database.configured, true);
@@ -68,7 +123,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
 
 test("health does not expose provider-supplied BSC RPC errors", async () => {
   const privateDetail = "provider response leaked-secret-token";
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     BSC_RPC_URL: "https://rpc.example/private-path-token",
     BSC_FETCH: async () => { throw new Error(privateDetail); }
   });
@@ -122,7 +177,7 @@ test("health rejects legacy cumulative trigger without exact arithmetic from mig
     async batch() { return []; }
   };
   const token = "L".repeat(40);
-  const response = await worker.fetch(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
+  const response = await fetchWorker(request("/health"), { DB, ORDER_CREATE_TOKEN: token });
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.database.cumulativeIncomingReady, false);
@@ -133,7 +188,7 @@ test("health rejects legacy cumulative trigger without exact arithmetic from mig
 });
 
 test("health fails closed when D1 is unavailable", async () => {
-  const response = await worker.fetch(request("/health"), {});
+  const response = await fetchWorker(request("/health"), {});
   const body = await response.json();
   assert.equal(body.database.configured, false);
   assert.equal(body.database.ordersTableReady, false);
@@ -143,7 +198,7 @@ test("health fails closed when D1 is unavailable", async () => {
 test("MEC verification endpoint stays disabled before token validation or touching D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(
+  const response = await fetchWorker(
     new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -162,7 +217,7 @@ test("MEC verification stays disabled even when a valid bearer token is supplied
   let fetched = false;
   const token = "G".repeat(40);
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(
+  const response = await fetchWorker(
     new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
@@ -186,7 +241,7 @@ test("MEC verification rejects oversized authenticated JSON before D1 or chain a
   let fetched = false;
   const token = "V".repeat(40);
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/orders/ORD-123/verify-mec", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: "x".repeat(16_385)
@@ -277,7 +332,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
     };
   };
   const token = "T".repeat(40);
-  const response = await worker.fetch(
+  const response = await fetchWorker(
     new Request("https://worker.example/v1/orders/ORD-REAL-TEST/verify-mec", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
@@ -293,7 +348,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
   assert.equal(body.payoutEnabled, false);
   assert.equal(inserted, true);
 
-  const retryResponse = await worker.fetch(
+  const retryResponse = await fetchWorker(
     new Request("https://worker.example/v1/orders/ORD-REAL-TEST/verify-mec", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
@@ -342,7 +397,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
     }
     return { ok: false, status: 404, json: async () => ({}) };
   };
-  const response = await worker.fetch(new Request("https://worker.example/v1/orders/ORD-INDEX-LAG/verify-mec", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/orders/ORD-INDEX-LAG/verify-mec", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({ txHash })
@@ -361,7 +416,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
 test("order creation requires its server-side bearer token before touching D1", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(request("/v1/orders", "POST"), { DB });
+  const response = await fetchWorker(request("/v1/orders", "POST"), { DB });
   const body = await response.json();
   assert.equal(response.status, 401);
   assert.equal(body.error, "unauthorized");
@@ -389,7 +444,7 @@ test("order creation fails closed when D1 migrations are incomplete", async () =
     async batch() { writes++; throw new Error("Must not batch"); }
   };
   const token = "R".repeat(40);
-  const response = await worker.fetch(new Request("https://worker.example/v1/orders", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/orders", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({
@@ -485,7 +540,7 @@ test("authenticated order creation locks the server price and idempotent retries
     payoutRecipientAddress: "0x" + "1".repeat(40),
     expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
   };
-  const send = () => worker.fetch(new Request("https://worker.example/v1/orders", {
+  const send = () => fetchWorker(new Request("https://worker.example/v1/orders", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify(body)
@@ -507,7 +562,7 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(retryBody.order.orderId, firstBody.order.orderId);
   assert.equal(retryBody.order.lockedRate, "10.07");
 
-  const conflicting = await worker.fetch(new Request("https://worker.example/v1/orders", {
+  const conflicting = await fetchWorker(new Request("https://worker.example/v1/orders", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({ ...body, idempotencyKey: "checkout-session-order-02" })
@@ -515,7 +570,7 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(conflicting.status, 409);
   assert.deepEqual(await conflicting.json(), { error: "me_sender_has_active_order" });
 
-  const oversized = await worker.fetch(new Request("https://worker.example/v1/orders", {
+  const oversized = await fetchWorker(new Request("https://worker.example/v1/orders", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: "x".repeat(16_385)
@@ -541,7 +596,7 @@ test("public price endpoint returns the stored manual reference price", async ()
     },
     async batch() { throw new Error("No update expected before next UTC midnight"); }
   };
-  const response = await worker.fetch(request("/v1/price"), { DB });
+  const response = await fetchWorker(request("/v1/price"), { DB });
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.currency_pair, "MEC/USDT");
@@ -553,7 +608,7 @@ test("public price endpoint returns the stored manual reference price", async ()
 test("manual price endpoint rejects requests without admin bearer token", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/price", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ priceUsd: "10.08" })
@@ -567,7 +622,7 @@ test("manual price endpoint rejects oversized authenticated JSON before touching
   let touched = false;
   const token = "W".repeat(40);
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/price", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: "x".repeat(2_049)
@@ -598,7 +653,7 @@ test("manual price endpoint updates the price only with a valid admin token", as
       return [{ meta: { changes: 1 } }, { meta: { changes: 1 } }];
     }
   };
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/price", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -620,7 +675,7 @@ test("manual price endpoint rejects malformed price without touching D1", async 
   const token = "P".repeat(40);
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/price", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/price", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -639,7 +694,7 @@ test("health distinguishes ME Hub request timeouts without exposing exception de
     error.name = "TimeoutError";
     throw error;
   };
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH
   });
@@ -653,7 +708,7 @@ test("health distinguishes ME Hub request timeouts without exposing exception de
 });
 
 test("health classifies ME Hub fetch network failures safely", async () => {
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async () => { throw new TypeError("private network detail"); }
   });
@@ -676,7 +731,7 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
     ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
   ];
   for (const [code, expected] of cases) {
-    const response = await worker.fetch(request("/health"), {
+    const response = await fetchWorker(request("/health"), {
       ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
       ME_MAINNET_FETCH: async () => {
         const error = new TypeError("private transport message");
@@ -694,7 +749,7 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
 });
 
 test("health finds allowlisted transport codes in nested fetch causes without leaking details", async () => {
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async () => {
       const error = new TypeError("private outer message");
@@ -720,7 +775,7 @@ test("health finds allowlisted transport codes in nested fetch causes without le
 });
 
 test("health uses a generic safe diagnostic for unknown transport codes", async () => {
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async () => {
       const error = new TypeError("secret endpoint and credentials");
@@ -745,7 +800,7 @@ test("health transaction probe rejects unapproved ME endpoints before network ac
   ];
   for (const [endpoint, expectedReason] of urls) {
     let called = false;
-    const response = await worker.fetch(request("/health?probe_me_tx=1"), {
+    const response = await fetchWorker(request("/health?probe_me_tx=1"), {
       ME_MAINNET_REST_URL: endpoint,
       ME_MAINNET_FETCH: async () => {
         called = true;
@@ -761,7 +816,7 @@ test("health transaction probe rejects unapproved ME endpoints before network ac
 
 test("health probes the pinned ME Mainnet RPC endpoint independently", async () => {
   let requestedUrl = "";
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_RPC_URL: "https://hub-rpc.me-network.me",
     ME_MAINNET_RPC_FETCH: async (url, options) => {
       requestedUrl = String(url);
@@ -785,7 +840,7 @@ test("health probes the pinned ME Mainnet RPC endpoint independently", async () 
 
 test("health refuses an unapproved ME RPC host before making a request", async () => {
   let called = false;
-  const response = await worker.fetch(request("/health"), {
+  const response = await fetchWorker(request("/health"), {
     ME_MAINNET_RPC_URL: "https://example.com",
     ME_MAINNET_RPC_FETCH: async () => { called = true; throw new Error("must not call"); }
   });
@@ -805,7 +860,7 @@ test("public order gateway rejects missing or unapproved browser origins before 
   for (const origin of [null, "https://evil.example"]) {
     const headers = { "content-type": "application/json" };
     if (origin) headers.origin = origin;
-    const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+    const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
       method: "POST", headers, body: JSON.stringify({ turnstileToken: "T".repeat(20) })
     }), env);
     assert.equal(response.status, 403);
@@ -816,7 +871,7 @@ test("public order gateway rejects missing or unapproved browser origins before 
 
 test("public order gateway fails closed until the Turnstile secret is configured", async () => {
   let touched = false;
-  const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
     method: "POST",
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
@@ -835,7 +890,7 @@ test("public order gateway fails closed until the Turnstile secret is configured
 test("public gateway validates Turnstile hostname and action and never accepts a token from another site", async () => {
   let touched = false;
   const token = "C".repeat(40);
-  const send = (turnstileResult) => worker.fetch(new Request("https://worker.example/v1/public/orders", {
+  const send = (turnstileResult) => fetchWorker(new Request("https://worker.example/v1/public/orders", {
     method: "POST",
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
@@ -869,7 +924,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
 });
 
 test("public gateway keeps the private order token server-side and returns exact-origin CORS", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/v1/public/orders", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
     method: "POST",
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
@@ -896,7 +951,7 @@ test("ME block dry-run route stays disabled until explicitly enabled", async () 
   let touched = false;
   let fetched = false;
   const token = "D".repeat(40);
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
     method: "POST",
     headers: { authorization: "Bearer " + token }
   }), {
@@ -916,7 +971,7 @@ test("ME block dry-run route requires its dedicated bearer token before D1 or ch
   let touched = false;
   let fetched = false;
   const token = "E".repeat(40);
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
     method: "POST"
   }), {
     ME_BLOCK_SCAN_DRY_RUN_ENABLED: "true",
@@ -934,7 +989,7 @@ test("ME block dry-run route requires its dedicated bearer token before D1 or ch
 test("ME block dry-run route refuses to overlap with the live scanner", async () => {
   let touched = false;
   const token = "F".repeat(40);
-  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
+  const response = await fetchWorker(new Request("https://worker.example/v1/admin/me-block-scan/dry-run", {
     method: "POST",
     headers: { authorization: "Bearer " + token }
   }), {
