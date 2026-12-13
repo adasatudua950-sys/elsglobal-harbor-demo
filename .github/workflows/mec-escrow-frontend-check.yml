@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/mec-usdt-worker
+      - feature/staging-worker-deploy-guard
     paths:
       - "app.js"
       - "index.html"
