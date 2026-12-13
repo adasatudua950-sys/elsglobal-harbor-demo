@@ -75,6 +75,7 @@ export function buildTestnetPayoutIntent({
   let transferTotal = 0n;
   for (const transfer of verifiedTransfersFromLedger) {
     if (!transfer || typeof transfer !== "object") throw new Error("transfer_ledger_row_invalid");
+    if (transfer.order_id !== order.order_id) throw new Error("transfer_order_id_mismatch");
     const hash = String(transfer.tx_hash || "");
     if (!HASH.test(hash)) throw new Error("transfer_tx_hash_invalid");
     const normalizedHash = hash.toUpperCase();
