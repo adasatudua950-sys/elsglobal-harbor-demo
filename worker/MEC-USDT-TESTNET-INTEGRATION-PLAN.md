@@ -44,7 +44,7 @@ Use two distinct test modes and label their evidence accurately.
 - Identical retries return the original simulated request. Reuse of the request ID with changed evidence, amount, or recipient is rejected.
 - A single unresolved payout lock is modeled. `REVIEW` remains locked and blocks a new payout. In the simulator, a REVIEW request with a persisted transaction hash can move to `CONFIRMED` only through a separate receipt-reconciliation method with a fully matching finalized receipt fixture; this is not a real chain lookup.
 - Pre-broadcast failures can become terminal `FAILED`; a request that has a signed transaction cannot be marked failed merely because broadcast/receipt status is uncertain.
-- Transaction hashes cannot be reused across different payout requests.
+- BSC transaction hashes cannot be reused across payout requests, and ME source transfer hashes cannot be replayed against a different order.
 - Simulated confirmation requires chain ID 97, the configured Testnet token contract, exact transaction hash, recipient and amount, successful receipt, canonical evidence, and at least three confirmations. A REVIEW item without a persisted transaction hash cannot be cleared through receipt reconciliation.
 - The simulator never signs, broadcasts, reads a real receipt, or writes to D1. Its receipt objects are test fixtures, not chain evidence.
 
@@ -116,7 +116,7 @@ Implemented in local/CI-only fixtures:
 - payload/evidence mutation rejection;
 - one-unresolved-payout lock and `REVIEW` lock retention;
 - pre-broadcast failure handling and prohibition on auto-failing signed requests;
-- transaction-hash reuse rejection;
+- BSC transaction-hash reuse and cross-order ME source-transfer replay rejection;
 - strict mocked receipt checks for chain, token, tx hash, recipient, amount, success, canonical status, and confirmations.
 
 - valid test fixture produces one payout intent;
