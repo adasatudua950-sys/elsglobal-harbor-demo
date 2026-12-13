@@ -222,3 +222,20 @@ test("REVIEW without a persisted signed transaction cannot be cleared by receipt
   );
   assert.equal(sim.get(intent.payload.requestId).status, "REVIEW");
 });
+
+
+test("ME source transfer hashes cannot be replayed against a different order", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  sim.createOrGet(intent);
+  sim.markSigned(intent.payload.requestId, txHash);
+  sim.confirm(intent.payload.requestId, receipt());
+  const other = {
+    ...intent,
+    payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
+    evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
+  };
+  assert.throws(
+    () => sim.createOrGet(other),
+    /source_transfer_hash_already_used/
+  );
+});
