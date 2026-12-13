@@ -25,7 +25,9 @@ The official Meta Earth developer documentation publishes a separate ME Hub Test
 
 This is a documented route to remove the Mainnet-only source blocker, but the endpoints, REST transaction-query behavior, and address/receipt format still need independent read-only verification before implementing a live verifier. The testnet order must use a dedicated ME Testnet deposit address; it must never reuse the current Mainnet checkout address.
 
-The isolated adapter now requires an order-bound `expected_me_deposit_address`, checks `network_id = mechain_400-1`, and rejects Mainnet network/address evidence. Its fixture uses only a testnet-shaped address and does not query the public endpoints.
+The isolated adapter now requires an order-bound `expected_me_deposit_address` and `source_network_id = mechain_400-1`, checks each transfer's `network_id = mechain_400-1`, and rejects Mainnet network/address evidence. Its fixture uses only a testnet-shaped address and does not query the public endpoints.
+
+A separate read-only verifier, `src/testnet/me-testnet-verifier.js`, now queries the documented ME Testnet REST transaction endpoint and RPC `/status` endpoint. It checks the chain ID, transaction hash, successful result code, exactly one `MsgSend`, sender, recipient, `umec` amount, and three-block confirmation depth. Its tests use mocked HTTP responses only. The live public endpoints could not be reached from the current execution environment during this work, so endpoint availability and actual response compatibility remain unverified; this module is not wired to a Worker.
 
 Official references:
 - Meta Earth developer network setup: `openmetaearth/me-docs`, “For Developers” and “Testnet Node Setup Guide”.
@@ -158,7 +160,7 @@ Implemented in local/CI-only fixtures:
 
 ## 8. Explicit blockers
 
-1. Official ME Hub Testnet endpoints are documented, but no ME Testnet verifier, test-only order source, or dedicated ME Testnet deposit address is configured in this repository. Endpoint reachability and transaction lookup semantics still need read-only validation.
+1. Official ME Hub Testnet endpoints are documented and a read-only verifier has been implemented with mocked tests, but live endpoint reachability/response compatibility, a test-only order source, and a dedicated ME Testnet deposit flow still need verification.
 2. The current ME verifier and checkout deposit address are Mainnet-only.
 3. The two Workers have no authenticated order-to-payout integration.
 4. The payout Worker uses its own D1 schema, with no immutable mapping to MEC order IDs or ME deposit transaction hashes.
