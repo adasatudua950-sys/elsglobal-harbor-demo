@@ -4,7 +4,7 @@ import gateway from "../src/testnet/me-order-gateway.js";
 import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL } from "../src/testnet/me-testnet-verifier.js";
 
 const adminToken = "test-only-me-testnet-admin-token-with-32-bytes";
-const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
+const sender = "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y";
 const deposit = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const txHash = "C".repeat(64);
 const orderInput = {
