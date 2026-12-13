@@ -1,0 +1,258 @@
+import { isValidMeBech32Address } from "../me-address.js";
+import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
+import { signMecPayoutIntent } from "./mec-payout-auth.js";
+
+const CHAIN_ID = "mechain_400-1";
+const USDT_DECIMALS = 18;
+const MAX_USDT_BASE_UNITS = 100n * 10n ** 18n;
+const ORDER_ID = /^[A-Za-z0-9_-]{1,80}$/;
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,100}$/;
+const HASH = /^[A-Fa-f0-9]{64}$/;
+const EVM_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+
+function equalSecret(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+function authorized(request, env) {
+  return typeof env.ME_TESTNET_ADMIN_TOKEN === "string" &&
+    env.ME_TESTNET_ADMIN_TOKEN.length >= 32 &&
+    equalSecret(request.headers.get("authorization") || "", "Bearer " + env.ME_TESTNET_ADMIN_TOKEN);
+}
+
+async function readJson(request, maxBytes = 4096) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("invalid_json");
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("request_too_large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function validOrderInput(input, depositAddress) {
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some((key) => ![
+        "orderId", "idempotencyKey", "expectedSender", "payoutRecipient",
+        "expectedMecBaseUnits", "lockedUsdtBaseUnits"
+      ].includes(key))) return "invalid_order_fields";
+  if (typeof input.orderId !== "string" || !ORDER_ID.test(input.orderId)) return "order_id_invalid";
+  if (typeof input.idempotencyKey !== "string" || !IDEMPOTENCY_KEY.test(input.idempotencyKey)) return "idempotency_key_invalid";
+  if (!isValidMeBech32Address(input.expectedSender)) return "expected_sender_invalid";
+  if (!isValidMeBech32Address(depositAddress)) return "me_testnet_deposit_address_not_configured";
+  if (typeof input.payoutRecipient !== "string" || !EVM_ADDRESS.test(input.payoutRecipient)) return "payout_recipient_invalid";
+  if (!/^[1-9][0-9]*$/.test(String(input.expectedMecBaseUnits ?? ""))) return "expected_mec_amount_invalid";
+  if (!/^[1-9][0-9]*$/.test(String(input.lockedUsdtBaseUnits ?? ""))) return "locked_usdt_amount_invalid";
+  const usdt = BigInt(input.lockedUsdtBaseUnits);
+  if (usdt > MAX_USDT_BASE_UNITS) return "locked_usdt_amount_exceeds_testnet_cap";
+  return null;
+}
+
+function sameOrder(row, input, depositAddress) {
+  return row.order_id === input.orderId &&
+    row.expected_sender === input.expectedSender &&
+    row.deposit_address === depositAddress &&
+    row.expected_mec_base_units === String(input.expectedMecBaseUnits) &&
+    row.payout_recipient.toLowerCase() === input.payoutRecipient.toLowerCase() &&
+    row.locked_usdt_base_units === String(input.lockedUsdtBaseUnits);
+}
+
+async function createOrder(request, env) {
+  let input;
+  try { input = await readJson(request); }
+  catch (error) { return json({ error: error.message === "request_too_large" ? "request_too_large" : "invalid_json" }, error.message === "request_too_large" ? 413 : 400); }
+
+  const depositAddress = env.ME_TESTNET_DEPOSIT_ADDRESS;
+  const invalid = validOrderInput(input, depositAddress);
+  if (invalid) return json({ error: invalid }, 400);
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE idempotency_key = ? OR order_id = ? LIMIT 1"
+  ).bind(input.idempotencyKey, input.orderId).first();
+  if (existing) {
+    if (existing.idempotency_key !== input.idempotencyKey || !sameOrder(existing, input, depositAddress)) {
+      return json({ error: "order_idempotency_conflict" }, 409);
+    }
+    return json({
+      orderId: existing.order_id, status: existing.status,
+      sourceNetwork: CHAIN_ID, depositAddress: existing.deposit_address,
+      expectedMecBaseUnits: existing.expected_mec_base_units,
+      lockedUsdtBaseUnits: existing.locked_usdt_base_units,
+      note: "Idempotent retry; no second order was created."
+    });
+  }
+
+  const now = new Date().toISOString();
+  try {
+    const result = await env.DB.prepare(
+      "INSERT INTO me_testnet_orders (order_id, idempotency_key, source_network_id, expected_sender, deposit_address, expected_mec_base_units, payout_recipient, locked_usdt_base_units, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_MEC', ?, ?) ON CONFLICT(idempotency_key) DO NOTHING"
+    ).bind(input.orderId, input.idempotencyKey, CHAIN_ID, input.expectedSender,
+      depositAddress, String(input.expectedMecBaseUnits), input.payoutRecipient,
+      String(input.lockedUsdtBaseUnits), now, now).run();
+    if (Number(result.meta?.changes ?? 0) !== 1) {
+      return json({ error: "order_claim_conflict" }, 409);
+    }
+  } catch {
+    return json({ error: "order_id_conflict" }, 409);
+  }
+  return json({
+    orderId: input.orderId, status: "AWAITING_MEC", sourceNetwork: CHAIN_ID,
+    depositAddress, expectedMecBaseUnits: String(input.expectedMecBaseUnits),
+    lockedUsdtBaseUnits: String(input.lockedUsdtBaseUnits),
+    denom: "umec", usdtDecimals: USDT_DECIMALS,
+    note: "ME Testnet only. Send only the exact test amount from the registered sender."
+  }, 201);
+}
+
+async function deliverPayoutIntent(order, evidence, env) {
+  const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
+  const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
+  if (typeof endpoint !== "string" || !endpoint.startsWith("https://") ||
+      typeof secret !== "string" || secret.length < 32) {
+    return { queued: false, reason: "payout_intent_service_not_configured" };
+  }
+
+  const body = JSON.stringify({
+    orderId: order.order_id,
+    sourceNetworkId: CHAIN_ID,
+    sourceTxHash: evidence.txHash,
+    sourceSender: evidence.sender,
+    sourceDepositAddress: evidence.recipient,
+    sourceAmountBaseUnits: evidence.amountBaseUnits,
+    sourceHeight: evidence.height,
+    recipient: order.payout_recipient,
+    amountBaseUnits: order.locked_usdt_base_units
+  });
+  const headers = await signMecPayoutIntent({ body, secret });
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST", headers, body, redirect: "manual",
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) return { queued: false, reason: "payout_intent_service_http_error" };
+    const result = await response.json();
+    if (result?.status !== "QUEUED" || result?.orderId !== order.order_id) {
+      return { queued: false, reason: "payout_intent_service_response_invalid" };
+    }
+    return { queued: true, result };
+  } catch {
+    return { queued: false, reason: "payout_intent_service_unavailable" };
+  }
+}
+
+async function verifyOrderDeposit(request, env, orderId) {
+  let input;
+  try { input = await readJson(request, 2048); }
+  catch { return json({ error: "invalid_json" }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some((key) => key !== "txHash") ||
+      typeof input.txHash !== "string" || !HASH.test(input.txHash)) {
+    return json({ error: "invalid_transaction_hash" }, 400);
+  }
+
+  const order = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
+  if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  if (order.status === "REVIEW") return json({ orderId, status: "REVIEW", error: "order_requires_manual_review" }, 409);
+  if (order.source_tx_hash && order.source_tx_hash.toUpperCase() !== input.txHash.toUpperCase()) {
+    return json({ error: "order_already_bound_to_another_transaction" }, 409);
+  }
+  if (order.status === "PAYOUT_QUEUED") {
+    return json({ orderId, status: order.status, sourceTxHash: order.source_tx_hash, payoutIntentStatus: "QUEUED" });
+  }
+
+  let evidence;
+  try {
+    evidence = await verifyMeTestnetBankSend({
+      txHash: input.txHash,
+      expectedSender: order.expected_sender,
+      expectedRecipient: order.deposit_address,
+      expectedAmountBaseUnits: order.expected_mec_base_units,
+      minConfirmations: Number(env.ME_TESTNET_MIN_CONFIRMATIONS || 3)
+    });
+  } catch (error) {
+    const code = String(error?.message || "me_testnet_verification_failed");
+    const status = code === "me_testnet_transaction_not_found" || code === "me_testnet_transaction_not_finalized" ? 409 : 422;
+    return json({ orderId, status: "AWAITING_MEC", error: code }, status);
+  }
+
+  const now = new Date().toISOString();
+  const evidenceJson = JSON.stringify(evidence);
+  const saved = await env.DB.prepare(
+    "UPDATE me_testnet_orders SET status = 'MEC_VERIFIED', source_tx_hash = ?, verified_mec_base_units = ?, source_height = ?, source_evidence_json = ?, updated_at = ? WHERE order_id = ? AND status IN ('AWAITING_MEC', 'MEC_VERIFIED') AND (source_tx_hash IS NULL OR source_tx_hash = ?)"
+  ).bind(evidence.txHash, evidence.amountBaseUnits, evidence.height, evidenceJson, now, orderId, evidence.txHash).run();
+  if (Number(saved.meta?.changes ?? 0) !== 1) {
+    const latest = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
+    if (!latest || latest.source_tx_hash?.toUpperCase() !== evidence.txHash.toUpperCase()) {
+      return json({ error: "order_verification_state_conflict" }, 409);
+    }
+  }
+
+  const latestOrder = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
+  const delivery = await deliverPayoutIntent(latestOrder, evidence, env);
+  if (!delivery.queued) {
+    return json({
+      orderId, status: "MEC_VERIFIED", sourceNetwork: CHAIN_ID,
+      sourceTxHash: evidence.txHash, verifiedMecBaseUnits: evidence.amountBaseUnits,
+      payoutIntentStatus: "PENDING_DELIVERY", note: delivery.reason
+    }, 202);
+  }
+
+  await env.DB.prepare(
+    "UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED', payout_intent_status = 'QUEUED', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED'"
+  ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
+  return json({
+    orderId, status: "PAYOUT_QUEUED", sourceNetwork: CHAIN_ID,
+    sourceTxHash: evidence.txHash, verifiedMecBaseUnits: evidence.amountBaseUnits,
+    payoutIntentStatus: "QUEUED",
+    note: "Payout intent is queued for review only. No BSC transaction is signed or broadcast."
+  }, 202);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      return json({
+        service: "ME Hub Testnet order gateway",
+        network: CHAIN_ID,
+        mode: "testnet-only",
+        payoutBroadcastEnabled: false
+      });
+    }
+    if (!url.pathname.startsWith("/admin/me-testnet/orders")) return json({ error: "not_found" }, 404);
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "testnet_database_not_configured" }, 503);
+
+    if (url.pathname === "/admin/me-testnet/orders") {
+      return createOrder(request, env);
+    }
+    const match = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/verify$/.exec(url.pathname);
+    if (match) return verifyOrderDeposit(request, env, match[1]);
+    return json({ error: "not_found" }, 404);
+  }
+};
