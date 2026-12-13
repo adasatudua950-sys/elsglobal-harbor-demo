@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "verify:testnet-rpc": "node scripts/verify-testnet-rpc.js"
+    "verify:testnet-rpc": "node scripts/verify-testnet-rpc.js",
+    "verify:me-testnet": "node scripts/verify-me-testnet-rpc.js"
   },
   "dependencies": {
     "ethers": "^6.15.0"
