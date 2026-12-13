@@ -7,6 +7,7 @@ const meGatewayConfig = await readFile(new URL("../wrangler.me-testnet.toml", im
 const meGatewaySource = await readFile(new URL("../src/testnet/me-order-gateway.js", import.meta.url), "utf8");
 const mePayoutAuthSource = await readFile(new URL("../src/testnet/mec-payout-auth.js", import.meta.url), "utf8");
 const meTestnetMigration = await readFile(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
+const meTestnetActiveOrderMigration = await readFile(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
 const exampleConfig = await readFile(new URL("../wrangler.testnet.example.toml", import.meta.url), "utf8");
 const source = await readFile(new URL("../src/testnet/index.js", import.meta.url), "utf8");
 const migration = await readFile(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
@@ -186,4 +187,7 @@ test("service-to-service intent inbox is HMAC-authenticated, replay-protected, a
   assert.match(meTestnetMigration, /CREATE TABLE IF NOT EXISTS me_testnet_service_nonces/);
   assert.match(meTestnetMigration, /source_tx_hash TEXT NOT NULL UNIQUE/);
   assert.match(meTestnetMigration, /idx_one_active_me_testnet_order_per_sender/);
+  assert.match(meTestnetActiveOrderMigration, /DROP INDEX IF EXISTS idx_one_active_me_testnet_order_per_sender/);
+  assert.match(meTestnetActiveOrderMigration, /'PAYOUT_QUEUED'/);
+  assert.match(meGatewaySource, /status IN \('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW'\)/);
 });
