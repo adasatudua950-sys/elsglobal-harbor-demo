@@ -129,17 +129,22 @@ test("ambiguous submitted result remains REVIEW and blocks another payout", () =
   );
 });
 
-test("transaction hash cannot be bound to two payout requests", () => {
+test("transaction hash cannot be reused by a different payout request", () => {
   const sim = new TestnetPayoutOrchestratorSimulation();
   sim.createOrGet(intent);
   sim.markSigned(intent.payload.requestId, txHash);
+  sim.markSubmitted(intent.payload.requestId, txHash);
+  sim.confirm(intent.payload.requestId, receipt());
   const other = {
     ...intent,
     payload: { ...intent.payload, requestId: "mec-order-ORD-SIM-1002" },
     evidence: { ...intent.evidence, sourceOrderId: "ORD-SIM-1002" }
   };
-  // The global unresolved lock must be cleared only by a terminal decision.
-  sim.markPreBroadcastFailure(intent.payload.requestId); // rejected after signing
+  sim.createOrGet(other);
+  assert.throws(
+    () => sim.markSigned(other.payload.requestId, txHash),
+    /transaction_hash_already_used/
+  );
 });
 
 test("confirmation requires matching chain, token, transaction, recipient, amount, and finality", () => {
