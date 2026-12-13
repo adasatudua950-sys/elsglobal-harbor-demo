@@ -2,6 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
 
+const DIAGNOSTICS_TOKEN = "Q".repeat(40);
+function diagnosticsRequest() {
+  return new Request("https://worker.example/v1/admin/diagnostics", {
+    headers: { authorization: `Bearer ${DIAGNOSTICS_TOKEN}` }
+  });
+}
+async function fetchWorker(request, env = {}) {
+  return worker.fetch(request, { ...env, HEALTH_DIAGNOSTICS_TOKEN: DIAGNOSTICS_TOKEN });
+}
+
 test("health endpoint is read-only and reports D1 readiness without enabling execution", async () => {
   const db = {
     prepare(sql) {
@@ -50,7 +60,7 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
       throw new Error("Unexpected D1 query");
     }
   };
-  const response = await worker.fetch(new Request("https://worker.example/health"), { DB: db });
+  const response = await fetchWorker(diagnosticsRequest(), { DB: db });
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.state, "d1_ready_execution_disabled");
@@ -63,19 +73,19 @@ test("health endpoint is read-only and reports D1 readiness without enabling exe
 });
 
 test("unknown routes return JSON 404", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/not-a-route"), {});
+  const response = await fetchWorker(new Request("https://worker.example/not-a-route"), {});
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: "not_found" });
 });
 
 test("preflight request returns CORS headers", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/v1/orders", { method: "OPTIONS" }), {});
+  const response = await fetchWorker(new Request("https://worker.example/v1/orders", { method: "OPTIONS" }), {});
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
 });
 
 test("health endpoint checks official ME Hub HTTPS node identity without enabling execution", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/health"), {
+  const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async (url) => {
@@ -95,7 +105,7 @@ test("health endpoint checks official ME Hub HTTPS node identity without enablin
 });
 
 test("health endpoint fails closed when ME Hub reports a different network", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/health"), {
+  const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async () => ({
@@ -111,7 +121,7 @@ test("health endpoint fails closed when ME Hub reports a different network", asy
 });
 
 test("health endpoint clearly identifies the selected Binance-Peg BEP-20 payout asset", async () => {
-  const response = await worker.fetch(new Request("https://worker.example/health"), {
+  const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
     ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
     ME_MAINNET_FETCH: async () => ({
@@ -132,7 +142,7 @@ test("health endpoint clearly identifies the selected Binance-Peg BEP-20 payout 
 test("health endpoint inspects pinned BSC token and treasury read-only when RPC is configured", async () => {
   const word = (n) => BigInt(n).toString(16).padStart(64, "0");
   const symbol = "0x" + word(32) + word(4) + "55534454".padEnd(64, "0");
-  const response = await worker.fetch(new Request("https://worker.example/health"), {
+  const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
     BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: async (_url, options) => {
