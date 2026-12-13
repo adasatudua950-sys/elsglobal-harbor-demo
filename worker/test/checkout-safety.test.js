@@ -17,7 +17,7 @@ test("staging checkout never displays or copies the real ME Mainnet deposit addr
 
 test("browser checkout never stores a payout-enabled flag from the server response", () => {
   assert.match(checkout, /JSON\.stringify\(\{ order, payoutEnabled: false \}\)/);
-  assert.doesNotMatch(checkout, /payoutEnabled: payload\.payoutEnabled/);
+  assert.doesNotMatch(checkout, /,\s*payoutEnabled:\s*payload\.payoutEnabled/);
 });
 
 const stagingConfigPath = new URL("../wrangler.staging.toml", import.meta.url);
