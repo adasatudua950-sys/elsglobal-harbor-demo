@@ -239,3 +239,18 @@ test("ME source transfer hashes cannot be replayed against a different order", (
     /source_transfer_hash_already_used/
   );
 });
+
+
+test("simulated USDT amount must exactly match locked 18-decimal base units", () => {
+  const sim = new TestnetPayoutOrchestratorSimulation();
+  const mismatchedQuote = { ...intent, payload: { ...intent.payload, amount: "10.08" } };
+  const excessPrecision = { ...intent, payload: { ...intent.payload, amount: "10.0700000000000000001" } };
+  const aboveCap = {
+    ...intent,
+    payload: { ...intent.payload, amount: "100.000000000000000001" },
+    evidence: { ...intent.evidence, lockedUsdtBaseUnits: "100000000000000000001" }
+  };
+  assert.throws(() => sim.createOrGet(mismatchedQuote), /payout_amount_locked_quote_mismatch/);
+  assert.throws(() => sim.createOrGet(excessPrecision), /payout_amount_invalid/);
+  assert.throws(() => sim.createOrGet(aboveCap), /payout_amount_exceeds_testnet_limit/);
+});
