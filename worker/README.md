@@ -5,8 +5,8 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 
 ## Current implementation state
 
-- `GET /health` performs read-only checks of D1, the official ME Hub Mainnet
-  node identity, and (when configured) the pinned BSC token and treasury balance.
+- `GET /health` is a public liveness-only endpoint and returns `{ "status": "ok" }` without D1 or outbound network access.
+- `GET /v1/admin/diagnostics` performs detailed read-only checks of D1, ME Hub Mainnet, and (when configured) the pinned BSC token and treasury balance. It requires the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret.
 - `GET /v1/price` returns the current ElsGlobal manual MEC/USDT reference price.
   The price schedule advances by US$0.01 at 00:00 UTC and is stored in D1.
 - `POST /v1/orders` now creates a **quote-only order** behind the
@@ -153,12 +153,28 @@ Production migration plan must be reviewed and explicitly approved.
 
 ## Deployment and tests
 
-The current Cloudflare Workers Builds configuration is intended to watch
-branch `feature/manual-metamask-payout`, with root directory `worker` and
-deploy command `npx wrangler deploy`. Confirm the actual Cloudflare dashboard
-settings before deployment. A successful GitHub Actions run does not prove
-Cloudflare deployment. Confirm the Cloudflare build and then run the deployed
-read-only `/health` endpoint.
+The Cloudflare Workers Builds configuration currently observed in Build History is
+**not safe to use for this MEC-USDT Worker**: it runs
+`npx wrangler deploy --config worker/wrangler.testnet.example.toml`, whose
+configuration names the unrelated `elsglobal-bsc-testnet-payout` Worker. The
+connected Cloudflare service expects `elsglobal-harbor-demo` and Wrangler
+warns that it will override the configured Worker name. That can direct the
+wrong Testnet example code at the connected service. The same build also fails
+to resolve `ethers` from the Testnet example source; this is separate from the
+MEC-USDT staging Worker, whose `worker/package.json` has no runtime dependency
+on `ethers`.
+
+**Do not rerun or repair that build by changing the Worker name.** Do not use
+the Testnet example config to deploy MEC-USDT code, and do not point the
+MEC-USDT staging config at `elsglobal-harbor-demo`. First create/confirm a
+dedicated Cloudflare service named `elsglobal-mec-usdt-staging`, then configure
+its build root and deploy command to use `worker/wrangler.staging.toml` only.
+The dedicated staging workflow in `.github/workflows/deploy-mec-usdt-staging.yml`
+remains manual-dispatch-only, validates the staging D1 ID, performs a dry run,
+and applies no migrations. A successful GitHub Actions test run does not prove
+deployment. After an explicitly approved staging deployment, check the
+read-only `/health` endpoint. Never treat the unrelated Testnet example build
+as evidence of MEC-USDT deployment.
 
 The isolated Node.js test suite covers order arithmetic, server-priced order
 creation, idempotent replay retaining the first locked quote, ME Mainnet
@@ -170,3 +186,16 @@ secrets, wallet signing, or real token transfers.
 
 All changes remain confined to `worker/`. Existing storefront, PPOB logic, and
 report layouts are not modified.
+
+
+## Private diagnostics access
+
+The public `/health` route is intentionally limited to a static liveness response.
+Detailed readiness checks are available only at `GET /v1/admin/diagnostics`,
+protected by the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret (minimum
+32 characters). Do not put this token in HTML, browser JavaScript, storefront
+configuration, or Git. The diagnostics route does not grant permissive CORS and
+checks authorization before D1 or outbound network access. Query flags such as
+`probe_outbound` and `probe_me_tx` are honored only after successful
+authentication. Configure the secret only in the Cloudflare Worker secret
+store; never paste its value into chat or commit it.
