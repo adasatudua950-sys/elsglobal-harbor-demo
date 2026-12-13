@@ -466,6 +466,30 @@ async function createPayout(request, env, provider) {
       explorerUrl: explorerTx(current.tx_hash), error: "broadcast_or_confirmation_pending" }, 202);
   }
 }
+async function readTextLimited(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("invalid_request_body");
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new RangeError("request_too_large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function receiveMecTestnetPayoutIntent(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB || typeof env.DB.prepare !== "function") {
@@ -477,11 +501,10 @@ async function receiveMecTestnetPayoutIntent(request, env) {
   }
 
   let rawBody;
-  try {
-    rawBody = await request.text();
-    if (rawBody.length > 8192) return json({ error: "request_too_large" }, 413);
-  } catch {
-    return json({ error: "invalid_request_body" }, 400);
+  try { rawBody = await readTextLimited(request, 8192); }
+  catch (error) {
+    return json({ error: error instanceof RangeError ? "request_too_large" : "invalid_request_body" },
+      error instanceof RangeError ? 413 : 400);
   }
   const auth = await verifyMecPayoutIntentSignature({
     body: rawBody,
