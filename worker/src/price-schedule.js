@@ -1,6 +1,11 @@
 // Manual ElsGlobal MEC/USDT reference-price schedule.
 // Prices are integer cents and schedule boundaries are UTC. No floating-point arithmetic.
 const DAY_MS = 86_400_000;
+// Keep each D1 batch well below the platform statement limit (one settings UPDATE + history rows).
+const MAX_DAILY_INCREMENTS_PER_BATCH = 50;
+// Bound work per request. If more catch-up remains, fail closed; the next request resumes from the
+// last committed UTC boundary instead of quoting a stale price or building an unbounded batch.
+const MAX_CATCH_UP_BATCHES_PER_CALL = 5;
 
 function validCents(value) {
   if (!Number.isSafeInteger(value) || value <= 0) throw new TypeError("priceCents must be a positive safe integer");
@@ -34,7 +39,8 @@ export function calculateDailyPriceRollForward(settings, now = new Date()) {
   if (current.getTime() < nextChange.getTime()) {
     return { changed: false, priceCents, nextChangeAt: nextChange.toISOString(), increments: [] };
   }
-  const steps = Math.floor((current.getTime() - nextChange.getTime()) / DAY_MS) + 1;
+  const dueSteps = Math.floor((current.getTime() - nextChange.getTime()) / DAY_MS) + 1;
+  const steps = Math.min(dueSteps, MAX_DAILY_INCREMENTS_PER_BATCH);
   const newPrice = validCents(priceCents + steps);
   const increments = Array.from({ length: steps }, (_, index) => ({
     priceCents: priceCents + index + 1,
@@ -60,59 +66,76 @@ export function calculateManualPriceChange(priceCentsInput, now = new Date()) {
   };
 }
 
-/** Read and atomically roll forward due daily increases. CAS plus D1 batch prevents double increments. */
+/** Read and atomically roll forward due daily increases in bounded, resumable D1 batches. */
 export async function getCurrentPrice(db, now = new Date()) {
   requireDb(db);
   const current = validDate(now, "now");
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const settings = await db.prepare("SELECT id, price_cents, next_change_at, version FROM mec_usdt_price_settings WHERE id = 1").first();
-    if (!settings) throw new Error("MEC_USDT_PRICE_NOT_INITIALIZED");
-    const plan = calculateDailyPriceRollForward(settings, current);
-    if (!plan.changed) return {
-      priceCents: plan.priceCents,
-      priceUsd: formatUsdCents(plan.priceCents),
-      nextChangeAt: plan.nextChangeAt,
-      version: Number(settings.version)
-    };
+  let lastCommitted = null;
 
-    const oldVersion = Number(settings.version);
-    const newVersion = oldVersion + plan.increments.length;
-    const recordedAt = current.toISOString();
-    const statements = [
-      db.prepare(`UPDATE mec_usdt_price_settings
-        SET price_cents = ?, next_change_at = ?, version = ?, updated_at = ?
-        WHERE id = 1 AND version = ?`).bind(
-          plan.priceCents, plan.nextChangeAt, newVersion, recordedAt, oldVersion
-        ),
-      ...plan.increments.map((item, index) => db.prepare(`INSERT INTO mec_usdt_price_history
-        (event_key, price_cents, change_type, effective_at, recorded_at, note)
-        SELECT ?, ?, ?, ?, ?, ?
-        WHERE EXISTS (
-          SELECT 1 FROM mec_usdt_price_settings
-          WHERE id = 1 AND version = ? AND price_cents = ? AND next_change_at = ?
-        )`).bind(
-          `daily:${oldVersion}:${newVersion}:${index + 1}`,
-          item.priceCents, item.changeType, item.effectiveAt, recordedAt,
-          "Kenaikan otomatis US$0.01 pada 00:00 UTC",
-          newVersion, plan.priceCents, plan.nextChangeAt
-        ))
-    ];
-    try {
-      const results = await db.batch(statements);
-      if (Number(results[0]?.meta?.changes ?? 0) === 1) {
+  for (let batchIndex = 0; batchIndex < MAX_CATCH_UP_BATCHES_PER_CALL; batchIndex++) {
+    let committed = false;
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const settings = await db.prepare("SELECT id, price_cents, next_change_at, version FROM mec_usdt_price_settings WHERE id = 1").first();
+      if (!settings) throw new Error("MEC_USDT_PRICE_NOT_INITIALIZED");
+      const plan = calculateDailyPriceRollForward(settings, current);
+      if (!plan.changed) {
         return {
           priceCents: plan.priceCents,
           priceUsd: formatUsdCents(plan.priceCents),
           nextChangeAt: plan.nextChangeAt,
-          version: newVersion
+          version: Number(settings.version)
         };
       }
-    } catch (error) {
-      // Another request may have won the same compare-and-swap; re-read and retry.
-      if (attempt === 4) throw error;
+
+      const oldVersion = Number(settings.version);
+      const newVersion = oldVersion + plan.increments.length;
+      const recordedAt = current.toISOString();
+      const statements = [
+        db.prepare(`UPDATE mec_usdt_price_settings
+          SET price_cents = ?, next_change_at = ?, version = ?, updated_at = ?
+          WHERE id = 1 AND version = ?`).bind(
+            plan.priceCents, plan.nextChangeAt, newVersion, recordedAt, oldVersion
+          ),
+        ...plan.increments.map((item, index) => db.prepare(`INSERT INTO mec_usdt_price_history
+          (event_key, price_cents, change_type, effective_at, recorded_at, note)
+          SELECT ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (
+            SELECT 1 FROM mec_usdt_price_settings
+            WHERE id = 1 AND version = ? AND price_cents = ? AND next_change_at = ?
+          )`).bind(
+            `daily:${oldVersion}:${newVersion}:${index + 1}`,
+            item.priceCents, item.changeType, item.effectiveAt, recordedAt,
+            "Kenaikan otomatis US$0.01 pada 00:00 UTC",
+            newVersion, plan.priceCents, plan.nextChangeAt
+          ))
+      ];
+
+      try {
+        const results = await db.batch(statements);
+        if (Number(results[0]?.meta?.changes ?? 0) === 1) {
+          lastCommitted = {
+            priceCents: plan.priceCents,
+            priceUsd: formatUsdCents(plan.priceCents),
+            nextChangeAt: plan.nextChangeAt,
+            version: newVersion
+          };
+          committed = true;
+          break;
+        }
+      } catch (error) {
+        // Another request may have won the same compare-and-swap; re-read and retry.
+        if (attempt === 4) throw error;
+      }
     }
+
+    if (!committed) throw new Error("MEC_USDT_PRICE_UPDATE_CONTENTION");
+    // If the last committed chunk reached the current time, it is safe to return this quote.
+    if (new Date(lastCommitted.nextChangeAt).getTime() > current.getTime()) return lastCommitted;
   }
-  throw new Error("MEC_USDT_PRICE_UPDATE_CONTENTION");
+
+  // Progress is committed in bounded chunks, but do not return an out-of-date quote.
+  throw new Error("MEC_USDT_PRICE_CATCH_UP_INCOMPLETE");
 }
 
 /** Admin correction is immediate and resets the next automatic increase to next UTC midnight. */
