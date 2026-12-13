@@ -71,6 +71,20 @@ required MEC amount, exact USDT amount in 18-decimal base units, and the
 official ME Mainnet deposit address. A successful response is an order quote,
 not confirmation that MEC has been received or that USDT will be paid.
 
+## Browser checkout gateway (not yet production-ready)
+
+The browser-facing routes are deliberately separate from the private order API:
+
+- `POST /v1/public/orders` creates a quote after an exact allowlisted Origin check and Cloudflare Turnstile verification with action `create_order`.
+- `POST /v1/public/orders/{orderId}/verify-mec` checks Turnstile with action `verify_mec`, then forwards the request to the private verification route.
+- The gateway removes `turnstileToken` before forwarding and adds the corresponding server-side `ORDER_CREATE_TOKEN` or `ORDER_VERIFY_TOKEN`. Never place either private token in browser code.
+- Browser requests must include the matching Turnstile token in `turnstileToken`. The Turnstile widget/site key must be configured for the exact storefront hostname and use the matching action name.
+- Configure `TURNSTILE_SECRET_KEY`, `ORDER_CREATE_TOKEN`, and `ORDER_VERIFY_TOKEN` as Cloudflare Worker secrets, not in `[vars]`, HTML, JavaScript, or Git. The gateway fails closed with HTTP 503 until these secrets are present.
+- The current Worker and Preview configuration allowlists only `https://elsglobal.my.id`. This is a configuration value, not confirmation that this is the live ElsGlobal checkout hostname. Before connecting the storefront, confirm the actual checkout origin and update both the Worker and Preview allowlists deliberately. Do not add broad wildcards or allow arbitrary origins.
+- The public gateway does not enable live MEC verification by itself. Keep `LIVE_VERIFICATION_ENABLED` unset or false until the live verification integration has been reviewed and approved.
+
+No browser checkout or live payment should be treated as operational until the exact storefront origin, Turnstile widget, Worker secrets, and deployed Worker version have all been configured and tested in staging.
+
 ## Networks and wallet details
 
 - ME Mainnet REST: `https://hub-api.me-network.me`
