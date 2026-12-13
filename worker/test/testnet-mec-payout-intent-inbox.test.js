@@ -177,7 +177,22 @@ test("rejects replayed nonces and makes a new-nonce identical retry idempotent",
   assert.equal(db.intents.size, 1);
 });
 
-test("prunes nonce records older than 24 hours while retaining recent replay protection", async () => {\n  const db = fakeDb();\n  seedOrder(db);\n  db.nonces.add("9".repeat(32));\n  db.nonceTimes.set("9".repeat(32), new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString());\n  db.nonces.add("8".repeat(32));\n  db.nonceTimes.set("8".repeat(32), new Date(Date.now() - 60 * 60 * 1000).toISOString());\n\n  const response = await worker.fetch(await signedRequest(body, { nonce: "7".repeat(32) }), env(db));\n  assert.equal(response.status, 202);\n  assert.equal(db.nonces.has("9".repeat(32)), false, "expired nonce record is pruned");\n  assert.equal(db.nonces.has("8".repeat(32)), true, "recent nonce record remains protected");\n  assert.equal(db.nonces.has("7".repeat(32)), true, "current nonce is retained");\n});\n\ntest("rejects changed payout payload for an already-queued order", async () => {
+test("prunes nonce records older than 24 hours while retaining recent replay protection", async () => {
+  const db = fakeDb();
+  seedOrder(db);
+  db.nonces.add("9".repeat(32));
+  db.nonceTimes.set("9".repeat(32), new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString());
+  db.nonces.add("8".repeat(32));
+  db.nonceTimes.set("8".repeat(32), new Date(Date.now() - 60 * 60 * 1000).toISOString());
+
+  const response = await worker.fetch(await signedRequest(body, { nonce: "7".repeat(32) }), env(db));
+  assert.equal(response.status, 202);
+  assert.equal(db.nonces.has("9".repeat(32)), false, "expired nonce record is pruned");
+  assert.equal(db.nonces.has("8".repeat(32)), true, "recent nonce record remains protected");
+  assert.equal(db.nonces.has("7".repeat(32)), true, "current nonce is retained");
+});
+
+test("rejects changed payout payload for an already-queued order", async () => {
   const db = fakeDb();
   seedOrder(db);
   await worker.fetch(await signedRequest(body, { nonce: "d".repeat(32) }), env(db));
