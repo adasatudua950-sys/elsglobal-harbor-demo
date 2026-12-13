@@ -231,3 +231,23 @@ test("rejects signed intents without a matching server-side verified source orde
   assert.equal((await unverified.json()).error, "mec_payout_intent_does_not_match_immutable_order");
   assert.equal(db.intents.size, 0);
 });
+
+test("rejects numeric JSON encodings for base-unit amounts and source height", async () => {
+  const db = fakeDb();
+  seedOrder(db);
+  const cases = [
+    { ...body, sourceAmountBaseUnits: 1040000 },
+    { ...body, sourceHeight: 100 },
+    { ...body, amountBaseUnits: 1000000000000000000 }
+  ];
+  for (let index = 0; index < cases.length; index += 1) {
+    const nonce = (index + 5).toString(16).padStart(32, "0");
+    const response = await worker.fetch(
+      await signedRequest(cases[index], { nonce }),
+      env(db)
+    );
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "invalid_mec_payout_intent");
+  }
+  assert.equal(db.intents.size, 0);
+});
