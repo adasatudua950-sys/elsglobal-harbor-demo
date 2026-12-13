@@ -9,7 +9,6 @@ const MAX_USDT_BASE_UNITS = 100n * 10n ** 18n;
 const ORDER_ID = /^[A-Za-z0-9_-]{1,80}$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,100}$/;
 const HASH = /^[A-Fa-f0-9]{64}$/;
-const EVM_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
