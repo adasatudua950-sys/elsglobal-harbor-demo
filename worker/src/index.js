@@ -101,7 +101,7 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
         const payload = JSON.parse(responseText);
         if (Array.isArray(payload?.["error-codes"])) {
           errorCodes = payload["error-codes"]
-            .filter((code) => typeof code === "string" && /^[a-z0-9_]{1,64}$/.test(code))
+            .filter((code) => typeof code === "string" && /^[a-z0-9_-]{1,64}$/.test(code))
             .slice(0, 8);
         }
       } catch {
