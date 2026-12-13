@@ -26,7 +26,14 @@ function fingerprint(intent) {
       !EVM_ADDRESS.test(payload.recipient || "") ||
       typeof payload.amount !== "string" ||
       !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(payload.amount) ||
+      !/[1-9]/.test(payload.amount) ||
       typeof evidence.sourceOrderId !== "string" ||
+      evidence.sourceNetwork !== "me-chain" ||
+      !/^[1-9][0-9]*$/.test(String(evidence.verifiedMecBaseUnits || "")) ||
+      !/^[1-9][0-9]*$/.test(String(evidence.lockedUsdtBaseUnits || "")) ||
+      intent.destination?.chainId !== TESTNET_CHAIN_ID ||
+      intent.destination?.tokenSymbol !== "USDT" ||
+      intent.destination?.simulationOnly !== true ||
       !Array.isArray(evidence.sourceTransferHashes) ||
       evidence.sourceTransferHashes.length === 0 ||
       evidence.sourceTransferHashes.some((hash) => !/^[A-Fa-f0-9]{64}$/.test(hash))) {
