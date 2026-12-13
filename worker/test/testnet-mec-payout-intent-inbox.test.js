@@ -100,7 +100,7 @@ function env(db, overrides = {}) {
 async function signedRequest(payload = body, { nonce = "a".repeat(32), signatureOverride } = {}) {
   const raw = JSON.stringify(payload);
   const timestamp = String(Date.now());
-  const headers = await signMecPayoutIntent({ body: raw, secret, timestamp, nonce });
+  const headers = { ...(await signMecPayoutIntent({ body: raw, secret, timestamp, nonce })) };
   if (signatureOverride) headers["x-els-signature"] = signatureOverride;
   return new Request("https://worker.test/internal/testnet/mec-payout-intents", {
     method: "POST", headers, body: raw
