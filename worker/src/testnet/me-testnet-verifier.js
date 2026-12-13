@@ -1,8 +1,8 @@
 // Read-only ME Hub Testnet bank-send verifier.
 import { isValidMeBech32Address } from "../me-address.js";
-// This module is intentionally not wired to either deployed Worker.
-// It only queries the published ME Testnet REST/RPC endpoints; it never signs,
-// broadcasts, submits, or persists transactions.
+// Shared read-only verifier used by the isolated ME Testnet order gateway
+// and BSC Testnet intent inbox. It only queries published ME Testnet REST/RPC
+// endpoints; it never signs, broadcasts, submits, or persists transactions.
 
 export const ME_TESTNET_CHAIN_ID = "mechain_400-1";
 export const ME_TESTNET_DENOM = "umec";
