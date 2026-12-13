@@ -21,8 +21,10 @@ const orderInput = {
 };
 
 class GatewayD1 {
-  orders = new Map();
-  keys = new Map();
+  constructor(orders = new Map()) {
+    this.orders = orders;
+    this.keys = new Map();
+  }
   prepare(sql) {
     return { bind: (...v) => ({
       first: async () => sql.includes("lower(expected_sender)")
@@ -70,9 +72,12 @@ class GatewayD1 {
 }
 
 class PayoutD1 {
-  nonces = new Set();
-  intents = new Map();
-  hashes = new Set();
+  constructor(orders = new Map()) {
+    this.orders = orders;
+    this.nonces = new Set();
+    this.intents = new Map();
+    this.hashes = new Set();
+  }
   prepare(sql) {
     return { bind: (...v) => ({
       run: async () => {
@@ -93,7 +98,9 @@ class PayoutD1 {
         }
         throw new Error("unexpected payout SQL: " + sql);
       },
-      first: async () => this.intents.get(v[0]) || null
+      first: async () => sql.includes("SELECT * FROM me_testnet_orders")
+        ? this.orders.get(v[0]) || null
+        : this.intents.get(v[0]) || null
     })};
   }
 }
@@ -118,8 +125,9 @@ function meFetch(url) {
 }
 
 test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent; no payout is signed", async () => {
-  const gatewayDb = new GatewayD1();
-  const payoutDb = new PayoutD1();
+  const sharedOrders = new Map();
+  const gatewayDb = new GatewayD1(sharedOrders);
+  const payoutDb = new PayoutD1(sharedOrders);
   const payoutEnv = {
     DB: payoutDb,
     ME_TESTNET_PAYOUT_HMAC_SECRET: secret,
