@@ -85,8 +85,6 @@ The browser-facing routes are deliberately separate from the private order API:
 
 No browser checkout or live payment should be treated as operational until the exact storefront origin, Turnstile widget, Worker secrets, and deployed Worker version have all been configured and tested in staging.
 
-The current browser bridge creates a quote-only order but does not collect or submit an order-specific ME TxHash. It intentionally does not display or copy the real ME Mainnet deposit address, and it does not enable transfer verification. Do not send MEC or USDT from this staging page. The order-specific verification UI must remain blocked until the checkout origin and Turnstile hostname are confirmed and the staging verification path is deliberately prepared; keep `LIVE_VERIFICATION_ENABLED=false` meanwhile.
-
 ## Networks and wallet details
 
 - ME Mainnet REST: `https://hub-api.me-network.me`
