@@ -93,13 +93,29 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
       body: form.toString(), redirect: "manual", signal: AbortSignal.timeout(8_000)
     });
-    if (!response.ok) return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+    if (!response.ok) {
+      // Diagnostic metadata only: never log the secret, challenge token, or response body.
+      console.warn("turnstile_siteverify_http_error", {
+        status: response.status,
+        action: expectedAction,
+        rayId: request.headers.get("cf-ray") || "unavailable"
+      });
+      return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+    }
     const result = await response.json();
     if (result?.success !== true || result.hostname !== new URL(origin).hostname || result.action !== expectedAction) {
       return { ok: false, status: 403, error: "turnstile_verification_failed" };
     }
     return { ok: true };
-  } catch { return { ok: false, status: 503, error: "turnstile_verification_unavailable" }; }
+  } catch (error) {
+    // Log only the exception class and request correlation ID, never error text or credentials.
+    console.error("turnstile_siteverify_fetch_error", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      action: expectedAction,
+      rayId: request.headers.get("cf-ray") || "unavailable"
+    });
+    return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
+  }
 }
 function isPublicGatewayPath(pathname) {
   return pathname === "/v1/public/orders" || /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname);
