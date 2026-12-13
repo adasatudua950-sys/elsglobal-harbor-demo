@@ -18,7 +18,7 @@ ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
 ME_BLOCK_SCAN_ENABLED = "false"
 ME_BLOCK_SCAN_MAX_BLOCKS = "10"
 LIVE_VERIFICATION_ENABLED = "false"
-PUBLIC_APP_ORIGINS = ""
+PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 
 # No cron triggers, no Production routes, no wallet or API secrets.

@@ -7,7 +7,6 @@
 
   const API_BASE = "https://elsglobal-mec-usdt-staging.ekaslhantue.workers.dev";
   const TURNSTILE_SITEKEY = "0x4AAAAAAGpTZ6E6l8iyPIq7";
-  const MAINNET_DEPOSIT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
   const INTENT_STORAGE_KEY = "els_mec_escrow_intent_v1";
   const ORDER_STORAGE_KEY = "els_mec_escrow_order_v1";
 
@@ -42,23 +41,17 @@
       '<div class="summary-row"><span>Total MEC yang harus dikirim</span><strong id="escrowTotalMec" style="color:#6ee7b7"></strong></div>',
       '<div class="summary-row"><span>Kurs terkunci</span><strong id="escrowLockedRate"></strong></div>',
       '<div class="summary-row"><span>Kuotasi USDT</span><strong id="escrowLockedUsdt"></strong></div>',
-      '<div class="field" style="margin-top:10px">',
-      '<label>Alamat deposit MEC Mainnet ElsGlobal</label>',
-      '<div class="addr-row"><code id="escrowDepositAddress" class="addr-code"></code><button type="button" id="escrowCopyDeposit" class="btn-copy">Salin</button></div>',
+      '<div id="escrowQuoteOnlyWarning" class="addr-live-hint" style="margin-top:10px;color:#fcd34d">PENTING: Ini hanya staging untuk menguji kuotasi pesanan. Jangan kirim MEC atau USDT. Alamat deposit dan verifikasi transfer belum tersedia.</div>',
+      '<div id="escrowLiveTransferPanel" style="display:none;margin-top:12px">',
+      '<div class="field"><label>Alamat deposit MEC Mainnet ElsGlobal</label><div class="addr-row"><code id="escrowDepositAddress" class="addr-code"></code><button type="button" id="escrowCopyDeposit" class="btn-copy">Salin</button></div></div>',
+      '<div class="addr-live-hint" style="margin:8px 0;color:#fcd34d">Kirim hanya jumlah MEC yang tertera pada pesanan ini. Pastikan alamat pengirim sama dengan alamat ME yang didaftarkan.</div>',
+      '<div class="field"><label for="escrowMeTxHash">TxHash transfer MEC Mainnet</label><input id="escrowMeTxHash" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 karakter TxHash ME Mainnet"></div>',
+      '<button type="button" id="escrowVerifyMeTx" class="btn-primary" style="margin-top:8px">Verifikasi Transfer MEC</button>',
+      '<div id="escrowReceiptStatus" role="status" aria-live="polite" class="addr-live-hint" style="margin-top:8px"></div>',
       '</div>',
-      '<div class="addr-live-hint" style="margin-top:10px;color:#fcd34d">PENTING: Tahap staging ini hanya menguji pembuatan pesanan. Verifikasi Mainnet dan pembayaran USDT masih NONAKTIF. Jangan kirim MEC asli.</div>',
       '</div>'
     ].join("");
     senderField.insertAdjacentElement("afterend", panel);
-
-    byId("escrowCopyDeposit").addEventListener("click", async function () {
-      try {
-        await navigator.clipboard.writeText(MAINNET_DEPOSIT_ADDRESS);
-        this.textContent = "Tersalin";
-      } catch (_) {
-        this.textContent = "Gagal menyalin";
-      }
-    });
 
     const usdcButton = byId("btnCoinUsdc");
     if (usdcButton) {
@@ -229,21 +222,154 @@
         throw new Error(messages[payload.error] || ("Worker menolak permintaan (" + (payload.error || response.status) + ")."));
       }
       const order = payload.order;
-      if (!order || !order.orderId || !payload.depositAddress) throw new Error("Respons Worker tidak lengkap; pesanan tidak dapat ditampilkan.");
-      sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, depositAddress: payload.depositAddress, payoutEnabled: payload.payoutEnabled === true }));
+      if (!order || !order.orderId) throw new Error("Respons Worker tidak lengkap; pesanan tidak dapat ditampilkan.");
+      const verificationEnabled = payload.verificationEnabled === true &&
+        typeof payload.depositAddress === "string" && /^me1[a-z0-9]{25,85}$/.test(payload.depositAddress);
+      // Persist only the order reference and non-secret verification state.
+      // The deposit address stays in the live response/UI and is never written
+      // to browser storage.
+      sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({
+        order, verificationEnabled, payoutEnabled: false
+      }));
       byId("escrowOrderId").textContent = order.orderId;
       byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
       byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
       byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
       byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
       byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
-      byId("escrowDepositAddress").textContent = payload.depositAddress;
       details.style.display = "block";
-      setStatus("Pesanan staging berhasil dibuat dan kuotasi terkunci. Status pembayaran belum diverifikasi.", false);
+      const livePanel = byId("escrowLiveTransferPanel");
+      const quoteWarning = byId("escrowQuoteOnlyWarning");
+      if (verificationEnabled) {
+        livePanel.style.display = "block";
+        quoteWarning.style.display = "none";
+        byId("escrowDepositAddress").textContent = payload.depositAddress;
+        byId("escrowCopyDeposit").onclick = async function () {
+          try {
+            await navigator.clipboard.writeText(payload.depositAddress);
+            this.textContent = "Tersalin";
+          } catch (_) { this.textContent = "Gagal menyalin"; }
+        };
+      } else {
+        livePanel.style.display = "none";
+        quoteWarning.style.display = "block";
+      }
+      setStatus(verificationEnabled
+        ? "Pesanan dibuat. Periksa kembali alamat dan jumlah sebelum mengirim MEC."
+        : "Pesanan staging berhasil dibuat dan kuotasi terkunci. Verifikasi live belum aktif; jangan kirim MEC atau USDT.", false);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Gagal membuat pesanan.", true);
     } finally {
       if (button) { button.disabled = false; button.textContent = previousLabel || "Buat Pesanan"; }
+    }
+  }
+
+  function restoreSavedOrder() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(ORDER_STORAGE_KEY) || "null"); }
+    catch (_) { saved = null; }
+    const order = saved?.order;
+    if (!order || typeof order.orderId !== "string" ||
+        !/^MEC-[A-Za-z0-9-]{8,80}$/.test(order.orderId) ||
+        !/^\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.feeMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.expectedTotalMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.lockedUsdtBaseUnits || "")) ||
+        typeof order.lockedRate !== "string") return;
+
+    const panel = byId("mecEscrowOrderPanel");
+    const details = byId("escrowOrderDetails");
+    if (!panel || !details) return;
+    panel.style.display = "block";
+    details.style.display = "block";
+    byId("escrowOrderId").textContent = order.orderId;
+    byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
+    byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
+    byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
+    byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
+    byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
+
+    // Never trust a deposit address restored from browser storage. The address
+    // is deliberately hidden after reload; the backend remains authoritative.
+    const livePanel = byId("escrowLiveTransferPanel");
+    const quoteWarning = byId("escrowQuoteOnlyWarning");
+    if (saved.verificationEnabled === true) {
+      livePanel.style.display = "block";
+      const addressField = livePanel.querySelector(".field");
+      const addressHint = livePanel.querySelector(".addr-live-hint");
+      if (addressField) addressField.style.display = "none";
+      if (addressHint) {
+        addressHint.textContent = "Alamat deposit tidak dipulihkan dari penyimpanan browser. Jangan mengirim transfer baru dari halaman yang dimuat ulang.";
+        addressHint.style.display = "block";
+      }
+      quoteWarning.style.display = "none";
+      byId("escrowReceiptStatus").textContent = "Pesanan dipulihkan. Anda dapat mengirim TxHash transfer yang sudah dilakukan untuk diverifikasi; jangan mengirim transfer baru dari halaman ini.";
+    } else {
+      livePanel.style.display = "none";
+      quoteWarning.style.display = "block";
+    }
+    setStatus("Pesanan sebelumnya dipulihkan dari sesi browser. Status pembayaran tetap harus dikonfirmasi oleh Worker.", false);
+  }
+
+  async function verifyEscrowMeTransfer() {
+    const button = byId("escrowVerifyMeTx");
+    const input = byId("escrowMeTxHash");
+    const receiptStatus = byId("escrowReceiptStatus");
+    if (!button || !input || !receiptStatus) return;
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(ORDER_STORAGE_KEY) || "null"); }
+    catch (_) { saved = null; }
+    if (!saved?.order?.orderId || saved.verificationEnabled !== true) {
+      receiptStatus.textContent = "Verifikasi transfer belum diaktifkan untuk pesanan ini. Jangan kirim MEC.";
+      return;
+    }
+    const txHash = input.value.trim();
+    if (!/^[A-Fa-f0-9]{64}$/.test(txHash)) {
+      receiptStatus.textContent = "TxHash ME Mainnet harus terdiri dari 64 karakter heksadesimal.";
+      return;
+    }
+    button.disabled = true;
+    const priorLabel = button.textContent;
+    button.textContent = "Memverifikasi...";
+    receiptStatus.textContent = "Menjalankan pemeriksaan Turnstile dan verifikasi di Worker...";
+    try {
+      const turnstileToken = await getTurnstileToken("verify_mec");
+      const response = await fetch(API_BASE + "/v1/public/orders/" +
+        encodeURIComponent(saved.order.orderId) + "/verify-mec", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ txHash, turnstileToken })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const messages = {
+          live_verification_disabled: "Verifikasi MEC Mainnet belum diaktifkan di Worker. Jangan kirim MEC.",
+          public_gateway_not_configured: "Gateway verifikasi belum dikonfigurasi.",
+          turnstile_verification_failed: "Pemeriksaan keamanan gagal. Muat ulang tantangan dan coba lagi.",
+          me_chain_data_temporarily_unavailable: "Data ME Mainnet belum tersedia. Coba verifikasi kembali nanti.",
+          mec_transfer_not_verified: "Transfer belum dapat diverifikasi. Periksa TxHash, jaringan, alamat pengirim, dan penerima.",
+          order_not_found: "Pesanan tidak ditemukan.",
+          transaction_already_used_or_order_changed: "TxHash sudah digunakan atau status pesanan berubah. Hubungi CS."
+        };
+        throw new Error(messages[payload.error] ||
+          ("Verifikasi ditolak Worker (" + (payload.error || response.status) + ")."));
+      }
+      const statusLabels = {
+        MENUNGGU_PEMBAYARAN: "Belum ada pembayaran yang tercatat.",
+        MENUNGGU_VERIFIKASI: "Transfer tercatat dan menunggu pembayaran berikutnya atau pemeriksaan lanjutan.",
+        JUMLAH_KURANG: "Jumlah MEC masih kurang. Sisa: " + formatBaseUnits(payload.remainingMecBaseUnits || "0", 6, "MEC"),
+        TERVERIFIKASI: "Jumlah MEC telah diverifikasi oleh Worker. Payout USDT tetap manual.",
+        PERLU_PENINJAUAN: "Transfer memerlukan pemeriksaan manual. Jangan kirim transfer tambahan sebelum mendapat arahan."
+      };
+      receiptStatus.textContent = (statusLabels[payload.status] || "Status dari Worker: " + String(payload.status || "tidak diketahui")) +
+        " Total tercatat: " + formatBaseUnits(payload.cumulativeMecBaseUnits || "0", 6, "MEC") +
+        ". Payout otomatis: nonaktif.";
+    } catch (error) {
+      receiptStatus.textContent = error instanceof Error ? error.message : "Verifikasi gagal.";
+    } finally {
+      button.disabled = false;
+      button.textContent = priorLabel;
     }
   }
 
@@ -263,7 +389,10 @@
 
   function init() {
     ensureCheckoutFields();
+    restoreSavedOrder();
     installProcessPaymentBridge();
+    const verifyButton = byId("escrowVerifyMeTx");
+    if (verifyButton) verifyButton.addEventListener("click", verifyEscrowMeTransfer);
     const payButton = byId("payBtn");
     if (payButton) {
       payButton.addEventListener("click", function (event) {

@@ -776,12 +776,18 @@ const worker = {
           ...quote,
           quoteCreatedAt: now
         }, input.idempotencyKey.trim(), now);
+        const verificationEnabled = env.LIVE_VERIFICATION_ENABLED === "true" &&
+          typeof env.ORDER_VERIFY_TOKEN === "string" && env.ORDER_VERIFY_TOKEN.length >= 32 &&
+          typeof env.TURNSTILE_SECRET_KEY === "string" && env.TURNSTILE_SECRET_KEY.length >= 20;
         return json({
           created: result.created,
           idempotentReplay: !result.created,
           currencyPair: "MEC/USDT",
           source: "ELSGLOBAL_MANUAL_REFERENCE",
-          depositAddress: ME_MAINNET_RECEIVE_ADDRESS,
+          // Never reveal the live deposit destination until the matching
+          // order-verification gateway is deliberately enabled and configured.
+          depositAddress: verificationEnabled ? ME_MAINNET_RECEIVE_ADDRESS : null,
+          verificationEnabled,
           order: {
             orderId: result.order.order_id,
             status: result.order.status,

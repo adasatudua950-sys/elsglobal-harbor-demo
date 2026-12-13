@@ -551,7 +551,8 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(firstBody.order.lockedRate, "10.07");
   assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
   assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
-  assert.equal(firstBody.depositAddress, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
+  assert.equal(firstBody.depositAddress, null);
+  assert.equal(firstBody.verificationEnabled, false);
   assert.equal(firstBody.payoutEnabled, false);
 
   currentPrice = 1008;
@@ -1001,4 +1002,55 @@ test("ME block dry-run route refuses to overlap with the live scanner", async ()
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "me_block_scan_dry_run_disabled" });
   assert.equal(touched, false);
+});
+
+
+test("public MEC verification gateway requires verify_mec Turnstile and remains blocked when live verification is disabled", async () => {
+  let d1Touched = false;
+  let chainFetched = false;
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders/ORD-PUBLIC-VERIFY/verify-mec", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({ txHash: "A".repeat(64), turnstileToken: "T".repeat(20) })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async (url, init) => {
+      assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+      assert.match(init.body, /response=/);
+      return { ok: true, json: async () => ({
+        success: true, hostname: "elsglobal.my.id", action: "verify_mec"
+      }) };
+    },
+    ORDER_VERIFY_TOKEN: "V".repeat(40),
+    LIVE_VERIFICATION_ENABLED: "false",
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1 while verification is disabled"); } },
+    ME_MAINNET_FETCH: async () => { chainFetched = true; throw new Error("must not query ME Mainnet"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "live_verification_disabled" });
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+  assert.equal(d1Touched, false);
+  assert.equal(chainFetched, false);
+});
+
+test("public MEC verification gateway rejects a Turnstile token with the wrong action", async () => {
+  let d1Touched = false;
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders/ORD-PUBLIC-VERIFY/verify-mec", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({ txHash: "B".repeat(64), turnstileToken: "T".repeat(20) })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+      success: true, hostname: "elsglobal.my.id", action: "create_order"
+    }) }),
+    ORDER_VERIFY_TOKEN: "V".repeat(40),
+    LIVE_VERIFICATION_ENABLED: "false",
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "turnstile_verification_failed" });
+  assert.equal(d1Touched, false);
 });

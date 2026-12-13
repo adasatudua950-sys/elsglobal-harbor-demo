@@ -80,10 +80,12 @@ The browser-facing routes are deliberately separate from the private order API:
 - The gateway removes `turnstileToken` before forwarding and adds the corresponding server-side `ORDER_CREATE_TOKEN` or `ORDER_VERIFY_TOKEN`. Never place either private token in browser code.
 - Browser requests must include the matching Turnstile token in `turnstileToken`. The Turnstile widget/site key must be configured for the exact storefront hostname and use the matching action name.
 - Configure `TURNSTILE_SECRET_KEY`, `ORDER_CREATE_TOKEN`, and `ORDER_VERIFY_TOKEN` as Cloudflare Worker secrets, not in `[vars]`, HTML, JavaScript, or Git. The gateway fails closed with HTTP 503 until these secrets are present.
-- The current Worker and Preview configuration allowlists only `https://elsglobal.my.id`. This is a configuration value, not confirmation that this is the live ElsGlobal checkout hostname. Before connecting the storefront, confirm the actual checkout origin and update both the Worker and Preview allowlists deliberately. Do not add broad wildcards or allow arbitrary origins.
+- The MEC-USDT checkout origin has been confirmed by the operator as `https://elsglobal.my.id` (separate from the PPOB storefront `https://elsglobal.asia`). The dedicated staging config and existing Worker/Preview allowlists use only this exact origin. Do not add the PPOB domain or broad wildcards to the MEC-USDT gateway.
 - The public gateway does not enable live MEC verification by itself. Keep `LIVE_VERIFICATION_ENABLED` unset or false until the live verification integration has been reviewed and approved.
 
 No browser checkout or live payment should be treated as operational until the exact storefront origin, Turnstile widget, Worker secrets, and deployed Worker version have all been configured and tested in staging.
+
+The current browser bridge creates a quote-only order but does not collect or submit an order-specific ME TxHash. It intentionally does not display or copy the real ME Mainnet deposit address, and it does not enable transfer verification. Do not send MEC or USDT from this staging page. The order-specific verification UI remains incomplete; the checkout origin is confirmed, but the Turnstile widget hostname and staging verification path still require validation; keep `LIVE_VERIFICATION_ENABLED=false` meanwhile.
 
 ## Networks and wallet details
 
