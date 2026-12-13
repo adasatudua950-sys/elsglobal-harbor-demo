@@ -581,6 +581,16 @@ async function receiveMecTestnetPayoutIntent(request, env) {
     return json({ error: "service_request_replay_detected" }, 409);
   }
 
+  // Signatures expire after five minutes. Retain consumed nonces for 24 hours
+  // to cover clock skew and operational retries, then prune old rows. Cleanup
+  // is best-effort: a maintenance failure must not block a valid signed intent.
+  try {
+    const retentionCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    await env.DB.prepare(
+      "DELETE FROM me_testnet_service_nonces WHERE consumed_at < ?"
+    ).bind(retentionCutoff).run();
+  } catch {}
+
   let evidence;
   try {
     evidence = await verifyMeTestnetBankSend({
