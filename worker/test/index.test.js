@@ -910,13 +910,13 @@ test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", asy
     }), {
       PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
       TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
-      TURNSTILE_FETCH: async () => ({ ok: false, status: 502 })
+      TURNSTILE_FETCH: async () => new Response(JSON.stringify({ "error-codes": ["invalid-input-secret", "bad-request"] }), { status: 400, headers: { "content-type": "application/json" } })
     });
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { error: "turnstile_verification_unavailable" });
     assert.equal(logs.length, 1);
     assert.equal(logs[0][0], "turnstile_siteverify_http_error");
-    assert.deepEqual(logs[0][1], { status: 502, action: "create_order", rayId: "test-ray-123" });
+    assert.deepEqual(logs[0][1], { status: 400, action: "create_order", rayId: "test-ray-123", errorCodes: ["invalid-input-secret", "bad-request"] });
     const serialized = JSON.stringify(logs);
     assert.equal(serialized.includes("private-turnstile-secret-value"), false);
     assert.equal(serialized.includes("private-challenge-token-value"), false);

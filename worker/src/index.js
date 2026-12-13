@@ -94,11 +94,24 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
       body: form.toString(), redirect: "manual", signal: AbortSignal.timeout(8_000)
     });
     if (!response.ok) {
-      // Diagnostic metadata only: never log the secret, challenge token, or response body.
+      // Extract only provider error-code identifiers; never log response text or credentials.
+      let errorCodes = [];
+      try {
+        const responseText = await response.text();
+        const payload = JSON.parse(responseText);
+        if (Array.isArray(payload?.["error-codes"])) {
+          errorCodes = payload["error-codes"]
+            .filter((code) => typeof code === "string" && /^[a-z0-9_-]{1,64}$/.test(code))
+            .slice(0, 8);
+        }
+      } catch {
+        // Non-JSON provider responses are represented only by an empty code list.
+      }
       console.warn("turnstile_siteverify_http_error", {
         status: response.status,
         action: expectedAction,
-        rayId: request.headers.get("cf-ray") || "unavailable"
+        rayId: request.headers.get("cf-ray") || "unavailable",
+        errorCodes
       });
       return { ok: false, status: 503, error: "turnstile_verification_unavailable" };
     }
