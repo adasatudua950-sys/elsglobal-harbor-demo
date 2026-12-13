@@ -79,3 +79,56 @@ test("rejects malformed or non-string admin price values", () => {
     assert.throws(() => parseUsdCents(value));
   }
 });
+
+test("getCurrentPrice commits bounded catch-up chunks and resumes without serving stale price", async () => {
+  const { getCurrentPrice } = await import("../src/price-schedule.js");
+  const state = {
+    id: 1,
+    price_cents: 1000,
+    next_change_at: "2026-01-01T00:00:00.000Z",
+    version: 0
+  };
+  const batches = [];
+  const db = {
+    prepare(sql) {
+      return {
+        sql,
+        args: [],
+        bind(...args) { this.args = args; return this; },
+        async first() { return { ...state }; }
+      };
+    },
+    async batch(statements) {
+      batches.push(statements.length);
+      const update = statements[0];
+      const [price, nextChange, version, updatedAt, expectedVersion] = update.args;
+      if (state.version !== expectedVersion) {
+        return [{ meta: { changes: 0 } }, ...statements.slice(1).map(() => ({ meta: { changes: 0 } }))];
+      }
+      state.price_cents = price;
+      state.next_change_at = nextChange;
+      state.version = version;
+      state.updated_at = updatedAt;
+      return statements.map((_, index) => ({ meta: { changes: index === 0 ? 1 : 1 } }));
+    }
+  };
+
+  const now = "2026-10-27T00:00:00.000Z";
+  await assert.rejects(
+    getCurrentPrice(db, now),
+    { message: "MEC_USDT_PRICE_CATCH_UP_INCOMPLETE" }
+  );
+  assert.equal(batches.length, 5);
+  assert.deepEqual(batches, [51, 51, 51, 51, 51]);
+  assert.equal(state.version, 250);
+  assert.equal(state.price_cents, 1250);
+  assert.equal(state.next_change_at, "2026-09-08T00:00:00.000Z");
+
+  const quote = await getCurrentPrice(db, now);
+  assert.equal(batches.length, 6);
+  assert.equal(batches[5], 51);
+  assert.equal(state.version, 300);
+  assert.equal(quote.priceCents, 1300);
+  assert.equal(quote.priceUsd, "$13.00");
+  assert.equal(quote.nextChangeAt, "2026-10-28T00:00:00.000Z");
+});
