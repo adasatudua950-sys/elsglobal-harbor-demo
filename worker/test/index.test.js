@@ -888,6 +888,81 @@ test("public order gateway fails closed until the Turnstile secret is configured
   assert.equal(touched, false);
 });
 
+test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", async () => {
+  const originalWarn = console.warn;
+  const logs = [];
+  console.warn = (...args) => logs.push(args);
+  try {
+    const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
+      method: "POST",
+      headers: {
+        origin: "https://elsglobal.my.id",
+        "content-type": "application/json",
+        "cf-ray": "test-ray-123"
+      },
+      body: JSON.stringify({
+        idempotencyKey: "turnstile-http-error-test",
+        requestedMecBaseUnits: "1000000",
+        payoutRecipientAddress: "0x" + "1".repeat(40),
+        expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        turnstileToken: "private-challenge-token-value"
+      })
+    }), {
+      PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+      TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
+      TURNSTILE_FETCH: async () => ({ ok: false, status: 502 })
+    });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "turnstile_verification_unavailable" });
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0][0], "turnstile_siteverify_http_error");
+    assert.deepEqual(logs[0][1], { status: 502, action: "create_order", rayId: "test-ray-123" });
+    const serialized = JSON.stringify(logs);
+    assert.equal(serialized.includes("private-turnstile-secret-value"), false);
+    assert.equal(serialized.includes("private-challenge-token-value"), false);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("Turnstile Siteverify fetch failures log only exception class and correlation metadata", async () => {
+  const originalError = console.error;
+  const logs = [];
+  console.error = (...args) => logs.push(args);
+  try {
+    const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
+      method: "POST",
+      headers: {
+        origin: "https://elsglobal.my.id",
+        "content-type": "application/json",
+        "cf-ray": "test-ray-456"
+      },
+      body: JSON.stringify({
+        idempotencyKey: "turnstile-fetch-error-test",
+        requestedMecBaseUnits: "1000000",
+        payoutRecipientAddress: "0x" + "1".repeat(40),
+        expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        turnstileToken: "private-challenge-token-value"
+      })
+    }), {
+      PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+      TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
+      TURNSTILE_FETCH: async () => { throw new Error("sensitive-provider-error-detail"); }
+    });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "turnstile_verification_unavailable" });
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0][0], "turnstile_siteverify_fetch_error");
+    assert.deepEqual(logs[0][1], { errorName: "Error", action: "create_order", rayId: "test-ray-456" });
+    const serialized = JSON.stringify(logs);
+    assert.equal(serialized.includes("private-turnstile-secret-value"), false);
+    assert.equal(serialized.includes("private-challenge-token-value"), false);
+    assert.equal(serialized.includes("sensitive-provider-error-detail"), false);
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test("public gateway validates Turnstile hostname and action and never accepts a token from another site", async () => {
   let touched = false;
   const token = "C".repeat(40);
