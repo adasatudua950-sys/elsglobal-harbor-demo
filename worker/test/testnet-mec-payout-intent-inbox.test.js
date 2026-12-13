@@ -40,7 +40,7 @@ function fakeDb() {
               if (sql.includes("INSERT INTO me_testnet_payout_intents")) {
                 const [orderId, sourceTxHash, sourceNetworkId, sourceSender,
                   sourceDepositAddress, sourceAmountBaseUnits, recipient,
-                  amountBaseUnits, , createdAt, updatedAt] = values;
+                  amountBaseUnits, createdAt, updatedAt] = values;
                 if (intents.has(orderId)) return { meta: { changes: 0 } };
                 if (hashes.has(sourceTxHash)) throw new Error("UNIQUE constraint failed");
                 hashes.add(sourceTxHash);
