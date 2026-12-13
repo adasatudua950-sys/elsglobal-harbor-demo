@@ -223,3 +223,21 @@ test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender
   assert.equal((await second.json()).error, "sender_has_active_me_testnet_order");
   assert.equal(db.orders.size, 1);
 });
+
+test("rejects numeric JSON encodings for MEC and USDT base-unit order amounts", async () => {
+  const cases = [
+    { ...orderInput, expectedMecBaseUnits: 1040000 },
+    { ...orderInput, lockedUsdtBaseUnits: 10070000000000000000 }
+  ];
+  for (let index = 0; index < cases.length; index += 1) {
+    const db = fakeDb();
+    const response = await gateway.fetch(
+      request("/admin/me-testnet/orders", cases[index]),
+      env(db)
+    );
+    assert.equal(response.status, 400);
+    const result = await response.json();
+    assert.equal(result.error, index === 0 ? "expected_mec_amount_invalid" : "locked_usdt_amount_invalid");
+    assert.equal(db.orders.size, 0);
+  }
+});
