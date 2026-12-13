@@ -225,9 +225,11 @@
       if (!order || !order.orderId) throw new Error("Respons Worker tidak lengkap; pesanan tidak dapat ditampilkan.");
       const verificationEnabled = payload.verificationEnabled === true &&
         typeof payload.depositAddress === "string" && /^me1[a-z0-9]{25,85}$/.test(payload.depositAddress);
+      // Persist only the order reference and non-secret verification state.
+      // The deposit address stays in the live response/UI and is never written
+      // to browser storage.
       sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({
-        order, depositAddress: verificationEnabled ? payload.depositAddress : null,
-        verificationEnabled, payoutEnabled: false
+        order, verificationEnabled, payoutEnabled: false
       }));
       byId("escrowOrderId").textContent = order.orderId;
       byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
