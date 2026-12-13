@@ -29,7 +29,7 @@ The isolated adapter now requires an order-bound `expected_me_deposit_address` a
 
 A separate read-only network smoke check, `scripts/verify-me-testnet-rpc.js`, queries the published RPC `/status` and REST `node_info` endpoints and checks both report `mechain_400-1`. It is included in CI as a non-blocking diagnostic so a temporary public endpoint outage does not hide code-test results.
 
-A separate read-only verifier, `src/testnet/me-testnet-verifier.js`, now queries the documented ME Testnet REST transaction endpoint and RPC `/status` endpoint. It checks the chain ID, transaction hash, successful result code, exactly one `MsgSend`, sender, recipient, `umec` amount, and three-block confirmation depth. Its tests use mocked HTTP responses only. The live public endpoints could not be reached from the current execution environment during this work, so endpoint availability and actual response compatibility remain unverified; this module is not wired to a Worker.
+A separate read-only verifier, `src/testnet/me-testnet-verifier.js`, now queries the documented ME Testnet REST transaction endpoint and RPC `/status` endpoint. It checks the chain ID, transaction hash, successful result code, exactly one `MsgSend`, sender, recipient, `umec` amount, and three-block confirmation depth. Its tests use mocked HTTP responses only. The read-only GitHub Actions smoke check successfully reached both endpoints and confirmed chain ID `mechain_400-1` at latest block height `5831676` on 2026-12-13. The transaction-specific verifier has not yet been exercised against a real ME Testnet transaction, so its live transaction response compatibility remains unverified; this module is not wired to a Worker.
 
 Official references:
 - Meta Earth developer network setup: `openmetaearth/me-docs`, “For Developers” and “Testnet Node Setup Guide”.
@@ -162,7 +162,7 @@ Implemented in local/CI-only fixtures:
 
 ## 8. Explicit blockers
 
-1. Official ME Hub Testnet endpoints are documented and a read-only verifier has been implemented with mocked tests, but live endpoint reachability/response compatibility, a test-only order source, and a dedicated ME Testnet deposit flow still need verification.
+1. Official ME Hub Testnet endpoints are documented and the RPC/REST network identity check passes in GitHub Actions. The transaction-specific verifier still needs validation against an actual ME Testnet transaction, and a test-only order source plus dedicated ME Testnet deposit flow must be created.
 2. The current ME verifier and checkout deposit address are Mainnet-only.
 3. The two Workers have no authenticated order-to-payout integration.
 4. The payout Worker uses its own D1 schema, with no immutable mapping to MEC order IDs or ME deposit transaction hashes.
