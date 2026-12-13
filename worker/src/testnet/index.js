@@ -1,5 +1,8 @@
 import { Contract, Interface, JsonRpcProvider, Transaction, Wallet, getAddress, isAddress, keccak256, parseUnits } from "ethers";
 import { parseAmountWithinLimit, validPayoutRequestId } from "./validation.js";
+import { isValidMeBech32Address } from "../me-address.js";
+import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
+import { verifyMecPayoutIntentSignature } from "./mec-payout-auth.js";
 
 const CHAIN_ID = 97n;
 const MIN_CONFIRMATIONS = 3;
@@ -463,9 +466,140 @@ async function createPayout(request, env, provider) {
       explorerUrl: explorerTx(current.tx_hash), error: "broadcast_or_confirmation_pending" }, 202);
   }
 }
+async function receiveMecTestnetPayoutIntent(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return json({ error: "testnet_database_not_configured" }, 503);
+  }
+  const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
+  if (typeof secret !== "string" || secret.length < 32) {
+    return json({ error: "service_auth_not_configured" }, 503);
+  }
+
+  let rawBody;
+  try {
+    rawBody = await request.text();
+    if (rawBody.length > 8192) return json({ error: "request_too_large" }, 413);
+  } catch {
+    return json({ error: "invalid_request_body" }, 400);
+  }
+  const auth = await verifyMecPayoutIntentSignature({
+    body: rawBody,
+    secret,
+    timestamp: request.headers.get("x-els-timestamp"),
+    nonce: request.headers.get("x-els-nonce"),
+    signature: request.headers.get("x-els-signature")
+  });
+  if (!auth.ok) {
+    const status = auth.error === "service_auth_not_configured" ? 503 : 401;
+    return json({ error: auth.error }, status);
+  }
+
+  let input;
+  try { input = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+  const allowed = [
+    "orderId", "sourceNetworkId", "sourceTxHash", "sourceSender",
+    "sourceDepositAddress", "sourceAmountBaseUnits", "sourceHeight",
+    "recipient", "amountBaseUnits"
+  ];
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).length !== allowed.length ||
+      Object.keys(input).some((key) => !allowed.includes(key))) {
+    return json({ error: "invalid_mec_payout_intent_fields" }, 400);
+  }
+  if (typeof input.orderId !== "string" || !/^([A-Za-z0-9_-]){1,80}$/.test(input.orderId) ||
+      input.sourceNetworkId !== "mechain_400-1" ||
+      typeof input.sourceTxHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(input.sourceTxHash) ||
+      !isValidMeBech32Address(input.sourceSender) ||
+      !isValidMeBech32Address(input.sourceDepositAddress) ||
+      !isValidMeBech32Address(env.ME_TESTNET_DEPOSIT_ADDRESS) ||
+      input.sourceDepositAddress !== env.ME_TESTNET_DEPOSIT_ADDRESS ||
+      !/^[1-9][0-9]*$/.test(String(input.sourceAmountBaseUnits ?? "")) ||
+      !/^[1-9][0-9]*$/.test(String(input.sourceHeight ?? "")) ||
+      !isAddress(input.recipient) ||
+      !/^[1-9][0-9]*$/.test(String(input.amountBaseUnits ?? ""))) {
+    return json({ error: "invalid_mec_payout_intent" }, 400);
+  }
+
+  let decimals;
+  let maximum;
+  let amount;
+  try {
+    decimals = Number(env.TESTNET_TOKEN_DECIMALS);
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw new Error();
+    maximum = parseUnits(env.TESTNET_MAX_PAYOUT_AMOUNT, decimals);
+    amount = BigInt(input.amountBaseUnits);
+    if (amount <= 0n || amount > maximum) throw new Error();
+  } catch {
+    return json({ error: "mec_payout_intent_amount_invalid_or_over_cap" }, 400);
+  }
+
+  let evidence;
+  try {
+    evidence = await verifyMeTestnetBankSend({
+      txHash: input.sourceTxHash,
+      expectedSender: input.sourceSender,
+      expectedRecipient: input.sourceDepositAddress,
+      expectedAmountBaseUnits: input.sourceAmountBaseUnits,
+      fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch
+    });
+  } catch (error) {
+    return json({ error: String(error?.message || "me_testnet_source_verification_failed") }, 422);
+  }
+  if (evidence.height !== String(input.sourceHeight) ||
+      evidence.amountBaseUnits !== String(input.sourceAmountBaseUnits) ||
+      evidence.txHash !== input.sourceTxHash.toUpperCase()) {
+    return json({ error: "mec_source_evidence_mismatch" }, 422);
+  }
+
+  const now = new Date().toISOString();
+  const nonceClaim = await env.DB.prepare(
+    "INSERT INTO me_testnet_service_nonces (nonce, issued_at, consumed_at) VALUES (?, ?, ?) ON CONFLICT(nonce) DO NOTHING"
+  ).bind(auth.nonce, auth.timestamp, now).run();
+  if (Number(nonceClaim.meta?.changes ?? 0) !== 1) {
+    return json({ error: "service_request_replay_detected" }, 409);
+  }
+
+  try {
+    await env.DB.prepare(
+      "INSERT INTO me_testnet_payout_intents (order_id, source_tx_hash, source_network_id, source_sender, source_deposit_address, source_amount_base_units, recipient, amount_base_units, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'QUEUED', ?, ?) ON CONFLICT(order_id) DO NOTHING"
+    ).bind(input.orderId, input.sourceTxHash.toUpperCase(), input.sourceNetworkId,
+      input.sourceSender, input.sourceDepositAddress, String(input.sourceAmountBaseUnits),
+      getAddress(input.recipient), String(input.amountBaseUnits), now, now).run();
+  } catch {
+    return json({ error: "mec_payout_intent_conflict" }, 409);
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM me_testnet_payout_intents WHERE order_id = ?"
+  ).bind(input.orderId).first();
+  if (!existing ||
+      existing.source_tx_hash !== input.sourceTxHash.toUpperCase() ||
+      existing.source_network_id !== input.sourceNetworkId ||
+      existing.source_sender !== input.sourceSender ||
+      existing.source_deposit_address !== input.sourceDepositAddress ||
+      existing.source_amount_base_units !== String(input.sourceAmountBaseUnits) ||
+      getAddress(existing.recipient) !== getAddress(input.recipient) ||
+      existing.amount_base_units !== String(input.amountBaseUnits)) {
+    return json({ error: "mec_payout_intent_payload_conflict" }, 409);
+  }
+  return json({
+    orderId: existing.order_id,
+    status: existing.status,
+    sourceNetwork: existing.source_network_id,
+    sourceTxHash: existing.source_tx_hash,
+    recipient: existing.recipient,
+    amountBaseUnits: existing.amount_base_units,
+    note: "Queued for separate review. This endpoint never signs or broadcasts a payout."
+  }, 202);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/internal/testnet/mec-payout-intents") {
+      return receiveMecTestnetPayoutIntent(request, env);
+    }
     if (!url.pathname.startsWith("/admin/testnet/payout")) return json({ error: "not_found" }, 404);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
     try { validateEnv(env); } catch (error) { return json({ error: error.message }, 503); }
