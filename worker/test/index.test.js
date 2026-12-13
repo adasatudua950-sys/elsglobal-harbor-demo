@@ -551,7 +551,8 @@ test("authenticated order creation locks the server price and idempotent retries
   assert.equal(firstBody.order.lockedRate, "10.07");
   assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
   assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
-  assert.equal(firstBody.depositAddress, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
+  assert.equal(firstBody.depositAddress, null);
+  assert.equal(firstBody.verificationEnabled, false);
   assert.equal(firstBody.payoutEnabled, false);
 
   currentPrice = 1008;
