@@ -22,3 +22,13 @@ PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 
 # No cron triggers, no Production routes, no wallet or API secrets.
+
+# Persist staging invocation and application logs in the Cloudflare dashboard.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+head_sampling_rate = 1
