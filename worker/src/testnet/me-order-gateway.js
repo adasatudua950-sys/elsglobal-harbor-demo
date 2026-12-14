@@ -389,7 +389,7 @@ export default {
         payoutBroadcastEnabled: false
       });
     }
-    if (!url.pathname.startsWith("/admin/me-testnet/orders")) return json({ error: "not_found" }, 404);
+    if (!url.pathname.startsWith("/admin/me-testnet/")) return json({ error: "not_found" }, 404);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
     if (url.pathname === "/admin/me-testnet/hmac-probe") {
