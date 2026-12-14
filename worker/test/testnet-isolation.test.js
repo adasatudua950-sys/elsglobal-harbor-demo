@@ -106,8 +106,8 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
   assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
-  assert.match(source, /async function createPayout\(request, env, provider\) \{\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
-  assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\) \{\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
+  assert.match(source, /async function createPayout\(request, env, provider\) \{\r?\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
+  assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\) \{\r?\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
   assert.match(source, /\/rebroadcast/);
   assert.match(source, /same persisted signed transaction submitted; no new transaction signed/);
   const inspectStart = source.indexOf("async function inspectRequest");
