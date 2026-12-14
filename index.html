@@ -439,6 +439,34 @@
                     <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Salin alamat faucet ini bila ingin mencoba kirim MEC faucet (Testnet).</div>
                   </div>
                 </div>
+                <section id="publicTestnetSwapBox" class="jalur2-box" style="margin-top:14px;">
+                  <h3 style="margin:0 0 10px;">Penukaran MEC Testnet → USDT Testnet</h3>
+                  <p style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan 4% dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.</p>
+                  <label for="testnetSwapMecAmount">Jumlah MEC yang ingin ditukar</label>
+                  <input id="testnetSwapMecAmount" type="number" min="0.1" step="0.000001" value="1" inputmode="decimal" style="width:100%;margin:5px 0 10px;" />
+                  <label for="testnetSwapSender">Alamat wallet pengirim MEC (ME Testnet)</label>
+                  <input id="testnetSwapSender" type="text" placeholder="me1..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
+                  <label for="testnetSwapRecipient">Alamat penerima USDT (BSC Testnet)</label>
+                  <input id="testnetSwapRecipient" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
+                  <button type="button" id="btnCreateTestnetSwapOrder" class="btn-primary" onclick="createPublicTestnetSwapOrder()">Buat Quote &amp; Pesanan Testnet</button>
+                  <div id="testnetSwapQuote" class="jalur2-merchant-box" style="display:none;margin-top:12px;" aria-live="polite">
+                    <strong>Quote terkunci</strong>
+                    <div id="testnetSwapQuoteDetails" style="margin-top:8px;white-space:pre-line;"></div>
+                    <div style="margin-top:10px;">Alamat deposit MEC Testnet ElsGlobal:</div>
+                    <div class="jalur2-merchant-row">
+                      <code id="testnetSwapDepositAddress" class="jalur2-merchant-code"></code>
+                      <button type="button" class="btn-copy" onclick="copyTextValue(document.getElementById('testnetSwapDepositAddress').textContent, this)">Salin</button>
+                    </div>
+                    <p style="margin:8px 0 0;font-size:12px;">Kirim tepat sesuai total MEC yang ditampilkan dari alamat pengirim yang didaftarkan. Jangan kirim token Mainnet.</p>
+                    <label for="testnetSwapTxHash" style="display:block;margin-top:12px;">TxHash pengiriman MEC Testnet</label>
+                    <input id="testnetSwapTxHash" type="text" placeholder="64 karakter hex TxHash" autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
+                    <div class="testnet-actions-row">
+                      <button type="button" id="btnVerifyTestnetSwapDeposit" class="btn-primary" onclick="verifyPublicTestnetSwapDeposit()">Verifikasi Deposit MEC</button>
+                      <button type="button" id="btnRefreshTestnetSwapStatus" class="btn-copy" onclick="refreshPublicTestnetSwapStatus()">Cek Status</button>
+                    </div>
+                    <div id="testnetSwapStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-line;"></div>
+                  </div>
+                </section>
                 <div id="jalur2MetaGrid" class="testnet-meta-grid">
                   <div class="testnet-meta-item">
                     <span>Chain ID</span>
