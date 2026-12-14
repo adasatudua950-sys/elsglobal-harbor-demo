@@ -76,7 +76,7 @@ function fakeDb() {
                 if (state.forceOrderReviewUpdateConflict) return { meta: { changes: 0 } };
                 const row = orders.get(orderId);
                 if (!row || row.source_tx_hash !== hash ||
-                    !["MEC_VERIFIED", "PAYOUT_QUEUED"].includes(row.status)) {
+                    !["MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status)) {
                   return { meta: { changes: 0 } };
                 }
                 Object.assign(row, { status: "REVIEW", payout_intent_status: "REVIEW", updated_at: updatedAt });
@@ -304,6 +304,33 @@ test("propagates an explicit downstream REVIEW response to the ME order", async 
   assert.equal(result.status, "REVIEW");
   assert.equal(result.payoutIntentStatus, "REVIEW");
   assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+});
+
+test("does not claim downstream REVIEW when the order review update fails", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      // Simulate a concurrent review marker without the required payout intent state.
+      db.orders.get(orderInput.orderId).status = "REVIEW";
+      return new Response(
+        JSON.stringify({ orderId: orderInput.orderId, status: "REVIEW" }),
+        { status: 202, headers: { "content-type": "application/json" } }
+      );
+    }
+  });
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  db.state.forceOrderReviewUpdateConflict = true;
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.error, "order_review_state_conflict");
+  assert.equal(result.status, "REVIEW");
+  assert.equal(result.payoutIntentStatus, "UNKNOWN");
+  assert.equal(db.orders.get(orderInput.orderId).payout_intent_status, null);
 });
 
 test("reconciles a previously queued order when its shared inbox intent later enters REVIEW", async () => {
