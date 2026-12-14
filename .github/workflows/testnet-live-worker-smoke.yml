@@ -1,0 +1,78 @@
+name: Testnet live Worker smoke checks
+
+on:
+  push:
+    branches:
+      - feature/mec-bsc-testnet-integration-plan
+    paths:
+      - ".github/workflows/testnet-live-worker-smoke.yml"
+      - "worker/src/testnet/**"
+      - "worker/wrangler.me-testnet.toml"
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/testnet-live-worker-smoke.yml"
+      - "worker/src/testnet/**"
+      - "worker/wrangler.me-testnet.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testnet-live-worker-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check deployed ME Testnet gateway health
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev/health";
+          const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+          const body = await response.json();
+          if (response.status !== 200 ||
+              body.network !== "mechain_400-1" ||
+              body.mode !== "testnet-only" ||
+              body.payoutBroadcastEnabled !== false) {
+            throw new Error("ME_GATEWAY_HEALTH_CHECK_FAILED: " + JSON.stringify({status: response.status, body}));
+          }
+          console.log("PASS: deployed ME gateway health; payout broadcast remains disabled.");
+          NODE
+
+      - name: Confirm ME gateway rejects unauthenticated order creation
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev/admin/me-testnet/orders";
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}",
+            signal: AbortSignal.timeout(15000)
+          });
+          const body = await response.json();
+          if (response.status !== 401 || body.error !== "unauthorized") {
+            throw new Error("ME_GATEWAY_AUTH_GUARD_FAILED: " + JSON.stringify({status: response.status, body}));
+          }
+          console.log("PASS: unauthenticated ME order creation rejected; no order created.");
+          NODE
+
+      - name: Confirm BSC Testnet inbox rejects unauthenticated intent
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents";
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}",
+            signal: AbortSignal.timeout(15000)
+          });
+          const body = await response.json();
+          if (response.status !== 401 || body.error !== "unauthorized") {
+            throw new Error("BSC_INBOX_AUTH_GUARD_FAILED: " + JSON.stringify({status: response.status, body}));
+          }
+          console.log("PASS: unauthenticated BSC intent rejected; no intent created.");
+          NODE
