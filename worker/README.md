@@ -105,16 +105,15 @@ an executable payout.
   recipient, and locked USDT base units are bound to the immutable order row.
 - A sender lock remains active through `AWAITING_MEC`, `MEC_VERIFIED`,
   `PAYOUT_QUEUED`, and `REVIEW`. A queued intent is not a completed payout.
-- Migration `0004_keep_queued_me_orders_active.sql` adds a stricter unique
-  sender index before dropping the older index. If legacy duplicate queued
-  orders exist, the new-index step fails while the old lock remains intact.
-  It has **not** been applied to the remote D1 in this review; inspect duplicate
-  queued senders, then apply and verify it before using the updated order intake.
-  Run the read-only SQL in `docs/testnet/0004_queued_sender_preflight.sql`
-  against `elsglobal-bsc-testnet-payout-db` first. The duplicate query must
-  return zero rows; review the active-order listing and confirm the original
-  sender-lock index exists. The preflight file performs SELECTs only and is
-  not a migration. Stop if any duplicate or unexpected state appears.
+- Migration `0004_keep_queued_me_orders_active.sql` was applied remotely
+  to the dedicated `elsglobal-bsc-testnet-payout-db` on 2026-12-14 and
+  verified with Wrangler: no migrations remain pending, the old sender index
+  is absent, and `idx_one_active_me_testnet_order_per_sender_v2` exists.
+  The new unique index covers `AWAITING_MEC`, `MEC_VERIFIED`,
+  `PAYOUT_QUEUED`, and `REVIEW`. Before applying it, the read-only preflight
+  returned no duplicate active senders and no active orders. The preflight SQL
+  remains at `docs/testnet/0004_queued_sender_preflight.sql`; it performs
+  SELECTs only and is not a migration.
 - The BSC Testnet payout executor has a fail-closed feature gate:
   `TESTNET_PAYOUT_ENABLED = "false"` in the dedicated Worker config and
   example config. Both new payout creation and explicit rebroadcast return
