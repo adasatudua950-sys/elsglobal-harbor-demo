@@ -2,6 +2,7 @@ import { isAddress, getAddress } from "ethers";
 import { isValidMeBech32Address } from "../me-address.js";
 import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
+import { buildPublicTestnetQuote } from "./public-quote.js";
 
 const CHAIN_ID = "mechain_400-1";
 const USDT_DECIMALS = 18;
@@ -237,6 +238,167 @@ async function probePayoutIntentService(env) {
   }
 }
 
+
+
+function allowedPublicOrigin(request, env) {
+  const origin = request.headers.get("origin") || "";
+  const configured = String(env.PUBLIC_FRONTEND_ORIGINS || "").split(",").map((item) => item.trim()).filter(Boolean);
+  if (!origin || !configured.length) return null;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== "https:" || parsed.origin !== origin) return null;
+    return configured.includes(origin) ? origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function withPublicCors(response, origin) {
+  if (!origin) return response;
+  const headers = new Headers(response.headers);
+  headers.set("access-control-allow-origin", origin);
+  headers.set("access-control-allow-methods", "POST, GET, OPTIONS");
+  headers.set("access-control-allow-headers", "Content-Type");
+  headers.set("access-control-max-age", "600");
+  headers.append("vary", "Origin");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function publicJson(body, status, origin) {
+  return withPublicCors(json(body, status), origin);
+}
+
+async function hashRateLimitKey(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function consumePublicRateLimit(env, scope, limit, windowSeconds) {
+  const now = Math.floor(Date.now() / 1000);
+  const cutoff = now - windowSeconds;
+  const row = await env.DB.prepare(
+    "INSERT INTO me_testnet_public_rate_limits (scope_key, window_started_at, request_count) VALUES (?, ?, 1) ON CONFLICT(scope_key) DO UPDATE SET window_started_at = CASE WHEN window_started_at <= ? THEN ? ELSE window_started_at END, request_count = CASE WHEN window_started_at <= ? THEN 1 ELSE request_count + 1 END RETURNING request_count"
+  ).bind(scope, now, cutoff, now, cutoff).first();
+  return Number(row?.request_count || 0) <= limit;
+}
+
+async function createPublicTestnetOrder(request, env, origin) {
+  let input;
+  try { input = await readJson(request); }
+  catch (error) {
+    return publicJson({ error: error.message === "request_too_large" ? "request_too_large" : "invalid_json" },
+      error.message === "request_too_large" ? 413 : 400, origin);
+  }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some((key) => !["requestedMec", "expectedSender", "payoutRecipient", "idempotencyKey"].includes(key))) {
+    return publicJson({ error: "invalid_public_order_fields" }, 400, origin);
+  }
+  if (typeof input.idempotencyKey !== "string" || !IDEMPOTENCY_KEY.test(input.idempotencyKey)) {
+    return publicJson({ error: "idempotency_key_invalid" }, 400, origin);
+  }
+  if (!isValidMeBech32Address(input.expectedSender)) {
+    return publicJson({ error: "expected_sender_invalid" }, 400, origin);
+  }
+  if (!isAddress(input.payoutRecipient)) {
+    return publicJson({ error: "payout_recipient_invalid" }, 400, origin);
+  }
+  if (!isValidMeBech32Address(env.ME_TESTNET_DEPOSIT_ADDRESS)) {
+    return publicJson({ error: "me_testnet_deposit_address_not_configured" }, 503, origin);
+  }
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return publicJson({ error: "testnet_database_not_configured" }, 503, origin);
+  }
+
+  const clientIp = request.headers.get("cf-connecting-ip");
+  if (!clientIp) return publicJson({ error: "client_ip_unavailable" }, 503, origin);
+  const ipScope = "ip:create:" + await hashRateLimitKey(clientIp);
+  if (!await consumePublicRateLimit(env, ipScope, 10, 3600)) {
+    return publicJson({ error: "public_order_rate_limited" }, 429, origin);
+  }
+  const senderScope = "sender:create:" + await hashRateLimitKey(input.expectedSender.toLowerCase());
+  if (!await consumePublicRateLimit(env, senderScope, 4, 3600)) {
+    return publicJson({ error: "sender_order_rate_limited" }, 429, origin);
+  }
+
+  let quote;
+  try { quote = buildPublicTestnetQuote({ requestedMec: input.requestedMec }); }
+  catch (error) {
+    const known = ["requested_mec_amount_invalid", "requested_mec_amount_out_of_range", "testnet_usdt_payout_exceeds_cap"];
+    const code = known.includes(error.message) ? error.message : "quote_calculation_failed";
+    return publicJson({ error: code }, 400, origin);
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE idempotency_key = ? LIMIT 1"
+  ).bind(input.idempotencyKey).first();
+  if (existing) {
+    const same = existing.expected_sender?.toLowerCase() === input.expectedSender.toLowerCase() &&
+      getAddress(existing.payout_recipient) === getAddress(input.payoutRecipient) &&
+      existing.requested_mec_base_units === quote.requestedMecBaseUnits &&
+      existing.fee_mec_base_units === quote.feeMecBaseUnits &&
+      existing.expected_mec_base_units === quote.expectedTotalMecBaseUnits &&
+      existing.locked_usdt_base_units === quote.lockedUsdtBaseUnits &&
+      existing.locked_rate === quote.lockedRate;
+    if (!same) return publicJson({ error: "order_idempotency_conflict" }, 409, origin);
+    return publicJson({
+      orderId: existing.order_id, status: existing.status,
+      sourceNetwork: CHAIN_ID, payoutNetwork: "bsc-testnet",
+      depositAddress: existing.deposit_address,
+      requestedMec: quote.requestedMec, feeMec: quote.feeMec,
+      totalMecToSend: quote.totalMecToSend, usdtPayout: quote.usdtPayout,
+      lockedRate: existing.locked_rate, feeRatePercent: "4%",
+      quoteCreatedAt: existing.quote_created_at,
+      note: "Idempotent retry; original locked quote returned."
+    }, 200, origin);
+  }
+
+  const activeSenderOrder = await env.DB.prepare(
+    "SELECT order_id, status FROM me_testnet_orders WHERE lower(expected_sender) = lower(?) AND status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') LIMIT 1"
+  ).bind(input.expectedSender).first();
+  if (activeSenderOrder) {
+    return publicJson({ error: "sender_has_active_me_testnet_order", activeOrderId: activeSenderOrder.order_id }, 409, origin);
+  }
+
+  const orderId = "ME-TN-" + [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((value) => value.toString(16).padStart(2, "0")).join("");
+  const quoteCreatedAt = new Date().toISOString();
+  try {
+    const result = await env.DB.prepare(
+      "INSERT INTO me_testnet_orders (order_id, idempotency_key, source_network_id, expected_sender, deposit_address, expected_mec_base_units, payout_recipient, locked_usdt_base_units, status, requested_mec_base_units, fee_mec_base_units, locked_rate, quote_created_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_MEC', ?, ?, ?, ?, ?, ?) ON CONFLICT(idempotency_key) DO NOTHING"
+    ).bind(orderId, input.idempotencyKey, CHAIN_ID, input.expectedSender,
+      env.ME_TESTNET_DEPOSIT_ADDRESS, quote.expectedTotalMecBaseUnits,
+      getAddress(input.payoutRecipient), quote.lockedUsdtBaseUnits,
+      quote.requestedMecBaseUnits, quote.feeMecBaseUnits, quote.lockedRate,
+      quoteCreatedAt, quoteCreatedAt, quoteCreatedAt).run();
+    if (Number(result.meta?.changes ?? 0) !== 1) {
+      return publicJson({ error: "order_claim_conflict" }, 409, origin);
+    }
+  } catch {
+    return publicJson({ error: "sender_or_order_id_conflict" }, 409, origin);
+  }
+
+  return publicJson({
+    orderId, status: "AWAITING_MEC", sourceNetwork: CHAIN_ID,
+    payoutNetwork: "bsc-testnet", depositAddress: env.ME_TESTNET_DEPOSIT_ADDRESS,
+    denom: "umec", requestedMec: quote.requestedMec, feeMec: quote.feeMec,
+    totalMecToSend: quote.totalMecToSend, usdtPayout: quote.usdtPayout,
+    lockedRate: quote.lockedRate, feeRatePercent: "4%",
+    quoteCreatedAt,
+    note: "ME Testnet and BSC Testnet assets only. Send the exact total MEC amount from the registered sender."
+  }, 201, origin);
+}
+
+async function verifyPublicTestnetOrder(request, env, orderId, origin) {
+  const clientIp = request.headers.get("cf-connecting-ip");
+  if (!clientIp) return publicJson({ error: "client_ip_unavailable" }, 503, origin);
+  const scope = "ip:verify:" + await hashRateLimitKey(clientIp);
+  if (!await consumePublicRateLimit(env, scope, 30, 60)) {
+    return publicJson({ error: "public_verify_rate_limited" }, 429, origin);
+  }
+  const response = await verifyOrderDeposit(request, env, orderId);
+  return withPublicCors(response, origin);
+}
+
 async function verifyOrderDeposit(request, env, orderId) {
   let input;
   try { input = await readJson(request, 2048); }
@@ -398,6 +560,28 @@ export default {
         mode: "testnet-only",
         payoutBroadcastEnabled: false
       });
+    }
+    if (url.pathname.startsWith("/api/testnet/")) {
+      const origin = allowedPublicOrigin(request, env);
+      if (!origin) return json({ error: "public_origin_not_allowed" }, 403);
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: {
+          "access-control-allow-origin": origin,
+          "access-control-allow-methods": "POST, GET, OPTIONS",
+          "access-control-allow-headers": "Content-Type",
+          "access-control-max-age": "600",
+          "vary": "Origin"
+        } });
+      }
+      if (request.method === "POST" && url.pathname === "/api/testnet/orders") {
+        return createPublicTestnetOrder(request, env, origin);
+      }
+      const publicVerifyMatch = /^\\/api\\/testnet\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify$/.exec(url.pathname);
+      if (request.method === "POST" && publicVerifyMatch) {
+        if (!env.DB || typeof env.DB.prepare !== "function") return publicJson({ error: "testnet_database_not_configured" }, 503, origin);
+        return verifyPublicTestnetOrder(request, env, publicVerifyMatch[1], origin);
+      }
+      return publicJson({ error: "not_found" }, 404, origin);
     }
     if (!url.pathname.startsWith("/admin/me-testnet/")) return json({ error: "not_found" }, 404);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
