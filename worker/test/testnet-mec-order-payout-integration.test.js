@@ -24,10 +24,13 @@ class GatewayD1 {
   constructor(orders = new Map()) {
     this.orders = orders;
     this.keys = new Map();
+    this.intents = new Map();
   }
   prepare(sql) {
     return { bind: (...v) => ({
-      first: async () => sql.includes("lower(expected_sender)")
+      first: async () => sql.includes("FROM me_testnet_payout_intents WHERE order_id = ?")
+        ? this.intents.get(v[0]) || null
+        : sql.includes("lower(expected_sender)")
         ? [...this.orders.values()].find(row => row.expected_sender.toLowerCase() === v[0].toLowerCase() &&
             ["AWAITING_MEC", "MEC_VERIFIED", "REVIEW"].includes(row.status)) || null
         : sql.includes("idempotency_key = ? OR order_id = ?")
@@ -128,6 +131,7 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
   const sharedOrders = new Map();
   const gatewayDb = new GatewayD1(sharedOrders);
   const payoutDb = new PayoutD1(sharedOrders);
+  gatewayDb.intents = payoutDb.intents;
   const payoutEnv = {
     DB: payoutDb,
     ME_TESTNET_PAYOUT_HMAC_SECRET: secret,
