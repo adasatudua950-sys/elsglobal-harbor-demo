@@ -232,9 +232,25 @@ async function verifyOrderDeposit(request, env, orderId) {
     }, 202);
   }
 
-  await env.DB.prepare(
+  const queued = await env.DB.prepare(
     "UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED', payout_intent_status = 'QUEUED', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED'"
   ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
+  if (Number(queued.meta?.changes ?? 0) !== 1) {
+    // The inbox may have accepted the immutable intent while this order was
+    // concurrently moved to REVIEW or another state. Never report a queued
+    // order unless the authoritative ME order row confirms that transition.
+    const current = await env.DB.prepare(
+      "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (!current || current.source_tx_hash?.toUpperCase() !== evidence.txHash.toUpperCase() ||
+        current.status !== "PAYOUT_QUEUED" || current.payout_intent_status !== "QUEUED") {
+      return json({
+        orderId, status: current?.status || "UNKNOWN",
+        error: "order_payout_queue_state_conflict",
+        payoutIntentStatus: current?.payout_intent_status || "UNKNOWN"
+      }, 409);
+    }
+  }
   return json({
     orderId, status: "PAYOUT_QUEUED", sourceNetwork: CHAIN_ID,
     sourceTxHash: evidence.txHash, verifiedMecBaseUnits: evidence.amountBaseUnits,
