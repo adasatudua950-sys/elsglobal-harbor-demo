@@ -260,9 +260,11 @@ async function verifyOrderDeposit(request, env, orderId) {
     const current = await env.DB.prepare(
       "SELECT * FROM me_testnet_orders WHERE order_id = ?"
     ).bind(orderId).first();
-    if (Number(reviewUpdate.meta?.changes ?? 0) !== 1 &&
-        current?.status !== "REVIEW") {
+    if (current?.status !== "REVIEW" ||
+        current?.source_tx_hash?.toUpperCase() !== evidence.txHash.toUpperCase() ||
+        current?.payout_intent_status !== "REVIEW") {
       return json({ orderId, status: current?.status || "UNKNOWN",
+        payoutIntentStatus: current?.payout_intent_status || "UNKNOWN",
         error: "order_review_state_conflict" }, 409);
     }
     return json({ orderId, status: "REVIEW", sourceTxHash: evidence.txHash,
