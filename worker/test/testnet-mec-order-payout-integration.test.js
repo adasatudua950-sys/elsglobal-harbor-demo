@@ -151,7 +151,15 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
     ME_TESTNET_FETCH: meFetch,
     TESTNET_PAYOUT_FETCH: async (url, init) => {
       handoffCalls += 1;
-      return payoutWorker.fetch(new Request(url, init), payoutEnv);
+      const response = await payoutWorker.fetch(new Request(url, init), payoutEnv);
+      if (handoffCalls === 1) {
+        // The inbox commits the QUEUED intent, but the gateway loses the
+        // response. The next request must recover through a fresh-nonce,
+        // idempotent handoff rather than creating a second intent.
+        await response.text();
+        throw new Error("simulated_response_lost_after_inbox_commit");
+      }
+      return response;
     }
   };
 
@@ -172,11 +180,12 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
   const result = await verify.json();
 
   assert.equal(verify.status, 202);
-  assert.equal(result.status, "PAYOUT_QUEUED");
-  assert.equal(result.payoutIntentStatus, "QUEUED");
-  assert.equal(gatewayDb.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
+  assert.equal(result.status, "MEC_VERIFIED");
+  assert.equal(result.payoutIntentStatus, "PENDING_DELIVERY");
+  assert.equal(gatewayDb.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
   assert.equal(payoutDb.intents.size, 1);
-  assert.equal(payoutDb.intents.get(orderInput.orderId).status, "QUEUED");
+  assert.equal(payoutDb.intents.get(orderInput.orderId).status, "QUEUED",
+    "the inbox committed the intent even though its response was lost");
   assert.equal(payoutDb.intents.get(orderInput.orderId).source_tx_hash, txHash);
   assert.equal(payoutDb.intents.get(orderInput.orderId).amount_base_units, orderInput.lockedUsdtBaseUnits);
   assert.equal(payoutDb.nonces.size, 1);
@@ -188,8 +197,10 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
       headers: { authorization: "Bearer " + adminToken, "content-type": "application/json" },
       body: JSON.stringify({ txHash })
     }), gatewayEnv);
-  assert.equal(retry.status, 200);
+  assert.equal(retry.status, 202);
   assert.equal((await retry.json()).status, "PAYOUT_QUEUED");
-  assert.equal(handoffCalls, 1, "terminal retry must not send a second intent");
-  assert.equal(payoutDb.intents.size, 1);
+  assert.equal(gatewayDb.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
+  assert.equal(handoffCalls, 2, "retry sends a new idempotent handoff after the lost response");
+  assert.equal(payoutDb.intents.size, 1, "idempotent retry does not duplicate the intent");
+  assert.equal(payoutDb.nonces.size, 2, "each authenticated delivery uses a fresh nonce");
 });
