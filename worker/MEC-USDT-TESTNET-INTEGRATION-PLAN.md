@@ -230,3 +230,19 @@ The BSC internal inbox route is separate from the administrative payout route. I
 A future inbox-only deployment could be considered without configuring the BSC signer, but it still requires a dedicated BSC Worker deployment, the matching HMAC secret, the ME Testnet deposit-address binding, and the internal intent URL. Those deployment and secret changes are not performed by this plan.
 
 **Readiness remains NOT READY for end-to-end MEC → USDT payout.** A deployed ME gateway, successful CI, an applied D1 migration, or a queued intent is not proof that BSC payout is connected or operational. Keep this PR in draft; do not merge or deploy the BSC payout Worker as part of this documentation update.
+
+
+## 11. Superseding deployment status — 2026-12-14
+
+This section supersedes any earlier statements in this plan that the dedicated BSC Testnet Worker was not deployed or that the ME-to-BSC intent URL/HMAC configuration was absent.
+
+- Dedicated ME Hub Testnet gateway Worker `elsglobal-me-testnet-order-gateway` is deployed.
+- Dedicated BSC Testnet inbox/payout Worker `elsglobal-bsc-testnet-payout` is deployed to its isolated Worker URL.
+- The dedicated D1 database is `elsglobal-bsc-testnet-payout-db`; migrations 0003 and 0004 are applied and were verified remotely.
+- The ME gateway's `TESTNET_PAYOUT_INTENT_URL` secret is configured to the dedicated BSC Testnet inbox endpoint.
+- The same freshly generated HMAC secret is configured on both Workers. Secret values are never stored in this repository or shared in logs/chat.
+- The dedicated ME Testnet deposit address and gateway admin token are configured as Worker secrets/values; the BSC inbox's ME deposit address is configured.
+- The inbox only authenticates and queues a verified intent. `TESTNET_PAYOUT_ENABLED=false`; no BSC signer key is configured; no signing or broadcast is enabled.
+- CI for the current PR head completed successfully: MEC-USDT isolated Worker tests run #690 and Testnet isolation checks run #279.
+- The unauthenticated POST rejection check and a fresh post-deployment D1 row-count check remain outstanding. No valid signed handoff, real ME deposit, or BSC transfer has been performed. Public sample transaction parsing is not an ElsGlobal deposit.
+- This deployment status does not authorize payout activation, signer setup, real transfers, Mainnet changes, or merging this draft PR.
