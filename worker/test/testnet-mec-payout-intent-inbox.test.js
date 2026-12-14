@@ -86,8 +86,9 @@ function fakeDb() {
 }
 
 function seedOrder(db, overrides = {}) {
-  db.orders.set(body.orderId, {
-    order_id: body.orderId,
+  const orderId = overrides.order_id || body.orderId;
+  db.orders.set(orderId, {
+    order_id: orderId,
     source_network_id: body.sourceNetworkId,
     source_tx_hash: body.sourceTxHash,
     expected_sender: body.sourceSender,
