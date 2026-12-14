@@ -7,6 +7,7 @@ const payout = readFileSync(new URL("../testnet-migrations/0001_testnet_payout_r
 const review = readFileSync(new URL("../testnet-migrations/0002_block_payouts_during_review.sql", import.meta.url), "utf8");
 const meTestnet = readFileSync(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
 const meTestnetQueuedLock = readFileSync(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
+const reviewQuarantine = readFileSync(new URL("../testnet-migrations/0005_quarantine_reviewed_me_intents.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -14,6 +15,7 @@ function database() {
   db.exec(review);
   db.exec(meTestnet);
   db.exec(meTestnetQueuedLock);
+  db.exec(reviewQuarantine);
   return db;
 }
 
@@ -97,6 +99,45 @@ test("service nonces are unique and payout intents remain QUEUED, not executable
     assert.throws(() => statusConstraint.run("B".repeat(64), order.sender, order.deposit, order.recipient),
       /CHECK constraint failed/);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM testnet_payout_requests").get().n, 0);
+  } finally { db.close(); }
+});
+
+function insertIntent(db, sourceTxHash = "A".repeat(64)) {
+  db.prepare(`
+    INSERT INTO me_testnet_payout_intents (
+      order_id, source_tx_hash, source_network_id, source_sender,
+      source_deposit_address, source_amount_base_units, recipient,
+      amount_base_units, status, created_at, updated_at
+    ) VALUES (?, ?, 'mechain_400-1', ?, ?, '1040000', ?, '1000000000000000000',
+      'QUEUED', '2026-12-13T00:00:00.000Z', '2026-12-13T00:00:00.000Z')
+  `).run(order.orderId, sourceTxHash, order.sender, order.deposit, order.recipient);
+}
+
+test("reviewing an ME order atomically quarantines its already-queued BSC intent", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    insertIntent(db);
+    db.prepare("UPDATE me_testnet_orders SET status = 'REVIEW', source_tx_hash = ?, updated_at = ? WHERE order_id = ?")
+      .run("A".repeat(64), "2026-12-14T00:00:00.000Z", order.orderId);
+    const intent = db.prepare("SELECT status, source_tx_hash, updated_at FROM me_testnet_payout_intents WHERE order_id = ?")
+      .get(order.orderId);
+    assert.equal(intent.status, "REVIEW");
+    assert.equal(intent.source_tx_hash, "A".repeat(64));
+    assert.equal(intent.updated_at, "2026-12-14T00:00:00.000Z");
+  } finally { db.close(); }
+});
+
+test("a late intent insert cannot remain QUEUED after its ME order has entered REVIEW", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    db.prepare("UPDATE me_testnet_orders SET status = 'REVIEW', source_tx_hash = ? WHERE order_id = ?")
+      .run("A".repeat(64), order.orderId);
+    insertIntent(db);
+    const intent = db.prepare("SELECT status FROM me_testnet_payout_intents WHERE order_id = ?")
+      .get(order.orderId);
+    assert.equal(intent.status, "REVIEW");
   } finally { db.close(); }
 });
 
