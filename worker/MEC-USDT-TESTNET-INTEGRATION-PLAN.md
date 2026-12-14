@@ -185,7 +185,7 @@ Implemented in local/CI-only fixtures:
 5. No disposable Testnet signer/secret has been configured; none should be requested in chat or committed to the repository.
 6. No dedicated payout Worker deployment has been performed.
 
-Until blockers 1–4 are addressed in code and the simulation tests pass, the MEC → USDT end-to-end flow is **NOT READY**. A successful RPC check, dry-run bundle, CI run, or isolated token payout alone is not sufficient evidence.
+This was the blocker snapshot when the original plan was drafted. The implementation and current deployment state have since changed; see Section 10 for the authoritative operational update. The MEC → USDT end-to-end flow remains **NOT READY** until the live BSC inbox handoff is deployed and verified. A successful RPC check, CI run, or isolated token payout alone is not sufficient evidence.
 
 ## 9. Non-goals and safety boundaries
 
@@ -207,7 +207,7 @@ This section supersedes earlier deployment/configuration statements in Sections 
 - Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migrations `0003_me_testnet_order_intents.sql` and `0004_keep_queued_me_orders_active.sql` applied remotely. Migration 0004 was preceded by read-only checks showing zero duplicate active senders and no active orders. Post-apply verification confirmed no pending migrations, absence of the old index, and presence of the new unique index covering `AWAITING_MEC`, `MEC_VERIFIED`, `PAYOUT_QUEUED`, and `REVIEW`.
 - The gateway admin token and ME Testnet payout HMAC secret have been set as Worker secrets on the ME gateway. Secret values are not stored in this repository.
 - The deployed admin route was reached with authentication; an intentionally invalid order ID was rejected with HTTP 400 (`order_id_invalid`). No order was created.
-- GitHub Actions completed the isolated Worker test suite with 253 passing tests and zero failures. The Testnet isolation workflow also succeeded with 253 passing tests and zero failures; its dependency audit reported zero vulnerabilities. The latest code/test commit passed both workflows (run #685 and run #274).
+- GitHub Actions completed the isolated Worker test suite with 253 passing tests and zero failures. The Testnet isolation workflow also succeeded with 253 passing tests and zero failures; its dependency audit reported zero vulnerabilities. The latest code/test commit passed both workflows on 2026-12-14 (run #688 and run #277). The subsequent `c137ab4` change is documentation-only.
 - The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
 - Additional inbox hardening requires `sourceAmountBaseUnits`, `sourceHeight`, and `amountBaseUnits` to arrive as decimal strings; numeric JSON values are rejected to prevent precision loss or ambiguous canonicalization. CI covers these rejections.
 - ME Testnet admin order creation now applies the same strict decimal-string rule to expected MEC and locked USDT base units before storing values, preventing numeric JSON inputs from being silently rounded. The shared verifier comment was also corrected to reflect its actual use by both Testnet services.
@@ -219,6 +219,7 @@ This section supersedes earlier deployment/configuration statements in Sections 
 - `TESTNET_PAYOUT_INTENT_URL` is not configured on the ME gateway, so it cannot yet deliver a payout intent.
 - The same HMAC secret has not been confirmed/configured on a BSC Worker. The secret value must never be copied into source control or chat.
 - No BSC Testnet signer key has been configured, and no payout has been authorized.
+- Cloudflare Git integration reported a failed preview build for `elsglobal-harbor-demo` on documentation commit `c137ab4` (build `48058fa1-a1f3-4e71-a6f6-cb14b8bfee9c`); no deployment occurred. This is separate from the passing GitHub Actions workflows and the deployed ME Testnet gateway. The failure log has not yet been reviewed, so its cause is unknown.
 - No real ME Testnet order or deposit has been created. No MEC or BSC token transaction has been sent.
 - The public ElsGlobal checkout remains on its existing Mainnet path and is not connected to this Testnet gateway.
 
