@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/testnet/index.js";
 import { signMecPayoutIntent } from "../src/testnet/mec-payout-auth.js";
-import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL } from "../src/testnet/me-testnet-verifier.js";
+import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL } from "../src/testnet/me-testnet-verifier.js";
 
 const secret = "test-only-shared-hmac-secret-value-with-more-than-32-bytes";
 const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
@@ -112,9 +112,8 @@ function env(db, overrides = {}) {
     }] } },
     tx_response: { txhash: txHash, height: "100", code: 0 }
   };
-  const statusData = { result: {
-    node_info: { network: ME_TESTNET_CHAIN_ID },
-    sync_info: { latest_block_height: "102" }
+  const latestBlockData = { block: {
+    header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" }
   } };
   return {
     DB: db,
@@ -124,7 +123,7 @@ function env(db, overrides = {}) {
     TESTNET_MAX_PAYOUT_AMOUNT: "100",
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.startsWith(ME_TESTNET_REST_URL) ? txData : statusData
+      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest") ? latestBlockData : txData
     }),
     ...overrides
   };
@@ -284,13 +283,13 @@ test("rejects source transactions whose live ME evidence does not match the sign
   seedOrder(db);
   const badFetch = async (url) => ({
     ok: true, status: 200,
-    json: async () => url.startsWith(ME_TESTNET_REST_URL)
-      ? { tx: { body: { messages: [{
+    json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest")
+      ? { block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" } } }
+      : { tx: { body: { messages: [{
           "@type": "/cosmos.bank.v1beta1.MsgSend",
           from_address: sender, to_address: sender,
           amount: [{ denom: ME_TESTNET_DENOM, amount: body.sourceAmountBaseUnits }]
         }] } }, tx_response: { txhash: txHash, height: "100", code: 0 } }
-      : { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
   });
   const response = await worker.fetch(await signedRequest(), env(db, { ME_TESTNET_FETCH: badFetch }));
   assert.equal(response.status, 422);
