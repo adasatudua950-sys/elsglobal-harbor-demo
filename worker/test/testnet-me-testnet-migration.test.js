@@ -8,6 +8,7 @@ const review = readFileSync(new URL("../testnet-migrations/0002_block_payouts_du
 const meTestnet = readFileSync(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
 const meTestnetQueuedLock = readFileSync(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
 const reviewQuarantine = readFileSync(new URL("../testnet-migrations/0005_quarantine_reviewed_me_intents.sql", import.meta.url), "utf8");
+const publicQuote = readFileSync(new URL("../testnet-migrations/0006_public_quote_fields.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -16,6 +17,7 @@ function database() {
   db.exec(meTestnet);
   db.exec(meTestnetQueuedLock);
   db.exec(reviewQuarantine);
+  db.exec(publicQuote);
   return db;
 }
 
@@ -156,5 +158,30 @@ test("ME Testnet schema keeps a sender locked after an intent is queued", () => 
       idempotencyKey: "me-test-idempotency-0002"
     }), /UNIQUE constraint failed/);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 1);
+  } finally { db.close(); }
+});
+
+test("public quote migration stores immutable pricing fields and rate-limit counters", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    db.prepare(`
+      UPDATE me_testnet_orders
+      SET requested_mec_base_units = '1000000',
+          fee_mec_base_units = '40000',
+          locked_rate = '10.12',
+          quote_created_at = '2026-12-14T13:40:44.000Z'
+      WHERE order_id = ?
+    `).run(order.orderId);
+    const row = db.prepare("SELECT requested_mec_base_units, fee_mec_base_units, locked_rate FROM me_testnet_orders WHERE order_id = ?")
+      .get(order.orderId);
+    assert.equal(row.requested_mec_base_units, "1000000");
+    assert.equal(row.fee_mec_base_units, "40000");
+    assert.equal(row.locked_rate, "10.12");
+    assert.throws(() => db.prepare("UPDATE me_testnet_orders SET locked_rate = '99.99' WHERE order_id = ?")
+      .run(order.orderId), /me_testnet_locked_quote_is_immutable/);
+    db.prepare("INSERT INTO me_testnet_public_rate_limits (scope_key, window_started_at, request_count) VALUES ('test-ip', 1797250000, 1)")
+      .run();
+    assert.equal(db.prepare("SELECT request_count FROM me_testnet_public_rate_limits WHERE scope_key = 'test-ip'").get().request_count, 1);
   } finally { db.close(); }
 });
