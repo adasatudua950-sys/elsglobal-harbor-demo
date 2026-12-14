@@ -110,6 +110,11 @@ an executable payout.
   orders exist, the new-index step fails while the old lock remains intact.
   It has **not** been applied to the remote D1 in this review; inspect duplicate
   queued senders, then apply and verify it before using the updated order intake.
+  Run the read-only SQL in `testnet-migrations/0004_queued_sender_preflight.sql`
+  against `elsglobal-bsc-testnet-payout-db` first. The duplicate query must
+  return zero rows; review the active-order listing and confirm the original
+  sender-lock index exists. The preflight file performs SELECTs only and is
+  not a migration. Stop if any duplicate or unexpected state appears.
 - The BSC Testnet payout executor has a fail-closed feature gate:
   `TESTNET_PAYOUT_ENABLED = "false"` in the dedicated Worker config and
   example config. Both new payout creation and explicit rebroadcast return
