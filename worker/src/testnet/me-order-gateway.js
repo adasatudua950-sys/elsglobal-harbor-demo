@@ -193,6 +193,41 @@ async function deliverPayoutIntent(order, evidence, env) {
   }
 }
 
+async function probePayoutIntentService(env) {
+  const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
+  const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
+  if (!isTrustedPayoutIntentEndpoint(endpoint) ||
+      typeof secret !== "string" || secret.length < 32) {
+    return json({ error: "payout_intent_service_not_configured" }, 503);
+  }
+
+  const probeId = [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((value) => value.toString(16).padStart(2, "0")).join("");
+  const body = JSON.stringify({ probeId });
+  const headers = await signMecPayoutIntent({ body, secret });
+  try {
+    const probeUrl = new URL("/internal/testnet/hmac-probe", endpoint).toString();
+    const fetchImpl = typeof env.TESTNET_PAYOUT_FETCH === "function" ? env.TESTNET_PAYOUT_FETCH : fetch;
+    const response = await fetchImpl(probeUrl, {
+      method: "POST", headers, body, redirect: "manual",
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) return json({ error: "payout_intent_auth_probe_http_error" }, 502);
+    const result = await response.json();
+    if (result?.ok !== true || result?.probeId !== probeId) {
+      return json({ error: "payout_intent_auth_probe_response_invalid" }, 502);
+    }
+    return json({
+      ok: true,
+      service: "BSC Testnet intent inbox",
+      authenticated: true,
+      note: "HMAC shared-secret and service connectivity verified. No order, deposit, payout intent, signing, or transfer was created."
+    });
+  } catch {
+    return json({ error: "payout_intent_auth_probe_unavailable" }, 502);
+  }
+}
+
 async function verifyOrderDeposit(request, env, orderId) {
   let input;
   try { input = await readJson(request, 2048); }
@@ -357,6 +392,9 @@ export default {
     if (!url.pathname.startsWith("/admin/me-testnet/orders")) return json({ error: "not_found" }, 404);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    if (url.pathname === "/admin/me-testnet/hmac-probe") {
+      return probePayoutIntentService(env);
+    }
     if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "testnet_database_not_configured" }, 503);
 
     if (url.pathname === "/admin/me-testnet/orders") {
