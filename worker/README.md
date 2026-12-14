@@ -236,3 +236,8 @@ secrets, wallet signing, or real token transfers.
 
 All changes remain confined to `worker/`. Existing storefront, PPOB logic, and
 report layouts are not modified.
+
+
+## Deployment status correction — 2026-12-14
+
+This note supersedes earlier statements in this README that the dedicated BSC Testnet Worker is not deployed or that the ME-to-BSC intent handoff is not configured. Both dedicated Testnet Workers are deployed; the gateway's intent URL and matching HMAC secret are configured on the two Workers. The isolated D1 migrations 0003 and 0004 are applied. The BSC inbox remains queue-only: `TESTNET_PAYOUT_ENABLED=false`, no signer key is configured, and no signing/broadcast or real transfer has occurred. Unauthenticated inbox rejection and a fresh post-deployment D1 row-count check remain outstanding. This does not enable Mainnet or authorize a real deposit/payout.
