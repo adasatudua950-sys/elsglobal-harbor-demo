@@ -98,6 +98,25 @@ test("rejects a mismatched transaction hash or failed transaction code", async (
   await assert.rejects(verifyMeTestnetBankSend(args(failedFetch)), /me_testnet_transaction_failed/);
 });
 
+test("fails closed when the transaction success code is missing or malformed", async () => {
+  for (const code of [null, "", false, true, 1, "1"]) {
+    const data = payloads();
+    data.tx.tx_response.code = code;
+    const fetchImpl = mockFetch({ tx: data.tx }).fetchImpl;
+    await assert.rejects(
+      verifyMeTestnetBankSend(args(fetchImpl)),
+      /me_testnet_transaction_failed/
+    );
+  }
+
+  const stringZero = payloads();
+  stringZero.tx.tx_response.code = "0";
+  const accepted = await verifyMeTestnetBankSend(
+    args(mockFetch({ tx: stringZero.tx }).fetchImpl)
+  );
+  assert.equal(accepted.verified, true);
+});
+
 test("rejects wrong message type, multiple messages, sender, and recipient", async () => {
   const wrongType = payloads();
   wrongType.tx.tx.body.messages[0]["@type"] = "/cosmos.bank.v1beta1.MsgMultiSend";
