@@ -21,6 +21,10 @@ ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 # TESTNET_PAYOUT_INTENT_URL is configured as a Worker secret pointing to the
 # dedicated BSC Testnet queue-only inbox; its value is intentionally not committed.
 #
+# Required public CORS allowlist Worker variable (must match the verified production website origin):
+# PUBLIC_FRONTEND_ORIGINS = "https://<verified-elsglobal-host>"
+# This is intentionally not guessed or enabled by default; the public API fails closed without it.
+#
 # Required Worker secrets (set only after separate approval):
 # ME_TESTNET_ADMIN_TOKEN
 # ME_TESTNET_PAYOUT_HMAC_SECRET (configured; never commit its value)
