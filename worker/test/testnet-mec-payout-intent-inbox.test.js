@@ -259,6 +259,53 @@ test("rejects signed intents without a matching server-side verified source orde
   assert.equal(db.intents.size, 0);
 });
 
+test("rejects a signed intent when its immutable ME source order is already in REVIEW", async () => {
+  const db = fakeDb();
+  seedOrder(db, { status: "REVIEW" });
+  const response = await worker.fetch(
+    await signedRequest(body, { nonce: "6".repeat(32) }), env(db)
+  );
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "mec_payout_intent_does_not_match_immutable_order");
+  assert.equal(db.intents.size, 0);
+});
+
+test("does not turn an existing REVIEW intent back into QUEUED on an identical retry", async () => {
+  const db = fakeDb();
+  seedOrder(db);
+  const first = await worker.fetch(
+    await signedRequest(body, { nonce: "7".repeat(32) }), env(db)
+  );
+  assert.equal(first.status, 202);
+  db.intents.get(body.orderId).status = "REVIEW";
+  const retry = await worker.fetch(
+    await signedRequest(body, { nonce: "8".repeat(32) }), env(db)
+  );
+  const result = await retry.json();
+  assert.equal(retry.status, 202);
+  assert.equal(result.status, "REVIEW");
+  assert.equal(db.intents.get(body.orderId).status, "REVIEW");
+  assert.equal(db.intents.size, 1);
+});
+
+test("rejects reuse of one source transaction hash for a different order", async () => {
+  const db = fakeDb();
+  seedOrder(db);
+  const first = await worker.fetch(
+    await signedRequest(body, { nonce: "9".repeat(32) }), env(db)
+  );
+  assert.equal(first.status, 202);
+  const secondOrderId = "ME-TEST-0002";
+  seedOrder(db, { order_id: secondOrderId });
+  const changed = { ...body, orderId: secondOrderId };
+  const response = await worker.fetch(
+    await signedRequest(changed, { nonce: "a".repeat(32) }), env(db)
+  );
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "mec_payout_intent_conflict");
+  assert.equal(db.intents.size, 1);
+});
+
 test("rejects numeric JSON encodings for base-unit amounts and source height", async () => {
   const db = fakeDb();
   seedOrder(db);
