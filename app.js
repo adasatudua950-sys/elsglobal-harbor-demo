@@ -23,7 +23,7 @@ function generateUniqueOrderId() {
 }
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
-const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+const TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 const LOCKED_CHAIN_ID = "mechain_400-1";
 const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
@@ -962,7 +962,7 @@ function getMerchantAddress() {
 
 // Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
 function getMerchantAddressForContext(isMainnetContext) {
-  return isMainnetContext ? LOCKED_MERCHANT_ADDRESS : TESTNET_FAUCET_ADDRESS;
+  return isMainnetContext ? LOCKED_MERCHANT_ADDRESS : TESTNET_DEPOSIT_ADDRESS;
 }
 
 function isMainnetModeGlobal() {
@@ -1488,8 +1488,8 @@ function getActiveTxNetworkContextFor_(isMainnetCtx) {
       ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
       : [],
     targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+      ? [getMerchantAddress(), TESTNET_DEPOSIT_ADDRESS]
+      : [TESTNET_DEPOSIT_ADDRESS, getMerchantAddress()]
   };
 }
 
@@ -1563,7 +1563,7 @@ function setJalur2Network(_netMode) {
     }
     const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
     if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(TESTNET_FAUCET_ADDRESS)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(TESTNET_FAUCET_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
+      faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(TESTNET_DEPOSIT_ADDRESS)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(TESTNET_DEPOSIT_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
     }
     if (metaGridEl) {
       metaGridEl.innerHTML = `
@@ -2104,7 +2104,7 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
           explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          isFaucet: parsed.recipient === TESTNET_DEPOSIT_ADDRESS.toLowerCase(),
           network: ctx.scope
         });
       }
@@ -2504,6 +2504,39 @@ function setPublicTestnetStatus(message, isError = false) {
   el.style.color = isError ? "var(--danger, #b42318)" : "";
 }
 
+function renderPublicTestnetQuote(result) {
+  const quoteBox = document.getElementById("testnetSwapQuote");
+  const quoteDetails = document.getElementById("testnetSwapQuoteDetails");
+  const depositEl = document.getElementById("testnetSwapDepositAddress");
+  if (quoteBox) quoteBox.style.display = "block";
+  if (quoteDetails) {
+    quoteDetails.textContent = [
+      "Order ID: " + result.orderId,
+      "Jaringan sumber: ME Hub Testnet (mechain_400-1)",
+      "Jaringan penerima: BNB Smart Chain Testnet (97)",
+      "MEC yang ditukar: " + result.requestedMec + " MEC",
+      "Biaya 4%: " + result.feeMec + " MEC",
+      "Total MEC yang wajib dikirim: " + result.totalMecToSend + " MEC",
+      "Harga terkunci: 1 MEC = $" + result.lockedRate,
+      "USDT Testnet yang akan diterima: " + result.usdtPayout + " USDT",
+      "Status: " + result.status
+    ].join("\n");
+  }
+  if (depositEl) depositEl.textContent = result.depositAddress || "";
+}
+
+function restorePublicTestnetSwapOrder() {
+  try {
+    const raw = window.sessionStorage.getItem("elsglobal_testnet_public_order_v1");
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved.orderId !== "string") return;
+    activePublicTestnetOrder = saved;
+    renderPublicTestnetQuote(saved);
+    refreshPublicTestnetSwapStatus();
+  } catch {}
+}
+
 async function createPublicTestnetSwapOrder() {
   const amountEl = document.getElementById("testnetSwapMecAmount");
   const senderEl = document.getElementById("testnetSwapSender");
@@ -2547,24 +2580,9 @@ async function createPublicTestnetSwapOrder() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
     activePublicTestnetOrder = result;
-    const quoteBox = document.getElementById("testnetSwapQuote");
-    const quoteDetails = document.getElementById("testnetSwapQuoteDetails");
-    const depositEl = document.getElementById("testnetSwapDepositAddress");
-    if (quoteBox) quoteBox.style.display = "block";
-    if (quoteDetails) {
-      quoteDetails.textContent = [
-        "Order ID: " + result.orderId,
-        "Jaringan sumber: ME Hub Testnet (mechain_400-1)",
-        "Jaringan penerima: BNB Smart Chain Testnet (97)",
-        "MEC yang ditukar: " + result.requestedMec + " MEC",
-        "Biaya 4%: " + result.feeMec + " MEC",
-        "Total MEC yang wajib dikirim: " + result.totalMecToSend + " MEC",
-        "Harga terkunci: 1 MEC = $" + result.lockedRate,
-        "USDT Testnet yang akan diterima: " + result.usdtPayout + " USDT",
-        "Status: " + result.status
-      ].join("\n");
-    }
-    if (depositEl) depositEl.textContent = result.depositAddress || "";
+    try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result)); } catch {}
+    publicTestnetIdempotencyKey = "";
+    renderPublicTestnetQuote(result);
     setPublicTestnetStatus("Quote berhasil dibuat dan dikunci. Silakan kirim tepat " + result.totalMecToSend + " MEC dari alamat pengirim yang didaftarkan. Pengiriman USDT belum dilakukan pada tahap ini.");
     const txInput = document.getElementById("testnetSwapTxHash");
     if (txInput) txInput.value = "";
@@ -3798,7 +3816,7 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
       simulated: true,
       txHash: clean.toUpperCase(),
       sender: "",
-      recipient: TESTNET_FAUCET_ADDRESS,
+      recipient: TESTNET_DEPOSIT_ADDRESS,
       actualMec: ""
     };
   }
@@ -3819,7 +3837,7 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
   const parsed = parseTransferFromTxPayload(
     chainRes.tx,
     chainRes.txResponse,
-    [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+    [TESTNET_DEPOSIT_ADDRESS, getMerchantAddress()]
   );
 
   return {
@@ -3828,7 +3846,7 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
     txHash: hex64,
     explorerUrl: getMainnetExplorerTxUrl(hex64),
     sender: parsed?.sender || "",
-    recipient: parsed?.recipient || TESTNET_FAUCET_ADDRESS,
+    recipient: parsed?.recipient || TESTNET_DEPOSIT_ADDRESS,
     actualMec: parsed?.amountMec || ""
   };
 }
@@ -3909,7 +3927,7 @@ async function processPaymentInternal() {
       networkFeeMec: swapCalc.networkFeeMec,
       feeRatePercent: "4%",
       netStablecoin: swapCalc.netStablecoin,
-      faucetAddress: TESTNET_FAUCET_ADDRESS
+      faucetAddress: TESTNET_DEPOSIT_ADDRESS
     };
   } else {
     const hasSelectedProduct = Boolean(
@@ -4387,6 +4405,7 @@ syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
+restorePublicTestnetSwapOrder();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(updateTimeGreeting, 60 * 1000);
