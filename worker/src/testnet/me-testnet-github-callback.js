@@ -31,6 +31,12 @@ async function hmacHex(secret, message) {
 
 export async function handleMeTestnetGithubCallback(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const contentType = request.headers.get("content-type") || "";
+  if (!/^application\/json(?:;|$)/i.test(contentType)) {
+    return json({ error: "github_callback_content_type_invalid" }, 415);
+  }
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > MAX_BODY_BYTES) return json({ error: "github_callback_body_size_invalid" }, 413);
   const secret = env.ME_TESTNET_GITHUB_CALLBACK_SECRET;
   if (typeof secret !== "string" || secret.length < 32) {
     return json({ error: "github_callback_secret_not_configured" }, 503);
@@ -103,6 +109,13 @@ export async function handleMeTestnetGithubCallback(request, env) {
   }
 
   const issuedAt = new Date(Number(timestamp) * 1000).toISOString();
+  try {
+    await env.DB.prepare(
+      "DELETE FROM me_testnet_github_callback_nonces WHERE expires_at < ?"
+    ).bind(new Date().toISOString()).run();
+  } catch {
+    // Expired nonce cleanup is best-effort; uniqueness remains enforced by the primary key.
+  }
   const expiresAt = new Date((Number(timestamp) + MAX_SKEW_SECONDS * 2) * 1000).toISOString();
   try {
     await env.DB.prepare(
