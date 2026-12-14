@@ -72,15 +72,15 @@ export async function verifyMeTestnetBankSend({
   }
 
   const normalizedHash = txHash.toUpperCase();
-  const [txData, statusData] = await Promise.all([
+  const [txData, latestBlockData] = await Promise.all([
     readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash), "rest"),
-    readJson(fetchImpl, ME_TESTNET_RPC_URL + "/status", "rpc")
+    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest", "rest")
   ]);
 
   const txResponse = txData?.tx_response;
   const messages = txData?.tx?.body?.messages;
-  const network = statusData?.result?.node_info?.network;
-  const latestHeightText = statusData?.result?.sync_info?.latest_block_height;
+  const network = latestBlockData?.block?.header?.chain_id;
+  const latestHeightText = latestBlockData?.block?.header?.height;
 
   if (network !== ME_TESTNET_CHAIN_ID) throw new Error("me_testnet_chain_id_mismatch");
   if (!txResponse || String(txResponse.txhash || "").toUpperCase() !== normalizedHash) {
