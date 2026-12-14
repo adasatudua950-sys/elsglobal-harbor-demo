@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import gateway from "../src/testnet/me-order-gateway.js";
-import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL } from "../src/testnet/me-testnet-verifier.js";
+import { ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL } from "../src/testnet/me-testnet-verifier.js";
 
 const adminToken = "test-only-me-testnet-admin-token-with-32-bytes";
 const sender = "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y";
@@ -119,9 +119,8 @@ function env(db, overrides = {}) {
     }] } },
     tx_response: { txhash: txHash, height: "100", code: 0 }
   };
-  const statusData = { result: {
-    node_info: { network: ME_TESTNET_CHAIN_ID },
-    sync_info: { latest_block_height: "102" }
+  const latestBlockData = { block: {
+    header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" }
   } };
   return {
     DB: db,
@@ -130,7 +129,7 @@ function env(db, overrides = {}) {
     ME_TESTNET_MIN_CONFIRMATIONS: "3",
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.startsWith(ME_TESTNET_REST_URL) ? txData : statusData
+      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest") ? latestBlockData : txData
     }),
     ...overrides
   };
@@ -487,13 +486,13 @@ test("rejects a deposit that does not match the order sender, recipient, or amou
   const runtime = env(db, {
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.startsWith(ME_TESTNET_REST_URL)
-        ? { tx: { body: { messages: [{
+      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest")
+        ? { block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" } } }
+        : { tx: { body: { messages: [{
             "@type": "/cosmos.bank.v1beta1.MsgSend",
             from_address: sender, to_address: sender,
             amount: [{ denom: ME_TESTNET_DENOM, amount: orderInput.expectedMecBaseUnits }]
           }] } }, tx_response: { txhash: txHash, height: "100", code: 0 } }
-        : { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
     })
   });
   await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
