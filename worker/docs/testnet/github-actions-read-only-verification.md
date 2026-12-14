@@ -13,7 +13,7 @@ This is an isolated, manual, read-only verification path. It is not deployed by 
 
 ## Required configuration before this workflow can run
 
-Create a dedicated GitHub Actions environment named `me-testnet-verification`. Restrict its deployment branches to `feature/mec-bsc-testnet-integration-plan`; enabling required reviewer approval is recommended. Store the callback and admin credentials as environment secrets, not repository-wide secrets. Configure these values only in their designated secret/variable stores; never commit them:
+Create a dedicated GitHub Actions environment named `me-testnet-verification`. Restrict its deployment branches to `feature/mec-bsc-testnet-integration-plan`; configure at least one required reviewer so secret access is approved for each run. Store the callback and admin credentials as environment secrets, not repository-wide secrets. Configure these values only in their designated secret/variable stores; never commit them:
 
 - Cloudflare Worker secret `ME_TESTNET_GITHUB_CALLBACK_SECRET`: a new random secret of at least 32 characters. The exact same value must be stored as GitHub Actions secret `ME_TESTNET_GITHUB_CALLBACK_SECRET`.
 - Environment secret `ME_TESTNET_ADMIN_TOKEN`: the existing dedicated ME Testnet admin token. It must match Cloudflare's `ME_TESTNET_ADMIN_TOKEN`.
