@@ -172,7 +172,7 @@ test("attaches safe REST endpoint and HTTP status diagnostics without changing e
   await assert.rejects(
     verifyMeTestnetBankSend(args(blockRejected)),
     (error) => error.message === "me_testnet_endpoint_rejected_request" &&
-      error.endpoint === "rest" && error.httpStatus === 403
+      error.endpoint === "rest_latest_block" && error.httpStatus === 403
   );
 });
 
