@@ -147,7 +147,7 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
     ME_TESTNET_DEPOSIT_ADDRESS: deposit,
     ME_TESTNET_MIN_CONFIRMATIONS: "3",
     ME_TESTNET_PAYOUT_HMAC_SECRET: secret,
-    TESTNET_PAYOUT_INTENT_URL: "https://bsc-testnet-worker.example/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_FETCH: meFetch,
     TESTNET_PAYOUT_FETCH: async (url, init) => {
       handoffCalls += 1;
