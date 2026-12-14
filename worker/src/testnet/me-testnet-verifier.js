@@ -30,9 +30,20 @@ async function readJson(fetchImpl, url, endpoint) {
     else if (status === 429 || status >= 500 || status === 0) {
       code = "me_testnet_endpoint_temporarily_unavailable";
     }
+    const responseHeaders = {};
+    for (const name of ["server", "cf-ray", "cf-cache-status", "content-type", "location", "via", "x-request-id"]) {
+      const value = response?.headers?.get(name);
+      if (value) responseHeaders[name] = value.slice(0, 200);
+    }
+    let responseBody = "";
+    try {
+      responseBody = (await response.text()).replace(/[\\r\\n\\t]+/g, " ").slice(0, 600);
+    } catch {}
     const error = new Error(code);
     error.endpoint = endpoint;
     error.httpStatus = status || null;
+    error.responseHeaders = responseHeaders;
+    error.responseBody = responseBody;
     throw error;
   }
   try {
