@@ -3,6 +3,7 @@ import { isValidMeBech32Address } from "../me-address.js";
 import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
 import { buildPublicTestnetQuote, formatMecBaseUnits, formatUsdtBaseUnits, parseRequestedMec } from "./public-quote.js";
+import { handleMeTestnetGithubCallback } from "./me-testnet-github-callback.js";
 
 const CHAIN_ID = "mechain_400-1";
 const USDT_DECIMALS = 18;
@@ -603,8 +604,35 @@ async function verifyOrderDeposit(request, env, orderId) {
   }, 202);
 }
 
+async function readGithubVerificationInput(request, env, orderId) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return json({ error: "testnet_database_not_configured" }, 503);
+  }
+  const order = await env.DB.prepare(
+    "SELECT order_id, status, source_network_id, expected_sender, deposit_address, expected_mec_base_units, source_tx_hash FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  if (order.status !== "AWAITING_MEC") {
+    return json({ error: "me_testnet_order_not_awaiting_mec", status: order.status }, 409);
+  }
+  return json({
+    orderId: order.order_id,
+    status: order.status,
+    chainId: order.source_network_id,
+    expectedSender: order.expected_sender,
+    depositAddress: order.deposit_address,
+    expectedAmountBaseUnits: order.expected_mec_base_units,
+    sourceTxHash: order.source_tx_hash || null
+  });
+}
+
 export default {
   async fetch(request, env) {
+    if (url.pathname === "/internal/testnet/github-verification-callback") {
+      return handleMeTestnetGithubCallback(request, env);
+    }
+
     const url = new URL(request.url);
     if (url.pathname === "/internal/me-testnet/hmac-fingerprint") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
@@ -647,8 +675,10 @@ export default {
       return publicJson({ error: "not_found" }, 404, origin);
     }
     if (!url.pathname.startsWith("/admin/me-testnet/")) return json({ error: "not_found" }, 404);
-    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
+    if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (url.pathname === "/admin/me-testnet/hmac-probe") {
       return probePayoutIntentService(env);
     }
