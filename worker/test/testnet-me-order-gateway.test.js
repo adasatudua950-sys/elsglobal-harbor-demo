@@ -179,6 +179,52 @@ test("verifies an actual-shaped ME Testnet deposit and stops at MEC_VERIFIED wit
   assert.equal(db.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
 });
 
+test("keeps a verified order retryable when intent delivery fails, then queues it after an idempotent handoff retry", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => new Response(
+      JSON.stringify({ error: "temporary_unavailable" }),
+      { status: 503, headers: { "content-type": "application/json" } }
+    )
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const firstVerify = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const firstResult = await firstVerify.json();
+  assert.equal(firstVerify.status, 202);
+  assert.equal(firstResult.status, "MEC_VERIFIED");
+  assert.equal(firstResult.payoutIntentStatus, "PENDING_DELIVERY");
+  assert.equal(db.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
+
+  let retryHeaders;
+  runtime.TESTNET_PAYOUT_FETCH = async (_url, options) => {
+    retryHeaders = options.headers;
+    return new Response(
+      JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }),
+      { status: 202, headers: { "content-type": "application/json" } }
+    );
+  };
+
+  const retryVerify = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const retryResult = await retryVerify.json();
+  assert.equal(retryVerify.status, 202);
+  assert.equal(retryResult.status, "PAYOUT_QUEUED");
+  assert.equal(retryResult.payoutIntentStatus, "QUEUED");
+  assert.equal(db.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
+  assert.match(retryHeaders["x-els-signature"], /^[a-f0-9]{64}$/);
+  assert.match(retryHeaders["x-els-nonce"], /^[a-f0-9]{32,64}$/);
+});
+
 test("rejects a deposit that does not match the order sender, recipient, or amount", async () => {
   const db = fakeDb();
   const runtime = env(db, {
