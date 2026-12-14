@@ -29,6 +29,9 @@ function fakeDb() {
                 return { request_count: next.request_count };
               }
               if (sql.includes("WHERE idempotency_key = ? LIMIT 1")) return idempotency.get(values[0]) || null;
+              if (sql.includes("SELECT order_id, status, source_tx_hash") && sql.includes("WHERE order_id = ?")) {
+                return orders.get(values[0]) || null;
+              }
               if (sql.includes("lower(expected_sender)")) {
                 return [...orders.values()].find(row =>
                   row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
@@ -167,4 +170,22 @@ test("public API supports CORS preflight without creating an order", async () =>
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
   assert.equal(db.orders.size, 0);
+});
+
+test("public status lookup returns the stored order state without admin credentials", async () => {
+  const db = fakeDb();
+  const created = await gateway.fetch(request("/api/testnet/orders", payload), runtime(db));
+  const createdBody = await created.json();
+  const statusResponse = await gateway.fetch(
+    request("/api/testnet/orders/" + createdBody.orderId, undefined, { method: "GET" }),
+    runtime(db)
+  );
+  const status = await statusResponse.json();
+  assert.equal(statusResponse.status, 200);
+  assert.equal(status.orderId, createdBody.orderId);
+  assert.equal(status.status, "AWAITING_MEC");
+  assert.equal(status.sourceNetwork, "mechain_400-1");
+  assert.equal(status.payoutNetwork, "bsc-testnet");
+  assert.equal(status.lockedRate, "10.12");
+  assert.equal(statusResponse.headers.get("access-control-allow-origin"), origin);
 });
