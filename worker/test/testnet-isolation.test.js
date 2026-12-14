@@ -164,6 +164,8 @@ test("ME Testnet order gateway is a separate Testnet-only Worker with no signer 
   assert.match(meGatewayConfig, /name = "elsglobal-me-testnet-order-gateway"/);
   assert.match(meGatewayConfig, /main = "src\/testnet\/me-order-gateway.js"/);
   assert.match(meGatewayConfig, /ME_TESTNET_CHAIN_ID = "mechain_400-1"/);
+  assert.match(meGatewayConfig, /binding = "BSC_TESTNET_PAYOUT"/);
+  assert.match(meGatewayConfig, /service = "elsglobal-bsc-testnet-payout"/);
   assert.match(meGatewayConfig, /beta-hub-1317\.explorer-testnet\.me/);
   assert.match(meGatewayConfig, /beta-hub-26657\.explorer-testnet\.me/);
   assert.match(meGatewayConfig, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
@@ -171,6 +173,9 @@ test("ME Testnet order gateway is a separate Testnet-only Worker with no signer 
   assert.match(meGatewaySource, /ME_TESTNET_DEPOSIT_ADDRESS/);
   assert.match(meGatewaySource, /verifyMeTestnetBankSend/);
   assert.match(meGatewaySource, /signMecPayoutIntent/);
+  assert.match(meGatewaySource, /callPayoutIntentService/);
+  assert.match(meGatewaySource, /BSC_TESTNET_PAYOUT/);
+  assert.match(meGatewaySource, /payout_intent_service_binding_not_configured/);
   assert.match(meGatewaySource, /payoutBroadcastEnabled: false/);
   assert.doesNotMatch(meGatewaySource, /new Wallet|signTransaction|broadcastTransaction/);
 });
