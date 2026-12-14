@@ -629,11 +629,10 @@ async function readGithubVerificationInput(request, env, orderId) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     if (url.pathname === "/internal/testnet/github-verification-callback") {
       return handleMeTestnetGithubCallback(request, env);
     }
-
-    const url = new URL(request.url);
     if (url.pathname === "/internal/me-testnet/hmac-fingerprint") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return hmacSecretFingerprint(env.ME_TESTNET_PAYOUT_HMAC_SECRET);
