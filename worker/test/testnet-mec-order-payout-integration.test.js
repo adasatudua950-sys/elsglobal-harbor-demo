@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import gateway from "../src/testnet/me-order-gateway.js";
 import payoutWorker from "../src/testnet/index.js";
 import {
-  ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL, ME_TESTNET_RPC_URL
+  ME_TESTNET_CHAIN_ID, ME_TESTNET_DENOM, ME_TESTNET_REST_URL
 } from "../src/testnet/me-testnet-verifier.js";
 
 const secret = "test-only-shared-secret-used-by-both-test-workers-123";
@@ -111,8 +111,9 @@ class PayoutD1 {
 function meFetch(url) {
   return Promise.resolve({
     ok: true, status: 200,
-    json: async () => url.startsWith(ME_TESTNET_REST_URL)
-      ? {
+    json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest")
+      ? { block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" } } }
+      : {
           tx: { body: { messages: [{
             "@type": "/cosmos.bank.v1beta1.MsgSend",
             from_address: sender, to_address: deposit,
@@ -120,10 +121,6 @@ function meFetch(url) {
           }] } },
           tx_response: { txhash: txHash, height: "100", code: 0 }
         }
-      : { result: {
-          node_info: { network: ME_TESTNET_CHAIN_ID },
-          sync_info: { latest_block_height: "102" }
-        } }
   });
 }
 
