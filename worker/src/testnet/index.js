@@ -20,6 +20,13 @@ const explorerTx = (hash) => "https://testnet.bscscan.com/tx/" + hash;
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
+
+async function hmacSecretFingerprint(secret) {
+  if (typeof secret !== "string") return json({ configured: false });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  const fingerprint = [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
+  return json({ configured: true, length: secret.length, fingerprint });
+}
 function equalSecret(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
   let diff = a.length ^ b.length;
@@ -740,6 +747,10 @@ async function receiveMecTestnetPayoutIntent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/internal/testnet/hmac-fingerprint") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      return hmacSecretFingerprint(env.ME_TESTNET_PAYOUT_HMAC_SECRET);
+    }
     if (url.pathname === "/internal/testnet/hmac-probe") {
       return receiveMecTestnetHmacProbe(request, env);
     }
