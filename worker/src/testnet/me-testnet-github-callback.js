@@ -121,8 +121,11 @@ export async function handleMeTestnetGithubCallback(request, env) {
     await env.DB.prepare(
       "INSERT INTO me_testnet_github_callback_nonces (nonce, issued_at, expires_at, consumed_at) VALUES (?, ?, ?, ?)"
     ).bind(nonce, issuedAt, expiresAt, new Date().toISOString()).run();
-  } catch {
-    return json({ error: "github_callback_replay_rejected" }, 409);
+  } catch (error) {
+    if (/unique|constraint/i.test(String(error?.message || ""))) {
+      return json({ error: "github_callback_replay_rejected" }, 409);
+    }
+    return json({ error: "github_callback_nonce_storage_failed" }, 503);
   }
 
   const evidenceJson = JSON.stringify({
