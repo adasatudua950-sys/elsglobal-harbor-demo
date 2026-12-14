@@ -37,7 +37,7 @@ async function readJson(fetchImpl, url, endpoint) {
     }
     let responseBody = "";
     try {
-      responseBody = (await response.text()).replace(/[\\r\\n\\t]+/g, " ").slice(0, 600);
+      responseBody = (await response.text()).replace(/[\r\n\t]+/g, " ").slice(0, 600);
     } catch {}
     const error = new Error(code);
     error.endpoint = endpoint;
