@@ -427,16 +427,16 @@
               </div>
               <div class="jalur2-box">
                 <div id="jalur2Desc">
-                  Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.
+                  Mode <strong>ME Hub Testnet</strong> aktif. Ambil MEC uji coba dari Faucet resmi, lalu kirim dari wallet Anda ke alamat deposit ElsGlobal yang ditampilkan setelah membuat pesanan.
                 </div>
                 <div id="jalur2FaucetSlot">
                   <div id="jalur2FaucetBox" class="jalur2-merchant-box">
-                    <span id="jalur2FaucetLabel" class="jalur2-merchant-label">Alamat MEC Faucet Uji Coba</span>
+                    <span id="jalur2FaucetLabel" class="jalur2-merchant-label">Alamat Deposit MEC Testnet ElsGlobal</span>
                     <div class="jalur2-merchant-row">
                       <code id="jalur2FaucetCode" class="jalur2-merchant-code">me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0</code>
                       <button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0', this)">Salin</button>
                     </div>
-                    <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Salin alamat faucet ini bila ingin mencoba kirim MEC faucet (Testnet).</div>
+                    <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Ini alamat deposit ElsGlobal, bukan alamat faucet. Ambil MEC dari Faucet resmi, lalu kirim sesuai quote pesanan.</div>
                   </div>
                 </div>
                 <section id="publicTestnetSwapBox" class="jalur2-box" style="margin-top:14px;">
@@ -482,7 +482,7 @@
                   </div>
                 </div>
                 <div class="testnet-actions-row">
-                  <button type="button" id="btnTestnetSim" class="btn-testnet-sim" onclick="generateTestnetDemoHash()">
+                  <button type="button" id="btnTestnetSim" class="btn-testnet-sim" style="display:none;" onclick="generateTestnetDemoHash()">
                     <i class="fa-solid fa-flask-vial"></i> <span id="btnTestnetSimLabel">Buat Tx Hash Simulasi Testnet</span>
                   </button>
                   <span id="jalur2Links" class="testnet-links">
