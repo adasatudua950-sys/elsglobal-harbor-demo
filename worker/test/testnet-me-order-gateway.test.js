@@ -20,8 +20,9 @@ function fakeDb() {
   const orders = new Map();
   const idempotency = new Map();
   const intents = new Map();
+  const state = { forceOrderReviewUpdateConflict: false, forceIntentReviewUpdateConflict: false };
   return {
-    orders, intents, forceOrderReviewUpdateConflict: false, forceIntentReviewUpdateConflict: false,
+    orders, intents, state,
     prepare(sql) {
       return {
         bind(...values) {
@@ -72,7 +73,7 @@ function fakeDb() {
               }
               if (sql.includes("UPDATE me_testnet_orders SET status = 'REVIEW'")) {
                 const [updatedAt, orderId, hash] = values;
-                if (this.forceOrderReviewUpdateConflict) return { meta: { changes: 0 } };
+                if (state.forceOrderReviewUpdateConflict) return { meta: { changes: 0 } };
                 const row = orders.get(orderId);
                 if (!row || row.source_tx_hash !== hash ||
                     !["MEC_VERIFIED", "PAYOUT_QUEUED"].includes(row.status)) {
@@ -92,7 +93,7 @@ function fakeDb() {
               }
               if (sql.includes("UPDATE me_testnet_payout_intents SET status = 'REVIEW'")) {
                 const [updatedAt, orderId, hash] = values;
-                if (this.forceIntentReviewUpdateConflict) return { meta: { changes: 0 } };
+                if (state.forceIntentReviewUpdateConflict) return { meta: { changes: 0 } };
                 const row = intents.get(orderId);
                 if (!row || row.source_tx_hash !== hash || row.status !== "QUEUED") {
                   return { meta: { changes: 0 } };
@@ -330,7 +331,7 @@ test("does not claim REVIEW when the queued-order reconciliation update loses a 
   db.intents.set(orderInput.orderId, {
     order_id: orderInput.orderId, source_tx_hash: txHash, status: "REVIEW"
   });
-  db.forceOrderReviewUpdateConflict = true;
+  db.state.forceOrderReviewUpdateConflict = true;
   const response = await gateway.fetch(
     request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
   );
@@ -390,7 +391,7 @@ test("does not claim the inbox intent is quarantined when its REVIEW update fail
     }
   });
   await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
-  db.forceIntentReviewUpdateConflict = true;
+  db.state.forceIntentReviewUpdateConflict = true;
   const response = await gateway.fetch(
     request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
   );
