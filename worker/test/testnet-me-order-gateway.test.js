@@ -34,6 +34,9 @@ function fakeDb() {
               if (sql.includes("WHERE idempotency_key = ? OR order_id = ?")) {
                 return idempotency.get(values[0]) || orders.get(values[1]) || null;
               }
+              if (sql.includes("FROM me_testnet_payout_intents WHERE order_id = ?")) {
+                return intents.get(values[0]) || null;
+              }
               if (sql.includes("WHERE order_id = ?")) return orders.get(values[0]) || null;
               throw new Error("unexpected SQL first: " + sql);
             },
@@ -65,6 +68,16 @@ function fakeDb() {
                   verified_mec_base_units: amount, source_height: height,
                   source_evidence_json: evidence, updated_at: updatedAt
                 });
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("UPDATE me_testnet_orders SET status = 'REVIEW'")) {
+                const [updatedAt, orderId, hash] = values;
+                const row = orders.get(orderId);
+                if (!row || row.source_tx_hash !== hash ||
+                    !["MEC_VERIFIED", "PAYOUT_QUEUED"].includes(row.status)) {
+                  return { meta: { changes: 0 } };
+                }
+                Object.assign(row, { status: "REVIEW", payout_intent_status: "REVIEW", updated_at: updatedAt });
                 return { meta: { changes: 1 } };
               }
               if (sql.includes("UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED'")) {
@@ -261,6 +274,46 @@ test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW
   const result = await response.json();
   assert.equal(response.status, 409);
   assert.equal(result.error, "order_payout_queue_state_conflict");
+  assert.equal(result.status, "REVIEW");
+  assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+});
+
+test("propagates an explicit downstream REVIEW response to the ME order", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => new Response(
+      JSON.stringify({ orderId: orderInput.orderId, status: "REVIEW" }),
+      { status: 202, headers: { "content-type": "application/json" } }
+    )
+  });
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.status, "REVIEW");
+  assert.equal(result.payoutIntentStatus, "REVIEW");
+  assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+});
+
+test("reconciles a previously queued order when its shared inbox intent later enters REVIEW", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  Object.assign(db.orders.get(orderInput.orderId), {
+    status: "PAYOUT_QUEUED", source_tx_hash: txHash, payout_intent_status: "QUEUED"
+  });
+  db.intents.set(orderInput.orderId, {
+    order_id: orderInput.orderId, source_tx_hash: txHash, status: "REVIEW"
+  });
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
   assert.equal(result.status, "REVIEW");
   assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
 });
