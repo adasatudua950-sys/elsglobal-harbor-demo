@@ -237,3 +237,17 @@ This section records the earlier 2026-12-14 deployment checkpoint and is retaine
 - Payout execution remains disabled; no signer setup, token transfer, or Mainnet change was performed.
 - Read-only payout status access is now separated from signer validation. An unsigned or terminal request can be inspected without a signer; a signed request reports its persisted status/hash but is not cryptographically inspected or finalized until the dedicated Testnet signer is configured. Create and rebroadcast paths still require a valid signer and remain blocked while `TESTNET_PAYOUT_ENABLED=false`.
 - Regression tests cover unsigned status lookup without a signer, safe visibility of signed-request state without attempting receipt inspection, and rejection of invalid signer material before payout creation can claim a request.
+
+## 12. Live Worker smoke checkpoint — 2026-12-14
+
+- Added `.github/workflows/testnet-live-worker-smoke.yml` to perform read-only/negative checks against the deployed dedicated Workers from GitHub-hosted runners.
+- On branch commit `dd2023612bb3b1029de09431574180a98abbc61b`, the push run and pull-request run both passed:
+  - Push run: [49237762269](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49237762269).
+  - Pull-request run: [49237768713](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49237768713).
+  - Testnet isolation run: [49237768693](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49237768693).
+  - MEC-USDT isolated Worker test run: [49237768643](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49237768643).
+- The live workflow verified the ME gateway health response (`mechain_400-1`, `testnet-only`, `payoutBroadcastEnabled=false`), confirmed unauthenticated ME order creation returns HTTP 401, and confirmed an unauthenticated BSC inbox request returns HTTP 401. No order or intent was created by these requests.
+- Source/test audit confirms local mocked coverage for valid HMAC verification, timestamp validation, nonce replay rejection, immutable-order matching, independent ME transaction verification, queue idempotency, and no-sign/no-broadcast behavior. These are CI fixture tests, not proof of a successful authenticated request between the deployed Workers.
+- **Next live integration gate remains blocked by the absence of an authorized valid ME Testnet order and matching real deposit.** A valid signed handoff cannot be demonstrated merely by sending an arbitrary HMAC payload: the inbox requires an immutable verified source-order row and independently verifies the ME transaction against the chain. Do not create a valid order or send MEC solely to make this test pass without separate explicit approval.
+- The live smoke checks do not prove the deployed HMAC secret pair, authenticated gateway-to-inbox delivery, remote D1 state transitions under a real order, or a BSC payout. Payout execution remains disabled, no signer is configured, and no transfer was made.
+- PR #25 remains draft and unmerged. Migration 0005 remains committed to this branch but is not applied to remote D1; no production/Mainnet resources were changed.
