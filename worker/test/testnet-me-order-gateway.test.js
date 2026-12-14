@@ -205,10 +205,59 @@ test("verifies an actual-shaped ME Testnet deposit and stops at MEC_VERIFIED wit
   assert.equal(db.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
 });
 
+test("never sends the HMAC-authenticated order payload to an untrusted endpoint", async () => {
+  const db = fakeDb();
+  let fetchCalls = 0;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://attacker.example/collect",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      fetchCalls += 1;
+      return new Response(JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }), {
+        status: 202, headers: { "content-type": "application/json" }
+      });
+    }
+  });
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const verified = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await verified.json();
+  assert.equal(verified.status, 202);
+  assert.equal(result.status, "MEC_VERIFIED");
+  assert.equal(result.payoutIntentStatus, "PENDING_DELIVERY");
+  assert.equal(fetchCalls, 0, "untrusted endpoint must never receive the signed payload");
+  assert.equal(db.orders.get(orderInput.orderId).status, "MEC_VERIFIED");
+});
+
+test("rejects trusted-host URLs with a different path, query, or fragment", async () => {
+  const db = fakeDb();
+  let fetchCalls = 0;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/collect?redirect=1",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      fetchCalls += 1;
+      return new Response("{}", { status: 202 });
+    }
+  });
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).payoutIntentStatus, "PENDING_DELIVERY");
+  assert.equal(fetchCalls, 0);
+});
+
 test("keeps a verified order retryable when intent delivery fails, then queues it after an idempotent handoff retry", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => new Response(
       JSON.stringify({ error: "temporary_unavailable" }),
@@ -254,7 +303,7 @@ test("keeps a verified order retryable when intent delivery fails, then queues i
 test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW during handoff", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => {
       // Simulate an independent review decision racing with the inbox response
@@ -288,7 +337,7 @@ test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW
 test("propagates an explicit downstream REVIEW response to the ME order", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => new Response(
       JSON.stringify({ orderId: orderInput.orderId, status: "REVIEW" }),
@@ -309,7 +358,7 @@ test("propagates an explicit downstream REVIEW response to the ME order", async 
 test("does not claim downstream REVIEW when the order review update fails", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => {
       // Simulate a concurrent review marker without the required payout intent state.
@@ -376,7 +425,7 @@ test("does not claim REVIEW when the queued-order reconciliation update loses a 
 test("moves an accepted inbox intent to REVIEW when the order concurrently enters review", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => {
       db.intents.set(orderInput.orderId, {
@@ -409,7 +458,7 @@ test("moves an accepted inbox intent to REVIEW when the order concurrently enter
 test("does not claim the inbox intent is quarantined when its REVIEW update fails", async () => {
   const db = fakeDb();
   const runtime = env(db, {
-    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => {
       db.intents.set(orderInput.orderId, {
