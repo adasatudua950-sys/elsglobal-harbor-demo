@@ -87,9 +87,9 @@ Use two distinct test modes and label their evidence accurately.
 - Record the Testnet transaction hash against the test order in a dedicated test ledger.
 - Clearly label all balances and transaction receipts as Testnet-only.
 
-Mode B is not authorized or deployed by this plan. It requires a separately reviewed deployment and isolated Testnet secret setup.
+The dedicated BSC Testnet Worker is now deployed as a queue-only inbox. Actual token payout execution remains unauthorized and disabled; it requires a separate security review, signer provisioning, and explicit activation approval.
 
-### Implemented ME Testnet order gateway and BSC authenticated intent inbox (gateway deployed; BSC Worker not deployed)
+### Implemented ME Testnet order gateway and BSC authenticated intent inbox (both Workers deployed; payout execution disabled)
 
 - `src/testnet/me-order-gateway.js` is a separate Worker entrypoint configured by `wrangler.me-testnet.toml`. It is not part of the current Mainnet MEC checkout Worker.
 - Admin-only `POST /admin/me-testnet/orders` creates an immutable Testnet order with a fixed ME Testnet deposit address, expected sender, exact `umec` amount, EVM recipient, and locked USDT base units. It is idempotent by order ID + idempotency key, enforces a 100 USDT Testnet cap, and allows only one unresolved active order per sender to avoid deposit ambiguity, including after the payout intent is queued.
@@ -98,7 +98,7 @@ Mode B is not authorized or deployed by this plan. It requires a separately revi
 - The BSC Testnet Worker exposes `POST /internal/testnet/mec-payout-intents`. It verifies the HMAC signature (five-minute timestamp window), binds every field to the immutable `MEC_VERIFIED` order row in the shared Testnet D1, consumes the nonce in D1 to prevent replay, independently re-verifies the ME Testnet transaction, and persists a unique `QUEUED` intent.
 - The internal inbox does **not** create a row in `testnet_payout_requests`, does not call the signer, and does not sign or broadcast BSC transactions. A queued intent is evidence for a later, separate review—not an executable payout.
 - Migration `0003_me_testnet_order_intents.sql` creates isolated order, queued-intent, and replay-nonce tables in the dedicated Testnet D1 and has been applied remotely. Migration `0004_keep_queued_me_orders_active.sql` subsequently extended the unique sender lock through `PAYOUT_QUEUED` and `REVIEW`; its remote application is recorded in Section 10 below.
-- `wrangler.me-testnet.toml` points only to the dedicated Testnet D1 and official ME Testnet endpoints. The dedicated ME Testnet deposit address and gateway admin/HMAC secrets are configured on the deployed ME gateway. `TESTNET_PAYOUT_INTENT_URL` remains intentionally unset until the separate BSC inbox Worker is deployed and reviewed.
+- `wrangler.me-testnet.toml` points only to the dedicated Testnet D1 and official ME Testnet endpoints. The dedicated ME Testnet deposit address and gateway admin/HMAC secrets are configured on the deployed ME gateway. `TESTNET_PAYOUT_INTENT_URL` is configured as a Worker secret pointing to the dedicated BSC Testnet inbox. The matching HMAC secret is configured on both Workers; values are never committed.
 - Tests cover order idempotency, exact deposit matching, source-network isolation, HMAC signature and timestamp checks, nonce replay rejection, cross-service idempotency, payload mutation rejection, payout cap, and the fact that the inbox only queues.
 
 ### Read-only live transaction smoke check
@@ -176,16 +176,15 @@ Implemented in local/CI-only fixtures:
 - verify the transaction independently in a second Testnet RPC/explorer;
 - verify replay prevention and failure/recovery behavior using new test order IDs.
 
-## 8. Explicit blockers
+## 8. Remaining operational blockers (status 2026-12-14)
 
-1. The ME Testnet gateway is deployed and migrations 0003 and 0004 are applied to the dedicated Testnet D1. The BSC inbox code is implemented but its dedicated Worker is not deployed. The public indexed MsgSend sample confirms parser compatibility only; no ElsGlobal deposit has been tested.
-2. The current public checkout remains Mainnet-only. The new gateway requires a separate ME Testnet deposit address and does not alter the checkout.
-3. The HMAC-authenticated handoff code is implemented, but `TESTNET_PAYOUT_INTENT_URL` is not configured and the BSC inbox Worker is not deployed. No live handoff has been tested.
-4. The BSC inbox is designed to share the dedicated Testnet D1 and bind intents to immutable ME Testnet orders, but this route has not yet been deployed or exercised against a live request.
-5. No disposable Testnet signer/secret has been configured; none should be requested in chat or committed to the repository.
-6. No dedicated payout Worker deployment has been performed.
+1. Complete a negative security check by POSTing an unauthenticated request to the deployed BSC inbox and confirm it rejects the request before any database mutation.
+2. Recheck the dedicated D1 row counts after deployment/secret configuration to confirm no test or unintended order/intent/nonce records were created.
+3. A successful signed handoff has not been exercised because no valid ME Testnet order or deposit exists. Do not create a valid order or send MEC solely to test this without separate explicit approval.
+4. The BSC inbox is queue-only. No signer key is configured, `TESTNET_PAYOUT_ENABLED=false`, and no signing or broadcast has been enabled. Actual token payout execution requires a separate security review and explicit authorization.
+5. The public checkout remains Mainnet-only and is not connected to this Testnet gateway. No production/Mainnet changes are part of this work.
 
-This was the blocker snapshot when the original plan was drafted. The implementation and current deployment state have since changed; see Section 10 for the authoritative operational update. The MEC → USDT end-to-end flow remains **NOT READY** until the live BSC inbox handoff is deployed and verified. A successful RPC check, CI run, or isolated token payout alone is not sufficient evidence.
+The MEC → USDT flow remains **NOT READY FOR REAL PAYOUTS**. Successful CI, RPC checks, deployed Workers, or a queued intent do not establish a completed end-to-end payout. No real MEC deposit or BSC transfer has been made.
 
 ## 9. Non-goals and safety boundaries
 
