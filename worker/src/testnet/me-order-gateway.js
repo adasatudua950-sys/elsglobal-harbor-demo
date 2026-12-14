@@ -406,6 +406,10 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     "SELECT order_id, status, source_tx_hash, payout_intent_status, expected_mec_base_units, locked_usdt_base_units, locked_rate, quote_created_at FROM me_testnet_orders WHERE order_id = ?"
   ).bind(orderId).first();
   if (!row) return publicJson({ error: "me_testnet_order_not_found" }, 404, origin);
+  const payout = await env.DB.prepare(
+    "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
+  ).bind(orderId).first();
+  const payoutTxHash = payout?.tx_hash || null;
   return publicJson({
     orderId: row.order_id,
     status: row.status,
@@ -413,6 +417,9 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     payoutNetwork: "bsc-testnet",
     sourceTxHash: row.source_tx_hash || null,
     payoutIntentStatus: row.payout_intent_status || null,
+    payoutTransferStatus: payout?.status || null,
+    payoutTxHash,
+    payoutExplorerUrl: payoutTxHash ? "https://testnet.bscscan.com/tx/" + payoutTxHash : null,
     totalMecToSendBaseUnits: row.expected_mec_base_units,
     usdtPayoutBaseUnits: row.locked_usdt_base_units,
     lockedRate: row.locked_rate,
