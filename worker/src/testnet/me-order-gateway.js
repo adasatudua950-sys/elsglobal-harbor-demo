@@ -654,3 +654,5 @@ export default {
     return json({ error: "not_found" }, 404);
   }
 };
+
+// Deployment trigger: verify the dedicated ME Testnet gateway build from the connected branch.
