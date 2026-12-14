@@ -58,13 +58,6 @@ function validateEnv(env) {
   if (typeof env.TESTNET_RPC_URL !== "string" || !env.TESTNET_RPC_URL.startsWith("https://")) throw new Error("testnet_rpc_not_configured");
   if (String(env.TESTNET_CHAIN_ID) !== "97") throw new Error("testnet_chain_id_must_be_97");
   if (!/^0x[a-fA-F0-9]{40}$/.test(env.TESTNET_TOKEN_ADDRESS || "")) throw new Error("testnet_token_address_not_configured");
-  if (!/^0x[a-fA-F0-9]{64}$/.test(env.TESTNET_PAYOUT_PRIVATE_KEY || "")) throw new Error("testnet_signer_secret_not_configured");
-  try {
-    // Reject invalid private-key scalars before a request can claim a payout row.
-    new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
-  } catch {
-    throw new Error("testnet_signer_secret_invalid");
-  }
   const configuredDecimals = env.TESTNET_TOKEN_DECIMALS;
   if (typeof configuredDecimals !== "string" || !/^(0|[1-9][0-9]*)$/.test(configuredDecimals) ||
       !Number.isInteger(Number(configuredDecimals)) || Number(configuredDecimals) < 0 ||
@@ -81,6 +74,17 @@ function validateEnv(env) {
     throw new Error("testnet_max_payout_limit_invalid");
   }
   if (typeof env.TESTNET_ADMIN_TOKEN !== "string" || env.TESTNET_ADMIN_TOKEN.length < 32) throw new Error("testnet_admin_token_not_configured");
+}
+function validateSignerEnv(env) {
+  if (!/^0x[a-fA-F0-9]{64}$/.test(env.TESTNET_PAYOUT_PRIVATE_KEY || "")) {
+    throw new Error("testnet_signer_secret_not_configured");
+  }
+  try {
+    // Reject invalid private-key scalars before any payout operation.
+    new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+  } catch {
+    throw new Error("testnet_signer_secret_invalid");
+  }
 }
 function providerFor(env) {
   return new JsonRpcProvider(env.TESTNET_RPC_URL);
@@ -232,6 +236,14 @@ async function inspectRequest(provider, env, id, { persist = false } = {}) {
     return finish("REVIEW", row.tx_hash || null, "inconsistent_persisted_transaction_state");
   }
   if (!row.tx_hash && !row.raw_signed_tx) return json({ requestId: id, status: row.status }, 202);
+  // A read-only status request may report the persisted state without a
+  // signer, but it must not validate, finalize, or rebroadcast signed bytes.
+  // Signed transaction inspection requires the configured Testnet signer.
+  try { validateSignerEnv(env); } catch (error) {
+    return json({ requestId: id, status: row.status, txHash: row.tx_hash || null,
+      explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null,
+      note: error.message + "; signed_transaction_inspection_unavailable" }, 202);
+  }
   // Validate the persisted signed bytes before any recovery rebroadcast. The
   // database row alone is not sufficient authority to send an arbitrary tx.
   if (!storedSignedTransactionMatches(row, env)) {
@@ -342,6 +354,7 @@ async function inspectRequest(provider, env, id, { persist = false } = {}) {
 }
 async function rebroadcastSavedPayout(env, provider, id) {
   if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
+  validateSignerEnv(env);
   const row = await getRequest(env.DB, id);
   if (!row) return json({ error: "payout_request_not_found" }, 404);
   if (!["SIGNED", "SUBMITTED"].includes(row.status) || !row.tx_hash || !row.raw_signed_tx) {
@@ -373,6 +386,7 @@ async function rebroadcastSavedPayout(env, provider, id) {
 
 async function createPayout(request, env, provider) {
   if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
+  validateSignerEnv(env);
   let input;
   try { input = await readJsonLimited(request, 4096); }
   catch (error) {
