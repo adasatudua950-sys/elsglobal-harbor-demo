@@ -185,15 +185,15 @@ const I18N = {
     jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
-    jalur2TestnetDesc: "Mode <strong>Testnet</strong> aktif untuk simulasi pengiriman &amp; penukaran <strong>MEC Testnet</strong> tanpa risiko dana asli. Klaim token uji coba lewat Faucet lalu tempel atau generate Tx Hash untuk uji alur tutorial.",
+    jalur2TestnetDesc: "Mode <strong>ME Hub Testnet</strong> aktif. Ambil MEC uji coba dari Faucet resmi, lalu kirim dari wallet Anda ke alamat deposit ElsGlobal yang ditampilkan setelah membuat pesanan. Gunakan BSC Testnet untuk alamat penerima USDT.",
     jalur2MetaChainId: "Chain ID",
     jalur2MetaRpc: "RPC Endpoint",
     jalur2MetaRest: "REST API",
     btnTestnetSim: "Buat Tx Hash Simulasi Testnet",
     faucetLink: "Faucet Testnet",
     explorerTestnetLink: "Explorer Testnet",
-    jalur2FaucetLabel: "Alamat MEC Faucet Uji Coba",
-    jalur2FaucetHint: "Salin alamat faucet ini bila ingin mencoba kirim MEC faucet (Testnet).",
+    jalur2FaucetLabel: "Alamat Deposit MEC Testnet ElsGlobal",
+    jalur2FaucetHint: "Ini alamat deposit ElsGlobal, bukan alamat faucet. Ambil MEC dari Faucet resmi, lalu kirim sesuai quote pesanan.",
     jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
     jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
@@ -464,15 +464,15 @@ const I18N = {
     jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
-    jalur2TestnetDesc: "<strong>Testnet</strong> mode is active to simulate sending &amp; redeeming <strong>Testnet MEC</strong> with zero real-fund risk. Claim test tokens via Faucet then paste or generate a Tx Hash for walkthrough testing.",
+    jalur2TestnetDesc: "<strong>ME Hub Testnet</strong> is active. Claim test MEC from the official faucet, then send it from your wallet to the ElsGlobal deposit address shown after creating an order. Use a BSC Testnet address for the USDT recipient.",
     jalur2MetaChainId: "Chain ID",
     jalur2MetaRpc: "RPC Endpoint",
     jalur2MetaRest: "REST API",
     btnTestnetSim: "Generate Testnet Simulated Tx Hash",
     faucetLink: "Testnet Faucet",
     explorerTestnetLink: "Testnet Explorer",
-    jalur2FaucetLabel: "MEC Faucet Test Address",
-    jalur2FaucetHint: "Copy this faucet address if you want to try sending MEC faucet (Testnet).",
+    jalur2FaucetLabel: "ElsGlobal ME Testnet Deposit Address",
+    jalur2FaucetHint: "This is the ElsGlobal deposit address, not a faucet. Claim MEC from the official faucet, then send the exact amount shown in your quote.",
     jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
     jalur2MainnetTitle: "Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "<strong>Mainnet (",
@@ -2490,6 +2490,153 @@ function pasteJalur2TxHash() {
       }
     }
   );
+}
+
+
+const PUBLIC_TESTNET_ORDER_API = "https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev/api/testnet";
+let activePublicTestnetOrder = null;
+let publicTestnetIdempotencyKey = "";
+
+function setPublicTestnetStatus(message, isError = false) {
+  const el = document.getElementById("testnetSwapStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = isError ? "var(--danger, #b42318)" : "";
+}
+
+async function createPublicTestnetSwapOrder() {
+  const amountEl = document.getElementById("testnetSwapMecAmount");
+  const senderEl = document.getElementById("testnetSwapSender");
+  const recipientEl = document.getElementById("testnetSwapRecipient");
+  const button = document.getElementById("btnCreateTestnetSwapOrder");
+  const amount = String(amountEl?.value || "").trim();
+  const sender = String(senderEl?.value || "").trim();
+  const recipient = String(recipientEl?.value || "").trim();
+
+  if (!amount || !Number.isFinite(Number(amount)) || Number(amount) < 0.1 || !/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/.test(amount)) {
+    setPublicTestnetStatus("Jumlah MEC tidak valid. Minimal 0,1 MEC dan maksimal 6 angka desimal.", true);
+    return;
+  }
+  if (!/^me1[a-z0-9]{20,}$/.test(sender)) {
+    setPublicTestnetStatus("Alamat pengirim harus berupa alamat wallet ME Testnet (me1...).", true);
+    return;
+  }
+  if (!/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
+    setPublicTestnetStatus("Alamat penerima harus berupa alamat EVM BSC Testnet (0x... 42 karakter).", true);
+    return;
+  }
+
+  if (!publicTestnetIdempotencyKey) {
+    const random = crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+    publicTestnetIdempotencyKey = random.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 90).padEnd(16, "0");
+  }
+  if (button) button.disabled = true;
+  setPublicTestnetStatus("Menghubungi gateway Testnet dan menghitung quote di server...");
+  try {
+    const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        requestedMec: amount,
+        expectedSender: sender,
+        payoutRecipient: recipient,
+        idempotencyKey: publicTestnetIdempotencyKey
+      }),
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
+    activePublicTestnetOrder = result;
+    const quoteBox = document.getElementById("testnetSwapQuote");
+    const quoteDetails = document.getElementById("testnetSwapQuoteDetails");
+    const depositEl = document.getElementById("testnetSwapDepositAddress");
+    if (quoteBox) quoteBox.style.display = "block";
+    if (quoteDetails) {
+      quoteDetails.textContent = [
+        "Order ID: " + result.orderId,
+        "Jaringan sumber: ME Hub Testnet (mechain_400-1)",
+        "Jaringan penerima: BNB Smart Chain Testnet (97)",
+        "MEC yang ditukar: " + result.requestedMec + " MEC",
+        "Biaya 4%: " + result.feeMec + " MEC",
+        "Total MEC yang wajib dikirim: " + result.totalMecToSend + " MEC",
+        "Harga terkunci: 1 MEC = $" + result.lockedRate,
+        "USDT Testnet yang akan diterima: " + result.usdtPayout + " USDT",
+        "Status: " + result.status
+      ].join("\n");
+    }
+    if (depositEl) depositEl.textContent = result.depositAddress || "";
+    setPublicTestnetStatus("Quote berhasil dibuat dan dikunci. Silakan kirim tepat " + result.totalMecToSend + " MEC dari alamat pengirim yang didaftarkan. Pengiriman USDT belum dilakukan pada tahap ini.");
+    const txInput = document.getElementById("testnetSwapTxHash");
+    if (txInput) txInput.value = "";
+  } catch (error) {
+    setPublicTestnetStatus("Gagal membuat pesanan: " + (error.message || "gateway_unavailable") + ". Periksa koneksi atau konfigurasi origin gateway.", true);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function verifyPublicTestnetSwapDeposit() {
+  if (!activePublicTestnetOrder?.orderId) {
+    setPublicTestnetStatus("Buat quote/pesanan terlebih dahulu.", true);
+    return;
+  }
+  const txHash = String(document.getElementById("testnetSwapTxHash")?.value || "").trim();
+  if (!/^[A-Fa-f0-9]{64}$/.test(txHash)) {
+    setPublicTestnetStatus("TxHash harus 64 karakter hexadecimal dari transaksi ME Testnet yang sebenarnya. Hash simulasi tidak diterima.", true);
+    return;
+  }
+  const button = document.getElementById("btnVerifyTestnetSwapDeposit");
+  if (button) button.disabled = true;
+  setPublicTestnetStatus("Memverifikasi transaksi MEC di ME Testnet Explorer. Diperlukan minimal 3 konfirmasi...");
+  try {
+    const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(activePublicTestnetOrder.orderId) + "/verify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ txHash }),
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (result.status) activePublicTestnetOrder.status = result.status;
+    if (!response.ok && response.status !== 202) {
+      throw new Error(result.error || ("HTTP " + response.status));
+    }
+    setPublicTestnetStatus("Hasil verifikasi: " + (result.status || "UNKNOWN") +
+      (result.payoutIntentStatus ? "\nStatus instruksi USDT: " + result.payoutIntentStatus : "") +
+      (result.sourceTxHash ? "\nTxHash MEC: " + result.sourceTxHash : "") +
+      (result.note ? "\n" + result.note : ""));
+    await refreshPublicTestnetSwapStatus();
+  } catch (error) {
+    setPublicTestnetStatus("Verifikasi belum berhasil: " + (error.message || "verification_failed") + ". Jika transaksi belum final, tunggu konfirmasi lalu coba lagi.", true);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function refreshPublicTestnetSwapStatus() {
+  if (!activePublicTestnetOrder?.orderId) {
+    setPublicTestnetStatus("Belum ada pesanan Testnet yang aktif.", true);
+    return;
+  }
+  try {
+    const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(activePublicTestnetOrder.orderId), {
+      method: "GET",
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
+    activePublicTestnetOrder.status = result.status;
+    const payout = result.payoutIntentStatus || "BELUM ADA";
+    let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
+    if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
+    if (result.status === "PAYOUT_QUEUED") {
+      message += "\nDeposit MEC terverifikasi dan instruksi USDT masuk antrean. USDT belum dikirim karena broadcast payout Testnet masih dinonaktifkan.";
+    } else if (result.status === "REVIEW") {
+      message += "\nPesanan memerlukan pemeriksaan manual. Jangan mengirim deposit kedua.";
+    }
+    setPublicTestnetStatus(message);
+  } catch (error) {
+    setPublicTestnetStatus("Tidak dapat mengambil status pesanan: " + (error.message || "status_unavailable"), true);
+  }
 }
 
 function generateTestnetDemoHash() {
