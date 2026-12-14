@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/feature/mec-bsc-testnet-integration-plan'
+    environment: me-testnet-verification
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
