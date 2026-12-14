@@ -18,9 +18,9 @@ ME_TESTNET_MIN_CONFIRMATIONS = "3"
 
 ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 
-# Configure the internal payout-intent URL only after a separate deployment review.
-# TESTNET_PAYOUT_INTENT_URL = "https://<dedicated-bsc-testnet-worker>/internal/testnet/mec-payout-intents"
+# TESTNET_PAYOUT_INTENT_URL is configured as a Worker secret pointing to the
+# dedicated BSC Testnet queue-only inbox; its value is intentionally not committed.
 #
 # Required Worker secrets (set only after separate approval):
 # ME_TESTNET_ADMIN_TOKEN
-# ME_TESTNET_PAYOUT_HMAC_SECRET
+# ME_TESTNET_PAYOUT_HMAC_SECRET (configured; never commit its value)
