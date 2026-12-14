@@ -226,3 +226,12 @@ This section records the earlier 2026-12-14 deployment checkpoint and is retaine
 - This status does not authorize payout activation, signer setup, real transfers, Mainnet changes, or merging this draft PR.
 
 **Readiness: NOT READY FOR REAL PAYOUTS.**
+
+
+## Review quarantine hardening — repository update (2026-12-14)
+
+- The ME gateway now confirms the authoritative order row has the matching source transaction hash, status REVIEW, and payout_intent_status REVIEW before claiming downstream review reconciliation succeeded. A partial or conflicting update returns HTTP 409.
+- Added isolated regression coverage for a failed downstream-review order update.
+- Added Testnet migration 0005_quarantine_reviewed_me_intents.sql with two D1 triggers. One quarantines an existing QUEUED intent when its ME order enters REVIEW; the other prevents a late intent insert from remaining QUEUED if the matching order is already in REVIEW. Both race orderings are covered by SQLite migration tests.
+- Deployment status: migration 0005 is committed to the PR branch only and has NOT been applied to the remote D1. The existing Testnet Workers were not deployed or changed by this repository update. Do not treat the trigger protection as active in the deployed database until a separately authorized migration application is performed.
+- Payout execution remains disabled; no signer setup, token transfer, or Mainnet change was performed.
