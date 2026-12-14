@@ -72,10 +72,19 @@ export async function verifyMeTestnetBankSend({
   }
 
   const normalizedHash = txHash.toUpperCase();
-  const [txData, latestBlockData] = await Promise.all([
-    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash), "rest_tx"),
-    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest", "rest_latest_block")
-  ]);
+  // Query the latest block first so Worker-side REST failures identify
+  // the failing endpoint deterministically. Only request transaction details
+  // after the chain-height endpoint has responded successfully.
+  const latestBlockData = await readJson(
+    fetchImpl,
+    ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest",
+    "rest_latest_block"
+  );
+  const txData = await readJson(
+    fetchImpl,
+    ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
+    "rest_tx"
+  );
 
   const txResponse = txData?.tx_response;
   const messages = txData?.tx?.body?.messages;
