@@ -165,9 +165,11 @@ async function deliverPayoutIntent(order, evidence, env) {
     });
     if (!response.ok) return { queued: false, reason: "payout_intent_service_http_error" };
     const result = await response.json();
-    if (result?.status !== "QUEUED" || result?.orderId !== order.order_id) {
+    if (result?.orderId !== order.order_id ||
+        !["QUEUED", "REVIEW"].includes(result?.status)) {
       return { queued: false, reason: "payout_intent_service_response_invalid" };
     }
+    if (result.status === "REVIEW") return { queued: false, review: true, result };
     return { queued: true, result };
   } catch {
     return { queued: false, reason: "payout_intent_service_unavailable" };
@@ -191,6 +193,23 @@ async function verifyOrderDeposit(request, env, orderId) {
     return json({ error: "order_already_bound_to_another_transaction" }, 409);
   }
   if (order.status === "PAYOUT_QUEUED") {
+    const intent = await env.DB.prepare(
+      "SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (intent?.source_tx_hash?.toUpperCase() === order.source_tx_hash?.toUpperCase() &&
+        intent.status === "REVIEW") {
+      await env.DB.prepare(
+        "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'PAYOUT_QUEUED'"
+      ).bind(new Date().toISOString(), orderId, order.source_tx_hash).run();
+      return json({ orderId, status: "REVIEW", sourceTxHash: order.source_tx_hash,
+        payoutIntentStatus: "REVIEW", error: "payout_intent_requires_manual_review" }, 409);
+    }
+    if (intent?.source_tx_hash?.toUpperCase() !== order.source_tx_hash?.toUpperCase() ||
+        intent.status !== "QUEUED") {
+      return json({ orderId, status: order.status,
+        payoutIntentStatus: intent?.status || "UNKNOWN",
+        error: "payout_intent_state_mismatch" }, 409);
+    }
     return json({ orderId, status: order.status, sourceTxHash: order.source_tx_hash, payoutIntentStatus: "QUEUED" });
   }
 
@@ -224,6 +243,21 @@ async function verifyOrderDeposit(request, env, orderId) {
 
   const latestOrder = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
   const delivery = await deliverPayoutIntent(latestOrder, evidence, env);
+  if (delivery.review) {
+    const reviewUpdate = await env.DB.prepare(
+      "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED'"
+    ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
+    const current = await env.DB.prepare(
+      "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (Number(reviewUpdate.meta?.changes ?? 0) !== 1 &&
+        current?.status !== "REVIEW") {
+      return json({ orderId, status: current?.status || "UNKNOWN",
+        error: "order_review_state_conflict" }, 409);
+    }
+    return json({ orderId, status: "REVIEW", sourceTxHash: evidence.txHash,
+      payoutIntentStatus: "REVIEW", error: "payout_intent_requires_manual_review" }, 409);
+  }
   if (!delivery.queued) {
     return json({
       orderId, status: "MEC_VERIFIED", sourceNetwork: CHAIN_ID,
