@@ -130,10 +130,14 @@ function env(db, overrides = {}) {
   };
 }
 
-async function signedRequest(payload = body, { nonce = "a".repeat(32), signatureOverride } = {}) {
+async function signedRequest(payload = body, {
+  nonce = "a".repeat(32), signatureOverride, timestamp = String(Date.now()),
+  signatureBody
+} = {}) {
   const raw = JSON.stringify(payload);
-  const timestamp = String(Date.now());
-  const headers = { ...(await signMecPayoutIntent({ body: raw, secret, timestamp, nonce })) };
+  const headers = { ...(await signMecPayoutIntent({
+    body: signatureBody ?? raw, secret, timestamp, nonce
+  })) };
   if (signatureOverride) headers["x-els-signature"] = signatureOverride;
   return new Request("https://worker.test/internal/testnet/mec-payout-intents", {
     method: "POST", headers, body: raw
@@ -244,6 +248,35 @@ test("rejects a bad HMAC signature", async () => {
   const request = await signedRequest(body, { nonce: "2".repeat(32), signatureOverride: "0".repeat(64) });
   const response = await worker.fetch(request, env(db));
   assert.equal(response.status, 401);
+  assert.equal(db.intents.size, 0);
+});
+
+test("rejects expired and future-dated HMAC requests before consuming a nonce", async () => {
+  const db = fakeDb();
+  const expired = await worker.fetch(await signedRequest(body, {
+    nonce: "4".repeat(32), timestamp: String(Date.now() - 300_001)
+  }), env(db));
+  assert.equal(expired.status, 401);
+  assert.equal((await expired.json()).error, "service_auth_timestamp_expired");
+
+  const future = await worker.fetch(await signedRequest(body, {
+    nonce: "5".repeat(32), timestamp: String(Date.now() + 300_001)
+  }), env(db));
+  assert.equal(future.status, 401);
+  assert.equal((await future.json()).error, "service_auth_timestamp_expired");
+  assert.equal(db.nonces.size, 0);
+});
+
+test("rejects a body modified after its HMAC signature was generated", async () => {
+  const db = fakeDb();
+  const alteredSignedBody = JSON.stringify({ ...body, amountBaseUnits: "2000000000000000000" });
+  const request = await signedRequest(body, {
+    nonce: "6".repeat(32), signatureBody: alteredSignedBody
+  });
+  const response = await worker.fetch(request, env(db));
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "service_auth_signature_invalid");
+  assert.equal(db.nonces.size, 0);
   assert.equal(db.intents.size, 0);
 });
 
