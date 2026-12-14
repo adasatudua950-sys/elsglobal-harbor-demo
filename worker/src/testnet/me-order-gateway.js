@@ -244,10 +244,20 @@ async function verifyOrderDeposit(request, env, orderId) {
     ).bind(orderId).first();
     if (!current || current.source_tx_hash?.toUpperCase() !== evidence.txHash.toUpperCase() ||
         current.status !== "PAYOUT_QUEUED" || current.payout_intent_status !== "QUEUED") {
+      // Both Workers share the isolated Testnet D1. If a concurrent operator
+      // moved this order to REVIEW after the inbox accepted the intent, move
+      // that queued intent to REVIEW too; never leave an executable-looking
+      // QUEUED record detached from an order that requires manual review.
+      if (current?.status === "REVIEW" &&
+          current.source_tx_hash?.toUpperCase() === evidence.txHash.toUpperCase()) {
+        await env.DB.prepare(
+          "UPDATE me_testnet_payout_intents SET status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'QUEUED'"
+        ).bind(new Date().toISOString(), orderId, evidence.txHash.toUpperCase()).run();
+      }
       return json({
         orderId, status: current?.status || "UNKNOWN",
         error: "order_payout_queue_state_conflict",
-        payoutIntentStatus: current?.payout_intent_status || "UNKNOWN"
+        payoutIntentStatus: current?.status === "REVIEW" ? "REVIEW" : (current?.payout_intent_status || "UNKNOWN")
       }, 409);
     }
   }
