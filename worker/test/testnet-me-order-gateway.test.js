@@ -504,6 +504,55 @@ test("rejects a deposit that does not match the order sender, recipient, or amou
   assert.equal(db.orders.get(orderInput.orderId).status, "AWAITING_MEC");
 });
 
+test("admin HMAC probe verifies the configured live inbox without creating an order", async () => {
+  const db = fakeDb();
+  let calledUrl;
+  let signedHeaders;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async (url, options) => {
+      calledUrl = url;
+      signedHeaders = options.headers;
+      const payload = JSON.parse(options.body);
+      return new Response(JSON.stringify({
+        ok: true, probeId: payload.probeId, network: ME_TESTNET_CHAIN_ID
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+  });
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/hmac-probe", {}), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(result.authenticated, true);
+  assert.equal(calledUrl, "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/hmac-probe");
+  assert.match(signedHeaders["x-els-signature"], /^[a-f0-9]{64}$/);
+  assert.match(signedHeaders["x-els-nonce"], /^[a-f0-9]{32}$/);
+  assert.equal(db.orders.size, 0);
+  assert.equal(db.intents.size, 0);
+});
+
+test("HMAC probe requires admin authentication and rejects an untrusted inbox URL", async () => {
+  const db = fakeDb();
+  let fetchCalls = 0;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://attacker.example/collect",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => { fetchCalls += 1; return new Response("{}", { status: 200 }); }
+  });
+  const unauthenticated = await gateway.fetch(
+    request("/admin/me-testnet/hmac-probe", {}, null), runtime
+  );
+  assert.equal(unauthenticated.status, 401);
+  const misconfigured = await gateway.fetch(
+    request("/admin/me-testnet/hmac-probe", {}), runtime
+  );
+  assert.equal(misconfigured.status, 503);
+  assert.equal(fetchCalls, 0);
+  assert.equal(db.orders.size, 0);
+});
+
 test("health endpoint identifies testnet mode and explicitly disables payout broadcast", async () => {
   const response = await gateway.fetch(new Request("https://gateway.test/health"), {});
   const result = await response.json();
