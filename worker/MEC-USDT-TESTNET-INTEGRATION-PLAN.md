@@ -218,6 +218,7 @@ This section records the earlier 2026-12-14 deployment checkpoint and is retaine
 - The post-check D1 query returned zero rows in `me_testnet_orders`, `me_testnet_payout_intents`, and `me_testnet_service_nonces`.
 - No valid signed handoff, real ME Testnet deposit, or BSC transfer has been performed. Public sample transaction parsing is not an ElsGlobal deposit.
 - Additional fail-closed hardening: the ME Testnet verifier accepts only transaction result code `0` (number or canonical string); missing, null, empty, boolean, and non-zero values are rejected. Regression tests cover malformed result codes; both CI workflows passed on commit `984d127152ee304007d791875a9c4c54f4961396`.
+- Retry-path regression coverage: if the ME gateway verifies a deposit but the BSC inbox is temporarily unavailable, the order remains `MEC_VERIFIED` and can retry delivery; after a valid `QUEUED` response it transitions to `PAYOUT_QUEUED`. The test verifies a fresh HMAC nonce/signature on retry. MEC-USDT isolated Worker tests and Testnet isolation checks both passed on commit `faeea158a0552ab264d3d8d18c91903c25a6eb08`.
 - This status does not authorize payout activation, signer setup, real transfers, Mainnet changes, or merging this draft PR.
 
 **Readiness: NOT READY FOR REAL PAYOUTS.**
