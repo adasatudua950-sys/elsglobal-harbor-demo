@@ -28,7 +28,7 @@ function fakeDb() {
             async first() {
               if (sql.includes("lower(expected_sender)")) {
                 return [...orders.values()].find(row => row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
-                  ["AWAITING_MEC", "MEC_VERIFIED", "REVIEW"].includes(row.status)) || null;
+                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status)) || null;
               }
               if (sql.includes("WHERE idempotency_key = ? OR order_id = ?")) {
                 return idempotency.get(values[0]) || orders.get(values[1]) || null;
@@ -217,6 +217,27 @@ test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender
     ...orderInput,
     orderId: "ME-ORDER-0002",
     idempotencyKey: "idempotency-key-000002"
+  };
+  const second = await gateway.fetch(request("/admin/me-testnet/orders", secondInput), runtime);
+  assert.equal(second.status, 409);
+  assert.equal((await second.json()).error, "sender_has_active_me_testnet_order");
+  assert.equal(db.orders.size, 1);
+});
+
+
+test("keeps a sender locked after the payout intent is queued", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  const first = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  assert.equal(first.status, 201);
+
+  // Model the state after the HMAC intent inbox has accepted the order.
+  db.orders.get(orderInput.orderId).status = "PAYOUT_QUEUED";
+
+  const secondInput = {
+    ...orderInput,
+    orderId: "ME-ORDER-QUEUED-0002",
+    idempotencyKey: "idempotency-key-queued-0002"
   };
   const second = await gateway.fetch(request("/admin/me-testnet/orders", secondInput), runtime);
   assert.equal(second.status, 409);
