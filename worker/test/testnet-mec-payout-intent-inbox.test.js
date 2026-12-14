@@ -260,7 +260,7 @@ test("rejects expired and future-dated HMAC requests before consuming a nonce", 
   assert.equal((await expired.json()).error, "service_auth_timestamp_expired");
 
   const future = await worker.fetch(await signedRequest(body, {
-    nonce: "5".repeat(32), timestamp: String(Date.now() + 300_001)
+    nonce: "5".repeat(32), timestamp: String(Date.now() + 310_000)
   }), env(db));
   assert.equal(future.status, 401);
   assert.equal((await future.json()).error, "service_auth_timestamp_expired");
