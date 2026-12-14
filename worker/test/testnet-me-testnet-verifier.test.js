@@ -164,6 +164,30 @@ test("rejects malformed request arguments before making any network call", async
   assert.equal(calls.length, 0);
 });
 
+test("attaches safe endpoint and HTTP status diagnostics without changing error codes", async () => {
+  const restRejected = async (url) => ({
+    ok: false,
+    status: url.startsWith(ME_TESTNET_REST_URL) ? 403 : 200,
+    json: async () => payloads().status
+  });
+  await assert.rejects(
+    verifyMeTestnetBankSend(args(restRejected)),
+    (error) => error.message === "me_testnet_endpoint_rejected_request" &&
+      error.endpoint === "rest" && error.httpStatus === 403
+  );
+
+  const rpcRejected = async (url) => ({
+    ok: false,
+    status: url.startsWith(ME_TESTNET_RPC_URL) ? 401 : 200,
+    json: async () => payloads().tx
+  });
+  await assert.rejects(
+    verifyMeTestnetBankSend(args(rpcRejected)),
+    (error) => error.message === "me_testnet_endpoint_rejected_request" &&
+      error.endpoint === "rpc" && error.httpStatus === 401
+  );
+});
+
 test("maps missing, unavailable, and malformed endpoint responses to explicit errors", async () => {
   const notFound = async () => ({ ok: false, status: 404 });
   await assert.rejects(verifyMeTestnetBankSend(args(notFound)), /transaction_not_found/);
