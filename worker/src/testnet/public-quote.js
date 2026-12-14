@@ -31,7 +31,7 @@ export function formatMecBaseUnits(value) {
   return fraction ? `${whole}.${fraction}` : String(whole);
 }
 
-function formatUsdtBaseUnits(value) {
+export function formatUsdtBaseUnits(value) {
   const amount = BigInt(value);
   const whole = amount / 10n ** 18n;
   const fraction = String(amount % (10n ** 18n)).padStart(18, "0").replace(/0+$/, "");
