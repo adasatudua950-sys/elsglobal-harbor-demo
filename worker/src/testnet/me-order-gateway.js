@@ -154,6 +154,17 @@ function isTrustedPayoutIntentEndpoint(value) {
   }
 }
 
+async function callPayoutIntentService(env, url, init) {
+  if (typeof env.TESTNET_PAYOUT_FETCH === "function") {
+    return env.TESTNET_PAYOUT_FETCH(url, init);
+  }
+  const service = env.BSC_TESTNET_PAYOUT;
+  if (!service || typeof service.fetch !== "function") {
+    throw new Error("payout_intent_service_binding_not_configured");
+  }
+  return service.fetch(new Request(url, init));
+}
+
 async function deliverPayoutIntent(order, evidence, env) {
   const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
   const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
@@ -175,8 +186,7 @@ async function deliverPayoutIntent(order, evidence, env) {
   });
   const headers = await signMecPayoutIntent({ body, secret });
   try {
-    const fetchImpl = typeof env.TESTNET_PAYOUT_FETCH === "function" ? env.TESTNET_PAYOUT_FETCH : fetch;
-    const response = await fetchImpl(endpoint, {
+    const response = await callPayoutIntentService(env, endpoint, {
       method: "POST", headers, body, redirect: "manual",
       signal: AbortSignal.timeout(10_000)
     });
@@ -207,8 +217,7 @@ async function probePayoutIntentService(env) {
   const headers = await signMecPayoutIntent({ body, secret });
   try {
     const probeUrl = new URL("/internal/testnet/hmac-probe", endpoint).toString();
-    const fetchImpl = typeof env.TESTNET_PAYOUT_FETCH === "function" ? env.TESTNET_PAYOUT_FETCH : fetch;
-    const response = await fetchImpl(probeUrl, {
+    const response = await callPayoutIntentService(env, probeUrl, {
       method: "POST", headers, body, redirect: "manual",
       signal: AbortSignal.timeout(10_000)
     });
@@ -382,6 +391,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return json({
         service: "ME Hub Testnet order gateway",
         network: CHAIN_ID,
