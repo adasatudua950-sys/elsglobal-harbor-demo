@@ -12,8 +12,9 @@ function fakeDb() {
   const orders = new Map();
   const idempotency = new Map();
   const limits = new Map();
+  const payoutRequests = new Map();
   return {
-    orders, limits,
+    orders, limits, payoutRequests,
     prepare(sql) {
       return {
         bind(...values) {
@@ -31,6 +32,9 @@ function fakeDb() {
               if (sql.includes("WHERE idempotency_key = ? LIMIT 1")) return idempotency.get(values[0]) || null;
               if (sql.includes("SELECT order_id, status, source_tx_hash") && sql.includes("WHERE order_id = ?")) {
                 return orders.get(values[0]) || null;
+              }
+              if (sql.includes("SELECT status, tx_hash FROM testnet_payout_requests")) {
+                return payoutRequests.get(values[0]) || null;
               }
               if (sql.includes("lower(expected_sender)")) {
                 return [...orders.values()].find(row =>
@@ -188,4 +192,21 @@ test("public status lookup returns the stored order state without admin credenti
   assert.equal(status.payoutNetwork, "bsc-testnet");
   assert.equal(status.lockedRate, "10.12");
   assert.equal(statusResponse.headers.get("access-control-allow-origin"), origin);
+});
+
+test("public status lookup exposes the BSC payout transaction only when a payout record exists", async () => {
+  const db = fakeDb();
+  const created = await gateway.fetch(request("/api/testnet/orders", payload), runtime(db));
+  const createdBody = await created.json();
+  const txHash = "a".repeat(64);
+  db.payoutRequests.set(createdBody.orderId, { status: "SUBMITTED", tx_hash: txHash });
+  const statusResponse = await gateway.fetch(
+    request("/api/testnet/orders/" + createdBody.orderId, undefined, { method: "GET" }),
+    runtime(db)
+  );
+  const status = await statusResponse.json();
+  assert.equal(statusResponse.status, 200);
+  assert.equal(status.payoutTransferStatus, "SUBMITTED");
+  assert.equal(status.payoutTxHash, txHash);
+  assert.equal(status.payoutExplorerUrl, "https://testnet.bscscan.com/tx/" + txHash);
 });
