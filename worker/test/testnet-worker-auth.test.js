@@ -85,6 +85,27 @@ test("signed request status remains visible but is not inspected without a signe
   assert.match(body.note, /testnet_signer_secret_not_configured/);
 });
 
+test("payout creation is rejected before claiming a request when signer is absent", async () => {
+  const token = "test-admin-token-".padEnd(40, "x");
+  const env = {
+    DB: { prepare() { throw new Error("database must not be queried"); } },
+    TESTNET_RPC_URL: "https://example.invalid",
+    TESTNET_CHAIN_ID: "97",
+    TESTNET_TOKEN_ADDRESS: "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd",
+    TESTNET_TOKEN_DECIMALS: "18",
+    TESTNET_MAX_PAYOUT_AMOUNT: "100",
+    TESTNET_ADMIN_TOKEN: token,
+    TESTNET_PAYOUT_ENABLED: "true"
+  };
+  const response = await worker.fetch(new Request(
+    "https://worker.example/admin/testnet/payout",
+    { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ requestId, recipient: "0x1111111111111111111111111111111111111111", amount: "1" }) }
+  ), env);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "testnet_signer_secret_not_configured" });
+});
+
 test("invalid private-key scalars are rejected before payout creation can claim a request", async () => {
   const token = "test-admin-token-".padEnd(40, "x");
   const env = {
