@@ -144,6 +144,61 @@ async function signedRequest(payload = body, {
   });
 }
 
+async function signedProbeRequest({
+  probeId = "f".repeat(32), nonce = "e".repeat(32), timestamp = String(Date.now())
+} = {}) {
+  const raw = JSON.stringify({ probeId });
+  const headers = await signMecPayoutIntent({ body: raw, secret, timestamp, nonce });
+  return new Request("https://worker.test/internal/testnet/hmac-probe", {
+    method: "POST", headers, body: raw
+  });
+}
+
+test("HMAC probe validates the shared secret and consumes a replay nonce without creating business records", async () => {
+  const db = fakeDb();
+  const first = await worker.fetch(await signedProbeRequest(), env(db));
+  const result = await first.json();
+  assert.equal(first.status, 200);
+  assert.equal(result.ok, true);
+  assert.equal(result.network, ME_TESTNET_CHAIN_ID);
+  assert.equal(db.nonces.size, 1);
+  assert.equal(db.orders.size, 0);
+  assert.equal(db.intents.size, 0);
+
+  const replay = await worker.fetch(await signedProbeRequest(), env(db));
+  assert.equal(replay.status, 409);
+  assert.equal((await replay.json()).error, "service_request_replay_detected");
+  assert.equal(db.nonces.size, 1);
+  assert.equal(db.orders.size, 0);
+  assert.equal(db.intents.size, 0);
+});
+
+test("HMAC probe rejects invalid signatures and malformed probe payloads without consuming a nonce", async () => {
+  const db = fakeDb();
+  const invalidSignature = new Request(
+    "https://worker.test/internal/testnet/hmac-probe",
+    { method: "POST", headers: {
+      "content-type": "application/json",
+      "x-els-timestamp": String(Date.now()),
+      "x-els-nonce": "d".repeat(32),
+      "x-els-signature": "0".repeat(64)
+    }, body: JSON.stringify({ probeId: "f".repeat(32) }) }
+  );
+  const unauthorized = await worker.fetch(invalidSignature, env(db));
+  assert.equal(unauthorized.status, 401);
+  assert.equal(db.nonces.size, 0);
+
+  const raw = JSON.stringify({ probeId: "f".repeat(32), unexpected: true });
+  const headers = await signMecPayoutIntent({ body: raw, secret, nonce: "c".repeat(32) });
+  const malformed = await worker.fetch(new Request(
+    "https://worker.test/internal/testnet/hmac-probe",
+    { method: "POST", headers, body: raw }
+  ), env(db));
+  assert.equal(malformed.status, 400);
+  assert.equal((await malformed.json()).error, "invalid_hmac_probe_payload");
+  assert.equal(db.nonces.size, 0);
+});
+
 test("rejects unauthenticated service calls before touching D1", async () => {
   const db = fakeDb();
   const response = await worker.fetch(new Request(
