@@ -553,11 +553,65 @@ test("HMAC probe requires admin authentication and rejects an untrusted inbox UR
   assert.equal(db.orders.size, 0);
 });
 
-test("health endpoint identifies testnet mode and explicitly disables payout broadcast", async () => {
+test("health endpoint is GET-only and explicitly disables payout broadcast", async () => {
   const response = await gateway.fetch(new Request("https://gateway.test/health"), {});
   const result = await response.json();
+  assert.equal(response.status, 200);
   assert.equal(result.network, ME_TESTNET_CHAIN_ID);
   assert.equal(result.payoutBroadcastEnabled, false);
+
+  const rejected = await gateway.fetch(new Request("https://gateway.test/health", { method: "POST" }), {});
+  assert.equal(rejected.status, 405);
+  assert.equal((await rejected.json()).error, "method_not_allowed");
+});
+
+test("HMAC probe uses the BSC Testnet Cloudflare Service Binding", async () => {
+  const db = fakeDb();
+  let forwardedRequest;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    BSC_TESTNET_PAYOUT: {
+      async fetch(request) {
+        forwardedRequest = request;
+        const payload = await request.json();
+        return new Response(JSON.stringify({
+          ok: true, probeId: payload.probeId, network: ME_TESTNET_CHAIN_ID
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+    }
+  });
+
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/hmac-probe", {}), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(result.authenticated, true);
+  assert.equal(forwardedRequest.method, "POST");
+  assert.equal(new URL(forwardedRequest.url).pathname, "/internal/testnet/hmac-probe");
+  assert.match(forwardedRequest.headers.get("x-els-signature"), /^[a-f0-9]{64}$/);
+  assert.match(forwardedRequest.headers.get("x-els-nonce"), /^[a-f0-9]{32}$/);
+  assert.equal(db.orders.size, 0);
+  assert.equal(db.intents.size, 0);
+});
+
+test("HMAC probe fails closed when the BSC Testnet Service Binding is missing", async () => {
+  const db = fakeDb();
+  let publicFetchCalls = 0;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: undefined,
+    BSC_TESTNET_PAYOUT: undefined
+  });
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/hmac-probe", {}), runtime
+  );
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, "payout_intent_auth_probe_unavailable");
+  assert.equal(publicFetchCalls, 0);
+  assert.equal(db.orders.size, 0);
 });
 
 test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender", async () => {
