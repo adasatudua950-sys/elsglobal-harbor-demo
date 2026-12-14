@@ -394,6 +394,32 @@ async function createPublicTestnetOrder(request, env, origin) {
   }, 201, origin);
 }
 
+
+async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
+  const clientIp = request.headers.get("cf-connecting-ip");
+  if (!clientIp) return publicJson({ error: "client_ip_unavailable" }, 503, origin);
+  const scope = "ip:status:" + await hashRateLimitKey(clientIp);
+  if (!await consumePublicRateLimit(env, scope, 60, 60)) {
+    return publicJson({ error: "public_status_rate_limited" }, 429, origin);
+  }
+  const row = await env.DB.prepare(
+    "SELECT order_id, status, source_tx_hash, payout_intent_status, expected_mec_base_units, locked_usdt_base_units, locked_rate, quote_created_at FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!row) return publicJson({ error: "me_testnet_order_not_found" }, 404, origin);
+  return publicJson({
+    orderId: row.order_id,
+    status: row.status,
+    sourceNetwork: CHAIN_ID,
+    payoutNetwork: "bsc-testnet",
+    sourceTxHash: row.source_tx_hash || null,
+    payoutIntentStatus: row.payout_intent_status || null,
+    totalMecToSendBaseUnits: row.expected_mec_base_units,
+    usdtPayoutBaseUnits: row.locked_usdt_base_units,
+    lockedRate: row.locked_rate,
+    quoteCreatedAt: row.quote_created_at
+  }, 200, origin);
+}
+
 async function verifyPublicTestnetOrder(request, env, orderId, origin) {
   const clientIp = request.headers.get("cf-connecting-ip");
   if (!clientIp) return publicJson({ error: "client_ip_unavailable" }, 503, origin);
@@ -581,6 +607,11 @@ export default {
       }
       if (request.method === "POST" && url.pathname === "/api/testnet/orders") {
         return createPublicTestnetOrder(request, env, origin);
+      }
+      const publicStatusMatch = /^\/api\/testnet\/orders\/([A-Za-z0-9_-]{1,80})$/.exec(url.pathname);
+      if (request.method === "GET" && publicStatusMatch) {
+        if (!env.DB || typeof env.DB.prepare !== "function") return publicJson({ error: "testnet_database_not_configured" }, 503, origin);
+        return readPublicTestnetOrderStatus(request, env, publicStatusMatch[1], origin);
       }
       const publicVerifyMatch = /^\/api\/testnet\/orders\/([A-Za-z0-9_-]{1,80})\/verify$/.exec(url.pathname);
       if (request.method === "POST" && publicVerifyMatch) {
