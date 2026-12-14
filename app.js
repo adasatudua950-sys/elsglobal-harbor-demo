@@ -2646,6 +2646,9 @@ async function refreshPublicTestnetSwapStatus() {
     const payout = result.payoutIntentStatus || "BELUM ADA";
     let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
     if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
+    if (result.payoutTransferStatus) message += "\nStatus transfer USDT BSC Testnet: " + result.payoutTransferStatus;
+    if (result.payoutTxHash) message += "\nTxHash USDT: " + result.payoutTxHash + "\nExplorer: " + result.payoutExplorerUrl;
+    if (result.payoutTransferStatus === "CONFIRMED") message += "\nUSDT Testnet telah terkonfirmasi di BSC Testnet.";
     if (result.status === "PAYOUT_QUEUED") {
       message += "\nDeposit MEC terverifikasi dan instruksi USDT masuk antrean. USDT belum dikirim karena broadcast payout Testnet masih dinonaktifkan.";
     } else if (result.status === "REVIEW") {
