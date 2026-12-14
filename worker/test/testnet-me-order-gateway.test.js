@@ -225,6 +225,36 @@ test("keeps a verified order retryable when intent delivery fails, then queues i
   assert.match(retryHeaders["x-els-nonce"], /^[a-f0-9]{32,64}$/);
 });
 
+test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW during handoff", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      // Simulate an independent review decision racing with the inbox response.
+      db.orders.get(orderInput.orderId).status = "REVIEW";
+      return new Response(
+        JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }),
+        { status: 202, headers: { "content-type": "application/json" } }
+      );
+    }
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.error, "order_payout_queue_state_conflict");
+  assert.equal(result.status, "REVIEW");
+  assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+});
+
 test("rejects a deposit that does not match the order sender, recipient, or amount", async () => {
   const db = fakeDb();
   const runtime = env(db, {
