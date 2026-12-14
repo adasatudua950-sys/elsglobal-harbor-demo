@@ -165,22 +165,28 @@ test("rejects malformed request arguments before making any network call", async
 });
 
 test("attaches safe endpoint and HTTP status diagnostics without changing error codes", async () => {
-  const restRejected = async (url) => ({
-    ok: false,
-    status: url.startsWith(ME_TESTNET_REST_URL) ? 403 : 200,
-    json: async () => payloads().status
-  });
+  const restRejected = async (url) => {
+    const isRest = url.startsWith(ME_TESTNET_REST_URL);
+    return {
+      ok: !isRest,
+      status: isRest ? 403 : 200,
+      json: async () => isRest ? payloads().tx : payloads().status
+    };
+  };
   await assert.rejects(
     verifyMeTestnetBankSend(args(restRejected)),
     (error) => error.message === "me_testnet_endpoint_rejected_request" &&
       error.endpoint === "rest" && error.httpStatus === 403
   );
 
-  const rpcRejected = async (url) => ({
-    ok: false,
-    status: url.startsWith(ME_TESTNET_RPC_URL) ? 401 : 200,
-    json: async () => payloads().tx
-  });
+  const rpcRejected = async (url) => {
+    const isRpc = url.startsWith(ME_TESTNET_RPC_URL);
+    return {
+      ok: !isRpc,
+      status: isRpc ? 401 : 200,
+      json: async () => isRpc ? payloads().status : payloads().tx
+    };
+  };
   await assert.rejects(
     verifyMeTestnetBankSend(args(rpcRejected)),
     (error) => error.message === "me_testnet_endpoint_rejected_request" &&
