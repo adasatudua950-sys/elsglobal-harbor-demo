@@ -6,12 +6,14 @@ import { DatabaseSync } from "node:sqlite";
 const payout = readFileSync(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
 const review = readFileSync(new URL("../testnet-migrations/0002_block_payouts_during_review.sql", import.meta.url), "utf8");
 const meTestnet = readFileSync(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
+const meTestnetQueuedLock = readFileSync(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec(payout);
   db.exec(review);
   db.exec(meTestnet);
+  db.exec(meTestnetQueuedLock);
   return db;
 }
 
@@ -98,7 +100,7 @@ test("service nonces are unique and payout intents remain QUEUED, not executable
   } finally { db.close(); }
 });
 
-test("ME Testnet schema prevents concurrent unpaid orders for one sender", () => {
+test("ME Testnet schema keeps a sender locked after an intent is queued", () => {
   const db = database();
   try {
     insertOrder(db);
@@ -108,10 +110,10 @@ test("ME Testnet schema prevents concurrent unpaid orders for one sender", () =>
     }), /UNIQUE constraint failed/);
     db.prepare("UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED' WHERE order_id = ?")
       .run(order.orderId);
-    assert.doesNotThrow(() => insertOrder(db, {
+    assert.throws(() => insertOrder(db, {
       orderId: "ME-TEST-ORDER-0002",
       idempotencyKey: "me-test-idempotency-0002"
-    }));
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 2);
+    }), /UNIQUE constraint failed/);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 1);
   } finally { db.close(); }
 });
