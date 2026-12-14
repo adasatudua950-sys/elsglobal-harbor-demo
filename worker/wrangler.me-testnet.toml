@@ -24,3 +24,8 @@ ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 # Required Worker secrets (set only after separate approval):
 # ME_TESTNET_ADMIN_TOKEN
 # ME_TESTNET_PAYOUT_HMAC_SECRET (configured; never commit its value)
+
+# Internal Cloudflare Worker-to-Worker connection for BSC Testnet.
+[[services]]
+binding = "BSC_TESTNET_PAYOUT"
+service = "elsglobal-bsc-testnet-payout"
