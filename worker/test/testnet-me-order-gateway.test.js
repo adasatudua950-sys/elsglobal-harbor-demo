@@ -614,6 +614,52 @@ test("HMAC probe fails closed when the BSC Testnet Service Binding is missing", 
   assert.equal(db.orders.size, 0);
 });
 
+test("verified ME Testnet deposit delivers a payout intent through the Service Binding", async () => {
+  const db = fakeDb();
+  let forwardedPayload;
+  let forwardedRequest;
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    BSC_TESTNET_PAYOUT: {
+      async fetch(request) {
+        forwardedRequest = request;
+        forwardedPayload = await request.json();
+        db.intents.set(forwardedPayload.orderId, {
+          order_id: forwardedPayload.orderId,
+          source_tx_hash: forwardedPayload.sourceTxHash,
+          status: "QUEUED"
+        });
+        return new Response(JSON.stringify({
+          orderId: forwardedPayload.orderId, status: "QUEUED"
+        }), { status: 202, headers: { "content-type": "application/json" } });
+      }
+    }
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const verified = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await verified.json();
+  assert.equal(verified.status, 202);
+  assert.equal(result.status, "PAYOUT_QUEUED");
+  assert.equal(result.payoutIntentStatus, "QUEUED");
+  assert.equal(db.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
+  assert.equal(forwardedRequest.method, "POST");
+  assert.equal(new URL(forwardedRequest.url).pathname, "/internal/testnet/mec-payout-intents");
+  assert.match(forwardedRequest.headers.get("x-els-signature"), /^[a-f0-9]{64}$/);
+  assert.match(forwardedRequest.headers.get("x-els-nonce"), /^[a-f0-9]{32,64}$/);
+  assert.equal(forwardedPayload.orderId, orderInput.orderId);
+  assert.equal(forwardedPayload.sourceTxHash, txHash);
+  assert.equal(forwardedPayload.sourceNetworkId, ME_TESTNET_CHAIN_ID);
+  assert.equal(forwardedPayload.amountBaseUnits, orderInput.lockedUsdtBaseUnits);
+});
+
 test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender", async () => {
   const db = fakeDb();
   const runtime = env(db);
