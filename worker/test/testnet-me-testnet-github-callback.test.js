@@ -142,3 +142,36 @@ test("rejects unconfigured callback secret and orders outside the awaiting state
   assert.equal(review.status, 409);
   assert.equal(DB.evidence.size, 0);
 });
+
+test("fails with a storage error, not a replay error, when callback migration is absent", async () => {
+  const DB = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async first() {
+              if (sql.includes("FROM me_testnet_orders")) return {
+                order_id: orderId, status: "AWAITING_MEC",
+                expected_sender: sender, deposit_address: deposit,
+                expected_mec_base_units: "104000", source_tx_hash: null
+              };
+              throw new Error("no such table: me_testnet_github_verification_evidence");
+            },
+            async run() {
+              if (sql.includes("DELETE FROM me_testnet_github_callback_nonces")) return { meta: { changes: 0 } };
+              if (sql.includes("INSERT INTO me_testnet_github_callback_nonces")) {
+                throw new Error("no such table: me_testnet_github_callback_nonces");
+              }
+              throw new Error("unexpected SQL");
+            }
+          };
+        }
+      };
+    }
+  };
+  const response = await handleMeTestnetGithubCallback(signedRequest(evidence()), {
+    DB, ME_TESTNET_GITHUB_CALLBACK_SECRET: secret
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "github_callback_nonce_storage_failed");
+});
