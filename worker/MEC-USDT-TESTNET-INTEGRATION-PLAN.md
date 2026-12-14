@@ -251,3 +251,14 @@ This section records the earlier 2026-12-14 deployment checkpoint and is retaine
 - **Next live integration gate remains blocked by the absence of an authorized valid ME Testnet order and matching real deposit.** A valid signed handoff cannot be demonstrated merely by sending an arbitrary HMAC payload: the inbox requires an immutable verified source-order row and independently verifies the ME transaction against the chain. Do not create a valid order or send MEC solely to make this test pass without separate explicit approval.
 - The live smoke checks do not prove the deployed HMAC secret pair, authenticated gateway-to-inbox delivery, remote D1 state transitions under a real order, or a BSC payout. Payout execution remains disabled, no signer is configured, and no transfer was made.
 - PR #25 remains draft and unmerged. Migration 0005 remains committed to this branch but is not applied to remote D1; no production/Mainnet resources were changed.
+
+### HMAC boundary regression coverage — 2026-12-14
+
+- Extended the inbox test helper so test fixtures can vary the signed timestamp and the exact body used to calculate the signature.
+- Added regression tests proving that expired and future-dated requests outside the five-minute acceptance window are rejected before nonce consumption.
+- Added a body-tampering test proving that a request body different from the signed bytes is rejected before any nonce or intent row is written.
+- The first CI run exposed a boundary-test fixture issue: a timestamp only 1 ms beyond the allowed skew could become exactly 300,000 ms old while the test was executing. The future-dated fixture was moved 10 seconds outside the boundary; no production authentication policy was weakened.
+- Final commit: `a4380ca1d92704b4c97cde5fd1e86e0fad2026af`.
+- Push workflows passed: MEC-USDT isolated Worker tests [49238647672](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49238647672) and Testnet isolation [49238647693](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49238647693).
+- Pull-request workflows passed: MEC-USDT isolated Worker tests [49238654571](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49238654571), live Worker smoke [49238654551](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49238654551), and Testnet isolation [49238654480](https://github.com/adasatudua950-sys/elsglobal-harbor-demo/actions/runs/49238654480).
+- These are automated tests using test-only secrets and mocked D1/ME responses. They do not prove that the deployed Workers share the same live HMAC secret or that a real authenticated order/deposit has been processed.
