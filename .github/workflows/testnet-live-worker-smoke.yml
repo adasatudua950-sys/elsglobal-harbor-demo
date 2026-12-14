@@ -54,7 +54,7 @@ jobs:
             signal: AbortSignal.timeout(15000)
           });
           const body = await response.json();
-          if (response.status !== 401 || body.error !== "unauthorized") {
+          if (response.status !== 401 || body.error !== "service_auth_headers_invalid") {
             throw new Error("ME_GATEWAY_AUTH_GUARD_FAILED: " + JSON.stringify({status: response.status, body}));
           }
           console.log("PASS: unauthenticated ME order creation rejected; no order created.");
