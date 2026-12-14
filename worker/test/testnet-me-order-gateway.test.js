@@ -19,8 +19,9 @@ const orderInput = {
 function fakeDb() {
   const orders = new Map();
   const idempotency = new Map();
+  const intents = new Map();
   return {
-    orders,
+    orders, intents,
     prepare(sql) {
       return {
         bind(...values) {
@@ -73,6 +74,15 @@ function fakeDb() {
                   return { meta: { changes: 0 } };
                 }
                 Object.assign(row, { status: "PAYOUT_QUEUED", payout_intent_status: "QUEUED", updated_at: updatedAt });
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("UPDATE me_testnet_payout_intents SET status = 'REVIEW'")) {
+                const [updatedAt, orderId, hash] = values;
+                const row = intents.get(orderId);
+                if (!row || row.source_tx_hash !== hash || row.status !== "QUEUED") {
+                  return { meta: { changes: 0 } };
+                }
+                Object.assign(row, { status: "REVIEW", updated_at: updatedAt });
                 return { meta: { changes: 1 } };
               }
               throw new Error("unexpected SQL run: " + sql);
@@ -253,6 +263,39 @@ test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW
   assert.equal(result.error, "order_payout_queue_state_conflict");
   assert.equal(result.status, "REVIEW");
   assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+});
+
+test("moves an accepted inbox intent to REVIEW when the order concurrently enters review", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      db.intents.set(orderInput.orderId, {
+        order_id: orderInput.orderId, source_tx_hash: txHash,
+        status: "QUEUED", updated_at: null
+      });
+      db.orders.get(orderInput.orderId).status = "REVIEW";
+      return new Response(
+        JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }),
+        { status: 202, headers: { "content-type": "application/json" } }
+      );
+    }
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.status, "REVIEW");
+  assert.equal(result.payoutIntentStatus, "REVIEW");
+  assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
+  assert.equal(db.intents.get(orderInput.orderId).status, "REVIEW");
 });
 
 test("rejects a deposit that does not match the order sender, recipient, or amount", async () => {
