@@ -89,7 +89,7 @@ Use two distinct test modes and label their evidence accurately.
 
 Mode B is not authorized or deployed by this plan. It requires a separately reviewed deployment and isolated Testnet secret setup.
 
-### Implemented ME Testnet order gateway and authenticated intent inbox (code only; not deployed)
+### Implemented ME Testnet order gateway and BSC authenticated intent inbox (gateway deployed; BSC Worker not deployed)
 
 - `src/testnet/me-order-gateway.js` is a separate Worker entrypoint configured by `wrangler.me-testnet.toml`. It is not part of the current Mainnet MEC checkout Worker.
 - Admin-only `POST /admin/me-testnet/orders` creates an immutable Testnet order with a fixed ME Testnet deposit address, expected sender, exact `umec` amount, EVM recipient, and locked USDT base units. It is idempotent by order ID + idempotency key, enforces a 100 USDT Testnet cap, and allows only one active unpaid order per sender to avoid deposit ambiguity.
@@ -97,8 +97,8 @@ Mode B is not authorized or deployed by this plan. It requires a separately revi
 - Successful deposits move the order to `MEC_VERIFIED`. The gateway then signs a narrow service-to-service payout-intent payload using HMAC-SHA256, timestamp, and a unique nonce. If the downstream service is not configured or unavailable, the order remains `MEC_VERIFIED` and can retry delivery; no payout is lost or silently repeated.
 - The BSC Testnet Worker exposes `POST /internal/testnet/mec-payout-intents`. It verifies the HMAC signature (five-minute timestamp window), binds every field to the immutable `MEC_VERIFIED` order row in the shared Testnet D1, consumes the nonce in D1 to prevent replay, independently re-verifies the ME Testnet transaction, and persists a unique `QUEUED` intent.
 - The internal inbox does **not** create a row in `testnet_payout_requests`, does not call the signer, and does not sign or broadcast BSC transactions. A queued intent is evidence for a later, separate review—not an executable payout.
-- Migration `0003_me_testnet_order_intents.sql` creates isolated order, queued-intent, and replay-nonce tables plus a database-enforced one-active-order-per-sender guard in the dedicated Testnet D1. It has not been applied to remote D1.
-- `wrangler.me-testnet.toml` points only to the dedicated Testnet D1 and official ME Testnet endpoints. Required configuration is deliberately not populated: a dedicated ME Testnet deposit address, gateway admin token, shared HMAC secret, and downstream BSC Testnet intent URL must be supplied/set only after review.
+- Migration `0003_me_testnet_order_intents.sql` creates isolated order, queued-intent, and replay-nonce tables in the dedicated Testnet D1 and has been applied remotely. Migration `0004_keep_queued_me_orders_active.sql` subsequently extended the unique sender lock through `PAYOUT_QUEUED` and `REVIEW`; its remote application is recorded in Section 10 below.
+- `wrangler.me-testnet.toml` points only to the dedicated Testnet D1 and official ME Testnet endpoints. The dedicated ME Testnet deposit address and gateway admin/HMAC secrets are configured on the deployed ME gateway. `TESTNET_PAYOUT_INTENT_URL` remains intentionally unset until the separate BSC inbox Worker is deployed and reviewed.
 - Tests cover order idempotency, exact deposit matching, source-network isolation, HMAC signature and timestamp checks, nonce replay rejection, cross-service idempotency, payload mutation rejection, payout cap, and the fact that the inbox only queues.
 
 ### Read-only live transaction smoke check
@@ -178,10 +178,10 @@ Implemented in local/CI-only fixtures:
 
 ## 8. Explicit blockers
 
-1. The isolated ME Testnet order gateway and authenticated intent inbox are implemented in code, but they are not deployed and migration 0003 has not been applied remotely. The live transaction smoke check must still demonstrate a real indexed MsgSend before the transaction parser is considered live-validated.
+1. The ME Testnet gateway is deployed and migrations 0003 and 0004 are applied to the dedicated Testnet D1. The BSC inbox code is implemented but its dedicated Worker is not deployed. The public indexed MsgSend sample confirms parser compatibility only; no ElsGlobal deposit has been tested.
 2. The current public checkout remains Mainnet-only. The new gateway requires a separate ME Testnet deposit address and does not alter the checkout.
-3. The HMAC-authenticated order-to-intent handoff is implemented but not deployed/configured. The queued intent is not yet connected to an executable payout path.
-4. The payout Worker uses its own D1 schema, with no immutable mapping to MEC order IDs or ME deposit transaction hashes.
+3. The HMAC-authenticated handoff code is implemented, but `TESTNET_PAYOUT_INTENT_URL` is not configured and the BSC inbox Worker is not deployed. No live handoff has been tested.
+4. The BSC inbox is designed to share the dedicated Testnet D1 and bind intents to immutable ME Testnet orders, but this route has not yet been deployed or exercised against a live request.
 5. No disposable Testnet signer/secret has been configured; none should be requested in chat or committed to the repository.
 6. No dedicated payout Worker deployment has been performed.
 
@@ -204,10 +204,10 @@ This section supersedes earlier deployment/configuration statements in Sections 
 
 - The dedicated ME Testnet gateway Worker `elsglobal-me-testnet-order-gateway` has been deployed at `https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev`.
 - Its health endpoint reports chain ID `mechain_400-1`, mode `testnet-only`, and `payoutBroadcastEnabled: false`.
-- Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migration `0003_me_testnet_order_intents.sql` applied remotely; a subsequent migration check reported no pending migrations.
+- Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migrations `0003_me_testnet_order_intents.sql` and `0004_keep_queued_me_orders_active.sql` applied remotely. Migration 0004 was preceded by read-only checks showing zero duplicate active senders and no active orders. Post-apply verification confirmed no pending migrations, absence of the old index, and presence of the new unique index covering `AWAITING_MEC`, `MEC_VERIFIED`, `PAYOUT_QUEUED`, and `REVIEW`.
 - The gateway admin token and ME Testnet payout HMAC secret have been set as Worker secrets on the ME gateway. Secret values are not stored in this repository.
 - The deployed admin route was reached with authentication; an intentionally invalid order ID was rejected with HTTP 400 (`order_id_invalid`). No order was created.
-- GitHub Actions completed the isolated Worker test suite with 250 passing tests and zero failures. The Testnet isolation workflow also succeeded; its dependency audit reported zero vulnerabilities.
+- GitHub Actions completed the isolated Worker test suite with 252 passing tests and zero failures. The Testnet isolation workflow also succeeded with 252 passing tests and zero failures; its dependency audit reported zero vulnerabilities. The latest documentation commit was separately checked and both workflows passed again (run #678 and run #267).
 - The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
 - Additional inbox hardening requires `sourceAmountBaseUnits`, `sourceHeight`, and `amountBaseUnits` to arrive as decimal strings; numeric JSON values are rejected to prevent precision loss or ambiguous canonicalization. CI covers these rejections.
 - ME Testnet admin order creation now applies the same strict decimal-string rule to expected MEC and locked USDT base units before storing values, preventing numeric JSON inputs from being silently rounded. The shared verifier comment was also corrected to reflect its actual use by both Testnet services.
