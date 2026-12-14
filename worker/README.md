@@ -121,7 +121,7 @@ an executable payout.
   Keep it false until a separate security review and explicit activation
   approval. Read-only status and reconciliation are separate routes.
 
-Both dedicated Testnet Workers are deployed and the gateway's intent URL and matching HMAC secret are configured. The BSC inbox only authenticates and queues intents; it does not sign or broadcast. `TESTNET_PAYOUT_ENABLED=false`, no signer key is configured, and no real ME deposit or BSC payout has been tested. Unauthenticated inbox rejection and a fresh D1 row-count check remain outstanding.
+Both dedicated Testnet Workers are deployed and the gateway's intent URL and matching HMAC secret are configured. The BSC inbox only authenticates and queues intents; it does not sign or broadcast. `TESTNET_PAYOUT_ENABLED=false`, no signer key is configured, and no real ME deposit or BSC payout has been tested. On 2026-12-14, an unauthenticated inbox POST returned HTTP 401 and the dedicated D1 query returned zero rows in the ME Testnet orders, payout intents, and service nonce tables. A valid signed handoff has not yet been exercised.
 
 ## Order creation API
 
