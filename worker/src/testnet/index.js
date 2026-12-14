@@ -244,6 +244,8 @@ async function inspectRequest(provider, env, id, { persist = false } = {}) {
       explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null,
       note: error.message + "; signed_transaction_inspection_unavailable" }, 202);
   }
+  const network = await provider.getNetwork();
+  if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
   // Validate the persisted signed bytes before any recovery rebroadcast. The
   // database row alone is not sufficient authority to send an arbitrary tx.
   if (!storedSignedTransactionMatches(row, env)) {
@@ -690,8 +692,6 @@ export default {
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
       const reconcileMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/reconcile$/.exec(url.pathname);
       if (request.method === "POST" && reconcileMatch) {
-        const network = await provider.getNetwork();
-        if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
         return await inspectRequest(provider, env, reconcileMatch[1], { persist: true });
       }
       const recoveryMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/rebroadcast$/.exec(url.pathname);
@@ -702,8 +702,6 @@ export default {
       }
       const match = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})$/.exec(url.pathname);
       if (request.method === "GET" && match) {
-        const network = await provider.getNetwork();
-        if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
         return await inspectRequest(provider, env, match[1]);
       }
       return json({ error: "method_not_allowed" }, 405);
