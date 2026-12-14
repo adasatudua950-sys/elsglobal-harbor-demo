@@ -176,13 +176,18 @@ Implemented in local/CI-only fixtures:
 - verify the transaction independently in a second Testnet RPC/explorer;
 - verify replay prevention and failure/recovery behavior using new test order IDs.
 
-## 8. Remaining operational blockers (status 2026-12-14)
+## 8. Remaining operational blockers (verified 2026-12-14)
 
-1. Complete a negative security check by POSTing an unauthenticated request to the deployed BSC inbox and confirm it rejects the request before any database mutation.
-2. Recheck the dedicated D1 row counts after deployment/secret configuration to confirm no test or unintended order/intent/nonce records were created.
-3. A successful signed handoff has not been exercised because no valid ME Testnet order or deposit exists. Do not create a valid order or send MEC solely to test this without separate explicit approval.
-4. The BSC inbox is queue-only. No signer key is configured, `TESTNET_PAYOUT_ENABLED=false`, and no signing or broadcast has been enabled. Actual token payout execution requires a separate security review and explicit authorization.
-5. The public checkout remains Mainnet-only and is not connected to this Testnet gateway. No production/Mainnet changes are part of this work.
+1. A successful signed service-to-service handoff has not been exercised because no valid ME Testnet order or deposit exists. Do not create a valid order or send MEC solely to test this without separate explicit approval.
+2. The BSC inbox is queue-only. No signer key is configured, `TESTNET_PAYOUT_ENABLED=false`, and no signing or broadcast has been enabled. Actual token payout execution requires a separate security review and explicit authorization.
+3. The public checkout remains Mainnet-only and is not connected to this Testnet gateway. No production/Mainnet changes are part of this work.
+
+### Completed operational checks
+
+- HMAC secret was freshly configured on both dedicated Workers; secret values are not stored in source control or chat.
+- An unauthenticated POST to the deployed BSC inbox returned HTTP 401.
+- A post-check D1 query returned zero rows in `me_testnet_orders`, `me_testnet_payout_intents`, and `me_testnet_service_nonces`.
+- These checks prove unauthenticated rejection and a clean database only. They do not prove a valid signed handoff, a real ME deposit, or a BSC transfer.
 
 The MEC → USDT flow remains **NOT READY FOR REAL PAYOUTS**. Successful CI, RPC checks, deployed Workers, or a queued intent do not establish a completed end-to-end payout. No real MEC deposit or BSC transfer has been made.
 
@@ -195,53 +200,23 @@ The MEC → USDT flow remains **NOT READY FOR REAL PAYOUTS**. Successful CI, RPC
 - Do not describe the test token as redeemable USDT or this workflow as a DEX swap.
 
 
-## 10. Operational status update — 2026-12-14
+## 10. Historical operational status — superseded
 
-This section supersedes earlier deployment/configuration statements in Sections 2, 4, and 8 where those statements conflict with the verified operational state below.
+This section records the earlier 2026-12-14 deployment checkpoint and is retained only for audit history. Its statements that the BSC inbox was not deployed, the intent URL/HMAC were not configured, and the unauthenticated/D1 checks were still pending are superseded by Section 11 and the completed operational checks in Section 8. Do not use this historical checkpoint as the current deployment status.
 
-### Completed since the original plan was written
-
-- The dedicated ME Testnet gateway Worker `elsglobal-me-testnet-order-gateway` has been deployed at `https://elsglobal-me-testnet-order-gateway.ekaslhantue.workers.dev`.
-- Its health endpoint reports chain ID `mechain_400-1`, mode `testnet-only`, and `payoutBroadcastEnabled: false`.
-- Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migrations `0003_me_testnet_order_intents.sql` and `0004_keep_queued_me_orders_active.sql` applied remotely. Migration 0004 was preceded by read-only checks showing zero duplicate active senders and no active orders. Post-apply verification confirmed no pending migrations, absence of the old index, and presence of the new unique index covering `AWAITING_MEC`, `MEC_VERIFIED`, `PAYOUT_QUEUED`, and `REVIEW`.
-- The gateway admin token and ME Testnet payout HMAC secret have been set as Worker secrets on the ME gateway. Secret values are not stored in this repository.
-- The deployed admin route was reached with authentication; an intentionally invalid order ID was rejected with HTTP 400 (`order_id_invalid`). No order was created.
-- GitHub Actions completed the isolated Worker test suite with 253 passing tests and zero failures. The Testnet isolation workflow also succeeded with 253 passing tests and zero failures; its dependency audit reported zero vulnerabilities. The latest code/test commit passed both workflows on 2026-12-14 (run #688 and run #277). The subsequent `c137ab4` change is documentation-only.
-- The read-only ME Testnet smoke check reached both official endpoints and verified chain ID `mechain_400-1`. A public indexed `MsgSend` sample passed the transaction-format verifier. This is parser compatibility evidence only, not an ElsGlobal deposit.
-- Additional inbox hardening requires `sourceAmountBaseUnits`, `sourceHeight`, and `amountBaseUnits` to arrive as decimal strings; numeric JSON values are rejected to prevent precision loss or ambiguous canonicalization. CI covers these rejections.
-- ME Testnet admin order creation now applies the same strict decimal-string rule to expected MEC and locked USDT base units before storing values, preventing numeric JSON inputs from being silently rounded. The shared verifier comment was also corrected to reflect its actual use by both Testnet services.
-- The full HMAC helper was inspected. Sender and receiver use HMAC-SHA256 over timestamp, nonce, and exact raw request body. The receiver enforces a five-minute timestamp window and persists consumed nonces in D1.
-
-### Remaining blockers
-
-- The dedicated BSC Testnet payout Worker `elsglobal-bsc-testnet-payout` has **not** been deployed.
-- `TESTNET_PAYOUT_INTENT_URL` is not configured on the ME gateway, so it cannot yet deliver a payout intent.
-- The same HMAC secret has not been confirmed/configured on a BSC Worker. The secret value must never be copied into source control or chat.
-- No BSC Testnet signer key has been configured, and no payout has been authorized.
-- Cloudflare Git integration reported a failed preview build for `elsglobal-harbor-demo` on documentation commit `c137ab4` (build `48058fa1-a1f3-4e71-a6f6-cb14b8bfee9c`); no deployment occurred. This is separate from the passing GitHub Actions workflows and the deployed ME Testnet gateway. The failure log has not yet been reviewed, so its cause is unknown.
-- No real ME Testnet order or deposit has been created. No MEC or BSC token transaction has been sent.
-- The public ElsGlobal checkout remains on its existing Mainnet path and is not connected to this Testnet gateway.
-
-### Safe next stage
-
-The BSC internal inbox route is separate from the administrative payout route. It validates the HMAC request, binds every field to the immutable ME Testnet order in the shared dedicated D1, independently re-verifies the ME Testnet transfer, and writes only a `QUEUED` intent. It does not create an executable payout request, sign, or broadcast.
-
-A future inbox-only deployment could be considered without configuring the BSC signer, but it still requires a dedicated BSC Worker deployment, the matching HMAC secret, the ME Testnet deposit-address binding, and the internal intent URL. Those deployment and secret changes are not performed by this plan.
-
-**Readiness remains NOT READY for end-to-end MEC → USDT payout.** A deployed ME gateway, successful CI, an applied D1 migration, or a queued intent is not proof that BSC payout is connected or operational. Keep this PR in draft; do not merge or deploy the BSC payout Worker as part of this documentation update.
-
-
-## 11. Superseding deployment status — 2026-12-14
-
-This section supersedes any earlier statements in this plan that the dedicated BSC Testnet Worker was not deployed or that the ME-to-BSC intent URL/HMAC configuration was absent.
+## 11. Current deployment and operational status — 2026-12-14
 
 - Dedicated ME Hub Testnet gateway Worker `elsglobal-me-testnet-order-gateway` is deployed.
-- Dedicated BSC Testnet inbox/payout Worker `elsglobal-bsc-testnet-payout` is deployed to its isolated Worker URL.
-- The dedicated D1 database is `elsglobal-bsc-testnet-payout-db`; migrations 0003 and 0004 are applied and were verified remotely.
-- The ME gateway's `TESTNET_PAYOUT_INTENT_URL` secret is configured to the dedicated BSC Testnet inbox endpoint.
-- The same freshly generated HMAC secret is configured on both Workers. Secret values are never stored in this repository or shared in logs/chat.
-- The dedicated ME Testnet deposit address and gateway admin token are configured as Worker secrets/values; the BSC inbox's ME deposit address is configured.
-- The inbox only authenticates and queues a verified intent. `TESTNET_PAYOUT_ENABLED=false`; no BSC signer key is configured; no signing or broadcast is enabled.
-- CI for the current PR head completed successfully: MEC-USDT isolated Worker tests run #690 and Testnet isolation checks run #279.
-- The unauthenticated POST rejection check and a fresh post-deployment D1 row-count check remain outstanding. No valid signed handoff, real ME deposit, or BSC transfer has been performed. Public sample transaction parsing is not an ElsGlobal deposit.
-- This deployment status does not authorize payout activation, signer setup, real transfers, Mainnet changes, or merging this draft PR.
+- Dedicated BSC Testnet inbox Worker `elsglobal-bsc-testnet-payout` is deployed to its isolated Worker URL.
+- Dedicated D1 `elsglobal-bsc-testnet-payout-db` has migrations 0003 and 0004 applied and verified remotely.
+- The ME gateway's `TESTNET_PAYOUT_INTENT_URL` points to the dedicated BSC Testnet inbox.
+- The same freshly generated HMAC secret is configured on both Workers. Secret values are never stored in this repository, logs, or chat.
+- The dedicated ME Testnet deposit address, gateway admin token, and BSC inbox ME deposit-address binding are configured.
+- The BSC inbox authenticates and queues verified intents only. `TESTNET_PAYOUT_ENABLED=false`; no signer key is configured; no signing or broadcast is enabled.
+- Current PR-head CI passed: MEC-USDT isolated Worker tests run #699 and Testnet isolation checks run #288.
+- The deployed inbox rejected an unauthenticated POST with HTTP 401.
+- The post-check D1 query returned zero rows in `me_testnet_orders`, `me_testnet_payout_intents`, and `me_testnet_service_nonces`.
+- No valid signed handoff, real ME Testnet deposit, or BSC transfer has been performed. Public sample transaction parsing is not an ElsGlobal deposit.
+- This status does not authorize payout activation, signer setup, real transfers, Mainnet changes, or merging this draft PR.
+
+**Readiness: NOT READY FOR REAL PAYOUTS.**
