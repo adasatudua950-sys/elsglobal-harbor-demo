@@ -71,7 +71,7 @@ jobs:
             signal: AbortSignal.timeout(15000)
           });
           const body = await response.json();
-          if (response.status !== 401 || body.error !== "unauthorized") {
+          if (response.status !== 401 || body.error !== "service_auth_headers_invalid") {
             throw new Error("BSC_INBOX_AUTH_GUARD_FAILED: " + JSON.stringify({status: response.status, body}));
           }
           console.log("PASS: unauthenticated BSC intent rejected; no intent created.");
