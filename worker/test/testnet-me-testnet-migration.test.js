@@ -32,15 +32,19 @@ const order = {
 };
 
 function insertOrder(db, patch = {}) {
-  const value = { ...order, ...patch };
+  const value = { ...order, requestedMec: "1000000", feeMec: "40000",
+    lockedRate: "10.12", quoteCreatedAt: "2026-12-14T13:40:44.000Z", ...patch };
   return db.prepare(`
     INSERT INTO me_testnet_orders (
       order_id, idempotency_key, source_network_id, expected_sender,
       deposit_address, expected_mec_base_units, payout_recipient,
-      locked_usdt_base_units, status, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_MEC', '2026-12-13T00:00:00.000Z', '2026-12-13T00:00:00.000Z')
+      locked_usdt_base_units, status, requested_mec_base_units,
+      fee_mec_base_units, locked_rate, quote_created_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_MEC', ?, ?, ?, ?,
+      '2026-12-13T00:00:00.000Z', '2026-12-13T00:00:00.000Z')
   `).run(value.orderId, value.idempotencyKey, value.network || "mechain_400-1",
-    value.sender, value.deposit, value.mec, value.recipient, value.usdt);
+    value.sender, value.deposit, value.mec, value.recipient, value.usdt,
+    value.requestedMec, value.feeMec, value.lockedRate, value.quoteCreatedAt);
 }
 
 test("ME Testnet migration creates isolated order, intent, and replay-nonce tables", () => {
@@ -165,14 +169,6 @@ test("public quote migration stores immutable pricing fields and rate-limit coun
   const db = database();
   try {
     insertOrder(db);
-    db.prepare(`
-      UPDATE me_testnet_orders
-      SET requested_mec_base_units = '1000000',
-          fee_mec_base_units = '40000',
-          locked_rate = '10.12',
-          quote_created_at = '2026-12-14T13:40:44.000Z'
-      WHERE order_id = ?
-    `).run(order.orderId);
     const row = db.prepare("SELECT requested_mec_base_units, fee_mec_base_units, locked_rate FROM me_testnet_orders WHERE order_id = ?")
       .get(order.orderId);
     assert.equal(row.requested_mec_base_units, "1000000");
