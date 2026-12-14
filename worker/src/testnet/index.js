@@ -525,6 +525,65 @@ async function readTextLimited(request, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+async function receiveMecTestnetHmacProbe(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return json({ error: "testnet_database_not_configured" }, 503);
+  }
+  const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
+  if (typeof secret !== "string" || secret.length < 32) {
+    return json({ error: "service_auth_not_configured" }, 503);
+  }
+
+  let rawBody;
+  try { rawBody = await readTextLimited(request, 1024); }
+  catch (error) {
+    return json({ error: error instanceof RangeError ? "request_too_large" : "invalid_request_body" },
+      error instanceof RangeError ? 413 : 400);
+  }
+  const auth = await verifyMecPayoutIntentSignature({
+    body: rawBody,
+    secret,
+    timestamp: request.headers.get("x-els-timestamp"),
+    nonce: request.headers.get("x-els-nonce"),
+    signature: request.headers.get("x-els-signature")
+  });
+  if (!auth.ok) {
+    const status = auth.error === "service_auth_not_configured" ? 503 : 401;
+    return json({ error: auth.error }, status);
+  }
+
+  let input;
+  try { input = JSON.parse(rawBody); }
+  catch { return json({ error: "invalid_json" }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).length !== 1 || typeof input.probeId !== "string" ||
+      !/^[a-f0-9]{32}$/.test(input.probeId)) {
+    return json({ error: "invalid_hmac_probe_payload" }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const nonceClaim = await env.DB.prepare(
+    "INSERT INTO me_testnet_service_nonces (nonce, issued_at, consumed_at) VALUES (?, ?, ?) ON CONFLICT(nonce) DO NOTHING"
+  ).bind(auth.nonce, auth.timestamp, now).run();
+  if (Number(nonceClaim.meta?.changes ?? 0) !== 1) {
+    return json({ error: "service_request_replay_detected" }, 409);
+  }
+  try {
+    const retentionCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    await env.DB.prepare(
+      "DELETE FROM me_testnet_service_nonces WHERE consumed_at < ?"
+    ).bind(retentionCutoff).run();
+  } catch {}
+
+  return json({
+    ok: true,
+    probeId: input.probeId,
+    network: "mechain_400-1",
+    note: "Authenticated HMAC probe only; no order, deposit, payout intent, signing, or transfer."
+  });
+}
+
 async function receiveMecTestnetPayoutIntent(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB || typeof env.DB.prepare !== "function") {
@@ -681,6 +740,9 @@ async function receiveMecTestnetPayoutIntent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/internal/testnet/hmac-probe") {
+      return receiveMecTestnetHmacProbe(request, env);
+    }
     if (url.pathname === "/internal/testnet/mec-payout-intents") {
       return receiveMecTestnetPayoutIntent(request, env);
     }
