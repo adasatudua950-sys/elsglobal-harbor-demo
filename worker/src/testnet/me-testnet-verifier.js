@@ -76,7 +76,11 @@ export async function verifyMeTestnetBankSend({
   if (!txResponse || String(txResponse.txhash || "").toUpperCase() !== normalizedHash) {
     throw new Error("me_testnet_transaction_hash_mismatch");
   }
-  if (Number(txResponse.code) !== 0) throw new Error("me_testnet_transaction_failed");
+  // Fail closed: only the canonical success code is accepted. Number(null),
+  // Number("") and Number(false) all coerce to zero and must not count as success.
+  if (txResponse.code !== 0 && txResponse.code !== "0") {
+    throw new Error("me_testnet_transaction_failed");
+  }
   if (!Array.isArray(messages) || messages.length !== 1) {
     throw new Error("me_testnet_transaction_message_shape_invalid");
   }
