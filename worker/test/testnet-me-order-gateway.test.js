@@ -21,7 +21,7 @@ function fakeDb() {
   const idempotency = new Map();
   const intents = new Map();
   return {
-    orders, intents,
+    orders, intents, forceOrderReviewUpdateConflict: false, forceIntentReviewUpdateConflict: false,
     prepare(sql) {
       return {
         bind(...values) {
@@ -72,6 +72,7 @@ function fakeDb() {
               }
               if (sql.includes("UPDATE me_testnet_orders SET status = 'REVIEW'")) {
                 const [updatedAt, orderId, hash] = values;
+                if (this.forceOrderReviewUpdateConflict) return { meta: { changes: 0 } };
                 const row = orders.get(orderId);
                 if (!row || row.source_tx_hash !== hash ||
                     !["MEC_VERIFIED", "PAYOUT_QUEUED"].includes(row.status)) {
@@ -91,6 +92,7 @@ function fakeDb() {
               }
               if (sql.includes("UPDATE me_testnet_payout_intents SET status = 'REVIEW'")) {
                 const [updatedAt, orderId, hash] = values;
+                if (this.forceIntentReviewUpdateConflict) return { meta: { changes: 0 } };
                 const row = intents.get(orderId);
                 if (!row || row.source_tx_hash !== hash || row.status !== "QUEUED") {
                   return { meta: { changes: 0 } };
@@ -318,6 +320,27 @@ test("reconciles a previously queued order when its shared inbox intent later en
   assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
 });
 
+test("does not claim REVIEW when the queued-order reconciliation update loses a race", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  Object.assign(db.orders.get(orderInput.orderId), {
+    status: "PAYOUT_QUEUED", source_tx_hash: txHash, payout_intent_status: "QUEUED"
+  });
+  db.intents.set(orderInput.orderId, {
+    order_id: orderInput.orderId, source_tx_hash: txHash, status: "REVIEW"
+  });
+  db.forceOrderReviewUpdateConflict = true;
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.error, "order_review_state_conflict");
+  assert.equal(result.status, "PAYOUT_QUEUED");
+  assert.equal(db.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
+});
+
 test("moves an accepted inbox intent to REVIEW when the order concurrently enters review", async () => {
   const db = fakeDb();
   const runtime = env(db, {
@@ -349,6 +372,33 @@ test("moves an accepted inbox intent to REVIEW when the order concurrently enter
   assert.equal(result.payoutIntentStatus, "REVIEW");
   assert.equal(db.orders.get(orderInput.orderId).status, "REVIEW");
   assert.equal(db.intents.get(orderInput.orderId).status, "REVIEW");
+});
+
+test("does not claim the inbox intent is quarantined when its REVIEW update fails", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
+    TESTNET_PAYOUT_FETCH: async () => {
+      db.intents.set(orderInput.orderId, {
+        order_id: orderInput.orderId, source_tx_hash: txHash, status: "QUEUED"
+      });
+      db.orders.get(orderInput.orderId).status = "REVIEW";
+      return new Response(JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }), {
+        status: 202, headers: { "content-type": "application/json" }
+      });
+    }
+  });
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  db.forceIntentReviewUpdateConflict = true;
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.error, "payout_intent_review_state_conflict");
+  assert.equal(result.payoutIntentStatus, "QUEUED");
+  assert.equal(db.intents.get(orderInput.orderId).status, "QUEUED");
 });
 
 test("rejects a deposit that does not match the order sender, recipient, or amount", async () => {
