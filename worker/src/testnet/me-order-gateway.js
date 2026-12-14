@@ -505,7 +505,7 @@ async function verifyOrderDeposit(request, env, orderId) {
   } catch (error) {
     const code = String(error?.message || "me_testnet_verification_failed");
     const status = code === "me_testnet_transaction_not_found" || code === "me_testnet_transaction_not_finalized" ? 409 : 422;
-    const diagnostic = error?.endpoint === "rest" || error?.endpoint === "rpc"
+    const diagnostic = error?.endpoint === "rest_tx" || error?.endpoint === "rest_latest_block"
       ? { endpoint: error.endpoint, httpStatus: Number.isInteger(error.httpStatus) ? error.httpStatus : null }
       : undefined;
     return json({ orderId, status: "AWAITING_MEC", error: code, ...(diagnostic ? { diagnostic } : {}) }, status);
