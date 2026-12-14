@@ -22,7 +22,7 @@ ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 # dedicated BSC Testnet queue-only inbox; its value is intentionally not committed.
 #
 # Required public CORS allowlist Worker variable (must match the verified production website origin):
-# PUBLIC_FRONTEND_ORIGINS = "https://<verified-elsglobal-host>"
+# PUBLIC_FRONTEND_ORIGINS = "https://elsglobal.my.id"
 # This is intentionally not guessed or enabled by default; the public API fails closed without it.
 #
 # Required Worker secrets (set only after separate approval):
