@@ -254,8 +254,8 @@ async function verifyOrderDeposit(request, env, orderId) {
   const latestOrder = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
   const delivery = await deliverPayoutIntent(latestOrder, evidence, env);
   if (delivery.review) {
-    const reviewUpdate = await env.DB.prepare(
-      "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED'"
+    await env.DB.prepare(
+      "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status IN ('MEC_VERIFIED', 'REVIEW')"
     ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
     const current = await env.DB.prepare(
       "SELECT * FROM me_testnet_orders WHERE order_id = ?"
