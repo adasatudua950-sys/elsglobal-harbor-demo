@@ -33,23 +33,22 @@ function payloads(overrides = {}) {
         ...overrides.txResponse
       }
     },
-    status: {
-      result: {
-        node_info: { network: ME_TESTNET_CHAIN_ID },
-        sync_info: { latest_block_height: "102" }
+    latestBlock: {
+      block: {
+        header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" }
       }
     }
   };
 }
 
-function mockFetch({ tx, status } = {}) {
+function mockFetch({ tx, latestBlock } = {}) {
   const data = payloads();
   const txBody = tx ?? data.tx;
-  const statusBody = status ?? data.status;
+  const blockBody = latestBlock ?? data.latestBlock;
   const calls = [];
   const fetchImpl = async (url, options) => {
     calls.push({ url, options });
-    const body = url.startsWith(ME_TESTNET_REST_URL) ? txBody : statusBody;
+    const body = url.endsWith("/cosmos/tx/v1beta1/txs/" + txHash) ? txBody : blockBody;
     return { ok: true, status: 200, json: async () => body };
   };
   return { fetchImpl, calls };
@@ -66,7 +65,7 @@ function args(fetchImpl, overrides = {}) {
   };
 }
 
-test("verifies a finalized ME Testnet MsgSend using read-only REST and RPC calls", async () => {
+test("verifies a finalized ME Testnet MsgSend using read-only REST calls", async () => {
   const { fetchImpl, calls } = mockFetch();
   const result = await verifyMeTestnetBankSend(args(fetchImpl));
   assert.equal(result.verified, true);
@@ -75,14 +74,15 @@ test("verifies a finalized ME Testnet MsgSend using read-only REST and RPC calls
   assert.equal(result.confirmations, 3);
   assert.equal(calls.length, 2);
   assert.ok(calls.some((x) => x.url === ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + txHash));
-  assert.ok(calls.some((x) => x.url === ME_TESTNET_RPC_URL + "/status"));
+  assert.ok(calls.some((x) => x.url === ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest"));
+  assert.ok(calls.every((x) => x.url.startsWith(ME_TESTNET_REST_URL)));
   assert.ok(calls.every((x) => x.options.method === "GET"));
 });
 
 test("rejects a transaction reported from ME Mainnet or another network", async () => {
   const data = payloads();
-  data.status.result.node_info.network = "me-chain";
-  const { fetchImpl } = mockFetch({ status: data.status });
+  data.latestBlock.block.header.chain_id = "me-chain";
+  const { fetchImpl } = mockFetch({ latestBlock: data.latestBlock });
   await assert.rejects(verifyMeTestnetBankSend(args(fetchImpl)), /me_testnet_chain_id_mismatch/);
 });
 
@@ -143,8 +143,8 @@ test("rejects wrong denom, amount, and insufficient confirmations", async () => 
   await assert.rejects(verifyMeTestnetBankSend(args(mockFetch({ tx: wrongAmount.tx }).fetchImpl)), /amount_or_denom_mismatch/);
 
   const shallow = payloads();
-  shallow.status.result.sync_info.latest_block_height = "101";
-  await assert.rejects(verifyMeTestnetBankSend(args(mockFetch({ status: shallow.status }).fetchImpl)), /not_finalized/);
+  shallow.latestBlock.block.header.height = "101";
+  await assert.rejects(verifyMeTestnetBankSend(args(mockFetch({ latestBlock: shallow.latestBlock }).fetchImpl)), /not_finalized/);
 });
 
 test("rejects ME addresses with an invalid Bech32 checksum", async () => {
@@ -164,33 +164,16 @@ test("rejects malformed request arguments before making any network call", async
   assert.equal(calls.length, 0);
 });
 
-test("attaches safe endpoint and HTTP status diagnostics without changing error codes", async () => {
-  const restRejected = async (url) => {
-    const isRest = url.startsWith(ME_TESTNET_REST_URL);
-    return {
-      ok: !isRest,
-      status: isRest ? 403 : 200,
-      json: async () => isRest ? payloads().tx : payloads().status
-    };
-  };
+test("attaches safe REST endpoint and HTTP status diagnostics without changing error codes", async () => {
+  const blockRejected = async (url) => ({
+    ok: !url.endsWith("/blocks/latest"),
+    status: url.endsWith("/blocks/latest") ? 403 : 200,
+    json: async () => payloads().tx
+  });
   await assert.rejects(
-    verifyMeTestnetBankSend(args(restRejected)),
+    verifyMeTestnetBankSend(args(blockRejected)),
     (error) => error.message === "me_testnet_endpoint_rejected_request" &&
       error.endpoint === "rest" && error.httpStatus === 403
-  );
-
-  const rpcRejected = async (url) => {
-    const isRpc = url.startsWith(ME_TESTNET_RPC_URL);
-    return {
-      ok: !isRpc,
-      status: isRpc ? 401 : 200,
-      json: async () => isRpc ? payloads().status : payloads().tx
-    };
-  };
-  await assert.rejects(
-    verifyMeTestnetBankSend(args(rpcRejected)),
-    (error) => error.message === "me_testnet_endpoint_rejected_request" &&
-      error.endpoint === "rpc" && error.httpStatus === 401
   );
 });
 
