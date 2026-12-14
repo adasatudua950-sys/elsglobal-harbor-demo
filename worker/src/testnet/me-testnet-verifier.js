@@ -73,8 +73,8 @@ export async function verifyMeTestnetBankSend({
 
   const normalizedHash = txHash.toUpperCase();
   const [txData, latestBlockData] = await Promise.all([
-    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash), "rest"),
-    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest", "rest")
+    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash), "rest_tx"),
+    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest", "rest_latest_block")
   ]);
 
   const txResponse = txData?.tx_response;
