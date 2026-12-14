@@ -4,8 +4,7 @@ import {
   verifyMeTestnetBankSend,
   ME_TESTNET_CHAIN_ID,
   ME_TESTNET_DENOM,
-  ME_TESTNET_REST_URL,
-  ME_TESTNET_RPC_URL
+  ME_TESTNET_REST_URL
 } from "../src/testnet/me-testnet-verifier.js";
 
 const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
