@@ -198,9 +198,19 @@ async function verifyOrderDeposit(request, env, orderId) {
     ).bind(orderId).first();
     if (intent?.source_tx_hash?.toUpperCase() === order.source_tx_hash?.toUpperCase() &&
         intent.status === "REVIEW") {
-      await env.DB.prepare(
+      const reviewUpdate = await env.DB.prepare(
         "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'PAYOUT_QUEUED'"
       ).bind(new Date().toISOString(), orderId, order.source_tx_hash).run();
+      const current = await env.DB.prepare(
+        "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+      ).bind(orderId).first();
+      if ((Number(reviewUpdate.meta?.changes ?? 0) !== 1 &&
+          !(current?.status === "REVIEW" && current?.payout_intent_status === "REVIEW")) ||
+          current?.source_tx_hash?.toUpperCase() !== order.source_tx_hash?.toUpperCase()) {
+        return json({ orderId, status: current?.status || "UNKNOWN",
+          payoutIntentStatus: current?.payout_intent_status || "UNKNOWN",
+          error: "order_review_state_conflict" }, 409);
+      }
       return json({ orderId, status: "REVIEW", sourceTxHash: order.source_tx_hash,
         payoutIntentStatus: "REVIEW", error: "payout_intent_requires_manual_review" }, 409);
     }
@@ -284,9 +294,20 @@ async function verifyOrderDeposit(request, env, orderId) {
       // QUEUED record detached from an order that requires manual review.
       if (current?.status === "REVIEW" &&
           current.source_tx_hash?.toUpperCase() === evidence.txHash.toUpperCase()) {
-        await env.DB.prepare(
+        const intentReviewUpdate = await env.DB.prepare(
           "UPDATE me_testnet_payout_intents SET status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'QUEUED'"
         ).bind(new Date().toISOString(), orderId, evidence.txHash.toUpperCase()).run();
+        const currentIntent = await env.DB.prepare(
+          "SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?"
+        ).bind(orderId).first();
+        if (Number(intentReviewUpdate.meta?.changes ?? 0) !== 1 &&
+            !(currentIntent?.status === "REVIEW" &&
+              currentIntent?.source_tx_hash?.toUpperCase() === evidence.txHash.toUpperCase())) {
+          return json({
+            orderId, status: "REVIEW", payoutIntentStatus: currentIntent?.status || "UNKNOWN",
+            error: "payout_intent_review_state_conflict"
+          }, 409);
+        }
       }
       return json({
         orderId, status: current?.status || "UNKNOWN",
