@@ -1545,7 +1545,7 @@ function setJalur2Network(_netMode) {
         </div>
       `;
     }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
+    if (simBtnEl) simBtnEl.style.display = "none";
     if (linksEl) {
       linksEl.style.marginLeft = "auto";
       linksEl.innerHTML = `
@@ -1581,7 +1581,7 @@ function setJalur2Network(_netMode) {
         </div>
       `;
     }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
+    if (simBtnEl) simBtnEl.style.display = "none";
     if (linksEl) {
       linksEl.style.marginLeft = "auto";
       linksEl.innerHTML = `
