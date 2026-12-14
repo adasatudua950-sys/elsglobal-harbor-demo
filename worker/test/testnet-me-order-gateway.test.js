@@ -257,7 +257,11 @@ test("does not report PAYOUT_QUEUED when the authoritative order moves to REVIEW
     TESTNET_PAYOUT_INTENT_URL: "https://inbox.test/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     TESTNET_PAYOUT_FETCH: async () => {
-      // Simulate an independent review decision racing with the inbox response.
+      // Simulate an independent review decision racing with the inbox response
+      // after the inbox has committed its matching intent.
+      db.intents.set(orderInput.orderId, {
+        order_id: orderInput.orderId, source_tx_hash: txHash, status: "QUEUED"
+      });
       db.orders.get(orderInput.orderId).status = "REVIEW";
       return new Response(
         JSON.stringify({ orderId: orderInput.orderId, status: "QUEUED" }),
