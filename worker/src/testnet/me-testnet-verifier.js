@@ -13,25 +13,35 @@ export const ME_TESTNET_MIN_CONFIRMATIONS = 3;
 const HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 
-async function readJson(fetchImpl, url) {
+async function readJson(fetchImpl, url, endpoint) {
   let response;
   try {
     response = await fetchImpl(url, { method: "GET", headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10_000) });
   } catch {
-    throw new Error("me_testnet_endpoint_unreachable");
+    const error = new Error("me_testnet_endpoint_unreachable");
+    error.endpoint = endpoint;
+    error.httpStatus = null;
+    throw error;
   }
   if (!response || !response.ok) {
     const status = Number(response?.status || 0);
-    if (status === 404) throw new Error("me_testnet_transaction_not_found");
-    if (status === 429 || status >= 500 || status === 0) {
-      throw new Error("me_testnet_endpoint_temporarily_unavailable");
+    let code = "me_testnet_endpoint_rejected_request";
+    if (status === 404) code = "me_testnet_transaction_not_found";
+    else if (status === 429 || status >= 500 || status === 0) {
+      code = "me_testnet_endpoint_temporarily_unavailable";
     }
-    throw new Error("me_testnet_endpoint_rejected_request");
+    const error = new Error(code);
+    error.endpoint = endpoint;
+    error.httpStatus = status || null;
+    throw error;
   }
   try {
     return await response.json();
   } catch {
-    throw new Error("me_testnet_response_invalid_json");
+    const error = new Error("me_testnet_response_invalid_json");
+    error.endpoint = endpoint;
+    error.httpStatus = Number(response.status || 200);
+    throw error;
   }
 }
 
@@ -63,8 +73,8 @@ export async function verifyMeTestnetBankSend({
 
   const normalizedHash = txHash.toUpperCase();
   const [txData, statusData] = await Promise.all([
-    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash)),
-    readJson(fetchImpl, ME_TESTNET_RPC_URL + "/status")
+    readJson(fetchImpl, ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash), "rest"),
+    readJson(fetchImpl, ME_TESTNET_RPC_URL + "/status", "rpc")
   ]);
 
   const txResponse = txData?.tx_response;
