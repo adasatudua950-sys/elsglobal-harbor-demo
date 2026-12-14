@@ -576,7 +576,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/testnet/orders") {
         return createPublicTestnetOrder(request, env, origin);
       }
-      const publicVerifyMatch = /^\\/api\\/testnet\\/orders\\/([A-Za-z0-9_-]{1,80})\\/verify$/.exec(url.pathname);
+      const publicVerifyMatch = /^\/api\/testnet\/orders\/([A-Za-z0-9_-]{1,80})\/verify$/.exec(url.pathname);
       if (request.method === "POST" && publicVerifyMatch) {
         if (!env.DB || typeof env.DB.prepare !== "function") return publicJson({ error: "testnet_database_not_configured" }, 503, origin);
         return verifyPublicTestnetOrder(request, env, publicVerifyMatch[1], origin);
