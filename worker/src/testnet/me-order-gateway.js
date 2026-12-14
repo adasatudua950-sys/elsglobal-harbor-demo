@@ -137,10 +137,27 @@ async function createOrder(request, env) {
   }, 201);
 }
 
+const TRUSTED_PAYOUT_INTENT_URL =
+  "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents";
+
+function isTrustedPayoutIntentEndpoint(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname === "elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev" &&
+      url.port === "" && url.username === "" && url.password === "" &&
+      url.pathname === "/internal/testnet/mec-payout-intents" &&
+      url.search === "" && url.hash === "";
+  } catch {
+    return false;
+  }
+}
+
 async function deliverPayoutIntent(order, evidence, env) {
   const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
   const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
-  if (typeof endpoint !== "string" || !endpoint.startsWith("https://") ||
+  if (!isTrustedPayoutIntentEndpoint(endpoint) ||
       typeof secret !== "string" || secret.length < 32) {
     return { queued: false, reason: "payout_intent_service_not_configured" };
   }
