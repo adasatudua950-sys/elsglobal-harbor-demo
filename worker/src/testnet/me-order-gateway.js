@@ -2,7 +2,7 @@ import { isAddress, getAddress } from "ethers";
 import { isValidMeBech32Address } from "../me-address.js";
 import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
-import { buildPublicTestnetQuote } from "./public-quote.js";
+import { buildPublicTestnetQuote, formatMecBaseUnits, formatUsdtBaseUnits, parseRequestedMec } from "./public-quote.js";
 
 const CHAIN_ID = "mechain_400-1";
 const USDT_DECIMALS = 18;
@@ -320,36 +320,42 @@ async function createPublicTestnetOrder(request, env, origin) {
     return publicJson({ error: "sender_order_rate_limited" }, 429, origin);
   }
 
-  let quote;
-  try { quote = buildPublicTestnetQuote({ requestedMec: input.requestedMec }); }
+  let requestedMecBaseUnits;
+  try { requestedMecBaseUnits = parseRequestedMec(input.requestedMec); }
   catch (error) {
-    const known = ["requested_mec_amount_invalid", "requested_mec_amount_out_of_range", "testnet_usdt_payout_exceeds_cap"];
-    const code = known.includes(error.message) ? error.message : "quote_calculation_failed";
-    return publicJson({ error: code }, 400, origin);
+    return publicJson({ error: error.message || "requested_mec_amount_invalid" }, 400, origin);
   }
 
+  // Resolve idempotency before reading today's price so a retry after UTC
+  // midnight always returns the original immutable quote.
   const existing = await env.DB.prepare(
     "SELECT * FROM me_testnet_orders WHERE idempotency_key = ? LIMIT 1"
   ).bind(input.idempotencyKey).first();
   if (existing) {
     const same = existing.expected_sender?.toLowerCase() === input.expectedSender.toLowerCase() &&
       getAddress(existing.payout_recipient) === getAddress(input.payoutRecipient) &&
-      existing.requested_mec_base_units === quote.requestedMecBaseUnits &&
-      existing.fee_mec_base_units === quote.feeMecBaseUnits &&
-      existing.expected_mec_base_units === quote.expectedTotalMecBaseUnits &&
-      existing.locked_usdt_base_units === quote.lockedUsdtBaseUnits &&
-      existing.locked_rate === quote.lockedRate;
+      existing.requested_mec_base_units === requestedMecBaseUnits;
     if (!same) return publicJson({ error: "order_idempotency_conflict" }, 409, origin);
     return publicJson({
       orderId: existing.order_id, status: existing.status,
       sourceNetwork: CHAIN_ID, payoutNetwork: "bsc-testnet",
       depositAddress: existing.deposit_address,
-      requestedMec: quote.requestedMec, feeMec: quote.feeMec,
-      totalMecToSend: quote.totalMecToSend, usdtPayout: quote.usdtPayout,
+      requestedMec: formatMecBaseUnits(existing.requested_mec_base_units),
+      feeMec: formatMecBaseUnits(existing.fee_mec_base_units),
+      totalMecToSend: formatMecBaseUnits(existing.expected_mec_base_units),
+      usdtPayout: formatUsdtBaseUnits(existing.locked_usdt_base_units),
       lockedRate: existing.locked_rate, feeRatePercent: "4%",
       quoteCreatedAt: existing.quote_created_at,
       note: "Idempotent retry; original locked quote returned."
     }, 200, origin);
+  }
+
+  let quote;
+  try { quote = buildPublicTestnetQuote({ requestedMec: input.requestedMec }); }
+  catch (error) {
+    const known = ["requested_mec_amount_invalid", "requested_mec_amount_out_of_range", "testnet_usdt_payout_exceeds_cap"];
+    const code = known.includes(error.message) ? error.message : "quote_calculation_failed";
+    return publicJson({ error: code }, 400, origin);
   }
 
   const activeSenderOrder = await env.DB.prepare(
