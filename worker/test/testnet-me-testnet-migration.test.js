@@ -9,6 +9,7 @@ const meTestnet = readFileSync(new URL("../testnet-migrations/0003_me_testnet_or
 const meTestnetQueuedLock = readFileSync(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
 const reviewQuarantine = readFileSync(new URL("../testnet-migrations/0005_quarantine_reviewed_me_intents.sql", import.meta.url), "utf8");
 const publicQuote = readFileSync(new URL("../testnet-migrations/0006_public_quote_fields.sql", import.meta.url), "utf8");
+const githubCallback = readFileSync(new URL("../testnet-migrations/0007_github_verification_callback.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -18,6 +19,7 @@ function database() {
   db.exec(meTestnetQueuedLock);
   db.exec(reviewQuarantine);
   db.exec(publicQuote);
+  db.exec(githubCallback);
   return db;
 }
 
@@ -179,5 +181,27 @@ test("public quote migration stores immutable pricing fields and rate-limit coun
     db.prepare("INSERT INTO me_testnet_public_rate_limits (scope_key, window_started_at, request_count) VALUES ('test-ip', 1797250000, 1)")
       .run();
     assert.equal(db.prepare("SELECT request_count FROM me_testnet_public_rate_limits WHERE scope_key = 'test-ip'").get().request_count, 1);
+  } finally { db.close(); }
+});
+
+test("GitHub callback migration stores replay nonces and evidence without changing order state", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    const nonce = "f".repeat(48);
+    db.prepare(
+      "INSERT INTO me_testnet_github_callback_nonces (nonce, issued_at, expires_at, consumed_at) VALUES (?, ?, ?, ?)"
+    ).run(nonce, "2026-12-14T00:00:00.000Z", "2026-12-14T00:10:00.000Z", "2026-12-14T00:00:00.000Z");
+    assert.throws(() => db.prepare(
+      "INSERT INTO me_testnet_github_callback_nonces (nonce, issued_at, expires_at, consumed_at) VALUES (?, ?, ?, ?)"
+    ).run(nonce, "2026-12-14T00:00:00.000Z", "2026-12-14T00:10:00.000Z", "2026-12-14T00:00:00.000Z"),
+    /UNIQUE constraint failed/);
+    db.prepare(
+      "INSERT INTO me_testnet_github_verification_evidence (order_id, tx_hash, evidence_json, received_at) VALUES (?, ?, ?, ?)"
+    ).run(order.orderId, "C".repeat(64), JSON.stringify({ verified: true }), "2026-12-14T00:00:00.000Z");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_github_verification_evidence").get().n, 1);
+    assert.equal(db.prepare("SELECT status FROM me_testnet_orders WHERE order_id = ?").get(order.orderId).status, "AWAITING_MEC");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_payout_intents").get().n, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM testnet_payout_requests").get().n, 0);
   } finally { db.close(); }
 });
