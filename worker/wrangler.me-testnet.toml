@@ -15,6 +15,7 @@ ME_TESTNET_CHAIN_ID = "mechain_400-1"
 ME_TESTNET_REST_URL = "https://beta-hub-1317.explorer-testnet.me"
 ME_TESTNET_RPC_URL = "https://beta-hub-26657.explorer-testnet.me"
 ME_TESTNET_MIN_CONFIRMATIONS = "3"
+PUBLIC_FRONTEND_ORIGINS = "https://elsglobal.my.id"
 
 ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 
@@ -22,7 +23,7 @@ ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 # dedicated BSC Testnet queue-only inbox; its value is intentionally not committed.
 #
 # Required public CORS allowlist Worker variable (must match the verified production website origin):
-# PUBLIC_FRONTEND_ORIGINS = "https://elsglobal.my.id"
+# (The active allowlist above must match the HTTPS homepage origin exactly.)
 # This is intentionally not guessed or enabled by default; the public API fails closed without it.
 #
 # Required Worker secrets (set only after separate approval):
