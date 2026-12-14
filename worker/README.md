@@ -121,10 +121,7 @@ an executable payout.
   Keep it false until a separate security review and explicit activation
   approval. Read-only status and reconciliation are separate routes.
 
-The ME gateway and BSC payout Worker are not yet connected for live order
-handoff: `TESTNET_PAYOUT_INTENT_URL` is not configured, the BSC Worker is not
-deployed, and the matching HMAC secret is not configured there. No live ME
-deposit or BSC payout has been tested.
+Both dedicated Testnet Workers are deployed and the gateway's intent URL and matching HMAC secret are configured. The BSC inbox only authenticates and queues intents; it does not sign or broadcast. `TESTNET_PAYOUT_ENABLED=false`, no signer key is configured, and no real ME deposit or BSC payout has been tested. Unauthenticated inbox rejection and a fresh D1 row-count check remain outstanding.
 
 ## Order creation API
 
