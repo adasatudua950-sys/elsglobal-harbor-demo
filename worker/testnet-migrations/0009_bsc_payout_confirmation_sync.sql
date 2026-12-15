@@ -6,6 +6,10 @@ ALTER TABLE me_testnet_orders ADD COLUMN payout_request_id TEXT;
 ALTER TABLE me_testnet_orders ADD COLUMN payout_tx_hash TEXT;
 ALTER TABLE me_testnet_orders ADD COLUMN payout_confirmed_at TEXT;
 
+-- The order-side quarantine trigger references the intent table; temporarily drop
+-- it while replacing that table, then restore it below.
+DROP TRIGGER IF EXISTS trg_me_testnet_order_review_quarantines_intent;
+
 CREATE TABLE me_testnet_payout_intents_v2 (
   order_id TEXT PRIMARY KEY,
   source_tx_hash TEXT NOT NULL UNIQUE,
@@ -38,6 +42,18 @@ ALTER TABLE me_testnet_payout_intents_v2 RENAME TO me_testnet_payout_intents;
 
 CREATE INDEX IF NOT EXISTS idx_me_testnet_payout_intents_status
   ON me_testnet_payout_intents(status, updated_at);
+
+-- Restore the order-side quarantine trigger after replacing the intent table.
+CREATE TRIGGER IF NOT EXISTS trg_me_testnet_order_review_quarantines_intent
+AFTER UPDATE OF status ON me_testnet_orders
+WHEN NEW.status = 'REVIEW' AND OLD.status <> 'REVIEW'
+BEGIN
+  UPDATE me_testnet_payout_intents
+  SET status = 'REVIEW', updated_at = NEW.updated_at
+  WHERE order_id = NEW.order_id
+    AND source_tx_hash = NEW.source_tx_hash
+    AND status = 'QUEUED';
+END;
 
 -- Recreate the insert-side quarantine trigger after replacing the intents table.
 CREATE TRIGGER IF NOT EXISTS trg_me_testnet_intent_insert_respects_review
