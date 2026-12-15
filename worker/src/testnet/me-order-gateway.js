@@ -1,6 +1,6 @@
 import { isAddress, getAddress } from "ethers";
 import { isValidMeBech32Address } from "../me-address.js";
-import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
+import { verifyMeTestnetBankSend, probeMeTestnetRestLatestBlock } from "./me-testnet-verifier.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
 import { buildPublicTestnetQuote, formatMecBaseUnits, formatUsdtBaseUnits, parseRequestedMec } from "./public-quote.js";
 import { handleMeTestnetGithubCallback } from "./me-testnet-github-callback.js";
@@ -725,6 +725,24 @@ export default {
     }
     if (!url.pathname.startsWith("/admin/me-testnet/")) return json({ error: "not_found" }, 404);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    if (url.pathname === "/admin/me-testnet/diagnose-rest") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      try {
+        const diagnostic = await probeMeTestnetRestLatestBlock({ fetchImpl: fetch });
+        return json({ ok: true, diagnosticOnly: true, transport: "HTTPS", ...diagnostic,
+          orderStatusChanged: false, payoutIntentCreated: false, payoutBroadcast: false });
+      } catch (error) {
+        return json({
+          ok: false, diagnosticOnly: true, transport: "HTTPS",
+          error: String(error?.message || "me_testnet_rest_diagnostic_failed"),
+          endpoint: error?.endpoint || "rest_latest_block",
+          httpStatus: Number.isInteger(error?.httpStatus) ? error.httpStatus : null,
+          responseHeaders: error?.responseHeaders && typeof error.responseHeaders === "object" ? error.responseHeaders : {},
+          responseBody: typeof error?.responseBody === "string" ? error.responseBody.slice(0, 600) : "",
+          orderStatusChanged: false, payoutIntentCreated: false, payoutBroadcast: false
+        }, 502);
+      }
+    }
     const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
     if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
