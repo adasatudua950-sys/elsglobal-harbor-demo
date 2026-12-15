@@ -2537,6 +2537,38 @@ function restorePublicTestnetSwapOrder() {
   } catch {}
 }
 
+
+// Testnet gateway reporting is best-effort only; it never controls order state.
+async function reportPublicTestnetOrderToSheets(order) {
+  if (!isSheetsConfigured() || !order || !order.orderId) return;
+  const payload = {
+    eventType: "testnet_gateway_report",
+    network: "TESTNET",
+    orderId: order.orderId,
+    timestamp: new Date().toISOString(),
+    requestedMec: order.requestedMec || "",
+    totalMecToSend: order.totalMecToSend || "",
+    expectedSender: order.expectedSender || "",
+    payoutRecipient: order.payoutRecipient || "",
+    sourceTxHash: order.sourceTxHash || "",
+    status: order.status || "",
+    payoutIntentStatus: order.payoutIntentStatus || "",
+    payoutTransferStatus: order.payoutTransferStatus || "",
+    payoutTxHash: order.payoutTxHash || ""
+  };
+  try {
+    await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      cache: "no-store"
+    });
+  } catch (error) {
+    console.warn("Testnet report sync unavailable; gateway status remains authoritative.");
+  }
+}
+
 async function createPublicTestnetSwapOrder() {
   const amountEl = document.getElementById("testnetSwapMecAmount");
   const senderEl = document.getElementById("testnetSwapSender");
@@ -2580,6 +2612,7 @@ async function createPublicTestnetSwapOrder() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
     activePublicTestnetOrder = result;
+    void reportPublicTestnetOrderToSheets(result);
     try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result)); } catch {}
     publicTestnetIdempotencyKey = "";
     renderPublicTestnetQuote(result);
@@ -2615,6 +2648,7 @@ async function verifyPublicTestnetSwapDeposit() {
     });
     const result = await response.json().catch(() => ({}));
     if (result.status) activePublicTestnetOrder.status = result.status;
+    void reportPublicTestnetOrderToSheets({ ...activePublicTestnetOrder, ...result, sourceTxHash: result.sourceTxHash || txHash });
     if (!response.ok && response.status !== 202) {
       throw new Error(result.error || ("HTTP " + response.status));
     }
@@ -2643,6 +2677,7 @@ async function refreshPublicTestnetSwapStatus() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
     activePublicTestnetOrder.status = result.status;
+    void reportPublicTestnetOrderToSheets(result);
     const payout = result.payoutIntentStatus || "BELUM ADA";
     let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
     if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
