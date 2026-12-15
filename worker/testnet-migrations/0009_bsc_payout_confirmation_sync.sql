@@ -38,3 +38,20 @@ ALTER TABLE me_testnet_payout_intents_v2 RENAME TO me_testnet_payout_intents;
 
 CREATE INDEX IF NOT EXISTS idx_me_testnet_payout_intents_status
   ON me_testnet_payout_intents(status, updated_at);
+
+-- Recreate the insert-side quarantine trigger after replacing the intents table.
+CREATE TRIGGER IF NOT EXISTS trg_me_testnet_intent_insert_respects_review
+AFTER INSERT ON me_testnet_payout_intents
+WHEN EXISTS (
+  SELECT 1 FROM me_testnet_orders
+  WHERE order_id = NEW.order_id
+    AND source_tx_hash = NEW.source_tx_hash
+    AND status = 'REVIEW'
+)
+BEGIN
+  UPDATE me_testnet_payout_intents
+  SET status = 'REVIEW', updated_at = NEW.updated_at
+  WHERE order_id = NEW.order_id
+    AND source_tx_hash = NEW.source_tx_hash
+    AND status = 'QUEUED';
+END;
