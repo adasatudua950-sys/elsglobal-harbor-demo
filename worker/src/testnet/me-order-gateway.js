@@ -414,7 +414,7 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     return publicJson({ error: "public_status_rate_limited" }, 429, origin);
   }
   const row = await env.DB.prepare(
-    "SELECT order_id, status, source_tx_hash, payout_intent_status, expected_mec_base_units, locked_usdt_base_units, locked_rate, quote_created_at FROM me_testnet_orders WHERE order_id = ?"
+    "SELECT order_id, status, source_tx_hash, payout_intent_status, payout_request_id, payout_tx_hash, expected_mec_base_units, locked_usdt_base_units, locked_rate, quote_created_at FROM me_testnet_orders WHERE order_id = ?"
   ).bind(orderId).first();
   if (!row) return publicJson({ error: "me_testnet_order_not_found" }, 404, origin);
   const cancellation = await env.DB.prepare(
@@ -425,9 +425,16 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
   ).bind(orderId).first();
   const payoutTxHash = payout?.tx_hash || null;
+  const payoutConfirmed = row.status === "PAYOUT_QUEUED" &&
+    row.payout_intent_status === "CONFIRMED" &&
+    payout?.status === "CONFIRMED" &&
+    Boolean(payoutTxHash) &&
+    row.payout_tx_hash?.toLowerCase() === payoutTxHash.toLowerCase() &&
+    row.payout_request_id === orderId.replace(/^ME-TN-/, "MECUSDT-TN-");
+  const publicStatus = cancellation ? "CANCELLED" : (payoutConfirmed ? "SELESAI" : row.status);
   return publicJson({
     orderId: row.order_id,
-    status: effectiveStatus,
+    status: publicStatus,
     sourceNetwork: CHAIN_ID,
     payoutNetwork: "bsc-testnet",
     sourceTxHash: row.source_tx_hash || null,
