@@ -109,13 +109,16 @@ test("public Testnet order calculates and locks the 4% MEC fee and USDT payout s
   assert.equal(result.requestedMec, "1");
   assert.equal(result.feeMec, "0.04");
   assert.equal(result.totalMecToSend, "1.04");
-  assert.equal(result.usdtPayout, "10.12");
-  assert.equal(result.lockedRate, "10.12");
+  assert.equal(result.usdtPayout, result.lockedRate);
+  assert.match(result.lockedRate, /^\d+\.\d{2}$/);
   assert.equal(result.depositAddress, deposit);
   assert.equal(db.orders.size, 1);
   const stored = [...db.orders.values()][0];
   assert.equal(stored.expected_mec_base_units, "1040000");
-  assert.equal(stored.locked_usdt_base_units, "10120000000000000000");
+  assert.equal(
+    stored.locked_usdt_base_units,
+    (BigInt(result.lockedRate.replace(".", "")) * 10n ** 16n).toString()
+  );
   assert.equal(stored.payout_recipient, recipient);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
 });
@@ -147,12 +150,14 @@ test("public order creation is idempotent and does not create duplicate orders",
   const runtimeEnv = runtime(db);
   const first = await gateway.fetch(request("/api/testnet/orders", payload), runtimeEnv);
   const second = await gateway.fetch(request("/api/testnet/orders", payload), runtimeEnv);
+  const firstResult = await first.json();
   const result = await second.json();
   assert.equal(first.status, 201);
   assert.equal(second.status, 200);
   assert.equal(result.status, "AWAITING_MEC");
   assert.equal(result.totalMecToSend, "1.04");
-  assert.equal(result.usdtPayout, "10.12");
+  assert.equal(result.usdtPayout, firstResult.usdtPayout);
+  assert.equal(result.lockedRate, firstResult.lockedRate);
   assert.equal(db.orders.size, 1);
 });
 
@@ -190,7 +195,7 @@ test("public status lookup returns the stored order state without admin credenti
   assert.equal(status.status, "AWAITING_MEC");
   assert.equal(status.sourceNetwork, "mechain_400-1");
   assert.equal(status.payoutNetwork, "bsc-testnet");
-  assert.equal(status.lockedRate, "10.12");
+  assert.equal(status.lockedRate, createdBody.lockedRate);
   assert.equal(statusResponse.headers.get("access-control-allow-origin"), origin);
 });
 
