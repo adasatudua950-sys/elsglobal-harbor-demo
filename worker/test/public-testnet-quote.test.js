@@ -13,6 +13,7 @@ test("parses MEC amounts exactly to 8-decimal base units", () => {
   assert.equal(parseRequestedMec("1"), "100000000");
   assert.equal(parseRequestedMec("1.00000001"), "100000001");
   assert.equal(parseRequestedMec("0.00000001"), "1");
+  assert.equal(parseRequestedMec("1.04"), "104000000");
   assert.throws(() => parseRequestedMec("1.000000001"), /requested_mec_amount_invalid/);
   assert.throws(() => parseRequestedMec("0"), /requested_mec_amount_out_of_range/);
 });
