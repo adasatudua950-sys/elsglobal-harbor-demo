@@ -65,7 +65,7 @@ test("builds a deterministic Testnet payout payload from a fully matched MEC led
 
 test("formats token amounts exactly without floating point", () => {
   const result = build({ locked_usdt_base_units: "1000000000000000001" }, [
-    { ...transfers[0], amount_mec_base_units: "1040000" }
+    { ...transfers[0], amount_mec_base_units: "104000000" }
   ]);
   assert.equal(result.payload.amount, "1.000000000000000001");
 });
@@ -124,8 +124,8 @@ test("rejects an order that already has a payout recorded", () => {
 test("rejects invalid recipient, token decimals, and empty transfer ledger", () => {
   assert.throws(() => build({ payout_recipient_address: "not-an-address" }),
     /order_payout_recipient_invalid/);
-  assert.throws(() => build({}, [], "1040000"), /verified_transfer_ledger_empty/);
-  assert.throws(() => build({}, transfers, "1040000", 19), /testnet_token_decimals_invalid/);
+  assert.throws(() => build({}, [], "104000000"), /verified_transfer_ledger_empty/);
+  assert.throws(() => build({}, transfers, "104000000", 19), /testnet_token_decimals_invalid/);
 });
 
 
