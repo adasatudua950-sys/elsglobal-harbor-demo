@@ -696,9 +696,15 @@ async function receiveMecTestnetPayoutIntent(request, env) {
   // signed GitHub Actions evidence already recorded by the Gateway callback;
   // this avoids a second live ME RPC lookup when the provider blocks Workers.
   let evidence;
-  const githubEvidenceRow = await env.DB.prepare(
-    "SELECT tx_hash, evidence_json FROM me_testnet_github_verification_evidence WHERE order_id = ?"
-  ).bind(input.orderId).first();
+  let githubEvidenceRow = null;
+  try {
+    githubEvidenceRow = await env.DB.prepare(
+      "SELECT tx_hash, evidence_json FROM me_testnet_github_verification_evidence WHERE order_id = ?"
+    ).bind(input.orderId).first();
+  } catch {
+    // Older test fixtures or an unavailable evidence table fall back to the
+    // existing live verifier; production deployments apply the shared D1 migration.
+  }
   if (githubEvidenceRow) {
     let githubEvidence;
     try { githubEvidence = JSON.parse(githubEvidenceRow.evidence_json); }
