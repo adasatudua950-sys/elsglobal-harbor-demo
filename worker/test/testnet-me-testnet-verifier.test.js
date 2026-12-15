@@ -189,10 +189,16 @@ test("attaches safe RPC endpoint and HTTP status diagnostics without changing er
 });
 
 test("maps missing, unavailable, and malformed endpoint responses to explicit errors", async () => {
-  const notFound = async () => ({ ok: false, status: 404 });
+  const notFound = async (url) => url.endsWith("/status")
+    ? { ok: true, status: 200, json: async () => ({
+        result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } }
+      }) }
+    : { ok: false, status: 404 };
   await assert.rejects(verifyMeTestnetBankSend(args(notFound)), /transaction_not_found/);
 
-  const unavailable = async () => ({ ok: false, status: 503 });
+  const unavailable = async (url) => url.endsWith("/status")
+    ? { ok: false, status: 503 }
+    : { ok: true, status: 200, json: async () => payloads().tx };
   await assert.rejects(verifyMeTestnetBankSend(args(unavailable)), /temporarily_unavailable/);
 
   const invalidJson = async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } });
