@@ -99,9 +99,9 @@ test("calculates exact USDT base units from locked MEC rate without floating poi
     priceCents: 1007
   });
   assert.deepEqual(quote, {
-    requestedMecBaseUnits: "1000000",
+    requestedMecBaseUnits: "100000000",
     feeMecBaseUnits: "0",
-    expectedTotalMecBaseUnits: "1000000",
+    expectedTotalMecBaseUnits: "100000000",
     lockedUsdtBaseUnits: "10070000000000000000",
     lockedRate: "10.07"
   });
@@ -109,11 +109,11 @@ test("calculates exact USDT base units from locked MEC rate without floating poi
 
 test("adds an explicit MEC fee to the deposit requirement but not to seller payout", () => {
   const quote = calculateMecUsdtQuote({
-    requestedMecBaseUnits: "1000000",
+    requestedMecBaseUnits: "100000000",
     feeMecBaseUnits: "4000000",
     priceCents: 1008
   });
-  assert.equal(quote.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(quote.expectedTotalMecBaseUnits, "104000000");
   assert.equal(quote.lockedUsdtBaseUnits, "10080000000000000000");
   assert.equal(quote.lockedRate, "10.08");
 });
@@ -176,7 +176,7 @@ test("rejects a ME address with an invalid Bech32 checksum", () => {
 
 
 test("calculates a server-side 4 percent MEC fee using integer base units", () => {
-  assert.equal(calculateMecFeeBaseUnits("1000000"), "40000");
+  assert.equal(calculateMecFeeBaseUnits("100000000"), "4000000");
   assert.equal(calculateMecFeeBaseUnits("999000000"), "39960000");
   assert.equal(calculateMecFeeBaseUnits("1"), "1");
   assert.throws(() => calculateMecFeeBaseUnits("0"));
