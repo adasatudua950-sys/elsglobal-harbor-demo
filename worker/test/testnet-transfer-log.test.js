@@ -36,12 +36,19 @@ test("Transfer log classifier accepts only an exact event bound to the expected 
   assert.equal(classifyTransferLog(makeLog(), expected), "matched");
 });
 
-test("Transfer log classifier treats absent proof metadata as unavailable, not as a match", () => {
-  for (const field of ["transactionHash", "blockHash", "blockNumber", "removed"]) {
+test("Transfer log classifier treats absent transaction and block metadata as unavailable", () => {
+  for (const field of ["transactionHash", "blockHash", "blockNumber"]) {
     const log = makeLog();
     delete log[field];
     assert.equal(classifyTransferLog(log, expected), "metadata_unavailable", field);
   }
+});
+
+test("Transfer log classifier accepts receipt logs when subscription-only removed flag is absent", () => {
+  const log = makeLog();
+  delete log.removed;
+  assert.equal(classifyTransferLog(log, expected), "matched");
+  assert.equal(classifyTransferLog(makeLog({ removed: true }), expected), "metadata_mismatch");
 });
 
 test("Transfer log classifier does not accept malformed hashes or negative block heights as proof", () => {
