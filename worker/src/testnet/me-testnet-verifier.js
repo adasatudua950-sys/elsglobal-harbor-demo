@@ -67,7 +67,9 @@ export async function verifyMeTestnetBankSend({
   expectedRecipient,
   expectedAmountBaseUnits,
   fetchImpl = globalThis.fetch,
-  minConfirmations = ME_TESTNET_MIN_CONFIRMATIONS
+  minConfirmations = ME_TESTNET_MIN_CONFIRMATIONS,
+  rpcUrl = ME_TESTNET_RPC_URL,
+  restUrl = ME_TESTNET_REST_URL
 }) {
   if (typeof fetchImpl !== "function") throw new TypeError("fetch_implementation_required");
   if (typeof txHash !== "string" || !HASH.test(txHash)) throw new TypeError("me_testnet_tx_hash_invalid");
@@ -82,18 +84,27 @@ export async function verifyMeTestnetBankSend({
     throw new TypeError("me_testnet_confirmation_policy_invalid");
   }
 
+  // Endpoint overrides are server-side only and restricted to the documented
+  // Meta Earth testnet direct-IP endpoints; never accept browser-supplied URLs.
+  if (rpcUrl !== ME_TESTNET_RPC_URL && rpcUrl !== "http://118.175.0.249:26657") {
+    throw new Error("me_testnet_rpc_endpoint_not_allowed");
+  }
+  if (restUrl !== ME_TESTNET_REST_URL && restUrl !== "http://118.175.0.249:1317") {
+    throw new Error("me_testnet_rest_endpoint_not_allowed");
+  }
+
   const normalizedHash = txHash.toUpperCase();
   // Use the published Tendermint RPC /status endpoint for chain identity and
   // latest height. The REST /blocks/latest route is Cloudflare-blocked from
   // Workers in this environment, while RPC /status is independently exposed.
   const statusData = await readJson(
     fetchImpl,
-    ME_TESTNET_RPC_URL + "/status",
+    rpcUrl + "/status",
     "rpc_status"
   );
   const txData = await readJson(
     fetchImpl,
-    ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
+    restUrl + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
     "rest_tx"
   );
 
