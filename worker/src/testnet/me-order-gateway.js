@@ -763,6 +763,8 @@ export default {
           error: String(error?.message || "me_testnet_diagnostic_failed"),
           endpoint: error?.endpoint || null,
           httpStatus: Number.isInteger(error?.httpStatus) ? error.httpStatus : null,
+          causeName: error?.causeName || null,
+          causeCode: error?.causeCode || null,
           orderStatusChanged: false,
           payoutIntentCreated: false,
           payoutBroadcast: false
