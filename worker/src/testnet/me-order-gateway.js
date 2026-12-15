@@ -865,7 +865,9 @@ export default {
         }, 502);
       }
     }
-    const githubQueueMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/queue-from-github-evidence$/.exec(url.pathname);\n    if (githubQueueMatch) return queueFromGithubEvidence(request, env, githubQueueMatch[1]);\n    const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
+    const githubQueueMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/queue-from-github-evidence$/.exec(url.pathname);
+    if (githubQueueMatch) return queueFromGithubEvidence(request, env, githubQueueMatch[1]);
+    const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
     if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const diagnosticMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/diagnose-https$/.exec(url.pathname);
