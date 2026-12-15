@@ -705,7 +705,7 @@ async function receiveMecTestnetPayoutIntent(request, env) {
     // Older test fixtures or an unavailable evidence table fall back to the
     // existing live verifier; production deployments apply the shared D1 migration.
   }
-  if (githubEvidenceRow) {
+  if (githubEvidenceRow && typeof githubEvidenceRow.evidence_json === "string") {
     let githubEvidence;
     try { githubEvidence = JSON.parse(githubEvidenceRow.evidence_json); }
     catch { return json({ error: "github_verification_evidence_invalid" }, 409); }
