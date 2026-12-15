@@ -118,7 +118,7 @@ async function createOrder(request, env) {
   }
 
   const activeSenderOrder = await env.DB.prepare(
-    "SELECT order_id, status FROM me_testnet_orders WHERE lower(expected_sender) = lower(?) AND status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') LIMIT 1"
+    "SELECT o.order_id, o.status FROM me_testnet_orders o WHERE lower(o.expected_sender) = lower(?) AND o.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = o.order_id) LIMIT 1"
   ).bind(input.expectedSender).first();
   if (activeSenderOrder) {
     return json({ error: "sender_has_active_me_testnet_order", activeOrderId: activeSenderOrder.order_id }, 409);
@@ -344,8 +344,11 @@ async function createPublicTestnetOrder(request, env, origin) {
       getAddress(existing.payout_recipient) === getAddress(input.payoutRecipient) &&
       existing.requested_mec_base_units === requestedMecBaseUnits;
     if (!same) return publicJson({ error: "order_idempotency_conflict" }, 409, origin);
+    const cancelled = await env.DB.prepare(
+      "SELECT order_id FROM me_testnet_order_cancellations WHERE order_id = ?"
+    ).bind(existing.order_id).first();
     return publicJson({
-      orderId: existing.order_id, status: existing.status,
+      orderId: existing.order_id, status: cancelled ? "CANCELLED" : existing.status,
       sourceNetwork: CHAIN_ID, payoutNetwork: "bsc-testnet",
       depositAddress: existing.deposit_address,
       requestedMec: formatMecBaseUnits(existing.requested_mec_base_units),
@@ -414,13 +417,17 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     "SELECT order_id, status, source_tx_hash, payout_intent_status, expected_mec_base_units, locked_usdt_base_units, locked_rate, quote_created_at FROM me_testnet_orders WHERE order_id = ?"
   ).bind(orderId).first();
   if (!row) return publicJson({ error: "me_testnet_order_not_found" }, 404, origin);
+  const cancellation = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  const effectiveStatus = cancellation ? "CANCELLED" : row.status;
   const payout = await env.DB.prepare(
     "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
   ).bind(orderId).first();
   const payoutTxHash = payout?.tx_hash || null;
   return publicJson({
     orderId: row.order_id,
-    status: row.status,
+    status: effectiveStatus,
     sourceNetwork: CHAIN_ID,
     payoutNetwork: "bsc-testnet",
     sourceTxHash: row.source_tx_hash || null,
@@ -458,6 +465,10 @@ async function verifyOrderDeposit(request, env, orderId) {
 
   const order = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
   if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  const cancellation = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (cancellation) return json({ orderId, status: "CANCELLED", error: "order_cancelled" }, 409);
   if (order.status === "REVIEW") return json({ orderId, status: "REVIEW", error: "order_requires_manual_review" }, 409);
   if (order.source_tx_hash && order.source_tx_hash.toUpperCase() !== input.txHash.toUpperCase()) {
     return json({ error: "order_already_bound_to_another_transaction" }, 409);
@@ -520,9 +531,13 @@ async function verifyOrderDeposit(request, env, orderId) {
   const now = new Date().toISOString();
   const evidenceJson = JSON.stringify(evidence);
   const saved = await env.DB.prepare(
-    "UPDATE me_testnet_orders SET status = 'MEC_VERIFIED', source_tx_hash = ?, verified_mec_base_units = ?, source_height = ?, source_evidence_json = ?, updated_at = ? WHERE order_id = ? AND status IN ('AWAITING_MEC', 'MEC_VERIFIED') AND (source_tx_hash IS NULL OR source_tx_hash = ?)"
+    "UPDATE me_testnet_orders SET status = 'MEC_VERIFIED', source_tx_hash = ?, verified_mec_base_units = ?, source_height = ?, source_evidence_json = ?, updated_at = ? WHERE order_id = ? AND status IN ('AWAITING_MEC', 'MEC_VERIFIED') AND (source_tx_hash IS NULL OR source_tx_hash = ?) AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id)"
   ).bind(evidence.txHash, evidence.amountBaseUnits, evidence.height, evidenceJson, now, orderId, evidence.txHash).run();
   if (Number(saved.meta?.changes ?? 0) !== 1) {
+    const cancelled = await env.DB.prepare(
+      "SELECT order_id FROM me_testnet_order_cancellations WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (cancelled) return json({ orderId, status: "CANCELLED", error: "order_cancelled" }, 409);
     const latest = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first();
     if (!latest || latest.source_tx_hash?.toUpperCase() !== evidence.txHash.toUpperCase()) {
       return json({ error: "order_verification_state_conflict" }, 409);
@@ -604,6 +619,37 @@ async function verifyOrderDeposit(request, env, orderId) {
   }, 202);
 }
 
+async function cancelAwaitingMeTestnetOrder(request, env, orderId) {
+  const order = await env.DB.prepare(
+    "SELECT order_id, status, source_tx_hash FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  const existing = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (existing) return json({ orderId, status: "CANCELLED", cancelledAt: existing.cancelled_at,
+    note: "Order was already safely cancelled; no deposit or payout was processed." });
+  if (order.status !== "AWAITING_MEC" || order.source_tx_hash) {
+    return json({ error: "order_not_cancellable", status: order.status,
+      note: "Only an AWAITING_MEC order with no source transaction can be cancelled." }, 409);
+  }
+  const cancelledAt = new Date().toISOString();
+  const result = await env.DB.prepare(
+    "INSERT INTO me_testnet_order_cancellations (order_id, cancelled_at, reason) SELECT order_id, ?, 'ADMIN_CANCELLED_AWAITING_MEC' FROM me_testnet_orders WHERE order_id = ? AND status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND NOT EXISTS (SELECT 1 FROM me_testnet_payout_intents i WHERE i.order_id = me_testnet_orders.order_id) AND NOT EXISTS (SELECT 1 FROM me_testnet_github_verification_evidence e WHERE e.order_id = me_testnet_orders.order_id) ON CONFLICT(order_id) DO NOTHING"
+  ).bind(cancelledAt, orderId).run();
+  if (Number(result.meta?.changes ?? 0) === 1) return json({ orderId, status: "CANCELLED", cancelledAt,
+    note: "Order cancelled. No MEC deposit, payout intent, signing, or transfer was processed." });
+  const latest = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (latest) return json({ orderId, status: "CANCELLED", cancelledAt: latest.cancelled_at });
+  const current = await env.DB.prepare(
+    "SELECT status, source_tx_hash FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  return json({ error: "order_cancellation_precondition_failed", status: current?.status || "UNKNOWN",
+    hasSourceTransaction: Boolean(current?.source_tx_hash) }, 409);
+}
+
 async function readGithubVerificationInput(request, env, orderId) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB || typeof env.DB.prepare !== "function") {
@@ -613,6 +659,10 @@ async function readGithubVerificationInput(request, env, orderId) {
     "SELECT order_id, status, source_network_id, expected_sender, deposit_address, expected_mec_base_units, source_tx_hash FROM me_testnet_orders WHERE order_id = ?"
   ).bind(orderId).first();
   if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  const cancellation = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (cancellation) return json({ error: "me_testnet_order_cancelled", status: "CANCELLED" }, 409);
   if (order.status !== "AWAITING_MEC") {
     return json({ error: "me_testnet_order_not_awaiting_mec", status: order.status }, 409);
   }
@@ -686,6 +736,8 @@ export default {
     if (url.pathname === "/admin/me-testnet/orders") {
       return createOrder(request, env);
     }
+    const cancelMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/cancel$/.exec(url.pathname);
+    if (cancelMatch) return cancelAwaitingMeTestnetOrder(request, env, cancelMatch[1]);
     const match = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/verify$/.exec(url.pathname);
     if (match) return verifyOrderDeposit(request, env, match[1]);
     return json({ error: "not_found" }, 404);
