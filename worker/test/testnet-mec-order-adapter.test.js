@@ -9,7 +9,7 @@ const order = {
   source_network_id: "mechain_400-1",
   expected_me_sender_address: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
   expected_me_deposit_address: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0",
-  expected_total_mec_base_units: "1040000",
+  expected_total_mec_base_units: "104000000",
   payout_recipient_address: "0x1111111111111111111111111111111111111111",
   locked_usdt_base_units: "10070000000000000000",
   payout_usdt_tx_hash: null,
@@ -21,7 +21,7 @@ const transfers = [
     tx_hash: "a".repeat(64),
     sender: order.expected_me_sender_address,
     recipient: order.expected_me_deposit_address,
-    amount_mec_base_units: "600000",
+    amount_mec_base_units: "60000000",
     denom: "umec",
     network_id: "mechain_400-1",
     height: "101",
@@ -32,7 +32,7 @@ const transfers = [
     tx_hash: "b".repeat(64),
     sender: order.expected_me_sender_address,
     recipient: order.expected_me_deposit_address,
-    amount_mec_base_units: "440000",
+    amount_mec_base_units: "44000000",
     denom: "umec",
     network_id: "mechain_400-1",
     height: "102",
@@ -40,7 +40,7 @@ const transfers = [
   }
 ];
 
-function build(overrides = {}, transferRows = transfers, total = "1040000", tokenDecimals = 18) {
+function build(overrides = {}, transferRows = transfers, total = "104000000", tokenDecimals = 18) {
   return buildTestnetPayoutIntent({
     order: { ...order, ...overrides },
     verifiedTransfersFromLedger: transferRows,
@@ -58,7 +58,7 @@ test("builds a deterministic Testnet payout payload from a fully matched MEC led
   });
   assert.equal(result.evidence.sourceOrderId, order.order_id);
   assert.deepEqual(result.evidence.sourceTransferHashes, ["A".repeat(64), "B".repeat(64)]);
-  assert.equal(result.evidence.verifiedMecBaseUnits, "1040000");
+  assert.equal(result.evidence.verifiedMecBaseUnits, "104000000");
   assert.equal(result.destination.chainId, 97);
   assert.equal(result.destination.simulationOnly, true);
 });
@@ -77,9 +77,9 @@ test("rejects unverified orders and orders not bound to ME Testnet", () => {
 });
 
 test("rejects a transfer sum or ledger total that differs from the locked MEC requirement", () => {
-  assert.throws(() => build({}, transfers, "1000000"),
+  assert.throws(() => build({}, transfers, "100000000"),
     /verified_mec_total_does_not_match_locked_order/);
-  assert.throws(() => build({}, [transfers[0]], "600000"),
+  assert.throws(() => build({}, [transfers[0]], "60000000"),
     /verified_mec_total_does_not_match_locked_order/);
 });
 
@@ -109,10 +109,10 @@ test("rejects wrong sender, deposit recipient, network, denomination, and malfor
 
 test("rejects underpayment, overpayment, and invalid order state without creating a payout intent", () => {
   assert.throws(() => build({}, transfers.map((x, i) =>
-    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "439999" }))),
+    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "43999999" }))),
   /verified_mec_total_does_not_match_locked_order/);
   assert.throws(() => build({}, transfers.map((x, i) =>
-    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "440001" }))),
+    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "44000001" }))),
   /verified_mec_total_does_not_match_locked_order/);
 });
 
