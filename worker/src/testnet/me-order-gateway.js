@@ -420,17 +420,18 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
   const cancellation = await env.DB.prepare(
     "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
   ).bind(orderId).first();
-  const effectiveStatus = cancellation ? "CANCELLED" : row.status;
-  const payout = await env.DB.prepare(
+  const payoutRequestId = row.payout_request_id ||
+    (/^ME-TN-([a-fA-F0-9]{32})$/.test(orderId) ? orderId.replace(/^ME-TN-/, "MECUSDT-TN-") : null);
+  const payout = payoutRequestId ? await env.DB.prepare(
     "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
-  ).bind(orderId).first();
+  ).bind(payoutRequestId).first() : null;
   const payoutTxHash = payout?.tx_hash || null;
   const payoutConfirmed = row.status === "PAYOUT_QUEUED" &&
     row.payout_intent_status === "CONFIRMED" &&
     payout?.status === "CONFIRMED" &&
     Boolean(payoutTxHash) &&
     row.payout_tx_hash?.toLowerCase() === payoutTxHash.toLowerCase() &&
-    row.payout_request_id === orderId.replace(/^ME-TN-/, "MECUSDT-TN-");
+    row.payout_request_id === payoutRequestId;
   const publicStatus = cancellation ? "CANCELLED" : (payoutConfirmed ? "SELESAI" : row.status);
   return publicJson({
     orderId: row.order_id,
