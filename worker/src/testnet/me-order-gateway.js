@@ -421,7 +421,7 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
     "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
   ).bind(orderId).first();
   const payoutRequestId = row.payout_request_id ||
-    (/^ME-TN-([a-fA-F0-9]{32})$/.test(orderId) ? orderId.replace(/^ME-TN-/, "MECUSDT-TN-") : null);
+    (/^ME-TN-([a-fA-F0-9]{32})$/.test(orderId) ? orderId.replace(/^ME-TN-/, "MECUSDT-TN-") : orderId);
   const payout = payoutRequestId ? await env.DB.prepare(
     "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
   ).bind(payoutRequestId).first() : null;
