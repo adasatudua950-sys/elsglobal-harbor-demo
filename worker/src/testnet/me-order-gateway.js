@@ -728,7 +728,7 @@ export default {
     const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
     if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    const diagnosticMatch = /^\\/admin\\/me-testnet\\/orders\\/([A-Za-z0-9_-]{1,80})\\/diagnose-https$/.exec(url.pathname);
+    const diagnosticMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/diagnose-https$/.exec(url.pathname);
     if (diagnosticMatch) {
       let input;
       try { input = await readJson(request, 2048); }
