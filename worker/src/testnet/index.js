@@ -164,17 +164,107 @@ async function updateRequest(db, id, status, txHash = null, raw = null, error = 
     .bind(status, txHash, raw, error, new Date().toISOString(), id, ...allowedFrom).run();
   return Number(result.meta?.changes ?? 0) === 1;
 }
+async function syncConfirmedPayoutToMeOrder(db, requestId) {
+  const match = /^MECUSDT-TN-([a-fA-F0-9]{32})$/.exec(requestId);
+  if (!match) return { synced: false, reason: "request_id_not_linked_to_me_testnet_order" };
+  if (!db || typeof db.batch !== "function") {
+    return { synced: false, reason: "atomic_d1_batch_unavailable" };
+  }
+  const orderId = "ME-TN-" + match[1].toLowerCase();
+  const payout = await getRequest(db, requestId);
+  if (!payout || payout.status !== "CONFIRMED" || !payout.tx_hash ||
+      !/^0x[a-fA-F0-9]{64}$/.test(payout.tx_hash) ||
+      !/^0x[a-fA-F0-9]{40}$/.test(payout.recipient || "") ||
+      !/^[1-9][0-9]*$/.test(String(payout.amount_base_units || ""))) {
+    return { synced: false, reason: "confirmed_bsc_payout_record_invalid" };
+  }
+  const [order, intent, cancellation] = await Promise.all([
+    db.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first(),
+    db.prepare("SELECT * FROM me_testnet_payout_intents WHERE order_id = ?").bind(orderId).first(),
+    db.prepare("SELECT order_id FROM me_testnet_order_cancellations WHERE order_id = ?").bind(orderId).first()
+  ]);
+  if (!order || !intent) return { synced: false, reason: "linked_me_order_or_intent_not_found", orderId };
+  if (cancellation) return { synced: false, reason: "me_order_cancelled", orderId };
+  let sameRecipient = false;
+  try {
+    sameRecipient = getAddress(order.payout_recipient) === getAddress(payout.recipient) &&
+      getAddress(intent.recipient) === getAddress(payout.recipient);
+  } catch {}
+  const matches = order.status === "PAYOUT_QUEUED" &&
+    order.source_network_id === "mechain_400-1" &&
+    order.source_tx_hash?.toUpperCase() === intent.source_tx_hash?.toUpperCase() &&
+    intent.source_network_id === "mechain_400-1" &&
+    sameRecipient &&
+    order.locked_usdt_base_units === payout.amount_base_units &&
+    intent.amount_base_units === payout.amount_base_units &&
+    ["QUEUED", "CONFIRMED"].includes(intent.status) &&
+    (!intent.payout_request_id || intent.payout_request_id === requestId) &&
+    (!intent.bsc_tx_hash || intent.bsc_tx_hash.toLowerCase() === payout.tx_hash.toLowerCase()) &&
+    (!order.payout_request_id || order.payout_request_id === requestId) &&
+    (!order.payout_tx_hash || order.payout_tx_hash.toLowerCase() === payout.tx_hash.toLowerCase());
+  if (!matches) return { synced: false, reason: "confirmed_payout_does_not_match_immutable_me_order", orderId };
+
+  const now = new Date().toISOString();
+  await db.batch([
+    db.prepare(`UPDATE me_testnet_payout_intents
+      SET status = 'CONFIRMED', payout_request_id = ?, bsc_tx_hash = ?,
+          confirmed_at = COALESCE(confirmed_at, ?), updated_at = ?
+      WHERE order_id = ? AND source_tx_hash = ? AND source_network_id = 'mechain_400-1'
+        AND recipient = ? AND amount_base_units = ? AND status IN ('QUEUED', 'CONFIRMED')
+        AND (payout_request_id IS NULL OR payout_request_id = ?)
+        AND (bsc_tx_hash IS NULL OR lower(bsc_tx_hash) = lower(?))`)
+      .bind(requestId, payout.tx_hash, now, now, orderId, intent.source_tx_hash,
+        getAddress(payout.recipient), payout.amount_base_units, requestId, payout.tx_hash),
+    db.prepare(`UPDATE me_testnet_orders
+      SET payout_intent_status = 'CONFIRMED', payout_request_id = ?, payout_tx_hash = ?,
+          payout_confirmed_at = COALESCE(payout_confirmed_at, ?), updated_at = ?
+      WHERE order_id = ? AND status = 'PAYOUT_QUEUED' AND source_tx_hash = ?
+        AND source_network_id = 'mechain_400-1' AND payout_recipient = ?
+        AND locked_usdt_base_units = ? AND payout_intent_status IN ('QUEUED', 'CONFIRMED')
+        AND (payout_request_id IS NULL OR payout_request_id = ?)
+        AND (payout_tx_hash IS NULL OR lower(payout_tx_hash) = lower(?))
+        AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id)
+        AND EXISTS (SELECT 1 FROM me_testnet_payout_intents i WHERE i.order_id = me_testnet_orders.order_id
+          AND i.status = 'CONFIRMED' AND i.payout_request_id = ? AND lower(i.bsc_tx_hash) = lower(?))`)
+      .bind(requestId, payout.tx_hash, now, now, orderId, order.source_tx_hash,
+        getAddress(payout.recipient), payout.amount_base_units, requestId, payout.tx_hash,
+        requestId, payout.tx_hash)
+  ]);
+  const [latestOrder, latestIntent] = await Promise.all([
+    db.prepare("SELECT status, payout_intent_status, payout_request_id, payout_tx_hash FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first(),
+    db.prepare("SELECT status, payout_request_id, bsc_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?").bind(orderId).first()
+  ]);
+  const synced = latestOrder?.status === "PAYOUT_QUEUED" &&
+    latestOrder?.payout_intent_status === "CONFIRMED" &&
+    latestOrder?.payout_request_id === requestId &&
+    latestOrder?.payout_tx_hash?.toLowerCase() === payout.tx_hash.toLowerCase() &&
+    latestIntent?.status === "CONFIRMED" &&
+    latestIntent?.payout_request_id === requestId &&
+    latestIntent?.bsc_tx_hash?.toLowerCase() === payout.tx_hash.toLowerCase();
+  return synced
+    ? { synced: true, orderId, status: "SELESAI", payoutTxHash: payout.tx_hash }
+    : { synced: false, reason: "atomic_me_order_sync_conflict", orderId };
+}
 async function terminalResponse(env, id, status, txHash, error, extra = {}) {
   const changed = await updateRequest(env.DB, id, status, null, "", error);
-  if (changed) return json({ requestId: id, status, txHash,
-    explorerUrl: txHash ? explorerTx(txHash) : null, ...(error ? { error } : {}), ...extra });
+  if (changed) {
+    const meOrderSync = status === "CONFIRMED"
+      ? await syncConfirmedPayoutToMeOrder(env.DB, id)
+      : undefined;
+    return json({ requestId: id, status, txHash,
+      explorerUrl: txHash ? explorerTx(txHash) : null,
+      ...(error ? { error } : {}), ...(meOrderSync ? { meOrderSync } : {}), ...extra });
+  }
   // Another concurrent poll reached a terminal state first. Return the
   // persisted winner rather than reporting a state that was not committed.
   const latest = await getRequest(env.DB, id);
+  const meOrderSync = latest?.status === "CONFIRMED"
+    ? await syncConfirmedPayoutToMeOrder(env.DB, id)
+    : undefined;
   return json({ requestId: id, status: latest?.status || "REVIEW",
     txHash: latest?.tx_hash || txHash,
     explorerUrl: (latest?.tx_hash || txHash) ? explorerTx(latest?.tx_hash || txHash) : null,
-    error: latest?.error_code || null });
+    error: latest?.error_code || null, ...(meOrderSync ? { meOrderSync } : {}) });
 }
 export function classifyTransferLog(log, expected) {
   try {
@@ -233,8 +323,12 @@ async function inspectRequest(provider, env, id, { persist = false } = {}) {
     }
   }
   if (row.status === "CONFIRMED" || row.status === "FAILED" || row.status === "REVIEW") {
+    const meOrderSync = row.status === "CONFIRMED"
+      ? await syncConfirmedPayoutToMeOrder(env.DB, id)
+      : undefined;
     return json({ requestId: id, status: row.status, txHash: row.tx_hash || null,
-      explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null });
+      explorerUrl: row.tx_hash ? explorerTx(row.tx_hash) : null, error: row.error_code || null,
+      ...(meOrderSync ? { meOrderSync } : {}) });
   }
   // A signed/submitted row must contain both the exact signed bytes and hash.
   // PREPARING may temporarily contain neither while the signer is working;
@@ -868,6 +962,15 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/admin/testnet/payout-preflight") return await readOnlyPayoutPreflight(env, provider);
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
+      const syncMeMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/sync-me-order$/.exec(url.pathname);
+      if (request.method === "POST" && syncMeMatch) {
+        const payout = await getRequest(env.DB, syncMeMatch[1]);
+        if (!payout) return json({ error: "payout_request_not_found" }, 404);
+        if (payout.status !== "CONFIRMED") return json({ error: "payout_not_confirmed", status: payout.status }, 409);
+        const meOrderSync = await syncConfirmedPayoutToMeOrder(env.DB, syncMeMatch[1]);
+        return json({ requestId: syncMeMatch[1], status: payout.status, txHash: payout.tx_hash, meOrderSync },
+          meOrderSync.synced ? 200 : 409);
+      }
       const reconcileMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/reconcile$/.exec(url.pathname);
       if (request.method === "POST" && reconcileMatch) {
         return await inspectRequest(provider, env, reconcileMatch[1], { persist: true });
