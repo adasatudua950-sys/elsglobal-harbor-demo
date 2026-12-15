@@ -440,13 +440,13 @@
                   </div>
                 </div>
                 <section id="publicTestnetSwapBox" class="jalur2-box" style="margin-top:14px;">
-                  <h3 style="margin:0 0 10px;">Penukaran MEC Testnet → USDT Testnet</h3>
-                  <p style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan 4% dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.</p>
-                  <label for="testnetSwapMecAmount">Jumlah MEC yang ingin ditukar</label>
+                  <h3 id="testnetSwapHeading" style="margin:0 0 10px;">Penukaran MEC Testnet → USDT Testnet</h3>
+                  <p id="testnetSwapDescription" style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.</p>
+                  <label id="testnetSwapAmountLabel" for="testnetSwapMecAmount">Jumlah MEC yang ingin ditukar</label>
                   <input id="testnetSwapMecAmount" type="number" min="0.1" step="0.000001" value="1" inputmode="decimal" style="width:100%;margin:5px 0 10px;" />
-                  <label for="testnetSwapSender">Alamat wallet pengirim MEC (ME Testnet)</label>
+                  <label id="testnetSwapSenderLabel" for="testnetSwapSender">Alamat wallet pengirim MEC (ME Testnet)</label>
                   <input id="testnetSwapSender" type="text" placeholder="me1..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
-                  <label for="testnetSwapRecipient">Alamat penerima USDT (BSC Testnet)</label>
+                  <label id="testnetSwapRecipientLabel" for="testnetSwapRecipient">Alamat penerima USDT (BSC Testnet)</label>
                   <input id="testnetSwapRecipient" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
                   <button type="button" id="btnCreateTestnetSwapOrder" class="btn-primary" onclick="createPublicTestnetSwapOrder()">Buat Quote &amp; Pesanan Testnet</button>
                   <div id="testnetSwapQuote" class="jalur2-merchant-box" style="display:none;margin-top:12px;" aria-live="polite">
