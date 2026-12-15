@@ -119,7 +119,7 @@ test("public Testnet order calculates and locks the 4% MEC fee and USDT payout s
   assert.equal(result.depositAddress, deposit);
   assert.equal(db.orders.size, 1);
   const stored = [...db.orders.values()][0];
-  assert.equal(stored.expected_mec_base_units, "1040000");
+  assert.equal(stored.expected_mec_base_units, "104000000");
   assert.equal(
     stored.locked_usdt_base_units,
     (BigInt(result.lockedRate.replace(".", "")) * 10n ** 16n).toString()
