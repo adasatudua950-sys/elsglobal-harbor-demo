@@ -10,6 +10,7 @@ const meTestnetQueuedLock = readFileSync(new URL("../testnet-migrations/0004_kee
 const reviewQuarantine = readFileSync(new URL("../testnet-migrations/0005_quarantine_reviewed_me_intents.sql", import.meta.url), "utf8");
 const publicQuote = readFileSync(new URL("../testnet-migrations/0006_public_quote_fields.sql", import.meta.url), "utf8");
 const githubCallback = readFileSync(new URL("../testnet-migrations/0007_github_verification_callback.sql", import.meta.url), "utf8");
+const orderCancellations = readFileSync(new URL("../testnet-migrations/0008_me_testnet_order_cancellations.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -20,6 +21,7 @@ function database() {
   db.exec(reviewQuarantine);
   db.exec(publicQuote);
   db.exec(githubCallback);
+  db.exec(orderCancellations);
   return db;
 }
 
@@ -203,5 +205,56 @@ test("GitHub callback migration stores replay nonces and evidence without changi
     assert.equal(db.prepare("SELECT status FROM me_testnet_orders WHERE order_id = ?").get(order.orderId).status, "AWAITING_MEC");
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_payout_intents").get().n, 0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM testnet_payout_requests").get().n, 0);
+  } finally { db.close(); }
+});
+
+
+test("ME Testnet cancellation preserves order history and releases only a safe unpaid sender lock", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    const cancelledAt = "2026-12-15T06:00:00.000Z";
+    const cancel = db.prepare(`
+      INSERT INTO me_testnet_order_cancellations (order_id, cancelled_at, reason)
+      SELECT order_id, ?, 'ADMIN_CANCELLED_AWAITING_MEC'
+      FROM me_testnet_orders
+      WHERE order_id = ? AND status = 'AWAITING_MEC' AND source_tx_hash IS NULL
+        AND NOT EXISTS (SELECT 1 FROM me_testnet_payout_intents i WHERE i.order_id = me_testnet_orders.order_id)
+        AND NOT EXISTS (SELECT 1 FROM me_testnet_github_verification_evidence e WHERE e.order_id = me_testnet_orders.order_id)
+      ON CONFLICT(order_id) DO NOTHING
+    `);
+    assert.equal(cancel.run(cancelledAt, order.orderId).changes, 1);
+    assert.equal(db.prepare("SELECT status FROM me_testnet_orders WHERE order_id = ?").get(order.orderId).status, "AWAITING_MEC");
+    assert.equal(db.prepare("SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?").get(order.orderId).cancelled_at, cancelledAt);
+
+    // The cancellation record is retained, but a new active order can reuse the sender.
+    insertOrder(db, { orderId: "ME-TEST-ORDER-0002", idempotencyKey: "me-test-idempotency-0002" });
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 2);
+
+    // A cancelled order cannot be reactivated while the replacement is active.
+    assert.throws(() => db.prepare("UPDATE me_testnet_orders SET status = 'AWAITING_MEC' WHERE order_id = ?")
+      .run(order.orderId), /sender_has_active_me_testnet_order/);
+  } finally { db.close(); }
+});
+
+test("ME Testnet cancellation cannot release a sender after source evidence or payout intent exists", () => {
+  const db = database();
+  try {
+    insertOrder(db);
+    insertIntent(db);
+    const result = db.prepare(`
+      INSERT INTO me_testnet_order_cancellations (order_id, cancelled_at, reason)
+      SELECT order_id, ?, 'ADMIN_CANCELLED_AWAITING_MEC'
+      FROM me_testnet_orders
+      WHERE order_id = ? AND status = 'AWAITING_MEC' AND source_tx_hash IS NULL
+        AND NOT EXISTS (SELECT 1 FROM me_testnet_payout_intents i WHERE i.order_id = me_testnet_orders.order_id)
+        AND NOT EXISTS (SELECT 1 FROM me_testnet_github_verification_evidence e WHERE e.order_id = me_testnet_orders.order_id)
+      ON CONFLICT(order_id) DO NOTHING
+    `).run("2026-12-15T06:00:00.000Z", order.orderId);
+    assert.equal(result.changes, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_order_cancellations").get().n, 0);
+    assert.throws(() => insertOrder(db, {
+      orderId: "ME-TEST-ORDER-0002", idempotencyKey: "me-test-idempotency-0002"
+    }), /sender_has_active_me_testnet_order/);
   } finally { db.close(); }
 });
