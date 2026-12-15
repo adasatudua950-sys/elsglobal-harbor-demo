@@ -4436,6 +4436,7 @@ function applyLanguageUi() {
   setTxt("linkMainnetBridge", t("linkMainnetBridge"));
   setTxt("mainnetCommunityLink", t("mainnetCommunityLink"));
   setTxt("testnetGroupTitle", t("testnetGroupTitle"));
+  setTxt("testnetSwapDescription", t("jalur2TestnetDesc"));
   setTxt("testnetSwapHeading", t("testnetSwapHeading"));
   setTxt("testnetSwapAmountLabel", t("testnetSwapAmountLabel"));
   setTxt("testnetSwapSenderLabel", t("testnetSwapSenderLabel"));
