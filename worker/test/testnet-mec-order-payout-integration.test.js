@@ -25,12 +25,15 @@ class GatewayD1 {
     this.orders = orders;
     this.keys = new Map();
     this.intents = new Map();
+    this.cancellations = new Map();
   }
   prepare(sql) {
     return { bind: (...v) => ({
-      first: async () => sql.includes("FROM me_testnet_payout_intents WHERE order_id = ?")
+      first: async () => sql.includes("FROM me_testnet_order_cancellations")
+        ? this.cancellations.get(v[0]) || null
+        : sql.includes("FROM me_testnet_payout_intents WHERE order_id = ?")
         ? this.intents.get(v[0]) || null
-        : sql.includes("lower(expected_sender)")
+        : sql.includes("lower(o.expected_sender)") || sql.includes("lower(expected_sender)")
         ? [...this.orders.values()].find(row => row.expected_sender.toLowerCase() === v[0].toLowerCase() &&
             ["AWAITING_MEC", "MEC_VERIFIED", "REVIEW"].includes(row.status)) || null
         : sql.includes("idempotency_key = ? OR order_id = ?")
@@ -54,7 +57,7 @@ class GatewayD1 {
         if (sql.includes("UPDATE me_testnet_orders SET status = 'MEC_VERIFIED'")) {
           const [hash,amount,height,evidence,updated,id,sameHash] = v;
           const row = this.orders.get(id);
-          if (!row || !["AWAITING_MEC","MEC_VERIFIED"].includes(row.status) ||
+          if (!row || this.cancellations.has(id) || !["AWAITING_MEC","MEC_VERIFIED"].includes(row.status) ||
               (row.source_tx_hash && row.source_tx_hash !== sameHash)) return { meta: { changes: 0 } };
           Object.assign(row,{status:"MEC_VERIFIED",source_tx_hash:hash,
             verified_mec_base_units:amount,source_height:height,
