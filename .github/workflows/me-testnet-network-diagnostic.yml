@@ -22,6 +22,7 @@ jobs:
           node --input-type=module <<'NODE'
           const rpc = "https://beta-hub-26657.explorer-testnet.me/status";
           const restNode = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/node_info";
+          const restLatest = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/blocks/latest";
           const txUrl = "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/" + process.env.ME_TESTNET_TX_HASH;
           async function probe(name, url, inspect) {
             try {
@@ -50,7 +51,7 @@ jobs:
               return { name, networkError: String(error?.message || error) };
             }
           }
-          const [rpcResult, restResult, txResult] = await Promise.all([
+          const [rpcResult, restResult, latestResult, txResult] = await Promise.all([
             probe("rpc_status", rpc, data => ({
               chainId: data?.result?.node_info?.network,
               latestHeight: data?.result?.sync_info?.latest_block_height
@@ -58,6 +59,10 @@ jobs:
             probe("rest_node_info", restNode, data => ({
               chainId: data?.default_node_info?.network,
               nodeIdPresent: Boolean(data?.default_node_info?.default_node_id)
+            })),
+            probe("rest_latest_block", restLatest, data => ({
+              latestHeight: data?.block?.header?.height ?? data?.sdk_block?.header?.height ?? null,
+              chainId: data?.block?.header?.chain_id ?? data?.sdk_block?.header?.chain_id ?? null
             })),
             probe("rest_transaction_lookup", txUrl, data => ({
               txHashMatched: String(data?.tx_response?.txhash || "").toUpperCase() === process.env.ME_TESTNET_TX_HASH,
@@ -68,7 +73,7 @@ jobs:
                 : []
             }))
           ]);
-          const results = [rpcResult, restResult, txResult];
+          const results = [rpcResult, restResult, latestResult, txResult];
           console.log(JSON.stringify({
             mode: "read-only",
             expectedChainId: "mechain_400-1",
@@ -77,9 +82,13 @@ jobs:
             transactionsBroadcast: 0,
             orderOrPayoutChanged: false
           }, null, 2));
-          const expected = [rpcResult.chainId, restResult.chainId];
-          if (expected.some(chainId => chainId !== "mechain_400-1") ||
-              txResult.txHashMatched !== true || txResult.txCode !== 0 && txResult.txCode !== "0") {
+          const latestHeight = latestResult.latestHeight;
+          if (rpcResult.chainId !== "mechain_400-1" ||
+              restResult.chainId !== "mechain_400-1" ||
+              latestResult.chainId !== "mechain_400-1" ||
+              !/^[1-9][0-9]*$/.test(String(latestHeight || "")) ||
+              txResult.txHashMatched !== true ||
+              (txResult.txCode !== 0 && txResult.txCode !== "0")) {
             process.exitCode = 1;
           }
           NODE
