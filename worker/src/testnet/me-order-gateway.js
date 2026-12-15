@@ -422,9 +422,15 @@ async function readPublicTestnetOrderStatus(request, env, orderId, origin) {
   ).bind(orderId).first();
   const payoutRequestId = row.payout_request_id ||
     (/^ME-TN-([a-fA-F0-9]{32})$/.test(orderId) ? orderId.replace(/^ME-TN-/, "MECUSDT-TN-") : orderId);
-  const payout = payoutRequestId ? await env.DB.prepare(
+  let payout = payoutRequestId ? await env.DB.prepare(
     "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
   ).bind(payoutRequestId).first() : null;
+  // Compatibility for legacy Testnet rows whose payout request used orderId directly.
+  if (!payout && payoutRequestId !== orderId) {
+    payout = await env.DB.prepare(
+      "SELECT status, tx_hash FROM testnet_payout_requests WHERE request_id = ?"
+    ).bind(orderId).first();
+  }
   const payoutTxHash = payout?.tx_hash || null;
   const payoutConfirmed = row.status === "PAYOUT_QUEUED" &&
     row.payout_intent_status === "CONFIRMED" &&
