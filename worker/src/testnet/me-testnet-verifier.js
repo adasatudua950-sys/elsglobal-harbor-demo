@@ -153,3 +153,27 @@ export async function verifyMeTestnetBankSend({
     denom: ME_TESTNET_DENOM
   });
 }
+
+
+/** Read-only probe of the ME Testnet REST latest-block endpoint. */
+export async function probeMeTestnetRestLatestBlock({ fetchImpl = globalThis.fetch } = {}) {
+  const data = await readJson(
+    fetchImpl,
+    ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest",
+    "rest_latest_block"
+  );
+  const header = data?.block?.header || data?.sdk_block?.header;
+  const chainId = header?.chain_id;
+  const height = String(header?.height ?? "");
+  if (chainId !== ME_TESTNET_CHAIN_ID) {
+    const error = new Error("me_testnet_rest_latest_chain_id_mismatch");
+    error.endpoint = "rest_latest_block";
+    throw error;
+  }
+  if (!UINT.test(height) || BigInt(height) <= 0n) {
+    const error = new Error("me_testnet_rest_latest_height_invalid");
+    error.endpoint = "rest_latest_block";
+    throw error;
+  }
+  return Object.freeze({ endpoint: "rest_latest_block", chainId, latestHeight: height });
+}
