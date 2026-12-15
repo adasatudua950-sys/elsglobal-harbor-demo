@@ -1608,12 +1608,39 @@ function setJalur2Network(_netMode) {
 function setPaymentMethod(method) {
   activePaymentMethod = method === "web3" ? "web3" : "mepass";
   const isMepass = activePaymentMethod === "mepass";
-  document.getElementById("tabMepass").classList.toggle("active", isMepass);
-  document.getElementById("tabWeb3").classList.toggle("active", !isMepass);
-  document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
-  document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
+  const setVisible = (id, visible, display = "") => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.display = visible ? display : "none";
+      el.setAttribute("aria-hidden", visible ? "false" : "true");
+    }
+  };
+
+  // Keep the two checkout experiences visually and functionally isolated.
+  // Mainnet uses the existing ME Pass/manual workflow; Testnet uses only
+  // the dedicated gateway quote, deposit verification, and status controls.
+  document.getElementById("tabMepass")?.classList.toggle("active", isMepass);
+  document.getElementById("tabWeb3")?.classList.toggle("active", !isMepass);
+  setVisible("mepassQrPanel", isMepass, "block");
+  setVisible("jalur2Panel", !isMepass, "block");
+
+  // Mainnet-only checkout elements. In Testnet, never expose the legacy
+  // generic processPayment button or Mainnet swap form.
+  setVisible("stablecoinSwapBox", isMepass);
+  setVisible("flowStepper", isMepass);
+  setVisible("selectedFromCatalogBanner", isMepass);
+  setVisible("checkoutSummary", isMepass);
+  setVisible("payBtn", isMepass);
+  setVisible("receiptBox", isMepass);
+  const historyBox = document.querySelector(".history-box");
+  if (historyBox) {
+    historyBox.style.display = isMepass ? "" : "none";
+    historyBox.setAttribute("aria-hidden", isMepass ? "false" : "true");
+  }
+
   if (isMepass) {
-    document.getElementById("payBtn").textContent = t("payBtnDefault");
+    const payBtn = document.getElementById("payBtn");
+    if (payBtn) payBtn.textContent = t("payBtnDefault");
     startIncomingMecWatcher();
   } else {
     stopIncomingMecWatcher();
