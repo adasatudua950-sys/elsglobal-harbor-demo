@@ -747,7 +747,8 @@ export default {
           txHash: input.txHash,
           expectedSender: order.expected_sender,
           expectedRecipient: order.deposit_address,
-          expectedAmountBaseUnits: order.expected_mec_base_units
+          expectedAmountBaseUnits: order.expected_mec_base_units,
+          fetchImpl: typeof env.ME_TESTNET_DIAGNOSTIC_FETCH === "function" ? env.ME_TESTNET_DIAGNOSTIC_FETCH : fetch
         });
         return json({
           orderId: order.order_id,
