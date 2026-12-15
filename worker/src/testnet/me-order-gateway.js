@@ -1,6 +1,7 @@
 import { isAddress, getAddress } from "ethers";
 import { isValidMeBech32Address } from "../me-address.js";
 import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
+import { diagnoseMeTestnetHttp } from "./me-testnet-http-diagnostic.js";
 import { signMecPayoutIntent } from "./mec-payout-auth.js";
 import { buildPublicTestnetQuote, formatMecBaseUnits, formatUsdtBaseUnits, parseRequestedMec } from "./public-quote.js";
 import { handleMeTestnetGithubCallback } from "./me-testnet-github-callback.js";
@@ -728,6 +729,46 @@ export default {
     const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
     if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const diagnosticMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/diagnose-http$/.exec(url.pathname);
+    if (diagnosticMatch) {
+      let input;
+      try { input = await readJson(request, 2048); }
+      catch { return json({ error: "invalid_json" }, 400); }
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          Object.keys(input).some((key) => key !== "txHash") ||
+          typeof input.txHash !== "string" || !HASH.test(input.txHash)) {
+        return json({ error: "invalid_transaction_hash" }, 400);
+      }
+      const order = await env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?")
+        .bind(diagnosticMatch[1]).first();
+      if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+      try {
+        const diagnostic = await diagnoseMeTestnetHttp({
+          txHash: input.txHash,
+          expectedSender: order.expected_sender,
+          expectedRecipient: order.deposit_address,
+          expectedAmountBaseUnits: order.expected_mec_base_units,
+          fetchImpl: typeof env.ME_TESTNET_DIAGNOSTIC_FETCH === "function" ? env.ME_TESTNET_DIAGNOSTIC_FETCH : fetch
+        });
+        return json({
+          orderId: order.order_id,
+          existingOrderStatus: order.status,
+          diagnostic
+        });
+      } catch (error) {
+        return json({
+          orderId: order.order_id,
+          existingOrderStatus: order.status,
+          diagnosticOnly: true,
+          error: String(error?.message || "me_testnet_diagnostic_failed"),
+          endpoint: error?.endpoint || null,
+          httpStatus: Number.isInteger(error?.httpStatus) ? error.httpStatus : null,
+          orderStatusChanged: false,
+          payoutIntentCreated: false,
+          payoutBroadcast: false
+        }, 502);
+      }
+    }
     if (url.pathname === "/admin/me-testnet/hmac-probe") {
       return probePayoutIntentService(env);
     }
