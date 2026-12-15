@@ -204,3 +204,28 @@ test("maps missing, unavailable, and malformed endpoint responses to explicit er
   const invalidJson = async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } });
   await assert.rejects(verifyMeTestnetBankSend(args(invalidJson)), /invalid_json/);
 });
+
+
+test("uses only the explicitly allowed Meta Earth direct-IP testnet endpoints when configured", async () => {
+  const { fetchImpl, calls } = mockFetch();
+  const result = await verifyMeTestnetBankSend(args(fetchImpl, {
+    rpcUrl: "http://118.175.0.249:26657",
+    restUrl: "http://118.175.0.249:1317"
+  }));
+  assert.equal(result.verified, true);
+  assert.ok(calls.some((x) => x.url === "http://118.175.0.249:26657/status"));
+  assert.ok(calls.some((x) => x.url === "http://118.175.0.249:1317/cosmos/tx/v1beta1/txs/" + txHash));
+});
+
+test("rejects arbitrary endpoint overrides before making network calls", async () => {
+  const { fetchImpl, calls } = mockFetch();
+  await assert.rejects(
+    verifyMeTestnetBankSend(args(fetchImpl, { rpcUrl: "https://attacker.example" })),
+    /rpc_endpoint_not_allowed/
+  );
+  await assert.rejects(
+    verifyMeTestnetBankSend(args(fetchImpl, { restUrl: "https://attacker.example" })),
+    /rest_endpoint_not_allowed/
+  );
+  assert.equal(calls.length, 0);
+});
