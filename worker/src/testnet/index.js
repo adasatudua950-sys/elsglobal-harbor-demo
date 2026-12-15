@@ -532,6 +532,50 @@ async function readTextLimited(request, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+async function readOnlyPayoutPreflight(env, provider) {
+  try {
+    validateSignerEnv(env);
+    const network = await provider.getNetwork();
+    if (network.chainId !== CHAIN_ID) return json({ error: "rpc_chain_id_mismatch" }, 503);
+    const details = await tokenFor(provider, env);
+    const wallet = new Wallet(env.TESTNET_PAYOUT_PRIVATE_KEY);
+    const amount = parseUnits("10.13", details.decimals);
+    const [tokenBalance, gasBalance, feeData] = await Promise.all([
+      details.token.balanceOf(wallet.address),
+      provider.getBalance(wallet.address),
+      provider.getFeeData()
+    ]);
+    const call = await details.token.transfer.populateTransaction(
+      "0x3F1F7BAc4a28b22178bcC818c9B40aDa8ddb1F01", amount
+    );
+    const gas = await provider.estimateGas({
+      from: wallet.address, to: details.address, data: call.data, value: 0n
+    });
+    const gasLimit = gas * 120n / 100n;
+    if (!feeData.gasPrice) return json({ error: "testnet_gas_price_unavailable" }, 503);
+    const estimatedGasCost = gasLimit * feeData.gasPrice;
+    return json({
+      ok: true,
+      readOnly: true,
+      network: "bsc-testnet",
+      chainId: Number(network.chainId),
+      signerAddress: wallet.address,
+      tokenContract: details.address,
+      tokenSymbol: details.symbol,
+      tokenDecimals: details.decimals,
+      tokenBalance: (Number(tokenBalance) / (10 ** details.decimals)).toFixed(Math.min(details.decimals, 8)),
+      requiredTokenAmount: "10.13",
+      tokenBalanceSufficient: tokenBalance >= amount,
+      nativeBalanceTbnb: (Number(gasBalance) / 1e18).toFixed(8),
+      estimatedGasCostTbnb: (Number(estimatedGasCost) / 1e18).toFixed(8),
+      gasBalanceSufficient: gasBalance >= estimatedGasCost,
+      note: "Read-only balance and gas preflight. No signing, database writes, or transaction broadcast."
+    });
+  } catch (error) {
+    return json({ error: String(error?.message || "testnet_preflight_failed") }, 503);
+  }
+}
+
 async function receiveMecTestnetHmacProbe(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB || typeof env.DB.prepare !== "function") {
@@ -820,6 +864,7 @@ export default {
     try { validateEnv(env); } catch (error) { return json({ error: error.message }, 503); }
     const provider = providerFor(env);
     try {
+      if (request.method === "GET" && url.pathname === "/admin/testnet/payout-preflight") return await readOnlyPayoutPreflight(env, provider);
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
       const reconcileMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/reconcile$/.exec(url.pathname);
       if (request.method === "POST" && reconcileMatch) {
