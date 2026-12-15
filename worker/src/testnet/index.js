@@ -793,6 +793,18 @@ async function receiveMecTestnetPayoutIntent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      return json({
+        service: "BSC Testnet payout intent inbox",
+        network: "bsc-testnet",
+        chainId: 97,
+        mode: "queue-only",
+        payoutEnabled: env.TESTNET_PAYOUT_ENABLED === "true",
+        signingEnabled: false,
+        broadcastEnabled: false
+      });
+    }
     if (url.pathname === "/internal/testnet/hmac-fingerprint") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return hmacSecretFingerprint(env.ME_TESTNET_PAYOUT_HMAC_SECRET);
