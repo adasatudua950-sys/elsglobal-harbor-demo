@@ -184,17 +184,19 @@ export function classifyTransferLog(log, expected) {
     if (!parsed || getAddress(parsed.args.from) !== getAddress(expected.signerAddress) ||
         getAddress(parsed.args.to) !== getAddress(expected.recipient) ||
         BigInt(parsed.args.value) !== BigInt(expected.amountBaseUnits)) return "unrelated";
-    // Invalid hash syntax or block heights are incomplete RPC evidence,
-    // not proof of a successful transfer.
+    // Receipt logs returned by eth_getTransactionReceipt do not need the
+    // subscription-only "removed" flag. If a provider supplies it, true is
+    // contradictory evidence; undefined is normal for receipt responses.
     if (typeof log.transactionHash !== "string" ||
         !/^0x[a-fA-F0-9]{64}$/.test(log.transactionHash) ||
         typeof log.blockHash !== "string" ||
         !/^0x[a-fA-F0-9]{64}$/.test(log.blockHash) ||
-        !Number.isSafeInteger(log.blockNumber) || log.blockNumber < 0 ||
-        typeof log.removed !== "boolean") return "metadata_unavailable";
+        !Number.isSafeInteger(log.blockNumber) || log.blockNumber < 0) {
+      return "metadata_unavailable";
+    }
     if (log.transactionHash.toLowerCase() !== expected.txHash.toLowerCase() ||
         log.blockHash.toLowerCase() !== expected.blockHash.toLowerCase() ||
-        log.blockNumber !== expected.blockNumber || log.removed) return "metadata_mismatch";
+        log.blockNumber !== expected.blockNumber || log.removed === true) return "metadata_mismatch";
     return "matched";
   } catch {
     // Ignore malformed/unrelated RPC log entries; they are not payout proof.
