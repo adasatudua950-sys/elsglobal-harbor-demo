@@ -187,6 +187,12 @@ const I18N = {
     btnJalur2Mainnet: "Mainnet (me-chain)",
     jalur2TestnetDesc: "Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.",
     testnetServiceFeeLabel: "Biaya layanan (MEC):",
+    testnetCreateBtn: "Buat Quote & Pesanan Testnet",
+    testnetCreating: "Sedang membuat quote...",
+    testnetVerifyBtn: "Verifikasi Deposit MEC",
+    testnetVerifying: "Sedang memverifikasi deposit...",
+    testnetRefreshBtn: "Cek Status",
+    testnetRefreshing: "Memperbarui status...",
     jalur2MetaChainId: "Chain ID",
     jalur2MetaRpc: "RPC Endpoint",
     jalur2MetaRest: "REST API",
@@ -466,7 +472,13 @@ const I18N = {
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
     jalur2TestnetDesc: "Test the flow using faucet tokens only. The price is locked by the server when the order is created. The service fee is paid in MEC and added to the amount sent.",
-    testnetServiceFeeLabel: "Service fee (MEC):"
+    testnetServiceFeeLabel: "Service fee (MEC):",
+    testnetCreateBtn: "Create Testnet Quote & Order",
+    testnetCreating: "Creating quote...",
+    testnetVerifyBtn: "Verify MEC Deposit",
+    testnetVerifying: "Verifying deposit...",
+    testnetRefreshBtn: "Check Status",
+    testnetRefreshing: "Refreshing status..."
     jalur2MetaChainId: "Chain ID",
     jalur2MetaRpc: "RPC Endpoint",
     jalur2MetaRest: "REST API",
@@ -2624,8 +2636,8 @@ async function createPublicTestnetSwapOrder() {
     const random = crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
     publicTestnetIdempotencyKey = random.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 90).padEnd(16, "0");
   }
-  if (button) button.disabled = true;
-  setPublicTestnetStatus("Menghubungi gateway Testnet dan menghitung quote di server...");
+  if (button) { button.disabled = true; button.textContent = t("testnetCreating"); }
+  setPublicTestnetStatus("Sedang menghubungi gateway Testnet dan menghitung quote di server. Mohon tunggu...");
   try {
     const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders", {
       method: "POST",
@@ -2651,7 +2663,7 @@ async function createPublicTestnetSwapOrder() {
   } catch (error) {
     setPublicTestnetStatus("Gagal membuat pesanan: " + (error.message || "gateway_unavailable") + ". Periksa koneksi atau konfigurasi origin gateway.", true);
   } finally {
-    if (button) button.disabled = false;
+    if (button) { button.disabled = false; button.textContent = t("testnetCreateBtn"); }
   }
 }
 
@@ -2666,8 +2678,8 @@ async function verifyPublicTestnetSwapDeposit() {
     return;
   }
   const button = document.getElementById("btnVerifyTestnetSwapDeposit");
-  if (button) button.disabled = true;
-  setPublicTestnetStatus("Memverifikasi transaksi MEC di ME Testnet Explorer. Diperlukan minimal 3 konfirmasi...");
+  if (button) { button.disabled = true; button.textContent = t("testnetVerifying"); }
+  setPublicTestnetStatus("Sedang memverifikasi transaksi MEC di ME Testnet. Diperlukan minimal 3 konfirmasi. Mohon tunggu...");
   try {
     const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(activePublicTestnetOrder.orderId) + "/verify", {
       method: "POST",
@@ -2689,7 +2701,7 @@ async function verifyPublicTestnetSwapDeposit() {
   } catch (error) {
     setPublicTestnetStatus("Verifikasi belum berhasil: " + (error.message || "verification_failed") + ". Jika transaksi belum final, tunggu konfirmasi lalu coba lagi.", true);
   } finally {
-    if (button) button.disabled = false;
+    if (button) { button.disabled = false; button.textContent = t("testnetVerifyBtn"); }
   }
 }
 
@@ -2698,6 +2710,9 @@ async function refreshPublicTestnetSwapStatus() {
     setPublicTestnetStatus("Belum ada pesanan Testnet yang aktif.", true);
     return;
   }
+  const button = document.getElementById("btnRefreshTestnetSwapStatus");
+  if (button) { button.disabled = true; button.textContent = t("testnetRefreshing"); }
+  setPublicTestnetStatus("Sedang mengambil status terbaru pesanan dari gateway Testnet. Mohon tunggu...");
   try {
     const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(activePublicTestnetOrder.orderId), {
       method: "GET",
@@ -2723,6 +2738,8 @@ async function refreshPublicTestnetSwapStatus() {
     setPublicTestnetStatus(message);
   } catch (error) {
     setPublicTestnetStatus("Tidak dapat mengambil status pesanan: " + (error.message || "status_unavailable"), true);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = t("testnetRefreshBtn"); }
   }
 }
 
@@ -4372,6 +4389,9 @@ function applyLanguageUi() {
   setTxt("paymentMethodLabel", t("paymentMethodLabel"));
   setTxt("tabMepass", t("tabMepass"));
   setTxt("tabWeb3", t("tabWeb3"));
+  setTxt("btnCreateTestnetSwapOrder", t("testnetCreateBtn"));
+  setTxt("btnVerifyTestnetSwapDeposit", t("testnetVerifyBtn"));
+  setTxt("btnRefreshTestnetSwapStatus", t("testnetRefreshBtn"));
   setTxt("qrTitleText", t("qrTitle"));
   setTxt("qrSendPrefix", t("qrSendPrefix"));
   setTxt("qrSendSuffix", t("qrSendSuffix"));
