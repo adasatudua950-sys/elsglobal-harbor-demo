@@ -9,11 +9,11 @@ test("matches the ElsGlobal UTC daily MEC price schedule", () => {
   assert.equal(getTestnetMecPriceCents(new Date("2026-11-29T12:00:00.000Z")), 998);
 });
 
-test("parses MEC amounts exactly to 6-decimal base units", () => {
-  assert.equal(parseRequestedMec("1"), "1000000");
-  assert.equal(parseRequestedMec("1.000001"), "1000001");
-  assert.equal(parseRequestedMec("0.000001"), "1");
-  assert.throws(() => parseRequestedMec("1.0000001"), /requested_mec_amount_invalid/);
+test("parses MEC amounts exactly to 8-decimal base units", () => {
+  assert.equal(parseRequestedMec("1"), "100000000");
+  assert.equal(parseRequestedMec("1.00000001"), "100000001");
+  assert.equal(parseRequestedMec("0.00000001"), "1");
+  assert.throws(() => parseRequestedMec("1.000000001"), /requested_mec_amount_invalid/);
   assert.throws(() => parseRequestedMec("0"), /requested_mec_amount_out_of_range/);
 });
 
