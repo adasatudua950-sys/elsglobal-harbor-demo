@@ -12,7 +12,7 @@ const orderInput = {
   idempotencyKey: "idempotency-key-000001",
   expectedSender: sender,
   payoutRecipient: "0x1111111111111111111111111111111111111111",
-  expectedMecBaseUnits: "1040000",
+  expectedMecBaseUnits: "104000000",
   lockedUsdtBaseUnits: "10070000000000000000"
 };
 
