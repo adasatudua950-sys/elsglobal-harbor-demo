@@ -766,7 +766,7 @@ test("keeps a sender locked after the payout intent is queued", async () => {
 
 test("rejects numeric JSON encodings for MEC and USDT base-unit order amounts", async () => {
   const cases = [
-    { ...orderInput, expectedMecBaseUnits: 1040000 },
+    { ...orderInput, expectedMecBaseUnits: 104000000 },
     { ...orderInput, lockedUsdtBaseUnits: 10070000000000000000 }
   ];
   for (let index = 0; index < cases.length; index += 1) {
