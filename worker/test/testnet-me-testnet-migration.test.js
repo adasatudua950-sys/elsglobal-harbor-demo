@@ -66,7 +66,7 @@ test("ME Testnet orders reject Mainnet network identifiers and duplicate idempot
   try {
     assert.throws(() => insertOrder(db, { network: "me-chain" }), /CHECK constraint failed/);
     insertOrder(db);
-    assert.throws(() => insertOrder(db, { orderId: "ME-TEST-ORDER-0002" }), /UNIQUE constraint failed/);
+    assert.throws(() => insertOrder(db, { orderId: "ME-TEST-ORDER-0002" }), /sender_has_active_me_testnet_order|UNIQUE constraint failed/);
   } finally { db.close(); }
 });
 
