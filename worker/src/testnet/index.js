@@ -692,17 +692,57 @@ async function receiveMecTestnetPayoutIntent(request, env) {
     ).bind(retentionCutoff).run();
   } catch {}
 
+  // Both isolated Testnet Workers share the same D1 database. Prefer the
+  // signed GitHub Actions evidence already recorded by the Gateway callback;
+  // this avoids a second live ME RPC lookup when the provider blocks Workers.
   let evidence;
-  try {
-    evidence = await verifyMeTestnetBankSend({
-      txHash: input.sourceTxHash,
-      expectedSender: input.sourceSender,
-      expectedRecipient: input.sourceDepositAddress,
-      expectedAmountBaseUnits: input.sourceAmountBaseUnits,
-      fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch
-    });
-  } catch (error) {
-    return json({ error: String(error?.message || "me_testnet_source_verification_failed") }, 422);
+  const githubEvidenceRow = await env.DB.prepare(
+    "SELECT tx_hash, evidence_json FROM me_testnet_github_verification_evidence WHERE order_id = ?"
+  ).bind(input.orderId).first();
+  if (githubEvidenceRow) {
+    let githubEvidence;
+    try { githubEvidence = JSON.parse(githubEvidenceRow.evidence_json); }
+    catch { return json({ error: "github_verification_evidence_invalid" }, 409); }
+    const validGithubEvidence =
+      githubEvidenceRow.tx_hash?.toUpperCase() === input.sourceTxHash.toUpperCase() &&
+      githubEvidence?.chainId === "mechain_400-1" &&
+      githubEvidence?.txHash?.toUpperCase() === input.sourceTxHash.toUpperCase() &&
+      githubEvidence?.sender === input.sourceSender &&
+      githubEvidence?.recipient === input.sourceDepositAddress &&
+      githubEvidence?.amountBaseUnits === String(input.sourceAmountBaseUnits) &&
+      githubEvidence?.height === String(input.sourceHeight) &&
+      githubEvidence?.verified === true &&
+      /^[1-9][0-9]*$/.test(githubEvidence?.height || "") &&
+      /^[1-9][0-9]*$/.test(githubEvidence?.latestHeight || "") &&
+      Number.isSafeInteger(githubEvidence?.confirmations) &&
+      githubEvidence.confirmations >= MIN_CONFIRMATIONS &&
+      BigInt(githubEvidence.latestHeight) - BigInt(githubEvidence.height) + 1n === BigInt(githubEvidence.confirmations);
+    if (!validGithubEvidence) {
+      return json({ error: "github_verification_evidence_mismatch" }, 409);
+    }
+    evidence = {
+      txHash: githubEvidence.txHash.toUpperCase(),
+      sender: githubEvidence.sender,
+      recipient: githubEvidence.recipient,
+      amountBaseUnits: githubEvidence.amountBaseUnits,
+      height: githubEvidence.height,
+      latestHeight: githubEvidence.latestHeight,
+      confirmations: githubEvidence.confirmations,
+      verified: true,
+      verificationSource: "signed_github_actions_evidence"
+    };
+  } else {
+    try {
+      evidence = await verifyMeTestnetBankSend({
+        txHash: input.sourceTxHash,
+        expectedSender: input.sourceSender,
+        expectedRecipient: input.sourceDepositAddress,
+        expectedAmountBaseUnits: input.sourceAmountBaseUnits,
+        fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch
+      });
+    } catch (error) {
+      return json({ error: String(error?.message || "me_testnet_source_verification_failed") }, 422);
+    }
   }
   if (evidence.height !== String(input.sourceHeight) ||
       evidence.amountBaseUnits !== String(input.sourceAmountBaseUnits) ||
