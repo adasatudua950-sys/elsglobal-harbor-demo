@@ -187,7 +187,7 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   assert.equal(retryAfterPriceChange.order.order_id, order.orderId);
   assert.equal(retryAfterPriceChange.order.locked_rate, "10.07");
   await assert.rejects(
-    createOrderOnce(db, { ...order, feeMecBaseUnits: "50000", expectedTotalMecBaseUnits: "1050000" }, "checkout-key-0001"),
+    createOrderOnce(db, { ...order, feeMecBaseUnits: "5000000", expectedTotalMecBaseUnits: "105000000" }, "checkout-key-0001"),
     /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
   );
 });
