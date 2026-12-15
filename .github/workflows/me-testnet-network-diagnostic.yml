@@ -2,6 +2,9 @@ name: ME Testnet network diagnostic (read-only)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/mec-bsc-testnet-integration-plan
 
 permissions:
   contents: read
