@@ -183,6 +183,10 @@ const I18N = {
     watcherHashLabel: "Tx Hash Terdeteksi:",
     watcherCheckNowBtn: "Refresh",
     jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
+    testnetSwapHeading: "Penukaran MEC Testnet → USDT Testnet",
+    testnetSwapAmountLabel: "Jumlah MEC yang ingin ditukar",
+    testnetSwapSenderLabel: "Alamat wallet pengirim MEC (ME Testnet)",
+    testnetSwapRecipientLabel: "Alamat penerima USDT (BSC Testnet)",
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
     jalur2TestnetDesc: "Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.",
@@ -469,6 +473,10 @@ const I18N = {
     watcherHashLabel: "Detected Tx Hash:",
     watcherCheckNowBtn: "Refresh",
     jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
+    testnetSwapHeading: "ME Testnet MEC → USDT Testnet Swap",
+    testnetSwapAmountLabel: "Amount of MEC to swap",
+    testnetSwapSenderLabel: "MEC sender wallet address (ME Testnet)",
+    testnetSwapRecipientLabel: "USDT recipient address (BSC Testnet)",
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
     jalur2TestnetDesc: "Test the flow using faucet tokens only. The price is locked by the server when the order is created. The service fee is paid in MEC and added to the amount sent.",
@@ -4428,6 +4436,10 @@ function applyLanguageUi() {
   setTxt("linkMainnetBridge", t("linkMainnetBridge"));
   setTxt("mainnetCommunityLink", t("mainnetCommunityLink"));
   setTxt("testnetGroupTitle", t("testnetGroupTitle"));
+  setTxt("testnetSwapHeading", t("testnetSwapHeading"));
+  setTxt("testnetSwapAmountLabel", t("testnetSwapAmountLabel"));
+  setTxt("testnetSwapSenderLabel", t("testnetSwapSenderLabel"));
+  setTxt("testnetSwapRecipientLabel", t("testnetSwapRecipientLabel"));
   setTxt("testnetRpcLabel", t("testnetRpcLabel"));
   setTxt("testnetChainIdLabel", t("testnetChainIdLabel"));
   setTxt("testnetExplorerLabel", t("testnetExplorerLabel"));
