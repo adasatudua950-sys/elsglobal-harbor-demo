@@ -112,8 +112,9 @@ function env(db, overrides = {}) {
     }] } },
     tx_response: { txhash: txHash, height: "100", code: 0 }
   };
-  const latestBlockData = { block: {
-    header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" }
+  const latestBlockData = { result: {
+    node_info: { network: ME_TESTNET_CHAIN_ID },
+    sync_info: { latest_block_height: "102" }
   } };
   return {
     DB: db,
@@ -123,7 +124,7 @@ function env(db, overrides = {}) {
     TESTNET_MAX_PAYOUT_AMOUNT: "100",
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest") ? latestBlockData : txData
+      json: async () => url.endsWith("/status") ? latestBlockData : txData
     }),
     ...overrides
   };
@@ -283,8 +284,8 @@ test("rejects source transactions whose live ME evidence does not match the sign
   seedOrder(db);
   const badFetch = async (url) => ({
     ok: true, status: 200,
-    json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest")
-      ? { block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" } } }
+    json: async () => url.endsWith("/status")
+      ? { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
       : { tx: { body: { messages: [{
           "@type": "/cosmos.bank.v1beta1.MsgSend",
           from_address: sender, to_address: sender,

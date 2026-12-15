@@ -4,7 +4,8 @@ import {
   verifyMeTestnetBankSend,
   ME_TESTNET_CHAIN_ID,
   ME_TESTNET_DENOM,
-  ME_TESTNET_REST_URL
+  ME_TESTNET_REST_URL,
+  ME_TESTNET_RPC_URL
 } from "../src/testnet/me-testnet-verifier.js";
 
 const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
@@ -40,14 +41,22 @@ function payloads(overrides = {}) {
   };
 }
 
-function mockFetch({ tx, latestBlock } = {}) {
+function mockFetch({ tx, latestBlock, status } = {}) {
   const data = payloads();
   const txBody = tx ?? data.tx;
   const blockBody = latestBlock ?? data.latestBlock;
+  const statusBody = status ?? {
+    result: {
+      node_info: { network: ME_TESTNET_CHAIN_ID },
+      sync_info: { latest_block_height: blockBody.block.header.height }
+    }
+  };
   const calls = [];
   const fetchImpl = async (url, options) => {
     calls.push({ url, options });
-    const body = url.endsWith("/cosmos/tx/v1beta1/txs/" + txHash) ? txBody : blockBody;
+    const body = url.endsWith("/cosmos/tx/v1beta1/txs/" + txHash)
+      ? txBody
+      : url.endsWith("/status") ? statusBody : blockBody;
     return { ok: true, status: 200, json: async () => body };
   };
   return { fetchImpl, calls };
@@ -64,7 +73,7 @@ function args(fetchImpl, overrides = {}) {
   };
 }
 
-test("verifies a finalized ME Testnet MsgSend using read-only REST calls", async () => {
+test("verifies a finalized ME Testnet MsgSend using read-only RPC status and REST transaction calls", async () => {
   const { fetchImpl, calls } = mockFetch();
   const result = await verifyMeTestnetBankSend(args(fetchImpl));
   assert.equal(result.verified, true);
@@ -73,15 +82,18 @@ test("verifies a finalized ME Testnet MsgSend using read-only REST calls", async
   assert.equal(result.confirmations, 3);
   assert.equal(calls.length, 2);
   assert.ok(calls.some((x) => x.url === ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + txHash));
-  assert.ok(calls.some((x) => x.url === ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest"));
-  assert.ok(calls.every((x) => x.url.startsWith(ME_TESTNET_REST_URL)));
+  assert.ok(calls.some((x) => x.url === ME_TESTNET_RPC_URL + "/status"));
+  assert.ok(calls.every((x) => x.url === ME_TESTNET_RPC_URL + "/status" ||
+    x.url.startsWith(ME_TESTNET_REST_URL + "/cosmos/tx/")));
   assert.ok(calls.every((x) => x.options.method === "GET"));
 });
 
 test("rejects a transaction reported from ME Mainnet or another network", async () => {
   const data = payloads();
-  data.latestBlock.block.header.chain_id = "me-chain";
-  const { fetchImpl } = mockFetch({ latestBlock: data.latestBlock });
+  const { fetchImpl } = mockFetch({ status: { result: {
+    node_info: { network: "me-chain" },
+    sync_info: { latest_block_height: "102" }
+  } } });
   await assert.rejects(verifyMeTestnetBankSend(args(fetchImpl)), /me_testnet_chain_id_mismatch/);
 });
 
@@ -163,24 +175,30 @@ test("rejects malformed request arguments before making any network call", async
   assert.equal(calls.length, 0);
 });
 
-test("attaches safe REST endpoint and HTTP status diagnostics without changing error codes", async () => {
-  const blockRejected = async (url) => ({
-    ok: !url.endsWith("/blocks/latest"),
-    status: url.endsWith("/blocks/latest") ? 403 : 200,
+test("attaches safe RPC endpoint and HTTP status diagnostics without changing error codes", async () => {
+  const rpcRejected = async (url) => ({
+    ok: !url.endsWith("/status"),
+    status: url.endsWith("/status") ? 403 : 200,
     json: async () => payloads().tx
   });
   await assert.rejects(
-    verifyMeTestnetBankSend(args(blockRejected)),
+    verifyMeTestnetBankSend(args(rpcRejected)),
     (error) => error.message === "me_testnet_endpoint_rejected_request" &&
-      error.endpoint === "rest_latest_block" && error.httpStatus === 403
+      error.endpoint === "rpc_status" && error.httpStatus === 403
   );
 });
 
 test("maps missing, unavailable, and malformed endpoint responses to explicit errors", async () => {
-  const notFound = async () => ({ ok: false, status: 404 });
+  const notFound = async (url) => url.endsWith("/status")
+    ? { ok: true, status: 200, json: async () => ({
+        result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } }
+      }) }
+    : { ok: false, status: 404 };
   await assert.rejects(verifyMeTestnetBankSend(args(notFound)), /transaction_not_found/);
 
-  const unavailable = async () => ({ ok: false, status: 503 });
+  const unavailable = async (url) => url.endsWith("/status")
+    ? { ok: false, status: 503 }
+    : { ok: true, status: 200, json: async () => payloads().tx };
   await assert.rejects(verifyMeTestnetBankSend(args(unavailable)), /temporarily_unavailable/);
 
   const invalidJson = async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } });

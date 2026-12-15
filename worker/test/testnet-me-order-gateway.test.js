@@ -132,8 +132,9 @@ function env(db, overrides = {}) {
     }] } },
     tx_response: { txhash: txHash, height: "100", code: 0 }
   };
-  const latestBlockData = { block: {
-    header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" }
+  const latestBlockData = { result: {
+    node_info: { network: ME_TESTNET_CHAIN_ID },
+    sync_info: { latest_block_height: "102" }
   } };
   return {
     DB: db,
@@ -142,7 +143,7 @@ function env(db, overrides = {}) {
     ME_TESTNET_MIN_CONFIRMATIONS: "3",
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest") ? latestBlockData : txData
+      json: async () => url.endsWith("/status") ? latestBlockData : txData
     }),
     ...overrides
   };
@@ -554,8 +555,8 @@ test("rejects a deposit that does not match the order sender, recipient, or amou
   const runtime = env(db, {
     ME_TESTNET_FETCH: async (url) => ({
       ok: true, status: 200,
-      json: async () => url.endsWith("/cosmos/base/tendermint/v1beta1/blocks/latest")
-        ? { block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "102" } } }
+      json: async () => url.endsWith("/status")
+        ? { result: { node_info: { network: ME_TESTNET_CHAIN_ID }, sync_info: { latest_block_height: "102" } } }
         : { tx: { body: { messages: [{
             "@type": "/cosmos.bank.v1beta1.MsgSend",
             from_address: sender, to_address: sender,
