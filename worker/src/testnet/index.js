@@ -799,10 +799,10 @@ export default {
         service: "BSC Testnet payout intent inbox",
         network: "bsc-testnet",
         chainId: 97,
-        mode: "queue-only",
+        mode: env.TESTNET_PAYOUT_ENABLED === "true" ? "testnet-payout-enabled" : "queue-only",
         payoutEnabled: env.TESTNET_PAYOUT_ENABLED === "true",
-        signingEnabled: false,
-        broadcastEnabled: false
+        signingEnabled: env.TESTNET_PAYOUT_ENABLED === "true",
+        broadcastEnabled: env.TESTNET_PAYOUT_ENABLED === "true"
       });
     }
     if (url.pathname === "/internal/testnet/hmac-fingerprint") {
