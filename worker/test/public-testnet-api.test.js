@@ -13,8 +13,9 @@ function fakeDb() {
   const idempotency = new Map();
   const limits = new Map();
   const payoutRequests = new Map();
+  const cancellations = new Map();
   return {
-    orders, limits, payoutRequests,
+    orders, limits, payoutRequests, cancellations,
     prepare(sql) {
       return {
         bind(...values) {
@@ -30,16 +31,20 @@ function fakeDb() {
                 return { request_count: next.request_count };
               }
               if (sql.includes("WHERE idempotency_key = ? LIMIT 1")) return idempotency.get(values[0]) || null;
+              if (sql.includes("FROM me_testnet_order_cancellations")) {
+                return cancellations.has(values[0]) ? { cancelled_at: cancellations.get(values[0]) } : null;
+              }
               if (sql.includes("SELECT order_id, status, source_tx_hash") && sql.includes("WHERE order_id = ?")) {
                 return orders.get(values[0]) || null;
               }
               if (sql.includes("SELECT status, tx_hash FROM testnet_payout_requests")) {
                 return payoutRequests.get(values[0]) || null;
               }
-              if (sql.includes("lower(expected_sender)")) {
+              if (sql.includes("lower(o.expected_sender)") || sql.includes("lower(expected_sender)")) {
                 return [...orders.values()].find(row =>
                   row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
-                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status)
+                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status) &&
+                  !cancellations.has(row.order_id)
                 ) || null;
               }
               throw new Error("unexpected SQL first: " + sql);
