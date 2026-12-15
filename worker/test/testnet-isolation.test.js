@@ -13,13 +13,13 @@ const source = await readFile(new URL("../src/testnet/index.js", import.meta.url
 const migration = await readFile(new URL("../testnet-migrations/0001_testnet_payout_requests.sql", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-test("Testnet Worker is pinned to BSC Testnet and has no Mainnet config", () => {
+test("Testnet Worker is pinned to BSC Testnet, enables capped Testnet payouts, and has no Mainnet config", () => {
   assert.match(config, /name = "elsglobal-bsc-testnet-payout"/);
   assert.match(config, /TESTNET_CHAIN_ID = "97"/);
   assert.match(config, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
   assert.match(config, /TESTNET_TOKEN_ADDRESS = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"/);
   assert.match(config, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
-  assert.match(config, /TESTNET_PAYOUT_ENABLED = "false"/);
+  assert.match(config, /TESTNET_PAYOUT_ENABLED = "true"/);
   assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
