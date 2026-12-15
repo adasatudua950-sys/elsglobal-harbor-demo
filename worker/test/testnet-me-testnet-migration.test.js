@@ -11,6 +11,7 @@ const reviewQuarantine = readFileSync(new URL("../testnet-migrations/0005_quaran
 const publicQuote = readFileSync(new URL("../testnet-migrations/0006_public_quote_fields.sql", import.meta.url), "utf8");
 const githubCallback = readFileSync(new URL("../testnet-migrations/0007_github_verification_callback.sql", import.meta.url), "utf8");
 const orderCancellations = readFileSync(new URL("../testnet-migrations/0008_me_testnet_order_cancellations.sql", import.meta.url), "utf8");
+const payoutConfirmation = readFileSync(new URL("../testnet-migrations/0009_bsc_payout_confirmation_sync.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -22,6 +23,7 @@ function database() {
   db.exec(publicQuote);
   db.exec(githubCallback);
   db.exec(orderCancellations);
+  db.exec(payoutConfirmation);
   return db;
 }
 
@@ -256,5 +258,46 @@ test("ME Testnet cancellation cannot release a sender after source evidence or p
     assert.throws(() => insertOrder(db, {
       orderId: "ME-TEST-ORDER-0002", idempotencyKey: "me-test-idempotency-0002"
     }), /sender_has_active_me_testnet_order/);
+  } finally { db.close(); }
+});
+
+
+test("BSC payout confirmation migration preserves ME order history and permits confirmed intent evidence", () => {
+  const db = database();
+  try {
+    insertOrder(db, { orderId: "ME-TN-c14ae36c391e6b516ba3af9ca14ff40a" });
+    insertIntent(db, "D".repeat(64));
+    const before = db.prepare("SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?")
+      .get("ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+    assert.equal(before.status, "QUEUED");
+    assert.equal(before.source_tx_hash, "D".repeat(64));
+
+    db.prepare(`
+      UPDATE me_testnet_payout_intents
+      SET status = 'CONFIRMED', payout_request_id = ?, bsc_tx_hash = ?, confirmed_at = ?
+      WHERE order_id = ?
+    `).run("MECUSDT-TN-c14ae36c391e6b516ba3af9ca14ff40a", "0x" + "a".repeat(64),
+      "2026-12-15T17:50:13.264Z", "ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+
+    const intent = db.prepare("SELECT status, payout_request_id, bsc_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?")
+      .get("ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+    assert.equal(intent.status, "CONFIRMED");
+    assert.equal(intent.payout_request_id, "MECUSDT-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+    assert.equal(intent.bsc_tx_hash, "0x" + "a".repeat(64));
+
+    db.prepare(`
+      UPDATE me_testnet_orders
+      SET status = 'PAYOUT_QUEUED', payout_intent_status = 'CONFIRMED',
+          payout_request_id = ?, payout_tx_hash = ?, payout_confirmed_at = ?
+      WHERE order_id = ?
+    `).run("MECUSDT-TN-c14ae36c391e6b516ba3af9ca14ff40a", "0x" + "a".repeat(64),
+      "2026-12-15T17:50:13.264Z", "ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+
+    const orderRow = db.prepare("SELECT status, payout_intent_status, payout_request_id, payout_tx_hash FROM me_testnet_orders WHERE order_id = ?")
+      .get("ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+    assert.equal(orderRow.status, "PAYOUT_QUEUED", "legacy constrained state is preserved in storage");
+    assert.equal(orderRow.payout_intent_status, "CONFIRMED");
+    assert.equal(orderRow.payout_request_id, "MECUSDT-TN-c14ae36c391e6b516ba3af9ca14ff40a");
+    assert.equal(orderRow.payout_tx_hash, "0x" + "a".repeat(64));
   } finally { db.close(); }
 });
