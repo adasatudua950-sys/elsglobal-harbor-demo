@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   verifyMeTestnetBankSend,
+  probeMeTestnetRestLatestBlock,
   ME_TESTNET_CHAIN_ID,
   ME_TESTNET_DENOM,
   ME_TESTNET_REST_URL,
@@ -203,4 +204,39 @@ test("maps missing, unavailable, and malformed endpoint responses to explicit er
 
   const invalidJson = async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } });
   await assert.rejects(verifyMeTestnetBankSend(args(invalidJson)), /invalid_json/);
+});
+
+
+test("probes the REST latest-block endpoint independently using GET only", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "5863844" } } })
+    };
+  };
+  const result = await probeMeTestnetRestLatestBlock({ fetchImpl });
+  assert.deepEqual(result, {
+    endpoint: "rest_latest_block",
+    chainId: ME_TESTNET_CHAIN_ID,
+    latestHeight: "5863844"
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest");
+  assert.equal(calls[0].options.method, "GET");
+});
+
+test("rejects an unexpected chain ID or invalid latest height from REST", async () => {
+  const wrongChain = async () => ({
+    ok: true, status: 200,
+    json: async () => ({ block: { header: { chain_id: "mainnet", height: "5863844" } } })
+  });
+  await assert.rejects(probeMeTestnetRestLatestBlock({ fetchImpl: wrongChain }), /chain_id_mismatch/);
+  const badHeight = async () => ({
+    ok: true, status: 200,
+    json: async () => ({ block: { header: { chain_id: ME_TESTNET_CHAIN_ID, height: "0" } } })
+  });
+  await assert.rejects(probeMeTestnetRestLatestBlock({ fetchImpl: badHeight }), /height_invalid/);
 });
