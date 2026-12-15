@@ -650,6 +650,128 @@ async function cancelAwaitingMeTestnetOrder(request, env, orderId) {
     hasSourceTransaction: Boolean(current?.source_tx_hash) }, 409);
 }
 
+async function queueFromGithubEvidence(request, env, orderId) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let input;
+  try { input = await readJson(request, 2048); }
+  catch { return json({ error: "invalid_json" }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some((key) => key !== "txHash") ||
+      typeof input.txHash !== "string" || !HASH.test(input.txHash)) {
+    return json({ error: "invalid_transaction_hash" }, 400);
+  }
+
+  const order = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!order) return json({ error: "me_testnet_order_not_found" }, 404);
+  const cancellation = await env.DB.prepare(
+    "SELECT cancelled_at FROM me_testnet_order_cancellations WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (cancellation) return json({ orderId, status: "CANCELLED", error: "order_cancelled" }, 409);
+  if (order.status === "REVIEW") return json({ orderId, status: "REVIEW", error: "order_requires_manual_review" }, 409);
+  if (order.source_tx_hash && order.source_tx_hash.toUpperCase() !== input.txHash.toUpperCase()) {
+    return json({ error: "order_already_bound_to_another_transaction" }, 409);
+  }
+
+  const stored = await env.DB.prepare(
+    "SELECT tx_hash, evidence_json FROM me_testnet_github_verification_evidence WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (!stored || stored.tx_hash?.toUpperCase() !== input.txHash.toUpperCase()) {
+    return json({ error: "github_verification_evidence_not_found" }, 409);
+  }
+
+  let savedEvidence;
+  try { savedEvidence = JSON.parse(stored.evidence_json); }
+  catch { return json({ error: "github_verification_evidence_invalid" }, 409); }
+  if (savedEvidence?.chainId !== CHAIN_ID ||
+      savedEvidence.txHash?.toUpperCase() !== input.txHash.toUpperCase() ||
+      savedEvidence.sender !== order.expected_sender ||
+      savedEvidence.recipient !== order.deposit_address ||
+      savedEvidence.amountBaseUnits !== order.expected_mec_base_units ||
+      savedEvidence.verified !== true ||
+      !HASH.test(savedEvidence.txHash || "") ||
+      !/^[1-9][0-9]*$/.test(savedEvidence.height || "") ||
+      !/^[1-9][0-9]*$/.test(savedEvidence.latestHeight || "") ||
+      !Number.isSafeInteger(savedEvidence.confirmations) || savedEvidence.confirmations < 3 ||
+      BigInt(savedEvidence.latestHeight) - BigInt(savedEvidence.height) + 1n !== BigInt(savedEvidence.confirmations)) {
+    return json({ error: "github_verification_evidence_mismatch" }, 409);
+  }
+
+  const evidence = {
+    txHash: savedEvidence.txHash.toUpperCase(),
+    sender: savedEvidence.sender,
+    recipient: savedEvidence.recipient,
+    amountBaseUnits: savedEvidence.amountBaseUnits,
+    height: savedEvidence.height,
+    latestHeight: savedEvidence.latestHeight,
+    confirmations: savedEvidence.confirmations,
+    verified: true
+  };
+
+  if (order.status === "AWAITING_MEC") {
+    const now = new Date().toISOString();
+    const saved = await env.DB.prepare(
+      "UPDATE me_testnet_orders SET status = 'MEC_VERIFIED', source_tx_hash = ?, verified_mec_base_units = ?, source_height = ?, source_evidence_json = ?, updated_at = ? WHERE order_id = ? AND status = 'AWAITING_MEC' AND (source_tx_hash IS NULL OR upper(source_tx_hash) = upper(?)) AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id)"
+    ).bind(evidence.txHash, evidence.amountBaseUnits, evidence.height, JSON.stringify(evidence), now, orderId, evidence.txHash).run();
+    if (Number(saved.meta?.changes ?? 0) !== 1) {
+      const latest = await env.DB.prepare("SELECT status, source_tx_hash FROM me_testnet_orders WHERE order_id = ?")
+        .bind(orderId).first();
+      if (latest?.status !== "MEC_VERIFIED" || latest.source_tx_hash?.toUpperCase() !== evidence.txHash) {
+        return json({ orderId, status: latest?.status || "UNKNOWN", error: "order_verification_state_conflict" }, 409);
+      }
+    }
+  } else if (order.status !== "MEC_VERIFIED" && order.status !== "PAYOUT_QUEUED") {
+    return json({ orderId, status: order.status, error: "order_not_eligible_for_github_evidence" }, 409);
+  }
+
+  const latestOrder = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE order_id = ?"
+  ).bind(orderId).first();
+  if (latestOrder.status === "PAYOUT_QUEUED") {
+    const intent = await env.DB.prepare(
+      "SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (intent?.status === "QUEUED" && intent.source_tx_hash?.toUpperCase() === evidence.txHash) {
+      return json({ orderId, status: "PAYOUT_QUEUED", payoutIntentStatus: "QUEUED", sourceTxHash: evidence.txHash, idempotent: true });
+    }
+    return json({ orderId, status: latestOrder.status, error: "payout_intent_state_mismatch" }, 409);
+  }
+
+  const delivery = await deliverPayoutIntent(latestOrder, evidence, env);
+  if (delivery.review) {
+    await env.DB.prepare(
+      "UPDATE me_testnet_orders SET status = 'REVIEW', payout_intent_status = 'REVIEW', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED'"
+    ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
+    return json({ orderId, status: "REVIEW", payoutIntentStatus: "REVIEW", error: "payout_intent_requires_manual_review" }, 409);
+  }
+  if (!delivery.queued) {
+    return json({
+      orderId, status: "MEC_VERIFIED", sourceNetwork: CHAIN_ID,
+      sourceTxHash: evidence.txHash, verifiedMecBaseUnits: evidence.amountBaseUnits,
+      payoutIntentStatus: "PENDING_DELIVERY", note: delivery.reason
+    }, 202);
+  }
+
+  const queued = await env.DB.prepare(
+    "UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED', payout_intent_status = 'QUEUED', updated_at = ? WHERE order_id = ? AND source_tx_hash = ? AND status = 'MEC_VERIFIED' AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id)"
+  ).bind(new Date().toISOString(), orderId, evidence.txHash).run();
+  if (Number(queued.meta?.changes ?? 0) !== 1) {
+    const current = await env.DB.prepare("SELECT status, source_tx_hash, payout_intent_status FROM me_testnet_orders WHERE order_id = ?")
+      .bind(orderId).first();
+    if (current?.status !== "PAYOUT_QUEUED" || current.source_tx_hash?.toUpperCase() !== evidence.txHash ||
+        current.payout_intent_status !== "QUEUED") {
+      return json({ orderId, status: current?.status || "UNKNOWN", error: "order_queue_state_conflict" }, 409);
+    }
+  }
+  return json({
+    orderId, status: "PAYOUT_QUEUED", payoutIntentStatus: "QUEUED",
+    sourceTxHash: evidence.txHash, payoutTriggered: false,
+    transactionsBroadcast: 0,
+    note: "Verified GitHub evidence accepted. Intent queued for BSC Testnet only; no signing or broadcast occurred."
+  }, 202);
+}
+
 async function readGithubVerificationInput(request, env, orderId) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB || typeof env.DB.prepare !== "function") {
@@ -743,7 +865,7 @@ export default {
         }, 502);
       }
     }
-    const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
+    const githubQueueMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/queue-from-github-evidence$/.exec(url.pathname);\n    if (githubQueueMatch) return queueFromGithubEvidence(request, env, githubQueueMatch[1]);\n    const githubInputMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/github-input$/.exec(url.pathname);
     if (githubInputMatch) return readGithubVerificationInput(request, env, githubInputMatch[1]);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const diagnosticMatch = /^\/admin\/me-testnet\/orders\/([A-Za-z0-9_-]{1,80})\/diagnose-https$/.exec(url.pathname);
