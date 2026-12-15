@@ -266,7 +266,15 @@ test("BSC payout confirmation migration preserves ME order history and permits c
   const db = database();
   try {
     insertOrder(db, { orderId: "ME-TN-c14ae36c391e6b516ba3af9ca14ff40a" });
-    insertIntent(db, "D".repeat(64));
+    db.prepare(`
+      INSERT INTO me_testnet_payout_intents (
+        order_id, source_tx_hash, source_network_id, source_sender,
+        source_deposit_address, source_amount_base_units, recipient,
+        amount_base_units, status, created_at, updated_at
+      ) VALUES (?, ?, 'mechain_400-1', ?, ?, ?, ?, ?, 'QUEUED', ?, ?)
+    `).run("ME-TN-c14ae36c391e6b516ba3af9ca14ff40a", "D".repeat(64),
+      order.sender, order.deposit, order.mec, order.recipient, order.usdt,
+      "2026-12-15T17:50:13.194Z", "2026-12-15T17:50:13.194Z");
     const before = db.prepare("SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?")
       .get("ME-TN-c14ae36c391e6b516ba3af9ca14ff40a");
     assert.equal(before.status, "QUEUED");
