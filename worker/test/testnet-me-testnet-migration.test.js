@@ -299,5 +299,12 @@ test("BSC payout confirmation migration preserves ME order history and permits c
     assert.equal(orderRow.payout_intent_status, "CONFIRMED");
     assert.equal(orderRow.payout_request_id, "MECUSDT-TN-c14ae36c391e6b516ba3af9ca14ff40a");
     assert.equal(orderRow.payout_tx_hash, "0x" + "a".repeat(64));
+
+    // A completed payout releases the sender lock without deleting the original order.
+    insertOrder(db, {
+      orderId: "ME-TN-c14ae36c391e6b516ba3af9ca14ff40b",
+      idempotencyKey: "me-test-idempotency-0002"
+    });
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 2);
   } finally { db.close(); }
 });
