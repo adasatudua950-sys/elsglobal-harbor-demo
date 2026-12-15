@@ -10,7 +10,7 @@ import {
 const sender = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
 const recipient = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const txHash = "A".repeat(64);
-const amount = "1040000";
+const amount = "104000000";
 
 function payloads(overrides = {}) {
   return {
