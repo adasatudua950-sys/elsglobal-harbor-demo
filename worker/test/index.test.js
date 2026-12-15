@@ -381,7 +381,7 @@ test("order creation fails closed when D1 migrations are incomplete", async () =
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({
       idempotencyKey: "checkout-session-schema-01",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       feeMecBaseUnits: "0",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
@@ -468,7 +468,7 @@ test("authenticated order creation locks the server price and idempotent retries
   const token = "O".repeat(40);
   const body = {
     idempotencyKey: "checkout-session-order-01",
-    requestedMecBaseUnits: "1000000",
+    requestedMecBaseUnits: "100000000",
     payoutRecipientAddress: "0x" + "1".repeat(40),
     expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
   };
@@ -481,7 +481,7 @@ test("authenticated order creation locks the server price and idempotent retries
   const firstBody = await first.json();
   assert.equal(first.status, 201);
   assert.equal(firstBody.order.lockedRate, "10.07");
-  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "104000000");
   assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
   assert.equal(firstBody.depositAddress, "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc");
   assert.equal(firstBody.payoutEnabled, false);
@@ -784,7 +784,7 @@ test("public order gateway fails closed until the Turnstile secret is configured
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-01",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
@@ -803,7 +803,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-02",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
@@ -837,7 +837,7 @@ test("public gateway keeps the private order token server-side and returns exact
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-03",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
