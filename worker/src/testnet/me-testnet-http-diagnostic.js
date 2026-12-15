@@ -9,10 +9,10 @@ const REST = "http://118.175.0.249:1317";
 const HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
 
-async function getJson(url, endpoint) {
+async function getJson(fetchImpl, url, endpoint) {
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetchImpl(url, {
       method: "GET",
       headers: { accept: "application/json" },
       redirect: "error",
@@ -42,7 +42,7 @@ async function getJson(url, endpoint) {
  * create/deliver a payout intent, sign, or broadcast anything.
  * HTTP response is untrusted diagnostic data only.
  */
-export async function diagnoseMeTestnetHttp({ txHash, expectedSender, expectedRecipient, expectedAmountBaseUnits }) {
+export async function diagnoseMeTestnetHttp({ txHash, expectedSender, expectedRecipient, expectedAmountBaseUnits, fetchImpl = globalThis.fetch }) {
   if (typeof txHash !== "string" || !HASH.test(txHash)) throw new TypeError("me_testnet_tx_hash_invalid");
   if (!isValidMeBech32Address(expectedSender) || !isValidMeBech32Address(expectedRecipient)) {
     throw new TypeError("me_testnet_address_invalid");
@@ -52,8 +52,9 @@ export async function diagnoseMeTestnetHttp({ txHash, expectedSender, expectedRe
   }
 
   const hash = txHash.toUpperCase();
-  const status = await getJson(RPC + "/status", "rpc_status");
-  const tx = await getJson(REST + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(hash), "rest_tx");
+  if (typeof fetchImpl !== "function") throw new TypeError("fetch_implementation_required");
+  const status = await getJson(fetchImpl, RPC + "/status", "rpc_status");
+  const tx = await getJson(fetchImpl, REST + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(hash), "rest_tx");
   const network = status?.result?.node_info?.network;
   const latestText = String(status?.result?.sync_info?.latest_block_height ?? "");
   const txResponse = tx?.tx_response;
