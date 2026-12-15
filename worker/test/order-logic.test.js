@@ -12,9 +12,9 @@ const orderInput = {
   orderId: "ORD-TEST-001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
   expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
-  requestedMecBaseUnits: "1000000",
-  feeMecBaseUnits: "40000",
-  expectedTotalMecBaseUnits: "1040000",
+  requestedMecBaseUnits: "100000000",
+  feeMecBaseUnits: "4000000",
+  expectedTotalMecBaseUnits: "104000000",
   lockedUsdtBaseUnits: "10070000000000000000",
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
@@ -25,7 +25,7 @@ const tx = {
   assetId: "uMEC",
   recipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
   sender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
-  amountBaseUnits: "1040000",
+  amountBaseUnits: "104000000",
   success: true
 };
 
@@ -33,15 +33,15 @@ test("locked quote is immutable and retained separately from actual transfer", (
   const order = createLockedOrder(orderInput);
   assert.equal(Object.isFrozen(order), true);
   assert.equal(order.lockedUsdtBaseUnits, "10070000000000000000");
-  assert.equal(order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(order.expectedTotalMecBaseUnits, "104000000");
   assert.throws(() => { order.lockedUsdtBaseUnits = "1"; }, TypeError);
 });
 
 test("underpayment is recorded but never eligible for USDT payout", () => {
   const order = createLockedOrder(orderInput);
-  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "1000000" }, expected);
+  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "100000000" }, expected);
   assert.equal(result.status, "JUMLAH_KURANG");
-  assert.equal(result.actualMecBaseUnits, "1000000");
+  assert.equal(result.actualMecBaseUnits, "100000000");
   assert.equal(result.eligibleForPayout, false);
 });
 
@@ -54,7 +54,7 @@ test("only a successful matching full transfer is eligible for payout", () => {
 
 test("overpayment is held for manual review and cannot trigger payout", () => {
   const order = createLockedOrder(orderInput);
-  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "1040001" }, expected);
+  const result = assessIncomingTransfer(order, { ...tx, amountBaseUnits: "104000001" }, expected);
   assert.equal(result.status, "PERLU_PENINJAUAN");
   assert.equal(result.eligibleForPayout, false);
 });
@@ -80,7 +80,7 @@ test("transaction hash duplicate check is case-insensitive", () => {
 
 test("order rejects inconsistent requested amount plus fee", () => {
   assert.throws(
-    () => createLockedOrder({ ...orderInput, expectedTotalMecBaseUnits: "1000000" }),
+    () => createLockedOrder({ ...orderInput, expectedTotalMecBaseUnits: "100000000" }),
     /requested plus fee/
   );
 });
@@ -94,7 +94,7 @@ test("order rejects an invalid BEP-20 payout recipient address", () => {
 
 test("calculates exact USDT base units from locked MEC rate without floating point", () => {
   const quote = calculateMecUsdtQuote({
-    requestedMecBaseUnits: "1000000",
+    requestedMecBaseUnits: "100000000",
     feeMecBaseUnits: "0",
     priceCents: 1007
   });
@@ -110,7 +110,7 @@ test("calculates exact USDT base units from locked MEC rate without floating poi
 test("adds an explicit MEC fee to the deposit requirement but not to seller payout", () => {
   const quote = calculateMecUsdtQuote({
     requestedMecBaseUnits: "1000000",
-    feeMecBaseUnits: "40000",
+    feeMecBaseUnits: "4000000",
     priceCents: 1008
   });
   assert.equal(quote.expectedTotalMecBaseUnits, "1040000");
@@ -177,7 +177,7 @@ test("rejects a ME address with an invalid Bech32 checksum", () => {
 
 test("calculates a server-side 4 percent MEC fee using integer base units", () => {
   assert.equal(calculateMecFeeBaseUnits("1000000"), "40000");
-  assert.equal(calculateMecFeeBaseUnits("9990000"), "399600");
+  assert.equal(calculateMecFeeBaseUnits("999000000"), "39960000");
   assert.equal(calculateMecFeeBaseUnits("1"), "1");
   assert.throws(() => calculateMecFeeBaseUnits("0"));
   assert.throws(() => calculateMecFeeBaseUnits("01"));
