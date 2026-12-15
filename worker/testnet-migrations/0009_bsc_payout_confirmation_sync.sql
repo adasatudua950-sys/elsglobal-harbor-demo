@@ -55,3 +55,42 @@ BEGIN
     AND source_tx_hash = NEW.source_tx_hash
     AND status = 'QUEUED';
 END;
+
+-- A confirmed payout completes the order and releases the sender's active-order lock.
+DROP TRIGGER IF EXISTS trg_me_testnet_one_active_order_per_sender_insert;
+DROP TRIGGER IF EXISTS trg_me_testnet_one_active_order_per_sender_update;
+
+CREATE TRIGGER trg_me_testnet_one_active_order_per_sender_insert
+BEFORE INSERT ON me_testnet_orders
+WHEN NEW.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW')
+ AND COALESCE(NEW.payout_intent_status, '') <> 'CONFIRMED'
+ AND EXISTS (
+   SELECT 1 FROM me_testnet_orders o
+   WHERE lower(o.expected_sender) = lower(NEW.expected_sender)
+     AND o.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW')
+     AND COALESCE(o.payout_intent_status, '') <> 'CONFIRMED'
+     AND NOT EXISTS (
+       SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = o.order_id
+     )
+ )
+BEGIN
+  SELECT RAISE(ABORT, 'sender_has_active_me_testnet_order');
+END;
+
+CREATE TRIGGER trg_me_testnet_one_active_order_per_sender_update
+BEFORE UPDATE OF status, expected_sender, payout_intent_status ON me_testnet_orders
+WHEN NEW.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW')
+ AND COALESCE(NEW.payout_intent_status, '') <> 'CONFIRMED'
+ AND EXISTS (
+   SELECT 1 FROM me_testnet_orders o
+   WHERE o.order_id <> NEW.order_id
+     AND lower(o.expected_sender) = lower(NEW.expected_sender)
+     AND o.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW')
+     AND COALESCE(o.payout_intent_status, '') <> 'CONFIRMED'
+     AND NOT EXISTS (
+       SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = o.order_id
+     )
+ )
+BEGIN
+  SELECT RAISE(ABORT, 'sender_has_active_me_testnet_order');
+END;
