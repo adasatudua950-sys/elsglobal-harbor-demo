@@ -771,6 +771,12 @@ export default {
           error: String(error?.message || "me_testnet_https_diagnostic_failed"),
           endpoint: error?.endpoint || null,
           httpStatus: Number.isInteger(error?.httpStatus) ? error.httpStatus : null,
+          responseHeaders: error?.responseHeaders && typeof error.responseHeaders === "object"
+            ? error.responseHeaders
+            : {},
+          responseBody: typeof error?.responseBody === "string"
+            ? error.responseBody.slice(0, 600)
+            : "",
           orderStatusChanged: false,
           payoutIntentCreated: false,
           payoutBroadcast: false
