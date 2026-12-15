@@ -478,7 +478,7 @@ const I18N = {
     testnetVerifyBtn: "Verify MEC Deposit",
     testnetVerifying: "Verifying deposit...",
     testnetRefreshBtn: "Check Status",
-    testnetRefreshing: "Refreshing status..."
+    testnetRefreshing: "Refreshing status...",
     jalur2MetaChainId: "Chain ID",
     jalur2MetaRpc: "RPC Endpoint",
     jalur2MetaRest: "REST API",
