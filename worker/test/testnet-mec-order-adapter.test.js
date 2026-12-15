@@ -109,10 +109,10 @@ test("rejects wrong sender, deposit recipient, network, denomination, and malfor
 
 test("rejects underpayment, overpayment, and invalid order state without creating a payout intent", () => {
   assert.throws(() => build({}, transfers.map((x, i) =>
-    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "43999999" }))),
+    ({ ...x, amount_mec_base_units: i === 0 ? "60000000" : "43999999" }))),
   /verified_mec_total_does_not_match_locked_order/);
   assert.throws(() => build({}, transfers.map((x, i) =>
-    ({ ...x, amount_mec_base_units: i === 0 ? "600000" : "44000001" }))),
+    ({ ...x, amount_mec_base_units: i === 0 ? "60000000" : "44000001" }))),
   /verified_mec_total_does_not_match_locked_order/);
 });
 
