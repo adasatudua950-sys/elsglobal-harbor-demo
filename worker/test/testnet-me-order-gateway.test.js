@@ -20,17 +20,22 @@ function fakeDb() {
   const orders = new Map();
   const idempotency = new Map();
   const intents = new Map();
+  const cancellations = new Map();
   const state = { forceOrderReviewUpdateConflict: false, forceIntentReviewUpdateConflict: false };
   return {
-    orders, intents, state,
+    orders, intents, cancellations, state,
     prepare(sql) {
       return {
         bind(...values) {
           return {
             async first() {
-              if (sql.includes("lower(expected_sender)")) {
+              if (sql.includes("lower(o.expected_sender)") || sql.includes("lower(expected_sender)")) {
                 return [...orders.values()].find(row => row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
-                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status)) || null;
+                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status) &&
+                  !cancellations.has(row.order_id)) || null;
+              }
+              if (sql.includes("FROM me_testnet_order_cancellations")) {
+                return cancellations.has(values[0]) ? { cancelled_at: cancellations.get(values[0]) } : null;
               }
               if (sql.includes("WHERE idempotency_key = ? OR order_id = ?")) {
                 return idempotency.get(values[0]) || orders.get(values[1]) || null;
@@ -42,6 +47,14 @@ function fakeDb() {
               throw new Error("unexpected SQL first: " + sql);
             },
             async run() {
+              if (sql.includes("INSERT INTO me_testnet_order_cancellations")) {
+                const [cancelledAt, orderId] = values;
+                const row = orders.get(orderId);
+                if (!row || row.status !== "AWAITING_MEC" || row.source_tx_hash ||
+                    intents.has(orderId) || cancellations.has(orderId)) return { meta: { changes: 0 } };
+                cancellations.set(orderId, cancelledAt);
+                return { meta: { changes: 1 } };
+              }
               if (sql.includes("INSERT INTO me_testnet_orders")) {
                 const [orderId, key, network, expectedSender, depositAddress,
                   expectedMec, recipient, usdt, createdAt, updatedAt] = values;
@@ -62,7 +75,7 @@ function fakeDb() {
               if (sql.includes("UPDATE me_testnet_orders SET status = 'MEC_VERIFIED'")) {
                 const [hash, amount, height, evidence, updatedAt, orderId, sameHash] = values;
                 const row = orders.get(orderId);
-                if (!row || !["AWAITING_MEC", "MEC_VERIFIED"].includes(row.status) ||
+                if (!row || cancellations.has(orderId) || !["AWAITING_MEC", "MEC_VERIFIED"].includes(row.status) ||
                     (row.source_tx_hash && row.source_tx_hash !== sameHash)) return { meta: { changes: 0 } };
                 Object.assign(row, {
                   status: "MEC_VERIFIED", source_tx_hash: hash,
@@ -153,6 +166,61 @@ test("creates an isolated ME Testnet order and returns its dedicated deposit add
   assert.equal(result.depositAddress, deposit);
   assert.equal(result.denom, "umec");
   assert.equal(db.orders.size, 1);
+});
+
+
+test("admin can cancel only an unpaid AWAITING_MEC order and reuse its sender without deleting history", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  const created = await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  assert.equal(created.status, 201);
+
+  const cancelled = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/cancel", {}), runtime
+  );
+  const result = await cancelled.json();
+  assert.equal(cancelled.status, 200);
+  assert.equal(result.status, "CANCELLED");
+  assert.equal(db.orders.size, 1, "original order record must be retained");
+  assert.equal(db.cancellations.has(orderInput.orderId), true);
+
+  const retry = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/cancel", {}), runtime
+  );
+  assert.equal(retry.status, 200);
+  assert.equal((await retry.json()).status, "CANCELLED");
+
+  const replacement = {
+    ...orderInput,
+    orderId: "ME-ORDER-0002",
+    idempotencyKey: "idempotency-key-000002"
+  };
+  const next = await gateway.fetch(request("/admin/me-testnet/orders", replacement), runtime);
+  assert.equal(next.status, 201);
+  assert.equal(db.orders.size, 2);
+});
+
+test("admin cancellation refuses an order once it has a source transaction", async () => {
+  const db = fakeDb();
+  const runtime = env(db);
+  await gateway.fetch(request("/admin/me-testnet/orders", orderInput), runtime);
+  Object.assign(db.orders.get(orderInput.orderId), {
+    status: "MEC_VERIFIED", source_tx_hash: txHash
+  });
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/cancel", {}), runtime
+  );
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "order_not_cancellable");
+  assert.equal(db.cancellations.size, 0);
+});
+
+test("admin cancellation requires authentication", async () => {
+  const db = fakeDb();
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/cancel", {}, null), env(db)
+  );
+  assert.equal(response.status, 401);
 });
 
 test("same idempotency key returns the original order; changed order data conflicts", async () => {
