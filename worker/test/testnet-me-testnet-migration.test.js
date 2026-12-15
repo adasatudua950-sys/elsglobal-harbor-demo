@@ -158,13 +158,13 @@ test("ME Testnet schema keeps a sender locked after an intent is queued", () => 
     assert.throws(() => insertOrder(db, {
       orderId: "ME-TEST-ORDER-0002",
       idempotencyKey: "me-test-idempotency-0002"
-    }), /UNIQUE constraint failed/);
+    }), /sender_has_active_me_testnet_order|UNIQUE constraint failed/);
     db.prepare("UPDATE me_testnet_orders SET status = 'PAYOUT_QUEUED' WHERE order_id = ?")
       .run(order.orderId);
     assert.throws(() => insertOrder(db, {
       orderId: "ME-TEST-ORDER-0002",
       idempotencyKey: "me-test-idempotency-0002"
-    }), /UNIQUE constraint failed/);
+    }), /sender_has_active_me_testnet_order|UNIQUE constraint failed/);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 1);
   } finally { db.close(); }
 });
