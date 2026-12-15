@@ -1,7 +1,7 @@
 // Read-only ME Hub Testnet bank-send verifier.
 import { isValidMeBech32Address } from "../me-address.js";
 // Shared read-only verifier used by the isolated ME Testnet order gateway
-// and BSC Testnet intent inbox. It only queries published ME Testnet REST
+// and BSC Testnet intent inbox. It queries published ME Testnet RPC/REST
 // endpoints; it never signs, broadcasts, submits, or persists transactions.
 
 export const ME_TESTNET_CHAIN_ID = "mechain_400-1";
@@ -83,13 +83,13 @@ export async function verifyMeTestnetBankSend({
   }
 
   const normalizedHash = txHash.toUpperCase();
-  // Query the latest block first so Worker-side REST failures identify
-  // the failing endpoint deterministically. Only request transaction details
-  // after the chain-height endpoint has responded successfully.
-  const latestBlockData = await readJson(
+  // Use the published Tendermint RPC /status endpoint for chain identity and
+  // latest height. The REST /blocks/latest route is Cloudflare-blocked from
+  // Workers in this environment, while RPC /status is independently exposed.
+  const statusData = await readJson(
     fetchImpl,
-    ME_TESTNET_REST_URL + "/cosmos/base/tendermint/v1beta1/blocks/latest",
-    "rest_latest_block"
+    ME_TESTNET_RPC_URL + "/status",
+    "rpc_status"
   );
   const txData = await readJson(
     fetchImpl,
@@ -99,8 +99,8 @@ export async function verifyMeTestnetBankSend({
 
   const txResponse = txData?.tx_response;
   const messages = txData?.tx?.body?.messages;
-  const network = latestBlockData?.block?.header?.chain_id;
-  const latestHeightText = latestBlockData?.block?.header?.height;
+  const network = statusData?.result?.node_info?.network;
+  const latestHeightText = statusData?.result?.sync_info?.latest_block_height;
 
   if (network !== ME_TESTNET_CHAIN_ID) throw new Error("me_testnet_chain_id_mismatch");
   if (!txResponse || String(txResponse.txhash || "").toUpperCase() !== normalizedHash) {
