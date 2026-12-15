@@ -18,9 +18,20 @@ async function getJson(fetchImpl, url, endpoint) {
       redirect: "error",
       signal: AbortSignal.timeout(10000)
     });
-  } catch {
+  } catch (cause) {
     const error = new Error("me_testnet_diagnostic_endpoint_unreachable");
     error.endpoint = endpoint;
+    const allowedCodes = new Set([
+      "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EHOSTUNREACH",
+      "ENETUNREACH", "EAI_AGAIN", "ENOTFOUND", "UND_ERR_CONNECT_TIMEOUT",
+      "UND_ERR_SOCKET", "ABORT_ERR"
+    ]);
+    const causeName = typeof cause?.name === "string" &&
+      /^[A-Za-z][A-Za-z0-9]{0,39}$/.test(cause.name) ? cause.name : null;
+    const rawCode = typeof cause?.cause?.code === "string" ? cause.cause.code :
+      (typeof cause?.code === "string" ? cause.code : null);
+    error.causeName = causeName;
+    error.causeCode = rawCode && allowedCodes.has(rawCode) ? rawCode : null;
     throw error;
   }
   if (!response.ok) {
