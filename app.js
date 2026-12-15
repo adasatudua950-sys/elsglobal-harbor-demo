@@ -2546,8 +2546,8 @@ async function createPublicTestnetSwapOrder() {
   const sender = String(senderEl?.value || "").trim();
   const recipient = String(recipientEl?.value || "").trim();
 
-  if (!amount || !Number.isFinite(Number(amount)) || Number(amount) < 0.1 || !/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/.test(amount)) {
-    setPublicTestnetStatus("Jumlah MEC tidak valid. Minimal 0,1 MEC dan maksimal 6 angka desimal.", true);
+  if (!amount || !Number.isFinite(Number(amount)) || Number(amount) < 0.1 || !/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,8})?$/.test(amount)) {
+    setPublicTestnetStatus("Jumlah MEC tidak valid. Minimal 0,1 MEC dan maksimal 8 angka desimal.", true);
     return;
   }
   if (!/^me1[a-z0-9]{20,}$/.test(sender)) {
