@@ -1673,7 +1673,7 @@ function getUsedTxHashSet(networkScope) {
 }
 
 function markTxHashAsUsed(hash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(hash);
   if (!norm) return;
   const usedSet = getUsedTxHashSet(targetNet);
@@ -1682,7 +1682,7 @@ function markTxHashAsUsed(hash, networkScope) {
 }
 
 async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(rawHash);
   if (!norm) return false;
   if (getUsedTxHashSet(targetNet).has(norm)) return true;
@@ -1975,7 +1975,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   const netScope = "mainnet";
 
   if (!clean) {
-    return { ok: false, reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet") };
+    return { ok: false, reason: t("missingHashMainnet") };
   }
 
   const hex64 = extractHex64Hash(clean);
@@ -1998,7 +1998,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
     ) {
       return {
         ok: false,
-        reason: isMainnetCtx ? "MAINNET_TRANSFER_MISMATCH" : "TESTNET_TRANSFER_MISMATCH"
+        reason: "MAINNET_TRANSFER_MISMATCH"
       };
     }
 
@@ -2006,9 +2006,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       ok: true,
       simulated: false,
       txHash: hex64,
-      explorerUrl: isMainnetCtx
-        ? getMainnetExplorerTxUrl(hex64)
-        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+      explorerUrl: getMainnetExplorerTxUrl(hex64),
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2017,14 +2015,8 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
 
   return {
     ok: false,
-    reason: isMainnetCtx
-      ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
-      : `${t("verifyErrNotFound")} (${netScope})`
+    reason: currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet."
   };
-}
-
-async function verifyTestnetTxHashOnChain(rawHash) {
-  return verifyTransactionHashUnified(rawHash, false);
 }
 
 async function verifyMainnetTxHashOnChain(rawHash) {
@@ -2168,10 +2160,7 @@ function renderWatcherState(isMatched) {
 
   boxEl.classList.toggle("is-matched", Boolean(isMatched || hasLatestHash));
 
-  const { isMainnet } = getActiveTxNetworkContext();
-const netLabel = isMainnet
-  ? "Mainnet Wallet"
-  : "Testnet";
+  const netLabel = "Mainnet Wallet";
 
   if (hasLatestHash) {
     titleEl.textContent = currentLang === "en"
@@ -2349,7 +2338,6 @@ async function processPaymentInternal() {
       networkFeeMec: swapCalc.networkFeeMec,
       feeRatePercent: "4%",
       netStablecoin: swapCalc.netStablecoin,
-      faucetAddress: TESTNET_DEPOSIT_ADDRESS
     };
   } else {
     const hasSelectedProduct = Boolean(
@@ -2391,17 +2379,7 @@ async function processPaymentInternal() {
   // Menu 1 (Internal / ME Pass) always uses Mainnet.
   // Menu 2 (Web3 On-Chain) always uses Testnet and is never eligible for a real swap payout.
   const isPpobOrder = !isStablecoinMode;
-  const isMainnetTx = activePaymentMethod === "mepass";
-  if (isStablecoinMode && !isMainnetTx) {
-    showElsAlert(
-      currentLang === "en" ? "Mainnet Required" : "Wajib Menggunakan Mainnet",
-      currentLang === "en"
-        ? "Real MEC to USDT/USDC exchange is available only through Menu 1 (Internal / Mainnet). Menu 2 is Testnet-only and cannot trigger a real payout."
-        : "Penukaran MEC ke USDT/USDC yang nyata hanya tersedia melalui Menu 1 (Internal / Mainnet). Menu 2 khusus Testnet dan tidak dapat memicu pembayaran nyata.",
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
-    return;
-  }
+  const isMainnetTx = true;
   let networkScope = "mainnet";
   let merchant = getMerchantAddressForContext(isMainnetTx);
   const txHash = normalizeTxHashInput(getResolvedTxHash());
@@ -2409,14 +2387,12 @@ async function processPaymentInternal() {
   if (!txHash) {
     showElsAlert(
       t("missingHashTitle"),
-      isMainnetTx ? t("missingHashMainnet") : t("missingHashTestnet"),
+      t("missingHashMainnet"),
       {
         type: "warning",
         okLabel: t("modalFillHashBtn"),
         onOk: () => {
-          const targetHashEl = activePaymentMethod === "web3"
-            ? document.getElementById("jalur2TxHash")
-            : document.getElementById("manualTxHash");
+          const targetHashEl = document.getElementById("manualTxHash");
           if (targetHashEl) {
             targetHashEl.focus({ preventScroll: true });
           }
@@ -2429,7 +2405,7 @@ async function processPaymentInternal() {
   if (!isValidHashForNetwork(txHash, isMainnetTx)) {
     showElsAlert(
       t("invalidHashTitle"),
-      isMainnetTx ? t("invalidHashMainnet") : t("invalidHashTestnet"),
+      t("invalidHashMainnet"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
@@ -2529,9 +2505,7 @@ async function processPaymentInternal() {
   // harus tetap sama dengan ringkasan yang disetujui pelanggan.
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
-  const explorerTxUrl = isMainnetTx
-    ? getMainnetExplorerTxUrl(normalizedTxHash)
-    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
+  const explorerTxUrl = getMainnetExplorerTxUrl(normalizedTxHash);
 
   const sheetsPayload = {
     orderId,
@@ -2554,8 +2528,8 @@ async function processPaymentInternal() {
     senderAddress: verifyRes.sender || detectedSenderAddress || "",
     method: methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
-    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: "mainnet_flow",
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
