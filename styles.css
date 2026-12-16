@@ -2782,3 +2782,44 @@ a.menu-card:focus-visible {
 #rowSumTotalMec {
   display: none !important;
 }
+
+
+/* Mobile: separate the brand panel from wallet controls without changing desktop */
+@media (max-width: 640px) {
+  .topbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 0;
+    margin-bottom: 18px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .topbar > .brand {
+    box-sizing: border-box;
+    width: 100%;
+    flex: 0 0 auto;
+    padding: 16px 14px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(30, 43, 72, 0.96), rgba(13, 20, 36, 0.99));
+    border: 1.5px solid rgba(29, 211, 248, 0.45);
+    border-top-color: rgba(126, 232, 255, 0.65);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38), 0 0 16px rgba(29, 211, 248, 0.12);
+  }
+  .topbar > .wallet-box {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 2px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .topbar > .wallet-box .status-pill {
+    flex: 1 1 145px;
+  }
+  .topbar > .wallet-box .btn-secondary {
+    flex: 0 0 auto;
+  }
+}
