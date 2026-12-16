@@ -164,6 +164,24 @@ test("does not process a transfer when more than one active order matches", asyn
   assert.equal(db.cursor.last_processed_height, "101");
 });
 
+test("keeps the cursor unchanged when the independent TxHash verifier rejects a block candidate", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  await assert.rejects(() => scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch()
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => new Response(JSON.stringify({
+      error: "me_testnet_endpoint_rejected_request"
+    }), { status: 422 })
+  }), /candidate_verification_retry:me_testnet_endpoint_rejected_request/);
+  assert.equal(db.cursor.last_processed_height, "100");
+});
+
 test("keeps the cursor unchanged if block results do not align with block transactions", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
