@@ -56,6 +56,98 @@ async function readJson(fetchImpl, url, endpoint) {
   }
 }
 
+function readVarint(bytes, state) {
+  let value = 0n;
+  let shift = 0n;
+  for (let i = 0; i < 10; i++) {
+    if (state.offset >= bytes.length) throw new Error("me_testnet_rpc_tx_malformed");
+    const byte = bytes[state.offset++];
+    value |= BigInt(byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return value;
+    shift += 7n;
+  }
+  throw new Error("me_testnet_rpc_tx_malformed");
+}
+
+function readProtoFields(bytes) {
+  const fields = [];
+  const state = { offset: 0 };
+  while (state.offset < bytes.length) {
+    const key = readVarint(bytes, state);
+    const fieldNumber = Number(key >> 3n);
+    const wireType = Number(key & 7n);
+    if (!fieldNumber) throw new Error("me_testnet_rpc_tx_malformed");
+    if (wireType === 0) {
+      fields.push({ fieldNumber, wireType, value: readVarint(bytes, state) });
+    } else if (wireType === 2) {
+      const lengthBig = readVarint(bytes, state);
+      if (lengthBig > BigInt(bytes.length - state.offset)) throw new Error("me_testnet_rpc_tx_malformed");
+      const length = Number(lengthBig);
+      fields.push({ fieldNumber, wireType, value: bytes.subarray(state.offset, state.offset + length) });
+      state.offset += length;
+    } else if (wireType === 1 || wireType === 5) {
+      const length = wireType === 1 ? 8 : 4;
+      if (state.offset + length > bytes.length) throw new Error("me_testnet_rpc_tx_malformed");
+      state.offset += length;
+    } else {
+      throw new Error("me_testnet_rpc_tx_malformed");
+    }
+  }
+  return fields;
+}
+
+function oneBytes(fields, fieldNumber, required = true) {
+  const matches = fields.filter((field) => field.fieldNumber === fieldNumber && field.wireType === 2);
+  if (matches.length > 1 || (required && matches.length !== 1)) throw new Error("me_testnet_rpc_tx_malformed");
+  return matches[0]?.value;
+}
+
+function decodeProtoString(bytes) {
+  if (!bytes) return "";
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { throw new Error("me_testnet_rpc_tx_malformed"); }
+}
+
+function decodeBase64Bytes(value) {
+  if (typeof value !== "string" || !value || value.length > 100000) {
+    throw new Error("me_testnet_rpc_tx_malformed");
+  }
+  let binary;
+  try { binary = atob(value); }
+  catch { throw new Error("me_testnet_rpc_tx_malformed"); }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function decodeRpcBankSend(base64Tx) {
+  const txFields = readProtoFields(decodeBase64Bytes(base64Tx));
+  const bodyBytes = oneBytes(txFields, 1);
+  const bodyFields = readProtoFields(bodyBytes);
+  const messageBytes = bodyFields
+    .filter((field) => field.fieldNumber === 1 && field.wireType === 2)
+    .map((field) => field.value);
+  if (messageBytes.length !== 1) throw new Error("me_testnet_transaction_message_shape_invalid");
+
+  const anyFields = readProtoFields(messageBytes[0]);
+  const typeUrl = decodeProtoString(oneBytes(anyFields, 1));
+  if (!typeUrl.endsWith("/cosmos.bank.v1beta1.MsgSend")) {
+    throw new Error("me_testnet_transaction_not_bank_send");
+  }
+  const valueBytes = oneBytes(anyFields, 2);
+  const sendFields = readProtoFields(valueBytes);
+  const sender = decodeProtoString(oneBytes(sendFields, 1));
+  const recipient = decodeProtoString(oneBytes(sendFields, 2));
+  const coinBytes = sendFields
+    .filter((field) => field.fieldNumber === 3 && field.wireType === 2)
+    .map((field) => field.value);
+  if (coinBytes.length !== 1) throw new Error("me_testnet_amount_or_denom_mismatch");
+  const coinFields = readProtoFields(coinBytes[0]);
+  const denom = decodeProtoString(oneBytes(coinFields, 1));
+  const amount = decodeProtoString(oneBytes(coinFields, 2));
+  return { sender, recipient, denom, amount };
+}
+
 /**
  * Verify one ME Hub Testnet MsgSend using only read-only public queries.
  * The expected sender, recipient and amount must come from a trusted server-side
@@ -83,22 +175,27 @@ export async function verifyMeTestnetBankSend({
   }
 
   const normalizedHash = txHash.toUpperCase();
-  // Use the published Tendermint RPC /status endpoint for chain identity and
-  // latest height. The REST /blocks/latest route is Cloudflare-blocked from
-  // Workers in this environment, while RPC /status is independently exposed.
+  // Use HTTPS Tendermint RPC for both chain status and transaction bytes.
+  // The REST LCD endpoint is currently rejecting Worker requests; RPC /tx is
+  // independently readable and its protobuf payload is decoded and validated locally.
   const statusData = await readJson(
     fetchImpl,
     ME_TESTNET_RPC_URL + "/status",
     "rpc_status"
   );
-  const txData = await readJson(
+  const rpcTxData = await readJson(
     fetchImpl,
-    ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
-    "rest_tx"
+    ME_TESTNET_RPC_URL + "/tx?hash=0x" + encodeURIComponent(normalizedHash) + "&prove=false",
+    "rpc_tx"
   );
-
-  const txResponse = txData?.tx_response;
-  const messages = txData?.tx?.body?.messages;
+  const rpcResult = rpcTxData?.result;
+  const txResponse = rpcResult ? {
+    txhash: rpcResult.hash,
+    height: rpcResult.height,
+    code: rpcResult.tx_result?.code
+  } : null;
+  const decodedMessage = decodeRpcBankSend(rpcResult?.tx);
+  const messages = [decodedMessage];
   const network = statusData?.result?.node_info?.network;
   const latestHeightText = statusData?.result?.sync_info?.latest_block_height;
 
