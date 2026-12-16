@@ -160,7 +160,7 @@ test("retries payout-intent delivery for an already verified MEC deposit", async
   const result = await scanMeTestnetBlocks({
     DB: db,
     ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
-    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+    ME_TESTNET_FETCH: mockFetch({ txs: [], codes: [] })
   }, {
     now: () => "t1",
     verifyDeposit: async (request, orderId) => {
@@ -191,7 +191,7 @@ test("does not stall new block scanning when pending intent delivery is temporar
   const result = await scanMeTestnetBlocks({
     DB: db,
     ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
-    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+    ME_TESTNET_FETCH: mockFetch({ txs: [], codes: [] })
   }, {
     now: () => "t1",
     verifyDeposit: async () => new Response(JSON.stringify({ error: "temporary_service_failure" }), { status: 503 })
@@ -215,7 +215,7 @@ test("retains a pending delivery for retry without rebinding its TxHash", async 
   const result = await scanMeTestnetBlocks({
     DB: db,
     ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
-    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+    ME_TESTNET_FETCH: mockFetch({ txs: [], codes: [] })
   }, {
     now: () => "t1",
     verifyDeposit: async (request) => {
