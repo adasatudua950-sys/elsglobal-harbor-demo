@@ -3063,7 +3063,7 @@ function updateSummary() {
     const mecInputEl = document.getElementById("swapMecAmountInput");
     const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
     const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 10;
+    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 1;
     if (!isBuy) syncMecPresetButtons(rawMecVal);
     updateStablecoinDestHint();
 
