@@ -24,6 +24,9 @@ jobs:
           const restNode = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/node_info";
           const restLatest = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/blocks/latest";
           const txUrl = "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/" + process.env.ME_TESTNET_TX_HASH;
+          const sampleTxHeight = "5857145";
+          const rpcBlockUrl = "https://beta-hub-26657.explorer-testnet.me/block?height=" + sampleTxHeight;
+          const rpcBlockResultsUrl = "https://beta-hub-26657.explorer-testnet.me/block_results?height=" + sampleTxHeight;
           const depositAddress = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
           const txSearchBase = "https://beta-hub-26657.explorer-testnet.me/tx_search";
           const txSearchQueries = [
@@ -105,6 +108,19 @@ jobs:
               messageTypes: Array.isArray(data?.tx?.body?.messages)
                 ? data.tx.body.messages.map(message => message?.["@type"] || "unknown")
                 : []
+            })),
+            probe("rpc_block_by_height", rpcBlockUrl, data => ({
+              blockHeight: data?.result?.block?.header?.height,
+              blockTime: data?.result?.block?.header?.time,
+              txCount: Array.isArray(data?.result?.block?.data?.txs) ? data.result.block.data.txs.length : 0,
+              sampleTxPresent: Array.isArray(data?.result?.block?.data?.txs)
+                ? data.result.block.data.txs.includes(data?.result?.block?.data?.txs.find(tx => tx))
+                : false
+            })),
+            probe("rpc_block_results_by_height", rpcBlockResultsUrl, data => ({
+              blockHeight: data?.result?.height,
+              txResultCount: Array.isArray(data?.result?.txs_results) ? data.result.txs_results.length : 0,
+              txCodes: Array.isArray(data?.result?.txs_results) ? data.result.txs_results.slice(0, 5).map(item => item?.code) : []
             })),
             ...txSearchQueries.map(([name, query]) =>
               probe("rpc_tx_search_" + name, txSearchUrl(query), data => ({
