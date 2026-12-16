@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Interface, keccak256 } from "ethers";
+import { Interface, Transaction, keccak256 } from "ethers";
 import worker from "../src/testnet/index.js";
 import { signMecPayoutIntent } from "../src/testnet/mec-payout-auth.js";
 
@@ -17,7 +17,8 @@ const tokenInterface = new Interface([
   "function symbol() view returns (string)",
   "function decimals() view returns (uint8)",
   "function balanceOf(address) view returns (uint256)",
-  "function transfer(address to, uint256 value) returns (bool)"
+  "function transfer(address to, uint256 value) returns (bool)",
+  "event Transfer(address indexed from, address indexed to, uint256 value)"
 ]);
 
 function fakeDb() {
@@ -33,7 +34,18 @@ function fakeDb() {
     source_tx_hash: sourceTxHash, recipient, amount_base_units: amountBaseUnits
   };
   return {
-    nonces, payoutRows,
+    nonces, payoutRows, order, intent,
+    async batch(statements) {
+      for (const statement of statements) {
+        const values = statement.values;
+        if (statement.sql.includes("UPDATE me_testnet_payout_intents")) {
+          Object.assign(intent, { status: "CONFIRMED", payout_request_id: values[0], bsc_tx_hash: values[1], confirmed_at: values[2], updated_at: values[3] });
+        } else if (statement.sql.includes("UPDATE me_testnet_orders")) {
+          Object.assign(order, { payout_intent_status: "CONFIRMED", payout_request_id: values[0], payout_tx_hash: values[1], payout_confirmed_at: values[2], updated_at: values[3] });
+        } else throw new Error("unexpected batch SQL: " + statement.sql);
+      }
+      return [];
+    },
     prepare(sql) {
       return {
         async first() {
@@ -42,9 +54,12 @@ function fakeDb() {
         },
         bind(...values) {
         return {
+          sql, values,
           async first() {
             if (sql.includes("SELECT request_id, recipient, amount_base_units")) return payoutRows.get(values[0]) || null;
             if (sql.includes("SELECT request_id, status FROM testnet_payout_requests")) return null;
+            if (sql.includes("SELECT status, payout_intent_status")) return { status: order.status, payout_intent_status: order.payout_intent_status, payout_request_id: order.payout_request_id, payout_tx_hash: order.payout_tx_hash };
+            if (sql.includes("SELECT status, payout_request_id, bsc_tx_hash")) return { status: intent.status, payout_request_id: intent.payout_request_id, bsc_tx_hash: intent.bsc_tx_hash };
             if (sql.includes("FROM me_testnet_orders")) return order;
             if (sql.includes("FROM me_testnet_payout_intents")) return intent;
             if (sql.includes("FROM me_testnet_order_cancellations")) return null;
@@ -102,6 +117,22 @@ function fakeProvider(db) {
     },
     async getBalance() { return 1000000000000000000n; },
     async getTransactionCount() { return 7; },
+    async getTransactionReceipt(hash) {
+      const row = db.payoutRows.get(requestId);
+      if (!row || row.tx_hash !== hash) return null;
+      const blockHash = "0x" + "a".repeat(64);
+      const event = tokenInterface.encodeEventLog(tokenInterface.getEvent("Transfer"), [signerAddress, recipient, BigInt(amountBaseUnits)]);
+      return { hash: row.tx_hash, to: tokenAddress, from: signerAddress, blockNumber: 100, blockHash, status: 1,
+        logs: [{ address: tokenAddress, topics: event.topics, data: event.data, transactionHash: row.tx_hash, blockHash, blockNumber: 100 }] };
+    },
+    async getTransaction(hash) {
+      const row = db.payoutRows.get(requestId);
+      if (!row || row.tx_hash !== hash) return null;
+      const tx = Transaction.from(row.raw_signed_tx);
+      return { hash: row.tx_hash, to: tx.to, from: tx.from, data: tx.data, value: tx.value };
+    },
+    async getBlock() { return { hash: "0x" + "a".repeat(64) }; },
+    async getBlockNumber() { return 102; },
     async getFeeData() { return { gasPrice: 1n }; },
     async estimateGas() { return 50000n; },
     async broadcastTransaction(raw) {
@@ -161,4 +192,42 @@ test("Worker automatic endpoint signs and persists once before mocked broadcast;
   assert.equal(retryResult.payoutTxHash, firstResult.payoutTxHash);
   assert.equal(provider.broadcasts, 1, "idempotent retry must not broadcast a second transaction");
   assert.equal(DB.payoutRows.size, 1);
+});
+
+
+test("confirmed receipt reconciliation marks the payout and synchronizes the ME order only after three confirmations", async () => {
+  const DB = fakeDb();
+  const provider = fakeProvider(DB);
+  const adminToken = "test-admin-token-for-auto-payout-reconcile-123456";
+  const env = {
+    DB, TESTNET_PROVIDER: provider,
+    TESTNET_PAYOUT_ENABLED: "true", TESTNET_AUTO_PAYOUT_ENABLED: "true",
+    ME_TESTNET_PAYOUT_HMAC_SECRET: secret,
+    TESTNET_PAYOUT_PRIVATE_KEY: signerKey,
+    TESTNET_ADMIN_TOKEN: adminToken,
+    TESTNET_RPC_URL: "https://rpc.invalid",
+    TESTNET_CHAIN_ID: "97", TESTNET_TOKEN_ADDRESS: tokenAddress,
+    TESTNET_TOKEN_SYMBOL: "USDT", TESTNET_TOKEN_DECIMALS: "18",
+    TESTNET_MAX_PAYOUT_AMOUNT: "100"
+  };
+
+  const triggerResponse = await worker.fetch(await trigger("3".repeat(32)), env);
+  assert.equal(triggerResponse.status, 202);
+  assert.equal(provider.broadcasts, 1);
+
+  const reconcileResponse = await worker.fetch(new Request(
+    "https://worker.test/admin/testnet/payout/" + requestId + "/reconcile",
+    { method: "POST", headers: { authorization: "Bearer " + adminToken } }
+  ), env);
+  const result = await reconcileResponse.json();
+  assert.equal(reconcileResponse.status, 200);
+  assert.equal(result.status, "CONFIRMED");
+  assert.equal(result.meOrderSync.synced, true);
+  assert.equal(result.meOrderSync.status, "SELESAI");
+  assert.equal(DB.payoutRows.get(requestId).status, "CONFIRMED");
+  assert.equal(DB.intent.status, "CONFIRMED");
+  assert.equal(DB.intent.bsc_tx_hash, DB.payoutRows.get(requestId).tx_hash);
+  assert.equal(DB.order.payout_intent_status, "CONFIRMED");
+  assert.equal(DB.order.payout_tx_hash, DB.payoutRows.get(requestId).tx_hash);
+  assert.equal(provider.broadcasts, 1, "receipt reconciliation must remain read-only and never broadcast again");
 });
