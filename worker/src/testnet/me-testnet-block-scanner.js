@@ -2,6 +2,7 @@ import { decodeMeBlockTransaction, hashMeBlockTransaction } from "../me-block-de
 
 const CHAIN_ID = "mechain_400-1";
 const MAX_BLOCKS_PER_RUN = 20;
+const MAX_OPEN_ORDERS = 500;
 const INITIAL_BACKFILL_BLOCKS = 100;
 const POSITIVE_HEIGHT = /^[1-9][0-9]*$/;
 
@@ -142,9 +143,10 @@ export async function scanMeTestnetBlocks(env, {
   const stop = latest < cursor + BigInt(maxBlocks) ? latest : cursor + BigInt(maxBlocks);
 
   const ordersResult = await env.DB.prepare(
-    "SELECT * FROM me_testnet_orders WHERE status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT 20"
-  ).bind("2026-12-16T10:09:15.000Z", depositAddress).all();
+    "SELECT * FROM me_testnet_orders WHERE status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
+  ).bind("2026-12-16T10:09:15.000Z", depositAddress, MAX_OPEN_ORDERS + 1).all();
   const orders = Array.isArray(ordersResult?.results) ? ordersResult.results : [];
+  if (orders.length > MAX_OPEN_ORDERS) throw new Error("me_testnet_too_many_open_orders_to_scan_safely");
   let processedBlocks = 0;
   let candidateCount = 0;
   let verifiedCount = 0;
