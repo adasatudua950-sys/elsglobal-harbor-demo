@@ -1,7 +1,7 @@
 import { Contract, Interface, JsonRpcProvider, Transaction, Wallet, formatUnits, getAddress, isAddress, keccak256, parseUnits } from "ethers";
 import { parseAmountWithinLimit, validPayoutRequestId } from "./validation.js";
 import { isValidMeBech32Address } from "../me-address.js";
-import { verifyMeTestnetBankSend } from "./me-testnet-verifier.js";
+import { verifyMeTestnetBankSend, ME_TESTNET_DENOM } from "./me-testnet-verifier.js";
 import { verifyMecPayoutIntentSignature } from "./mec-payout-auth.js";
 
 const CHAIN_ID = 97n;
