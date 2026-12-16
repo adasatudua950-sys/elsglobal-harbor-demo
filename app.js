@@ -2576,11 +2576,14 @@ function renderPublicTestnetQuote(result) {
 
 function restorePublicTestnetSwapOrder() {
   try {
-    const raw = window.sessionStorage.getItem("elsglobal_testnet_public_order_v1");
+    const storageKey = "elsglobal_testnet_public_order_v1";
+    // localStorage survives tab/browser restarts; sessionStorage is a migration fallback.
+    const raw = window.localStorage.getItem(storageKey) || window.sessionStorage.getItem(storageKey);
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved.orderId !== "string") return;
     activePublicTestnetOrder = saved;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
     renderPublicTestnetQuote(saved);
     refreshPublicTestnetSwapStatus();
   } catch {}
@@ -2644,9 +2647,9 @@ async function createPublicTestnetSwapOrder() {
             if (statusResult.payoutTransferStatus) detail += "\nStatus transfer USDT: " + statusResult.payoutTransferStatus;
             if (statusResult.payoutTxHash) detail += "\nTxHash USDT: " + statusResult.payoutTxHash;
             if (statusResult.status === "SELESAI" || statusResult.status === "CANCELLED") {
-              activePublicTestnetOrder = null;
-              try { window.sessionStorage.removeItem("elsglobal_testnet_public_order_v1"); } catch {}
-              detail += "\nPesanan lama sudah " + statusResult.status + ". Tidak perlu mengirim MEC lagi. Silakan buat quote baru hanya jika ingin memulai pesanan berikutnya.";
+              activePublicTestnetOrder = { orderId: result.activeOrderId, ...statusResult };
+              try { window.localStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder)); } catch {}
+              detail += "\nPesanan lama sudah " + statusResult.status + ". Tidak perlu mengirim MEC lagi.";
             } else if (statusResult.status === "AWAITING_MEC" && !statusResult.sourceTxHash) {
               detail += "\nPesanan ini belum mencatat TxHash MEC. Jangan kirim MEC baru; perlu pemeriksaan admin sebelum pesanan dibatalkan.";
             } else {
@@ -2664,7 +2667,10 @@ async function createPublicTestnetSwapOrder() {
       throw new Error(result.error || ("HTTP " + response.status));
     }
     activePublicTestnetOrder = result;
-    try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result)); } catch {}
+    try {
+      window.localStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result));
+      window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result));
+    } catch {}
     publicTestnetIdempotencyKey = "";
     renderPublicTestnetQuote(result);
     setPublicTestnetStatus("Quote berhasil dibuat dan dikunci. Silakan kirim tepat " + result.totalMecToSend + " MEC dari alamat pengirim yang didaftarkan. Pengiriman USDT belum dilakukan pada tahap ini.");
@@ -2734,6 +2740,7 @@ async function refreshPublicTestnetSwapStatus() {
     // Keep the last terminal Testnet order in this browser session so users can
     // still see/refresh its receipt after a page reload. A new order replaces it.
     try {
+      window.localStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder));
       window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder));
     } catch {}
     const payout = result.payoutIntentStatus || "BELUM ADA";
