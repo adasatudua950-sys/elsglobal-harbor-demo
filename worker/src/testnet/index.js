@@ -94,7 +94,9 @@ function validateSignerEnv(env) {
   }
 }
 function providerFor(env) {
-  return new JsonRpcProvider(env.TESTNET_RPC_URL);
+  // Optional injected provider is used only by isolated tests; production Worker
+  // environments do not define this property and always use the configured RPC.
+  return env.TESTNET_PROVIDER || new JsonRpcProvider(env.TESTNET_RPC_URL);
 }
 function rpcErrorText(error) {
   return [
