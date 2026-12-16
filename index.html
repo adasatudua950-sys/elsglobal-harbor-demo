@@ -449,6 +449,7 @@
                   <label id="testnetSwapRecipientLabel" for="testnetSwapRecipient">Alamat penerima USDT (BSC Testnet)</label>
                   <input id="testnetSwapRecipient" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
                   <button type="button" id="btnCreateTestnetSwapOrder" class="btn-primary" onclick="createPublicTestnetSwapOrder()">Buat Quote &amp; Pesanan Testnet</button>
+                  <div id="testnetSwapStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-line;"></div>
                   <div id="testnetSwapQuote" class="jalur2-merchant-box" style="display:none;margin-top:12px;" aria-live="polite">
                     <strong>Quote terkunci</strong>
                     <div id="testnetSwapQuoteDetails" style="margin-top:8px;white-space:pre-line;"></div>
@@ -464,7 +465,6 @@
                       <button type="button" id="btnVerifyTestnetSwapDeposit" class="btn-primary" onclick="verifyPublicTestnetSwapDeposit()">Verifikasi Deposit MEC</button>
                       <button type="button" id="btnRefreshTestnetSwapStatus" class="btn-copy" onclick="refreshPublicTestnetSwapStatus()">Cek Status</button>
                     </div>
-                    <div id="testnetSwapStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-line;"></div>
                   </div>
                 </section>
                 <div id="jalur2MetaGrid" class="testnet-meta-grid">
