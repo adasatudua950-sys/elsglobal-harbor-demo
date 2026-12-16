@@ -1,3 +1,5 @@
+# MAINNET / primary MEC Worker configuration only.
+# Do not use this file for ME Testnet → BSC Testnet deployment.
 name = "elsglobal-mec-usdt-worker"
 main = "src/index.js"
 compatibility_date = "2026-12-09"
