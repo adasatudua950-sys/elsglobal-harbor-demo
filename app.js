@@ -1248,7 +1248,7 @@ function updateManualExchangeUi() {
   if (hashInput) hashInput.placeholder = isBuy
     ? (currentLang === "en" ? "Paste USDT BEP-20 transaction hash" : "Tempel Tx Hash pembayaran USDT BEP-20")
     : (currentLang === "en" ? "Paste MEC ME Network transaction hash" : "Tempel Tx Hash pembayaran MEC ME Network");
-  if (watcher) watcher.style.display = "none";
+  if (watcher) watcher.style.display = isStablecoinMode ? "none" : "";
   if (payBtn) payBtn.textContent = currentLang === "en" ? "Submit Manual Exchange Order" : "Kirim Pesanan Exchange Manual";
   if (typeof updateMerchantQrImage === "function") updateMerchantQrImage(payAddress);
 }
@@ -3050,14 +3050,14 @@ function updateSummary() {
     toggleRow("rowSumMecIdr", false);
     toggleRow("rowSumSwapNetwork", true);
     toggleRow("rowSumToken", true);
-    toggleRow("rowSumNetworkFee", !isBuy);
-    toggleRow("rowSumTotalMec", !isBuy);
+    toggleRow("rowSumNetworkFee", false);
+    toggleRow("rowSumTotalMec", false);
     toggleRow("rowSumNetStablecoin", true);
 
     safeSetText("sumProduct", isBuy ? "Beli MEC dengan USDT" : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
     safeSetText("sumSwapNetwork", isBuy ? "USDT BEP-20 (BSC) → MEC ME Network" : (netName === "BEP-20 (BSC)" ? t("swapOptBep20") : netName));
-    safeSetText("lblSumToken", isBuy ? (currentLang === "en" ? "USDT to pay:" : "USDT dibayarkan:") : (currentLang === "en" ? "MEC base amount:" : "Jumlah dasar MEC:"));
-    safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} USDT` : `${sellCalc.swapMecQty} ${sym}`);
+    safeSetText("lblSumToken", isBuy ? (currentLang === "en" ? "USDT to pay:" : "USDT dibayarkan:") : (currentLang === "en" ? "MEC to pay:" : "MEC yang dikirim:"));
+    safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} USDT` : `${sellCalc.mecQty} ${sym}`);
     safeSetText("sumNetworkFee", `${sellCalc.networkFeeMec} ${sym}`);
     safeSetText("sumTotalMec", `${sellCalc.mecQty} ${sym}`);
     safeSetText("lblSumNetStablecoin", isBuy ? (currentLang === "en" ? "MEC received:" : "MEC diterima:") : (currentLang === "en" ? "Stablecoin received:" : "Stablecoin diterima:"));
@@ -3099,7 +3099,9 @@ function updateSummary() {
     "qrAmountLabel",
     isDefaultSampleItem
       ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
-      : `${finalMecToSend} ${sym}`
+      : (isStablecoinMode && selectedStablecoinDirection === "buy"
+          ? `${(Number(document.getElementById("buyUsdtAmountInput")?.value) || 0).toFixed(4)} USDT`
+          : `${finalMecToSend} ${sym}`)
   );
 
   // Exchange manual menampilkan alamat pembayaran sesuai arah transaksi.
@@ -3893,8 +3895,7 @@ async function processManualExchangeOrder() {
   }
 
   const duplicate = getOrderHistoryList().some(item =>
-    item && item.flowMode === "manual_exchange" &&
-    canonicalHashForStorage(item.txHash) === txHash
+    item && canonicalHashForStorage(item.txHash) === txHash
   );
   if (duplicate) {
     showElsAlert(
