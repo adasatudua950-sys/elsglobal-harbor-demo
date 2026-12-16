@@ -2774,3 +2774,10 @@ a.menu-card:focus-visible {
   padding: 10px;
   border-radius: 13px;
 }
+
+
+/* Hide internal MEC fee breakdown from the swap UI; calculations remain active in app.js. */
+#rowSumNetworkFee,
+#rowSumTotalMec {
+  display: none !important;
+}
