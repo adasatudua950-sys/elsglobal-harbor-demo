@@ -2659,9 +2659,38 @@ async function createPublicTestnetSwapOrder() {
       cache: "no-store"
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
+    if (!response.ok) {
+      if (result.error === "sender_has_active_me_testnet_order" && result.activeOrderId) {
+        let detail = "Pesanan aktif masih tercatat di gateway. Order ID: " + result.activeOrderId;
+        try {
+          const statusResponse = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(result.activeOrderId), {
+            method: "GET",
+            cache: "no-store"
+          });
+          const statusResult = await statusResponse.json().catch(() => ({}));
+          if (statusResponse.ok) {
+            detail += "\\nStatus pesanan: " + (statusResult.status || "UNKNOWN");
+            detail += "\\nStatus instruksi USDT: " + (statusResult.payoutIntentStatus || "BELUM ADA");
+            if (statusResult.sourceTxHash) detail += "\\nTxHash MEC tercatat: " + statusResult.sourceTxHash;
+            if (statusResult.payoutTransferStatus) detail += "\\nStatus transfer USDT: " + statusResult.payoutTransferStatus;
+            if (statusResult.payoutTxHash) detail += "\\nTxHash USDT: " + statusResult.payoutTxHash;
+            if (statusResult.status === "AWAITING_MEC" && !statusResult.sourceTxHash) {
+              detail += "\\nPesanan ini belum mencatat TxHash MEC. Jangan kirim MEC baru; perlu pemeriksaan admin sebelum pesanan dibatalkan.";
+            } else {
+              detail += "\\nJangan membuat pesanan atau mengirim MEC kedua. Pesanan ini perlu ditelusuri sampai selesai.";
+            }
+          } else {
+            detail += "\\nStatus detail belum dapat dibaca: " + (statusResult.error || ("HTTP " + statusResponse.status));
+          }
+        } catch {
+          detail += "\\nStatus detail gagal dimuat. Simpan Order ID ini untuk penelusuran.";
+        }
+        setPublicTestnetStatus(detail, true);
+        return;
+      }
+      throw new Error(result.error || ("HTTP " + response.status));
+    }
     activePublicTestnetOrder = result;
-    void reportPublicTestnetOrderToSheets(result);
     try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(result)); } catch {}
     publicTestnetIdempotencyKey = "";
     renderPublicTestnetQuote(result);
@@ -2697,7 +2726,6 @@ async function verifyPublicTestnetSwapDeposit() {
     });
     const result = await response.json().catch(() => ({}));
     if (result.status) activePublicTestnetOrder.status = result.status;
-    void reportPublicTestnetOrderToSheets({ ...activePublicTestnetOrder, ...result, sourceTxHash: result.sourceTxHash || txHash });
     if (!response.ok && response.status !== 202) {
       throw new Error(result.error || ("HTTP " + response.status));
     }
@@ -2729,7 +2757,6 @@ async function refreshPublicTestnetSwapStatus() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
     activePublicTestnetOrder.status = result.status;
-    void reportPublicTestnetOrderToSheets(result);
     const payout = result.payoutIntentStatus || "BELUM ADA";
     let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
     if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
