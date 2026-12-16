@@ -195,7 +195,7 @@ export async function scanMeTestnetBlocks(env, {
         order.expected_sender === message.fromAddress &&
         String(order.expected_mec_base_units) === amount &&
         Number.isFinite(Date.parse(order.created_at || "")) &&
-        blockTime >= Date.parse(order.created_at)
+        blockTime > Date.parse(order.created_at)
       );
       if (matchingOrders.length !== 1) continue;
       const order = matchingOrders[0];
