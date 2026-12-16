@@ -37,3 +37,5 @@ ME_TESTNET_DEPOSIT_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0"
 [[services]]
 binding = "BSC_TESTNET_PAYOUT"
 service = "elsglobal-bsc-testnet-payout"
+
+# Deployment trigger: 2026-12-16
