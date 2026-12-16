@@ -1603,20 +1603,16 @@ function setJalur2Network(netMode) {
   renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked));
 }
 
-function setPaymentMethod(method) {
-  activePaymentMethod = method === "web3" ? "web3" : "mepass";
-  const isMepass = activePaymentMethod === "mepass";
-  document.getElementById("tabMepass").classList.toggle("active", isMepass);
-  document.getElementById("tabWeb3").classList.toggle("active", !isMepass);
-  document.getElementById("mepassQrPanel").style.display = isMepass ? "block" : "none";
-  document.getElementById("jalur2Panel").style.display = !isMepass ? "block" : "none";
-  if (isMepass) {
-    document.getElementById("payBtn").textContent = t("payBtnDefault");
-    startIncomingMecWatcher();
-  } else {
-    stopIncomingMecWatcher();
-    setJalur2Network(activeJalur2Network);
-  }
+function setPaymentMethod() {
+  // Halaman hanya menyediakan pembayaran ME Pass / Mainnet.
+  activePaymentMethod = "mepass";
+  const tabMepass = document.getElementById("tabMepass");
+  const mepassPanel = document.getElementById("mepassQrPanel");
+  const payButton = document.getElementById("payBtn");
+  if (tabMepass) tabMepass.classList.add("active");
+  if (mepassPanel) mepassPanel.style.display = "block";
+  if (payButton) payButton.textContent = t("payBtnDefault");
+  startIncomingMecWatcher();
 }
 
 function normalizeTxHashInput(rawHash) {
