@@ -20,8 +20,6 @@ TESTNET_MAX_PAYOUT_AMOUNT = "100"
 # Safety default: keep signing and broadcast disabled until separately approved.
 TESTNET_PAYOUT_ENABLED = "false"
 TESTNET_AUTO_PAYOUT_ENABLED = "false"
-# One-time, exact-order allowlist. Remove after the approved Testnet payout is reconciled.
-TESTNET_SINGLE_ORDER_PAYOUT_ID = "ME-TN-3fcfdd7f73132a49000316c42cc2a296"
 
 # Set TESTNET_ADMIN_TOKEN and TESTNET_PAYOUT_PRIVATE_KEY as Worker secrets.
 # ME_TESTNET_PAYOUT_HMAC_SECRET and ME_TESTNET_DEPOSIT_ADDRESS are configured
