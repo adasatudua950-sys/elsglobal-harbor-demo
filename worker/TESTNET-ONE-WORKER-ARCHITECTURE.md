@@ -32,8 +32,12 @@ the user explicitly approves cleanup.
 3. The Worker scans ME Testnet blocks every minute. It matches sender,
    recipient, amount, denomination, creation time, successful execution,
    unique transaction hash, and order state.
-4. The Worker independently verifies the candidate transaction before
-   changing the order or queuing a BSC Testnet intent.
+4. The Worker validates the block header, transaction bytes, matching
+   `block_results` success code, exact single MsgSend, sender, recipient,
+   denomination, amount, and three-confirmation depth. It persists that
+   order-bound evidence before queuing a BSC Testnet intent. The in-process
+   payout module validates the persisted evidence instead of making a second
+   upstream `/tx` lookup.
 5. The website polls the order status every 15 seconds. Customers do not enter
    a TxHash and do not run GitHub Actions.
 6. Payout signing and broadcast remain disabled. A queued intent is not a
@@ -70,6 +74,15 @@ private key or enable signing/broadcast as part of this architecture change.
   need GitHub access.
 - Cloudflare Pages remains the frontend host for `elsglobal.my.id`.
 - Do not modify `elsglobal.asia`; it is the separate PPOB site.
+
+## Live read-only diagnostic
+
+The CI diagnostic has successfully reached ME Testnet RPC `/status`,
+`/block`, and `/block_results`, verified the chain ID and block height, and
+confirmed that transaction results align with the block transaction list. The
+sample block contained no successful MsgSend candidate, so this is evidence
+that the scanner's read endpoints are reachable—not proof that a real customer
+deposit has been detected automatically.
 
 ## Acceptance criteria before calling this production-ready
 
