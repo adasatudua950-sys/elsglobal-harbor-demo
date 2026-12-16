@@ -985,6 +985,7 @@ async function executeAutoPayoutIntent(request, env) {
     sameRecipient = getAddress(order.payout_recipient) === getAddress(intent.recipient);
   } catch {}
   if (order.status !== "PAYOUT_QUEUED" || order.payout_intent_status !== "QUEUED" ||
+      intent.status !== "QUEUED" ||
       order.source_network_id !== "mechain_400-1" ||
       intent.source_network_id !== "mechain_400-1" ||
       order.source_tx_hash?.toUpperCase() !== intent.source_tx_hash?.toUpperCase() ||
