@@ -156,7 +156,6 @@ const I18N = {
     utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
     paymentMethodLabel: "Pilih Jaringan Transaksi",
     tabMepass: "Mainnet",
-    tabWeb3: "ME Hub Testnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Kirim tepat",
     qrSendSuffix: "ke alamat merchant ElsGlobal — scan QR atau salin alamat.",
@@ -175,41 +174,9 @@ const I18N = {
     watcherSenderLabel: "Alamat Pengirim:",
     watcherHashLabel: "Tx Hash Terdeteksi:",
     watcherCheckNowBtn: "Refresh",
-    jalur2TestnetTitle: "Mode Pengujian ME Hub Testnet",
-    testnetSwapHeading: "Penukaran MEC Testnet → USDT Testnet",
-    testnetSwapAmountLabel: "Jumlah MEC yang ingin ditukar",
-    testnetSwapSenderLabel: "Alamat wallet pengirim MEC (ME Testnet)",
-    testnetSwapRecipientLabel: "Alamat penerima USDT (BSC Testnet)",
-    btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
-    jalur2TestnetDesc: "Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.",
-    testnetServiceFeeLabel: "Biaya layanan (MEC):",
-    testnetCreateBtn: "Buat Quote & Pesanan Testnet",
-    testnetCreating: "Sedang membuat quote...",
-    testnetVerifyBtn: "Verifikasi Deposit MEC",
-    testnetVerifying: "Sedang memverifikasi deposit...",
-    testnetRefreshBtn: "Cek Status",
-    testnetRefreshing: "Memperbarui status...",
-    jalur2MetaChainId: "Chain ID",
-    jalur2MetaRpc: "RPC Endpoint",
-    jalur2MetaRest: "REST API",
-    btnTestnetSim: "Buat Tx Hash Simulasi Testnet",
-    faucetLink: "Faucet Testnet",
-    explorerTestnetLink: "Explorer Testnet",
-    jalur2FaucetLabel: "Alamat Deposit MEC Testnet ElsGlobal",
-    jalur2FaucetHint: "Ini alamat deposit ElsGlobal, bukan alamat faucet. Ambil MEC dari Faucet resmi, lalu kirim sesuai quote pesanan.",
-    jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
-    jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
-    jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
-    jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu klik refresh <strong>Tx Hash asli (64 hex)</strong> akan terdeteksi otomatis.",
-    jalur2MerchantLabel: "Alamat Merchant Mainnet",
-    jalur2MainnetChainId: "Mainnet Chain ID",
-    jalur2MainnetExplorer: "Block Explorer",
-    jalur2MainnetBridge: "Bridge Resmi",
-    jalur2MainnetHashPlaceholder: "Tempel Tx Hash Mainnet asli (64 karakter hex)",
     payBtnDefault: "Konfirmasi & Proses Transaksi",
     payBtnMainnet: "Konfirmasi & Proses Transaksi",
-    payBtnTestnet: "Konfirmasi & Proses Transaksi",
     historyHeading: "Riwayat Pesanan Terbaru",
     historyClear: "Bersihkan",
     historyEmpty: "Belum ada transaksi tercatat di sesi ini.",
@@ -266,7 +233,7 @@ const I18N = {
     statusProcessingShort: "Diproses",
     statusLocalShort: "Lokal",
     netParamsHeading: "Parameter Jaringan & Kurs",
-    netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
+    netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk layanan penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
     mecDailyIdrPrefix: "Harga MEC hari ini",
     usdIdrLabel: "Kurs USD–IDR (Auto Multi-API)",
     rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
@@ -278,11 +245,6 @@ const I18N = {
     linkMainnetPortal: "Portal Meta Earth",
     linkMainnetBridge: "Bridge MEC",
     mainnetCommunityLink: "Komunitas Meta Earth",
-    testnetGroupTitle: "Meta Earth Testnet (Simulasi)",
-    testnetRpcLabel: "RPC URL Testnet",
-    testnetChainIdLabel: "Chain ID Testnet",
-    testnetExplorerLabel: "Block Explorer Testnet",
-    testnetExplorerTitle: "Buka Block Explorer Testnet Meta Earth",
     symbolLabel: "Simbol Koin",
     securityHeading: "Keamanan & Verifikasi Transaksi",
     securityItems: [
@@ -311,12 +273,11 @@ const I18N = {
     modalContinueBtn: "Lanjutkan",
     modalFillHashBtn: "Isi Tx Hash",
     walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi (Opsional)",
-    walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jika Anda ingin alamat wallet terdeteksi otomatis. Di PC, ekstensi browser tetap bisa dipakai—atau Anda tetap bisa mengisi alamat secara manual di setiap transaksi, membuka halaman ini langsung lewat <strong>aplikasi Web3</strong>, maupun menggunakan jalur <strong>ME Pass QR / Internal</strong> dan <strong>Jalur 2 (Testnet)</strong>. Silakan baca <strong>halaman panduan</strong> (termasuk panduan koneksi dari browser berekstensi) untuk langkah lengkapnya.",
+    walletNotFoundBody: "Menghubungkan wallet bersifat <strong>opsional</strong> jika Anda ingin alamat wallet terdeteksi otomatis. Di PC, ekstensi browser tetap bisa dipakai—atau Anda dapat mengisi alamat secara manual. Silakan baca <strong>halaman panduan</strong> untuk langkah lengkapnya.",
     pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
     pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
     pasteJalur2Title: "Siap Tempel Tx Hash",
     pasteJalur2Body: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash</strong> di Jalur 2 lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
-    simHashTitle: "Tx Hash Simulasi Testnet Dibuat",
     simHashBodyPrefix: "Hash uji coba",
     simHashBodyMiddle: "telah diisikan ke kolom Tx Hash untuk kebutuhan perekaman tutorial di jaringan",
     simHashBodySuffix: ". Klik tombol konfirmasi di bawah untuk memproses.",
@@ -324,16 +285,13 @@ const I18N = {
     missingTargetBody: "Silakan pilih salah satu kategori produk pada menu di beranda terlebih dahulu untuk menentukan <strong>Nomor HP / ID Pelanggan PLN / Nomor E-Wallet</strong> tujuan.",
     missingHashTitle: "Tx Hash / ID Transfer Wajib Diisi",
     missingHashMainnet: "Silakan kirim MEC Mainnet ke alamat merchant lalu refresh atau tempel <strong>Tx Hash Mainnet (64 hex)</strong> sebelum konfirmasi.",
-    missingHashTestnet: "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
     invalidHashTitle: "Tx Hash Tidak Valid",
-    invalidHashMainnet: "Pada mode <strong>Mainnet (me-chain)</strong>, masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Mainnet. Hash simulasi Testnet tidak dapat dipakai di Mainnet.",
-    invalidHashTestnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
+    invalidHashMainnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Meta Earth Mainnet (me-chain).",
     verifyingHashBtn: "Memverifikasi Tx Hash...",
     sendingOrderBtn: "Mengirim Data Pesanan...",
-    verifyFailedTitle: "Verifikasi Tx Hash Testnet Gagal",
+    verifyFailedTitle: "Verifikasi Tx Hash Gagal",
     verifyErrFormat: "Tx Hash format harus berupa 64 karakter heksadesimal (atau Tx Hash simulasi resmi).",
-    verifyErrChainError: "Transaksi ditemukan di Testnet namun berstatus gagal/error di blockchain.",
-    verifyErrNotFound: "Tx Hash tidak ditemukan di jaringan ME Hub Testnet (mechain_400-1). Pastikan hash transaksi sudah terkirim & terkonfirmasi.",
+    verifyErrChainError: "Transaksi ditemukan di Mainnet namun berstatus gagal/error di blockchain.",
     verifyErrGeneric: "Tx Hash tidak valid pada jaringan Testnet."
   },
   en: {
@@ -446,7 +404,6 @@ const I18N = {
     utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
     paymentMethodLabel: "Select Transaction Network",
     tabMepass: "Mainnet",
-    tabWeb3: "ME Hub Testnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Send exact",
     qrSendSuffix: "to the ElsGlobal merchant address — scan the QR code or copy the address.",
@@ -465,41 +422,9 @@ const I18N = {
     watcherSenderLabel: "Sender Address:",
     watcherHashLabel: "Detected Tx Hash:",
     watcherCheckNowBtn: "Refresh",
-    jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
-    testnetSwapHeading: "ME Testnet MEC → USDT Testnet Swap",
-    testnetSwapAmountLabel: "Amount of MEC to swap",
-    testnetSwapSenderLabel: "MEC sender wallet address (ME Testnet)",
-    testnetSwapRecipientLabel: "USDT recipient address (BSC Testnet)",
-    btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
-    jalur2TestnetDesc: "Test the flow using faucet tokens only. The price is locked by the server when the order is created. The service fee is paid in MEC and added to the amount sent.",
-    testnetServiceFeeLabel: "Service fee (MEC):",
-    testnetCreateBtn: "Create Testnet Quote & Order",
-    testnetCreating: "Creating quote...",
-    testnetVerifyBtn: "Verify MEC Deposit",
-    testnetVerifying: "Verifying deposit...",
-    testnetRefreshBtn: "Check Status",
-    testnetRefreshing: "Refreshing status...",
-    jalur2MetaChainId: "Chain ID",
-    jalur2MetaRpc: "RPC Endpoint",
-    jalur2MetaRest: "REST API",
-    btnTestnetSim: "Generate Testnet Simulated Tx Hash",
-    faucetLink: "Testnet Faucet",
-    explorerTestnetLink: "Testnet Explorer",
-    jalur2FaucetLabel: "ElsGlobal ME Testnet Deposit Address",
-    jalur2FaucetHint: "This is the ElsGlobal deposit address, not a faucet. Claim MEC from the official faucet, then send the exact amount shown in your quote.",
-    jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
-    jalur2MainnetTitle: "Meta Earth Mainnet",
-    jalur2MainnetDescPrefix: "<strong>Mainnet (",
-    jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and click refresh. The valid <strong>Tx Hash (64 hex)</strong> will be detected automatically.",
-    jalur2MerchantLabel: "Mainnet Merchant Address",
-    jalur2MainnetChainId: "Mainnet Chain ID",
-    jalur2MainnetExplorer: "Block Explorer",
-    jalur2MainnetBridge: "Official Bridge",
-    jalur2MainnetHashPlaceholder: "Paste real Mainnet Tx Hash (64 hex characters)",
     payBtnDefault: "Confirm & Process Transaction",
     payBtnMainnet: "Confirm & Process Transaction",
-    payBtnTestnet: "Confirm & Process Transaction",
     historyHeading: "Recent Order History",
     historyClear: "Clear",
     historyEmpty: "No transactions recorded in this session yet.",
@@ -556,7 +481,7 @@ const I18N = {
     statusProcessingShort: "Processing",
     statusLocalShort: "Local",
     netParamsHeading: "Network Parameters & Rates",
-    netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> and <strong>Meta Earth Testnet (mechain_400-1)</strong> parameters for network transparency and <strong>MEC</strong> redemption flow. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
+    netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> parameters for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
     mecDailyIdrPrefix: "Today's MEC price",
     usdIdrLabel: "USD–IDR Rate (Auto Multi-API)",
     rateSyncChecking: "Automatic rate sync: checking...",
@@ -568,11 +493,6 @@ const I18N = {
     linkMainnetPortal: "Meta Earth Portal",
     linkMainnetBridge: "MEC Bridge",
     mainnetCommunityLink: "Meta Earth Community",
-    testnetGroupTitle: "Meta Earth Testnet (Simulation)",
-    testnetRpcLabel: "Testnet RPC URL",
-    testnetChainIdLabel: "Testnet Chain ID",
-    testnetExplorerLabel: "Testnet Block Explorer",
-    testnetExplorerTitle: "Open Meta Earth Testnet Block Explorer",
     symbolLabel: "Coin Symbol",
     securityHeading: "Security & Transaction Verification",
     securityItems: [
@@ -601,12 +521,11 @@ const I18N = {
     modalContinueBtn: "Continue",
     modalFillHashBtn: "Enter Tx Hash",
     walletNotFoundTitle: "Web3 Wallet Not Detected (Optional)",
-    walletNotFoundBody: "Connecting a wallet is <strong>optional</strong> if you want your wallet address auto-detected. On PC, browser extensions remain supported—or you can enter the address manually per transaction, open this page directly inside a <strong>Web3 app</strong>, or use <strong>ME Pass QR / Internal</strong> and <strong>Track 2 (Testnet)</strong>. Please read the <strong>guide page</strong> (including extension-browser connection steps) for full details.",
+    walletNotFoundBody: "Connecting a wallet is <strong>optional</strong> if you want your wallet address auto-detected. On PC, browser extensions remain supported, or you can enter the address manually. Please read the <strong>guide page</strong> for full details.",
     pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
     pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
     pasteJalur2Title: "Ready to Paste Tx Hash",
     pasteJalur2Body: "After closing this pop-up, press and hold the Track 2 <strong>Tx Hash</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
-    simHashTitle: "Testnet Simulated Tx Hash Generated",
     simHashBodyPrefix: "Test hash",
     simHashBodyMiddle: "has been filled into the Tx Hash field for walkthrough recording on network",
     simHashBodySuffix: ". Click the confirm button below to process.",
@@ -614,16 +533,13 @@ const I18N = {
     missingTargetBody: "Please select one of the product categories on the home menu first to set the destination <strong>Phone Number / PLN Customer ID / E-Wallet Number</strong>.",
     missingHashTitle: "Tx Hash / Transfer ID Required",
     missingHashMainnet: "Please send Mainnet MEC to the merchant address, then refresh or paste a <strong>Mainnet Tx Hash (64 hex)</strong> before confirming.",
-    missingHashTestnet: "Please send MEC to the merchant address or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab, and ensure the Tx Hash is filled before confirming.",
     invalidHashTitle: "Invalid Tx Hash",
-    invalidHashMainnet: "In <strong>Mainnet (me-chain)</strong> mode, enter a <strong>real Tx Hash (64 hex characters)</strong> from the Mainnet Block Explorer. Simulated Testnet hashes cannot be used on Mainnet.",
-    invalidHashTestnet: "Enter a <strong>real Tx Hash (64 hex characters)</strong> from a blockchain transaction or click <strong>Generate Testnet Simulated Tx Hash</strong> in the Track 2 tab. Random placeholder text is rejected automatically.",
+    invalidHashMainnet: "Enter a <strong>real Tx Hash (64 hexadecimal characters)</strong> from the Meta Earth Mainnet (me-chain) block explorer.",
     verifyingHashBtn: "Verifying Tx Hash...",
     sendingOrderBtn: "Submitting Order Data...",
-    verifyFailedTitle: "Testnet Tx Hash Verification Failed",
+    verifyFailedTitle: "Transaction Hash Verification Failed",
     verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
-    verifyErrChainError: "Transaction was found on Testnet but failed/errored on-chain.",
-    verifyErrNotFound: "Tx Hash was not found on ME Hub Testnet (mechain_400-1). Make sure the transaction has been broadcast & confirmed.",
+    verifyErrChainError: "Transaction was found on Mainnet but failed on-chain.",
     verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
   }
 };
@@ -963,7 +879,7 @@ function getMerchantAddress() {
   return LOCKED_MERCHANT_ADDRESS;
 }
 
-// Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
+// Checkout MEC menggunakan alamat dan verifikasi Meta Earth Mainnet.
 function getMerchantAddressForContext() {
   return LOCKED_MERCHANT_ADDRESS;
 }
@@ -1431,8 +1347,7 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 }
 
 // ============================================================================
-// UNIFIED TESTNET-LIKE FLOW FOR ALL WALLET / MAINNET / TESTNET PATHS
-// (Maintains Mainnet address & Mainnet QR while running Testnet flow)
+// Mainnet transaction monitoring and validation.
 // ============================================================================
 
 const USED_TX_HASHES_MAINNET_KEY = "elsglobal_used_tx_hashes_mainnet_v1";
@@ -1456,7 +1371,7 @@ let detectedActualMecAmount = "";
 let seenMainnetTxSet = seenTxSetByNet.mainnet;
 let isMainnetBaselineSeeded = false;
 
-// Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
+// Mainnet-only REST verification and explorer links.
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
@@ -1519,7 +1434,7 @@ function isValidRealBlockchainTxHash(hashStr) {
   return Boolean(extractHex64Hash(hashStr));
 }
 
-// Alur validasi hash disamakan dengan alur testnet (menerima 64-hex atau TESTNET_TX_...)
+// Only real 64-character Mainnet transaction hashes are accepted.
 function isValidHashForNetwork(rawHash, isMainnetCtx) {
   const clean = normalizeTxHashInput(rawHash);
   if (!clean) return false;
@@ -1969,7 +1884,7 @@ async function syncActualSentMecFromInput(rawHash) {
   return actualVal || "";
 }
 
-// Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
+// Verify the submitted transaction on Meta Earth Mainnet.
 async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   const clean = normalizeTxHashInput(rawHash);
   if (!clean) {
@@ -2260,7 +2175,7 @@ async function sendOrderToGoogleSheets(payload) {
   }
 }
 
-// Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
+// Mainnet payment confirmation and submission workflow.
 async function processPayment() {
   if (isProcessingOrder) return;
   isProcessingOrder = true;
@@ -2374,8 +2289,7 @@ async function processPaymentInternal() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  // Menu 1 (Internal / ME Pass) always uses Mainnet.
-  // Menu 2 (Web3 On-Chain) always uses Testnet and is never eligible for a real swap payout.
+  // Customer checkout is Mainnet-only.
   const isMainnetTx = true;
   const networkScope = "mainnet";
   let merchant = LOCKED_MERCHANT_ADDRESS;
