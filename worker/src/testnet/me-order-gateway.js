@@ -785,7 +785,14 @@ async function queueFromGithubEvidence(request, env, orderId) {
       "SELECT status, source_tx_hash FROM me_testnet_payout_intents WHERE order_id = ?"
     ).bind(orderId).first();
     if (intent?.status === "QUEUED" && intent.source_tx_hash?.toUpperCase() === evidence.txHash) {
-      return json({ orderId, status: "PAYOUT_QUEUED", payoutIntentStatus: "QUEUED", sourceTxHash: evidence.txHash, idempotent: true });
+      const autoPayout = await triggerAutomaticPayout(orderId, env);
+      return json({
+        orderId, status: "PAYOUT_QUEUED", payoutIntentStatus: "QUEUED",
+        sourceTxHash: evidence.txHash, idempotent: true, autoPayout,
+        note: autoPayout.triggered
+          ? "Previously queued verified intent handed to the idempotent automatic Testnet payout processor."
+          : "Previously queued verified intent remains queued; automatic payout is disabled or requires operational review."
+      }, 202);
     }
     return json({ orderId, status: latestOrder.status, error: "payout_intent_state_mismatch" }, 409);
   }
@@ -816,11 +823,13 @@ async function queueFromGithubEvidence(request, env, orderId) {
       return json({ orderId, status: current?.status || "UNKNOWN", error: "order_queue_state_conflict" }, 409);
     }
   }
+  const autoPayout = await triggerAutomaticPayout(orderId, env);
   return json({
     orderId, status: "PAYOUT_QUEUED", payoutIntentStatus: "QUEUED",
-    sourceTxHash: evidence.txHash, payoutTriggered: false,
-    transactionsBroadcast: 0,
-    note: "Verified GitHub evidence accepted. Intent queued for BSC Testnet only; no signing or broadcast occurred."
+    sourceTxHash: evidence.txHash, autoPayout,
+    note: autoPayout.triggered
+      ? "Verified GitHub evidence accepted; automatic Testnet payout request submitted for processing."
+      : "Verified GitHub evidence accepted and queued. Automatic payout remains disabled or requires operational review."
   }, 202);
 }
 
