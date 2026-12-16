@@ -12,6 +12,7 @@ const publicQuote = readFileSync(new URL("../testnet-migrations/0006_public_quot
 const githubCallback = readFileSync(new URL("../testnet-migrations/0007_github_verification_callback.sql", import.meta.url), "utf8");
 const orderCancellations = readFileSync(new URL("../testnet-migrations/0008_me_testnet_order_cancellations.sql", import.meta.url), "utf8");
 const payoutConfirmation = readFileSync(new URL("../testnet-migrations/0009_bsc_payout_confirmation_sync.sql", import.meta.url), "utf8");
+const blockScanState = readFileSync(new URL("../testnet-migrations/0010_me_testnet_block_scan_state.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -24,6 +25,7 @@ function database() {
   db.exec(githubCallback);
   db.exec(orderCancellations);
   db.exec(payoutConfirmation);
+  db.exec(blockScanState);
   return db;
 }
 
@@ -314,5 +316,24 @@ test("BSC payout confirmation migration preserves ME order history and permits c
       idempotencyKey: "me-test-idempotency-0002"
     });
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM me_testnet_orders").get().n, 2);
+  } finally { db.close(); }
+});
+
+test("ME Testnet block scanner cursor advances exactly one height and cannot be deleted", () => {
+  const db = database();
+  try {
+    db.prepare(
+      "INSERT INTO me_testnet_block_scan_state (singleton_id, chain_id, last_processed_height, updated_at) VALUES (1, 'mechain_400-1', '100', 't0')"
+    ).run();
+    db.prepare(
+      "UPDATE me_testnet_block_scan_state SET last_processed_height = '101', updated_at = 't1' WHERE singleton_id = 1"
+    ).run();
+    assert.equal(db.prepare("SELECT last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1").get().last_processed_height, "101");
+    assert.throws(() => db.prepare(
+      "UPDATE me_testnet_block_scan_state SET last_processed_height = '103', updated_at = 't2' WHERE singleton_id = 1"
+    ).run(), /ME_TESTNET_BLOCK_CURSOR_MUST_ADVANCE_ONE_HEIGHT/);
+    assert.throws(() => db.prepare(
+      "DELETE FROM me_testnet_block_scan_state WHERE singleton_id = 1"
+    ).run(), /ME_TESTNET_BLOCK_CURSOR_CANNOT_BE_DELETED/);
   } finally { db.close(); }
 });
