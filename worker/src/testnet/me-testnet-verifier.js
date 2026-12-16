@@ -189,13 +189,26 @@ export async function verifyMeTestnetBankSend({
     "rpc_tx"
   );
   const rpcResult = rpcTxData?.result;
-  const txResponse = rpcResult ? {
-    txhash: rpcResult.hash,
-    height: rpcResult.height,
-    code: rpcResult.tx_result?.code
-  } : null;
-  const decodedMessage = decodeRpcBankSend(rpcResult?.tx);
-  const messages = [decodedMessage];
+  let txResponse;
+  let messages;
+  if (rpcResult && typeof rpcResult.tx === "string") {
+    txResponse = {
+      txhash: rpcResult.hash,
+      height: rpcResult.height,
+      code: rpcResult.tx_result?.code
+    };
+    messages = [decodeRpcBankSend(rpcResult.tx)];
+  } else {
+    // Compatibility path for older Cosmos LCD-shaped gateways and test doubles.
+    // It remains read-only and applies the same strict transaction-field checks below.
+    const restData = await readJson(
+      fetchImpl,
+      ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
+      "rest_tx"
+    );
+    txResponse = restData?.tx_response;
+    messages = restData?.tx?.body?.messages;
+  }
   const network = statusData?.result?.node_info?.network;
   const latestHeightText = statusData?.result?.sync_info?.latest_block_height;
 
