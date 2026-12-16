@@ -26,7 +26,7 @@ async function readJson(fetchImpl, url, endpoint) {
   if (!response || !response.ok) {
     const status = Number(response?.status || 0);
     let code = "me_testnet_endpoint_rejected_request";
-    if (status === 404 && endpoint === "rest_tx") code = "me_testnet_transaction_not_found";
+    if (status === 404 && (endpoint === "rest_tx" || endpoint === "rpc_tx")) code = "me_testnet_transaction_not_found";
     else if (status === 429 || status >= 500 || status === 0) {
       code = "me_testnet_endpoint_temporarily_unavailable";
     }
