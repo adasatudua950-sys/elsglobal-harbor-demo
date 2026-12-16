@@ -4536,6 +4536,10 @@ function applyLanguageUi() {
   }
   setTxt("communityHeading", t("communityHeading"));
   setHtml("communityBodyText", t("communityBody"));
+  setHtml("walletGuideCardText", t("walletGuideCardText"));
+  setTxt("walletGuideCardBadgeLabel", t("walletGuideCardBadge"));
+  const walletGuideLink = document.getElementById("walletGuideLinkCard");
+  if (walletGuideLink) walletGuideLink.title = t("walletGuideCardTitle");
   setHtml("guideCardText", t("guideCardText"));
   setTxt("guideCardBadgeLabel", t("guideCardBadge"));
   const guideCardLink = document.getElementById("guideLinkCard");
@@ -4571,6 +4575,12 @@ function setLanguage(lang) {
 
 // Initialization on page load
 enforceLockedInputs();
+// Always show the intended minimum default for a fresh page visit.
+const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
+if (buyUsdtDefaultInput) {
+  buyUsdtDefaultInput.min = "1";
+  buyUsdtDefaultInput.value = "1";
+}
 applyLanguageUi();
 enforceActiveSwapNetwork();
 setPaymentMethod("mepass");
