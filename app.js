@@ -2587,37 +2587,6 @@ function restorePublicTestnetSwapOrder() {
 }
 
 
-// Testnet gateway reporting is best-effort only; it never controls order state.
-async function reportPublicTestnetOrderToSheets(order) {
-  if (!isSheetsConfigured() || !order || !order.orderId) return;
-  const payload = {
-    eventType: "testnet_gateway_report",
-    network: "TESTNET",
-    orderId: order.orderId,
-    timestamp: new Date().toISOString(),
-    requestedMec: order.requestedMec || "",
-    totalMecToSend: order.totalMecToSend || "",
-    expectedSender: order.expectedSender || "",
-    payoutRecipient: order.payoutRecipient || "",
-    sourceTxHash: order.sourceTxHash || "",
-    status: order.status || "",
-    payoutIntentStatus: order.payoutIntentStatus || "",
-    payoutTransferStatus: order.payoutTransferStatus || "",
-    payoutTxHash: order.payoutTxHash || ""
-  };
-  try {
-    await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-      cache: "no-store"
-    });
-  } catch (error) {
-    console.warn("Testnet report sync unavailable; gateway status remains authoritative.");
-  }
-}
-
 async function createPublicTestnetSwapOrder() {
   const amountEl = document.getElementById("testnetSwapMecAmount");
   const senderEl = document.getElementById("testnetSwapSender");
@@ -2674,7 +2643,11 @@ async function createPublicTestnetSwapOrder() {
             if (statusResult.sourceTxHash) detail += "\nTxHash MEC tercatat: " + statusResult.sourceTxHash;
             if (statusResult.payoutTransferStatus) detail += "\nStatus transfer USDT: " + statusResult.payoutTransferStatus;
             if (statusResult.payoutTxHash) detail += "\nTxHash USDT: " + statusResult.payoutTxHash;
-            if (statusResult.status === "AWAITING_MEC" && !statusResult.sourceTxHash) {
+            if (statusResult.status === "SELESAI" || statusResult.status === "CANCELLED") {
+              activePublicTestnetOrder = null;
+              try { window.sessionStorage.removeItem("elsglobal_testnet_public_order_v1"); } catch {}
+              detail += "\nPesanan lama sudah " + statusResult.status + ". Tidak perlu mengirim MEC lagi. Silakan buat quote baru hanya jika ingin memulai pesanan berikutnya.";
+            } else if (statusResult.status === "AWAITING_MEC" && !statusResult.sourceTxHash) {
               detail += "\nPesanan ini belum mencatat TxHash MEC. Jangan kirim MEC baru; perlu pemeriksaan admin sebelum pesanan dibatalkan.";
             } else {
               detail += "\nJangan membuat pesanan atau mengirim MEC kedua. Pesanan ini perlu ditelusuri sampai selesai.";
@@ -2756,14 +2729,25 @@ async function refreshPublicTestnetSwapStatus() {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
-    activePublicTestnetOrder.status = result.status;
+    activePublicTestnetOrder = { ...activePublicTestnetOrder, ...result };
+    const isTerminal = result.status === "SELESAI" || result.status === "CANCELLED";
+    if (isTerminal) {
+      try { window.sessionStorage.removeItem("elsglobal_testnet_public_order_v1"); } catch {}
+      activePublicTestnetOrder = null;
+    } else {
+      try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder)); } catch {}
+    }
     const payout = result.payoutIntentStatus || "BELUM ADA";
     let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
     if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
     if (result.payoutTransferStatus) message += "\nStatus transfer USDT BSC Testnet: " + result.payoutTransferStatus;
     if (result.payoutTxHash) message += "\nTxHash USDT: " + result.payoutTxHash + "\nExplorer: " + result.payoutExplorerUrl;
     if (result.payoutTransferStatus === "CONFIRMED") message += "\nUSDT Testnet telah terkonfirmasi di BSC Testnet.";
-    if (result.status === "PAYOUT_QUEUED" && !result.payoutTransferStatus) {
+    if (isTerminal && result.status === "SELESAI") {
+      message += "\nPesanan sudah selesai dan payout USDT tercatat terkonfirmasi. Pesanan ini tidak lagi memerlukan tindakan.";
+    } else if (isTerminal && result.status === "CANCELLED") {
+      message += "\nPesanan telah dibatalkan. Jangan kirim MEC untuk pesanan ini.";
+    } else if (result.status === "PAYOUT_QUEUED" && !result.payoutTransferStatus) {
       message += "\nDeposit MEC terverifikasi dan instruksi USDT masuk antrean. USDT belum dikirim karena broadcast payout Testnet masih dinonaktifkan.";
     } else if (result.payoutTransferStatus === "SUBMITTED") {
       message += "\nTransfer USDT sudah dikirim ke BSC Testnet dan menunggu konfirmasi jaringan.";
