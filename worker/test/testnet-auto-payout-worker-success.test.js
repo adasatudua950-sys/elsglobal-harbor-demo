@@ -35,7 +35,12 @@ function fakeDb() {
   return {
     nonces, payoutRows,
     prepare(sql) {
-      return { bind(...values) {
+      return {
+        async first() {
+          if (sql.includes("SELECT request_id, status FROM testnet_payout_requests")) return null;
+          throw new Error("unexpected unbound first SQL: " + sql);
+        },
+        bind(...values) {
         return {
           async first() {
             if (sql.includes("SELECT request_id, recipient, amount_base_units")) return payoutRows.get(values[0]) || null;
