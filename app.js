@@ -1253,18 +1253,30 @@ function updateManualExchangeUi() {
       ? (currentLang === "en" ? "You receive MEC on <strong>ME Network</strong>. Pay with USDT on <strong>BEP-20 (BSC)</strong> only." : "Anda menerima MEC di <strong>ME Network</strong>. Pembayaran hanya USDT melalui <strong>BEP-20 (BSC)</strong>.")
       : t("swapBep20OnlyNotice");
   }
-  const payAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
-  if (paymentTitle) paymentTitle.textContent = isBuy ? "USDT BEP-20 payment address (ElsGlobal)" : "Alamat pembayaran MEC (ME Network)";
+  const payAddress = isStablecoinMode
+    ? (isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS)
+    : getMerchantAddress();
+  if (paymentTitle) paymentTitle.textContent = isStablecoinMode
+    ? (isBuy ? "USDT BEP-20 payment address (ElsGlobal)" : "Alamat pembayaran MEC (ME Network)")
+    : t("qrTitle");
+  if (paymentLabel) paymentLabel.textContent = isStablecoinMode
+    ? (currentLang === "en" ? "Manual payment proof" : "Bukti pembayaran manual")
+    : t("paymentMethodLabel");
   if (paymentPrefix) paymentPrefix.textContent = isBuy ? (currentLang === "en" ? "Send exactly" : "Kirim tepat") : (currentLang === "en" ? "Send exactly" : "Kirim tepat");
-  if (paymentSuffix) paymentSuffix.textContent = isBuy
-    ? (currentLang === "en" ? "USDT via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "USDT melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash.")
-    : (currentLang === "en" ? "MEC to ElsGlobal on ME Network, then paste the transaction hash." : "MEC ke ElsGlobal melalui ME Network, lalu tempel Tx Hash.");
+  if (paymentSuffix) paymentSuffix.textContent = !isStablecoinMode
+    ? t("qrSendSuffix")
+    : (isBuy
+        ? (currentLang === "en" ? "USDT via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "USDT melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash.")
+        : (currentLang === "en" ? "MEC to ElsGlobal on ME Network, then paste the transaction hash." : "MEC ke ElsGlobal melalui ME Network, lalu tempel Tx Hash."));
   if (merchantDisplay) merchantDisplay.textContent = payAddress;
-  if (hashInput) hashInput.placeholder = isBuy
-    ? (currentLang === "en" ? "Paste USDT BEP-20 transaction hash" : "Tempel Tx Hash pembayaran USDT BEP-20")
-    : (currentLang === "en" ? "Paste MEC ME Network transaction hash" : "Tempel Tx Hash pembayaran MEC ME Network");
+  if (hashInput) hashInput.placeholder = !isStablecoinMode
+    ? t("manualTxPlaceholder")
+    : (isBuy
+        ? (currentLang === "en" ? "Paste USDT BEP-20 transaction hash" : "Tempel Tx Hash pembayaran USDT BEP-20")
+        : (currentLang === "en" ? "Paste MEC ME Network transaction hash" : "Tempel Tx Hash pembayaran MEC ME Network"));
   if (watcher) watcher.style.display = isStablecoinMode ? "none" : "";
-  if (payBtn) payBtn.textContent = currentLang === "en" ? "Submit Manual Exchange Order" : "Kirim Pesanan Exchange Manual";
+  if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Manual Exchange Order" : "Kirim Pesanan Exchange Manual";
+  if (payBtn && !isStablecoinMode) payBtn.textContent = t("payBtnDefault");
   if (typeof updateMerchantQrImage === "function") updateMerchantQrImage(payAddress);
 }
 
@@ -1293,6 +1305,7 @@ function exitStablecoinMode() {
   setCheckoutPlacement(false);
   resetIncomingWatcherBaseline();
   updateSummary();
+  updateManualExchangeUi();
   startIncomingMecWatcher();
 }
 
@@ -4484,6 +4497,7 @@ function applyLanguageUi() {
   } else {
     setJalur2Network(activeJalur2Network);
   }
+  if (isStablecoinMode) updateManualExchangeUi();
 
   setTxt("historyHeadingText", t("historyHeading"));
   setTxt("historyClearBtn", t("historyClear"));
