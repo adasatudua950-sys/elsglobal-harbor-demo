@@ -1553,7 +1553,7 @@ function encodeHexToBase64TxHash(hex64) {
 
 function syncTxStateToInputs(value, isAuto = false) {
   const cleanVal = normalizeTxHashInput(value);
-  const ids = ["manualTxHash", "jalur2TxHash"];
+  const ids = ["manualTxHash"];
   ids.forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1565,9 +1565,7 @@ function syncTxStateToInputs(value, isAuto = false) {
 }
 
 function setUnifiedTxState(patch = {}) {
-  if (patch.network === "mainnet" || patch.network === "testnet") {
-    txHashState.network = patch.network;
-  }
+  txHashState.network = "mainnet";
   if (patch.raw !== undefined) {
     txHashState.raw = normalizeTxHashInput(patch.raw);
   }
@@ -1579,7 +1577,7 @@ function setUnifiedTxState(patch = {}) {
   if (patch.isSimulated !== undefined) {
     txHashState.isSimulated = Boolean(patch.isSimulated);
   } else if (patch.raw !== undefined) {
-    txHashState.isSimulated = isValidSimulatedTestnetHash(patch.raw);
+    txHashState.isSimulated = false;
   }
   if (patch.source !== undefined) {
     txHashState.source = patch.source;
@@ -1641,7 +1639,7 @@ function getUsedTxHashKey(networkScope) {
 }
 
 function getUsedTxHashSet(networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const usedSet = new Set();
 
   try {
@@ -1662,7 +1660,7 @@ function getUsedTxHashSet(networkScope) {
     if (Array.isArray(hist)) {
       hist.forEach((ord) => {
         if (!ord || !ord.txHash) return;
-        const ordNet = ord.network || (ord.isMainnetContext || ord.isMainnet ? "mainnet" : "testnet");
+        const ordNet = "mainnet";
         if (ordNet === targetNet) {
           const norm = canonicalHashForStorage(ord.txHash);
           if (norm) usedSet.add(norm);
@@ -1849,45 +1847,25 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   return { sender, recipient, amountMec };
 }
 
-async function querySingleTxUnified(rawHash, isMainnetCtx) {
+async function querySingleTxUnified(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return null;
-
-  const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-
-  // 1. Prioritas utama: Testnet Cosmos REST API (alur seperti testnet)
-  const restUrls = [`${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`];
-
-  for (const url of restUrls) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-      if (!res.ok) continue;
-      const data = await res.json();
-      const resp = data?.tx_response || null;
-      const txItem = data?.tx || null;
-      if (!resp) continue;
-
-      const code = Number(resp?.code ?? 0);
-      return {
-        found: true,
-        success: code === 0,
-        code,
-        source: "rest_api",
-        txResponse: resp,
-        tx: txItem
-      };
-    } catch (e) {
-    } finally {
-      clearTimeout(timer);
-    }
+  const url = `${LOCKED_MAINNET_REST_URL}/cosmos/tx/v1beta1/txs/${hex64}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const resp = data?.tx_response || null;
+    if (!resp) return null;
+    const code = Number(resp?.code ?? 0);
+    return { found: true, success: code === 0, code, source: "mainnet_rest_api", txResponse: resp, tx: data?.tx || null };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-
-  return null;
-}
-
-async function fetchRecentTransfersUnified  return null;
 }
 
 async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
@@ -2004,7 +1982,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   if (!hex64) return { ok: false, reason: t("verifyErrFormat") };
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const chainRes = await querySingleTxUnified(hex64, isMainnetCtx);
+  const chainRes = await querySingleTxUnified(hex64);
 
   if (chainRes && chainRes.found) {
     if (!chainRes.success) return { ok: false, reason: t("verifyErrChainError") };
@@ -2062,7 +2040,7 @@ async function seedExistingIncomingHashes() {
 
 async function sendIncomingTxToGoogleSheeate(transferItem, isMainnetCtx, isAuto = true) {
   if (!transferItem || !transferItem.txHash) return;
-  const netScope = isMainnetCtx ? "mainnet" : "testnet";
+  const netScope = "mainnet";
   const hashVal = canonicalHashForStorage(transferItem.txHash);
 
   setUnifiedTxState({
@@ -2214,7 +2192,7 @@ const netLabel = isMainnet
     titleEl.textContent = currentLang === "en"
       ? `Last Transaction Hash • ${netLabel}`
       : `Hash Transaksi Terakhir • ${netLabel}`;
-    const activeWatchAddr = getMerchantAddressForContext(isMainnet);
+    const activeWatchAddr = LOCKED_MERCHANT_ADDRESS;
     detailEl.textContent = currentLang === "en"
       ? `Monitoring ${netLabel} (${activeWatchAddr}). Paste or refresh to record Tx Hash.`
       : `Memantau ${netLabel} (${activeWatchAddr}). Tempel atau refresh untuk mencatat Tx Hash.`;
@@ -2268,37 +2246,6 @@ function handleManualTxHashInput(inputEl) {
 function syncTxHashFromMepass(val) {
   handleUnifiedTxHashInput(val, "manualTxHash");
 }
-
-function syncTxHashFromJalur2(val) {
-  handleUnifiedTxHashInput(val, "jalur2TxHash");
-}
-
-function pasteJalur2TxHash() {
-  const inputEl = document.getElementById("jalur2TxHash");
-  if (!inputEl) return;
-
-  if (document.activeElement && typeof document.activeElement.blur === "function") {
-    document.activeElement.blur();
-  }
-  if (typeof inputEl.blur === "function") {
-    inputEl.blur();
-  }
-
-  showElsAlert(
-    t("pasteJalur2Title"),
-    t("pasteJalur2Body"),
-    {
-      type: "info",
-      okLabel: t("modalContinueBtn"),
-      onOk: () => {
-        if (inputEl) {
-          inputEl.focus({ preventScroll: true });
-        }
-      }
-    }
-  );
-}
-
 
 // Webhook order submission
 async function sendOrderToGoogleSheets(payload) {
@@ -2770,17 +2717,12 @@ function applyLanguageUi() {
 
   setTxt("paymentMethodLabel", t("paymentMethodLabel"));
   setTxt("tabMepass", t("tabMepass"));
-  setTxt("btnCreateTestnetSwapOrder", t("testnetCreateBtn"));
-  setTxt("btnVerifyTestnetSwapDeposit", t("testnetVerifyBtn"));
-  setTxt("btnRefreshTestnetSwapStatus", t("testnetRefreshBtn"));
   setTxt("qrTitleText", t("qrTitle"));
   setTxt("qrSendPrefix", t("qrSendPrefix"));
   setTxt("qrSendSuffix", t("qrSendSuffix"));
   setTxt("copyAddrBtn", t("copyBtn"));
   setTxt("pasteHashBtn", t("pasteBtn"));
   setTxt("refreshPageBtnText", t("refreshPageBtn"));
-  setTxt("pasteJalur2HashBtn", t("pasteBtn"));
-  setTxt("refreshJalur2PageBtnText", t("refreshPageBtn"));
   const manualTx = document.getElementById("manualTxHash");
   if (manualTx) manualTx.placeholder = t("manualTxPlaceholder");
 
@@ -2804,15 +2746,6 @@ function applyLanguageUi() {
   setTxt("linkMainnetPortal", t("linkMainnetPortal"));
   setTxt("linkMainnetBridge", t("linkMainnetBridge"));
   setTxt("mainnetCommunityLink", t("mainnetCommunityLink"));
-  setTxt("testnetGroupTitle", t("testnetGroupTitle"));
-  setTxt("testnetSwapDescription", t("jalur2TestnetDesc"));
-  setTxt("testnetSwapHeading", t("testnetSwapHeading"));
-  setTxt("testnetSwapAmountLabel", t("testnetSwapAmountLabel"));
-  setTxt("testnetSwapSenderLabel", t("testnetSwapSenderLabel"));
-  setTxt("testnetSwapRecipientLabel", t("testnetSwapRecipientLabel"));
-  setTxt("testnetRpcLabel", t("testnetRpcLabel"));
-  setTxt("testnetChainIdLabel", t("testnetChainIdLabel"));
-  setTxt("testnetExplorerLabel", t("testnetExplorerLabel"));
   setTxt("symbolLabel", t("symbolLabel"));
   setTxt("securityHeading", t("securityHeading"));
   const secList = document.getElementById("securityList");
@@ -2874,13 +2807,6 @@ syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
-restorePublicTestnetSwapOrder();
-
-setInterval(() => {
-  if (!activePublicTestnetOrder?.orderId) return;
-  if (["SELESAI", "CANCELLED", "REVIEW", "PAYOUT_GAGAL"].includes(activePublicTestnetOrder.status)) return;
-  refreshPublicTestnetSwapStatus();
-}, 15000);
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(updateTimeGreeting, 60 * 1000);
