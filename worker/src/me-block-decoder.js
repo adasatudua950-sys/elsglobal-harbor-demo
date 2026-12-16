@@ -117,15 +117,17 @@ function decodeMeBlockTransactionBytes(txBytes) {
   if (!bodyBytes) throw new Error("TX_RAW_BODY_MISSING");
 
   const messages = [];
+  let messageCount = 0;
   for (const field of fields(bodyBytes)) {
     if (field.field !== 1 || field.wire !== 2) continue;
+    messageCount += 1;
     const any = decodeAny(field.value);
     if (any.typeUrl === "/cosmos.bank.v1beta1.MsgSend") {
       if (!any.value) throw new Error("MSG_SEND_VALUE_MISSING");
       messages.push(decodeMsgSend(any.value));
     }
   }
-  return { txBytes, messages };
+  return { txBytes, messages, messageCount };
 }
 
 /**
