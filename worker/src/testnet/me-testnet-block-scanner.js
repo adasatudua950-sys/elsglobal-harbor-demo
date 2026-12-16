@@ -117,8 +117,9 @@ function countTransactionMessages(txBytes) {
 
 /**
  * Scan bounded, sequential ME Testnet blocks. A candidate must match exactly
- * one open order and is re-verified through the existing independent /tx
- * verifier before order state or payout intent can change.
+ * one open order, have a successful block result and three confirmations, and
+ * pass the gateway's independent order-bound evidence validation before any
+ * order state or payout intent can change.
  */
 export async function scanMeTestnetBlocks(env, {
   now = () => new Date().toISOString(),
