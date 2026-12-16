@@ -108,7 +108,7 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
   assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
-  assert.match(source, /async function createPayout\\(request, env, provider, \\{ singleOrderOnly = false \\} = \\{\\) \\{/);
+  assert.ok(source.includes("async function createPayout(request, env, provider, { singleOrderOnly = false } = {}) {"));
   assert.match(source, /if \\(!singleOrderOnly && env\\.TESTNET_PAYOUT_ENABLED !== "true"\\)/);
   const singleOrderStart = source.indexOf("async function executeSingleOrderPayout");
   const singleOrderEnd = source.indexOf("async function readOnlyPayoutPreflight", singleOrderStart);
