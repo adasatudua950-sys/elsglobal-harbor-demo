@@ -133,14 +133,15 @@ export async function scanMeTestnetBlocks(env, {
         continue;
       }
       const message = decoded.messages[0];
-      if (message.to_address !== depositAddress ||
+      if (message.toAddress !== depositAddress ||
           !Array.isArray(message.amount) || message.amount.length !== 1 ||
           message.amount[0]?.denom !== "umec" ||
           !/^[1-9][0-9]*$/.test(String(message.amount[0]?.amount || ""))) continue;
 
       const amount = String(message.amount[0].amount);
       const matchingOrders = orders.filter(order =>
-        order.expected_sender === message.from_address &&
+        order.status === 'AWAITING_MEC' && !order.source_tx_hash &&
+        order.expected_sender === message.fromAddress &&
         String(order.expected_mec_base_units) === amount &&
         Number.isFinite(Date.parse(order.created_at || "")) &&
         blockTime >= Date.parse(order.created_at)
