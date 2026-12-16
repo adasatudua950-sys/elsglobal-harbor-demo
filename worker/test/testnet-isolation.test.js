@@ -20,6 +20,7 @@ test("Testnet Worker is pinned to BSC Testnet, has a 100 USDT cap, defaults payo
   assert.match(config, /TESTNET_TOKEN_ADDRESS = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"/);
   assert.match(config, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
   assert.match(config, /TESTNET_PAYOUT_ENABLED = "false"/);
+  assert.match(config, /TESTNET_AUTO_PAYOUT_ENABLED = "false"/);
   assert.match(config, /data-seed-prebsc/);
   assert.doesNotMatch(config, /chainId = 56|BSC_MAINNET|MAINNET_RPC|55d398326f99059fF775485246999027B3197955/);
   assert.doesNotMatch(config, /e226185e-162e-423e-8036-929385e659a7/);
@@ -182,6 +183,12 @@ test("ME Testnet order gateway is a separate Testnet-only Worker with no signer 
 
 test("service-to-service intent inbox is HMAC-authenticated, replay-protected, and queues only", () => {
   assert.match(source, /\/internal\/testnet\/mec-payout-intents/);
+  assert.match(source, /\/internal\/testnet\/execute-payout-intent/);
+  assert.match(source, /TESTNET_AUTO_PAYOUT_ENABLED !== "true"/);
+  assert.match(source, /automatic_testnet_payout_disabled/);
+  assert.match(source, /auto_payout_order_intent_mismatch/);
+  assert.match(meGatewaySource, /triggerAutomaticPayout/);
+  assert.match(meGatewaySource, /\/internal\/testnet\/execute-payout-intent/);
   assert.match(source, /verifyMecPayoutIntentSignature/);
   assert.match(source, /service_request_replay_detected/);
   assert.match(source, /verifyMeTestnetBankSend/);
