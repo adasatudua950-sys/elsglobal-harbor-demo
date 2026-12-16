@@ -686,21 +686,32 @@ test("verified ME Testnet deposit delivers a payout intent through the Service B
   const db = fakeDb();
   let forwardedPayload;
   let forwardedRequest;
+  const serviceRequests = [];
   const runtime = env(db, {
     TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     ME_TESTNET_PAYOUT_HMAC_SECRET: "test-only-shared-hmac-secret-value-with-more-than-32-bytes",
     BSC_TESTNET_PAYOUT: {
       async fetch(request) {
-        forwardedRequest = request;
-        forwardedPayload = await request.json();
-        db.intents.set(forwardedPayload.orderId, {
-          order_id: forwardedPayload.orderId,
-          source_tx_hash: forwardedPayload.sourceTxHash,
-          status: "QUEUED"
-        });
+        const path = new URL(request.url).pathname;
+        serviceRequests.push(path);
+        if (path === "/internal/testnet/mec-payout-intents") {
+          forwardedRequest = request;
+          forwardedPayload = await request.json();
+          db.intents.set(forwardedPayload.orderId, {
+            order_id: forwardedPayload.orderId,
+            source_tx_hash: forwardedPayload.sourceTxHash,
+            status: "QUEUED"
+          });
+          return new Response(JSON.stringify({
+            orderId: forwardedPayload.orderId, status: "QUEUED"
+          }), { status: 202, headers: { "content-type": "application/json" } });
+        }
+        assert.equal(path, "/internal/testnet/execute-payout-intent");
+        assert.equal(db.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED",
+          "automatic payout trigger must happen only after the gateway commits PAYOUT_QUEUED");
         return new Response(JSON.stringify({
-          orderId: forwardedPayload.orderId, status: "QUEUED"
-        }), { status: 202, headers: { "content-type": "application/json" } });
+          error: "automatic_testnet_payout_disabled"
+        }), { status: 403, headers: { "content-type": "application/json" } });
       }
     }
   });
@@ -726,6 +737,12 @@ test("verified ME Testnet deposit delivers a payout intent through the Service B
   assert.equal(forwardedPayload.sourceTxHash, txHash);
   assert.equal(forwardedPayload.sourceNetworkId, ME_TESTNET_CHAIN_ID);
   assert.equal(forwardedPayload.amountBaseUnits, orderInput.lockedUsdtBaseUnits);
+  assert.deepEqual(serviceRequests, [
+    "/internal/testnet/mec-payout-intents",
+    "/internal/testnet/execute-payout-intent"
+  ]);
+  assert.equal(result.autoPayout.triggered, false);
+  assert.equal(result.autoPayout.reason, "automatic_testnet_payout_disabled");
 });
 
 test("prevents two simultaneous unpaid orders from sharing one ME Testnet sender", async () => {
