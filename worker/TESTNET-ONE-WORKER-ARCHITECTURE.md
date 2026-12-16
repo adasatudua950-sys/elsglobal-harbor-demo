@@ -72,7 +72,9 @@ private key or enable signing/broadcast as part of this architecture change.
   Worker has been adopted.
 - GitHub remains the source-code repository and CI test runner. Customers never
   need GitHub access.
-- Cloudflare Pages remains the frontend host for `elsglobal.my.id`.
+- GitHub Pages remains the frontend host for `elsglobal.my.id`, deployed from
+  `feature/mec-bsc-testnet-integration-plan` at the repository root. Cloudflare
+  Pages is not part of this architecture.
 - Do not modify `elsglobal.asia`; it is the separate PPOB site.
 
 ## Live read-only diagnostic
