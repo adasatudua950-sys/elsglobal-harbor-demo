@@ -2924,3 +2924,66 @@ a.menu-card:focus-visible {
   #serviceMenuSection .menu-ready { font-size: 8.5px; }
   #serviceMenuSection .menu-go { font-size: 10px; }
 }
+
+
+/* Mobile: service logos aligned in one clean vertical column; hide secondary text. */
+@media (max-width: 640px) {
+  #serviceMenuSection .service-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  #serviceMenuSection a.menu-card,
+  #serviceMenuSection a.menu-card.featured {
+    min-height: 54px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  #serviceMenuSection a.menu-card > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #serviceMenuSection .menu-top {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+  #serviceMenuSection .menu-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    font-size: 14px;
+    border-radius: 9px;
+  }
+  #serviceMenuSection .menu-badge,
+  #serviceMenuSection .menu-sub {
+    display: none !important;
+  }
+  #serviceMenuSection .menu-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: left;
+  }
+  #serviceMenuSection .menu-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
