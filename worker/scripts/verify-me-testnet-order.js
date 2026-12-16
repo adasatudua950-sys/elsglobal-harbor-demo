@@ -76,11 +76,35 @@ async function main() {
   if (!callback.ok || result.ok !== true || result.payoutTriggered !== false) {
     throw new Error("github_callback_rejected_http_" + callback.status + ":" + (result.error || "invalid_response"));
   }
+
+  // The HMAC callback stores independently verified evidence only. This
+  // authenticated second step asks the gateway to re-check that stored
+  // evidence and advance the exact order into the queue-only payout state.
+  const queueResponse = await fetch(
+    new URL("/admin/me-testnet/orders/" + encodeURIComponent(orderId) + "/queue-from-github-evidence", gateway),
+    {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + adminToken,
+        "content-type": "application/json",
+        accept: "application/json"
+      },
+      body: JSON.stringify({ txHash: verified.txHash }),
+      redirect: "error",
+      signal: AbortSignal.timeout(10000)
+    }
+  );
+  const queued = await queueResponse.json().catch(() => ({}));
+  if (!queueResponse.ok || !["PAYOUT_QUEUED", "MEC_VERIFIED"].includes(queued.status)) {
+    throw new Error("github_evidence_queue_rejected_http_" + queueResponse.status + ":" + (queued.error || "invalid_response"));
+  }
   console.log(JSON.stringify({
-    ok: true, mode: "read-only", chainId: ME_TESTNET_CHAIN_ID,
+    ok: true, mode: "verified-evidence-queue-only", chainId: ME_TESTNET_CHAIN_ID,
     orderId, txHash: verified.txHash, confirmations: verified.confirmations,
-    evidenceStatus: result.evidenceStatus, orderStatus: result.orderStatus,
-    payoutTriggered: false, transactionsBroadcast: 0
+    evidenceStatus: result.evidenceStatus, orderStatus: queued.status,
+    payoutIntentStatus: queued.payoutIntentStatus || "PENDING_DELIVERY",
+    autoPayout: queued.autoPayout || { triggered: false },
+    transactionsBroadcast: 0
   }, null, 2));
 }
 
