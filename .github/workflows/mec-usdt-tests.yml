@@ -38,3 +38,5 @@ jobs:
         run: npm ci
       - name: Run isolated worker tests
         run: npm test
+      - name: Build unified ME and BSC Testnet Worker without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.me-testnet.toml
