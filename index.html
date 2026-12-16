@@ -369,10 +369,7 @@
               <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
                 Mainnet
               </button>
-              <button type="button" id="tabWeb3" class="method-btn" onclick="setPaymentMethod('web3')">
-                ME Hub Testnet
-              </button>
-            </div>
+</div>
 
             <div id="mepassQrPanel" class="qr-panel">
               <div class="qr-flex">
@@ -416,85 +413,6 @@
               </div>
             </div>
 
-            <div id="jalur2Panel" class="qr-panel" style="display: none;">
-              <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
-                Mode Pengujian ME Hub Testnet
-              </strong>
-              <div class="jalur2-net-switch" role="group" aria-label="Pilih Jaringan Jalur 2" style="grid-template-columns: minmax(0, 1fr);">
-                <button type="button" id="btnJalur2Testnet" class="jalur2-net-btn active" onclick="setJalur2Network('testnet')">
-                  Testnet (mechain_400-1)
-                </button>
-              </div>
-              <div class="jalur2-box">
-                <div id="jalur2Desc">
-                  Mode <strong>ME Hub Testnet</strong> aktif. Ambil MEC uji coba dari Faucet resmi, lalu kirim dari wallet Anda ke alamat deposit ElsGlobal yang ditampilkan setelah membuat pesanan.
-                </div>
-                <div id="jalur2FaucetSlot">
-                  <div id="jalur2FaucetBox" class="jalur2-merchant-box">
-                    <span id="jalur2FaucetLabel" class="jalur2-merchant-label">Alamat Deposit MEC Testnet ElsGlobal</span>
-                    <div class="jalur2-merchant-row">
-                      <code id="jalur2FaucetCode" class="jalur2-merchant-code">me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0</code>
-                      <button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0', this)">Salin</button>
-                    </div>
-                    <div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">Ini alamat deposit ElsGlobal, bukan alamat faucet. Ambil MEC dari Faucet resmi, lalu kirim sesuai quote pesanan.</div>
-                  </div>
-                </div>
-                <section id="publicTestnetSwapBox" class="jalur2-box" style="margin-top:14px;">
-                  <h3 id="testnetSwapHeading" style="margin:0 0 10px;">Penukaran MEC Testnet → USDT Testnet</h3>
-                  <p id="testnetSwapDescription" style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Sistem menampilkan jumlah MEC yang perlu dikirim.</p>
-                  <label id="testnetSwapAmountLabel" for="testnetSwapMecAmount">Jumlah MEC yang ingin ditukar</label>
-                  <input id="testnetSwapMecAmount" type="number" min="0.1" step="0.000001" value="1" inputmode="decimal" style="width:100%;margin:5px 0 10px;" />
-                  <label id="testnetSwapSenderLabel" for="testnetSwapSender">Alamat wallet pengirim MEC (ME Testnet)</label>
-                  <input id="testnetSwapSender" type="text" placeholder="me1..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
-                  <label id="testnetSwapRecipientLabel" for="testnetSwapRecipient">Alamat penerima USDT (BSC Testnet)</label>
-                  <input id="testnetSwapRecipient" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
-                  <button type="button" id="btnCreateTestnetSwapOrder" class="btn-primary" onclick="createPublicTestnetSwapOrder()">Buat Quote &amp; Pesanan Testnet</button>
-                  <div id="testnetSwapStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-line;"></div>
-                  <div id="testnetSwapQuote" class="jalur2-merchant-box" style="display:none;margin-top:12px;" aria-live="polite">
-                    <strong>Quote terkunci</strong>
-                    <div id="testnetSwapQuoteDetails" style="margin-top:8px;white-space:pre-line;"></div>
-                    <div style="margin-top:10px;">Alamat deposit MEC Testnet ElsGlobal:</div>
-                    <div class="jalur2-merchant-row">
-                      <code id="testnetSwapDepositAddress" class="jalur2-merchant-code"></code>
-                      <button type="button" class="btn-copy" onclick="copyTextValue(document.getElementById('testnetSwapDepositAddress').textContent, this)">Salin</button>
-                    </div>
-                    <p style="margin:8px 0 0;font-size:12px;">Kirim sesuai jumlah MEC yang ditampilkan pada quote dari alamat pengirim yang didaftarkan. Jangan kirim token Mainnet.</p>
-                    <p id="testnetSwapAutoDetectionNote" style="margin:12px 0 8px;font-size:12px;">Deposit MEC dipantau dan diverifikasi otomatis oleh sistem. Anda tidak perlu memasukkan TxHash atau menjalankan GitHub workflow.</p>
-                    <div class="testnet-actions-row">
-                      <button type="button" id="btnRefreshTestnetSwapStatus" class="btn-copy" onclick="refreshPublicTestnetSwapStatus()">Cek Status</button>
-                    </div>
-                  </div>
-                </section>
-                <div id="jalur2MetaGrid" class="testnet-meta-grid">
-                  <div class="testnet-meta-item">
-                    <span>Chain ID</span>
-                    <code>mechain_400-1</code>
-                  </div>
-                  <div class="testnet-meta-item">
-                    <span>RPC Endpoint</span>
-                    <code>https://beta-hub-26657.explorer-testnet.me</code>
-                  </div>
-                  <div class="testnet-meta-item">
-                    <span>REST API</span>
-                    <code>https://beta-hub-1317.explorer-testnet.me</code>
-                  </div>
-                </div>
-                <div class="testnet-actions-row">
-                  <button type="button" id="btnTestnetSim" class="btn-testnet-sim" style="display:none;" onclick="generateTestnetDemoHash()">
-                    <i class="fa-solid fa-flask-vial"></i> <span id="btnTestnetSimLabel">Buat Tx Hash Simulasi Testnet</span>
-                  </button>
-                  <span id="jalur2Links" class="testnet-links">
-                    <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">Faucet Testnet</a>
-                    <a href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer">Explorer Testnet</a>
-                  </span>
-                </div>
-                <div class="hash-row" style="margin-top: 10px;display:none;">
-  <input id="jalur2TxHash" type="text" placeholder="Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)" oninput="syncTxHashFromJalur2(this.value)" />
-  <button type="button" id="pasteJalur2HashBtn" class="btn-copy" onclick="pasteJalur2TxHash()">Tempel</button>
-  <button type="button" id="refreshJalur2PageBtn" class="btn-copy" onclick="refreshFullPage(this)" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshJalur2PageBtnText">Refresh</span></button>
-</div>
-              </div>
-            </div>
           </div>
 
           <button id="payBtn" class="btn-primary" type="button" onclick="processPayment()">
@@ -526,7 +444,7 @@
       <div class="card">
         <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
         <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
-          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
+          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk layanan penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
         <div class="field">
@@ -584,30 +502,6 @@
             <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
             <span>•</span>
             <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
-          </div>
-        </div>
-
-        <div class="net-param-group">
-          <div class="net-param-group-head">
-            <span id="testnetGroupTitle">Meta Earth Testnet (Simulasi)</span>
-            <span class="net-badge-pill">TESTNET</span>
-          </div>
-          <div class="field">
-            <label id="testnetRpcLabel" for="rpcUrl">RPC URL Testnet</label>
-            <input id="rpcUrl" type="text" value="https://beta-hub-26657.explorer-testnet.me" readonly aria-readonly="true" />
-          </div>
-
-          <div class="field">
-            <label id="testnetChainIdLabel" for="chainId">Chain ID Testnet</label>
-            <input id="chainId" type="text" value="mechain_400-1" readonly aria-readonly="true" />
-          </div>
-
-          <div class="field">
-            <label id="testnetExplorerLabel" for="explorerUrl">Block Explorer Testnet</label>
-            <a id="explorerUrl" class="explorer-link-box" href="https://www.explorer-testnet.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Testnet Meta Earth">
-              <span id="explorerUrlText">https://www.explorer-testnet.me</span>
-              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            </a>
           </div>
         </div>
 
