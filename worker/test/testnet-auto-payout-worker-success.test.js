@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Interface, Transaction, keccak256 } from "ethers";
+import { Interface, Transaction, Wallet, keccak256 } from "ethers";
 import worker from "../src/testnet/index.js";
 import { signMecPayoutIntent } from "../src/testnet/mec-payout-auth.js";
 
@@ -9,7 +9,7 @@ const orderId = "ME-TN-" + "b".repeat(32);
 const requestId = "MECUSDT-TN-" + "b".repeat(32);
 const recipient = "0x1111111111111111111111111111111111111111";
 const signerKey = "0x" + "1".repeat(64);
-const signerAddress = "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf";
+const signerAddress = new Wallet(signerKey).address;
 const tokenAddress = "0x2222222222222222222222222222222222222222";
 const amountBaseUnits = "1250000000000000000";
 const sourceTxHash = "C".repeat(64);
