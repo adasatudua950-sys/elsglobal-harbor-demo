@@ -6,6 +6,7 @@ on:
       - feature/mec-usdt-worker
       - feature/mec-mainnet-block-monitor
       - feature/mec-bsc-testnet-integration-plan
+      - experiment/testnet-auto-payout-20261216
     paths:
       - "worker/**"
       - ".github/workflows/mec-usdt-tests.yml"
