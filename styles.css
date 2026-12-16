@@ -2589,3 +2589,33 @@ a.social-pill.is-tt:hover {
     content: "QR Scan Guide: Open ME Pass / MEC wallet, scan the QR on the left with the exact amount, then refresh for auto-detection or paste the Tx Hash and click Confirm.";
   }
 }
+
+/* Mainnet-only payment layout after removing the second payment tab */
+#paymentMethodSection .method-tabs {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 12px;
+}
+#paymentMethodSection .method-btn {
+  width: 100%;
+  min-height: 42px;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+#mepassQrPanel { width: 100%; }
+#mepassQrPanel .qr-flex { align-items: center; }
+#mepassQrPanel .qr-info { overflow-wrap: anywhere; }
+#mepassQrPanel .addr-code,
+#mepassQrPanel .hash-row input { overflow-wrap: anywhere; }
+@media (min-width: 721px) {
+  #mepassQrPanel .qr-flex { flex-wrap: nowrap; align-items: center; }
+  #mepassQrPanel .qr-box { flex: 0 0 122px; }
+  #mepassQrPanel .qr-info { flex: 1 1 auto; }
+}
+@media (max-width: 640px) {
+  #paymentMethodSection .method-tabs { grid-template-columns: minmax(0, 1fr); }
+  #paymentMethodSection .method-btn { min-height: 44px; padding: 11px 12px; font-size: 12px; }
+  #mepassQrPanel { padding: 12px 10px; }
+  #mepassQrPanel .hash-row { flex-wrap: wrap; }
+  #mepassQrPanel .hash-row input { flex: 1 1 100%; width: 100%; }
+  #mepassQrPanel .hash-row button { flex: 1 1 auto; }
+}
