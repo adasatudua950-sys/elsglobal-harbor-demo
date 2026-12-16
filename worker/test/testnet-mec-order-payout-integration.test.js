@@ -138,6 +138,8 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
     ME_TESTNET_DEPOSIT_ADDRESS: deposit,
     TESTNET_TOKEN_DECIMALS: "18",
     TESTNET_MAX_PAYOUT_AMOUNT: "100",
+    TESTNET_PAYOUT_ENABLED: "false",
+    TESTNET_AUTO_PAYOUT_ENABLED: "false",
     ME_TESTNET_FETCH: meFetch
   };
   let handoffCalls = 0;
@@ -200,7 +202,7 @@ test("ME Testnet order -> verified deposit -> HMAC handoff -> queued BSC intent;
   assert.equal(retry.status, 202);
   assert.equal((await retry.json()).status, "PAYOUT_QUEUED");
   assert.equal(gatewayDb.orders.get(orderInput.orderId).status, "PAYOUT_QUEUED");
-  assert.equal(handoffCalls, 2, "retry sends a new idempotent handoff after the lost response");
+  assert.equal(handoffCalls, 3, "retry repeats the idempotent intent handoff and then attempts the separately gated automatic trigger");
   assert.equal(payoutDb.intents.size, 1, "idempotent retry does not duplicate the intent");
   assert.equal(payoutDb.nonces.size, 2, "each authenticated delivery uses a fresh nonce");
 });
