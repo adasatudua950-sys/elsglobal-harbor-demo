@@ -542,7 +542,7 @@ const I18N = {
     statusProcessingShort: "Processing",
     statusLocalShort: "Local",
     netParamsHeading: "Network Parameters & Rates",
-    netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> and <strong>Meta Earth Testnet (mechain_400-1)</strong> parameters for network transparency and <strong>MEC</strong> redemption flow. <strong>USD–IDR</strong> rates and <strong>MEC</strong> values update automatically at 00:00 UTC.",
+    netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC.",
     mecDailyIdrPrefix: "Today's MEC price",
     usdIdrLabel: "USD–IDR Rate (Auto Multi-API)",
     rateSyncChecking: "Automatic rate sync: checking...",
