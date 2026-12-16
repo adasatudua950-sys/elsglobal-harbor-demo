@@ -159,6 +159,7 @@ export async function scanMeTestnetBlocks(env, {
   let verifiedCount = 0;
   let pendingDeliveryCount = 0;
   let deliveredRetryCount = 0;
+  let pendingDeliveryErrors = 0;
 
   // Retry already-verified deposits whose queue-only payout intent delivery
   // previously returned 202. This does not re-scan or re-bind another TxHash.
@@ -168,7 +169,13 @@ export async function scanMeTestnetBlocks(env, {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ txHash: order.source_tx_hash })
     });
-    const retry = await verifyDeposit(retryRequest, order.order_id);
+    let retry;
+    try {
+      retry = await verifyDeposit(retryRequest, order.order_id);
+    } catch {
+      pendingDeliveryErrors += 1;
+      continue;
+    }
     if (retry.status === 200) {
       deliveredRetryCount += 1;
       continue;
@@ -181,7 +188,7 @@ export async function scanMeTestnetBlocks(env, {
     try { body = await retry.clone().json(); } catch {}
     if (retry.status === 409 && ["order_requires_manual_review", "order_cancelled",
       "payout_intent_requires_manual_review"].includes(String(body?.error || ""))) continue;
-    throw new Error("me_testnet_pending_delivery_retry:" + String(body?.error || retry.status));
+    pendingDeliveryErrors += 1;
   }
 
   for (let height = cursor + 1n; height <= stop; height += 1n) {
@@ -276,6 +283,7 @@ export async function scanMeTestnetBlocks(env, {
     verified: verifiedCount,
     pendingDelivery: pendingDeliveryCount,
     deliveredOnRetry: deliveredRetryCount,
+    pendingDeliveryErrors,
     payoutBroadcast: false
   };
 }
