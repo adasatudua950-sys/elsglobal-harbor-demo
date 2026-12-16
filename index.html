@@ -362,12 +362,12 @@
 
           <!-- Payment method tabs & panels -->
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
-            <label id="paymentMethodLabel">Metode Penukaran MEC (Internal &amp; Web3 On-Chain)</label>
+            <label id="paymentMethodLabel">Metode Penukaran MEC (ME Pass QR / Internal)</label>
             <div class="method-tabs">
               <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
                 ME Pass QR / Internal
               </button>
-              <button type="button" id="tabWeb3" class="method-btn" onclick="setPaymentMethod('web3')">
+              <button type="button" id="tabWeb3" class="method-btn" style="display:none" aria-hidden="true" tabindex="-1" onclick="setPaymentMethod('web3')">
                 Web3 / Testnet
               </button>
             </div>
@@ -414,7 +414,7 @@
               </div>
             </div>
 
-            <div id="jalur2Panel" class="qr-panel" style="display: none;">
+            <div id="jalur2Panel" class="qr-panel" style="display:none" aria-hidden="true">
               <strong id="jalur2Title" style="color: var(--text); display: block; margin-bottom: 6px;">
                 Mode Pengujian ME Hub Testnet
               </strong>
@@ -498,7 +498,7 @@
       <div class="card">
         <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
         <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
-          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
+          Menampilkan parameter jaringan Meta Earth dan kurs penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
         <div class="field">
@@ -559,7 +559,7 @@
           </div>
         </div>
 
-        <div class="net-param-group">
+        <div class="net-param-group" style="display:none" aria-hidden="true">
           <div class="net-param-group-head">
             <span id="testnetGroupTitle">Meta Earth Testnet (Simulasi)</span>
             <span class="net-badge-pill">TESTNET</span>
