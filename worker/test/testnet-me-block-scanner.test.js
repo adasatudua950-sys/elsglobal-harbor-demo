@@ -145,6 +145,66 @@ test("does not match a MsgSend when the transaction contains an additional messa
   assert.equal(db.cursor.last_processed_height, "101");
 });
 
+test("retries payout-intent delivery for an already verified MEC deposit", async () => {
+  const existingHash = "A".repeat(64);
+  const pendingOrder = {
+    ...openOrder(),
+    status: "MEC_VERIFIED",
+    source_tx_hash: existingHash
+  };
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [pendingOrder]
+  });
+  let retried = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async (request, orderId) => {
+      retried++;
+      assert.equal(orderId, pendingOrder.order_id);
+      const body = await request.json();
+      assert.equal(body.txHash, existingHash);
+      return new Response(JSON.stringify({ status: "PAYOUT_QUEUED" }), { status: 200 });
+    }
+  });
+  assert.equal(retried, 1);
+  assert.equal(result.deliveredOnRetry, 1);
+  assert.equal(result.pendingDelivery, 0);
+  assert.equal(result.candidates, 0);
+  assert.equal(result.payoutBroadcast, false);
+});
+
+test("retains a pending delivery for retry without rebinding its TxHash", async () => {
+  const existingHash = "B".repeat(64);
+  const pendingOrder = {
+    ...openOrder(),
+    status: "MEC_VERIFIED",
+    source_tx_hash: existingHash
+  };
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [pendingOrder]
+  });
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async (request) => {
+      assert.equal((await request.json()).txHash, existingHash);
+      return new Response(JSON.stringify({ status: "MEC_VERIFIED", payoutIntentStatus: "PENDING_DELIVERY" }), { status: 202 });
+    }
+  });
+  assert.equal(result.deliveredOnRetry, 0);
+  assert.equal(result.pendingDelivery, 1);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
 test("does not match a failed transaction even if its protobuf is a matching MsgSend", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
