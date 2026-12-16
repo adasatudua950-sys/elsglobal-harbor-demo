@@ -370,7 +370,7 @@ async function createPublicTestnetOrder(request, env, origin) {
   }
 
   const activeSenderOrder = await env.DB.prepare(
-    "SELECT o.order_id, o.status FROM me_testnet_orders o WHERE lower(o.expected_sender) = lower(?) AND o.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = o.order_id) LIMIT 1"
+    "SELECT o.order_id, o.status FROM me_testnet_orders o WHERE lower(o.expected_sender) = lower(?) AND o.status IN ('AWAITING_MEC', 'MEC_VERIFIED', 'PAYOUT_QUEUED', 'REVIEW') AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = o.order_id) AND NOT (o.status = 'PAYOUT_QUEUED' AND o.payout_intent_status = 'CONFIRMED' AND o.payout_request_id IS NOT NULL AND EXISTS (SELECT 1 FROM testnet_payout_requests p WHERE p.request_id = o.payout_request_id AND p.status = 'CONFIRMED' AND p.tx_hash IS NOT NULL AND lower(p.tx_hash) = lower(o.payout_tx_hash))) LIMIT 1"
   ).bind(input.expectedSender).first();
   if (activeSenderOrder) {
     return publicJson({ error: "sender_has_active_me_testnet_order", activeOrderId: activeSenderOrder.order_id }, 409, origin);
