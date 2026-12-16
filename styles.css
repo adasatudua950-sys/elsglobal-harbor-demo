@@ -2991,19 +2991,28 @@ a.menu-card:focus-visible {
 }
 
 
-/* Community-service disclaimer under the site identity */
+/* Standalone community-service disclaimer card */
 .community-disclaimer {
-  max-width: 760px;
-  margin: 7px 0 0;
-  padding: 8px 11px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  border-left: 3px solid var(--accent, #38bdf8);
-  border-radius: 9px;
-  color: var(--muted, #94a3b8);
-  background: rgba(15, 23, 42, 0.34);
-  font-size: 10.5px;
-  line-height: 1.5;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 14px 0 18px;
+  padding: 13px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-left: 4px solid var(--accent, #38bdf8);
+  border-radius: 12px;
+  color: var(--text, #e2e8f0);
+  background: rgba(15, 23, 42, 0.48);
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 @media (max-width: 640px) {
-  .community-disclaimer { margin-top: 6px; padding: 7px 9px; font-size: 9.5px; line-height: 1.45; }
+  .community-disclaimer {
+    margin: 12px 0 16px;
+    padding: 14px 15px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text, #e2e8f0);
+  }
 }
