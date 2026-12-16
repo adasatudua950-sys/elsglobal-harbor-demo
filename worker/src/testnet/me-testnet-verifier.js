@@ -7,6 +7,10 @@ import { isValidMeBech32Address } from "../me-address.js";
 export const ME_TESTNET_CHAIN_ID = "mechain_400-1";
 export const ME_TESTNET_DENOM = "umec";
 export const ME_TESTNET_REST_URL = "https://beta-hub-1317.explorer-testnet.me";
+// Secondary read-only LCD route when the public HTTPS hostname rejects Worker egress.
+// The transaction is still checked against independent HTTPS RPC chain identity/height
+// and exact hash, sender, recipient, denom, amount, success code and confirmations.
+export const ME_TESTNET_REST_FALLBACK_URL = "http://118.175.0.249:1317";
 export const ME_TESTNET_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 export const ME_TESTNET_MIN_CONFIRMATIONS = 3;
 
@@ -56,6 +60,21 @@ async function readJson(fetchImpl, url, endpoint) {
   }
 }
 
+// Try the primary REST host first, then the known direct LCD route. This is read-only;
+// all transaction fields remain subject to the same strict validation below.
+async function readJsonWithRestFallback(fetchImpl, path, endpoint, fallbackBaseUrl = ME_TESTNET_REST_FALLBACK_URL) {
+  try {
+    return await readJson(fetchImpl, ME_TESTNET_REST_URL + path, endpoint);
+  } catch (primaryError) {
+    if (!fallbackBaseUrl) throw primaryError;
+    try {
+      return await readJson(fetchImpl, String(fallbackBaseUrl).replace(/\/$/, "") + path, endpoint);
+    } catch {
+      throw primaryError;
+    }
+  }
+}
+
 /**
  * Verify one ME Hub Testnet MsgSend using only read-only public queries.
  * The expected sender, recipient and amount must come from a trusted server-side
@@ -91,9 +110,9 @@ export async function verifyMeTestnetBankSend({
     ME_TESTNET_RPC_URL + "/status",
     "rpc_status"
   );
-  const txData = await readJson(
+  const txData = await readJsonWithRestFallback(
     fetchImpl,
-    ME_TESTNET_REST_URL + "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
+    "/cosmos/tx/v1beta1/txs/" + encodeURIComponent(normalizedHash),
     "rest_tx"
   );
 
