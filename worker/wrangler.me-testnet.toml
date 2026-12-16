@@ -38,8 +38,7 @@ TESTNET_AUTO_PAYOUT_ENABLED = "false"
 # Existing secrets on the ME gateway (preserved by keeping the same Worker name):
 # ME_TESTNET_ADMIN_TOKEN
 # ME_TESTNET_PAYOUT_HMAC_SECRET
-# TESTNET_PAYOUT_INTENT_URL
-#
+# No external payout URL or service binding is needed.
 # Do not add a private key or enable payout/broadcast as part of this refactor.
 # TESTNET_ADMIN_TOKEN is only needed for the isolated admin payout-management routes.
 # No Cloudflare service binding is required; the payout module is invoked in-process.
