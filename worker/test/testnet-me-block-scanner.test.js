@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { scanMeTestnetBlocks } from "../src/testnet/me-testnet-block-scanner.js";
 
-const SENDER = "me1penez000000000000000000000000000000000000000000000000000000000000000";
+const SENDER = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
 const RECEIVER = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 
 function varint(value) {
