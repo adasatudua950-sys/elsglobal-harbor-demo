@@ -41,11 +41,18 @@ function fakeDb() {
                 return payoutRequests.get(values[0]) || null;
               }
               if (sql.includes("lower(o.expected_sender)") || sql.includes("lower(expected_sender)")) {
-                return [...orders.values()].find(row =>
-                  row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
-                  ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status) &&
-                  !cancellations.has(row.order_id)
-                ) || null;
+                return [...orders.values()].find(row => {
+                  const payout = row.payout_request_id ? payoutRequests.get(row.payout_request_id) : null;
+                  const confirmedPayout = row.status === "PAYOUT_QUEUED" &&
+                    row.payout_intent_status === "CONFIRMED" &&
+                    Boolean(row.payout_request_id) &&
+                    payout?.status === "CONFIRMED" &&
+                    Boolean(payout?.tx_hash) &&
+                    payout.tx_hash.toLowerCase() === String(row.payout_tx_hash || "").toLowerCase();
+                  return row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
+                    ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status) &&
+                    !cancellations.has(row.order_id) && !confirmedPayout;
+                }) || null;
               }
               throw new Error("unexpected SQL first: " + sql);
             },
@@ -126,6 +133,33 @@ test("public Testnet order calculates and locks the 4% MEC fee and USDT payout s
   );
   assert.equal(stored.payout_recipient, recipient);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
+});
+
+test("public order creation releases the sender only after the matching BSC payout is confirmed", async () => {
+  const db = fakeDb();
+  const first = await gateway.fetch(request("/api/testnet/orders", payload), runtime(db));
+  const firstBody = await first.json();
+  assert.equal(first.status, 201);
+
+  const oldOrder = db.orders.get(firstBody.orderId);
+  const payoutRequestId = "MECUSDT-TN-" + firstBody.orderId.replace(/^ME-TN-/, "");
+  Object.assign(oldOrder, {
+    status: "PAYOUT_QUEUED",
+    payout_intent_status: "CONFIRMED",
+    payout_request_id: payoutRequestId,
+    payout_tx_hash: "b".repeat(64)
+  });
+  db.payoutRequests.set(payoutRequestId, {
+    status: "CONFIRMED",
+    tx_hash: "b".repeat(64)
+  });
+
+  const nextPayload = { ...payload, idempotencyKey: "public-idempotency-key-0002" };
+  const second = await gateway.fetch(request("/api/testnet/orders", nextPayload), runtime(db));
+  const secondBody = await second.json();
+  assert.equal(second.status, 201);
+  assert.notEqual(secondBody.orderId, firstBody.orderId);
+  assert.equal(db.orders.size, 2);
 });
 
 test("public endpoint rejects a browser origin not explicitly allowlisted", async () => {
