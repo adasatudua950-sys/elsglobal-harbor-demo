@@ -34,6 +34,9 @@ function gatewayEnvironment(env) {
 export default {
   async fetch(request, env, ctx) {
     const pathname = new URL(request.url).pathname;
+    if (pathname === "/internal/testnet/payout-health") {
+      return payout.fetch(new Request(new URL("/health", request.url), { method: "GET" }), env, ctx);
+    }
     if (pathname.startsWith("/admin/testnet/") || PAYOUT_ROUTES.has(pathname)) {
       return payout.fetch(request, env, ctx);
     }
