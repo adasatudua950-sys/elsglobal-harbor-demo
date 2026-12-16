@@ -64,6 +64,55 @@ async function advanceCursor(db, previous, next, now) {
 
 function isZeroCode(value) { return value === 0 || value === "0"; }
 
+function readProtoVarint(bytes, state) {
+  let value = 0n;
+  let shift = 0n;
+  for (let index = 0; index < 10; index += 1) {
+    if (state.offset >= bytes.length) throw new Error("me_testnet_tx_protobuf_truncated");
+    const byte = bytes[state.offset++];
+    value |= BigInt(byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return value;
+    shift += 7n;
+  }
+  throw new Error("me_testnet_tx_protobuf_varint_invalid");
+}
+
+function readProtoFields(bytes) {
+  const state = { offset: 0 };
+  const fields = [];
+  while (state.offset < bytes.length) {
+    const key = readProtoVarint(bytes, state);
+    const field = Number(key >> 3n);
+    const wire = Number(key & 7n);
+    if (!field) throw new Error("me_testnet_tx_protobuf_field_invalid");
+    if (wire === 0) {
+      readProtoVarint(bytes, state);
+      fields.push({ field, wire });
+    } else if (wire === 2) {
+      const length = readProtoVarint(bytes, state);
+      if (length > BigInt(bytes.length - state.offset)) throw new Error("me_testnet_tx_protobuf_length_invalid");
+      const size = Number(length);
+      fields.push({ field, wire, value: bytes.subarray(state.offset, state.offset + size) });
+      state.offset += size;
+    } else if (wire === 1 || wire === 5) {
+      const size = wire === 1 ? 8 : 4;
+      if (state.offset + size > bytes.length) throw new Error("me_testnet_tx_protobuf_fixed_invalid");
+      state.offset += size;
+      fields.push({ field, wire });
+    } else {
+      throw new Error("me_testnet_tx_protobuf_wire_invalid");
+    }
+  }
+  return fields;
+}
+
+function countTransactionMessages(txBytes) {
+  const bodyFields = readProtoFields(txBytes).filter(field => field.field === 1 && field.wire === 2);
+  if (bodyFields.length !== 1) throw new Error("me_testnet_tx_body_shape_invalid");
+  return readProtoFields(bodyFields[0].value)
+    .filter(field => field.field === 1 && field.wire === 2).length;
+}
+
 /**
  * Scan bounded, sequential ME Testnet blocks. A candidate must match exactly
  * one open order and is re-verified through the existing independent /tx
@@ -127,7 +176,7 @@ export async function scanMeTestnetBlocks(env, {
       let txHash;
       try {
         decoded = decodeMeBlockTransaction(txs[index]);
-        if (!Array.isArray(decoded.messages) || decoded.messageCount !== 1 || decoded.messages.length !== 1) continue;
+        if (!Array.isArray(decoded.messages) || decoded.messages.length !== 1 || countTransactionMessages(decoded.txBytes) !== 1) continue;
         txHash = await hashMeBlockTransaction(decoded.txBytes);
       } catch {
         continue;
