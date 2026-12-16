@@ -68,6 +68,7 @@ const I18N = {
     nightTitle: "Selamat Malam",
     nightSub: "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.",
     brandSubtitle: "Layanan Digital, PPOB & Penukaran MEC",
+    communityDisclaimer: "ElsGlobal adalah layanan komunitas untuk membantu anggota menambah pasokan MEC atau menukarkan/mencairkan MEC melalui layanan yang tersedia. Bukan bursa kripto, broker, platform investasi, atau penasihat keuangan. Tidak menawarkan pengelolaan dana maupun menjanjikan keuntungan. Setiap permintaan diproses sesuai ketersediaan layanan dan pemeriksaan yang berlaku.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
     walletDisconnected: "Wallet Belum Terhubung",
     walletConnectedLabel: "Terhubung",
@@ -347,6 +348,7 @@ const I18N = {
     nightTitle: "Good Night",
     nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
     brandSubtitle: "Digital Services, PPOB & MEC Redemption",
+    communityDisclaimer: "ElsGlobal is a community service that helps members increase their MEC supply or exchange/redeem MEC through available services. It is not a crypto exchange, broker, investment platform, or financial adviser. It does not manage funds or promise profits. Each request is handled subject to service availability and applicable checks.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
     walletDisconnected: "Wallet Not Connected",
     walletConnectedLabel: "Connected",
@@ -4399,6 +4401,7 @@ function applyLanguageUi() {
 
   setTxt("splashSubtitle", t("splashSub"));
   setTxt("brandSubtitle", t("brandSubtitle"));
+  setTxt("communityDisclaimer", t("communityDisclaimer"));
   setTxt("earlyBadgeText", t("earlyBadge"));
 
   if (connectedAccount) {
