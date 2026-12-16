@@ -459,10 +459,8 @@
                       <button type="button" class="btn-copy" onclick="copyTextValue(document.getElementById('testnetSwapDepositAddress').textContent, this)">Salin</button>
                     </div>
                     <p style="margin:8px 0 0;font-size:12px;">Kirim tepat sesuai total MEC yang ditampilkan dari alamat pengirim yang didaftarkan. Jangan kirim token Mainnet.</p>
-                    <label for="testnetSwapTxHash" style="display:block;margin-top:12px;">TxHash pengiriman MEC Testnet</label>
-                    <input id="testnetSwapTxHash" type="text" placeholder="64 karakter hex TxHash" autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
+                    <p id="testnetSwapAutoDetectionNote" style="margin:12px 0 8px;font-size:12px;">Deposit MEC dipantau dan diverifikasi otomatis oleh sistem. Anda tidak perlu memasukkan TxHash atau menjalankan GitHub workflow.</p>
                     <div class="testnet-actions-row">
-                      <button type="button" id="btnVerifyTestnetSwapDeposit" class="btn-primary" onclick="verifyPublicTestnetSwapDeposit()">Verifikasi Deposit MEC</button>
                       <button type="button" id="btnRefreshTestnetSwapStatus" class="btn-copy" onclick="refreshPublicTestnetSwapStatus()">Cek Status</button>
                     </div>
                   </div>
