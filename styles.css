@@ -2766,3 +2766,11 @@ a.menu-card:focus-visible {
   .menu-title { font-size: 10.5px; }
   .menu-sub { font-size: 9px; }
 }
+
+
+/* Keep the official social links inside the right-column information card. */
+.right-stack .bottom-social-bar {
+  margin-top: 0;
+  padding: 10px;
+  border-radius: 13px;
+}
