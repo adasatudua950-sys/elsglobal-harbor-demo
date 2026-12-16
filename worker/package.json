@@ -3,9 +3,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "verify:testnet-rpc": "node scripts/verify-testnet-rpc.js",
-    "verify:me-testnet": "node scripts/verify-me-testnet-rpc.js",
-    "deploy:me-testnet": "npx wrangler d1 migrations apply DB --remote --config wrangler.me-testnet.toml && npx wrangler deploy --config wrangler.me-testnet.toml"
+    "deploy:mainnet": "npx wrangler d1 migrations apply DB --remote --config wrangler.toml && npx wrangler deploy --config wrangler.toml"
   },
   "dependencies": {
     "ethers": "^6.15.0"
