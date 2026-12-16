@@ -216,7 +216,6 @@ export async function scanMeTestnetBlocks(env, {
       const verification = await verifyDeposit(internalRequest, order.order_id);
       if (verification.status === 200 || verification.status === 202) {
         verifiedCount += 1;
-        order.status = "PAYOUT_QUEUED";
         order.source_tx_hash = txHash;
       } else {
         let body = {};
