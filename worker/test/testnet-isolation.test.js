@@ -29,6 +29,7 @@ test("Testnet Worker is pinned to BSC Testnet, has a 100 USDT cap, defaults payo
 test("Example Testnet config includes the required payout cap and no live D1 identifier", () => {
   assert.match(exampleConfig, /TESTNET_MAX_PAYOUT_AMOUNT = "100"/);
   assert.match(exampleConfig, /TESTNET_PAYOUT_ENABLED = "false"/);
+  assert.match(exampleConfig, /TESTNET_AUTO_PAYOUT_ENABLED = "false"/);
   assert.match(exampleConfig, /REPLACE_WITH_NEW_TESTNET_ONLY_D1_DATABASE_ID/);
   assert.doesNotMatch(exampleConfig, /0ba8eb7e-1228-46db-851a-270ad43001b0/);
   assert.doesNotMatch(exampleConfig, /TESTNET_PAYOUT_PRIVATE_KEY\s*=/);
