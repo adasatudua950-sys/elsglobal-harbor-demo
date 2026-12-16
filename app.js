@@ -2669,21 +2669,21 @@ async function createPublicTestnetSwapOrder() {
           });
           const statusResult = await statusResponse.json().catch(() => ({}));
           if (statusResponse.ok) {
-            detail += "\\nStatus pesanan: " + (statusResult.status || "UNKNOWN");
-            detail += "\\nStatus instruksi USDT: " + (statusResult.payoutIntentStatus || "BELUM ADA");
-            if (statusResult.sourceTxHash) detail += "\\nTxHash MEC tercatat: " + statusResult.sourceTxHash;
-            if (statusResult.payoutTransferStatus) detail += "\\nStatus transfer USDT: " + statusResult.payoutTransferStatus;
-            if (statusResult.payoutTxHash) detail += "\\nTxHash USDT: " + statusResult.payoutTxHash;
+            detail += "\nStatus pesanan: " + (statusResult.status || "UNKNOWN");
+            detail += "\nStatus instruksi USDT: " + (statusResult.payoutIntentStatus || "BELUM ADA");
+            if (statusResult.sourceTxHash) detail += "\nTxHash MEC tercatat: " + statusResult.sourceTxHash;
+            if (statusResult.payoutTransferStatus) detail += "\nStatus transfer USDT: " + statusResult.payoutTransferStatus;
+            if (statusResult.payoutTxHash) detail += "\nTxHash USDT: " + statusResult.payoutTxHash;
             if (statusResult.status === "AWAITING_MEC" && !statusResult.sourceTxHash) {
-              detail += "\\nPesanan ini belum mencatat TxHash MEC. Jangan kirim MEC baru; perlu pemeriksaan admin sebelum pesanan dibatalkan.";
+              detail += "\nPesanan ini belum mencatat TxHash MEC. Jangan kirim MEC baru; perlu pemeriksaan admin sebelum pesanan dibatalkan.";
             } else {
-              detail += "\\nJangan membuat pesanan atau mengirim MEC kedua. Pesanan ini perlu ditelusuri sampai selesai.";
+              detail += "\nJangan membuat pesanan atau mengirim MEC kedua. Pesanan ini perlu ditelusuri sampai selesai.";
             }
           } else {
-            detail += "\\nStatus detail belum dapat dibaca: " + (statusResult.error || ("HTTP " + statusResponse.status));
+            detail += "\nStatus detail belum dapat dibaca: " + (statusResult.error || ("HTTP " + statusResponse.status));
           }
         } catch {
-          detail += "\\nStatus detail gagal dimuat. Simpan Order ID ini untuk penelusuran.";
+          detail += "\nStatus detail gagal dimuat. Simpan Order ID ini untuk penelusuran.";
         }
         setPublicTestnetStatus(detail, true);
         return;
