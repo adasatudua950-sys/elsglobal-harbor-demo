@@ -292,7 +292,7 @@ const I18N = {
     verifyFailedTitle: "Verifikasi Tx Hash Gagal",
     verifyErrFormat: "Tx Hash format harus berupa 64 karakter heksadesimal (atau Tx Hash simulasi resmi).",
     verifyErrChainError: "Transaksi ditemukan di Mainnet namun berstatus gagal/error di blockchain.",
-    verifyErrGeneric: "Tx Hash tidak valid pada jaringan Testnet."
+    verifyErrGeneric: "Tx Hash tidak valid pada jaringan Meta Earth Mainnet."
   },
   en: {
     htmlLang: "en",
@@ -540,7 +540,7 @@ const I18N = {
     verifyFailedTitle: "Transaction Hash Verification Failed",
     verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
     verifyErrChainError: "Transaction was found on Mainnet but failed on-chain.",
-    verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
+    verifyErrGeneric: "Tx Hash is not valid on Meta Earth Mainnet."
   }
 };
 
@@ -1381,7 +1381,6 @@ function getMainnetExplorerTxUrl(rawHash) {
 function getActiveTxNetworkContextFor_() {
   return {
     isMainnet: true,
-    useTestnetFlow: false,
     scope: "mainnet",
     chainId: LOCKED_MAINNET_CHAIN_ID,
     restBase: LOCKED_MAINNET_REST_URL,
@@ -1403,7 +1402,6 @@ function setPaymentMethod() {
     panel.setAttribute("aria-hidden", "false");
   }
   document.getElementById("tabWeb3")?.remove();
-  document.getElementById("jalur2Panel")?.remove();
   document.getElementById("tabMepass")?.classList.add("active");
   ["stablecoinSwapBox", "flowStepper", "selectedFromCatalogBanner", "checkoutSummary", "payBtn", "receiptBox"].forEach((id) => {
     const el = document.getElementById(id);
