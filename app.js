@@ -2731,12 +2731,11 @@ async function refreshPublicTestnetSwapStatus() {
     if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
     activePublicTestnetOrder = { ...activePublicTestnetOrder, ...result };
     const isTerminal = result.status === "SELESAI" || result.status === "CANCELLED";
-    if (isTerminal) {
-      try { window.sessionStorage.removeItem("elsglobal_testnet_public_order_v1"); } catch {}
-      activePublicTestnetOrder = null;
-    } else {
-      try { window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder)); } catch {}
-    }
+    // Keep the last terminal Testnet order in this browser session so users can
+    // still see/refresh its receipt after a page reload. A new order replaces it.
+    try {
+      window.sessionStorage.setItem("elsglobal_testnet_public_order_v1", JSON.stringify(activePublicTestnetOrder));
+    } catch {}
     const payout = result.payoutIntentStatus || "BELUM ADA";
     let message = "Status pesanan: " + result.status + "\nStatus instruksi payout: " + payout;
     if (result.sourceTxHash) message += "\nTxHash MEC: " + result.sourceTxHash;
