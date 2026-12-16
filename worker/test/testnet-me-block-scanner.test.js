@@ -18,11 +18,12 @@ function bytesField(number, value) {
 }
 function stringField(number, value) { return bytesField(number, new TextEncoder().encode(value)); }
 function concat(...parts) { return Uint8Array.from(parts.flat()); }
-function txBase64() {
+function txBase64(includeExtraMessage = false) {
   const coin = concat(stringField(1, "umec"), stringField(2, "104000000"));
   const msg = concat(stringField(1, SENDER), stringField(2, RECEIVER), bytesField(3, coin));
   const any = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msg));
-  const body = concat(bytesField(1, any));
+  const extra = concat(stringField(1, "/cosmos.bank.v1beta1.MsgBurn"), bytesField(2, new Uint8Array([1])));
+  const body = concat(bytesField(1, any), ...(includeExtraMessage ? [bytesField(1, extra)] : []));
   const raw = concat(bytesField(1, body), bytesField(2, new Uint8Array()));
   let binary = "";
   for (const byte of raw) binary += String.fromCharCode(byte);
@@ -122,6 +123,25 @@ test("matches a successful ME Testnet block transfer and delegates independent v
   assert.equal(result.verified, 1);
   assert.equal(result.payoutBroadcast, false);
   assert.equal(verified, 1);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("does not match a MsgSend when the transaction contains an additional message", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  let verified = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ txs: [txBase64(true)] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => { verified++; return new Response("{}", { status: 200 }); }
+  });
+  assert.equal(result.candidates, 0);
+  assert.equal(verified, 0);
   assert.equal(db.cursor.last_processed_height, "101");
 });
 
