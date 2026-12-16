@@ -2564,8 +2564,7 @@ function renderPublicTestnetQuote(result) {
       "Jaringan sumber: ME Hub Testnet (mechain_400-1)",
       "Jaringan penerima: BNB Smart Chain Testnet (97)",
       "MEC yang ditukar: " + result.requestedMec + " MEC",
-      t("testnetServiceFeeLabel") + " " + result.feeMec + " MEC",
-      "Total MEC yang wajib dikirim: " + result.totalMecToSend + " MEC",
+      "MEC yang perlu dikirim: " + result.totalMecToSend + " MEC",
       "Harga terkunci: 1 MEC = $" + result.lockedRate,
       "USDT Testnet yang akan diterima: " + result.usdtPayout + " USDT",
       "Status: " + result.status
@@ -2674,8 +2673,6 @@ async function createPublicTestnetSwapOrder() {
     publicTestnetIdempotencyKey = "";
     renderPublicTestnetQuote(result);
     setPublicTestnetStatus("Quote berhasil dibuat dan dikunci. Silakan kirim tepat " + result.totalMecToSend + " MEC dari alamat pengirim yang didaftarkan. Pengiriman USDT belum dilakukan pada tahap ini.");
-    const txInput = document.getElementById("testnetSwapTxHash");
-    if (txInput) txInput.value = "";
   } catch (error) {
     setPublicTestnetStatus("Gagal membuat pesanan: " + (error.message || "gateway_unavailable") + ". Periksa koneksi atau konfigurasi origin gateway.", true);
   } finally {
@@ -2688,36 +2685,8 @@ async function verifyPublicTestnetSwapDeposit() {
     setPublicTestnetStatus("Buat quote/pesanan terlebih dahulu.", true);
     return;
   }
-  const txHash = String(document.getElementById("testnetSwapTxHash")?.value || "").trim();
-  if (!/^[A-Fa-f0-9]{64}$/.test(txHash)) {
-    setPublicTestnetStatus("TxHash harus 64 karakter hexadecimal dari transaksi ME Testnet yang sebenarnya. Hash simulasi tidak diterima.", true);
-    return;
-  }
-  const button = document.getElementById("btnVerifyTestnetSwapDeposit");
-  if (button) { button.disabled = true; button.textContent = t("testnetVerifying"); }
-  setPublicTestnetStatus("Sedang memverifikasi transaksi MEC di ME Testnet. Diperlukan minimal 3 konfirmasi. Mohon tunggu...");
-  try {
-    const response = await fetch(PUBLIC_TESTNET_ORDER_API + "/orders/" + encodeURIComponent(activePublicTestnetOrder.orderId) + "/verify", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ txHash }),
-      cache: "no-store"
-    });
-    const result = await response.json().catch(() => ({}));
-    if (result.status) activePublicTestnetOrder.status = result.status;
-    if (!response.ok && response.status !== 202) {
-      throw new Error(result.error || ("HTTP " + response.status));
-    }
-    setPublicTestnetStatus("Hasil verifikasi: " + (result.status || "UNKNOWN") +
-      (result.payoutIntentStatus ? "\nStatus instruksi USDT: " + result.payoutIntentStatus : "") +
-      (result.sourceTxHash ? "\nTxHash MEC: " + result.sourceTxHash : "") +
-      (result.note ? "\n" + result.note : ""));
-    await refreshPublicTestnetSwapStatus();
-  } catch (error) {
-    setPublicTestnetStatus("Verifikasi belum berhasil: " + (error.message || "verification_failed") + ". Jika transaksi belum final, tunggu konfirmasi lalu coba lagi.", true);
-  } finally {
-    if (button) { button.disabled = false; button.textContent = t("testnetVerifyBtn"); }
-  }
+  setPublicTestnetStatus("TxHash tidak perlu dimasukkan. Pemindai ME Testnet mendeteksi dan memverifikasi deposit secara otomatis.");
+  await refreshPublicTestnetSwapStatus();
 }
 
 async function refreshPublicTestnetSwapStatus() {
@@ -4525,6 +4494,12 @@ seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
 restorePublicTestnetSwapOrder();
+
+setInterval(() => {
+  if (!activePublicTestnetOrder?.orderId) return;
+  if (["SELESAI", "CANCELLED", "REVIEW", "PAYOUT_GAGAL"].includes(activePublicTestnetOrder.status)) return;
+  refreshPublicTestnetSwapStatus();
+}, 15000);
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(updateTimeGreeting, 60 * 1000);
