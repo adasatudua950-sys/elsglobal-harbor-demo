@@ -3,6 +3,7 @@ import { decodeMeBlockTransaction, hashMeBlockTransaction } from "../me-block-de
 const CHAIN_ID = "mechain_400-1";
 const MAX_BLOCKS_PER_RUN = 20;
 const MAX_OPEN_ORDERS = 500;
+const HASH_PATTERN = /^[A-Fa-f0-9]{64}$/;
 const INITIAL_BACKFILL_BLOCKS = 100;
 const POSITIVE_HEIGHT = /^[1-9][0-9]*$/;
 
@@ -143,13 +144,45 @@ export async function scanMeTestnetBlocks(env, {
   const stop = latest < cursor + BigInt(maxBlocks) ? latest : cursor + BigInt(maxBlocks);
 
   const ordersResult = await env.DB.prepare(
-    "SELECT * FROM me_testnet_orders WHERE status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
+    "SELECT * FROM me_testnet_orders WHERE ((status = 'AWAITING_MEC' AND source_tx_hash IS NULL) OR (status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL)) AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
   ).bind("2026-12-16T10:09:15.000Z", depositAddress, MAX_OPEN_ORDERS + 1).all();
   const orders = Array.isArray(ordersResult?.results) ? ordersResult.results : [];
   if (orders.length > MAX_OPEN_ORDERS) throw new Error("me_testnet_too_many_open_orders_to_scan_safely");
+  const pendingDeliveryOrders = orders.filter(order =>
+    order.status === "MEC_VERIFIED" && HASH_PATTERN.test(String(order.source_tx_hash || ""))
+  );
+  const awaitingOrders = orders.filter(order =>
+    order.status === "AWAITING_MEC" && !order.source_tx_hash
+  );
   let processedBlocks = 0;
   let candidateCount = 0;
   let verifiedCount = 0;
+  let pendingDeliveryCount = 0;
+  let deliveredRetryCount = 0;
+
+  // Retry already-verified deposits whose queue-only payout intent delivery
+  // previously returned 202. This does not re-scan or re-bind another TxHash.
+  for (const order of pendingDeliveryOrders) {
+    const retryRequest = new Request("https://gateway.internal/api/testnet/automatic-verify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ txHash: order.source_tx_hash })
+    });
+    const retry = await verifyDeposit(retryRequest, order.order_id);
+    if (retry.status === 200) {
+      deliveredRetryCount += 1;
+      continue;
+    }
+    if (retry.status === 202) {
+      pendingDeliveryCount += 1;
+      continue;
+    }
+    let body = {};
+    try { body = await retry.clone().json(); } catch {}
+    if (retry.status === 409 && ["order_requires_manual_review", "order_cancelled",
+      "payout_intent_requires_manual_review"].includes(String(body?.error || ""))) continue;
+    throw new Error("me_testnet_pending_delivery_retry:" + String(body?.error || retry.status));
+  }
 
   for (let height = cursor + 1n; height <= stop; height += 1n) {
     const heightText = height.toString();
@@ -190,7 +223,7 @@ export async function scanMeTestnetBlocks(env, {
           !/^[1-9][0-9]*$/.test(String(message.amount[0]?.amount || ""))) continue;
 
       const amount = String(message.amount[0].amount);
-      const matchingOrders = orders.filter(order =>
+      const matchingOrders = awaitingOrders.filter(order =>
         order.status === 'AWAITING_MEC' && !order.source_tx_hash &&
         order.expected_sender === message.fromAddress &&
         String(order.expected_mec_base_units) === amount &&
@@ -216,6 +249,7 @@ export async function scanMeTestnetBlocks(env, {
       const verification = await verifyDeposit(internalRequest, order.order_id);
       if (verification.status === 200 || verification.status === 202) {
         verifiedCount += 1;
+        if (verification.status === 202) pendingDeliveryCount += 1;
         order.source_tx_hash = txHash;
       } else {
         let body = {};
@@ -240,6 +274,8 @@ export async function scanMeTestnetBlocks(env, {
     processedBlocks,
     candidates: candidateCount,
     verified: verifiedCount,
+    pendingDelivery: pendingDeliveryCount,
+    deliveredOnRetry: deliveredRetryCount,
     payoutBroadcast: false
   };
 }
