@@ -127,7 +127,7 @@ export async function scanMeTestnetBlocks(env, {
       let txHash;
       try {
         decoded = decodeMeBlockTransaction(txs[index]);
-        if (!Array.isArray(decoded.messages) || decoded.messages.length !== 1) continue;
+        if (!Array.isArray(decoded.messages) || decoded.messageCount !== 1 || decoded.messages.length !== 1) continue;
         txHash = await hashMeBlockTransaction(decoded.txBytes);
       } catch {
         continue;
