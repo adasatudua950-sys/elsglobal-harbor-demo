@@ -491,8 +491,8 @@ async function rebroadcastSavedPayout(env, provider, id) {
   }
 }
 
-async function createPayout(request, env, provider) {
-  if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
+async function createPayout(request, env, provider, { singleOrderOnly = false } = {}) {
+  if (!singleOrderOnly && env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
   try { validateSignerEnv(env); } catch (error) { return json({ error: error.message }, 503); }
   let input;
   try { input = await readJsonLimited(request, 4096); }
@@ -630,6 +630,43 @@ async function readTextLimited(request, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+async function executeSingleOrderPayout(request, env, provider) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const orderId = env.TESTNET_SINGLE_ORDER_PAYOUT_ID;
+  if (typeof orderId !== "string" || !/^ME-TN-[a-fA-F0-9]{32}$/.test(orderId)) return json({ error: "single_order_payout_not_configured" }, 503);
+  if (env.TESTNET_AUTO_PAYOUT_ENABLED === "true") return json({ error: "automatic_payout_must_remain_disabled" }, 409);
+  const [order, intent, cancellation] = await Promise.all([
+    env.DB.prepare("SELECT * FROM me_testnet_orders WHERE order_id = ?").bind(orderId).first(),
+    env.DB.prepare("SELECT * FROM me_testnet_payout_intents WHERE order_id = ?").bind(orderId).first(),
+    env.DB.prepare("SELECT order_id FROM me_testnet_order_cancellations WHERE order_id = ?").bind(orderId).first()
+  ]);
+  if (!order || !intent) return json({ error: "single_order_or_intent_not_found" }, 404);
+  if (cancellation) return json({ error: "me_order_cancelled" }, 409);
+  let sameRecipient = false;
+  try { sameRecipient = getAddress(order.payout_recipient) === getAddress(intent.recipient); } catch {}
+  const requestId = "MECUSDT-TN-" + orderId.slice(6).toLowerCase();
+  if (order.status !== "PAYOUT_QUEUED" || order.payout_intent_status !== "QUEUED" || intent.status !== "QUEUED" ||
+      order.source_network_id !== "mechain_400-1" || intent.source_network_id !== "mechain_400-1" ||
+      order.source_tx_hash?.toUpperCase() !== intent.source_tx_hash?.toUpperCase() || !sameRecipient ||
+      order.locked_usdt_base_units !== intent.amount_base_units || !/^[1-9][0-9]*$/.test(String(intent.amount_base_units || "")) ||
+      (intent.payout_request_id && intent.payout_request_id !== requestId) || intent.bsc_tx_hash) {
+    return json({ error: "single_order_payout_integrity_check_failed" }, 409);
+  }
+  const decimals = Number(env.TESTNET_TOKEN_DECIMALS);
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) return json({ error: "testnet_token_decimals_invalid" }, 503);
+  let amount;
+  try { amount = BigInt(intent.amount_base_units); if (amount <= 0n || amount > parseUnits(env.TESTNET_MAX_PAYOUT_AMOUNT, decimals)) throw new Error(); }
+  catch { return json({ error: "single_order_amount_invalid_or_over_cap" }, 400); }
+  const payoutRequest = new Request("https://internal/admin/testnet/payout", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ requestId, recipient: getAddress(order.payout_recipient), amount: formatUnits(amount, decimals) })
+  });
+  const response = await createPayout(payoutRequest, env, provider, { singleOrderOnly: true });
+  const result = await response.json();
+  return json({ orderId, requestId, payoutStatus: result.status || null, payoutTxHash: result.txHash || null,
+    ...(result.error ? { error: result.error } : {}), ...(result.note ? { note: result.note } : {}),
+    singleOrderOnly: true, automaticPayout: false }, response.status);
+}
 async function readOnlyPayoutPreflight(env, provider) {
   try {
     validateSignerEnv(env);
@@ -1060,11 +1097,12 @@ export default {
     if (url.pathname === "/internal/testnet/execute-payout-intent") {
       return executeAutoPayoutIntent(request, env);
     }
-    if (!url.pathname.startsWith("/admin/testnet/payout")) return json({ error: "not_found" }, 404);
+    if (!url.pathname.startsWith("/admin/testnet/")) return json({ error: "not_found" }, 404);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
     try { validateEnv(env); } catch (error) { return json({ error: error.message }, 503); }
     const provider = providerFor(env);
     try {
+      if (request.method === "POST" && url.pathname === "/admin/testnet/single-order-payout") return await executeSingleOrderPayout(request, env, provider);
       if (request.method === "GET" && url.pathname === "/admin/testnet/payout-preflight") return await readOnlyPayoutPreflight(env, provider);
       if (request.method === "POST" && url.pathname === "/admin/testnet/payout") return await createPayout(request, env, provider);
       const syncMeMatch = /^\/admin\/testnet\/payout\/([A-Za-z0-9_-]{12,100})\/sync-me-order$/.exec(url.pathname);
