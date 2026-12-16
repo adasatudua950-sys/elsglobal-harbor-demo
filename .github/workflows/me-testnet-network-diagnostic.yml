@@ -25,9 +25,14 @@ jobs:
           const restLatest = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/blocks/latest";
           const txUrl = "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/" + process.env.ME_TESTNET_TX_HASH;
           const depositAddress = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
-          const txSearchQuery = "transfer.recipient='" + depositAddress + "'";
-          const txSearchUrl = "https://beta-hub-26657.explorer-testnet.me/tx_search?query=" +
-            encodeURIComponent(txSearchQuery) + "&prove=false&page=1&per_page=5";
+          const txSearchBase = "https://beta-hub-26657.explorer-testnet.me/tx_search";
+          const txSearchQueries = [
+            ["recipient_only", "transfer.recipient='" + depositAddress + "'"],
+            ["tx_event_only", "tm.event='Tx'"],
+            ["event_and_recipient", "tm.event='Tx' AND transfer.recipient='" + depositAddress + "'"]
+          ];
+          const txSearchUrl = query => txSearchBase + "?query=" +
+            encodeURIComponent(query) + "&prove=false&page=1&per_page=5";
           async function probe(name, url, inspect) {
             try {
               const response = await fetch(url, {
@@ -55,7 +60,7 @@ jobs:
               return { name, networkError: String(error?.message || error) };
             }
           }
-          const [rpcResult, restResult, latestResult, txResult, txSearchResult] = await Promise.all([
+          const [rpcResult, restResult, latestResult, txResult, ...txSearchResults] = await Promise.all([
             probe("rpc_status", rpc, data => ({
               chainId: data?.result?.node_info?.network,
               latestHeight: data?.result?.sync_info?.latest_block_height
@@ -76,17 +81,19 @@ jobs:
                 ? data.tx.body.messages.map(message => message?.["@type"] || "unknown")
                 : []
             })),
-            probe("rpc_tx_search", txSearchUrl, data => ({
-              totalCount: data?.result?.total_count ?? null,
-              txCount: Array.isArray(data?.result?.txs) ? data.result.txs.length : 0,
-              txHashes: Array.isArray(data?.result?.txs)
-                ? data.result.txs.slice(0, 5).map(tx => tx?.tx_result?.hash || null)
-                : [],
-              txSearchShapeValid: Array.isArray(data?.result?.txs) &&
-                typeof data?.result?.total_count === "string"
-            }))
+            ...txSearchQueries.map(([name, query]) =>
+              probe("rpc_tx_search_" + name, txSearchUrl(query), data => ({
+                totalCount: data?.result?.total_count ?? null,
+                txCount: Array.isArray(data?.result?.txs) ? data.result.txs.length : 0,
+                txHashes: Array.isArray(data?.result?.txs)
+                  ? data.result.txs.slice(0, 5).map(tx => tx?.tx_result?.hash || null)
+                  : [],
+                txSearchShapeValid: Array.isArray(data?.result?.txs) &&
+                  typeof data?.result?.total_count === "string"
+              }))
+            )
           ]);
-          const results = [rpcResult, restResult, latestResult, txResult, txSearchResult];
+          const results = [rpcResult, restResult, latestResult, txResult, ...txSearchResults];
           console.log(JSON.stringify({
             mode: "read-only",
             expectedChainId: "mechain_400-1",
@@ -102,7 +109,7 @@ jobs:
               !/^[1-9][0-9]*$/.test(String(latestHeight || "")) ||
               txResult.txHashMatched !== true ||
               (txResult.txCode !== 0 && txResult.txCode !== "0") ||
-              txSearchResult.txSearchShapeValid !== true) {
+              !txSearchResults.some(item => item.txSearchShapeValid === true)) {
             process.exitCode = 1;
           }
           NODE
