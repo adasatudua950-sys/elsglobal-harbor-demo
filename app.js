@@ -1869,7 +1869,7 @@ async function querySingleTxUnified(rawHash) {
 }
 
 async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
-  const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
+  const ctx = getActiveTxNetworkContextFor_();
   const endpoints = [
     ...ctx.targetAddresses.map(
       (addr) => `${ctx.restBase}/cosmos/tx/v1beta1/txs?order_by=ORDER_BY_DESC&pagination.limit=${limit}&events=transfer.recipient='${encodeURIComponent(addr)}'`
@@ -1924,7 +1924,7 @@ async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return "";
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
-  const txData = await querySingleTxUnified(hex64, ctx.isMainnet);
+  const txData = await querySingleTxUnified(hex64);
   if (!txData || !txData.found || !txData.success) return "";
   const parsed = parseTransferFromTxPayload(txData.tx, txData.txResponse, ctx.targetAddresses);
   return parsed?.amountMec || "";
@@ -1972,8 +1972,6 @@ async function syncActualSentMecFromInput(rawHash) {
 // Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
 async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   const clean = normalizeTxHashInput(rawHash);
-  const netScope = "mainnet";
-
   if (!clean) {
     return { ok: false, reason: t("missingHashMainnet") };
   }
@@ -2378,10 +2376,9 @@ async function processPaymentInternal() {
 
   // Menu 1 (Internal / ME Pass) always uses Mainnet.
   // Menu 2 (Web3 On-Chain) always uses Testnet and is never eligible for a real swap payout.
-  const isPpobOrder = !isStablecoinMode;
   const isMainnetTx = true;
-  let networkScope = "mainnet";
-  let merchant = getMerchantAddressForContext(isMainnetTx);
+  const networkScope = "mainnet";
+  let merchant = LOCKED_MERCHANT_ADDRESS;
   const txHash = normalizeTxHashInput(getResolvedTxHash());
 
   if (!txHash) {
@@ -2431,11 +2428,10 @@ async function processPaymentInternal() {
 
   // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
   // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
-  const verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
+  let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
   let pendingMainnetVerification = false;
   const verifyReason = String((verifyRes && verifyRes.reason) || "");
   if (
-    isPpobOrder &&
     isMainnetTx &&
     (!verifyRes || !verifyRes.ok) &&
     isValidRealBlockchainTxHash(txHash) &&
@@ -2480,7 +2476,7 @@ async function processPaymentInternal() {
     return;
   }
   if (verifyRes.network) {
-    merchant = getMerchantAddressForContext(isMainnetTx);
+    merchant = LOCKED_MERCHANT_ADDRESS;
   }
   const isSimulatedTx = Boolean(verifyRes.simulated);
   if (verifyRes.sender && !detectedSenderAddress) {
@@ -2559,7 +2555,7 @@ async function processPaymentInternal() {
     senderAddress: sheetsPayload.senderAddress,
     methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    flowMode: "mainnet_flow",
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
