@@ -539,7 +539,9 @@ button:active, a.menu-card:active, a.mepass-reg-banner:active, a.playstore-note:
     flex: 0 1 auto;
     min-width: 0;
     white-space: nowrap;
-    letter-spacing: -0.035em;
+    font-size: 13.5px;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
   }
   #rateSourceBadge {
     flex: 0 1 auto;
