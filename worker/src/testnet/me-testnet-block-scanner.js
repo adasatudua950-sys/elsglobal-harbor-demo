@@ -170,13 +170,10 @@ export async function scanMeTestnetBlocks(env, {
       } else {
         let body = {};
         try { body = await verification.clone().json(); } catch {}
-        const error = String(body?.error || "");
-        if (error === "me_testnet_transaction_not_found" ||
-            error === "me_testnet_transaction_not_finalized" ||
-            error === "me_testnet_endpoint_temporarily_unavailable" ||
-            error === "me_testnet_endpoint_unreachable") {
-          throw new Error("me_testnet_candidate_verification_retry:" + error);
-        }
+        const error = String(body?.error || "me_testnet_candidate_verification_rejected");
+        // A candidate already matches the block's successful MsgSend. Never
+        // advance past it when the independent RPC verifier cannot confirm it.
+        throw new Error("me_testnet_candidate_verification_retry:" + error);
       }
     }
 
