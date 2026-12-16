@@ -860,7 +860,132 @@ async function readGithubVerificationInput(request, env, orderId) {
   });
 }
 
+
+const AUTO_SCAN_ORDER_CUTOFF = "2026-12-16T10:09:15.000Z";
+const AUTO_SCAN_MAX_ORDERS = 20;
+const AUTO_SCAN_MAX_PROCESSES = 5;
+
+async function scanRecentMeTestnetDeposits(env) {
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return { skipped: true, reason: "testnet_database_not_configured" };
+  }
+  const restBase = String(env.ME_TESTNET_REST_URL || "https://beta-hub-1317.explorer-testnet.me").replace(/\\/$/, "");
+  const depositAddress = env.ME_TESTNET_DEPOSIT_ADDRESS;
+  if (!isValidMeBech32Address(depositAddress)) {
+    return { skipped: true, reason: "me_testnet_deposit_address_not_configured" };
+  }
+
+  // Only orders created after this scanner rollout are eligible. This prevents
+  // historical transfers and legacy-scale orders from being auto-matched.
+  const ordersResult = await env.DB.prepare(
+    "SELECT * FROM me_testnet_orders WHERE status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
+  ).bind(AUTO_SCAN_ORDER_CUTOFF, depositAddress, AUTO_SCAN_MAX_ORDERS).all();
+  const orders = Array.isArray(ordersResult?.results) ? ordersResult.results : [];
+  if (!orders.length) return { scannedOrders: 0, candidates: 0, processed: 0 };
+
+  const query = "events=transfer.recipient%3D%27" + encodeURIComponent(depositAddress) + "%27&order_by=2";
+  const searchUrl = restBase + "/cosmos/tx/v1beta1/txs?" + query;
+  const fetchImpl = typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch;
+  let searchResponse;
+  try {
+    searchResponse = await fetchImpl(searchUrl, {
+      method: "GET",
+      headers: { accept: "application/json" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000)
+    });
+  } catch {
+    return { scannedOrders: orders.length, candidates: 0, processed: 0, error: "me_testnet_tx_search_unavailable" };
+  }
+  if (!searchResponse?.ok) {
+    return { scannedOrders: orders.length, candidates: 0, processed: 0, error: "me_testnet_tx_search_http_error" };
+  }
+  let searchData;
+  try { searchData = await searchResponse.json(); }
+  catch { return { scannedOrders: orders.length, candidates: 0, processed: 0, error: "me_testnet_tx_search_invalid_json" }; }
+
+  const txs = Array.isArray(searchData?.txs) ? searchData.txs : [];
+  const responses = Array.isArray(searchData?.tx_responses) ? searchData.tx_responses : [];
+  const pairs = [];
+  for (let i = 0; i < Math.min(txs.length, responses.length); i += 1) {
+    const tx = txs[i];
+    const result = responses[i];
+    const txHash = String(result?.txhash || "").toUpperCase();
+    const txTime = Date.parse(result?.timestamp || "");
+    if (!HASH.test(txHash) || result?.code !== 0 && result?.code !== "0" ||
+        !Number.isFinite(txTime)) continue;
+    const messages = tx?.body?.messages;
+    if (!Array.isArray(messages) || messages.length !== 1) continue;
+    const message = messages[0];
+    if (message?.["@type"] !== "/cosmos.bank.v1beta1.MsgSend" ||
+        message.to_address !== depositAddress ||
+        !Array.isArray(message.amount) || message.amount.length !== 1 ||
+        message.amount[0]?.denom !== "umec") continue;
+    const amount = String(message.amount[0]?.amount ?? "");
+    if (!/^[1-9][0-9]*$/.test(amount)) continue;
+    pairs.push({
+      txHash,
+      txTime,
+      sender: message.from_address,
+      amount,
+      height: String(result.height || "")
+    });
+  }
+
+  const matches = [];
+  for (const order of orders) {
+    const createdAt = Date.parse(order.created_at || "");
+    if (!Number.isFinite(createdAt)) continue;
+    const candidates = pairs.filter((tx) =>
+      tx.txTime >= createdAt &&
+      tx.sender === order.expected_sender &&
+      tx.amount === String(order.expected_mec_base_units)
+    );
+    if (candidates.length === 1) {
+      const tx = candidates[0];
+      const alreadyUsed = await env.DB.prepare(
+        "SELECT order_id FROM me_testnet_orders WHERE upper(COALESCE(source_tx_hash, '')) = ? LIMIT 1"
+      ).bind(tx.txHash).first();
+      const intentUsed = await env.DB.prepare(
+        "SELECT order_id FROM me_testnet_payout_intents WHERE upper(source_tx_hash) = ? LIMIT 1"
+      ).bind(tx.txHash).first();
+      if (!alreadyUsed && !intentUsed) matches.push({ order, tx });
+    }
+  }
+
+  const orderCounts = new Map();
+  const hashCounts = new Map();
+  for (const item of matches) {
+    orderCounts.set(item.order.order_id, (orderCounts.get(item.order.order_id) || 0) + 1);
+    hashCounts.set(item.tx.txHash, (hashCounts.get(item.tx.txHash) || 0) + 1);
+  }
+  const uniqueMatches = matches.filter((item) =>
+    orderCounts.get(item.order.order_id) === 1 && hashCounts.get(item.tx.txHash) === 1
+  );
+
+  let processed = 0;
+  for (const item of uniqueMatches.slice(0, AUTO_SCAN_MAX_PROCESSES)) {
+    const internalRequest = new Request("https://gateway.internal/api/testnet/automatic-verify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ txHash: item.tx.txHash })
+    });
+    const result = await verifyOrderDeposit(internalRequest, env, item.order.order_id);
+    if (result.status === 200 || result.status === 202) processed += 1;
+  }
+  return {
+    scannedOrders: orders.length,
+    recentTransactions: pairs.length,
+    candidates: matches.length,
+    unambiguousCandidates: uniqueMatches.length,
+    processed
+  };
+}
+
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(scanRecentMeTestnetDeposits(env).catch(() => null));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/internal/testnet/github-verification-callback") {
