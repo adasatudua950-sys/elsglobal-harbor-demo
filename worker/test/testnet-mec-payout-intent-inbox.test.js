@@ -199,6 +199,21 @@ test("HMAC probe rejects invalid signatures and malformed probe payloads without
   assert.equal(db.nonces.size, 0);
 });
 
+test("automatic payout trigger stays disabled before HMAC validation or D1 access by default", async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(new Request(
+    "https://worker.test/internal/testnet/execute-payout-intent",
+    { method: "POST", body: JSON.stringify({ orderId: "ME-TN-" + "a".repeat(32) }) }
+  ), env(db, {
+    TESTNET_PAYOUT_ENABLED: "false",
+    TESTNET_AUTO_PAYOUT_ENABLED: "false"
+  }));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "automatic_testnet_payout_disabled");
+  assert.equal(db.nonces.size, 0, "disabled trigger must not consume an HMAC nonce");
+  assert.equal(db.intents.size, 0, "disabled trigger must not read or mutate payout intent records");
+});
+
 test("rejects unauthenticated service calls before touching D1", async () => {
   const db = fakeDb();
   const response = await worker.fetch(new Request(
