@@ -108,7 +108,15 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /error\?\.code === "NONCE_EXPIRED"/);
   assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
-  assert.match(source, /async function createPayout\(request, env, provider\) \{\r?\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
+  assert.match(source, /async function createPayout\\(request, env, provider, \\{ singleOrderOnly = false \\} = \\) \\{/);
+  assert.match(source, /if \\(!singleOrderOnly && env\\.TESTNET_PAYOUT_ENABLED !== "true"\\)/);
+  const singleOrderStart = source.indexOf("async function executeSingleOrderPayout");
+  const singleOrderEnd = source.indexOf("async function readOnlyPayoutPreflight", singleOrderStart);
+  const singleOrderSource = source.slice(singleOrderStart, singleOrderEnd);
+  assert.match(singleOrderSource, /TESTNET_AUTO_PAYOUT_ENABLED === "true"/);
+  assert.match(singleOrderSource, /TESTNET_SINGLE_ORDER_PAYOUT_ID/);
+  assert.match(singleOrderSource, /single_order_payout_integrity_check_failed/);
+  assert.match(singleOrderSource, /createPayout\\(payoutRequest, env, provider, \\{ singleOrderOnly: true \\}\\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\) \{\r?\n  if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\)/);
   assert.match(source, /\/rebroadcast/);
   assert.match(source, /same persisted signed transaction submitted; no new transaction signed/);
