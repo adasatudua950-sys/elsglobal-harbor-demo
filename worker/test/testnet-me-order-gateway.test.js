@@ -774,8 +774,8 @@ test("verified ME Testnet deposit hands off exactly one queued payout to the aut
           "automatic payout trigger must happen only after the gateway commits PAYOUT_QUEUED");
         return new Response(JSON.stringify({
           requestId: "MECUSDT-TN-" + "1".repeat(32),
-          status: "PREPARING",
-          txHash: null,
+          payoutStatus: "PREPARING",
+          payoutTxHash: null,
           automaticPayout: true
         }), { status: 202, headers: { "content-type": "application/json" } });
       }
