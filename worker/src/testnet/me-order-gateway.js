@@ -869,7 +869,7 @@ async function scanRecentMeTestnetDeposits(env) {
   if (!env.DB || typeof env.DB.prepare !== "function") {
     return { skipped: true, reason: "testnet_database_not_configured" };
   }
-  const restBase = String(env.ME_TESTNET_REST_URL || "https://beta-hub-1317.explorer-testnet.me").replace(/\\/$/, "");
+  const restBase = String(env.ME_TESTNET_REST_URL || "https://beta-hub-1317.explorer-testnet.me").replace(/\/$/, "");
   const depositAddress = env.ME_TESTNET_DEPOSIT_ADDRESS;
   if (!isValidMeBech32Address(depositAddress)) {
     return { skipped: true, reason: "me_testnet_deposit_address_not_configured" };
