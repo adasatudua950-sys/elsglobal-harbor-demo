@@ -68,6 +68,10 @@ private key or enable signing/broadcast as part of this architecture change.
 - Deploy only with `wrangler.me-testnet.toml` for the unified Testnet Worker.
 - Do not modify or deploy `wrangler.toml`; it belongs to the separate primary
   MEC Worker and its Mainnet configuration.
+- If Cloudflare Workers Builds suggests synchronizing the Testnet worker name
+  into `wrangler.toml`, do not accept that generated change. The Testnet deploy
+  command must explicitly use `wrangler.me-testnet.toml` so the primary Worker
+  configuration remains untouched.
 - Do not use `wrangler.testnet.toml` for the customer flow after the unified
   Worker has been adopted.
 - GitHub remains the source-code repository and CI test runner. Customers never
