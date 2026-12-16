@@ -1401,7 +1401,6 @@ function setPaymentMethod() {
     panel.style.display = "block";
     panel.setAttribute("aria-hidden", "false");
   }
-  document.getElementById("tabWeb3")?.remove();
   document.getElementById("tabMepass")?.classList.add("active");
   ["stablecoinSwapBox", "flowStepper", "selectedFromCatalogBanner", "checkoutSummary", "payBtn", "receiptBox"].forEach((id) => {
     const el = document.getElementById(id);
