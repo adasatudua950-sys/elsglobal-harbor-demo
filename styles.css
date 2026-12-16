@@ -2789,3 +2789,112 @@ a.menu-card:focus-visible {
 #rowSumTotalMec {
   display: none !important;
 }
+
+
+/* Desktop information panel: clear hierarchy for MEC symbol, announcement and guides. */
+@media (min-width: 901px) {
+  .right-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .right-stack > .field:first-child,
+  .right-stack > .security-card,
+  .right-stack > .community-card,
+  .right-stack > .playstore-note,
+  .right-stack > .bottom-social-bar {
+    grid-column: 1 / -1;
+  }
+
+  .right-stack > .field:first-child {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(29, 211, 248, 0.34);
+    border-radius: 13px;
+    background: linear-gradient(120deg, rgba(29, 211, 248, 0.12), rgba(21, 30, 51, 0.88));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .right-stack > .field:first-child label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .right-stack > .field:first-child input {
+    width: 112px;
+    max-width: 42%;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(110, 231, 183, 0.48);
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.13);
+    color: #6ee7b7;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .right-stack > .security-card,
+  .right-stack > .community-card {
+    margin: 0;
+    padding: 14px 15px;
+  }
+
+  .right-stack > .community-card {
+    border-color: rgba(245, 158, 11, 0.32);
+    background: linear-gradient(135deg, rgba(120, 75, 20, 0.16), rgba(21, 30, 51, 0.88));
+  }
+
+  .right-stack > a.guide-card {
+    min-height: 100%;
+    margin: 0;
+    padding: 13px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .right-stack > a.guide-card .guide-card-badge {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 900px) {
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .right-stack > .field:first-child {
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid rgba(29, 211, 248, 0.3);
+    border-radius: 12px;
+    background: rgba(29, 211, 248, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .right-stack > .field:first-child label { margin: 0; }
+  .right-stack > .field:first-child input {
+    width: 100px;
+    max-width: 40%;
+    margin: 0;
+    color: #6ee7b7;
+    font-weight: 800;
+    text-align: center;
+  }
+}
