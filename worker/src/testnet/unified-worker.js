@@ -12,6 +12,9 @@ const PAYOUT_ROUTES = new Set([
 function gatewayEnvironment(env) {
   return {
     ...env,
+    // This pinned URL is only a logical route identifier. TESTNET_PAYOUT_FETCH
+    // intercepts it and dispatches directly to the in-process payout module.
+    TESTNET_PAYOUT_INTENT_URL: "https://elsglobal-bsc-testnet-payout.ekaslhantue.workers.dev/internal/testnet/mec-payout-intents",
     TESTNET_PAYOUT_FETCH: (url, init) => {
       const request = new Request(url, init);
       if (new URL(url).pathname === "/internal/testnet/payout-health") {
