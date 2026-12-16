@@ -36,17 +36,20 @@ jobs:
       - name: Confirm checkout loads escrow integration
         run: |
           node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.0')) process.exit(1);"
-      - name: Confirm Testnet checkout uses automatic deposit monitoring
+      - name: Confirm customer checkout is Mainnet-only
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const html = readFileSync("index.html", "utf8");
           const app = readFileSync("app.js", "utf8");
-          if (html.includes("testnetSwapTxHash") || html.includes("btnVerifyTestnetSwapDeposit")) {
-            throw new Error("Manual Testnet TxHash input must not be exposed in checkout.");
+          if (/Testnet|testnet|mechain_400-1|explorer-testnet/i.test(html)) {
+            throw new Error("Testnet UI/configuration must not be present in customer HTML.");
           }
-          if (!html.includes("testnetSwapAutoDetectionNote") || !app.includes("}, 15000);")) {
-            throw new Error("Automatic Testnet status monitoring is missing.");
+          if (!html.includes("Meta Earth Mainnet") || !html.includes("mainnetExplorerUrl")) {
+            throw new Error("Mainnet network information is missing.");
           }
-          console.log("PASS: no manual TxHash input; automatic status polling is present.");
+          if (/PUBLIC_TESTNET_ORDER_API|createPublicTestnetSwapOrder|jalur2Panel|tabWeb3/.test(app)) {
+            throw new Error("Testnet checkout code must not be present in app.js.");
+          }
+          console.log("PASS: customer checkout exposes Mainnet only.");
           NODE
