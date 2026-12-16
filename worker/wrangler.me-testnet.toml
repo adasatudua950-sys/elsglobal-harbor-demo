@@ -4,6 +4,9 @@ main = "src/testnet/me-order-gateway.js"
 compatibility_date = "2026-12-09"
 compatibility_flags = ["nodejs_compat"]
 
+[triggers]
+crons = ["* * * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "elsglobal-bsc-testnet-payout-db"
