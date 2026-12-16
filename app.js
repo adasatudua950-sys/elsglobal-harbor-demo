@@ -3085,6 +3085,9 @@ function updateSummary() {
     toggleRow("rowSumNetStablecoin", true);
 
     safeSetText("sumProduct", isBuy ? "Beli MEC dengan USDT" : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
+    safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? "Send USDT" : "Kirim USDT") : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
+    safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
+    safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
     safeSetText("sumSwapNetwork", isBuy ? "USDT BEP-20 (BSC) → MEC ME Network" : (netName === "BEP-20 (BSC)" ? t("swapOptBep20") : netName));
     safeSetText("lblSumToken", isBuy ? (currentLang === "en" ? "USDT to pay:" : "USDT dibayarkan:") : (currentLang === "en" ? "MEC to pay:" : "MEC yang dikirim:"));
     safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} USDT` : `${sellCalc.mecQty} ${sym}`);
