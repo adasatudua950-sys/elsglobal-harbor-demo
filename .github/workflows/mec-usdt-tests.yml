@@ -5,9 +5,7 @@ on:
     branches:
       - feature/mec-usdt-worker
       - feature/mec-mainnet-block-monitor
-      - feature/mec-bsc-testnet-integration-plan
-      - refactor/simplify-testnet-architecture
-      - experiment/testnet-auto-payout-20261216
+      - refactor/mainnet-only
     paths:
       - "worker/**"
       - ".github/workflows/mec-usdt-tests.yml"
@@ -38,5 +36,5 @@ jobs:
         run: npm ci
       - name: Run isolated worker tests
         run: npm test
-      - name: Build unified ME and BSC Testnet Worker without deploying
-        run: npx wrangler deploy --dry-run --config wrangler.me-testnet.toml
+      - name: Build Mainnet Worker without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.toml
