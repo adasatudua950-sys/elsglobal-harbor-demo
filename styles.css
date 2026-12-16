@@ -527,6 +527,31 @@ button:active, a.menu-card:active, a.mepass-reg-banner:active, a.playstore-note:
   }
 }
 
+/* Keep cashier heading and live USD-IDR badge on one line on phones */
+@media (max-width: 640px) {
+  #kasirCard > h2 {
+    flex-wrap: nowrap;
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #kasirHeadingText {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    letter-spacing: -0.035em;
+  }
+  #rateSourceBadge {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+    padding: 2px 5px;
+    font-size: 8px;
+    white-space: nowrap;
+    letter-spacing: -0.025em;
+  }
+}
+
 .card h2 {
   font-size: 15px;
   margin-bottom: 14px;
