@@ -263,7 +263,7 @@ const I18N = {
     statusProcessingShort: "Diproses",
     statusLocalShort: "Lokal",
     netParamsHeading: "Parameter Jaringan & Kurs",
-    netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> sekaligus <strong>Meta Earth Testnet (mechain_400-1)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
+    netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
     mecDailyIdrPrefix: "Harga MEC hari ini",
     usdIdrLabel: "Kurs USD–IDR (Auto Multi-API)",
     rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
