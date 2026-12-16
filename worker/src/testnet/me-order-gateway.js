@@ -984,7 +984,18 @@ async function scanRecentMeTestnetDeposits(env) {
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(scanRecentMeTestnetDeposits(env).catch(() => null));
+    ctx.waitUntil(
+      scanRecentMeTestnetDeposits(env)
+        .then((result) => {
+          console.log(JSON.stringify({ event: "me_testnet_auto_scan", ...result }));
+        })
+        .catch((error) => {
+          console.error(JSON.stringify({
+            event: "me_testnet_auto_scan_failed",
+            error: String(error?.message || "me_testnet_auto_scan_failed").slice(0, 180)
+          }));
+        })
+    );
   },
   async fetch(request, env) {
     const url = new URL(request.url);
