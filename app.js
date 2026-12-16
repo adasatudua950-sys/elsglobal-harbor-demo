@@ -1193,6 +1193,7 @@ function setExchangeDirection(direction) {
       netInput.value = "BEP-20 (BSC)";
     }
   }
+  syncCustomWalletNetUi();
   updateManualExchangeUi();
   updateSummary();
 }
