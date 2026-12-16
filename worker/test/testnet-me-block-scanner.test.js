@@ -1,0 +1,181 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { scanMeTestnetBlocks } from "../src/testnet/me-testnet-block-scanner.js";
+
+const SENDER = "me1penez000000000000000000000000000000000000000000000000000000000000000";
+const RECEIVER = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+
+function varint(value) {
+  const out = [];
+  let n = BigInt(value);
+  while (n > 127n) { out.push(Number(n & 127n) | 128); n >>= 7n; }
+  out.push(Number(n));
+  return out;
+}
+function bytesField(number, value) {
+  const bytes = Array.from(value);
+  return [...varint((number << 3) | 2), ...varint(bytes.length), ...bytes];
+}
+function stringField(number, value) { return bytesField(number, new TextEncoder().encode(value)); }
+function concat(...parts) { return Uint8Array.from(parts.flat()); }
+function txBase64() {
+  const coin = concat(stringField(1, "umec"), stringField(2, "104000000"));
+  const msg = concat(stringField(1, SENDER), stringField(2, RECEIVER), bytesField(3, coin));
+  const any = concat(stringField(1, "/cosmos.bank.v1beta1.MsgSend"), bytesField(2, msg));
+  const body = concat(bytesField(1, any));
+  const raw = concat(bytesField(1, body), bytesField(2, new Uint8Array()));
+  let binary = "";
+  for (const byte of raw) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+class FakeD1 {
+  constructor({ cursor = null, orders = [] } = {}) {
+    this.cursor = cursor;
+    this.orders = orders;
+  }
+  prepare(sql) {
+    const db = this;
+    const statement = args => ({
+      async first() {
+        if (sql.includes("SELECT chain_id, last_processed_height")) return db.cursor && { ...db.cursor };
+        if (sql.includes("SELECT last_processed_height")) return db.cursor && { last_processed_height: db.cursor.last_processed_height };
+        if (sql.includes("SELECT order_id FROM me_testnet_orders")) return null;
+        if (sql.includes("SELECT order_id FROM me_testnet_payout_intents")) return null;
+        throw new Error("Unexpected first query: " + sql);
+      },
+      async all() {
+        if (sql.includes("SELECT * FROM me_testnet_orders")) return { results: db.orders.map(order => ({ ...order })) };
+        throw new Error("Unexpected all query: " + sql);
+      },
+      async run() {
+        if (sql.includes("INSERT INTO me_testnet_block_scan_state")) {
+          if (!db.cursor) db.cursor = { chain_id: args[0], last_processed_height: args[1], updated_at: args[2] };
+          return { meta: { changes: 1 } };
+        }
+        if (sql.includes("UPDATE me_testnet_block_scan_state")) {
+          if (db.cursor?.last_processed_height !== args[3]) return { meta: { changes: 0 } };
+          db.cursor.last_processed_height = args[0];
+          db.cursor.updated_at = args[1];
+          return { meta: { changes: 1 } };
+        }
+        throw new Error("Unexpected run query: " + sql);
+      }
+    });
+    return { bind: (...args) => statement(args), ...statement([]) };
+  }
+}
+
+function mockFetch({ txs = [txBase64()], codes = [0], latest = "101", time = "2026-12-17T00:00:00Z" } = {}) {
+  return async url => {
+    const value = String(url);
+    if (value.endsWith("/status")) {
+      return Response.json({ result: { node_info: { network: "mechain_400-1" }, sync_info: { latest_block_height: latest } } });
+    }
+    if (value.includes("/block?height=")) {
+      const height = new URL(value).searchParams.get("height");
+      return Response.json({ result: { block: { header: { chain_id: "mechain_400-1", height, time }, data: { txs } } } });
+    }
+    if (value.includes("/block_results?height=")) {
+      const height = new URL(value).searchParams.get("height");
+      return Response.json({ result: { height, txs_results: codes.map(code => ({ code })) } });
+    }
+    throw new Error("Unexpected URL " + value);
+  };
+}
+
+function openOrder() {
+  return {
+    order_id: "ME-TN-test-order",
+    status: "AWAITING_MEC",
+    source_tx_hash: null,
+    expected_sender: SENDER,
+    expected_mec_base_units: "104000000",
+    deposit_address: RECEIVER,
+    created_at: "2026-12-16T23:59:00.000Z"
+  };
+}
+
+test("matches a successful ME Testnet block transfer and delegates independent verification", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  let verified = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_RPC_URL: "https://beta-hub-26657.explorer-testnet.me",
+    ME_TESTNET_FETCH: mockFetch()
+  }, {
+    now: () => "t1",
+    verifyDeposit: async (request, orderId) => {
+      verified++;
+      assert.equal(orderId, "ME-TN-test-order");
+      const body = await request.json();
+      assert.match(body.txHash, /^[A-F0-9]{64}$/);
+      return new Response(JSON.stringify({ status: "PAYOUT_QUEUED" }), { status: 200 });
+    }
+  });
+  assert.equal(result.processedBlocks, 1);
+  assert.equal(result.candidates, 1);
+  assert.equal(result.verified, 1);
+  assert.equal(result.payoutBroadcast, false);
+  assert.equal(verified, 1);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("does not match a failed transaction even if its protobuf is a matching MsgSend", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  let verified = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ codes: [7] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => { verified++; return new Response("{}", { status: 200 }); }
+  });
+  assert.equal(result.candidates, 0);
+  assert.equal(verified, 0);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("does not process a transfer when more than one active order matches", async () => {
+  const second = { ...openOrder(), order_id: "ME-TN-another-order" };
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder(), second]
+  });
+  let verified = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch()
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => { verified++; return new Response("{}", { status: 200 }); }
+  });
+  assert.equal(result.candidates, 0);
+  assert.equal(verified, 0);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("keeps the cursor unchanged if block results do not align with block transactions", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  await assert.rejects(() => scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ codes: [] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => new Response("{}", { status: 200 })
+  }), /block_results_alignment_invalid/);
+  assert.equal(db.cursor.last_processed_height, "100");
+});
