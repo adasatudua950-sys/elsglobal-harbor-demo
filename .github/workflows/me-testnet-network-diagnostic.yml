@@ -24,6 +24,10 @@ jobs:
           const restNode = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/node_info";
           const restLatest = "https://beta-hub-1317.explorer-testnet.me/cosmos/base/tendermint/v1beta1/blocks/latest";
           const txUrl = "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/" + process.env.ME_TESTNET_TX_HASH;
+          const depositAddress = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
+          const txSearchQuery = "transfer.recipient='" + depositAddress + "'";
+          const txSearchUrl = "https://beta-hub-26657.explorer-testnet.me/tx_search?query=" +
+            encodeURIComponent(txSearchQuery) + "&prove=false&page=1&per_page=5";
           async function probe(name, url, inspect) {
             try {
               const response = await fetch(url, {
@@ -71,6 +75,15 @@ jobs:
               messageTypes: Array.isArray(data?.tx?.body?.messages)
                 ? data.tx.body.messages.map(message => message?.["@type"] || "unknown")
                 : []
+            })),
+            probe("rpc_tx_search", txSearchUrl, data => ({
+              totalCount: data?.result?.total_count ?? null,
+              txCount: Array.isArray(data?.result?.txs) ? data.result.txs.length : 0,
+              txHashes: Array.isArray(data?.result?.txs)
+                ? data.result.txs.slice(0, 5).map(tx => tx?.tx_result?.hash || null)
+                : [],
+              txSearchShapeValid: Array.isArray(data?.result?.txs) &&
+                typeof data?.result?.total_count === "string"
             }))
           ]);
           const results = [rpcResult, restResult, latestResult, txResult];
@@ -83,12 +96,14 @@ jobs:
             orderOrPayoutChanged: false
           }, null, 2));
           const latestHeight = latestResult.latestHeight;
+          const txSearchResult = results.find(item => item.name === "rpc_tx_search") || {};
           if (rpcResult.chainId !== "mechain_400-1" ||
               restResult.chainId !== "mechain_400-1" ||
               latestResult.chainId !== "mechain_400-1" ||
               !/^[1-9][0-9]*$/.test(String(latestHeight || "")) ||
               txResult.txHashMatched !== true ||
-              (txResult.txCode !== 0 && txResult.txCode !== "0")) {
+              (txResult.txCode !== 0 && txResult.txCode !== "0") ||
+              txSearchResult.txSearchShapeValid !== true) {
             process.exitCode = 1;
           }
           NODE
