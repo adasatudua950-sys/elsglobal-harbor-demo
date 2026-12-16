@@ -221,7 +221,7 @@ test("confirmed receipt reconciliation marks the payout and synchronizes the ME 
   ), env);
   const result = await reconcileResponse.json();
   assert.equal(reconcileResponse.status, 200);
-  assert.equal(result.status, "CONFIRMED");
+  assert.equal(result.status, "CONFIRMED", JSON.stringify(result));
   assert.equal(result.meOrderSync.synced, true);
   assert.equal(result.meOrderSync.status, "SELESAI");
   assert.equal(DB.payoutRows.get(requestId).status, "CONFIRMED");
