@@ -283,6 +283,11 @@
                   <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
                 </div>
               </div>
+
+              <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
+                <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah USDT yang dibayarkan (minimal 1 USDT)</label>
+                <input id="buyUsdtAmountInput" type="number" step="0.01" min="1" value="1" oninput="updateSummary()" />
+              </div>
             </div>
 
             <div class="field" style="margin-bottom: 4px;">
