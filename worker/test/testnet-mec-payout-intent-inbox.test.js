@@ -238,6 +238,56 @@ test("independently verifies ME Testnet evidence and queues an intent without si
   assert.equal("txHash" in result, false);
 });
 
+test("uses persisted gateway block evidence without a second ME RPC transaction lookup", async () => {
+  const db = fakeDb();
+  const evidence = {
+    verified: true,
+    sourceNetwork: ME_TESTNET_CHAIN_ID,
+    txHash,
+    height: "100",
+    latestHeight: "102",
+    confirmations: 3,
+    sender,
+    recipient: deposit,
+    amountBaseUnits: body.sourceAmountBaseUnits,
+    denom: ME_TESTNET_DENOM,
+    verificationSource: "verified_me_testnet_block_and_results"
+  };
+  seedOrder(db, { source_evidence_json: JSON.stringify(evidence) });
+  const response = await worker.fetch(await signedRequest(), env(db, {
+    ME_TESTNET_FETCH: async () => { throw new Error("unexpected_second_rpc_lookup"); }
+  }));
+  const result = await response.json();
+  assert.equal(response.status, 202);
+  assert.equal(result.status, "QUEUED");
+  assert.equal(result.orderId, body.orderId);
+  assert.equal(db.intents.size, 1);
+  assert.equal(db.nonces.size, 1);
+});
+
+test("rejects mismatched persisted gateway block evidence without falling back to RPC", async () => {
+  const db = fakeDb();
+  const evidence = {
+    verified: true,
+    sourceNetwork: ME_TESTNET_CHAIN_ID,
+    txHash,
+    height: "100",
+    latestHeight: "102",
+    confirmations: 3,
+    sender,
+    recipient: sender,
+    amountBaseUnits: body.sourceAmountBaseUnits,
+    denom: ME_TESTNET_DENOM
+  };
+  seedOrder(db, { source_evidence_json: JSON.stringify(evidence) });
+  const response = await worker.fetch(await signedRequest(), env(db, {
+    ME_TESTNET_FETCH: async () => { throw new Error("must_not_fallback"); }
+  }));
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "me_testnet_source_evidence_mismatch");
+  assert.equal(db.intents.size, 0);
+});
+
 test("rejects replayed nonces and makes a new-nonce identical retry idempotent", async () => {
   const db = fakeDb();
   seedOrder(db);

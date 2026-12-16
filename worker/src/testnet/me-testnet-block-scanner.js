@@ -117,8 +117,9 @@ function countTransactionMessages(txBytes) {
 
 /**
  * Scan bounded, sequential ME Testnet blocks. A candidate must match exactly
- * one open order and is re-verified through the existing independent /tx
- * verifier before order state or payout intent can change.
+ * one open order, have a successful block result and three confirmations, and
+ * pass the gateway's independent order-bound evidence validation before any
+ * order state or payout intent can change.
  */
 export async function scanMeTestnetBlocks(env, {
   now = () => new Date().toISOString(),
@@ -141,7 +142,13 @@ export async function scanMeTestnetBlocks(env, {
   const latest = await readLatestHeight(fetchImpl, rpcUrl);
   let cursor = await getOrInitializeCursor(env.DB, latest, now);
   if (latest < cursor) throw new Error("me_testnet_latest_height_behind_cursor");
-  const stop = latest < cursor + BigInt(maxBlocks) ? latest : cursor + BigInt(maxBlocks);
+  // A block is eligible only after it has three confirmations. Scanning the
+  // latest two blocks would accept a transaction before the confirmation
+  // policy has been satisfied.
+  const confirmedLatest = latest >= 2n ? latest - 2n : 0n;
+  const stop = confirmedLatest < cursor + BigInt(maxBlocks)
+    ? confirmedLatest
+    : cursor + BigInt(maxBlocks);
 
   const ordersResult = await env.DB.prepare(
     "SELECT * FROM me_testnet_orders WHERE ((status = 'AWAITING_MEC' AND source_tx_hash IS NULL) OR (status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL)) AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
@@ -253,7 +260,20 @@ export async function scanMeTestnetBlocks(env, {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ txHash })
       });
-      const verification = await verifyDeposit(internalRequest, order.order_id);
+      const blockEvidence = Object.freeze({
+        verified: true,
+        sourceNetwork: CHAIN_ID,
+        txHash,
+        height: heightText,
+        latestHeight: latest.toString(),
+        confirmations: Number(latest - height + 1n),
+        sender: message.fromAddress,
+        recipient: message.toAddress,
+        amountBaseUnits: amount,
+        denom: "umec",
+        verificationSource: "verified_me_testnet_block_and_results"
+      });
+      const verification = await verifyDeposit(internalRequest, order.order_id, blockEvidence);
       if (verification.status === 200 || verification.status === 202) {
         verifiedCount += 1;
         if (verification.status === 202) pendingDeliveryCount += 1;

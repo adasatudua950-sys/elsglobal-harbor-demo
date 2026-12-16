@@ -1,5 +1,8 @@
 # MEC → USDT Testnet integration plan
 
+> **Superseded:** this is a historical integration design. The current customer Testnet deployment is consolidated into one Worker. Follow [TESTNET-ONE-WORKER-ARCHITECTURE.md](./TESTNET-ONE-WORKER-ARCHITECTURE.md) instead. Do not follow the older two-Worker deployment steps below.
+
+
 Status: design and isolated test planning only. This document does not authorize deployment, secret creation, wallet changes, or any transfer.
 
 ## 1. What exists today

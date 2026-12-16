@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const config = await readFile(new URL("../wrangler.testnet.toml", import.meta.url), "utf8");
 const meGatewayConfig = await readFile(new URL("../wrangler.me-testnet.toml", import.meta.url), "utf8");
 const meGatewaySource = await readFile(new URL("../src/testnet/me-order-gateway.js", import.meta.url), "utf8");
+const unifiedWorkerSource = await readFile(new URL("../src/testnet/unified-worker.js", import.meta.url), "utf8");
 const mePayoutAuthSource = await readFile(new URL("../src/testnet/mec-payout-auth.js", import.meta.url), "utf8");
 const meTestnetMigration = await readFile(new URL("../testnet-migrations/0003_me_testnet_order_intents.sql", import.meta.url), "utf8");
 const meTestnetActiveOrderMigration = await readFile(new URL("../testnet-migrations/0004_keep_queued_me_orders_active.sql", import.meta.url), "utf8");
@@ -170,22 +171,26 @@ test("Worker dependency tree overrides the vulnerable ws release", () => {
 });
 
 
-test("ME Testnet order gateway is a separate Testnet-only Worker with no signer capability", () => {
+test("ME and BSC Testnet routes are consolidated into one Worker without a service binding", () => {
   assert.match(meGatewayConfig, /name = "elsglobal-me-testnet-order-gateway"/);
-  assert.match(meGatewayConfig, /main = "src\/testnet\/me-order-gateway.js"/);
+  assert.match(meGatewayConfig, /main = "src\/testnet\/unified-worker.js"/);
   assert.match(meGatewayConfig, /ME_TESTNET_CHAIN_ID = "mechain_400-1"/);
-  assert.match(meGatewayConfig, /binding = "BSC_TESTNET_PAYOUT"/);
-  assert.match(meGatewayConfig, /service = "elsglobal-bsc-testnet-payout"/);
+  assert.match(meGatewayConfig, /TESTNET_CHAIN_ID = "97"/);
+  assert.match(meGatewayConfig, /TESTNET_PAYOUT_ENABLED = "false"/);
+  assert.match(meGatewayConfig, /TESTNET_AUTO_PAYOUT_ENABLED = "false"/);
+  assert.doesNotMatch(meGatewayConfig, /\[\[services\]\]|BSC_TESTNET_PAYOUT/);
   assert.match(meGatewayConfig, /beta-hub-1317\.explorer-testnet\.me/);
   assert.match(meGatewayConfig, /beta-hub-26657\.explorer-testnet\.me/);
   assert.match(meGatewayConfig, /database_id = "0ba8eb7e-1228-46db-851a-270ad43001b0"/);
   assert.doesNotMatch(meGatewayConfig, /PRIVATE_KEY|MAINNET|me-chain/);
+  assert.match(unifiedWorkerSource, /import gateway from "\.\/me-order-gateway\.js"/);
+  assert.match(unifiedWorkerSource, /import payout from "\.\/index\.js"/);
+  assert.match(unifiedWorkerSource, /TESTNET_PAYOUT_FETCH/);
+  assert.match(unifiedWorkerSource, /gateway\.scheduled/);
   assert.match(meGatewaySource, /ME_TESTNET_DEPOSIT_ADDRESS/);
   assert.match(meGatewaySource, /verifyMeTestnetBankSend/);
   assert.match(meGatewaySource, /signMecPayoutIntent/);
   assert.match(meGatewaySource, /callPayoutIntentService/);
-  assert.match(meGatewaySource, /BSC_TESTNET_PAYOUT/);
-  assert.match(meGatewaySource, /payout_intent_service_binding_not_configured/);
   assert.match(meGatewaySource, /payoutBroadcastEnabled: false/);
   assert.doesNotMatch(meGatewaySource, /new Wallet|signTransaction|broadcastTransaction/);
 });

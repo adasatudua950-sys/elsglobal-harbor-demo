@@ -1,5 +1,8 @@
 # ElsGlobal MEC → USDT Worker
 
+> **Current Testnet deployment:** the customer-facing ME → BSC Testnet flow now uses one Worker. Follow [TESTNET-ONE-WORKER-ARCHITECTURE.md](./TESTNET-ONE-WORKER-ARCHITECTURE.md) and deploy only with `wrangler.me-testnet.toml`. The older standalone BSC Worker notes below are historical/rollback reference; they are not the customer deployment path.
+
+
 This Worker is isolated from the static PPOB website and its reports. Changes in
 this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 

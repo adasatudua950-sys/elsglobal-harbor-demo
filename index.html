@@ -441,7 +441,7 @@
                 </div>
                 <section id="publicTestnetSwapBox" class="jalur2-box" style="margin-top:14px;">
                   <h3 id="testnetSwapHeading" style="margin:0 0 10px;">Penukaran MEC Testnet → USDT Testnet</h3>
-                  <p id="testnetSwapDescription" style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Biaya layanan dibayar dalam MEC dan ditambahkan ke jumlah yang dikirim.</p>
+                  <p id="testnetSwapDescription" style="margin:0 0 12px;font-size:13px;">Uji alur dengan token faucet saja. Harga dikunci oleh server saat pesanan dibuat. Sistem menampilkan jumlah MEC yang perlu dikirim.</p>
                   <label id="testnetSwapAmountLabel" for="testnetSwapMecAmount">Jumlah MEC yang ingin ditukar</label>
                   <input id="testnetSwapMecAmount" type="number" min="0.1" step="0.000001" value="1" inputmode="decimal" style="width:100%;margin:5px 0 10px;" />
                   <label id="testnetSwapSenderLabel" for="testnetSwapSender">Alamat wallet pengirim MEC (ME Testnet)</label>
@@ -458,11 +458,9 @@
                       <code id="testnetSwapDepositAddress" class="jalur2-merchant-code"></code>
                       <button type="button" class="btn-copy" onclick="copyTextValue(document.getElementById('testnetSwapDepositAddress').textContent, this)">Salin</button>
                     </div>
-                    <p style="margin:8px 0 0;font-size:12px;">Kirim tepat sesuai total MEC yang ditampilkan dari alamat pengirim yang didaftarkan. Jangan kirim token Mainnet.</p>
-                    <label for="testnetSwapTxHash" style="display:block;margin-top:12px;">TxHash pengiriman MEC Testnet</label>
-                    <input id="testnetSwapTxHash" type="text" placeholder="64 karakter hex TxHash" autocomplete="off" spellcheck="false" style="width:100%;margin:5px 0 10px;" />
+                    <p style="margin:8px 0 0;font-size:12px;">Kirim sesuai jumlah MEC yang ditampilkan pada quote dari alamat pengirim yang didaftarkan. Jangan kirim token Mainnet.</p>
+                    <p id="testnetSwapAutoDetectionNote" style="margin:12px 0 8px;font-size:12px;">Deposit MEC dipantau dan diverifikasi otomatis oleh sistem. Anda tidak perlu memasukkan TxHash atau menjalankan GitHub workflow.</p>
                     <div class="testnet-actions-row">
-                      <button type="button" id="btnVerifyTestnetSwapDeposit" class="btn-primary" onclick="verifyPublicTestnetSwapDeposit()">Verifikasi Deposit MEC</button>
                       <button type="button" id="btnRefreshTestnetSwapStatus" class="btn-copy" onclick="refreshPublicTestnetSwapStatus()">Cek Status</button>
                     </div>
                   </div>

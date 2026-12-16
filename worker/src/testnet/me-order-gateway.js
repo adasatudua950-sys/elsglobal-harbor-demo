@@ -502,7 +502,49 @@ async function verifyPublicTestnetOrder(request, env, orderId, origin) {
   return withPublicCors(response, origin);
 }
 
-async function verifyOrderDeposit(request, env, orderId) {
+function validateTrustedMeTestnetEvidence(candidate, order, expectedTxHash, env) {
+  if (!candidate || typeof candidate !== "object" || candidate.verified !== true ||
+      candidate.sourceNetwork !== CHAIN_ID ||
+      typeof candidate.txHash !== "string" || !HASH.test(candidate.txHash) ||
+      candidate.txHash.toUpperCase() !== expectedTxHash.toUpperCase()) {
+    throw new Error("me_testnet_block_evidence_invalid");
+  }
+  const height = String(candidate.height || "");
+  const latestHeight = String(candidate.latestHeight || "");
+  if (!/^[1-9][0-9]*$/.test(height) || !/^[1-9][0-9]*$/.test(latestHeight)) {
+    throw new Error("me_testnet_block_height_invalid");
+  }
+  const heightBig = BigInt(height);
+  const latestBig = BigInt(latestHeight);
+  if (latestBig < heightBig) throw new Error("me_testnet_node_height_behind_transaction");
+  const confirmationsBig = latestBig - heightBig + 1n;
+  const minConfirmations = Number(env.ME_TESTNET_MIN_CONFIRMATIONS || 3);
+  if (!Number.isInteger(minConfirmations) || minConfirmations < 1 || minConfirmations > 100 ||
+      confirmationsBig < BigInt(minConfirmations)) {
+    throw new Error("me_testnet_transaction_not_finalized");
+  }
+  if (candidate.sender !== order.expected_sender ||
+      candidate.recipient !== order.deposit_address ||
+      String(candidate.amountBaseUnits || "") !== String(order.expected_mec_base_units) ||
+      candidate.denom !== "umec") {
+    throw new Error("me_testnet_block_evidence_order_mismatch");
+  }
+  return Object.freeze({
+    verified: true,
+    sourceNetwork: CHAIN_ID,
+    txHash: candidate.txHash.toUpperCase(),
+    height,
+    latestHeight,
+    confirmations: Number(confirmationsBig),
+    sender: candidate.sender,
+    recipient: candidate.recipient,
+    amountBaseUnits: String(candidate.amountBaseUnits),
+    denom: "umec",
+    verificationSource: candidate.verificationSource || "verified_me_testnet_block_and_results"
+  });
+}
+
+async function verifyOrderDeposit(request, env, orderId, trustedBlockEvidence = null) {
   let input;
   try { input = await readJson(request, 2048); }
   catch { return json({ error: "invalid_json" }, 400); }
@@ -555,14 +597,29 @@ async function verifyOrderDeposit(request, env, orderId) {
 
   let evidence;
   try {
-    evidence = await verifyMeTestnetBankSend({
-      txHash: input.txHash,
-      expectedSender: order.expected_sender,
-      expectedRecipient: order.deposit_address,
-      expectedAmountBaseUnits: order.expected_mec_base_units,
-      fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch,
-      minConfirmations: Number(env.ME_TESTNET_MIN_CONFIRMATIONS || 3)
-    });
+    if (trustedBlockEvidence) {
+      // This evidence is supplied only by the server-side sequential block
+      // scanner after validating the block, successful result, exact MsgSend,
+      // transaction hash, order match, and confirmation depth.
+      evidence = validateTrustedMeTestnetEvidence(trustedBlockEvidence, order, input.txHash, env);
+    } else if (order.status === "MEC_VERIFIED" &&
+        order.source_tx_hash?.toUpperCase() === input.txHash.toUpperCase() &&
+        typeof order.source_evidence_json === "string") {
+      // Retry payout-intent delivery from the already persisted, order-bound
+      // verification evidence. Do not depend on a second upstream /tx lookup.
+      let persistedEvidence;
+      try { persistedEvidence = JSON.parse(order.source_evidence_json); } catch {}
+      evidence = validateTrustedMeTestnetEvidence(persistedEvidence, order, input.txHash, env);
+    } else {
+      evidence = await verifyMeTestnetBankSend({
+        txHash: input.txHash,
+        expectedSender: order.expected_sender,
+        expectedRecipient: order.deposit_address,
+        expectedAmountBaseUnits: order.expected_mec_base_units,
+        fetchImpl: typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch,
+        minConfirmations: Number(env.ME_TESTNET_MIN_CONFIRMATIONS || 3)
+      });
+    }
   } catch (error) {
     const code = String(error?.message || "me_testnet_verification_failed");
     const status = code === "me_testnet_transaction_not_found" || code === "me_testnet_transaction_not_finalized" ? 409 : 422;
@@ -864,7 +921,7 @@ async function readGithubVerificationInput(request, env, orderId) {
 
 async function scanRecentMeTestnetDeposits(env) {
   return scanMeTestnetBlocks(env, {
-    verifyDeposit: (request, orderId) => verifyOrderDeposit(request, env, orderId)
+    verifyDeposit: (request, orderId, blockEvidence) => verifyOrderDeposit(request, env, orderId, blockEvidence)
   });
 }
 

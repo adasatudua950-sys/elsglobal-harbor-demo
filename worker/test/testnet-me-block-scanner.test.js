@@ -67,7 +67,7 @@ class FakeD1 {
   }
 }
 
-function mockFetch({ txs = [txBase64()], codes = [0], latest = "101", time = "2026-12-17T00:00:00Z" } = {}) {
+function mockFetch({ txs = [txBase64()], codes = [0], latest = "103", time = "2026-12-17T00:00:00Z" } = {}) {
   return async url => {
     const value = String(url);
     if (value.endsWith("/status")) {
@@ -97,7 +97,7 @@ function openOrder() {
   };
 }
 
-test("matches a successful ME Testnet block transfer and delegates independent verification", async () => {
+test("matches a successful ME Testnet block transfer and delegates confirmed block evidence", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
     orders: [openOrder()]
@@ -110,11 +110,19 @@ test("matches a successful ME Testnet block transfer and delegates independent v
     ME_TESTNET_FETCH: mockFetch()
   }, {
     now: () => "t1",
-    verifyDeposit: async (request, orderId) => {
+    verifyDeposit: async (request, orderId, blockEvidence) => {
       verified++;
       assert.equal(orderId, "ME-TN-test-order");
       const body = await request.json();
       assert.match(body.txHash, /^[A-F0-9]{64}$/);
+      assert.equal(blockEvidence.sourceNetwork, "mechain_400-1");
+      assert.equal(blockEvidence.height, "101");
+      assert.equal(blockEvidence.latestHeight, "103");
+      assert.equal(blockEvidence.confirmations, 3);
+      assert.equal(blockEvidence.sender, SENDER);
+      assert.equal(blockEvidence.recipient, RECEIVER);
+      assert.equal(blockEvidence.amountBaseUnits, "104000000");
+      assert.equal(blockEvidence.denom, "umec");
       return new Response(JSON.stringify({ status: "PAYOUT_QUEUED" }), { status: 200 });
     }
   });
@@ -124,6 +132,29 @@ test("matches a successful ME Testnet block transfer and delegates independent v
   assert.equal(result.payoutBroadcast, false);
   assert.equal(verified, 1);
   assert.equal(db.cursor.last_processed_height, "101");
+});
+
+test("does not scan a block until it has the required three confirmations", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [openOrder()]
+  });
+  let blockReads = 0;
+  const baseFetch = mockFetch({ latest: "102" });
+  const fetchImpl = async (url, options) => {
+    if (String(url).includes("/block?height=") || String(url).includes("/block_results?height=")) blockReads++;
+    return baseFetch(url, options);
+  };
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_RPC_URL: "https://beta-hub-26657.explorer-testnet.me",
+    ME_TESTNET_FETCH: fetchImpl
+  }, { now: () => "t1", verifyDeposit: async () => new Response("{}", { status: 200 }) });
+  assert.equal(result.processedBlocks, 0);
+  assert.equal(result.candidates, 0);
+  assert.equal(blockReads, 0);
+  assert.equal(db.cursor.last_processed_height, "100");
 });
 
 test("does not match a MsgSend when the transaction contains an additional message", async () => {

@@ -1,3 +1,6 @@
+# LEGACY ONLY — do not deploy for the customer flow.
+# BSC payout routes are now part of the unified Worker in wrangler.me-testnet.toml.
+# Retained temporarily for rollback/reference; do not delete until unified live tests pass.
 # Dedicated BSC Testnet payout Worker. Never use Mainnet values here.
 name = "elsglobal-bsc-testnet-payout"
 main = "src/testnet/index.js"
