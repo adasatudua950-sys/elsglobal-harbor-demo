@@ -1,5 +1,8 @@
 # BSC Testnet payout deployment and migration checklist
 
+> **LEGACY CHECKLIST:** this checklist applies only to the retired standalone BSC payout Worker. The customer-facing Testnet flow now uses one unified Worker. Follow [TESTNET-ONE-WORKER-ARCHITECTURE.md](./TESTNET-ONE-WORKER-ARCHITECTURE.md) and use `wrangler.me-testnet.toml`. Do not use this checklist for the unified deployment.
+
+
 This checklist is for the isolated `elsglobal-bsc-testnet-payout` Worker only.
 It does not authorize deployment, secret configuration, D1 mutation, or a payout.
 Do not use it for Mainnet.
