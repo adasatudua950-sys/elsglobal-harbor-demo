@@ -1,0 +1,36 @@
+name: ME Testnet block scanner RPC diagnostic (read-only)
+
+on:
+  push:
+    branches:
+      - refactor/simplify-testnet-architecture
+    paths:
+      - "worker/src/me-block-decoder.js"
+      - "worker/src/testnet/me-testnet-block-scanner.js"
+      - "worker/scripts/verify-me-testnet-block-scan.js"
+      - ".github/workflows/me-testnet-block-scan-diagnostic.yml"
+  pull_request:
+    paths:
+      - "worker/src/me-block-decoder.js"
+      - "worker/src/testnet/me-testnet-block-scanner.js"
+      - "worker/scripts/verify-me-testnet-block-scan.js"
+      - ".github/workflows/me-testnet-block-scan-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify ME Testnet block and block-results endpoints
+        run: node scripts/verify-me-testnet-block-scan.js
