@@ -1217,6 +1217,21 @@ function updateManualExchangeUi() {
   const watcher = document.getElementById("onchainWatcherBox");
   const hashInput = document.getElementById("manualTxHash");
   const payBtn = document.getElementById("payBtn");
+  const boxTitle = document.getElementById("swapBoxTitle");
+  const directionSellText = currentLang === "en" ? "Sell MEC" : "Jual MEC";
+  const directionBuyText = currentLang === "en" ? "Buy MEC" : "Beli MEC";
+  const assetLabel = document.getElementById("lblSelectStablecoin");
+  const paymentLabel = document.getElementById("paymentMethodLabel");
+  const buyAmountLabel = document.getElementById("lblBuyUsdtAmount");
+
+  if (sellBtn) sellBtn.textContent = directionSellText;
+  if (buyBtn) buyBtn.textContent = directionBuyText;
+  if (boxTitle) boxTitle.textContent = currentLang === "en" ? "MEC / Stablecoin Exchange" : "Exchange MEC / Stablecoin";
+  if (assetLabel) assetLabel.textContent = isBuy
+    ? (currentLang === "en" ? "Payment asset: USDT only" : "Aset pembayaran: hanya USDT")
+    : (currentLang === "en" ? "Choose the asset you receive" : "Pilih aset yang Anda terima");
+  if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Manual payment proof" : "Bukti pembayaran manual";
+  if (buyAmountLabel) buyAmountLabel.textContent = currentLang === "en" ? "USDT amount to pay (minimum 1 USDT)" : "Jumlah USDT yang dibayarkan (minimal 1 USDT)";
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
   if (buyBtn) buyBtn.classList.toggle("active", isBuy);
@@ -1261,6 +1276,7 @@ function activateStablecoinMode(e) {
   if (swapBox) swapBox.classList.add("show");
   setCheckoutPlacement(true);
   resetIncomingWatcherBaseline();
+  stopIncomingMecWatcher();
   updateManualExchangeUi();
   updateSummary();
   syncConnectedBep20AddressToDestInput();
@@ -1277,6 +1293,7 @@ function exitStablecoinMode() {
   setCheckoutPlacement(false);
   resetIncomingWatcherBaseline();
   updateSummary();
+  startIncomingMecWatcher();
 }
 
 const ACTIVE_STABLECOIN_NETWORKS = ["BEP-20 (BSC)", "ME Network (MEC)"];
