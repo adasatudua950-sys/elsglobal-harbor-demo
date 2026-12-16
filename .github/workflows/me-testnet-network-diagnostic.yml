@@ -55,7 +55,7 @@ jobs:
               return { name, networkError: String(error?.message || error) };
             }
           }
-          const [rpcResult, restResult, latestResult, txResult] = await Promise.all([
+          const [rpcResult, restResult, latestResult, txResult, txSearchResult] = await Promise.all([
             probe("rpc_status", rpc, data => ({
               chainId: data?.result?.node_info?.network,
               latestHeight: data?.result?.sync_info?.latest_block_height
@@ -86,7 +86,7 @@ jobs:
                 typeof data?.result?.total_count === "string"
             }))
           ]);
-          const results = [rpcResult, restResult, latestResult, txResult];
+          const results = [rpcResult, restResult, latestResult, txResult, txSearchResult];
           console.log(JSON.stringify({
             mode: "read-only",
             expectedChainId: "mechain_400-1",
@@ -96,7 +96,6 @@ jobs:
             orderOrPayoutChanged: false
           }, null, 2));
           const latestHeight = latestResult.latestHeight;
-          const txSearchResult = results.find(item => item.name === "rpc_tx_search") || {};
           if (rpcResult.chainId !== "mechain_400-1" ||
               restResult.chainId !== "mechain_400-1" ||
               latestResult.chainId !== "mechain_400-1" ||
