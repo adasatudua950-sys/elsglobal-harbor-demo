@@ -212,6 +212,40 @@ async function deliverPayoutIntent(order, evidence, env) {
   }
 }
 
+async function triggerAutomaticPayout(orderId, env) {
+  const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
+  const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
+  if (!isTrustedPayoutIntentEndpoint(endpoint) ||
+      typeof secret !== "string" || secret.length < 32) {
+    return { triggered: false, reason: "payout_intent_service_not_configured" };
+  }
+  const body = JSON.stringify({ orderId });
+  const headers = await signMecPayoutIntent({ body, secret });
+  try {
+    const triggerUrl = new URL("/internal/testnet/execute-payout-intent", endpoint).toString();
+    const response = await callPayoutIntentService(env, triggerUrl, {
+      method: "POST", headers, body, redirect: "manual",
+      signal: AbortSignal.timeout(10_000)
+    });
+    let result = {};
+    try { result = await response.json(); } catch {}
+    if (response.status === 403 && result?.error === "automatic_testnet_payout_disabled") {
+      return { triggered: false, reason: "automatic_testnet_payout_disabled" };
+    }
+    if (!response.ok) {
+      return { triggered: false, reason: result?.error || "automatic_payout_trigger_failed" };
+    }
+    return {
+      triggered: true,
+      requestId: result.requestId || null,
+      payoutStatus: result.payoutStatus || null,
+      payoutTxHash: result.payoutTxHash || null
+    };
+  } catch {
+    return { triggered: false, reason: "automatic_payout_trigger_unavailable" };
+  }
+}
+
 async function probePayoutIntentService(env) {
   const endpoint = env.TESTNET_PAYOUT_INTENT_URL;
   const secret = env.ME_TESTNET_PAYOUT_HMAC_SECRET;
@@ -625,11 +659,15 @@ async function verifyOrderDeposit(request, env, orderId) {
       }, 409);
     }
   }
+  const autoPayout = await triggerAutomaticPayout(orderId, env);
   return json({
     orderId, status: "PAYOUT_QUEUED", sourceNetwork: CHAIN_ID,
     sourceTxHash: evidence.txHash, verifiedMecBaseUnits: evidence.amountBaseUnits,
     payoutIntentStatus: "QUEUED",
-    note: "Payout intent is queued for review only. No BSC transaction is signed or broadcast."
+    autoPayout,
+    note: autoPayout.triggered
+      ? "Verified intent accepted; automatic Testnet payout request submitted for processing."
+      : "Verified intent is queued. Automatic payout remains disabled or requires operational review."
   }, 202);
 }
 
