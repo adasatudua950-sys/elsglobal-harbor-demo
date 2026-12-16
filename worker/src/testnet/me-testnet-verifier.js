@@ -145,7 +145,7 @@ function decodeRpcBankSend(base64Tx) {
   const coinFields = readProtoFields(coinBytes[0]);
   const denom = decodeProtoString(oneBytes(coinFields, 1));
   const amount = decodeProtoString(oneBytes(coinFields, 2));
-  return { sender, recipient, denom, amount };
+  return { "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: sender, to_address: recipient, amount: [{ denom, amount }] };
 }
 
 /**
