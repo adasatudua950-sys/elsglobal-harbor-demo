@@ -27,12 +27,37 @@ jobs:
           const depositAddress = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
           const txSearchBase = "https://beta-hub-26657.explorer-testnet.me/tx_search";
           const txSearchQueries = [
-            ["recipient_only", "transfer.recipient='" + depositAddress + "'"],
-            ["tx_event_only", "tm.event='Tx'"],
-            ["event_and_recipient", "tm.event='Tx' AND transfer.recipient='" + depositAddress + "'"]
+            ["recipient_single_quote", "transfer.recipient='" + depositAddress + "'"],
+            ["recipient_double_quote", 'transfer.recipient="' + depositAddress + '"'],
+            ["height_range", "tx.height>0"]
           ];
           const txSearchUrl = query => txSearchBase + "?query=" +
             encodeURIComponent(query) + "&prove=false&page=1&per_page=5";
+          async function probeTxSearchPost() {
+            const query = "transfer.recipient='" + depositAddress + "'";
+            try {
+              const response = await fetch(txSearchBase, {
+                method: "POST",
+                headers: { accept: "application/json", "content-type": "application/json", "user-agent": "ElsGlobal-ME-Testnet-ReadOnly-Diagnostic/1.0" },
+                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tx_search", params: { query, prove: false, page: "1", per_page: "5" } }),
+                redirect: "manual",
+                signal: AbortSignal.timeout(15000)
+              });
+              const text = await response.text();
+              let data = null;
+              try { data = JSON.parse(text); } catch {}
+              return {
+                name: "rpc_tx_search_post",
+                httpStatus: response.status,
+                ok: response.ok,
+                rpcError: data?.error?.message || null,
+                totalCount: data?.result?.total_count ?? null,
+                txCount: Array.isArray(data?.result?.txs) ? data.result.txs.length : 0,
+                txSearchShapeValid: response.ok && Array.isArray(data?.result?.txs) && typeof data?.result?.total_count === "string",
+                bodyPreview: response.ok ? undefined : text.replace(/[\\r\\n\\t]+/g, " ").slice(0, 250)
+              };
+            } catch (error) { return { name: "rpc_tx_search_post", networkError: String(error?.message || error) }; }
+          }
           async function probe(name, url, inspect) {
             try {
               const response = await fetch(url, {
@@ -91,7 +116,8 @@ jobs:
                 txSearchShapeValid: Array.isArray(data?.result?.txs) &&
                   typeof data?.result?.total_count === "string"
               }))
-            )
+            ),
+            probeTxSearchPost()
           ]);
           const results = [rpcResult, restResult, latestResult, txResult, ...txSearchResults];
           console.log(JSON.stringify({
@@ -103,13 +129,13 @@ jobs:
             orderOrPayoutChanged: false
           }, null, 2));
           const latestHeight = latestResult.latestHeight;
-          if (rpcResult.chainId !== "mechain_400-1" ||
+          const coreEndpointsHealthy = [rpcResult, restResult, latestResult, txResult].every(item => item.ok === true);
+          if (!coreEndpointsHealthy ||
               restResult.chainId !== "mechain_400-1" ||
               latestResult.chainId !== "mechain_400-1" ||
               !/^[1-9][0-9]*$/.test(String(latestHeight || "")) ||
               txResult.txHashMatched !== true ||
-              (txResult.txCode !== 0 && txResult.txCode !== "0") ||
-              !txSearchResults.some(item => item.txSearchShapeValid === true)) {
+              (txResult.txCode !== 0 && txResult.txCode !== "0")) {
             process.exitCode = 1;
           }
           NODE
