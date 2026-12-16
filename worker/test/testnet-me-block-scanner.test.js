@@ -178,6 +178,29 @@ test("retries payout-intent delivery for an already verified MEC deposit", async
   assert.equal(result.payoutBroadcast, false);
 });
 
+test("does not stall new block scanning when pending intent delivery is temporarily unavailable", async () => {
+  const pendingOrder = {
+    ...openOrder(),
+    status: "MEC_VERIFIED",
+    source_tx_hash: "C".repeat(64)
+  };
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [pendingOrder]
+  });
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ txs: [] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => new Response(JSON.stringify({ error: "temporary_service_failure" }), { status: 503 })
+  });
+  assert.equal(result.pendingDeliveryErrors, 1);
+  assert.equal(result.processedBlocks, 1);
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
 test("retains a pending delivery for retry without rebinding its TxHash", async () => {
   const existingHash = "B".repeat(64);
   const pendingOrder = {
