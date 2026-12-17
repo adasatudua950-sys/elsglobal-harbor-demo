@@ -3150,7 +3150,8 @@ body[data-app-view="history"] .bottom-social-bar{display:none!important;}
 #accountInfoCard .info-menu-tools{display:none!important;}
 @media(max-width:640px){
   body[data-app-view="account"] .top-status-header{display:block!important;}
-  body[data-app-view="account"] .topbar{display:none!important;}
+  body[data-app-view="account"] .topbar{display:flex!important;}
+  body[data-app-view="account"] .topbar>.wallet-box{display:none!important;}
 }
 
 
@@ -3399,13 +3400,10 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   }
 }
 
-/* Mobile Information menu: compact language switch and rotating ELS mark */
+/* Mobile Information menu reuses the exact brand logo and language controls from History. */
 @media(max-width:640px){
-  body[data-app-view="account"] #accountInfoCard .info-menu-tools{
-    display:flex!important;align-items:center;justify-content:space-between;gap:14px;
-    margin:0 0 16px;padding:2px 0 14px;border-bottom:1px solid rgba(124,145,200,.2);
-  }
-  body[data-app-view="account"] #accountInfoCard .info-menu-language{margin-left:auto;}
+  body[data-app-view="account"] #accountInfoCard .info-menu-tools{display:none!important;}
+  body[data-app-view="account"] #accountArea{display:none!important;}
 }
 
 
