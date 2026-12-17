@@ -1172,7 +1172,7 @@ test("public Buy MEC quote gateway uses its own Turnstile action and remains gat
     TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
       success: true, hostname: "elsglobal.my.id", action: "create_buy_order"
     }) }),
-    ORDER_CREATE_TOKEN: C.repeat(40),
+    ORDER_CREATE_TOKEN: token,
     BUY_MEC_ENABLED: "false",
     LIVE_VERIFICATION_ENABLED: "false",
     DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } }
