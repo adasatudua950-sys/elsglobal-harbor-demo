@@ -1127,6 +1127,7 @@ function applyUrlCatalogParams() {
   syncCustomerFieldVisibility();
   setCheckoutPlacement(isCatalogSelected);
   cleanUrlQueryParams();
+  return isCatalogSelected;
 }
 
 function isDefaultDemoProductName(nameStr) {
@@ -4628,7 +4629,11 @@ if (buyUsdtDefaultInput) {
 applyLanguageUi();
 enforceActiveSwapNetwork();
 setPaymentMethod("mepass");
-applyUrlCatalogParams();
+const hasCatalogCheckout = applyUrlCatalogParams();
+if (hasCatalogCheckout) {
+  document.body.dataset.appView = "services";
+  document.body.classList.add("catalog-checkout-active");
+}
 updateSummary();
 renderOrderHistory();
 loadCachedUsdIdr();
