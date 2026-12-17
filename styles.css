@@ -3255,3 +3255,15 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
     white-space:nowrap;
   }
 }
+
+
+/* Mobile PPOB: use one clear section heading instead of two stacked headings. */
+@media(max-width:640px){
+  body[data-app-view="services"] #kasirCard>h2{
+    display:none!important;
+  }
+  body[data-app-view="services"] #serviceMenuLabel{
+    margin-top:0!important;
+    margin-bottom:12px!important;
+  }
+}
