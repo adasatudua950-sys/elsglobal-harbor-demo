@@ -3435,3 +3435,7 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="swap"] .mobile-price-idr{display:none;}
   body[data-app-view="services"] .mobile-price-usd{display:none;}
 }
+@media(max-width:640px){
+  body[data-app-view="swap"] .bottom-social-bar,
+  body[data-app-view="services"] .bottom-social-bar{display:none!important;}
+}
