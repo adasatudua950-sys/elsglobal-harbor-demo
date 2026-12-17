@@ -3411,3 +3411,23 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   }
   body[data-app-view="account"] #accountInfoCard .info-menu-language{margin-left:auto;}
 }
+
+
+/* Mobile transaction menus: show MEC reference price instead of social links. */
+.mobile-market-price{display:none;}
+@media(max-width:640px){
+  .mobile-market-price{
+    display:none;
+    margin:14px 0 18px;
+    padding:14px 16px;
+    border:1px solid rgba(90,180,220,.28);
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(17,45,67,.92),rgba(12,24,42,.96));
+    text-align:center;
+  }
+  body[data-app-view="swap"] .mobile-market-price,
+  body[data-app-view="services"] .mobile-market-price{display:block;}
+  .mobile-market-price-heading{font-size:12px;font-weight:700;color:#b8c9dc;letter-spacing:.02em;}
+  .mobile-market-price-value{margin-top:5px;font-size:22px;line-height:1.25;font-weight:800;color:#f1f8ff;font-variant-numeric:tabular-nums;}
+  .mobile-market-price-note{margin-top:5px;font-size:10px;line-height:1.4;color:#91a7bf;}
+}
