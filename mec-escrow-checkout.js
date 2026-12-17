@@ -128,11 +128,11 @@
 
   function mecToBaseUnits(value) {
     const raw = String(value ?? "").trim();
-    if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/.test(raw)) {
-      throw new Error("Jumlah MEC harus angka positif dengan maksimal 6 angka desimal.");
+    if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,8})?$/.test(raw)) {
+      throw new Error("Jumlah MEC harus angka positif dengan maksimal 8 angka desimal.");
     }
     const [whole, fraction = ""] = raw.split(".");
-    const units = BigInt(whole) * 1000000n + BigInt((fraction + "000000").slice(0, 6));
+    const units = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
     if (units <= 0n) throw new Error("Jumlah MEC harus lebih besar dari nol.");
     return units.toString();
   }
@@ -232,9 +232,9 @@
         order, verificationEnabled, payoutEnabled: false
       }));
       byId("escrowOrderId").textContent = order.orderId;
-      byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
-      byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
-      byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
+      byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 8, "MEC");
+      byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 8, "MEC");
+      byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 8, "MEC");
       byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
       byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
       details.style.display = "block";
@@ -283,9 +283,9 @@
     panel.style.display = "block";
     details.style.display = "block";
     byId("escrowOrderId").textContent = order.orderId;
-    byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 6, "MEC");
-    byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 6, "MEC");
-    byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 6, "MEC");
+    byId("escrowRequestedMec").textContent = formatBaseUnits(order.requestedMecBaseUnits, 8, "MEC");
+    byId("escrowFeeMec").textContent = formatBaseUnits(order.feeMecBaseUnits, 8, "MEC");
+    byId("escrowTotalMec").textContent = formatBaseUnits(order.expectedTotalMecBaseUnits, 8, "MEC");
     byId("escrowLockedRate").textContent = "1 MEC = " + order.lockedRate + " USDT";
     byId("escrowLockedUsdt").textContent = formatBaseUnits(order.lockedUsdtBaseUnits, 18, "USDT");
 
@@ -358,12 +358,12 @@
       const statusLabels = {
         MENUNGGU_PEMBAYARAN: "Belum ada pembayaran yang tercatat.",
         MENUNGGU_VERIFIKASI: "Transfer tercatat dan menunggu pembayaran berikutnya atau pemeriksaan lanjutan.",
-        JUMLAH_KURANG: "Jumlah MEC masih kurang. Sisa: " + formatBaseUnits(payload.remainingMecBaseUnits || "0", 6, "MEC"),
+        JUMLAH_KURANG: "Jumlah MEC masih kurang. Sisa: " + formatBaseUnits(payload.remainingMecBaseUnits || "0", 8, "MEC"),
         TERVERIFIKASI: "Jumlah MEC telah diverifikasi oleh Worker. Payout USDT tetap manual.",
         PERLU_PENINJAUAN: "Transfer memerlukan pemeriksaan manual. Jangan kirim transfer tambahan sebelum mendapat arahan."
       };
       receiptStatus.textContent = (statusLabels[payload.status] || "Status dari Worker: " + String(payload.status || "tidak diketahui")) +
-        " Total tercatat: " + formatBaseUnits(payload.cumulativeMecBaseUnits || "0", 6, "MEC") +
+        " Total tercatat: " + formatBaseUnits(payload.cumulativeMecBaseUnits || "0", 8, "MEC") +
         ". Payout otomatis: nonaktif.";
     } catch (error) {
       receiptStatus.textContent = error instanceof Error ? error.message : "Verifikasi gagal.";
