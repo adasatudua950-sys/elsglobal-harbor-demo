@@ -123,16 +123,16 @@ const I18N = {
     lblDestAddrPrefix: "Alamat Wallet Penerima",
     lblDestAddrSuffix: "Anda",
     swapFeeCaption: "Konversi otomatis berbasis harga MEC harian",
-    swapBep20OnlyNotice: "Jaringan aktif: <strong>ME Network (MEC)</strong> &amp; <strong>BEP-20 (BSC)</strong>.",
+    swapBep20OnlyNotice: "MEC dikirim melalui <strong>ME Network</strong>; alamat penerima USDT/USDC hanya <strong>BEP-20 (BSC)</strong>.",
     swapOptBep20: "BEP-20 (BSC)",
     swapDestPlaceholderBep20: "Tempel alamat wallet BEP-20 USDT/USDC tujuan Anda (0x...)",
     swapLockedNetTitle: "Jaringan Belum Aktif",
-    swapLockedNetBody: "Saat ini jaringan aktif untuk penukaran adalah <strong>ME Network (MEC)</strong> dan <strong>BEP-20 (BSC)</strong>. Jaringan lainnya belum diaktifkan.",
+    swapLockedNetBody: "Alamat penerima USDT/USDC untuk Jual MEC hanya menggunakan <strong>BEP-20 (BSC)</strong>. ME Network digunakan untuk pengiriman MEC.",
     swapInvalidBep20AddrTitle: "Alamat Tujuan Tidak Valid",
-    swapInvalidBep20AddrBody: "Masukkan alamat tujuan yang valid sesuai jaringan terpilih: <strong>me1...</strong> untuk ME Network atau <strong>0x...</strong> (42 karakter hex) untuk BEP-20.",
-    swapDestHintIdle: "Pilih jaringan wallet lalu tempel alamat me1... (ME Network) atau 0x... (BEP-20)",
+    swapInvalidBep20AddrBody: "Masukkan alamat penerima USDT/USDC BEP-20 yang valid, diawali <strong>0x</strong> dan terdiri dari 42 karakter.",
+    swapDestHintIdle: "Tempel alamat penerima USDT/USDC BEP-20 (0x...)",
     swapDestHintValid: "✓ Alamat wallet tujuan valid",
-    swapDestHintInvalid: "⚠ Masukkan alamat me1... (ME Network) atau 0x... 42 hex (BEP-20)",
+    swapDestHintInvalid: "⚠ Masukkan alamat BEP-20 yang diawali 0x dan terdiri dari 42 karakter",
     swapReceivePrefix: "Terima Bersih",
     lblSumNetEwallet: "E-wallet diterima:",
     lblSumNetStablecoin: "Terima bersih tanpa potongan:",
@@ -403,16 +403,16 @@ const I18N = {
     lblDestAddrPrefix: "Recipient",
     lblDestAddrSuffix: "Wallet Address",
     swapFeeCaption: "Automatic conversion based on daily MEC price",
-    swapBep20OnlyNotice: "Active networks: <strong>ME Network (MEC)</strong> &amp; <strong>BEP-20 (BSC)</strong>.",
+    swapBep20OnlyNotice: "MEC is sent on <strong>ME Network</strong>; USDT/USDC recipient addresses must use <strong>BEP-20 (BSC)</strong> only.",
     swapOptBep20: "BEP-20 (BSC)",
     swapDestPlaceholderBep20: "Paste your BEP-20 USDT/USDC recipient wallet address (0x...)",
     swapLockedNetTitle: "Network Not Yet Active",
-    swapLockedNetBody: "Currently active networks for swaps are <strong>ME Network (MEC)</strong> and <strong>BEP-20 (BSC)</strong>. Other networks are not enabled yet.",
+    swapLockedNetBody: "USDT/USDC recipient addresses for Sell MEC must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC.",
     swapInvalidBep20AddrTitle: "Invalid Destination Address",
-    swapInvalidBep20AddrBody: "Enter a valid destination address for the selected network: <strong>me1...</strong> for ME Network or <strong>0x...</strong> (42 hex chars) for BEP-20.",
-    swapDestHintIdle: "Select wallet network then paste me1... (ME Network) or 0x... (BEP-20) address",
+    swapInvalidBep20AddrBody: "Enter a valid BEP-20 USDT/USDC recipient address beginning with <strong>0x</strong> and containing 42 characters.",
+    swapDestHintIdle: "Paste your BEP-20 USDT/USDC recipient address (0x...)",
     swapDestHintValid: "✓ Valid destination wallet address",
-    swapDestHintInvalid: "⚠ Enter a me1... (ME Network) or 0x... 42-hex (BEP-20) address",
+    swapDestHintInvalid: "⚠ Enter a BEP-20 address beginning with 0x and containing 42 characters",
     swapReceivePrefix: "Net Receive",
     lblSumNetEwallet: "Received e-wallet:",
     lblSumNetStablecoin: "Net received without deductions:",
@@ -1193,9 +1193,7 @@ function setExchangeDirection(direction) {
     if (netInput) netInput.value = "ME Network (MEC)";
   } else {
     const netInput = document.getElementById("stablecoinNetwork");
-    if (netInput && netInput.value !== "BEP-20 (BSC)" && netInput.value !== "ME Network (MEC)") {
-      netInput.value = "BEP-20 (BSC)";
-    }
+    if (netInput) netInput.value = "BEP-20 (BSC)";
   }
   syncCustomWalletNetUi();
   updateManualExchangeUi();
@@ -1251,7 +1249,7 @@ function updateManualExchangeUi() {
   if (destInput) {
     destInput.placeholder = isBuy
       ? (currentLang === "en" ? "Enter your ME Network MEC wallet (me1...)" : "Masukkan alamat wallet MEC ME Network (me1...)")
-      : (currentLang === "en" ? "Enter your receiving BEP-20 or ME Network wallet" : "Masukkan alamat wallet penerima BEP-20 atau ME Network");
+      : (currentLang === "en" ? "Enter your BEP-20 USDT/USDC recipient wallet (0x...)" : "Masukkan alamat penerima USDT/USDC BEP-20 (0x...)");
   }
   if (networkNotice) {
     networkNotice.innerHTML = isBuy
@@ -1314,8 +1312,12 @@ function exitStablecoinMode() {
   startIncomingMecWatcher();
 }
 
-const ACTIVE_STABLECOIN_NETWORKS = ["BEP-20 (BSC)", "ME Network (MEC)"];
 const DEFAULT_STABLECOIN_NETWORK = "BEP-20 (BSC)";
+function getActiveStablecoinNetworks() {
+  return selectedStablecoinDirection === "buy"
+    ? ["ME Network (MEC)"]
+    : ["BEP-20 (BSC)"];
+}
 
 function isValidSwapDestinationAddress(addr, netName) {
   const raw = String(addr || "").trim();
@@ -1348,9 +1350,11 @@ function closeWalletNetDropdown() {
 
 function syncCustomWalletNetUi() {
   const hiddenNet = document.getElementById("stablecoinNetwork");
-  let currentNet = hiddenNet?.value || DEFAULT_STABLECOIN_NETWORK;
-  if (!ACTIVE_STABLECOIN_NETWORKS.includes(currentNet)) {
-    currentNet = DEFAULT_STABLECOIN_NETWORK;
+  const activeNetworks = getActiveStablecoinNetworks();
+  const requiredNet = selectedStablecoinDirection === "buy" ? "ME Network (MEC)" : DEFAULT_STABLECOIN_NETWORK;
+  let currentNet = hiddenNet?.value || requiredNet;
+  if (!activeNetworks.includes(currentNet)) {
+    currentNet = requiredNet;
     if (hiddenNet) hiddenNet.value = currentNet;
   }
 
@@ -1364,7 +1368,8 @@ function syncCustomWalletNetUi() {
 
   document.querySelectorAll("#walletNetworkDropdown .els-dd-option").forEach((optBtn) => {
     const optVal = optBtn.getAttribute("data-net-value");
-    const isAllowed = ACTIVE_STABLECOIN_NETWORKS.includes(optVal);
+    const isAllowed = activeNetworks.includes(optVal);
+    optBtn.setAttribute("aria-disabled", isAllowed ? "false" : "true");
     optBtn.classList.toggle("is-active", isAllowed);
     optBtn.classList.toggle("is-selected", optVal === currentNet);
     optBtn.classList.toggle("is-disabled", !isAllowed);
@@ -1390,7 +1395,7 @@ function syncCustomWalletNetUi() {
 function selectCustomWalletNet(netValue, isActive, e) {
   if (e) e.stopPropagation();
   closeWalletNetDropdown();
-  if (!isActive || !ACTIVE_STABLECOIN_NETWORKS.includes(netValue)) {
+  if (!isActive || !getActiveStablecoinNetworks().includes(netValue)) {
     syncCustomWalletNetUi();
     updateSummary();
     showElsAlert(
@@ -1411,11 +1416,8 @@ function selectCustomWalletNet(netValue, isActive, e) {
 function enforceActiveSwapNetwork() {
   if (selectedStablecoinDirection === "buy") return "ME Network (MEC)";
   const netInput = document.getElementById("stablecoinNetwork");
-  let currentNet = netInput ? netInput.value : DEFAULT_STABLECOIN_NETWORK;
-  if (!ACTIVE_STABLECOIN_NETWORKS.includes(currentNet)) {
-    currentNet = DEFAULT_STABLECOIN_NETWORK;
-    if (netInput) netInput.value = currentNet;
-  }
+  const currentNet = DEFAULT_STABLECOIN_NETWORK;
+  if (netInput) netInput.value = currentNet;
   syncCustomWalletNetUi();
   return currentNet;
 }
@@ -1446,7 +1448,9 @@ function updateStablecoinDestHint() {
   hintEl.classList.remove("is-valid", "is-invalid");
 
   if (!raw) {
-    hintEl.textContent = t("swapDestHintIdle");
+    hintEl.textContent = selectedStablecoinDirection === "buy"
+      ? (currentLang === "en" ? "Paste your ME Network MEC recipient address (me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+      : t("swapDestHintIdle");
     return;
   }
   if (isValidSwapDestinationAddress(raw, netName)) {
@@ -1454,7 +1458,9 @@ function updateStablecoinDestHint() {
     hintEl.textContent = t("swapDestHintValid");
   } else {
     hintEl.classList.add("is-invalid");
-    hintEl.textContent = t("swapDestHintInvalid");
+    hintEl.textContent = selectedStablecoinDirection === "buy"
+      ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+      : t("swapDestHintInvalid");
   }
 }
 
