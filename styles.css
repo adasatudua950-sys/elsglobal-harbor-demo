@@ -3391,9 +3391,12 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
 
 
 
-/* Mobile Buy/Sell MEC view: hide the entire Network Parameters & Rates card. */
+/* Mobile Buy/Sell MEC view: hide network details and social links only on phones. */
 @media(max-width:640px){
-  body[data-app-view="swap"] #accountInfoCard{display:none!important;}
+  body[data-app-view="swap"] #accountInfoCard,
+  body[data-app-view="swap"] .bottom-social-bar{
+    display:none!important;
+  }
 }
 
 /* Mobile Information menu: compact language switch and rotating ELS mark */
