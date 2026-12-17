@@ -3402,7 +3402,7 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
 /* Mobile Information menu: compact language switch and rotating ELS mark */
 @media(max-width:640px){
   body[data-app-view="account"] #accountInfoCard .info-menu-tools{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    display:flex!important;align-items:center;justify-content:space-between;gap:14px;
     margin:0 0 16px;padding:2px 0 14px;border-bottom:1px solid rgba(124,145,200,.2);
   }
   body[data-app-view="account"] #accountInfoCard .info-menu-language{margin-left:auto;}
