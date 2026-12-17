@@ -3971,7 +3971,7 @@ async function processManualExchangeOrder() {
     const productName = isBuy
       ? `Beli ${receiveAmountText} MEC dengan ${payAmountText} USDT (BEP-20)`
       : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
-    const methodLabel = `Manual ${payAsset} / ${paymentNetwork}`;
+    const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
       orderId,
       timestamp: new Date().toISOString(),
