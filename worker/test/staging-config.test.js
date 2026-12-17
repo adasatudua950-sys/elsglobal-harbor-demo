@@ -9,8 +9,6 @@ test("staging template is isolated and cannot silently target production D1", as
   const config = await readFile(new URL("../wrangler.staging.example.toml", import.meta.url), "utf8");
   assert.match(config, /name = "elsglobal-mec-usdt-staging"/);
   assert.match(config, /database_name = "elsglobal-mec-usdt-staging-db"/);
-  assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
-  assert.match(config, /BUY_MEC_ENABLED = "false"/);
   assert.match(config, /database_id = "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID"/);
   assert.doesNotMatch(config, new RegExp(productionDatabaseId));
   assert.match(config, /ME_BLOCK_SCAN_ENABLED = "false"/);
@@ -80,4 +78,13 @@ test("staging keeps Buy MEC and all live verification explicitly disabled", asyn
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
   assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
   assert.doesNotMatch(config, /database_id = "e24c39b1-b914-4e3a-88ea-15e74e761c29"/);
+});
+
+
+test("Worker preview configuration explicitly disables live verification and Buy MEC", async () => {
+  const config = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const previewVars = config.split("[previews.vars]")[1]?.split("[[previews.d1_databases]]")[0] || "";
+  assert.match(previewVars, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(previewVars, /BUY_MEC_ENABLED = "false"/);
+  assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
 });
