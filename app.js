@@ -1647,6 +1647,8 @@ function isValidRealBlockchainTxHash(hashStr) {
 function isValidHashForNetwork(rawHash, isMainnetCtx) {
   const clean = normalizeTxHashInput(rawHash);
   if (!clean) return false;
+  // Never accept a fabricated Testnet marker in a Mainnet payment flow.
+  if (Boolean(isMainnetCtx)) return isValidRealBlockchainTxHash(clean);
   return isValidRealBlockchainTxHash(clean) || isValidSimulatedTestnetHash(clean);
 }
 
