@@ -299,7 +299,7 @@ test("migration 0011 prevents concurrent active orders from sharing one ME sende
 test("migration 0013 creates an isolated immutable Buy MEC payment and delivery ledger", () => {
   const db = makeFullyMigratedDb();
   try {
-    const insertBuy = (orderId, key, symbol = "USDT", contract = "0x55d398326f99059ff775485246999027b3197955") => db.prepare(`
+    const insertBuy = (orderId, key, symbol = "USDT", contract = "0x55d398326f99059ff775485246999027b3197955", sender = "0x1111111111111111111111111111111111111111") => db.prepare(`
       INSERT INTO mec_buy_orders (
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
@@ -308,14 +308,14 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       orderId, key, symbol, contract, "10070000000000000000", "100000000",
-      1007, "0x1111111111111111111111111111111111111111",
+      1007, sender,
       "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
       "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
       "2026-12-17T14:00:00.000Z", "2026-12-17T14:00:00.000Z"
     );
 
     insertBuy("BUY-ORDER-001", "buy-idem-001");
-    insertBuy("BUY-ORDER-002", "buy-idem-002", "USDC", "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d");
+    insertBuy("BUY-ORDER-002", "buy-idem-002", "USDC", "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", "0x2222222222222222222222222222222222222222");
     assert.throws(() => insertBuy("BUY-ORDER-003", "buy-idem-003", "USDC"), /CHECK constraint failed/);
 
     assert.throws(() => db.prepare(`
