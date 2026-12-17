@@ -3436,6 +3436,9 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
 }
 
 
+/* Keep the mobile-only social heading out of the desktop layout. */
+.social-mobile-heading { display: none; }
+
 /* Mobile-only social channel refresh: preserve desktop layout and existing destinations. */
 @media (max-width: 640px) {
   body[data-app-view="explore"] .bottom-social-bar {
@@ -3450,6 +3453,7 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.035);
   }
   .social-mobile-heading {
+    display: flex;
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
