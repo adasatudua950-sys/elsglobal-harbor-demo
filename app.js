@@ -4426,10 +4426,10 @@ function applyLanguageUi() {
   setTxt("serviceMenuLabel", t("serviceMenuLabel"));
   setTxt("badgePulsa", t("badgePulsa"));
   const compactServiceTitles = window.matchMedia("(max-width: 640px)").matches;
-  setTxt("titlePulsa", compactServiceTitles ? (currentLang === "en" ? "SWAP TO MOBILE CREDIT" : "TUKAR JADI PULSA") : t("titlePulsa"));
-  setTxt("titleData", compactServiceTitles ? (currentLang === "en" ? "SWAP TO DATA" : "TUKAR JADI DATA") : t("titleData"));
-  setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP TO ELECTRICITY TOKEN" : "TUKAR JADI TOKEN LISTRIK") : t("titlePln"));
-  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SWAP TO BALANCE" : "TUKAR JADI SALDO") : t("titleEwallet"));
+  setTxt("titlePulsa", compactServiceTitles ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : t("titlePulsa"));
+  setTxt("titleData", compactServiceTitles ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : t("titleData"));
+  setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : t("titlePln"));
+  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : t("titleEwallet"));
 
   setTxt("subPulsa", t("subPulsa"));
   setTxt("badgeData", t("badgeData"));
@@ -4586,10 +4586,10 @@ function setLanguage(lang) {
 window.addEventListener("resize", () => {
   const compact = window.matchMedia("(max-width: 640px)").matches;
   const titles = {
-    titleEwallet: compact ? (currentLang === "en" ? "SWAP TO BALANCE" : "TUKAR JADI SALDO") : (currentLang === "en" ? "Digital Wallet" : "Dompet Digital"),
-    titlePulsa: compact ? (currentLang === "en" ? "SWAP TO MOBILE CREDIT" : "TUKAR JADI PULSA") : (currentLang === "en" ? "Regular Mobile Credit" : "Pulsa Reguler"),
-    titleData: compact ? (currentLang === "en" ? "SWAP TO DATA" : "TUKAR JADI DATA") : (currentLang === "en" ? "Data Packages" : "Paket Data"),
-    titlePln: compact ? (currentLang === "en" ? "SWAP TO ELECTRICITY TOKEN" : "TUKAR JADI TOKEN LISTRIK") : (currentLang === "en" ? "Electricity Token" : "Token Listrik")
+    titleEwallet: compact ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : (currentLang === "en" ? "Digital Wallet" : "Dompet Digital"),
+    titlePulsa: compact ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : (currentLang === "en" ? "Regular Mobile Credit" : "Pulsa Reguler"),
+    titleData: compact ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : (currentLang === "en" ? "Data Packages" : "Paket Data"),
+    titlePln: compact ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : (currentLang === "en" ? "Electricity Token" : "Token Listrik")
   };
   Object.entries(titles).forEach(([id, value]) => {
     const el = document.getElementById(id);
