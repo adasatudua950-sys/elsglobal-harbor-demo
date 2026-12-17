@@ -3842,6 +3842,38 @@ function showReceipt(data) {
   `;
 }
 
+function clearPPOBCheckoutSelection() {
+  clearSavedSelection();
+  selectedProduct = { id: "", name: "", baseIdr: 0 };
+  resetCustomerInputState();
+
+  const banner = document.getElementById("selectedFromCatalogBanner");
+  if (banner) {
+    banner.classList.remove("show");
+    banner.innerHTML = "";
+  }
+
+  document.body.classList.remove("catalog-checkout-active");
+  currentOrderContext = null;
+  syncFlowStepUi(1);
+
+  const receiptBox = document.getElementById("receiptBox");
+  if (receiptBox) {
+    receiptBox.className = "receipt";
+    receiptBox.innerHTML = "";
+  }
+
+  setCheckoutPlacement(false);
+  updateSummary();
+}
+
+function returnToPPOBMenu() {
+  clearPPOBCheckoutSelection();
+  document.body.dataset.appView = "services";
+  setMobileNavActive(document.querySelector('.mobile-nav-item[data-nav="services"]'));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function resetOrderForm() {
   stopOrderStatusPolling();
   currentOrderContext = null;
@@ -4617,6 +4649,7 @@ function applyLanguageUi() {
   if (playstoreLink) playstoreLink.title = t("playstoreTitle");
 
   setTxt("modalBrandSub", t("modalBrandSub"));
+  setTxt("btnBackToPPOBMenu", currentLang === "en" ? "Back to PPOB options" : "Kembali ke Pilihan PPOB");
   const modalCloseBtn = document.querySelector(".els-modal-close");
   if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseLabel"));
 
@@ -4715,6 +4748,19 @@ function syncMobileBottomNavLanguage() {
 function selectAppView(view, clickedItem) {
   const allowed = ["explore", "swap", "services", "history", "account"];
   const next = allowed.includes(view) ? view : "explore";
+  const currentView = document.body.dataset.appView || "explore";
+  const isMobileLayout = window.matchMedia("(max-width: 640px)").matches;
+
+  // On mobile, leaving an unsubmitted PPOB checkout (or tapping PPOB again)
+  // clears the saved catalog selection so the next visit starts at product choices.
+  if (
+    isMobileLayout &&
+    currentView === "services" &&
+    document.body.classList.contains("catalog-checkout-active")
+  ) {
+    clearPPOBCheckoutSelection();
+  }
+
   document.body.dataset.appView = next;
   document.querySelectorAll(".mobile-nav-item").forEach((item) => {
     item.classList.toggle("is-active", item.dataset.nav === next);
