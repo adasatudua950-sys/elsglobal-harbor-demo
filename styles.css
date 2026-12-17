@@ -3011,8 +3011,8 @@ a.menu-card:focus-visible {
     margin: 12px 0 16px;
     padding: 14px 15px;
     border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.65;
+    font-size: 12px;
+    line-height: 1.6;
     color: var(--text, #e2e8f0);
   }
 }
