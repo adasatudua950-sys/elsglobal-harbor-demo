@@ -66,8 +66,9 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
     return { created: false, order: existing };
   }
 
+  let inserted;
   try {
-    const inserted = await db.prepare(`
+    inserted = await db.prepare(`
       INSERT INTO mec_buy_orders (
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
