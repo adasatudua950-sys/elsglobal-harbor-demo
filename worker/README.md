@@ -5,6 +5,8 @@ this directory do not modify `app.js`, PPOB product flows, or Google Sheets.
 
 ## Current implementation state
 
+- ME Mainnet `umec` amounts are handled as 8-decimal MEC base units (100,000,000 `umec` per MEC). This precision must remain aligned with the Google Sheets monitoring script and verified Mainnet transaction data.
+
 - `GET /health` is a public liveness-only endpoint and returns `{ "status": "ok" }` without D1 or outbound network access.
 - `GET /v1/admin/diagnostics` performs detailed read-only checks of D1, ME Hub Mainnet, and (when configured) the pinned BSC token and treasury balance. It requires the dedicated `HEALTH_DIAGNOSTICS_TOKEN` Worker secret.
 - `GET /v1/price` returns the current ElsGlobal manual MEC/USDT reference price.
@@ -51,12 +53,12 @@ The endpoint is intended for a trusted ElsGlobal backend only. Do not put
 Olshop client-side page. Configure it as a Cloudflare Worker secret. The secret
 must be at least 32 characters.
 
-Example request body (all amount values are integer base-unit strings):
+Example request body (all amount values are integer base-unit strings; ME MEC uses 8 decimals and BEP-20 USDT uses 18 decimals):
 
 ```json
 {
   "idempotencyKey": "checkout-session-unique-0001",
-  "requestedMecBaseUnits": "1000000",
+  "requestedMecBaseUnits": "100000000",
   "payoutRecipientAddress": "0x1111111111111111111111111111111111111111",
   "expectedMeSenderAddress": "me1..."
 }
