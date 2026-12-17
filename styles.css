@@ -3146,10 +3146,13 @@ body[data-app-view="services"] #accountArea{display:none!important;}
 body[data-app-view="history"] .bottom-social-bar{display:none!important;}
 
 
-/* Account workspace: hide the greeting and wallet header on mobile only. */
+/* Information view: keep the shared greeting, but avoid duplicate logo/language controls. */
+body[data-app-view="account"] #accountInfoCard .info-menu-tools{display:none!important;}
 @media(max-width:640px){
   body[data-app-view="account"] .top-status-header{display:block!important;}
+  body[data-app-view="account"] .top-status-header .lang-switch-wrap{display:none!important;}
   body[data-app-view="account"] .topbar{display:none!important;}
+  body[data-app-view="account"] #accountInfoCard .info-menu-tools{display:flex!important;}
 }
 
 
