@@ -16,6 +16,7 @@ on:
       - "app.js"
       - "index.html"
       - "mec-escrow-checkout.js"
+      - "buy-mec-checkout.js"
       - ".github/workflows/mec-escrow-frontend-check.yml"
 
 permissions:
