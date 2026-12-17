@@ -1,3 +1,5 @@
+import { isValidMeBech32Address } from "./me-address.js";
+
 const UINT = /^(0|[1-9][0-9]*)$/;
 const UINT256_MAX = (1n << 256n) - 1n;
 
@@ -55,8 +57,7 @@ export function createLockedBuyMecQuote({
   if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(orderId)) {
     throw new TypeError("orderId must contain 8 to 80 safe identifier characters");
   }
-  if (typeof meRecipientAddress !== "string" ||
-      !/^me1[0-9a-z]{38,58}$/.test(meRecipientAddress.trim().toLowerCase())) {
+  if (typeof meRecipientAddress !== "string" || !isValidMeBech32Address(meRecipientAddress.trim())) {
     throw new TypeError("meRecipientAddress must be a valid-format ME Network address");
   }
   if (typeof quoteCreatedAt !== "string" || !Number.isFinite(Date.parse(quoteCreatedAt))) {
