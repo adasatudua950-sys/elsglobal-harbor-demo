@@ -13,7 +13,7 @@ const amount = 10070000000000000000n;
 
 function mockRpc({
   chainId = "0x38", status = "0x1", latest = "0x70",
-  from = sender, to = token, logSender = sender, logRecipient = treasury,
+  tokenAddress = token, from = sender, to = tokenAddress, logSender = sender, logRecipient = treasury,
   value = amount, txHash = hash,
   blockHash = "0x" + "b".repeat(64), canonicalBlockHash = blockHash,
   blockNumber = "0x64", canonicalBlockNumber = blockNumber
@@ -21,7 +21,7 @@ function mockRpc({
   const receipt = {
     transactionHash: txHash, status, blockNumber, blockHash,
     logs: [{
-      address: token,
+      address: tokenAddress,
       topics: [transferTopic, topicAddress(logSender), topicAddress(logRecipient)],
       data: "0x" + BigInt(value).toString(16).padStart(64, "0")
     }]
@@ -59,7 +59,7 @@ test("confirms exact customer-to-treasury BEP-20 payment after 12 confirmations"
 test("supports a separately pinned BEP-20 token contract such as BSC USDC", async () => {
   const usdc = "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d";
   const result = await verifyBep20IncomingReceipt({
-    ...base, tokenAddress: usdc, fetchImpl: mockRpc()
+    ...base, tokenAddress: usdc, fetchImpl: mockRpc({ tokenAddress: usdc })
   });
   assert.equal(result.verified, true);
   assert.equal(result.tokenAddress, usdc.toLowerCase());
