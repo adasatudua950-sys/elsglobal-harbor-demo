@@ -739,6 +739,10 @@ function updateTimeGreeting() {
   }
   titleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
   subEl.textContent = quote;
+  const infoTitle = document.getElementById("infoGreetingTitle");
+  const infoSub = document.getElementById("infoGreetingSub");
+  if (infoTitle) infoTitle.innerHTML = iconHtml + "<span>" + escapeHtml(greeting) + "</span>";
+  if (infoSub) infoSub.textContent = quote;
 }
 
 function showElsAlert(title, message, options = {}) {
@@ -4387,6 +4391,12 @@ function applyLanguageUi() {
   const btnEn = document.getElementById("btnLangEn");
   if (btnId) btnId.classList.toggle("active", currentLang === "id");
   if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
+  const infoId = document.getElementById("infoLangId");
+  const infoEn = document.getElementById("infoLangEn");
+  if (infoId) infoId.classList.toggle("active", currentLang === "id");
+  if (infoEn) infoEn.classList.toggle("active", currentLang === "en");
+  const infoBrandCaption = document.getElementById("infoBrandCaption");
+  if (infoBrandCaption) infoBrandCaption.textContent = currentLang === "en" ? "Digital services, PPOB, and MEC utility." : "Layanan digital, PPOB, dan utilitas MEC.";
 
   updateTimeGreeting();
 
