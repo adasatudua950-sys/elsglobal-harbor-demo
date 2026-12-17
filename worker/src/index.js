@@ -941,7 +941,14 @@ const worker = {
           minConfirmations: 12,
           fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
         });
-        if (!result.verified) return json({ error: "bsc_payment_not_verified", verification: result.verification }, 422);
+        if (!result.verified) {
+          const retryable = ["PAYMENT_CONFIRMATIONS_PENDING", "PAYMENT_TRANSACTION_NOT_FOUND"].includes(result.verification?.reason);
+          return json({
+            error: retryable ? "bsc_payment_pending" : "bsc_payment_not_verified",
+            retryable,
+            verification: result.verification
+          }, retryable ? 409 : 422);
+        }
         return json(result);
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
@@ -967,7 +974,14 @@ const worker = {
           restUrl: env.ME_MAINNET_REST_URL,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
-        if (!result.confirmed) return json({ error: "me_mec_payout_not_verified", verification: result.verification }, 422);
+        if (!result.confirmed) {
+          const retryable = ["TRANSACTION_NOT_FOUND", "MALFORMED_TRANSACTION_RESPONSE"].includes(result.verification?.reason);
+          return json({
+            error: retryable ? "me_mec_payout_pending" : "me_mec_payout_not_verified",
+            retryable,
+            verification: result.verification
+          }, retryable ? 409 : 422);
+        }
         return json(result);
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
