@@ -349,7 +349,7 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
     assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET status = 'SELESAI'
       WHERE order_id = 'BUY-ORDER-001'
-    `).run(), /INVALID_BUY_ORDER_STATUS_TRANSITION/);
+    `).run(), /ME_MEC_PAYOUT_EVIDENCE_REQUIRED/);
 
     assert.throws(() => db.prepare(`
       DELETE FROM mec_buy_orders WHERE order_id = 'BUY-ORDER-001'
