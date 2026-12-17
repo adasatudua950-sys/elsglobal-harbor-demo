@@ -3139,3 +3139,8 @@ body[data-app-view="services"] #serviceMenuSection .service-grid{grid-template-c
 /* History is a focused workspace: no wallet connection or community notice. */
 body[data-app-view="history"] #accountArea{display:none!important;}
 body[data-app-view="history"] .community-disclaimer{display:none!important;}
+
+
+/* Focused PPOB and History views: remove unrelated wallet/social elements. */
+body[data-app-view="services"] #accountArea{display:none!important;}
+body[data-app-view="history"] .bottom-social-bar{display:none!important;}
