@@ -4233,29 +4233,7 @@ async function processPayment() {
       isMainnetTx ? t("missingHashMainnet") : t("missingHashTestnet"),
       {
         type: "warning",
-        okLabel: currentLang === "en" ? "Use Tx Hash & Continue" : "Gunakan Tx Hash & Lanjutkan",
-        input: {
-          id: "ppobModalTxHashInput",
-          label: currentLang === "en" ? "Transaction Hash (Tx Hash)" : "Hash Transaksi (Tx Hash)",
-          placeholder: currentLang === "en" ? "Paste the transaction hash here" : "Tempel hash transaksi di sini"
-        },
-        onOk: (enteredHash) => {
-          const targetHashEl = activePaymentMethod === "web3"
-            ? document.getElementById("jalur2TxHash")
-            : document.getElementById("manualTxHash");
-          const cleanEnteredHash = normalizeTxHashInput(enteredHash || "");
-          if (targetHashEl && cleanEnteredHash) {
-            targetHashEl.value = cleanEnteredHash;
-            if (activePaymentMethod === "web3") {
-              syncTxHashFromJalur2(cleanEnteredHash);
-            } else {
-              handleManualTxHashInput(targetHashEl);
-            }
-            processPayment();
-          } else if (targetHashEl) {
-            targetHashEl.focus({ preventScroll: true });
-          }
-        }
+        okLabel: t("modalOkLabel")
       }
     );
     return;

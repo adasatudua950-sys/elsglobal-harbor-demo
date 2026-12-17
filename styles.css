@@ -3275,7 +3275,6 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
 @media(max-width:640px){
   body[data-app-view="services"] #kasirCard>h2,
   body[data-app-view="services"] #customerIdField,
-  body[data-app-view="services"] #checkoutActiveArea,
   body[data-app-view="services"] #orderHistory,
   body[data-app-view="services"] #accountInfoCard{
     display:none!important;
@@ -3524,4 +3523,17 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
 .els-modal-text-input:focus {
   border-color: #38bdf8;
   box-shadow: 0 0 0 3px rgba(56, 189, 248, .16);
+}
+
+
+/* Mobile PPOB checkout: keep the on-screen Tx Hash field and refresh controls visible after product selection. */
+@media(max-width:640px){
+  body[data-app-view="services"].catalog-checkout-active #checkoutActiveArea{
+    display:block!important;
+  }
+  body[data-app-view="services"].catalog-checkout-active #paymentMethodSection,
+  body[data-app-view="services"].catalog-checkout-active #mepassQrPanel,
+  body[data-app-view="services"].catalog-checkout-active #payBtn{
+    display:block!important;
+  }
 }
