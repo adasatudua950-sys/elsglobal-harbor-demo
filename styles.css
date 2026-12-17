@@ -3146,6 +3146,9 @@ body[data-app-view="services"] #accountArea{display:none!important;}
 body[data-app-view="history"] .bottom-social-bar{display:none!important;}
 
 
+/* The Information brand panel is mobile-only; never duplicate the desktop brand logo. */
+#accountInfoCard .info-menu-brand{display:none!important;}
+
 /* Remove the extra rotating logo and duplicate language buttons from the Network & Rates card. */
 #accountInfoCard .info-menu-tools{display:none!important;}
 @media(max-width:640px){
