@@ -33,7 +33,7 @@ test("locked quote is immutable and retained separately from actual transfer", (
   const order = createLockedOrder(orderInput);
   assert.equal(Object.isFrozen(order), true);
   assert.equal(order.lockedUsdtBaseUnits, "10070000000000000000");
-  assert.equal(order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(order.expectedTotalMecBaseUnits, "104000000");
   assert.throws(() => { order.lockedUsdtBaseUnits = "1"; }, TypeError);
 });
 
@@ -113,7 +113,7 @@ test("adds an explicit MEC fee to the deposit requirement but not to seller payo
     feeMecBaseUnits: "4000000",
     priceCents: 1008
   });
-  assert.equal(quote.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(quote.expectedTotalMecBaseUnits, "104000000");
   assert.equal(quote.lockedUsdtBaseUnits, "10080000000000000000");
   assert.equal(quote.lockedRate, "10.08");
 });
@@ -177,7 +177,7 @@ test("rejects a ME address with an invalid Bech32 checksum", () => {
 
 test("calculates a server-side 4 percent MEC fee using integer base units", () => {
   assert.equal(calculateMecFeeBaseUnits("100000000"), "4000000");
-  assert.equal(calculateMecFeeBaseUnits("9990000"), "39960000");
+  assert.equal(calculateMecFeeBaseUnits("999000000"), "39960000");
   assert.equal(calculateMecFeeBaseUnits("1"), "1");
   assert.throws(() => calculateMecFeeBaseUnits("0"));
   assert.throws(() => calculateMecFeeBaseUnits("01"));
