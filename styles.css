@@ -3123,3 +3123,6 @@ body{padding-bottom:0!important;}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;}
 }
 @media(min-width:641px){.mobile-bottom-nav{display:none!important;}body{padding-bottom:0!important;}}
+
+/* Keep the MEC swap workspace focused: hide the community disclaimer while Swap MEC is selected. */
+body[data-app-view="swap"] .community-disclaimer{display:none!important;}
