@@ -4428,7 +4428,7 @@ function applyLanguageUi() {
   const compactServiceTitles = window.matchMedia("(max-width: 640px)").matches;
   setTxt("titlePulsa", compactServiceTitles ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : t("titlePulsa"));
   setTxt("titleData", compactServiceTitles ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : t("titleData"));
-  setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : t("titlePln"));
+  setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token Listrik") : t("titlePln"));
   setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : t("titleEwallet"));
 
   setTxt("subPulsa", t("subPulsa"));
