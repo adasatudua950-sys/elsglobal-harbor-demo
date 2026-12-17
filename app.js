@@ -176,7 +176,7 @@ const I18N = {
     walletTxRejectedTitle: "Transaksi Dibatalkan / Gagal",
     walletPendingTitle: "Menunggu Konfirmasi di Ekstensi Wallet",
     walletPendingBody: "Jendela persetujuan koneksi sudah terbuka di ikon ekstensi <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> (pojok kanan atas browser). Klik ikon ekstensi tersebut untuk menyetujui koneksi.",
-    manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (atau otomatis terdeteksi)",
+    manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (atau terdeteksi otomatis)",
     watcherTitleScanning: "Auto-Deteksi Transfer Masuk On-Chain",
     watcherTitleMatched: "Transfer MEC Masuk Terdeteksi On-Chain (Terkunci)",
     watcherScanningDetail: "Memantau transaksi masuk ke alamat merchant & jaringan aktif...",
@@ -196,7 +196,7 @@ const I18N = {
     explorerTestnetLink: "Explorer Testnet",
     jalur2FaucetLabel: "Alamat MEC Faucet Uji Coba",
     jalur2FaucetHint: "Salin alamat faucet ini bila ingin mencoba kirim MEC faucet (Testnet).",
-    jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet manual (64 hex atau simulasi)",
+    jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet (64 hex atau simulasi)",
     jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
     jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu klik refresh <strong>Tx Hash asli (64 hex)</strong> akan terdeteksi otomatis.",
@@ -309,7 +309,7 @@ const I18N = {
     modalContinueBtn: "Lanjutkan",
     modalFillHashBtn: "Isi Tx Hash",
     walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi",
-    walletNotFoundBody: "<div><strong>DI PC</strong></div><div>Gunakan ekstensi wallet Web3 di browser, lalu hubungkan wallet.</div><div style='margin-top:12px;'><strong>DI HP</strong></div><div>Buka aplikasi wallet Web3 atau Exchange, masuk ke menu <strong>Jelajah / Discover</strong>, lalu ketik <strong>elsglobal.my.id</strong> di kolom pencarian.</div><div style='margin-top:12px;'><strong>Menghubungkan wallet Web3 tidak wajib (opsional).</strong> Anda tetap bisa menukar MEC ke USDT dengan mengisi alamat wallet Web3 secara manual pada setiap transaksi.</div><div style='margin-top:10px;'>Untuk menukar MEC dengan pulsa, token listrik, atau saldo e-wallet, Anda <strong>tidak perlu menghubungkan wallet Web3</strong>.</div><div style='margin-top:10px;'>Informasi lengkap, silakan baca <strong>halaman panduan</strong>.</div>",
+    walletNotFoundBody: "<div><strong>DI PC</strong></div><div>Gunakan ekstensi wallet Web3 di browser, lalu hubungkan wallet.</div><div style='margin-top:12px;'><strong>DI HP</strong></div><div>Buka aplikasi wallet Web3 atau Exchange, masuk ke menu <strong>Jelajah / Discover</strong>, lalu ketik <strong>elsglobal.my.id</strong> di kolom pencarian.</div><div style='margin-top:12px;'><strong>Menghubungkan wallet Web3 tidak wajib (opsional).</strong> Anda tetap bisa menukar MEC ke USDT dengan memasukkan alamat wallet Web3 pada setiap transaksi.</div><div style='margin-top:10px;'>Untuk menukar MEC dengan pulsa, token listrik, atau saldo e-wallet, Anda <strong>tidak perlu menghubungkan wallet Web3</strong>.</div><div style='margin-top:10px;'>Informasi lengkap, silakan baca <strong>halaman panduan</strong>.</div>",
     pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
     pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
     pasteJalur2Title: "Siap Tempel Tx Hash",
@@ -476,7 +476,7 @@ const I18N = {
     explorerTestnetLink: "Testnet Explorer",
     jalur2FaucetLabel: "MEC Faucet Test Address",
     jalur2FaucetHint: "Copy this faucet address if you want to try sending MEC faucet (Testnet).",
-    jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash manually (64 hex or simulated)",
+    jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash (64 hex or simulated)",
     jalur2MainnetTitle: "Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "<strong>Mainnet (",
     jalur2MainnetDescSuffix: ")</strong> mode is active. Send <strong>Mainnet MEC</strong> to the merchant address below and click refresh. The valid <strong>Tx Hash (64 hex)</strong> will be detected automatically.",
@@ -589,7 +589,7 @@ const I18N = {
     modalContinueBtn: "Continue",
     modalFillHashBtn: "Enter Tx Hash",
     walletNotFoundTitle: "Web3 Wallet Not Detected",
-    walletNotFoundBody: "<div><strong>ON PC</strong></div><div>Use a Web3 wallet browser extension, then connect your wallet.</div><div style='margin-top:12px;'><strong>ON MOBILE</strong></div><div>Open your Web3 wallet or exchange app, go to the <strong>Browser / Discover</strong> menu, and search for <strong>elsglobal.my.id</strong>.</div><div style='margin-top:12px;'><strong>Connecting a Web3 wallet is optional.</strong> You can still exchange MEC for USDT by manually entering your Web3 wallet address for each transaction.</div><div style='margin-top:10px;'>To exchange MEC for mobile credit, electricity tokens, or e-wallet balance, you <strong>do not need to connect a Web3 wallet</strong>.</div><div style='margin-top:10px;'>For complete information, please read the <strong>guide page</strong>.</div>",
+    walletNotFoundBody: "<div><strong>ON PC</strong></div><div>Use a Web3 wallet browser extension, then connect your wallet.</div><div style='margin-top:12px;'><strong>ON MOBILE</strong></div><div>Open your Web3 wallet or exchange app, go to the <strong>Browser / Discover</strong> menu, and search for <strong>elsglobal.my.id</strong>.</div><div style='margin-top:12px;'><strong>Connecting a Web3 wallet is optional.</strong> You can still exchange MEC for USDT by entering your Web3 wallet address for each transaction.</div><div style='margin-top:10px;'>To exchange MEC for mobile credit, electricity tokens, or e-wallet balance, you <strong>do not need to connect a Web3 wallet</strong>.</div><div style='margin-top:10px;'>For complete information, please read the <strong>guide page</strong>.</div>",
     pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
     pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
     pasteJalur2Title: "Ready to Paste Tx Hash",
@@ -1235,7 +1235,7 @@ function updateManualExchangeUi() {
   if (assetLabel) assetLabel.textContent = isBuy
     ? (currentLang === "en" ? "Payment asset: USDT only" : "Aset pembayaran: hanya USDT")
     : (currentLang === "en" ? "Choose the asset you receive" : "Pilih aset yang Anda terima");
-  if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Manual payment proof" : "Bukti pembayaran manual";
+  if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Payment proof" : "Bukti pembayaran";
   if (buyAmountLabel) buyAmountLabel.textContent = currentLang === "en" ? "USDT amount to pay (minimum 1 USDT)" : "Jumlah USDT yang dibayarkan (minimal 1 USDT)";
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
@@ -1265,7 +1265,7 @@ function updateManualExchangeUi() {
     ? (isBuy ? "USDT BEP-20 payment address (ElsGlobal)" : "Alamat pembayaran MEC (ME Network)")
     : t("qrTitle");
   if (paymentLabel) paymentLabel.textContent = isStablecoinMode
-    ? (currentLang === "en" ? "Manual payment proof" : "Bukti pembayaran manual")
+    ? (currentLang === "en" ? "Payment proof" : "Bukti pembayaran")
     : t("paymentMethodLabel");
   if (paymentPrefix) paymentPrefix.textContent = isBuy ? (currentLang === "en" ? "Send exactly" : "Kirim tepat") : (currentLang === "en" ? "Send exactly" : "Kirim tepat");
   if (paymentSuffix) paymentSuffix.textContent = !isStablecoinMode
@@ -1280,7 +1280,7 @@ function updateManualExchangeUi() {
         ? (currentLang === "en" ? "Paste USDT BEP-20 transaction hash" : "Tempel Tx Hash pembayaran USDT BEP-20")
         : (currentLang === "en" ? "Paste MEC ME Network transaction hash" : "Tempel Tx Hash pembayaran MEC ME Network"));
   if (watcher) watcher.style.display = isStablecoinMode ? "none" : "";
-  if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Manual Exchange Order" : "Kirim Pesanan Exchange Manual";
+  if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Exchange Order" : "Kirim Pesanan Exchange";
   if (payBtn && !isStablecoinMode) payBtn.textContent = t("payBtnDefault");
   if (typeof updateMerchantQrImage === "function") updateMerchantQrImage(payAddress);
 }
@@ -4034,7 +4034,7 @@ async function processManualExchangeOrder() {
       voucherToken: "",
       sentToSheets: sheetResult.sent,
       syncText: sheetResult.sent
-        ? (currentLang === "en" ? "Order submitted for manual review" : "Pesanan dikirim untuk pemeriksaan manual")
+        ? (currentLang === "en" ? "Order submitted for review" : "Pesanan dikirim untuk pemeriksaan")
         : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia"),
       timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
       payAsset,
@@ -4061,7 +4061,7 @@ async function processManualExchangeOrder() {
   } finally {
     if (payBtn) {
       payBtn.disabled = false;
-      payBtn.textContent = currentLang === "en" ? "Submit Manual Exchange Order" : "Kirim Pesanan Exchange Manual";
+      payBtn.textContent = currentLang === "en" ? "Submit Exchange Order" : "Kirim Pesanan Exchange";
     }
   }
 }
