@@ -6,8 +6,15 @@
 (function () {
   "use strict";
 
-  const API_BASE = "https://elsglobal-mec-usdt-staging.ekaslhantue.workers.dev";
-  const TURNSTILE_SITEKEY = "0x4AAAAAAGtkDxNF1HBFJaHc";
+  // Supply these only after the staging Worker URL and Turnstile public sitekey are verified.
+  // Missing configuration fails closed and never exposes a payment destination.
+  const BUY_CONFIG = window.ELSGLOBAL_BUY_MEC_CONFIG || {};
+  const API_BASE = typeof BUY_CONFIG.apiBase === "string" ? BUY_CONFIG.apiBase.replace(/\\/$/, "") : "";
+  const TURNSTILE_SITEKEY = typeof BUY_CONFIG.turnstileSitekey === "string" ? BUY_CONFIG.turnstileSitekey : "";
+  const EXPECTED_TOKEN_CONTRACTS = {
+    USDT: "0x55d398326f99059ff775485246999027b3197955",
+    USDC: "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d"
+  };
   const STORAGE_KEY = "els_buy_mec_order_v1";
   const INTENT_KEY = "els_buy_mec_intent_v1";
   const byId = (id) => document.getElementById(id);
@@ -40,6 +47,7 @@
 
   let turnstilePromise;
   async function getTurnstileToken(action) {
+    if (!TURNSTILE_SITEKEY) throw new Error("Konfigurasi Turnstile staging belum diverifikasi. Jangan mengirim pembayaran.");
     if (!window.turnstile) {
       if (!turnstilePromise) {
         turnstilePromise = new Promise((resolve, reject) => {
@@ -97,7 +105,8 @@
         !/^0x[a-fA-F0-9]{40}$/.test(String(order.paymentAddress || ""))) return false;
 
     byId("buyMecOrderId").textContent = order.orderId;
-    byId("buyMecPayAsset").textContent = order.paymentToken;
+    byId("buyMecPayAsset").textContent = order.paymentToken + " — " + order.paymentNetwork + " (Chain ID " + order.paymentChainId + ")";
+    byId("buyMecTokenContract").textContent = order.paymentTokenContract;
     byId("buyMecPayAmount").textContent = formatUnits(order.expectedStablecoinBaseUnits, 18, order.paymentToken);
     byId("buyMecPayAddress").textContent = order.paymentAddress;
     byId("buyMecReceiveAmount").textContent = formatUnits(order.requestedMecBaseUnits, 8, "MEC");
@@ -125,6 +134,7 @@
     button.textContent = "Membuat kuotasi...";
     setStatus("Menyiapkan kuotasi dan pemeriksaan keamanan...");
     try {
+      if (!API_BASE || !TURNSTILE_SITEKEY) throw new Error("Koneksi Worker staging dan kunci Turnstile belum diverifikasi. Kuotasi belum tersedia; jangan mengirim USDT/USDC.");
       const requestedMecBaseUnits = toMecBaseUnits(byId("buyMecAmount").value);
       const stablecoinSymbol = byId("buyMecAsset").value;
       const expectedBscSenderAddress = byId("buyMecBscSender").value.trim();
@@ -254,6 +264,8 @@
       '<button type="button" id="buyMecCreate" class="btn-primary" style="margin-top:8px">Buat Kuotasi Beli MEC</button>',
       '<div id="buyMecOrderDetails" hidden style="margin-top:12px">',
       '<div class="summary-row"><span>ID Pesanan</span><strong id="buyMecOrderId"></strong></div>',
+      '<div class="summary-row"><span>Jaringan dan token</span><strong id="buyMecPayAsset"></strong></div>',
+      '<div class="summary-row"><span>Kontrak token resmi</span><strong id="buyMecTokenContract" style="word-break:break-all"></strong></div>',
       '<div class="summary-row"><span>Jumlah pembayaran</span><strong id="buyMecPayAmount"></strong></div>',
       '<div class="summary-row"><span>Alamat treasury BSC</span><strong id="buyMecPayAddress" style="word-break:break-all"></strong></div>',
       '<div class="summary-row"><span>MEC diterima</span><strong id="buyMecReceiveAmount"></strong></div>',
