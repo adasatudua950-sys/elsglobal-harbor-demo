@@ -3403,20 +3403,16 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   }
 }
 
-/* Mobile Information: one full ELS brand panel; language stays only in the top greeting header. */
+/* Mobile Information brand uses the exact same sizing and typography as the Explore topbar brand. */
 @media(max-width:640px){
   body[data-app-view="account"] #accountInfoCard .info-menu-brand{
-    display:flex!important;align-items:center;gap:12px;box-sizing:border-box;width:100%;
-    margin:0 0 18px;padding:16px 14px;border-radius:18px;
+    display:flex!important;align-items:center;gap:12px;min-width:0;flex:1 1 260px;
+    box-sizing:border-box;width:100%;padding:16px 14px;margin:0 0 18px;
+    border-radius:18px;
     background:linear-gradient(180deg,rgba(30,43,72,.96),rgba(13,20,36,.99));
     border:1.5px solid rgba(29,211,248,.45);border-top-color:rgba(126,232,255,.65);
     box-shadow:0 14px 28px rgba(0,0,0,.38),0 0 16px rgba(29,211,248,.12);
   }
-  body[data-app-view="account"] #accountInfoCard .info-menu-brand .logo-card{flex:0 0 48px;}
-  body[data-app-view="account"] #accountInfoCard .info-menu-brand .brand-text{min-width:0;flex:1 1 auto;}
-  body[data-app-view="account"] #accountInfoCard .info-menu-brand h1{margin:0;font-size:16px;line-height:1.25;}
-  body[data-app-view="account"] #accountInfoCard .info-menu-brand p{margin:3px 0 0;font-size:13px;line-height:1.35;}
-  body[data-app-view="account"] #accountInfoCard .info-menu-brand .early-badge{margin-top:9px;}
 }
 
 
