@@ -3388,15 +3388,3 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   }
 }
 
-
-/* Information menu welcome, language selector and ElsGlobal x Meta Earth card. */
-.info-welcome-panel{display:none;margin-bottom:16px;padding:14px;border:1px solid rgba(125,211,252,.18);border-radius:16px;background:linear-gradient(145deg,rgba(15,35,52,.92),rgba(10,20,34,.96));}
-.info-welcome-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.info-language-switch{display:flex;gap:5px;flex-shrink:0;}
-.info-language-switch .lang-btn{padding:7px 9px;font-size:11px;}
-.info-brand-card{display:flex;align-items:center;gap:11px;margin-top:14px;padding:12px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.16);}
-.info-brand-mark{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#0b2434;color:#38d5f5;font-weight:900;letter-spacing:.04em;}
-.info-brand-card strong,.info-brand-card span{display:block;}
-.info-brand-card strong{font-size:13px;color:#f1f5f9;}
-.info-brand-card span{margin-top:3px;font-size:11px;line-height:1.4;color:#aebed0;}
-@media(max-width:640px){body[data-app-view="account"] #infoWelcomePanel{display:block;}}
