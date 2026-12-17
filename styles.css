@@ -3537,3 +3537,28 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
     display:block!important;
   }
 }
+
+
+/* Mobile PPOB checkout: provide a clear exit back to the product choices. */
+.btn-back-ppob { display: none; }
+@media (max-width: 640px) {
+  body[data-app-view="services"].catalog-checkout-active .btn-back-ppob {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 12px;
+    padding: 11px 14px;
+    border: 1px solid rgba(125, 211, 252, .32);
+    border-radius: 11px;
+    background: rgba(15, 35, 58, .92);
+    color: #bae6fd;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+  }
+  body[data-app-view="services"].catalog-checkout-active .btn-back-ppob:active {
+    transform: scale(.985);
+  }
+}
