@@ -1360,6 +1360,13 @@ function syncCustomWalletNetUi() {
     if (hiddenNet) hiddenNet.value = currentNet;
   }
 
+  const networkFieldLabel = document.getElementById("lblSwapNetwork");
+  if (networkFieldLabel) {
+    networkFieldLabel.textContent = selectedStablecoinDirection === "buy"
+      ? (currentLang === "en" ? "MEC Recipient Network" : "Jaringan Penerima MEC")
+      : (currentLang === "en" ? "USDT / USDC Recipient Network" : "Jaringan Penerima USDT / USDC");
+  }
+
   const labelEl = document.getElementById("walletNetSelectedLabel");
   if (labelEl) {
     labelEl.textContent = currentNet === "BEP-20 (BSC)" ? t("swapOptBep20") : currentNet;
@@ -1402,7 +1409,13 @@ function selectCustomWalletNet(netValue, isActive, e) {
     updateSummary();
     showElsAlert(
       t("swapLockedNetTitle"),
-      t("swapLockedNetBody"),
+      selectedStablecoinDirection === "buy"
+        ? (currentLang === "en"
+            ? "For Buy MEC, your receiving MEC wallet must use <strong>ME Network</strong>. BEP-20 (BSC) is used only to pay USDT/USDC to ElsGlobal."
+            : "Untuk Beli MEC, alamat wallet penerima MEC harus menggunakan <strong>ME Network</strong>. BEP-20 (BSC) hanya digunakan untuk pembayaran USDT/USDC ke ElsGlobal.")
+        : (currentLang === "en"
+            ? "For Sell MEC, your USDT/USDC receiving wallet must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC to ElsGlobal."
+            : "Untuk Jual MEC, alamat wallet penerima USDT/USDC harus menggunakan <strong>BEP-20 (BSC)</strong>. ME Network digunakan untuk mengirim MEC ke ElsGlobal."),
       { type: "info", okLabel: t("modalOkLabel") }
     );
     return;
