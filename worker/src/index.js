@@ -7,6 +7,11 @@ import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
+import {
+  createBuyMecOrderOnce,
+  verifyAndRecordBscBuyPayment,
+  verifyAndRecordManualMecBuyPayout
+} from "./buy-order-store.js";
 
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
@@ -131,7 +136,10 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
   }
 }
 function isPublicGatewayPath(pathname) {
-  return pathname === "/v1/public/orders" || /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname);
+  return pathname === "/v1/public/orders" ||
+    /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname) ||
+    pathname === "/v1/public/buy-orders" ||
+    /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname);
 }
 async function handlePublicGateway(request, env, url) {
   const origin = allowedPublicOrigin(request, env);
@@ -147,18 +155,27 @@ async function handlePublicGateway(request, env, url) {
     return publicJson({ error: tooLarge ? "request_too_large" : "invalid_json" }, tooLarge ? 413 : 400, origin);
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) return publicJson({ error: "invalid_json" }, 400, origin);
-  const isCreate = url.pathname === "/v1/public/orders";
-  const fields = isCreate
+  const isCreateSell = url.pathname === "/v1/public/orders";
+  const isCreateBuy = url.pathname === "/v1/public/buy-orders";
+  const isVerifyBuy = /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(url.pathname);
+  const isCreate = isCreateSell || isCreateBuy;
+  const fields = isCreateSell
     ? ["idempotencyKey", "requestedMecBaseUnits", "payoutRecipientAddress", "expectedMeSenderAddress", "turnstileToken"]
-    : ["txHash", "turnstileToken"];
+    : isCreateBuy
+      ? ["idempotencyKey", "requestedMecBaseUnits", "stablecoinSymbol", "expectedBscSenderAddress", "expectedMeRecipientAddress", "turnstileToken"]
+      : ["txHash", "turnstileToken"];
   if (Object.keys(input).some((key) => !fields.includes(key)) || !Object.prototype.hasOwnProperty.call(input, "turnstileToken")) {
     return publicJson({ error: "invalid_public_fields" }, 400, origin);
   }
-  const challenge = await verifyPublicTurnstile(request, input, env, origin, isCreate ? "create_order" : "verify_mec");
+  const action = isCreateSell ? "create_order" : isCreateBuy ? "create_buy_order" : isVerifyBuy ? "verify_buy_bsc" : "verify_mec";
+  const challenge = await verifyPublicTurnstile(request, input, env, origin, action);
   if (!challenge.ok) return publicJson({ error: challenge.error }, challenge.status, origin);
   const cleanInput = { ...input };
   delete cleanInput.turnstileToken;
-  const internalPath = isCreate ? "/v1/orders" : url.pathname.replace("/v1/public/orders/", "/v1/orders/");
+  const internalPath = isCreateSell ? "/v1/orders"
+    : isCreateBuy ? "/v1/buy-orders"
+      : isVerifyBuy ? url.pathname.replace("/v1/public/buy-orders/", "/v1/buy-orders/")
+        : url.pathname.replace("/v1/public/orders/", "/v1/orders/");
   const privateToken = isCreate ? env.ORDER_CREATE_TOKEN : env.ORDER_VERIFY_TOKEN;
   if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
   const internalRequest = new Request(new URL(internalPath, url.origin), {
@@ -845,6 +862,120 @@ const worker = {
         return json({ error: "order_creation_failed" }, 503);
       }
     }
+    if (request.method === "POST" && url.pathname === "/v1/buy-orders") {
+      if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {
+        return json({ error: "buy_mec_disabled" }, 503);
+      }
+      if (!authorized(request, env.ORDER_CREATE_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 16_384); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "request_too_large") return json({ error: "request_too_large" }, 413);
+        return json({ error: "invalid_json" }, 400);
+      }
+      const allowed = ["idempotencyKey", "requestedMecBaseUnits", "stablecoinSymbol", "expectedBscSenderAddress", "expectedMeRecipientAddress"];
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          Object.keys(input).some(key => !allowed.includes(key)) ||
+          allowed.some(key => !Object.prototype.hasOwnProperty.call(input, key))) {
+        return json({ error: "invalid_buy_order_fields" }, 400);
+      }
+      if (typeof input.idempotencyKey !== "string" || input.idempotencyKey.trim().length < 12 || input.idempotencyKey.length > 128 ||
+          typeof input.requestedMecBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.requestedMecBaseUnits) ||
+          !["USDT", "USDC"].includes(String(input.stablecoinSymbol).toUpperCase())) {
+        return json({ error: "invalid_buy_order_input" }, 400);
+      }
+      try {
+        const price = await getCurrentPrice(env.DB);
+        const now = new Date().toISOString();
+        const result = await createBuyMecOrderOnce(env.DB, {
+          orderId: `BUY-MEC-${crypto.randomUUID()}`,
+          requestedMecBaseUnits: input.requestedMecBaseUnits,
+          stablecoinSymbol: String(input.stablecoinSymbol).toUpperCase(),
+          expectedBscSenderAddress: input.expectedBscSenderAddress,
+          expectedMeRecipientAddress: input.expectedMeRecipientAddress,
+          priceCents: price.priceCents
+        }, input.idempotencyKey.trim(), now);
+        return json({
+          created: result.created,
+          idempotentReplay: !result.created,
+          side: "BUY_MEC",
+          paymentNetwork: "BSC BEP-20",
+          paymentChainId: 56,
+          paymentToken: result.order.stablecoin_symbol,
+          paymentTokenContract: result.order.stablecoin_contract_address,
+          paymentDecimals: 18,
+          paymentAddress: TREASURY_BSC_ADDRESS,
+          expectedStablecoinBaseUnits: result.order.expected_stablecoin_base_units,
+          requestedMecBaseUnits: result.order.requested_mec_base_units,
+          mecDecimals: 8,
+          lockedRate: `${Math.floor(Number(result.order.locked_rate_cents) / 100)}.${String(Number(result.order.locked_rate_cents) % 100).padStart(2, "0")}`,
+          receiveNetwork: "ME Network Mainnet",
+          receiveAddress: result.order.expected_me_recipient_address,
+          status: result.order.status,
+          orderId: result.order.order_id,
+          payoutEnabled: false
+        }, result.created ? 201 : 200);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/ACTIVE_BUY_ORDER|IDEMPOTENCY_KEY_REUSED/.test(message)) return json({ error: "buy_order_conflict" }, 409);
+        if (/valid BSC address|checksum-valid ME Hub|USDT or USDC|positive integer|valid-format ME Network/.test(message)) return json({ error: "invalid_buy_order_input" }, 400);
+        return json({ error: "buy_order_creation_failed" }, 503);
+      }
+    }
+
+    const verifyBuyMatch = url.pathname.match(/^\/v1\/buy-orders\/([A-Za-z0-9_-]{1,80})\/verify-bsc$/);
+    if (request.method === "POST" && verifyBuyMatch) {
+      if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "buy_mec_disabled" }, 503);
+      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 2_048); }
+      catch { return json({ error: "invalid_json" }, 400); }
+      if (!input || Object.keys(input).length !== 1 || typeof input.txHash !== "string" || !/^0x[a-fA-F0-9]{64}$/.test(input.txHash)) {
+        return json({ error: "invalid_bsc_tx_hash" }, 400);
+      }
+      try {
+        const result = await verifyAndRecordBscBuyPayment(env.DB, {
+          orderId: verifyBuyMatch[1], txHash: input.txHash, rpcUrl: env.BSC_RPC_URL,
+          minConfirmations: 12,
+          fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
+        });
+        if (!result.verified) return json({ error: "bsc_payment_not_verified", verification: result.verification }, 422);
+        return json(result);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/NOT_FOUND|CONFLICT|NOT_ELIGIBLE|ALREADY_USED/.test(message)) return json({ error: "buy_payment_conflict" }, 409);
+        return json({ error: "buy_payment_verification_unavailable" }, 503);
+      }
+    }
+
+    const manualBuyPayoutMatch = url.pathname.match(/^\/v1\/admin\/buy-orders\/([A-Za-z0-9_-]{1,80})\/confirm-mec-payout$/);
+    if (request.method === "POST" && manualBuyPayoutMatch) {
+      if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "buy_mec_disabled" }, 503);
+      if (!authorized(request, env.PAYOUT_ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") return json({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 2_048); }
+      catch { return json({ error: "invalid_json" }, 400); }
+      if (!input || Object.keys(input).length !== 1 || typeof input.txHash !== "string" || !/^[A-Fa-f0-9]{64}$/.test(input.txHash)) {
+        return json({ error: "invalid_me_tx_hash" }, 400);
+      }
+      try {
+        const result = await verifyAndRecordManualMecBuyPayout(env.DB, {
+          orderId: manualBuyPayoutMatch[1], txHash: input.txHash,
+          restUrl: env.ME_MAINNET_REST_URL,
+          fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
+        });
+        if (!result.confirmed) return json({ error: "me_mec_payout_not_verified", verification: result.verification }, 422);
+        return json(result);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/NOT_FOUND|CONFLICT|NOT_READY|ALREADY/.test(message)) return json({ error: "buy_payout_conflict" }, 409);
+        return json({ error: "buy_payout_verification_unavailable" }, 503);
+      }
+    }
+
     if (request.method === "GET" && url.pathname === "/v1/admin/orders") {
       return handleAdminOrders(request, env);
     }
