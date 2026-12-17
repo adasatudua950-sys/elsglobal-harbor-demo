@@ -3066,3 +3066,46 @@ a.menu-card:focus-visible {
     outline-offset: -2px;
   }
 }
+
+
+/* ElsGlobal multi-view navigation and Explore landing */
+.explore-home-panel{display:none;margin:18px 0 24px;}
+.explore-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,44px);border:1px solid rgba(56,189,248,.28);border-radius:22px;background:radial-gradient(circle at 90% 5%,rgba(29,211,248,.16),transparent 34%),linear-gradient(135deg,#101b2c 0%,#0b1422 58%,#101d2c 100%);box-shadow:0 18px 48px rgba(0,0,0,.2);}
+.explore-kicker{display:inline-flex;align-items:center;gap:9px;color:#7ee8ff;font-size:11px;font-weight:800;letter-spacing:.13em;}
+.explore-hero h2{max-width:760px;margin:15px 0 10px;color:#f8fafc;font-size:clamp(25px,4vw,38px);line-height:1.15;letter-spacing:-.035em;}
+.explore-hero p{max-width:680px;margin:0;color:#b8c7d9;font-size:14px;line-height:1.75;}
+.explore-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;}
+.explore-actions button{display:inline-flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid #38bdf8;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#04111d;font-weight:800;cursor:pointer;}
+.explore-actions button.explore-secondary{border-color:rgba(148,163,184,.35);background:rgba(15,23,42,.55);color:#dbeafe;}
+.explore-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px;}
+.explore-feature{padding:19px;border:1px solid rgba(125,211,252,.14);border-radius:17px;background:linear-gradient(145deg,rgba(20,34,52,.96),rgba(12,20,33,.96));}
+.explore-feature-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:13px;border:1px solid rgba(56,189,248,.24);border-radius:12px;background:rgba(14,165,233,.12);color:#7ee8ff;}
+.explore-feature strong{display:block;color:#f1f5f9;font-size:14px;}
+.explore-feature p{margin:7px 0 0;color:#9fb0c4;font-size:12px;line-height:1.65;}
+.explore-info-strip{display:flex;align-items:center;gap:10px;margin-top:15px;padding:13px 16px;border:1px solid rgba(110,231,183,.2);border-radius:13px;background:rgba(16,185,129,.07);color:#b7d9d0;font-size:12px;}
+.mobile-bottom-nav{display:flex;position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(125,211,252,.16);border-bottom:0;border-radius:18px 18px 0 0;background:rgba(7,13,23,.96);backdrop-filter:blur(18px);box-shadow:0 -12px 35px rgba(0,0,0,.28);}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:7px 2px;border:0;border-radius:11px;background:transparent;color:#94a3b8;text-decoration:none;font:inherit;font-size:10px;font-weight:700;cursor:pointer;}
+.mobile-nav-item i{font-size:17px;line-height:1;}
+.mobile-nav-item.is-active{background:rgba(56,189,248,.12);color:#7dd3fc;}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom));}
+body[data-app-view="explore"] .explore-home-panel{display:block;}
+body[data-app-view="explore"] .grid{display:none;}
+body[data-app-view="explore"] .bottom-social-bar{display:flex;}
+body[data-app-view="swap"] .explore-home-panel,body[data-app-view="services"] .explore-home-panel,body[data-app-view="history"] .explore-home-panel,body[data-app-view="account"] .explore-home-panel{display:none;}
+body[data-app-view="swap"] #accountInfoCard,body[data-app-view="services"] #accountInfoCard,body[data-app-view="history"] #accountInfoCard{display:none;}
+body[data-app-view="swap"] #kasirCard>h2,body[data-app-view="swap"] #customerIdField,body[data-app-view="swap"] #serviceMenuSection,body[data-app-view="swap"] #orderHistory{display:none!important;}
+body[data-app-view="swap"] #checkoutActiveArea> :not(#flowStepper):not(#stablecoinSwapBox):not(#checkoutSummary):not(#utilityNoteText):not(#paymentMethodSection):not(#mepassQrPanel):not(#onchainWatcherBox):not(#receiptBox){display:none!important;}
+body[data-app-view="swap"] #stablecoinSwapBox{display:block!important;}
+body[data-app-view="services"] #kasirCard>h2{display:flex;}
+body[data-app-view="services"] #stablecoinSwapBox{display:none!important;}
+body[data-app-view="services"] #orderHistory{display:none!important;}
+body[data-app-view="services"] #kasirCard{display:block;}
+body[data-app-view="history"] #kasirCard> :not(#orderHistory){display:none!important;}
+body[data-app-view="history"] #orderHistory{display:block!important;}
+body[data-app-view="history"] #kasirCard{display:block;}
+body[data-app-view="account"] .grid{display:grid;grid-template-columns:minmax(0,1fr);}
+body[data-app-view="account"] #kasirCard{display:none!important;}
+body[data-app-view="account"] #accountInfoCard{display:block!important;}
+body[data-app-view="account"] #accountArea{display:flex;}
+@media(max-width:640px){.explore-feature-grid{grid-template-columns:1fr;gap:10px}.explore-feature{padding:15px}.explore-hero{padding:23px 19px;border-radius:18px}.mobile-bottom-nav{width:100%;border-radius:16px 16px 0 0}.mobile-nav-item{font-size:9px}.explore-hero p{font-size:13px}}
+@media(min-width:641px){.mobile-bottom-nav{bottom:14px;border:1px solid rgba(125,211,252,.16);border-radius:16px;padding:9px 12px}.mobile-nav-item{font-size:11px}body{padding-bottom:100px}}
