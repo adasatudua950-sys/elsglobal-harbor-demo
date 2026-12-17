@@ -4387,6 +4387,10 @@ function applyLanguageUi() {
   const btnEn = document.getElementById("btnLangEn");
   if (btnId) btnId.classList.toggle("active", currentLang === "id");
   if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
+  const infoMenuId = document.getElementById("infoMenuLangId");
+  const infoMenuEn = document.getElementById("infoMenuLangEn");
+  if (infoMenuId) infoMenuId.classList.toggle("active", currentLang === "id");
+  if (infoMenuEn) infoMenuEn.classList.toggle("active", currentLang === "en");
 
   updateTimeGreeting();
 
