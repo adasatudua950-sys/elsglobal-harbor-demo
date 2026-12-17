@@ -4403,6 +4403,7 @@ function applyLanguageUi() {
   setTxt("brandSubtitle", t("brandSubtitle"));
   setTxt("communityDisclaimer", t("communityDisclaimer"));
   syncMobileBottomNavLanguage();
+  document.querySelectorAll("#exploreHomePanel [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   setTxt("earlyBadgeText", t("earlyBadge"));
 
   if (connectedAccount) {
@@ -4597,6 +4598,7 @@ window.addEventListener("resize", () => {
 });
 
 // Initialization on page load
+document.body.dataset.appView = "explore";
 enforceLockedInputs();
 // Always show the intended minimum default for a fresh page visit.
 const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
@@ -4645,4 +4647,22 @@ function syncMobileBottomNavLanguage() {
   document.querySelectorAll(".mobile-nav-item span[data-id][data-en]").forEach((label) => {
     label.textContent = currentLang === "en" ? label.dataset.en : label.dataset.id;
   });
+}
+
+
+// Main application views: each navigation item presents a focused workspace.
+function selectAppView(view, clickedItem) {
+  const allowed = ["explore", "swap", "services", "history", "account"];
+  const next = allowed.includes(view) ? view : "explore";
+  document.body.dataset.appView = next;
+  document.querySelectorAll(".mobile-nav-item").forEach((item) => {
+    item.classList.toggle("is-active", item.dataset.nav === next);
+  });
+  if (next === "swap") {
+    activateStablecoinMode();
+  } else if (next === "services") {
+    if (typeof exitStablecoinMode === "function") exitStablecoinMode();
+  }
+  if (next === "history") renderOrderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
