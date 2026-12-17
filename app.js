@@ -3034,20 +3034,18 @@ function updateSummary() {
   safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
-  const mobilePriceValue = document.getElementById("mobileMecPriceValue");
+  const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
+  const mobilePriceIdr = document.getElementById("mobileMecPriceIdr");
   const mobilePriceNote = document.getElementById("mobileMecPriceNote");
   if (mobilePriceHeading) {
     mobilePriceHeading.textContent = currentLang === "en" ? "MEC Reference Price" : "Harga Acuan MEC";
   }
-  if (mobilePriceValue) {
-    mobilePriceValue.textContent = document.body.dataset.appView === "services"
-      ? `${formatIdr(mecIdrRate)} / MEC`
-      : `USD ${mecUsd.toFixed(2)} / MEC`;
-  }
+  if (mobilePriceUsd) mobilePriceUsd.textContent = `USD ${mecUsd.toFixed(2)} / MEC`;
+  if (mobilePriceIdr) mobilePriceIdr.textContent = `${formatIdr(mecIdrRate)} / MEC`;
   if (mobilePriceNote) {
     mobilePriceNote.textContent = currentLang === "en"
-      ? (document.body.dataset.appView === "services" ? "Estimated IDR value using the current USD–IDR rate" : "Based on ElsGlobal's current MEC reference price")
-      : (document.body.dataset.appView === "services" ? "Perkiraan nilai rupiah berdasarkan kurs USD–IDR terkini" : "Mengikuti harga acuan MEC ElsGlobal saat ini");
+      ? "USD uses the current ElsGlobal MEC reference price; IDR is calculated from the current USD–IDR rate."
+      : "USD mengikuti harga acuan MEC ElsGlobal; nilai rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
   const toggleRow = (id, show) => {
