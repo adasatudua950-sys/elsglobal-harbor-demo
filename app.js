@@ -740,10 +740,6 @@ function updateTimeGreeting() {
   titleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
   subEl.textContent = quote;
 
-  const infoTitleEl = document.getElementById("infoTimeGreetingTitle");
-  const infoSubEl = document.getElementById("infoTimeGreetingSub");
-  if (infoTitleEl) infoTitleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
-  if (infoSubEl) infoSubEl.textContent = quote;
 }
 
 function showElsAlert(title, message, options = {}) {
