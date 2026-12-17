@@ -3434,3 +3434,62 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="services"].catalog-checkout-active #customerIdField{display:block!important;}
   body[data-app-view="services"].catalog-checkout-active #checkoutActiveArea{display:block!important;}
 }
+
+
+/* Mobile-only social channel refresh: preserve desktop layout and existing destinations. */
+@media (max-width: 640px) {
+  body[data-app-view="explore"] .bottom-social-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    padding: 14px 12px 12px;
+    margin-top: 16px;
+    border: 1px solid rgba(29, 211, 248, 0.28);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(20, 34, 58, 0.98), rgba(9, 16, 30, 0.98));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.035);
+  }
+  .social-mobile-heading {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 2px 4px;
+    text-align: left;
+  }
+  .social-mobile-heading strong {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .social-mobile-heading span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .social-row-top, .social-row-bottom { display: contents; }
+  a.social-pill, a.social-pill.social-pill-top-wide {
+    width: 100%;
+    min-height: 68px;
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 4px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(29, 45, 72, 0.82), rgba(15, 25, 43, 0.9));
+    border: 1px solid rgba(124, 145, 200, 0.2);
+    color: #dbeafe;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+    transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  }
+  a.social-pill i { font-size: 22px; }
+  .x-mark-badge { width: 22px; height: 22px; border-radius: 7px; }
+  .x-mark-badge svg { width: 12px; height: 12px; }
+  a.social-pill:active { transform: scale(0.97); }
+}
