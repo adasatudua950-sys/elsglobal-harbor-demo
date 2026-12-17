@@ -37,7 +37,7 @@
 
   <div class="container">
     <!-- Top bar with brand info and Web3 wallet connection -->
-    <div class="topbar">
+    <div class="topbar" id="homeTop">
       <div class="brand">
         <div class="logo-card">
           <img src="./icon-192.png" alt="Logo ELS" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
@@ -50,7 +50,7 @@
         </div>
       </div>
 
-      <div class="wallet-box">
+      <div class="wallet-box" id="accountArea">
         <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
         <button id="connectBtn" class="btn-secondary" type="button" onclick="handleWalletAction()">Hubungkan Wallet</button>
       </div>
@@ -423,7 +423,7 @@
         </div>
 
         <!-- Recent orders & lookup -->
-        <div class="history-box">
+        <div class="history-box" id="orderHistory">
           <div class="history-header">
             <span id="historyHeadingText">Riwayat Pesanan Terbaru</span>
             <button type="button" id="historyClearBtn" class="history-clear" onclick="clearOrderHistory()">Bersihkan</button>
@@ -624,7 +624,16 @@
     </div>
   </div>
 
-<script src="./app.js?v=1.7"></script>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi utama" id="mobileBottomNav">
+    <a href="#homeTop" class="mobile-nav-item is-active" data-nav="home" onclick="setMobileNavActive(this)"><i class="fa-solid fa-house" aria-hidden="true"></i><span data-id="Beranda" data-en="Home">Home</span></a>
+    <a href="#stablecoinSwapBox" class="mobile-nav-item" data-nav="swap" onclick="openMobileNavMec(event, this)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="Tukar MEC" data-en="Swap MEC">Tukar MEC</span></a>
+    <a href="#serviceMenuSection" class="mobile-nav-item" data-nav="services" onclick="setMobileNavActive(this)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="Layanan" data-en="Services">Layanan</span></a>
+    <a href="#orderHistory" class="mobile-nav-item" data-nav="history" onclick="setMobileNavActive(this)"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-id="Riwayat" data-en="History">Riwayat</span></a>
+    <a href="#accountArea" class="mobile-nav-item" data-nav="account" onclick="setMobileNavActive(this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Akun" data-en="Account">Akun</span></a>
+  </nav>
+
+<script src="./app.js?v=1.8"></script>
 
 
 </body>
