@@ -153,6 +153,7 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (payload.error === "buy_mec_disabled") byId("buyMecDisabledNotice").hidden = false;
         const errors = {
           buy_mec_disabled: "Fitur Beli MEC masih dinonaktifkan untuk pengujian. Jangan mengirim USDT/USDC.",
           public_gateway_not_configured: "Gateway publik belum siap. Jangan mengirim pembayaran.",
