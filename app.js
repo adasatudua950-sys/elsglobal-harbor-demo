@@ -1238,7 +1238,7 @@ function updateManualExchangeUi() {
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
   if (buyBtn) buyBtn.classList.toggle("active", isBuy);
-  if (networkField) networkField.classList.toggle("hidden-ui", isBuy);
+  if (networkField) networkField.classList.remove("hidden-ui");
   if (mecField) mecField.classList.toggle("hidden-ui", isBuy);
   if (buyField) buyField.classList.toggle("hidden-ui", !isBuy);
   if (usdcBtn) usdcBtn.classList.toggle("hidden-ui", isBuy);
