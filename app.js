@@ -3033,6 +3033,22 @@ function updateSummary() {
     : (currentLang === "en" ? "Fallback" : "Cadangan");
   safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
+  const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
+  const mobilePriceValue = document.getElementById("mobileMecPriceValue");
+  const mobilePriceNote = document.getElementById("mobileMecPriceNote");
+  if (mobilePriceHeading) {
+    mobilePriceHeading.textContent = currentLang === "en" ? "MEC Reference Price" : "Harga Acuan MEC";
+  }
+  if (mobilePriceValue) {
+    mobilePriceValue.textContent = document.body.dataset.appView === "services"
+      ? `${formatIdr(mecIdrRate)} / MEC`
+      : `USD ${mecUsd.toFixed(2)} / MEC`;
+  }
+  if (mobilePriceNote) {
+    mobilePriceNote.textContent = currentLang === "en"
+      ? (document.body.dataset.appView === "services" ? "Estimated IDR value using the current USD–IDR rate" : "Based on ElsGlobal's current MEC reference price")
+      : (document.body.dataset.appView === "services" ? "Perkiraan nilai rupiah berdasarkan kurs USD–IDR terkini" : "Mengikuti harga acuan MEC ElsGlobal saat ini");
+  }
 
   const toggleRow = (id, show) => {
     const el = document.getElementById(id);
