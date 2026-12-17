@@ -3134,3 +3134,8 @@ body[data-app-view]:not([data-app-view="explore"]) .community-disclaimer{display
 body[data-app-view="services"] #cardStablecoin,
 body[data-app-view="services"] #cardComingSoon{display:none!important;}
 body[data-app-view="services"] #serviceMenuSection .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+
+
+/* History is a focused workspace: no wallet connection or community notice. */
+body[data-app-view="history"] #accountArea{display:none!important;}
+body[data-app-view="history"] .community-disclaimer{display:none!important;}
