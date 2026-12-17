@@ -3146,6 +3146,8 @@ body[data-app-view="services"] #accountArea{display:none!important;}
 body[data-app-view="history"] .bottom-social-bar{display:none!important;}
 
 
-/* Account workspace: keep the page focused on account settings only. */
-body[data-app-view="account"] .top-status-header,
-body[data-app-view="account"] .topbar{display:none!important;}
+/* Account workspace: hide the greeting and wallet header on mobile only. */
+@media(max-width:640px){
+  body[data-app-view="account"] .top-status-header,
+  body[data-app-view="account"] .topbar{display:none!important;}
+}
