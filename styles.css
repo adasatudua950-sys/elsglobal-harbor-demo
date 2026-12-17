@@ -3144,3 +3144,8 @@ body[data-app-view="history"] .community-disclaimer{display:none!important;}
 /* Focused PPOB and History views: remove unrelated wallet/social elements. */
 body[data-app-view="services"] #accountArea{display:none!important;}
 body[data-app-view="history"] .bottom-social-bar{display:none!important;}
+
+
+/* Account workspace: keep the page focused on account settings only. */
+body[data-app-view="account"] .top-status-header,
+body[data-app-view="account"] .topbar{display:none!important;}
