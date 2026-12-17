@@ -379,7 +379,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
           if (sql.includes("SELECT order_id, expected_total_mec_base_units")) {
             return {
               order_id: "ORD-INDEX-LAG",
-              expected_total_mec_base_units: "1040000",
+              expected_total_mec_base_units: "104000000",
               expected_me_sender_address: sender,
               status: "MENUNGGU_PEMBAYARAN"
             };
@@ -549,7 +549,7 @@ test("authenticated order creation locks the server price and idempotent retries
   const firstBody = await first.json();
   assert.equal(first.status, 201);
   assert.equal(firstBody.order.lockedRate, "10.07");
-  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "104000000");
   assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
   assert.equal(firstBody.depositAddress, null);
   assert.equal(firstBody.verificationEnabled, false);
