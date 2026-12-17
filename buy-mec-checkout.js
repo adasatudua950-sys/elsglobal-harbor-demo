@@ -297,7 +297,7 @@
       panel.style.display = buying ? "block" : "none";
       byId("buyMecTabBuy").classList.toggle("active", buying);
       byId("buyMecTabSell").classList.toggle("active", !buying);
-      byId("swapBoxTitle").textContent = buying ? "Beli MEC — USDT / USDC BEP-20" : "Jual MEC — terima USDT / USDC";
+      byId("swapBoxTitle").textContent = buying ? "Beli MEC — bayar USDT / USDC BEP-20" : "Jual MEC — terima USDT BEP-20";
       if (buying) setStatus("Masukkan jumlah MEC dan alamat wallet Anda. Fitur tetap terkunci sampai backend staging siap.");
     }
     byId("buyMecTabBuy").addEventListener("click", () => setMode("buy"));
