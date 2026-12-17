@@ -67,7 +67,7 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
   }
 
   try {
-    await db.prepare(`
+    const inserted = await db.prepare(`
       INSERT INTO mec_buy_orders (
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
@@ -100,7 +100,7 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
     expectedMeRecipientAddress: quote.meRecipientAddress,
     requestedMecBaseUnits: quote.requestedMecBaseUnits
   })) throw new Error("BUY_ORDER_IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_INTENT");
-  return { created: true, order: row };
+  return { created: Number(inserted?.meta?.changes ?? 0) === 1, order: row };
 }
 
 /** Verify an already-broadcast BSC stablecoin payment, then append immutable proof. */
@@ -164,7 +164,7 @@ export async function verifyAndRecordBscBuyPayment(db, {
  * Verification is read-only; this function cannot sign or broadcast tokens.
  */
 export async function verifyAndRecordManualMecBuyPayout(db, {
-  orderId, txHash, restUrl, minConfirmations = 1,
+  orderId, txHash, restUrl,
   fetchImpl = fetch, confirmedAt = new Date().toISOString()
 }) {
   requireDb(db);
