@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=1.26" />
+  <link rel="stylesheet" href="./styles.css?v=1.27" />
 </head>
 <body>
   <!-- Splash screen shown on initial load -->
@@ -460,6 +460,22 @@
 
       <!-- Right column: Network parameters, exchange rates, security, and ecosystem notes -->
       <div class="card" id="accountInfoCard">
+        <section id="infoWelcomePanel" class="info-welcome-panel">
+          <div class="info-welcome-head">
+            <div>
+              <div id="infoGreetingTitle" class="greeting-title">Selamat Datang</div>
+              <div id="infoGreetingSub" class="greeting-sub">Selamat beraktivitas bersama ElsGlobal.</div>
+            </div>
+            <div class="info-language-switch" role="group" aria-label="Language / Bahasa">
+              <button type="button" id="infoLangId" class="lang-btn active" onclick="setLanguage('id')">Indonesia</button>
+              <button type="button" id="infoLangEn" class="lang-btn" onclick="setLanguage('en')">English</button>
+            </div>
+          </div>
+          <div class="info-brand-card">
+            <div class="info-brand-mark">ELS</div>
+            <div><strong>ElsGlobal × Meta Earth</strong><span id="infoBrandCaption">Layanan digital, PPOB, dan utilitas MEC.</span></div>
+          </div>
+        </section>
         <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
         <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
