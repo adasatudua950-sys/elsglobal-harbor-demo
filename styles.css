@@ -3439,3 +3439,10 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="swap"] .bottom-social-bar,
   body[data-app-view="services"] .bottom-social-bar{display:none!important;}
 }
+
+/* Mobile PPOB: after a product is chosen, stay in its checkout instead of returning to the service list. */
+@media(max-width:640px){
+  body[data-app-view="services"].catalog-checkout-active #serviceMenuSection{display:none!important;}
+  body[data-app-view="services"].catalog-checkout-active #customerIdField{display:block!important;}
+  body[data-app-view="services"].catalog-checkout-active #checkoutActiveArea{display:block!important;}
+}
