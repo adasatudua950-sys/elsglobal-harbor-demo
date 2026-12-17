@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=1.11" />
+  <link rel="stylesheet" href="./styles.css?v=1.12" />
 </head>
 <body>
   <!-- Splash screen shown on initial load -->
@@ -57,6 +57,22 @@
     </div>
 
     <div id="communityDisclaimer" class="community-disclaimer" role="note">ElsGlobal merupakan layanan komunitas yang bertujuan membantu anggota menambah pasokan MEC serta melakukan penukaran atau pencairan aset digital melalui layanan yang tersedia. ElsGlobal bukan bursa kripto, broker, lembaga keuangan, perusahaan investasi, maupun penasihat keuangan. ElsGlobal tidak menjanjikan keuntungan atau imbal hasil investasi dan tidak mengelola dana untuk tujuan investasi. Transaksi aset digital memiliki risiko, termasuk perubahan nilai, gangguan jaringan, keterlambatan, serta kesalahan alamat tujuan. Pengguna bertanggung jawab memastikan detail transaksi dan alamat wallet sebelum melakukan konfirmasi. Seluruh layanan tunduk pada ketentuan yang berlaku.</div>
+
+
+    <section id="exploreHomePanel" class="explore-home-panel" aria-label="Explore ElsGlobal">
+      <div class="explore-hero">
+        <div class="explore-kicker"><i class="fa-solid fa-compass"></i> <span data-id="JELAJAHI ELKOSISTEM" data-en="EXPLORE THE ECOSYSTEM">JELAJAHI EKOSISTEM</span></div>
+        <h2 data-id="Satu tempat untuk kebutuhan digital dan utilitas MEC." data-en="One place for digital services and MEC utility.">Satu tempat untuk kebutuhan digital dan utilitas MEC.</h2>
+        <p data-id="Temukan layanan ElsGlobal, jelajahi utilitas MEC, dan kelola aktivitas digital Anda dalam satu pengalaman." data-en="Discover ElsGlobal services, explore MEC utility, and manage your digital activity in one experience.">Temukan layanan ElsGlobal, jelajahi utilitas MEC, dan kelola aktivitas digital Anda dalam satu pengalaman.</p>
+        <div class="explore-actions"><button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrows-rotate"></i> <span data-id="Tukar MEC" data-en="Swap MEC">Tukar MEC</span></button><button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Lihat Layanan" data-en="Explore Services">Lihat Layanan</span></button></div>
+      </div>
+      <div class="explore-feature-grid">
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-coins"></i></span><strong data-id="Utilitas MEC" data-en="MEC Utility">Utilitas MEC</strong><p data-id="Akses layanan beli dan jual MEC melalui pilihan aset yang tersedia." data-en="Access MEC buy and sell services through available asset options.">Akses layanan beli dan jual MEC melalui pilihan aset yang tersedia.</p></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="Layanan Harian" data-en="Everyday Services">Layanan Harian</strong><p data-id="Jelajahi layanan digital seperti pulsa, paket data, dan pembayaran." data-en="Explore digital services such as mobile credit, data packages, and payments.">Jelajahi layanan digital seperti pulsa, paket data, dan pembayaran.</p></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-shield-halved"></i></span><strong data-id="Aktivitas Terpantau" data-en="Trackable Activity">Aktivitas Terpantau</strong><p data-id="Temukan riwayat pesanan dan informasi status transaksi Anda." data-en="Find your order history and transaction status information.">Temukan riwayat pesanan dan informasi status transaksi Anda.</p></article>
+      </div>
+      <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Pilih menu di bawah untuk menjelajahi setiap bagian ElsGlobal." data-en="Choose a menu below to explore each part of ElsGlobal.">Pilih menu di bawah untuk menjelajahi setiap bagian ElsGlobal.</span></div>
+    </section>
 
     <div class="grid">
       <!-- Left column: Digital cashier, product menu, summary, and payment panel -->
@@ -441,7 +457,7 @@
       </div>
 
       <!-- Right column: Network parameters, exchange rates, security, and ecosystem notes -->
-      <div class="card">
+      <div class="card" id="accountInfoCard">
         <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
         <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
@@ -626,14 +642,14 @@
 
 
   <nav class="mobile-bottom-nav" aria-label="Navigasi utama" id="mobileBottomNav">
-    <a href="#homeTop" class="mobile-nav-item is-active" data-nav="home" onclick="setMobileNavActive(this)"><i class="fa-solid fa-house" aria-hidden="true"></i><span data-id="Beranda" data-en="Home">Home</span></a>
-    <a href="#stablecoinSwapBox" class="mobile-nav-item" data-nav="swap" onclick="openMobileNavMec(event, this)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="Tukar MEC" data-en="Swap MEC">Tukar MEC</span></a>
-    <a href="#serviceMenuSection" class="mobile-nav-item" data-nav="services" onclick="setMobileNavActive(this)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="Layanan" data-en="Services">Layanan</span></a>
-    <a href="#orderHistory" class="mobile-nav-item" data-nav="history" onclick="setMobileNavActive(this)"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-id="Riwayat" data-en="History">Riwayat</span></a>
-    <a href="#accountArea" class="mobile-nav-item" data-nav="account" onclick="setMobileNavActive(this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Akun" data-en="Account">Akun</span></a>
+    <button type="button" class="mobile-nav-item is-active" data-nav="explore" onclick="selectAppView('explore', this)"><i class="fa-solid fa-compass" aria-hidden="true"></i><span data-id="Explore" data-en="Explore">Explore</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="swap" onclick="selectAppView('swap', this)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="Tukar MEC" data-en="Swap MEC">Tukar MEC</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="services" onclick="selectAppView('services', this)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="Layanan" data-en="Services">Layanan</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="history" onclick="selectAppView('history', this)"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-id="Riwayat" data-en="History">Riwayat</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Akun" data-en="Account">Akun</span></button>
   </nav>
 
-<script src="./app.js?v=1.8"></script>
+<script src="./app.js?v=1.9"></script>
 
 
 </body>
