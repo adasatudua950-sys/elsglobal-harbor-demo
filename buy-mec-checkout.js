@@ -9,7 +9,7 @@
   // Supply these only after the staging Worker URL and Turnstile public sitekey are verified.
   // Missing configuration fails closed and never exposes a payment destination.
   const BUY_CONFIG = window.ELSGLOBAL_BUY_MEC_CONFIG || {};
-  const API_BASE = typeof BUY_CONFIG.apiBase === "string" ? BUY_CONFIG.apiBase.replace(/\\/$/, "") : "";
+  const API_BASE = typeof BUY_CONFIG.apiBase === "string" ? BUY_CONFIG.apiBase.replace(/\/$/, "") : "";
   const TURNSTILE_SITEKEY = typeof BUY_CONFIG.turnstileSitekey === "string" ? BUY_CONFIG.turnstileSitekey : "";
   const EXPECTED_TOKEN_CONTRACTS = {
     USDT: "0x55d398326f99059ff775485246999027b3197955",
@@ -104,8 +104,8 @@
         order.paymentNetwork !== "BSC BEP-20" || Number(order.paymentChainId) !== 56 ||
         String(order.paymentTokenContract || "").toLowerCase() !== EXPECTED_TOKEN_CONTRACTS[order.paymentToken] ||
         order.receiveNetwork !== "ME Network Mainnet" ||
-        !/^\\d+$/.test(String(order.expectedStablecoinBaseUnits || "")) ||
-        !/^\\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.expectedStablecoinBaseUnits || "")) ||
+        !/^\d+$/.test(String(order.requestedMecBaseUnits || "")) ||
         !/^0x[a-fA-F0-9]{40}$/.test(String(order.paymentAddress || "")) ||
         !/^me1[a-z0-9]{25,85}$/.test(String(order.receiveAddress || "")) ||
         typeof order.lockedRate !== "string") return false;
