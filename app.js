@@ -4402,6 +4402,7 @@ function applyLanguageUi() {
   setTxt("splashSubtitle", t("splashSub"));
   setTxt("brandSubtitle", t("brandSubtitle"));
   setTxt("communityDisclaimer", t("communityDisclaimer"));
+  syncMobileBottomNavLanguage();
   setTxt("earlyBadgeText", t("earlyBadge"));
 
   if (connectedAccount) {
@@ -4626,3 +4627,22 @@ setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
+
+
+// Mobile bottom navigation helpers
+function setMobileNavActive(item) {
+  if (!item) return;
+  document.querySelectorAll(".mobile-nav-item").forEach((link) => {
+    link.classList.toggle("is-active", link === item);
+  });
+}
+function openMobileNavMec(e, item) {
+  if (e) e.preventDefault();
+  setMobileNavActive(item);
+  activateStablecoinMode(e);
+}
+function syncMobileBottomNavLanguage() {
+  document.querySelectorAll(".mobile-nav-item span[data-id][data-en]").forEach((label) => {
+    label.textContent = currentLang === "en" ? label.dataset.en : label.dataset.id;
+  });
+}
