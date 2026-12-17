@@ -2,7 +2,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 
 // Pure order rules. Amounts are integer base-unit strings; never use JS floats.
 const UINT = /^(0|[1-9][0-9]*)$/;
-const USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT = 10_000_000_000n;
+const USDT_BASE_UNITS_PER_CENT_PER_MEC_BASE_UNIT = 100_000_000n;
 const UINT256_MAX = (1n << 256n) - 1n;
 
 function requireUint(value, field) {
@@ -28,7 +28,7 @@ export function calculateMecFeeBaseUnits(requestedMecBaseUnits) {
 }
 
 /**
- * Build a deterministic quote using 6-decimal ME Network MEC and 18-decimal BEP-20 USDT.
+ * Build a deterministic quote using 8-decimal ME Network MEC and 18-decimal BEP-20 USDT.
  * Fee is explicit and required; this function does not invent or default a business fee.
  * USDT payout is calculated from the seller's requested MEC amount; fee is added to
  * the exact MEC amount the seller must transfer.
