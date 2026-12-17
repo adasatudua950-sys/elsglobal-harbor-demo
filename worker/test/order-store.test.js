@@ -187,7 +187,7 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   assert.equal(retryAfterPriceChange.order.order_id, order.orderId);
   assert.equal(retryAfterPriceChange.order.locked_rate, "10.07");
   await assert.rejects(
-    createOrderOnce(db, { ...order, feeMecBaseUnits: "50000", expectedTotalMecBaseUnits: "1050000" }, "checkout-key-0001"),
+    createOrderOnce(db, { ...order, feeMecBaseUnits: "5000000", expectedTotalMecBaseUnits: "105000000" }, "checkout-key-0001"),
     /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
   );
 });
@@ -299,7 +299,7 @@ test("an overpayment is always routed to manual review", async () => {
   await createOrderOnce(db, order, "checkout-key-overpay-guard");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "8".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040001", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000001", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "PERLU_PENINJAUAN");
@@ -310,7 +310,7 @@ test("overpayment can only be stored for manual review", async () => {
   await createOrderOnce(db, order, "checkout-key-overpay-review");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "7".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040001", status: "PERLU_PENINJAUAN",
+    actualMecBaseUnits: "104000001", status: "PERLU_PENINJAUAN",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "PERLU_PENINJAUAN");
@@ -431,10 +431,10 @@ test("partial MEC payment followed by cumulative overpayment is held for review 
 
   const second = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "4".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "40001", verifiedAt: "2026-12-10T01:01:00.000Z"
+    actualMecBaseUnits: "4000001", verifiedAt: "2026-12-10T01:01:00.000Z"
   });
   assert.equal(second.status, "PERLU_PENINJAUAN");
-  assert.equal(second.cumulativeMecBaseUnits, "1040001");
+  assert.equal(second.cumulativeMecBaseUnits, "104000001");
 
   await assert.rejects(recordPayoutSubmitted(db, {
     orderId: order.orderId, txHash: "0x" + "5".repeat(64),
