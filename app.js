@@ -762,6 +762,29 @@ function showElsAlert(title, message, options = {}) {
   iconEl.style.color = chosenIcon.color;
   bodyEl.innerHTML = message || "";
 
+  let modalInputEl = null;
+  if (options.input) {
+    const inputWrap = document.createElement("div");
+    inputWrap.className = "els-modal-input-wrap";
+    if (options.input.label) {
+      const inputLabel = document.createElement("label");
+      inputLabel.className = "els-modal-input-label";
+      inputLabel.textContent = options.input.label;
+      inputLabel.htmlFor = options.input.id || "elsModalTextInput";
+      inputWrap.appendChild(inputLabel);
+    }
+    modalInputEl = document.createElement("input");
+    modalInputEl.type = options.input.type || "text";
+    modalInputEl.id = options.input.id || "elsModalTextInput";
+    modalInputEl.className = "els-modal-text-input";
+    modalInputEl.placeholder = options.input.placeholder || "";
+    modalInputEl.value = options.input.value || "";
+    modalInputEl.autocomplete = "off";
+    modalInputEl.spellcheck = false;
+    inputWrap.appendChild(modalInputEl);
+    bodyEl.appendChild(inputWrap);
+  }
+
   actionsEl.innerHTML = "";
   if (options.secondaryHref && options.secondaryLabel) {
     const linkBtn = document.createElement("a");
@@ -778,7 +801,7 @@ function showElsAlert(title, message, options = {}) {
   okBtn.onclick = () => {
     closeElsModal();
     if (typeof options.onOk === "function") {
-      options.onOk();
+      options.onOk(modalInputEl ? modalInputEl.value : undefined);
     }
   };
   actionsEl.appendChild(okBtn);
@@ -4210,12 +4233,26 @@ async function processPayment() {
       isMainnetTx ? t("missingHashMainnet") : t("missingHashTestnet"),
       {
         type: "warning",
-        okLabel: t("modalFillHashBtn"),
-        onOk: () => {
+        okLabel: currentLang === "en" ? "Use Tx Hash & Continue" : "Gunakan Tx Hash & Lanjutkan",
+        input: {
+          id: "ppobModalTxHashInput",
+          label: currentLang === "en" ? "Transaction Hash (Tx Hash)" : "Hash Transaksi (Tx Hash)",
+          placeholder: currentLang === "en" ? "Paste the transaction hash here" : "Tempel hash transaksi di sini"
+        },
+        onOk: (enteredHash) => {
           const targetHashEl = activePaymentMethod === "web3"
             ? document.getElementById("jalur2TxHash")
             : document.getElementById("manualTxHash");
-          if (targetHashEl) {
+          const cleanEnteredHash = normalizeTxHashInput(enteredHash || "");
+          if (targetHashEl && cleanEnteredHash) {
+            targetHashEl.value = cleanEnteredHash;
+            if (activePaymentMethod === "web3") {
+              syncTxHashFromJalur2(cleanEnteredHash);
+            } else {
+              handleManualTxHashInput(targetHashEl);
+            }
+            processPayment();
+          } else if (targetHashEl) {
             targetHashEl.focus({ preventScroll: true });
           }
         }
