@@ -316,7 +316,7 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
 
     insertBuy("BUY-ORDER-001", "buy-idem-001");
     insertBuy("BUY-ORDER-002", "buy-idem-002", "USDC", "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", "0x2222222222222222222222222222222222222222");
-    assert.throws(() => insertBuy("BUY-ORDER-003", "buy-idem-003", "USDC"), /CHECK constraint failed/);
+    assert.throws(() => insertBuy("BUY-ORDER-003", "buy-idem-003", "USDC", "0x55d398326f99059ff775485246999027b3197955", "0x3333333333333333333333333333333333333333"), /CHECK constraint failed/);
 
     assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET requested_mec_base_units = '200000000'
