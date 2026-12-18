@@ -871,35 +871,38 @@ test("health refuses an unapproved ME RPC host before making a request", async (
 
 
 test("public MEC sell order creation stays disabled until its explicit feature and verification gates are enabled", async () => {
-  let challenged = false;
-  let dbTouched = false;
-  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
-    method: "POST",
-    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
-    body: JSON.stringify({
-      idempotencyKey: "public-disabled-gate-test",
-      requestedMecBaseUnits: "100000000",
-      payoutRecipientAddress: "0x" + "1".repeat(40),
-      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
-      turnstileToken: "T".repeat(20)
-    })
-  }), {
-    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
-    PUBLIC_SELL_ORDER_CREATION_ENABLED: "false",
-    LIVE_VERIFICATION_ENABLED: "false",
-    ORDER_VERIFY_TOKEN: "V".repeat(40),
-    ORDER_CREATE_TOKEN: "O".repeat(40),
-    TURNSTILE_SECRET_KEY: "S".repeat(32),
-    TURNSTILE_FETCH: async () => { challenged = true; throw new Error("must not call Turnstile while disabled"); },
-    DB: { prepare() { dbTouched = true; throw new Error("must not access D1 while disabled"); } }
-  });
-  assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: "sell_order_creation_disabled" });
-  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
-  assert.equal(challenged, false);
-  assert.equal(dbTouched, false);
+  for (const gates of [
+    { PUBLIC_SELL_ORDER_CREATION_ENABLED: "false", LIVE_VERIFICATION_ENABLED: "true", ORDER_VERIFY_TOKEN: "V".repeat(40) },
+    { PUBLIC_SELL_ORDER_CREATION_ENABLED: "true", LIVE_VERIFICATION_ENABLED: "false", ORDER_VERIFY_TOKEN: "V".repeat(40) },
+    { PUBLIC_SELL_ORDER_CREATION_ENABLED: "true", LIVE_VERIFICATION_ENABLED: "true", ORDER_VERIFY_TOKEN: "short" }
+  ]) {
+    let challenged = false;
+    let dbTouched = false;
+    const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
+      method: "POST",
+      headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+      body: JSON.stringify({
+        idempotencyKey: "public-disabled-gate-test",
+        requestedMecBaseUnits: "100000000",
+        payoutRecipientAddress: "0x" + "1".repeat(40),
+        expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+        turnstileToken: "T".repeat(20)
+      })
+    }), {
+      PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+      ...gates,
+      ORDER_CREATE_TOKEN: "O".repeat(40),
+      TURNSTILE_SECRET_KEY: "S".repeat(32),
+      TURNSTILE_FETCH: async () => { challenged = true; throw new Error("must not call Turnstile while disabled"); },
+      DB: { prepare() { dbTouched = true; throw new Error("must not access D1 while disabled"); } }
+    });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "sell_order_creation_disabled" });
+    assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+    assert.equal(challenged, false);
+    assert.equal(dbTouched, false);
+  }
 });
-
 test("public MEC sell order gateway enforces the 0.1 MEC minimum before Turnstile or D1", async () => {
   let challenged = false;
   let dbTouched = false;
