@@ -202,8 +202,6 @@ async function handlePublicGateway(request, env, url) {
     return publicJson({ error: "invalid_public_fields" }, 400, origin);
   }
   const action = isCreateSell ? "create_order" : isCreateBuy ? "create_buy_order" : isVerifyBuy ? "verify_buy_bsc" : "verify_mec";
-  const challenge = await verifyPublicTurnstile(request, input, env, origin, action);
-  if (!challenge.ok) return publicJson({ error: challenge.error }, challenge.status, origin);
   const cleanInput = { ...input };
   delete cleanInput.turnstileToken;
   const internalPath = isCreateSell ? "/v1/orders"
@@ -233,6 +231,9 @@ async function handlePublicGateway(request, env, url) {
     limited.headers.set("x-ratelimit-limit", String(rateLimit.limit));
     return limited;
   }
+  // Apply the cheap per-client limit before calling Cloudflare Turnstile Siteverify.
+  const challenge = await verifyPublicTurnstile(request, input, env, origin, action);
+  if (!challenge.ok) return publicJson({ error: challenge.error }, challenge.status, origin);
   const internalRequest = new Request(new URL(internalPath, url.origin), {
     method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + privateToken },
     body: JSON.stringify(cleanInput)
