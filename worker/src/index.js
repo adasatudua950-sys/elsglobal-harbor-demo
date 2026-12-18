@@ -141,12 +141,12 @@ function isPublicGatewayPath(pathname) {
     /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname) ||
     pathname === "/v1/public/buy-orders" ||
     /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname) ||
-    /^\/v1\/public\/buy-orders\/[A-Za-z0-9-]{36}\/status$/.test(pathname);
+    /^\/v1\/public\/buy-orders\/BUY-MEC-[A-Za-z0-9-]{36}\/status$/.test(pathname);
 }
 async function handlePublicGateway(request, env, url) {
   const origin = allowedPublicOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
-  const statusMatch = url.pathname.match(/^\/v1\/public\/buy-orders\/([A-Za-z0-9-]{36})\/status$/);
+  const statusMatch = url.pathname.match(/^\/v1\/public\/buy-orders\/(BUY-MEC-[A-Za-z0-9-]{36})\/status$/);
   if (statusMatch) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin, "access-control-allow-methods": "GET, OPTIONS"
@@ -923,7 +923,7 @@ const worker = {
         return json({ error: "order_creation_failed" }, 503);
       }
     }
-    const buyStatusMatch = url.pathname.match(/^\/v1\/buy-orders\/([A-Za-z0-9-]{36})\/status$/);
+    const buyStatusMatch = url.pathname.match(/^\/v1\/buy-orders\/(BUY-MEC-[A-Za-z0-9-]{36})\/status$/);
     if (request.method === "GET" && buyStatusMatch) {
       if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
