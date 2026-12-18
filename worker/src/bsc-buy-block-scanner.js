@@ -226,6 +226,7 @@ export async function scanBscBuyPayments({
         expectedSender: orders[0].expected_bsc_sender_address,
         treasuryAddress: orders[0].expected_bsc_recipient_address,
         expectedAmountBaseUnits: orders[0].expected_stablecoin_base_units,
+        expectedBlockHash: item.blockHash,
         minConfirmations,
         fetchImpl
       });
@@ -239,7 +240,8 @@ export async function scanBscBuyPayments({
     let result;
     try {
       result = await verifyAndRecordBscBuyPayment(db, {
-        orderId: orders[0].order_id, txHash, rpcUrl, minConfirmations, fetchImpl,
+        orderId: orders[0].order_id, txHash, rpcUrl, minConfirmations,
+        expectedBlockHash: item.blockHash, fetchImpl,
         verifiedAt: now()
       });
     } catch (error) {
