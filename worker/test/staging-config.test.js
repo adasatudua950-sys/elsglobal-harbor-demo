@@ -75,6 +75,7 @@ test("Buy MEC staging migration workflow is manually gated and hard-pinned away 
 test("staging keeps Buy MEC and all live verification explicitly disabled", async () => {
   const config = await readFile(new URL("../wrangler.staging.toml", import.meta.url), "utf8");
   assert.match(config, /BUY_MEC_ENABLED = "false"/);
+  assert.match(config, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
   assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
   assert.doesNotMatch(config, /database_id = "e24c39b1-b914-4e3a-88ea-15e74e761c29"/);
