@@ -130,25 +130,27 @@ test("fetches the latest ME Hub block from the approved HTTPS REST host", async 
   let requestedUrl = "";
   const payload = blockPayload("98765");
   const result = await fetchLatestMeHubBlock({
-    restUrl: "https://hub-api.me-network.me",
+    restUrl: "https://mainnet-rest.example.org",
+    allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: async url => { requestedUrl = url; return mockJsonResponse(payload); }
   });
-  assert.equal(requestedUrl, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/blocks/latest");
+  assert.equal(requestedUrl, "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/blocks/latest");
   assert.equal(result.block.header.height, "98765");
 });
 
 test("fetches an exact block height and rejects a mismatched response height", async () => {
   const result = await fetchMeHubBlock({
-    restUrl: "https://hub-api.me-network.me/",
+    restUrl: "https://mainnet-rest.example.org/",
     height: "12345",
     fetchImpl: async url => {
-      assert.equal(url, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/blocks/12345");
+      assert.equal(url, "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/blocks/12345");
       return mockJsonResponse(blockPayload("12345"));
     }
   });
   assert.equal(result.block.header.height, "12345");
   await assert.rejects(() => fetchMeHubBlock({
-    restUrl: "https://hub-api.me-network.me",
+    restUrl: "https://mainnet-rest.example.org",
+    allowedRestHost: "mainnet-rest.example.org",
     height: "12345",
     fetchImpl: async () => mockJsonResponse(blockPayload("12346"))
   }), /ME_BLOCK_HEIGHT_MISMATCH/);
@@ -160,7 +162,8 @@ test("rejects unapproved ME REST hosts and wrong-chain block responses", async (
     fetchImpl: async () => mockJsonResponse(blockPayload())
   }), /ME_MAINNET_REST_URL_NOT_APPROVED/);
   await assert.rejects(() => fetchLatestMeHubBlock({
-    restUrl: "https://hub-api.me-network.me",
+    restUrl: "https://mainnet-rest.example.org",
+    allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: async () => mockJsonResponse({
       block: { header: { chain_id: "me-testnet", height: "12345" }, data: { txs: [] } }
     })
