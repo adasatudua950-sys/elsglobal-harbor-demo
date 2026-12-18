@@ -9,14 +9,14 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const TX = "0x" + "a".repeat(64);
 const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 
-function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPaymentBlockNumber = "128", priorPaymentBlockHash = "0x" + "b".repeat(64) } = {}) {
+function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPaymentBlockNumber = "128", priorPaymentBlockHash = "0x" + "b".repeat(64), cursorChainId = "bsc-mainnet" } = {}) {
   const writes = [];
   return {
     writes,
     prepare(sql) {
       const statement = {
         first: async () => sql.includes("mec_bsc_buy_scan_cursor")
-          ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+          ? { chain_id: cursorChainId, last_processed_block: "100", updated_at: "now" }
           : sql.includes("lower(incoming_bsc_tx_hash)")
             ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber, incoming_bsc_block_hash: priorPaymentBlockHash } : null)
           : sql.includes("FROM mec_buy_orders")
@@ -33,7 +33,7 @@ function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPayme
         bind(...values) {
           return {
             first: async () => sql.includes("mec_bsc_buy_scan_cursor")
-              ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+              ? { chain_id: cursorChainId, last_processed_block: "100", updated_at: "now" }
               : sql.includes("lower(incoming_bsc_tx_hash)")
               ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber, incoming_bsc_block_hash: priorPaymentBlockHash } : null)
             : sql.includes("FROM mec_buy_orders")
@@ -166,6 +166,20 @@ test("BSC Buy scanner refuses a non-BSC chain before reading cursor or logs", as
     }),
     /BSC_BUY_SCAN_WRONG_CHAIN/
   );
+});
+
+test("BSC Buy scanner refuses a cursor for a different chain before reading height or logs", async () => {
+  const db = fakeDb({ cursorChainId: "bsc-testnet" });
+  const fetchImpl = rpcFetch();
+  await assert.rejects(
+    scanBscBuyPayments({
+      db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+      fetchImpl, dryRun: true
+    }),
+    /BSC_BUY_SCAN_CURSOR_WRONG_CHAIN/
+  );
+  assert.equal(fetchImpl.calls.some((call) => call.method === "eth_blockNumber" || call.method === "eth_getLogs"), false);
+  assert.equal(db.writes.length, 0);
 });
 
 test("BSC Buy scanner refuses unencrypted RPC endpoints", async () => {
