@@ -3,6 +3,21 @@ const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeq
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
+// Read-only customer status endpoint for Worker-issued MEC sell order IDs.
+const MEC_SELL_STATUS_API_BASE = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
+function isWorkerSellOrderId(orderId) {
+  return /^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(orderId || "").trim());
+}
+function formatMecBaseUnits(baseUnits) {
+  try {
+    const value = BigInt(String(baseUnits || "0"));
+    const whole = value / 100000000n;
+    const fraction = (value % 100000000n).toString().padStart(8, "0").replace(/0+$/, "");
+    return fraction ? `${whole}.${fraction}` : whole.toString();
+  } catch (e) {
+    return "0";
+  }
+}
 const GOOGLE_SHEETS_WEBHOOK_URL = (function() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -3444,7 +3459,39 @@ function stopOrderStatusPolling() {
 }
 
 async function fetchOrderStatusFromSheets(orderId) {
-  if (!isSheetsConfigured() || !orderId) return null;
+  if (!orderId) return null;
+  if (isWorkerSellOrderId(orderId)) {
+    const endpoint = `${MEC_SELL_STATUS_API_BASE}/v1/public/orders/${encodeURIComponent(orderId)}/status`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+        cache: "no-store"
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (!data || data.orderId !== orderId) return null;
+      return {
+        found: true,
+        status: String(data.status || ""),
+        token: "",
+        workerGateway: true,
+        requestedMec: formatMecBaseUnits(data.requestedMecBaseUnits),
+        expectedTotalMec: formatMecBaseUnits(data.expectedTotalMecBaseUnits),
+        receivedMec: formatMecBaseUnits(data.receivedMecBaseUnits),
+        remainingMec: formatMecBaseUnits(data.remainingMecBaseUnits),
+        payoutEnabled: data.payoutEnabled === true
+      };
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (!isSheetsConfigured()) return null;
   const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
@@ -3478,7 +3525,7 @@ async function fetchOrderStatusFromSheets(orderId) {
 
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
-  if (!isSheetsConfigured() || !orderId) return;
+  if ((!isSheetsConfigured() && !isWorkerSellOrderId(orderId)) || !orderId) return;
 
   let attempts = 0;
   const maxAttempts = 60;
@@ -3541,7 +3588,7 @@ async function lookupOrderById() {
     return;
   }
 
-  if (!isSheetsConfigured()) {
+  if (!isSheetsConfigured() && !isWorkerSellOrderId(orderId)) {
     if (msgEl) msgEl.textContent = t("lookupNoWebhook");
     return;
   }
