@@ -34,6 +34,8 @@ class FakeD1 {
   constructor({ cursor = null, orders = [] } = {}) {
     this.cursor = cursor;
     this.orders = orders;
+    this.orderQuery = null;
+    this.orderQueryArgs = null;
   }
   prepare(sql) {
     const db = this;
@@ -46,7 +48,7 @@ class FakeD1 {
         throw new Error("Unexpected first query: " + sql);
       },
       async all() {
-        if (sql.includes("SELECT * FROM me_testnet_orders")) return { results: db.orders.map(order => ({ ...order })) };
+        if (sql.includes("SELECT * FROM me_testnet_orders")) { db.orderQuery = sql; db.orderQueryArgs = args; return { results: db.orders.map(order => ({ ...order })) };
         throw new Error("Unexpected all query: " + sql);
       },
       async run() {
@@ -330,4 +332,37 @@ test("keeps the cursor unchanged if block results do not align with block transa
     verifyDeposit: async () => new Response("{}", { status: 200 })
   }), /block_results_alignment_invalid/);
   assert.equal(db.cursor.last_processed_height, "100");
+});
+
+
+test("retries delivery for legacy verified deposits without admitting legacy unpaid quotes", async () => {
+  const existingHash = "E".repeat(64);
+  const legacyVerified = {
+    ...openOrder(),
+    created_at: "2026-12-13T00:00:00.000Z",
+    status: "MEC_VERIFIED",
+    source_tx_hash: existingHash
+  };
+  const db = new FakeD1({
+    cursor: { chain_id: "mechain_400-1", last_processed_height: "100", updated_at: "t0" },
+    orders: [legacyVerified]
+  });
+  let retried = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_FETCH: mockFetch({ txs: [], codes: [] })
+  }, {
+    now: () => "t1",
+    verifyDeposit: async request => {
+      retried++;
+      assert.equal((await request.json()).txHash, existingHash);
+      return new Response("{}", { status: 200 });
+    }
+  });
+  assert.equal(retried, 1);
+  assert.equal(result.deliveredOnRetry, 1);
+  assert.match(db.orderQuery, /status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= \?/);
+  assert.match(db.orderQuery, /OR \(status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL\)/);
+  assert.equal(db.orderQueryArgs[0], "2026-12-16T10:09:15.000Z");
 });
