@@ -12,19 +12,13 @@ const columns = [
   "payout_me_recipient", "payout_me_amount_base_units", "payout_me_height",
   "payout_me_confirmed_at", "created_at", "updated_at"
 ];
-const triggers = [
-  "mec_buy_orders_initial_state_only",
-  "mec_buy_orders_valid_status_transition",
-  "mec_buy_orders_status_requires_evidence",
-  "mec_buy_orders_quote_immutable",
-  "mec_buy_orders_incoming_evidence_immutable",
-  "mec_buy_orders_payout_evidence_immutable",
-  "mec_buy_orders_no_delete",
-  "mec_buy_orders_new_payment_requires_block_hash",
-  "mec_buy_orders_incoming_block_hash_immutable"
+const cursorColumns = ["singleton_id", "chain_id", "last_processed_block", "updated_at"];
+const reviewColumns = [
+  "tx_hash", "token_contract", "token_symbol", "sender", "recipient",
+  "amount_base_units", "block_number", "review_reason", "status", "first_seen_at", "reviewed_at"
 ];
 
-function readyDb(cursor = null, missingColumn = null) {
+function readyDb(cursor = null, missingColumn = null, missingScannerColumn = null) {
   return {
     prepare(sql) {
       if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
@@ -34,6 +28,12 @@ function readyDb(cursor = null, missingColumn = null) {
       }
       if (sql.includes("PRAGMA table_info(mec_buy_orders)")) {
         return { all: async () => ({ results: columns.filter(name => name !== missingColumn).map(name => ({ name })) }) };
+      }
+      if (sql.includes("PRAGMA table_info(mec_bsc_buy_scan_cursor)")) {
+        return { all: async () => ({ results: cursorColumns.filter(name => name !== missingScannerColumn).map(name => ({ name })) }) };
+      }
+      if (sql.includes("PRAGMA table_info(mec_bsc_buy_review_queue)")) {
+        return { all: async () => ({ results: reviewColumns.filter(name => name !== missingScannerColumn).map(name => ({ name })) }) };
       }
       if (sql.includes("type = 'trigger'")) {
         return { bind: (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
@@ -91,4 +91,14 @@ test("Buy MEC diagnostics fails closed when the cursor belongs to another chain"
   assert.equal(result.scanner.cursorInitialized, false);
   assert.equal(result.scanner.ready, false);
   assert.equal(result.scanner.reason, "cursor_not_initialized");
+});
+
+test("Buy MEC diagnostics checks cursor and review-queue column completeness", async () => {
+  const result = await inspectBuyMecReadiness(readyDb(null, null, "review_reason"), {
+    rpcUrl: "https://bsc-dataseed.bnbchain.org"
+  });
+  assert.equal(result.database.scannerTablesReady, false);
+  assert.equal(result.database.scannerColumnsReady, false);
+  assert.equal(result.database.schemaReady, false);
+  assert.equal(result.scanner.ready, false);
 });
