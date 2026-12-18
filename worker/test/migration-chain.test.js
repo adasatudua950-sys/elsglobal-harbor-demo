@@ -18,7 +18,8 @@ const migrationNames = [
   "0012_mark_legacy_receipt_heights_unknown.sql",
   "0013_mec_buy_orders.sql",
   "0014_mec_bsc_buy_block_scanner.sql",
-  "0015_mec_buy_block_hash_evidence.sql"
+  "0015_mec_buy_block_hash_evidence.sql",
+  "0016_public_gateway_rate_limits.sql"
 ];
 
 function applyMigration(db, name) {
@@ -388,6 +389,31 @@ test("migration 0014 creates an empty operator-initialized BSC Buy scanner curso
     assert.throws(() => db.prepare(
       "INSERT INTO mec_bsc_buy_scan_cursor (singleton_id, chain_id, last_processed_block, updated_at) VALUES (1, 'me-chain', '1', 'now')"
     ).run(), /CHECK constraint failed/);
+  } finally {
+    db.close();
+  }
+});
+
+
+test("migration 0016 stores only hashed public client keys and enforces bounded rate counters", () => {
+  const db = makeFullyMigratedDb();
+  try {
+    const key = "a".repeat(64);
+    db.prepare(`
+      INSERT INTO public_rate_limits (rate_key, window_start, request_count, expires_at)
+      VALUES (?, 120, 1, 240)
+    `).run(key);
+    const row = db.prepare("SELECT rate_key, request_count FROM public_rate_limits WHERE rate_key = ?").get(key);
+    assert.equal(row.rate_key, key);
+    assert.equal(row.request_count, 1);
+    assert.throws(() => db.prepare(`
+      INSERT INTO public_rate_limits (rate_key, window_start, request_count, expires_at)
+      VALUES ('raw-ip', 120, 1, 240)
+    `).run(), /CHECK constraint failed/);
+    assert.throws(() => db.prepare(`
+      INSERT INTO public_rate_limits (rate_key, window_start, request_count, expires_at)
+      VALUES (?, 120, 0, 240)
+    `).run("b".repeat(64)), /CHECK constraint failed/);
   } finally {
     db.close();
   }
