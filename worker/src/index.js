@@ -1,6 +1,7 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
 import { inspectBuyMecReadiness } from "./buy-mec-diagnostics.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
+import { consumePublicRateLimit } from "./public-rate-limit.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
@@ -157,6 +158,18 @@ async function handlePublicGateway(request, env, url) {
     if (request.method !== "GET") return publicJson({ error: "method_not_allowed" }, 405, origin);
     const privateToken = env.ORDER_VERIFY_TOKEN;
     if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+    let rateLimit;
+    try {
+      rateLimit = await consumePublicRateLimit(env.DB, request, "buy_status");
+    } catch {
+      return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
+    }
+    if (!rateLimit.allowed) {
+      const limited = publicJson({ error: "rate_limit_exceeded", retryAfter: rateLimit.retryAfter }, 429, origin);
+      limited.headers.set("retry-after", String(rateLimit.retryAfter));
+      limited.headers.set("x-ratelimit-limit", String(rateLimit.limit));
+      return limited;
+    }
     const internalRequest = new Request(new URL("/v1/buy-orders/" + statusMatch[1] + "/status", url.origin), {
       method: "GET", headers: { authorization: "Bearer " + privateToken }
     });
@@ -199,6 +212,19 @@ async function handlePublicGateway(request, env, url) {
         : url.pathname.replace("/v1/public/orders/", "/v1/orders/");
   const privateToken = isCreate ? env.ORDER_CREATE_TOKEN : env.ORDER_VERIFY_TOKEN;
   if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+  const rateRoute = isCreateSell ? "create_sell" : isCreateBuy ? "create_buy" : isVerifyBuy ? "verify_buy" : "verify_sell";
+  let rateLimit;
+  try {
+    rateLimit = await consumePublicRateLimit(env.DB, request, rateRoute);
+  } catch {
+    return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
+  }
+  if (!rateLimit.allowed) {
+    const limited = publicJson({ error: "rate_limit_exceeded", retryAfter: rateLimit.retryAfter }, 429, origin);
+    limited.headers.set("retry-after", String(rateLimit.retryAfter));
+    limited.headers.set("x-ratelimit-limit", String(rateLimit.limit));
+    return limited;
+  }
   const internalRequest = new Request(new URL(internalPath, url.origin), {
     method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + privateToken },
     body: JSON.stringify(cleanInput)
