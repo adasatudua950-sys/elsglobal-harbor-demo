@@ -25,9 +25,19 @@ Confirm all of the following before proceeding:
 
 Do not run this procedure until the operator has separately approved staging Worker deployment.
 
+## Deploy the staging Worker only
+
+After explicit approval, deploy the isolated Worker with all execution flags still false:
+
+```powershell
+npx wrangler deploy --config wrangler.mainnet-staging.toml
+```
+
+Record the staging `workers.dev` URL returned by Wrangler. Do not add a Production custom domain or route.
+
 ## Required staging-only secrets
 
-Create unique staging-only secrets; never reuse Production secrets:
+After the first staging deployment, create unique staging-only secrets; never reuse Production secrets:
 
 - `HEALTH_DIAGNOSTICS_TOKEN` — required to access private diagnostics.
 - `ORDER_CREATE_TOKEN` — private internal order-creation authorization.
@@ -36,17 +46,7 @@ Create unique staging-only secrets; never reuse Production secrets:
 
 Optional secrets are not needed for the initial disabled-feature deployment. Add `PAYOUT_ADMIN_TOKEN`, `PRICE_ADMIN_TOKEN`, and scanner admin/dry-run tokens only when the corresponding separately reviewed test is scheduled.
 
-Set each secret interactively with Wrangler. Do not paste secret values into Git, browser code, terminal transcripts shared publicly, or ChatGPT.
-
-## Deploy the staging Worker only
-
-After explicit approval:
-
-```powershell
-npx wrangler deploy --config wrangler.mainnet-staging.toml
-```
-
-Record the staging `workers.dev` URL returned by Wrangler. Do not add a Production custom domain or route.
+Set each secret interactively with Wrangler. Do not paste secret values into Git, browser code, terminal transcripts shared publicly, or ChatGPT. Secret updates are Worker environment changes; verify they are applied only to the staging Worker.
 
 ## Read-only diagnostics
 
