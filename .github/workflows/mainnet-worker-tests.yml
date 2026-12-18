@@ -27,4 +27,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm test
+      - name: Run unit and migration tests
+        run: npm test
+      - name: Create isolated Wrangler dry-run config
+        run: |
+          node --input-type=module -e '
+            import { readFile, writeFile } from "node:fs/promises";
+            const source = await readFile("wrangler.mainnet-staging.example.toml", "utf8");
+            const config = source
+              .replace("REPLACE_WITH_DEDICATED_STAGING_DB_NAME", "ci-dry-run-only")
+              .replace("REPLACE_WITH_DEDICATED_STAGING_D1_UUID", "00000000-0000-4000-8000-000000000000");
+            await writeFile(".wrangler.ci-dry-run.toml", config);
+          '
+      - name: Bundle Worker with Wrangler without deploying
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --outdir .wrangler-ci-dist --config .wrangler.ci-dry-run.toml
+      - name: Remove CI-only build files
+        if: always()
+        run: rm -rf .wrangler.ci-dry-run.toml .wrangler-ci-dist
