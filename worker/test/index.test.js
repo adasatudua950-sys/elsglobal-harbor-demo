@@ -1447,3 +1447,35 @@ test("private diagnostics reports Buy MEC and BSC scanner gates without enabling
   assert.equal(body.buy_mec_public_verification_gateway_ready, false);
   assert.equal(body.payout_enabled, false);
 });
+
+
+test("private diagnostics reports installed ME scanner schema while scanner remains disabled", async () => {
+  const DB = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async all() {
+          if (sql.includes("mec_me_block_scan_cursor")) {
+            return { results: [
+              { name: "mec_me_block_scan_cursor" },
+              { name: "mec_me_block_review_queue" }
+            ] };
+          }
+          return { results: [] };
+        },
+        async first() {
+          if (sql.includes("mec_me_block_scan_cursor")) return null;
+          return null;
+        }
+      };
+    }
+  };
+  const response = await fetchWorker(request("/v1/admin/diagnostics"), { DB });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.me_block_scanner.enabled, false);
+  assert.equal(body.me_block_scanner.schemaReady, true);
+  assert.equal(body.me_block_scanner.cursorInitialized, false);
+  assert.equal(body.me_block_scanner.ready, false);
+  assert.equal(body.me_block_scanner.reason, "disabled");
+});
