@@ -3094,7 +3094,8 @@ function updateSummary() {
     const mecInputEl = document.getElementById("swapMecAmountInput");
     const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
     const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).\n    const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
+    // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).
+    const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
     if (!isBuy) syncMecPresetButtons(rawMecVal);
     updateStablecoinDestHint();
 
