@@ -165,7 +165,7 @@ export async function verifyAndRecordBscBuyPayment(db, {
  * Verification is read-only; this function cannot sign or broadcast tokens.
  */
 export async function verifyAndRecordManualMecBuyPayout(db, {
-  orderId, txHash, restUrl,
+  orderId, txHash, restUrl, allowedRestHost,
   fetchImpl = fetch, confirmedAt = new Date().toISOString()
 }) {
   requireDb(db);
@@ -186,7 +186,7 @@ export async function verifyAndRecordManualMecBuyPayout(db, {
   }
 
   const verification = await verifyMeHubTransfer({
-    restUrl, txHash: normalizedHash,
+    restUrl, allowedRestHost, txHash: normalizedHash,
     expectedRecipient: order.expected_me_recipient_address,
     expectedSender: ME_TREASURY,
     expectedAmountBaseUnits: order.requested_mec_base_units,
