@@ -144,6 +144,7 @@ async function verifyPublicTurnstile(request, input, env, origin, expectedAction
 function isPublicGatewayPath(pathname) {
   return pathname === "/v1/public/orders" ||
     /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname) ||
+    /^\/v1\/public\/orders\/MEC-[A-Za-z0-9-]{36}\/status$/.test(pathname) ||
     pathname === "/v1/public/buy-orders" ||
     /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname) ||
     /^\/v1\/public\/buy-orders\/BUY-MEC-[A-Za-z0-9-]{36}\/status$/.test(pathname);
@@ -151,6 +152,53 @@ function isPublicGatewayPath(pathname) {
 async function handlePublicGateway(request, env, url) {
   const origin = allowedPublicOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  const sellStatusMatch = url.pathname.match(/^\/v1\/public\/orders\/(MEC-[A-Za-z0-9-]{36})\/status$/);
+  if (sellStatusMatch) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      ...PUBLIC_CORS_HEADERS, "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": origin
+    }});
+    if (request.method !== "GET") return publicJson({ error: "method_not_allowed" }, 405, origin);
+    let rateLimit;
+    try {
+      rateLimit = await consumePublicRateLimit(env.DB, request, "sell_status", env.PUBLIC_RATE_LIMIT_HASH_SECRET);
+    } catch {
+      return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
+    }
+    if (!rateLimit.allowed) {
+      const limited = publicJson({ error: "rate_limit_exceeded", retryAfter: rateLimit.retryAfter }, 429, origin);
+      limited.headers.set("retry-after", String(rateLimit.retryAfter));
+      limited.headers.set("x-ratelimit-limit", String(rateLimit.limit));
+      limited.headers.set("access-control-allow-methods", "GET, OPTIONS");
+      return limited;
+    }
+    try {
+      const order = await env.DB.prepare(`
+        SELECT o.order_id, o.status, o.requested_mec_base_units,
+          o.expected_total_mec_base_units,
+          COALESCE(r.total_mec_base_units, '0') AS total_mec_base_units
+        FROM mec_usdt_orders o
+        LEFT JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id
+        WHERE o.order_id = ?
+      `).bind(sellStatusMatch[1]).first();
+      if (!order) return publicJson({ error: "order_not_found" }, 404, origin);
+      const received = BigInt(String(order.total_mec_base_units || "0"));
+      const required = BigInt(String(order.expected_total_mec_base_units || "0"));
+      const response = publicJson({
+        orderId: String(order.order_id),
+        status: String(order.status),
+        requestedMecBaseUnits: String(order.requested_mec_base_units || "0"),
+        expectedTotalMecBaseUnits: required.toString(),
+        receivedMecBaseUnits: received.toString(),
+        remainingMecBaseUnits: (required > received ? required - received : 0n).toString(),
+        payoutEnabled: false
+      }, 200, origin);
+      response.headers.set("access-control-allow-methods", "GET, OPTIONS");
+      return response;
+    } catch {
+      return publicJson({ error: "order_status_unavailable" }, 503, origin);
+    }
+  }
   const statusMatch = url.pathname.match(/^\/v1\/public\/buy-orders\/(BUY-MEC-[A-Za-z0-9-]{36})\/status$/);
   if (statusMatch) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
