@@ -107,7 +107,7 @@ function mockFetch(blocks, latestHeight) {
 test("does not scan or guess a start height before the cursor is initialized", async () => {
   const db = new FakeD1();
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: async () => { throw new Error("must not fetch without cursor"); }
   });
   assert.equal(result.ready, false);
@@ -126,7 +126,7 @@ test("processes blocks sequentially and advances only one height at a time", asy
   const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
   const blocks = new Map([["101", block(101)], ["102", block(102)]]);
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me", maxBlocks: 2,
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", maxBlocks: 2,
     fetchImpl: mockFetch(blocks, 102), now: () => "t1"
   });
   assert.equal(result.processedBlocks, 2);
@@ -143,7 +143,7 @@ test("dry-run scans and verifies candidates without writing ledger, review queue
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   let recorded = 0;
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me", dryRun: true,
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", dryRun: true,
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async input => ({
       verified: true, txHash: input.txHash, height: "101", sender: SENDER,
@@ -169,7 +169,7 @@ test("records a verified candidate only when exactly one eligible sender order e
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   let recorded = 0;
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async input => ({
       verified: true, txHash: input.txHash, height: "101", sender: SENDER,
@@ -186,7 +186,7 @@ test("queues unmatched transfers for review before advancing the cursor", async 
   const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async input => ({
       verified: true, txHash: input.txHash, height: "101", sender: SENDER,
@@ -206,7 +206,7 @@ test("does not advance the cursor when TxHash verification is temporarily unavai
   });
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   await assert.rejects(() => scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async () => ({ verified: false, reason: "TRANSACTION_NOT_FOUND" })
   }), /ME_BLOCK_TX_VERIFICATION_RETRY/);
@@ -217,7 +217,7 @@ test("does not advance past a block containing undecodable transaction bytes", a
   const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
   const blocks = new Map([["101", block(101, ["!!!!"]) ]]);
   await assert.rejects(() => scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1"
   }), /INVALID_BLOCK_TRANSACTION_BASE64/);
   assert.equal(db.cursor.last_processed_height, "100");
@@ -233,7 +233,7 @@ test("queues a transfer when multiple eligible orders share the sender", async (
   });
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async input => ({
       verified: true, txHash: input.txHash, height: "101", sender: SENDER,
@@ -253,7 +253,7 @@ test("does not credit a transaction whose on-chain execution failed", async () =
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   let recorded = 0;
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async () => ({ verified: false, reason: "TRANSACTION_FAILED" }),
     recordTransfer: async () => { recorded++; return { recorded: true }; }
@@ -271,7 +271,7 @@ test("does not advance the cursor when a durable ledger write fails", async () =
   });
   const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
   await assert.rejects(() => scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1",
     verifyTransfer: async input => ({
       verified: true, txHash: input.txHash, height: "101", sender: SENDER,
@@ -288,7 +288,7 @@ test("queues malformed protobuf transactions for review and advances without los
   const malformed = btoa(String.fromCharCode(0x0a));
   const blocks = new Map([["101", block(101, [malformed])]]);
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1"
   });
   assert.equal(result.queuedForReview, 1);
@@ -301,7 +301,7 @@ test("queues multiple incoming sends in one transaction for manual review", asyn
   const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
   const blocks = new Map([["101", block(101, [ambiguousIncomingTxBase64()])]]);
   const result = await scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: mockFetch(blocks, 101), now: () => "t1"
   });
   assert.equal(result.queuedForReview, 1);
@@ -312,7 +312,7 @@ test("queues multiple incoming sends in one transaction for manual review", asyn
 test("does not advance the cursor when fetching a block fails", async () => {
   const db = new FakeD1({ cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" } });
   await assert.rejects(() => scanMeMainnetBlocks({
-    db, restUrl: "https://hub-api.me-network.me",
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
     fetchImpl: async url => {
       if (String(url).endsWith("/latest")) return { ok: true, status: 200, json: async () => block(101) };
       throw new Error("ME_BLOCK_FETCH_TEMPORARY_FAILURE");
