@@ -96,7 +96,7 @@ export async function scanBscBuyPayments({
   if (!Number.isInteger(maxBlocks) || maxBlocks < 1 || maxBlocks > 500) {
     throw new RangeError("BSC_BUY_SCAN_MAX_BLOCKS_MUST_BE_1_TO_500");
   }
-  if (!Number.isInteger(minConfirmations) || minConfirmations < 1 || minConfirmations > 100) {
+  if (!Number.isInteger(minConfirmations) || minConfirmations < 12 || minConfirmations > 100) {
     throw new RangeError("BSC_BUY_SCAN_CONFIRMATIONS_INVALID");
   }
   const endpoint = new URL(rpcUrl);
