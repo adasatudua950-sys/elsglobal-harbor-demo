@@ -286,6 +286,50 @@ test("does not credit a transaction whose on-chain execution failed", async () =
 });
 
 
+test("recovers an ME transfer committed before a scanner crash and advances on exact replay", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [{ order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" }]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  let recordCalls = 0;
+  const verifyTransfer = async input => ({
+    verified: true, txHash: input.txHash, height: "101", sender: SENDER,
+    recipient: RECEIVER, amountBaseUnits: "1040000", denom: "umec"
+  });
+  const recordTransfer = async (_db, input) => {
+    recordCalls++;
+    const hash = String(input.txHash).toUpperCase();
+    if (recordCalls === 1) {
+      // Simulate D1 committing the ledger row while the Worker loses its
+      // response before it can advance the block cursor.
+      db.transfers.set(hash, { order_id: input.orderId });
+      throw new Error("simulated_worker_disconnect_after_ledger_commit");
+    }
+    assert.equal(db.transfers.get(hash).order_id, "order-1");
+    return { recorded: false, idempotentReplay: true };
+  };
+  const options = {
+    db, restUrl: "https://mainnet-rest.example.org",
+    allowedRestHost: "mainnet-rest.example.org",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer, recordTransfer
+  };
+
+  await assert.rejects(
+    scanMeMainnetBlocks(options),
+    /simulated_worker_disconnect_after_ledger_commit/
+  );
+  assert.equal(db.cursor.last_processed_height, "100");
+
+  const recovered = await scanMeMainnetBlocks(options);
+  assert.equal(recordCalls, 2);
+  assert.equal(recovered.recordedTransfers, 0);
+  assert.equal(recovered.processedBlocks, 1);
+  assert.equal(recovered.lastProcessedHeight, "101");
+  assert.equal(db.cursor.last_processed_height, "101");
+});
+
 test("does not advance the cursor when a durable ledger write fails", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
