@@ -3593,7 +3593,7 @@ async function lookupOrderById() {
   }
 
   const localList = getOrderHistoryList();
-  const localMatch = localList.find(item => String(item.orderId || "").toUpperCase() === orderId);
+  const localMatch = localList.find(item => String(item.orderId || "").toUpperCase() === orderId.toUpperCase());
   if (localMatch && isCompletedOrderStatus(localMatch.orderStatus, localMatch.voucherToken)) {
     currentOrderContext = localMatch;
     showReceipt(localMatch);
