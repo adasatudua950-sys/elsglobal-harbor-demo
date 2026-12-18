@@ -87,9 +87,10 @@ test("preflight request returns CORS headers", async () => {
 test("health endpoint checks official ME Hub HTTPS node identity without enabling execution", async () => {
   const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
+    ME_MAINNET_REST_ALLOWED_HOST: "mainnet-rest.example.org",
     ME_MAINNET_FETCH: async (url) => {
-      assert.equal(url, "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
+      assert.equal(url, "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/node_info");
       return {
         ok: true,
         status: 200,
@@ -107,7 +108,8 @@ test("health endpoint checks official ME Hub HTTPS node identity without enablin
 test("health endpoint fails closed when ME Hub reports a different network", async () => {
   const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
+    ME_MAINNET_REST_ALLOWED_HOST: "mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => ({
       ok: true,
       status: 200,
@@ -123,7 +125,8 @@ test("health endpoint fails closed when ME Hub reports a different network", asy
 test("health endpoint clearly identifies the selected Binance-Peg BEP-20 payout asset", async () => {
   const response = await fetchWorker(diagnosticsRequest(), {
     DB: {},
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
+    ME_MAINNET_REST_ALLOWED_HOST: "mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => ({
       ok: true,
       status: 200,
