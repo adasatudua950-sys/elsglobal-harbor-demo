@@ -139,14 +139,14 @@ export async function verifyAndRecordBscBuyPayment(db, {
     result = await db.prepare(`
       UPDATE mec_buy_orders
       SET incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?, incoming_bsc_recipient = ?,
-          incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?,
+          incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?, incoming_bsc_block_hash = ?,
           incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
           status = 'PEMBAYARAN_TERVERIFIKASI', updated_at = ?
       WHERE order_id = ? AND status = 'MENUNGGU_PEMBAYARAN'
         AND incoming_bsc_tx_hash IS NULL
     `).bind(
       verification.txHash, verification.sender, verification.recipient,
-      verification.amountBaseUnits, verification.blockNumber,
+      verification.amountBaseUnits, verification.blockNumber, verification.blockHash,
       verification.confirmations, verifiedAt, verifiedAt, orderId
     ).run();
   } catch (error) {
