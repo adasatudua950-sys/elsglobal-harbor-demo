@@ -145,6 +145,8 @@ test("health does not expose provider-supplied BSC RPC errors", async () => {
   const body = await response.json();
   assert.equal(body.bsc_token_inspection.ready, false);
   assert.equal(body.bsc_token_inspection.reason, "bsc_inspection_failed");
+  assert.equal(body.bsc_buy_token_inspection.usdc.ready, false);
+  assert.equal(body.bsc_buy_token_inspection.usdc.reason, "bsc_usdc_inspection_failed");
   assert.equal(JSON.stringify(body).includes(privateDetail), false);
   assert.equal(JSON.stringify(body).includes("private-path-token"), false);
 });
