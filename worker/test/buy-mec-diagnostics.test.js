@@ -28,7 +28,7 @@ function readyDb(cursor = null, missingColumn = null) {
   return {
     prepare(sql) {
       if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
-        return { bind: async (...names) => ({ all: async () => ({
+        return { bind: (...names) => ({ all: async () => ({
           results: names.filter(name => name !== "unused").map(name => ({ name }))
         }) }) };
       }
@@ -36,7 +36,7 @@ function readyDb(cursor = null, missingColumn = null) {
         return { all: async () => ({ results: columns.filter(name => name !== missingColumn).map(name => ({ name })) }) };
       }
       if (sql.includes("type = 'trigger'")) {
-        return { bind: async (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
+        return { bind: (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
       }
       if (sql.includes("FROM mec_bsc_buy_scan_cursor")) {
         return { first: async () => cursor };
