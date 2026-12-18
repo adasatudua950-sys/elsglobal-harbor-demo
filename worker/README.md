@@ -28,6 +28,7 @@ No Production D1 migration, Worker deployment, real MEC deposit, or USDT/MEC pay
 
 - Official ME developer documentation identifies ME Hub Mainnet chain ID as `me-chain` and points to the ME Hub explorer at `https://explorer.mec.me/`. It does **not** publish the Mainnet REST or RPC endpoint in the reviewed developer guide.
 - Therefore, `ME_MAINNET_REST_URL` and `ME_MAINNET_RPC_URL` are deliberately placeholders in the staging template. Do not replace them with guessed endpoints. Obtain the current official endpoint from Meta Earth documentation/support and verify it read-only before staging.
+- Staging must also set `ME_MAINNET_REST_ALLOWED_HOST` and `ME_MAINNET_RPC_ALLOWED_HOST` to the exact hostnames of those official URLs. The Worker rejects mismatched hosts, URL credentials, custom ports, and non-HTTPS endpoints. Keep all four values blank/placeholders until Meta Earth confirms them.
 - BNB Smart Chain Mainnet chain ID is `56`; the configured BSC RPC is the public endpoint `https://bsc-dataseed.bnbchain.org`.
 - BSC token constants currently refer to the commonly listed BSC USDT and USDC contracts, each with 18 decimals. Confirm these are the exact assets ElsGlobal intends to accept.
 - The ME deposit address and BSC treasury address are pinned in source. Their ownership/control and suitability for ElsGlobal must be confirmed by the operator before any customer-facing activation.
