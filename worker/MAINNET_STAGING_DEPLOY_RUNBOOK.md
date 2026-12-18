@@ -2,6 +2,22 @@
 
 This runbook is for the dedicated Worker `elsglobal-mec-usdt-mainnet-staging` only. It must never be used with the Production database or Production Worker.
 
+## Current isolated staging state (2026-12-19)
+
+The dedicated staging Worker has already been deployed and validated. This status section takes precedence over the initial-deployment checklist below when operating the existing staging environment.
+
+- Worker: `elsglobal-mec-usdt-mainnet-staging`.
+- Staging D1: `elsglobal-mec-usdt-staging-db` (dedicated staging database only).
+- Latest deployment verified by the operator: `41bdb526-5cf2-478f-8eed-15633e386a88`.
+- Migration `0016_public_gateway_rate_limits.sql` has been applied to staging; Production D1 was not changed.
+- ME scanner cursor was initialized once at height `16623574`; do not initialize or reset it again.
+- A bounded ME dry-run successfully inspected 10 blocks through height `16623584`. It found no eligible transfers in that window and confirmed no ledger writes, review-queue writes, or cursor advancement.
+- Runtime flags: `ME_BLOCK_SCAN_DRY_RUN_ENABLED=true`; `ME_BLOCK_SCAN_ENABLED=false`; `LIVE_VERIFICATION_ENABLED=false`; `BUY_MEC_ENABLED=false`; `BSC_BUY_BLOCK_SCAN_ENABLED=false`; `BSC_BUY_SCAN_DRY_RUN_ENABLED=false`.
+- The only scheduled cron remains the daily price roll-forward: `0 0 * * *`.
+- Staging-only secrets are installed for health diagnostics, ME scanner administration/dry-run, and public rate-limit hashing. Secret values must never be committed or shared.
+
+Do not repeat cursor initialization or assume that a dry-run advances the cursor. The dry-run intentionally scans the same bounded window until a separately approved live scanner operation advances it. No real customer order or asset transfer is part of this validation.
+
 ## Safety checks before deployment
 
 From the `worker` directory:
