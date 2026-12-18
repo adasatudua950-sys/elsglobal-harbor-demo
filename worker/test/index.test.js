@@ -4,6 +4,17 @@ import worker from "../src/index.js";
 
 const HEALTH_DIAGNOSTICS_TOKEN = "D".repeat(40);
 
+test("ME Mainnet scanner refuses activation while live verification is disabled before D1 access", async () => {
+  await assert.rejects(
+    worker.scheduled({ cron: "* * * * *" }, {
+      ME_BLOCK_SCAN_ENABLED: "true",
+      LIVE_VERIFICATION_ENABLED: "false"
+    }),
+    /ME_BLOCK_SCAN_REQUIRES_LIVE_VERIFICATION_FLAG/
+  );
+});
+
+
 function request(path, method = "GET") {
   const normalizedPath = path.startsWith("/health") ? path.replace("/health", "/v1/admin/diagnostics") : path;
   const headers = normalizedizedHeaders(normalizedPath);
