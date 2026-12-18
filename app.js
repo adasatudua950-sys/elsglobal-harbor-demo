@@ -3163,7 +3163,7 @@ function updateSummary() {
     isDefaultSampleItem
       ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
       : (isStablecoinMode && selectedStablecoinDirection === "buy"
-          ? `${(Number(document.getElementById("buyUsdtAmountInput")?.value) || 0).toFixed(4)} ${selectedStablecoinAsset}`
+          ? `${(mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0).toFixed(4)} ${selectedStablecoinAsset}`
           : `${finalMecToSend} ${sym}`)
   );
 
