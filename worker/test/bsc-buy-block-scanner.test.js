@@ -9,7 +9,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const TX = "0x" + "a".repeat(64);
 const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 
-function fakeDb() {
+function fakeDb({ duplicatePaymentHash = false } = {}) {
   const writes = [];
   return {
     writes,
@@ -32,7 +32,13 @@ function fakeDb() {
                 stablecoin_contract_address: TOKEN
               }]
             }),
-            run: async () => { writes.push({ sql, values }); return { meta: { changes: 1 } }; }
+            run: async () => {
+              if (duplicatePaymentHash && /UPDATE mec_buy_orders/.test(sql)) {
+                throw new Error("UNIQUE constraint failed: mec_buy_orders.incoming_bsc_tx_hash");
+              }
+              writes.push({ sql, values });
+              return { meta: { changes: 1 } };
+            }
           };
         }
       };
@@ -131,4 +137,20 @@ test("BSC Buy scanner refuses unencrypted RPC endpoints", async () => {
     scanBscBuyPayments({ db: fakeDb(), rpcUrl: "http://localhost:8545", fetchImpl: rpcFetch() }),
     /BSC_BUY_SCAN_HTTPS_RPC_REQUIRED/
   );
+});
+
+
+test("BSC Buy scanner quarantines a payment hash already assigned to another order and advances", async () => {
+  const db = fakeDb({ duplicatePaymentHash: true });
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    fetchImpl: rpcFetch(), dryRun: false, now: () => "2026-12-18T00:00:00.000Z"
+  });
+  assert.equal(result.observedTransactions, 1);
+  assert.equal(result.verifiedPayments, 0);
+  assert.equal(result.queuedForReview, 1);
+  assert.equal(result.lastProcessedBlock, "200");
+  assert.ok(db.writes.some((write) => /INSERT INTO mec_bsc_buy_review_queue/.test(write.sql) &&
+    write.values.includes("PAYMENT_TX_HASH_ALREADY_USED")));
+  assert.ok(db.writes.some((write) => /UPDATE mec_bsc_buy_scan_cursor/.test(write.sql)));
 });
