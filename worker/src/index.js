@@ -629,6 +629,7 @@ const worker = {
         const scan = await scanMeMainnetBlocks({
           db: env.DB,
           restUrl: env.ME_MAINNET_REST_URL,
+          allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
           maxBlocks: env.ME_BLOCK_SCAN_MAX_BLOCKS === undefined ? 10 : Number(env.ME_BLOCK_SCAN_MAX_BLOCKS),
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch,
           dryRun: true
