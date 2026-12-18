@@ -3094,12 +3094,12 @@ function updateSummary() {
     const mecInputEl = document.getElementById("swapMecAmountInput");
     const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
     const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 1;
+    // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).\n    const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
     if (!isBuy) syncMecPresetButtons(rawMecVal);
     updateStablecoinDestHint();
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    const buyMecTarget = Math.max(0, Number(rawUsdtVal) || 0);
+    const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
     const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
     const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
@@ -3114,7 +3114,7 @@ function updateSummary() {
     toggleRow("rowSumTotalMec", false);
     toggleRow("rowSumNetStablecoin", true);
 
-    safeSetText("sumProduct", isBuy ? `Beli MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
+    safeSetText("sumProduct", isBuy ? `Beli ${buyMecTarget.toFixed(4)} MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
     safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
     safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
     safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
