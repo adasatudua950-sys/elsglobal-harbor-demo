@@ -1452,10 +1452,11 @@ test("private diagnostics reports Buy MEC and BSC scanner gates without enabling
 test("private diagnostics reports installed ME scanner schema while scanner remains disabled", async () => {
   const DB = {
     prepare(sql) {
+      let values = [];
       return {
-        bind() { return this; },
+        bind(...args) { values = args; return this; },
         async all() {
-          if (sql.includes("mec_me_block_scan_cursor")) {
+          if (values.includes("mec_me_block_scan_cursor") && values.includes("mec_me_block_review_queue")) {
             return { results: [
               { name: "mec_me_block_scan_cursor" },
               { name: "mec_me_block_review_queue" }
@@ -1463,10 +1464,7 @@ test("private diagnostics reports installed ME scanner schema while scanner rema
           }
           return { results: [] };
         },
-        async first() {
-          if (sql.includes("mec_me_block_scan_cursor")) return null;
-          return null;
-        }
+        async first() { return null; }
       };
     }
   };
