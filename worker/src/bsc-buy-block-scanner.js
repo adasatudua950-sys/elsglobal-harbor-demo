@@ -40,6 +40,21 @@ async function rpc(fetchImpl, rpcUrl, method, params) {
   }
   return payload.result;
 }
+
+/** Confirm the configured RPC is BSC Mainnet and return its current block height. */
+export async function fetchLatestBscMainnetBlock({ rpcUrl, fetchImpl = fetch }) {
+  const endpoint = new URL(rpcUrl);
+  if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.port || endpoint.search || endpoint.hash) {
+    throw new Error("BSC_BUY_SCAN_HTTPS_RPC_REQUIRED");
+  }
+  const chainId = await rpc(fetchImpl, rpcUrl, "eth_chainId", []);
+  if (String(chainId).toLowerCase() !== "0x38") throw new Error("BSC_BUY_SCAN_WRONG_CHAIN");
+  const latestHex = await rpc(fetchImpl, rpcUrl, "eth_blockNumber", []);
+  if (typeof latestHex !== "string" || !/^0x[0-9a-fA-F]+$/.test(latestHex)) {
+    throw new Error("BSC_BUY_SCAN_LATEST_BLOCK_INVALID");
+  }
+  return BigInt(latestHex);
+}
 /** Initialize the BSC scan cursor exactly once from an operator-reviewed block. */
 export async function initializeBscBuyScanCursor(db, { startBlock, initializedAt }) {
   requireDb(db);
