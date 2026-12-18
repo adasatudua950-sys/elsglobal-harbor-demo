@@ -962,7 +962,7 @@ test("public order gateway fails closed until the Turnstile secret is configured
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
     })
-  }), { PUBLIC_APP_ORIGINS: "https://elsglobal.my.id", DB: { prepare() { touched = true; } } });
+  }), { PUBLIC_APP_ORIGINS: "https://elsglobal.my.id", PUBLIC_SELL_ORDER_CREATION_ENABLED: "true", LIVE_VERIFICATION_ENABLED: "true", ORDER_VERIFY_TOKEN: "V".repeat(40), DB: { prepare() { touched = true; } } });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error, "public_gateway_not_configured");
   assert.equal(touched, false);
