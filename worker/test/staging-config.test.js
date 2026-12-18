@@ -75,6 +75,7 @@ test("Buy MEC staging migration workflow is manually gated and hard-pinned away 
 test("staging keeps Buy MEC and all live verification explicitly disabled", async () => {
   const config = await readFile(new URL("../wrangler.staging.toml", import.meta.url), "utf8");
   assert.match(config, /BUY_MEC_ENABLED = "false"/);
+  assert.match(config, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
   assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
   assert.doesNotMatch(config, /database_id = "e24c39b1-b914-4e3a-88ea-15e74e761c29"/);
@@ -95,12 +96,13 @@ test("staging deployment workflow refuses to deploy if any live feature is enabl
     new URL("../../.github/workflows/deploy-mec-usdt-staging.yml", import.meta.url),
     "utf8"
   );
-  assert.ok(workflow.includes("refs/heads/feature/staging-worker-deploy-guard"));
+  assert.ok(workflow.includes("refs/heads/feature/elsglobal-onchain-autodetection-preview"));
   assert.match(workflow, /DEPLOY-STAGING-ONLY/);
   assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
   assert.match(workflow, /ME_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(workflow, /LIVE_VERIFICATION_ENABLED = "false"/);
   assert.match(workflow, /BUY_MEC_ENABLED = "false"/);
+  assert.match(workflow, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
   assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
   assert.match(workflow, /--dry-run/);
   assert.ok(workflow.includes("npx --yes wrangler@4 deploy --config wrangler.staging.toml"));

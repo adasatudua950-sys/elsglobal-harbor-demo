@@ -7,6 +7,7 @@ import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
+import { scanBscBuyPayments, initializeBscBuyScanCursor } from "./bsc-buy-block-scanner.js";
 import {
   createBuyMecOrderOnce,
   verifyAndRecordBscBuyPayment,
@@ -139,11 +140,28 @@ function isPublicGatewayPath(pathname) {
   return pathname === "/v1/public/orders" ||
     /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname) ||
     pathname === "/v1/public/buy-orders" ||
-    /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname);
+    /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname) ||
+    /^\/v1\/public\/buy-orders\/BUY-MEC-[A-Za-z0-9-]{36}\/status$/.test(pathname);
 }
 async function handlePublicGateway(request, env, url) {
   const origin = allowedPublicOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  const statusMatch = url.pathname.match(/^\/v1\/public\/buy-orders\/(BUY-MEC-[A-Za-z0-9-]{36})\/status$/);
+  if (statusMatch) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin, "access-control-allow-methods": "GET, OPTIONS"
+    }});
+    if (request.method !== "GET") return publicJson({ error: "method_not_allowed" }, 405, origin);
+    const privateToken = env.ORDER_VERIFY_TOKEN;
+    if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+    const internalRequest = new Request(new URL("/v1/buy-orders/" + statusMatch[1] + "/status", url.origin), {
+      method: "GET", headers: { authorization: "Bearer " + privateToken }
+    });
+    const internalResponse = await worker.fetch(internalRequest, env);
+    const headers = new Headers(internalResponse.headers);
+    headers.set("access-control-allow-origin", origin); headers.set("vary", "Origin"); headers.set("cache-control", "no-store");
+    return new Response(internalResponse.body, { status: internalResponse.status, statusText: internalResponse.statusText, headers });
+  }
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
     ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin
   }});
@@ -544,10 +562,53 @@ const worker = {
       });
       if (!scan.ready) throw new Error("ME_BLOCK_SCAN_NOT_READY:" + scan.reason);
     }
+
+    if (env.BSC_BUY_BLOCK_SCAN_ENABLED === "true") {
+      if (controller?.cron !== "* * * * *") throw new Error("BSC_BUY_BLOCK_SCAN_REQUIRES_ONE_MINUTE_CRON");
+      if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {
+        throw new Error("BSC_BUY_BLOCK_SCAN_REQUIRES_BUY_MEC_AND_LIVE_VERIFICATION_FLAGS");
+      }
+      const scan = await scanBscBuyPayments({
+        db: env.DB, rpcUrl: env.BSC_RPC_URL,
+        maxBlocks: env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS === undefined ? 100 : Number(env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS),
+        minConfirmations: 12,
+        fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
+      });
+      if (!scan.ready) throw new Error("BSC_BUY_BLOCK_SCAN_NOT_READY:" + scan.reason);
+    }
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
+    if (url.pathname === "/v1/admin/buy-mec-scan/initialize") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (!authorized(request, env.BSC_BUY_SCAN_ADMIN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 2_048); } catch { return adminJson({ error: "invalid_json" }, 400); }
+      if (!input || Object.keys(input).length !== 1 || !/^(0|[1-9][0-9]*)$/.test(String(input.startBlock ?? ""))) {
+        return adminJson({ error: "invalid_start_block" }, 400);
+      }
+      try {
+        const cursor = await initializeBscBuyScanCursor(env.DB, { startBlock: input.startBlock, initializedAt: new Date().toISOString() });
+        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedBlock: cursor.last_processed_block });
+      } catch { return adminJson({ error: "bsc_buy_scan_cursor_initialization_failed" }, 503); }
+    }
+    if (url.pathname === "/v1/admin/buy-mec-scan/dry-run") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (env.BSC_BUY_SCAN_DRY_RUN_ENABLED !== "true" || env.BSC_BUY_BLOCK_SCAN_ENABLED === "true") return adminJson({ error: "bsc_buy_scan_dry_run_disabled" }, 503);
+      if (!authorized(request, env.BSC_BUY_SCAN_DRY_RUN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
+      try {
+        const scan = await scanBscBuyPayments({
+          db: env.DB, rpcUrl: env.BSC_RPC_URL,
+          maxBlocks: env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS === undefined ? 100 : Number(env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS),
+          minConfirmations: 12, fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch, dryRun: true
+        });
+        if (!scan.ready) return adminJson({ error: "bsc_buy_scan_not_ready", reason: scan.reason }, 503);
+        return adminJson({ ...scan, dryRun: true, cursorAdvanced: false, ledgerWrites: false, reviewQueueWrites: false });
+      } catch { return adminJson({ error: "bsc_buy_scan_dry_run_failed" }, 503); }
+    }
     if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
       if (env.ME_BLOCK_SCAN_DRY_RUN_ENABLED !== "true" || env.ME_BLOCK_SCAN_ENABLED === "true") {
@@ -861,6 +922,14 @@ const worker = {
         }
         return json({ error: "order_creation_failed" }, 503);
       }
+    }
+    const buyStatusMatch = url.pathname.match(/^\/v1\/buy-orders\/(BUY-MEC-[A-Za-z0-9-]{36})\/status$/);
+    if (request.method === "GET" && buyStatusMatch) {
+      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
+      const order = await env.DB.prepare("SELECT order_id, status, incoming_bsc_tx_hash, incoming_bsc_confirmations, incoming_bsc_verified_at FROM mec_buy_orders WHERE order_id = ?").bind(buyStatusMatch[1]).first();
+      if (!order) return json({ error: "buy_order_not_found" }, 404);
+      return json({ orderId: order.order_id, status: order.status, txHash: order.incoming_bsc_tx_hash || null, confirmations: order.incoming_bsc_confirmations || null, verifiedAt: order.incoming_bsc_verified_at || null });
     }
     if (request.method === "POST" && url.pathname === "/v1/buy-orders") {
       if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {

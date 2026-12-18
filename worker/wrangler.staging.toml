@@ -19,6 +19,8 @@ ME_BLOCK_SCAN_ENABLED = "false"
 ME_BLOCK_SCAN_MAX_BLOCKS = "10"
 LIVE_VERIFICATION_ENABLED = "false"
 BUY_MEC_ENABLED = "false"
+BSC_BUY_BLOCK_SCAN_ENABLED = "false"
+BSC_BUY_BLOCK_SCAN_MAX_BLOCKS = "100"
 PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 

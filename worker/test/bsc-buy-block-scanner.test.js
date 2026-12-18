@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { scanBscBuyPayments } from "../src/bsc-buy-block-scanner.js";
+
+const TOKEN = "0x55d398326f99059ff775485246999027b3197955";
+const SENDER = "0x1111111111111111111111111111111111111111";
+const TREASURY = "0x29a6463b7b5c2865568714efa0ab394cce49c3f4";
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const TX = "0x" + "a".repeat(64);
+const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
+
+function fakeDb() {
+  const writes = [];
+  return {
+    writes,
+    prepare(sql) {
+      const statement = {
+        first: async () => sql.includes("mec_bsc_buy_scan_cursor")
+          ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+          : null,
+        bind(...values) {
+          return {
+            first: async () => sql.includes("mec_bsc_buy_scan_cursor")
+              ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+              : null,
+            all: async () => ({
+              results: [{ order_id: "BUY-MEC-ORDER-01", expected_stablecoin_base_units: "1000000000000000000" }]
+            }),
+            run: async () => { writes.push({ sql, values }); return { meta: { changes: 1 } }; }
+          };
+        }
+      };
+      return statement;
+    }
+  };
+}
+
+function rpcFetch({ chainId = "0x38", logs = null } = {}) {
+  const calls = [];
+  const fetchImpl = async (_url, init) => {
+    const request = JSON.parse(init.body);
+    calls.push(request);
+    let result;
+    if (request.method === "eth_chainId") result = chainId;
+    else if (request.method === "eth_blockNumber") result = "0x100";
+    else if (request.method === "eth_getLogs") result = logs ?? [{
+      address: TOKEN,
+      topics: [TRANSFER, topic(SENDER), topic(TREASURY)],
+      data: "0x" + (10n ** 18n).toString(16).padStart(64, "0"),
+      blockNumber: "0x80",
+      transactionHash: TX,
+      removed: false
+    }];
+    else throw new Error("Unexpected RPC method " + request.method);
+    return { ok: true, json: async () => ({ jsonrpc: "2.0", id: request.id, result }) };
+  };
+  fetchImpl.calls = calls;
+  return fetchImpl;
+}
+
+test("BSC Buy scanner detects a matching confirmed Transfer log in dry-run without writes", async () => {
+  const db = fakeDb();
+  const fetchImpl = rpcFetch();
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    maxBlocks: 100, minConfirmations: 12, fetchImpl, dryRun: true
+  });
+  assert.equal(result.ready, true);
+  assert.equal(result.dryRun, true);
+  assert.equal(result.observedTransactions, 1);
+  assert.equal(result.verifiedPayments, 1);
+  assert.equal(result.queuedForReview, 0);
+  assert.equal(result.lastProcessedBlock, "200");
+  assert.equal(db.writes.length, 0);
+  assert.ok(fetchImpl.calls.some((call) => call.method === "eth_getLogs"));
+});
+
+test("BSC Buy scanner refuses a non-BSC chain before reading cursor or logs", async () => {
+  const db = fakeDb();
+  await assert.rejects(
+    scanBscBuyPayments({
+      db, rpcUrl: "https://rpc.example",
+      fetchImpl: rpcFetch({ chainId: "0x61" }), dryRun: true
+    }),
+    /BSC_BUY_SCAN_WRONG_CHAIN/
+  );
+});
+
+test("BSC Buy scanner refuses unencrypted RPC endpoints", async () => {
+  await assert.rejects(
+    scanBscBuyPayments({ db: fakeDb(), rpcUrl: "http://localhost:8545", fetchImpl: rpcFetch() }),
+    /BSC_BUY_SCAN_HTTPS_RPC_REQUIRED/
+  );
+});

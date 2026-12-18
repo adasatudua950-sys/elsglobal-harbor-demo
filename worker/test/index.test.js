@@ -1207,3 +1207,46 @@ test("public Buy MEC BSC verification gateway uses verify_buy_bsc action and sta
   assert.equal(d1Touched, false);
   assert.equal(chainFetched, false);
 });
+
+test("public Buy MEC status endpoint exposes only payment status and requires the configured site origin", async () => {
+  const orderId = "BUY-MEC-12345678-1234-1234-1234-123456789012";
+  const verifyToken = "V".repeat(40);
+  let queriedId = null;
+  const DB = {
+    prepare(sql) {
+      assert.match(sql, /SELECT order_id, status, incoming_bsc_tx_hash/);
+      return { bind(id) {
+        queriedId = id;
+        return { first: async () => ({
+          order_id: orderId,
+          status: "PEMBAYARAN_TERVERIFIKASI",
+          incoming_bsc_tx_hash: "0x" + "a".repeat(64),
+          incoming_bsc_confirmations: "12",
+          incoming_bsc_verified_at: "2026-12-18T00:00:00.000Z",
+          expected_bsc_sender_address: "must-not-be-exposed"
+        }) };
+      }};
+    }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/public/buy-orders/" + orderId + "/status", {
+    method: "GET", headers: { origin: "https://elsglobal.my.id" }
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    ORDER_VERIFY_TOKEN: verifyToken,
+    DB
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+  assert.equal(queriedId, orderId);
+  assert.deepEqual(await response.json(), {
+    orderId,
+    status: "PEMBAYARAN_TERVERIFIKASI",
+    txHash: "0x" + "a".repeat(64),
+    confirmations: "12",
+    verifiedAt: "2026-12-18T00:00:00.000Z"
+  });
+  const denied = await worker.fetch(new Request("https://worker.example/v1/public/buy-orders/" + orderId + "/status", {
+    method: "GET", headers: { origin: "https://attacker.example" }
+  }), { PUBLIC_APP_ORIGINS: "https://elsglobal.my.id", ORDER_VERIFY_TOKEN: verifyToken, DB });
+  assert.equal(denied.status, 403);
+});

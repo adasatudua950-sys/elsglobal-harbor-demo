@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy-staging:
-    if: github.ref == 'refs/heads/feature/staging-worker-deploy-guard' && inputs.confirmation == 'DEPLOY-STAGING-ONLY'
+    if: github.ref == 'refs/heads/feature/elsglobal-onchain-autodetection-preview' && inputs.confirmation == 'DEPLOY-STAGING-ONLY'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,6 +38,7 @@ jobs:
           grep -Fq 'ME_BLOCK_SCAN_ENABLED = "false"' "$CONFIG"
           grep -Fq 'LIVE_VERIFICATION_ENABLED = "false"' "$CONFIG"
           grep -Fq 'BUY_MEC_ENABLED = "false"' "$CONFIG"
+          grep -Fq 'BSC_BUY_BLOCK_SCAN_ENABLED = "false"' "$CONFIG"
           if grep -Fq 'e24c39b1-b914-4e3a-88ea-15e74e761c29' "$CONFIG"; then
             echo "Refusing deployment: Production D1 ID found in staging config."
             exit 1
@@ -46,7 +47,7 @@ jobs:
             echo "Refusing deployment: staging Worker must not have cron triggers."
             exit 1
           fi
-          echo "Staging target validated; Buy MEC and live verification disabled; no migrations will be applied."
+          echo "Staging target validated; ME/BSC scanners, Buy MEC and live verification disabled; no migrations will be applied."
 
       - name: Check required GitHub deployment secrets
         shell: bash
