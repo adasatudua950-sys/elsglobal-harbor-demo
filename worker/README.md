@@ -24,12 +24,13 @@ Keep all of these unset or false until the corresponding staging tests and produ
 
 No Production D1 migration, Worker deployment, real MEC deposit, or USDT/MEC payout is authorized by this branch. Never add wallet private keys, seed phrases, bearer tokens, Turnstile secrets, or other credentials to Git. Store secrets only in the appropriate Cloudflare Worker secret store after review.
 
-## Network assumptions to re-verify before staging
+## Network facts and unresolved configuration
 
-- ME Mainnet REST: `https://hub-api.me-network.me`
-- ME Mainnet RPC: `https://hub-rpc.me-network.me`
-- BNB Smart Chain Mainnet chain ID: `56`
-- BEP-20 token and treasury constants are pinned in source. Confirm the exact token contract, decimals, treasury ownership, and current chain endpoints independently before any live use.
+- Official ME developer documentation identifies ME Hub Mainnet chain ID as `me-chain` and points to the ME Hub explorer at `https://explorer.mec.me/`. It does **not** publish the Mainnet REST or RPC endpoint in the reviewed developer guide.
+- Therefore, `ME_MAINNET_REST_URL` and `ME_MAINNET_RPC_URL` are deliberately placeholders in the staging template. Do not replace them with guessed endpoints. Obtain the current official endpoint from Meta Earth documentation/support and verify it read-only before staging.
+- BNB Smart Chain Mainnet chain ID is `56`; the configured BSC RPC is the public endpoint `https://bsc-dataseed.bnbchain.org`.
+- BSC token constants currently refer to the commonly listed BSC USDT and USDC contracts, each with 18 decimals. Confirm these are the exact assets ElsGlobal intends to accept.
+- The ME deposit address and BSC treasury address are pinned in source. Their ownership/control and suitability for ElsGlobal must be confirmed by the operator before any customer-facing activation.
 
 ## Local tests
 
@@ -45,10 +46,11 @@ These tests use mocks/fixtures. Passing tests do not prove live RPC compatibilit
 
 1. Run the complete test suite in GitHub Actions and resolve all failures.
 2. Review the Worker routes and migrations, especially order matching, concurrency, replay protection, scanner cursor initialization, and manual payout confirmation.
-3. Create or verify a dedicated staging Worker and staging-only D1 database. Never point staging at Production D1.
-4. Apply migrations only to staging after inspecting its database ID and migration history.
-5. Validate read-only health/diagnostics and quote behavior; then perform controlled read-only scanner dry-runs against known Mainnet blocks.
-6. Only after explicit approval, test live incoming-transfer verification with a controlled wallet. Keep outgoing transfers manual and human-approved.
+3. Obtain and independently verify the official ME Mainnet REST/RPC endpoints and confirm the ME deposit and BSC treasury addresses.
+4. Create or verify a dedicated staging Worker and staging-only D1 database. Never point staging at Production D1.
+5. Apply migrations only to staging after inspecting its database ID and migration history.
+6. Validate read-only health/diagnostics and quote behavior; then perform controlled read-only scanner dry-runs against known Mainnet blocks.
+7. Only after explicit approval, test live incoming-transfer verification with a controlled wallet. Keep outgoing transfers manual and human-approved.
 
 ## Storefront separation
 
