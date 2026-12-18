@@ -221,7 +221,7 @@ async function handlePublicGateway(request, env, url) {
   const rateRoute = isCreateSell ? "create_sell" : isCreateBuy ? "create_buy" : isVerifyBuy ? "verify_buy" : "verify_sell";
   let rateLimit;
   try {
-    rateLimit = await consumePublicRateLimit(env.DB, request, rateRoute, env.TURNSTILE_SECRET_KEY);
+    rateLimit = await consumePublicRateLimit(env.DB, request, rateRoute, env.PUBLIC_RATE_LIMIT_HASH_SECRET);
   } catch {
     return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
   }
