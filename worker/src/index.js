@@ -212,6 +212,14 @@ async function handlePublicGateway(request, env, url) {
         : url.pathname.replace("/v1/public/orders/", "/v1/orders/");
   const privateToken = isCreate ? env.ORDER_CREATE_TOKEN : env.ORDER_VERIFY_TOKEN;
   if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+  // Mirror the internal feature gates before consuming a rate-limit slot.
+  if (isCreateBuy || isVerifyBuy) {
+    if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {
+      return publicJson({ error: "buy_mec_disabled" }, 503, origin);
+    }
+  } else if (!isCreateSell && env.LIVE_VERIFICATION_ENABLED !== "true") {
+    return publicJson({ error: "live_verification_disabled" }, 503, origin);
+  }
   const rateRoute = isCreateSell ? "create_sell" : isCreateBuy ? "create_buy" : isVerifyBuy ? "verify_buy" : "verify_sell";
   let rateLimit;
   try {
