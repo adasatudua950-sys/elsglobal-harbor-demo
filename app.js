@@ -49,7 +49,6 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
 const LANG_KEY = "elsglobal_ui_lang_v1";
-const WALLET_DISCONNECTED_KEY = "elsglobal_wallet_disconnected_v1";
 
 // Bilingual translation dictionaries (ID / EN)
 const I18N = {
@@ -629,7 +628,6 @@ let usdIdrSourceLabel = "Cadangan";
 let usdIdrLastUpdatedAt = null;
 let usdIdrDateKey = "";
 let isFetchingUsdIdr = false;
-let connectedAccount = null;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
@@ -1358,28 +1356,7 @@ function handleStablecoinDestInput() {
 }
 
 function syncConnectedBep20AddressToDestInput() {
-  const destInput = document.getElementById("stablecoinDestAddress");
-  const netInput = document.getElementById("stablecoinNetwork");
-  if (!destInput || !netInput) return;
-
-  const currentNet = (netInput.value || DEFAULT_STABLECOIN_NETWORK).trim();
-  const currentVal = destInput.value.trim();
-  const rawAccount = typeof connectedAccount === "string" ? connectedAccount.trim() : "";
-  const hasValidConnectedEvm = /^0x[a-fA-F0-9]{40}$/.test(rawAccount);
-
-  if (currentNet === "BEP-20 (BSC)" && hasValidConnectedEvm) {
-    if (!currentVal || destInput.dataset.autofilled === "1" || currentVal !== rawAccount) {
-      destInput.value = rawAccount;
-      destInput.dataset.autofilled = "1";
-      updateStablecoinDestHint();
-      updateSummary();
-    }
-  } else if (destInput.dataset.autofilled === "1") {
-    destInput.value = "";
-    destInput.dataset.autofilled = "0";
-    updateStablecoinDestHint();
-    updateSummary();
-  }
+  // Deliberate no-op: recipient addresses must be entered manually.
 }
 
 function clearAutofilledBep20Address() {
@@ -2680,132 +2657,8 @@ async function copyTokenValue(tokenText, btnEl) {
   }
 }
 
-// EIP-6963 provider discovery listener
-window.__elsEip6963Providers = window.__elsEip6963Providers || [];
-window.addEventListener("eip6963:announceProvider", function(event) {
-  const detail = event && event.detail;
-  if (!detail || !isEvmProviderLike(detail.provider)) return;
-  const exists = window.__elsEip6963Providers.some(function(entry) {
-    return entry.provider === detail.provider || (entry.info && detail.info && entry.info.uuid === detail.info.uuid);
-  });
-  if (!exists) {
-    window.__elsEip6963Providers.push(detail);
-  }
-  restoreConnectedWallet();
-});
-try {
-  window.dispatchEvent(new Event("eip6963:requestProvider"));
-} catch (e) {}
-
-// Web3 provider and transaction helpers
-function isEvmProviderLike(p) {
-  return Boolean(p && typeof p.request === "function");
-}
-
-function getMetaEarthCandidateProviders() {
-  const candidates = [];
-  const seen = new Set();
-
-  const addCandidate = (prov, label) => {
-    if (!isEvmProviderLike(prov) || seen.has(prov)) return;
-    seen.add(prov);
-    candidates.push({ provider: prov, label });
-  };
-
-  const directKeys = Object.keys(window).filter((key) => {
-    const low = key.toLowerCase();
-    return (
-      low.includes("metaearth") ||
-      low.includes("meta_earth") ||
-      low.includes("earth") ||
-      low.includes("mepass") ||
-      low.includes("me_wallet") ||
-      low.includes("mewallet") ||
-      low === "me"
-    );
-  });
-
-  for (const key of directKeys) {
-    const val = window[key];
-    if (!val) continue;
-    if (isEvmProviderLike(val)) {
-      addCandidate(val, `Meta Earth Wallet (${key})`);
-    } else if (val.provider && isEvmProviderLike(val.provider)) {
-      addCandidate(val.provider, `Meta Earth Wallet (${key}.provider)`);
-    } else if (val.ethereum && isEvmProviderLike(val.ethereum)) {
-      addCandidate(val.ethereum, `Meta Earth Wallet (${key}.ethereum)`);
-    } else if (val.wallet && isEvmProviderLike(val.wallet)) {
-      addCandidate(val.wallet, `Meta Earth Wallet (${key}.wallet)`);
-    }
-  }
-
-  if (window.ethereum && Array.isArray(window.ethereum.providers)) {
-    for (const p of window.ethereum.providers) {
-      if (!isEvmProviderLike(p)) continue;
-      const infoName = String(p?.info?.name || p?.name || "").toLowerCase();
-      const flags = Object.keys(p).join(" ").toLowerCase();
-      if (
-        p.isMetaEarth ||
-        p.isMEWallet ||
-        p.isMeWallet ||
-        infoName.includes("meta earth") ||
-        infoName.includes("me pass") ||
-        flags.includes("metaearth") ||
-        flags.includes("earth")
-      ) {
-        addCandidate(p, "Meta Earth Wallet");
-      }
-    }
-  }
-
-  if (Array.isArray(window.__elsEip6963Providers)) {
-    for (const item of window.__elsEip6963Providers) {
-      const lowName = String(item?.info?.name || "").toLowerCase();
-      const lowRdns = String(item?.info?.rdns || "").toLowerCase();
-      if (
-        lowName.includes("meta earth") ||
-        lowName.includes("me pass") ||
-        lowRdns.includes("metaearth") ||
-        lowRdns.includes("earth")
-      ) {
-        addCandidate(item.provider, item.info.name || "Meta Earth Wallet");
-      }
-    }
-  }
-
-  return candidates;
-}
-
-function getPreferredEvmProvider() {
-  const meCandidates = getMetaEarthCandidateProviders();
-  if (meCandidates.length > 0) {
-    return meCandidates[0];
-  }
-
-  if (window.okxwallet && isEvmProviderLike(window.okxwallet)) {
-    return { provider: window.okxwallet, label: "OKX Wallet" };
-  }
-
-  if (window.ethereum && Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
-    const okxProv = window.ethereum.providers.find(p => p && p.isOkxWallet);
-    if (isEvmProviderLike(okxProv)) {
-      return { provider: okxProv, label: "OKX Wallet" };
-    }
-    const mmProv = window.ethereum.providers.find(p => p && p.isMetaMask);
-    if (isEvmProviderLike(mmProv)) {
-      return { provider: mmProv, label: "MetaMask" };
-    }
-  }
-
-  if (window.ethereum && isEvmProviderLike(window.ethereum)) {
-    return {
-      provider: window.ethereum,
-      label: window.ethereum.isOkxWallet ? "OKX Wallet" : "MetaMask / Web3"
-    };
-  }
-
-  return null;
-}
+/* Wallet provider discovery and automatic connection are intentionally removed.
+   Customers enter recipient addresses manually; no wallet extension is queried. */
 
 async function refreshFullPage(btnEl) {
   const savedScrollY = window.scrollY;
@@ -3168,126 +3021,7 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
   isFetchingUsdIdr = false;
 }
 
-// Wallet connection handlers
-function shortenAddr(addr) {
-  if (!addr || addr.length < 10) return addr || "";
-  return addr.slice(0, 6) + "..." + addr.slice(-4);
-}
-
-function shortenMiddle(str, startChars = 12, endChars = 8) {
-  const clean = String(str || "").trim();
-  if (!clean || clean.length <= startChars + endChars + 3) return clean;
-  return `${clean.slice(0, startChars)}...${clean.slice(-endChars)}`;
-}
-
-function setWalletDisconnectedUi() {
-  connectedAccount = null;
-  const statusEl = document.getElementById("walletStatus");
-  const btnEl = document.getElementById("connectBtn");
-  if (statusEl) {
-    statusEl.textContent = t("walletDisconnected");
-    statusEl.classList.remove("connected");
-  }
-  if (btnEl) {
-    btnEl.textContent = t("connectBtn");
-    btnEl.classList.remove("connected");
-  }
-  clearAutofilledBep20Address();
-}
-
-function attachAccountChangeListener(provider, label) {
-  if (!provider || typeof provider.on !== "function" || provider.__elsAccountsListenerAttached) return;
-  provider.__elsAccountsListenerAttached = true;
-  provider.on("accountsChanged", function(accounts) {
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-      setWalletConnectedUi(accounts[0], label);
-    } else {
-      setWalletDisconnectedUi();
-    }
-  });
-}
-
-function setWalletConnectedUi(addr, providerLabel = "Wallet") {
-  connectedAccount = addr;
-  const statusEl = document.getElementById("walletStatus");
-  const btnEl = document.getElementById("connectBtn");
-  if (statusEl) {
-    statusEl.textContent = `${t("walletConnectedLabel")} (${providerLabel}): ${shortenAddr(addr)}`;
-    statusEl.classList.add("connected");
-  }
-  if (btnEl) {
-    btnEl.textContent = t("disconnectBtn");
-    btnEl.classList.add("connected");
-  }
-  syncConnectedBep20AddressToDestInput();
-}
-
-async function handleWalletAction() {
-  if (connectedAccount) {
-    safeStorageSet(window.localStorage, WALLET_DISCONNECTED_KEY, "1");
-    setWalletDisconnectedUi();
-    return;
-  }
-  safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-  await connectWallet();
-}
-
-async function connectWallet() {
-  const selected = getPreferredEvmProvider();
-  if (!selected) {
-    showElsAlert(
-      t("walletNotFoundTitle"),
-      t("walletNotFoundBody"),
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
-    return;
-  }
-
-  const { provider, label } = selected;
-  let pendingTimer = setTimeout(() => {
-    showElsAlert(
-      t("walletPendingTitle"),
-      t("walletPendingBody"),
-      { type: "info", okLabel: t("modalOkLabel") }
-    );
-  }, 1500);
-  try {
-    const accounts = await provider.request({ method: "eth_requestAccounts" });
-    clearTimeout(pendingTimer);
-    closeElsModal();
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-      setWalletConnectedUi(accounts[0], label);
-    }
-  } catch (err) {
-    clearTimeout(pendingTimer);
-    closeElsModal();
-    const msg = err?.message || String(err);
-    showElsAlert(
-      t("walletTxRejectedTitle"),
-      escapeHtml(msg),
-      { type: "warning", okLabel: t("modalCloseBtn") }
-    );
-  }
-}
-
-async function restoreConnectedWallet() {
-  if (safeStorageGet(window.localStorage, WALLET_DISCONNECTED_KEY) === "1") {
-    setWalletDisconnectedUi();
-    return;
-  }
-  const selected = getPreferredEvmProvider();
-  if (!selected) return;
-  const { provider, label } = selected;
-  try {
-    const accounts = await provider.request({ method: "eth_accounts" });
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      setWalletConnectedUi(accounts[0], label);
-      syncConnectedBep20AddressToDestInput();
-    }
-  } catch (e) {}
-}
+/* Wallet connection handlers removed. Wallet addresses are entered manually. */
 
 // Order history and receipt rendering
 function isCompletedOrderStatus(statusVal, tokenVal) {
@@ -4036,7 +3770,7 @@ async function processPayment() {
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
-    walletAddress: connectedAccount || "",
+    walletAddress: "",
     swapAsset: swapMeta ? swapMeta.asset : "",
     swapNetwork: swapMeta ? swapMeta.network : "",
     swapDestAddress: swapMeta ? swapMeta.destAddress : "",
@@ -4110,17 +3844,7 @@ function applyLanguageUi() {
   setTxt("brandSubtitle", t("brandSubtitle"));
   setTxt("earlyBadgeText", t("earlyBadge"));
 
-  if (connectedAccount) {
-    const currentStatusText = document.getElementById("walletStatus")?.textContent || "";
-    const parenIdx = currentStatusText.indexOf("(");
-    const providerPart = parenIdx !== -1 ? currentStatusText.slice(parenIdx, currentStatusText.indexOf(")") + 1) : "";
-    setTxt("walletStatus", `${t("walletConnectedLabel")} ${providerPart}: ${shortenAddr(connectedAccount)}`);
-    setTxt("connectBtn", t("disconnectBtn"));
-  } else {
-    setTxt("walletStatus", t("walletDisconnected"));
-    setTxt("connectBtn", t("connectBtn"));
-  }
-
+  setTxt("kasirHeadingText", t("kasirHeading"));
   setTxt("kasirHeadingText", t("kasirHeading"));
   setTxt("customerIdLabel", t("customerIdLabel"));
   const custInput = document.getElementById("customerId");
@@ -4286,10 +4010,6 @@ updateSummary();
 renderOrderHistory();
 loadCachedUsdIdr();
 fetchLiveUsdToIdr(false);
-restoreConnectedWallet().then(() => {
-  enforceActiveSwapNetwork();
-  syncConnectedBep20AddressToDestInput();
-});
 enforceActiveSwapNetwork();
 syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
