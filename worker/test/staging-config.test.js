@@ -95,7 +95,7 @@ test("staging deployment workflow refuses to deploy if any live feature is enabl
     new URL("../../.github/workflows/deploy-mec-usdt-staging.yml", import.meta.url),
     "utf8"
   );
-  assert.match(workflow, /refs\\/heads\\/feature\\/staging-worker-deploy-guard/);
+  assert.ok(workflow.includes("refs/heads/feature/staging-worker-deploy-guard"));
   assert.match(workflow, /DEPLOY-STAGING-ONLY/);
   assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
   assert.match(workflow, /ME_BLOCK_SCAN_ENABLED = "false"/);
