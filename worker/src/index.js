@@ -259,6 +259,13 @@ async function handlePublicGateway(request, env, url) {
       return publicJson({ error: "minimum_mec_amount_not_met" }, 400, origin);
     }
   }
+  if (isCreateSell && (
+    env.PUBLIC_SELL_ORDER_CREATION_ENABLED !== "true" ||
+    env.LIVE_VERIFICATION_ENABLED !== "true" ||
+    typeof env.ORDER_VERIFY_TOKEN !== "string" || env.ORDER_VERIFY_TOKEN.length < 32
+  )) {
+    return publicJson({ error: "sell_order_creation_disabled" }, 503, origin);
+  }
   const action = isCreateSell ? "create_order" : isCreateBuy ? "create_buy_order" : isVerifyBuy ? "verify_buy_bsc" : "verify_mec";
   const cleanInput = { ...input };
   delete cleanInput.turnstileToken;
@@ -863,6 +870,8 @@ const worker = {
       const orderCreateTokenConfigured = orderCreateTokenPresent && env.ORDER_CREATE_TOKEN.length >= 32;
       const orderVerifyTokenConfigured = orderVerifyTokenPresent && env.ORDER_VERIFY_TOKEN.length >= 32;
       const liveVerificationFeatureEnabled = env.LIVE_VERIFICATION_ENABLED === "true";
+      const publicSellOrderCreationEnabled = env.PUBLIC_SELL_ORDER_CREATION_ENABLED === "true" &&
+        liveVerificationFeatureEnabled && orderVerifyTokenConfigured;
       const publicOriginConfigured = typeof env.PUBLIC_APP_ORIGINS === "string" &&
         env.PUBLIC_APP_ORIGINS.split(",").map((item) => item.trim()).includes("https://elsglobal.my.id");
       const turnstileSecretConfigured = turnstileSecretPresent && env.TURNSTILE_SECRET_KEY.length >= 20;
@@ -907,7 +916,8 @@ const worker = {
         order_creation_schema_ready: orderCreationSchemaReady,
         quote_order_creation_enabled: orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_app_origin_configured: publicOriginConfigured,
-        public_order_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
+        public_sell_order_creation_enabled: publicSellOrderCreationEnabled,
+        public_order_gateway_ready: publicSellOrderCreationEnabled && publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderVerifyTokenConfigured && liveVerificationFeatureEnabled,
         live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured, payout_enabled: false,
         note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Transaction signing and USDT payouts remain disabled."
