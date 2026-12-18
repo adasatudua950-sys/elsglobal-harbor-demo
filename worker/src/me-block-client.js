@@ -1,11 +1,11 @@
-const ALLOWED_ME_REST_HOSTS = new Set(["hub-api.me-network.me"]);
 const ME_BLOCK_TIMEOUT_MS = 10_000;
 const HEIGHT = /^[1-9][0-9]*$/;
 
-function validateRestUrl(restUrl) {
+function validateRestUrl(restUrl, allowedRestHost) {
   let url;
   try { url = new URL(restUrl); } catch { throw new TypeError("ME_MAINNET_REST_URL_INVALID"); }
-  if (url.protocol !== "https:" || !ALLOWED_ME_REST_HOSTS.has(url.hostname.toLowerCase()) ||
+  if (url.protocol !== "https:" || typeof allowedRestHost !== "string" ||
+      !/^[a-z0-9.-]+$/i.test(allowedRestHost) || url.hostname.toLowerCase() !== allowedRestHost.toLowerCase() ||
       url.username || url.password || url.port || url.search || url.hash) {
     throw new TypeError("ME_MAINNET_REST_URL_NOT_APPROVED");
   }
@@ -35,16 +35,16 @@ async function requestBlock(baseUrl, path, fetchImpl) {
 }
 
 /** Fetch the latest canonical ME Hub Mainnet block using the supported Cosmos REST route. */
-export async function fetchLatestMeHubBlock({ restUrl, fetchImpl = fetch }) {
-  const baseUrl = validateRestUrl(restUrl);
+export async function fetchLatestMeHubBlock({ restUrl, allowedRestHost, fetchImpl = fetch }) {
+  const baseUrl = validateRestUrl(restUrl, allowedRestHost);
   return requestBlock(baseUrl, "/cosmos/base/tendermint/v1beta1/blocks/latest", fetchImpl);
 }
 
 /** Fetch one exact block height; reject an endpoint response for a different height. */
-export async function fetchMeHubBlock({ restUrl, height, fetchImpl = fetch }) {
+export async function fetchMeHubBlock({ restUrl, allowedRestHost, height, fetchImpl = fetch }) {
   const requestedHeight = String(height ?? "");
   if (!HEIGHT.test(requestedHeight)) throw new TypeError("ME_BLOCK_REQUEST_HEIGHT_INVALID");
-  const baseUrl = validateRestUrl(restUrl);
+  const baseUrl = validateRestUrl(restUrl, allowedRestHost);
   const payload = await requestBlock(
     baseUrl,
     `/cosmos/base/tendermint/v1beta1/blocks/${encodeURIComponent(requestedHeight)}`,
