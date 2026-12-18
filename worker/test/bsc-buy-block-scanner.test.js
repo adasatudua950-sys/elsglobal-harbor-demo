@@ -71,7 +71,7 @@ function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPayme
   };
 }
 
-function rpcFetch({ chainId = "0x38", logs = null } = {}) {
+function rpcFetch({ chainId = "0x38", logs = null, receiptBlockHash = null } = {}) {
   const calls = [];
   const fetchImpl = async (_url, init) => {
     const request = JSON.parse(init.body);
@@ -90,7 +90,7 @@ function rpcFetch({ chainId = "0x38", logs = null } = {}) {
       removed: false
     }];
     else if (request.method === "eth_getTransactionReceipt") result = {
-      transactionHash: TX, blockHash, blockNumber: "0x80", status: "0x1",
+      transactionHash: TX, blockHash: receiptBlockHash || blockHash, blockNumber: "0x80", status: "0x1",
       logs: [{
         address: TOKEN,
         topics: [TRANSFER, topic(SENDER), topic(TREASURY)],
@@ -98,7 +98,7 @@ function rpcFetch({ chainId = "0x38", logs = null } = {}) {
       }]
     };
     else if (request.method === "eth_getTransactionByHash") result = {
-      hash: TX, blockHash, blockNumber: "0x80", from: SENDER, to: TOKEN
+      hash: TX, blockHash: receiptBlockHash || blockHash, blockNumber: "0x80", from: SENDER, to: TOKEN
     };
     else if (request.method === "eth_getBlockByNumber") result = {
       hash: blockHash, number: "0x80"
@@ -125,6 +125,17 @@ test("BSC Buy scanner detects a matching confirmed Transfer log in dry-run witho
   assert.equal(result.lastProcessedBlock, "200");
   assert.equal(db.writes.length, 0);
   assert.ok(fetchImpl.calls.some((call) => call.method === "eth_getLogs"));
+});
+
+test("BSC Buy scanner queues a receipt whose block hash differs from the observed Transfer log", async () => {
+  const db = fakeDb();
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    fetchImpl: rpcFetch({ receiptBlockHash: "0x" + "c".repeat(64) }),
+    dryRun: true
+  });
+  assert.equal(result.verifiedPayments, 0);
+  assert.equal(result.queuedForReview, 1);
 });
 
 test("BSC Buy scanner ignores provider logs outside the requested cursor window", async () => {
