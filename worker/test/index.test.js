@@ -1438,6 +1438,7 @@ test("private diagnostics reports Buy MEC and BSC scanner gates without enabling
   assert.equal(body.buy_mec_enabled, false);
   assert.equal(body.bsc_buy_block_scan_enabled, false);
   assert.equal(body.bsc_buy_scan_dry_run_enabled, false);
+  assert.equal(body.buy_mec_state, "schema_not_ready_execution_disabled");
   assert.equal(body.buy_mec_database.configured, false);
   assert.equal(body.buy_mec_database.schemaReady, false);
   assert.equal(body.bsc_buy_scanner.enabled, false);
