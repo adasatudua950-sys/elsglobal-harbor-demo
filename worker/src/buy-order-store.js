@@ -134,19 +134,28 @@ export async function verifyAndRecordBscBuyPayment(db, {
   });
   if (!verification.verified) return { verified: false, verification };
 
-  const result = await db.prepare(`
-    UPDATE mec_buy_orders
-    SET incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?, incoming_bsc_recipient = ?,
-        incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?,
-        incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
-        status = 'PEMBAYARAN_TERVERIFIKASI', updated_at = ?
-    WHERE order_id = ? AND status = 'MENUNGGU_PEMBAYARAN'
-      AND incoming_bsc_tx_hash IS NULL
-  `).bind(
-    verification.txHash, verification.sender, verification.recipient,
-    verification.amountBaseUnits, verification.blockNumber,
-    verification.confirmations, verifiedAt, verifiedAt, orderId
-  ).run();
+  let result;
+  try {
+    result = await db.prepare(`
+      UPDATE mec_buy_orders
+      SET incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?, incoming_bsc_recipient = ?,
+          incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?,
+          incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
+          status = 'PEMBAYARAN_TERVERIFIKASI', updated_at = ?
+      WHERE order_id = ? AND status = 'MENUNGGU_PEMBAYARAN'
+        AND incoming_bsc_tx_hash IS NULL
+    `).bind(
+      verification.txHash, verification.sender, verification.recipient,
+      verification.amountBaseUnits, verification.blockNumber,
+      verification.confirmations, verifiedAt, verifiedAt, orderId
+    ).run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/UNIQUE constraint failed: mec_buy_orders\\.incoming_bsc_tx_hash/i.test(message)) {
+      throw new Error("BUY_PAYMENT_TX_HASH_ALREADY_USED");
+    }
+    throw error;
+  }
 
   if (Number(result.meta?.changes ?? 0) !== 1) {
     const current = await db.prepare(
