@@ -1144,7 +1144,7 @@ test("public MEC verification gateway rejects a Turnstile token with the wrong a
   let d1Touched = false;
   const response = await fetchWorker(new Request("https://worker.example/v1/public/orders/ORD-PUBLIC-VERIFY/verify-mec", {
     method: "POST",
-    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json", "cf-connecting-ip": "203.0.113.13" },
     body: JSON.stringify({ txHash: "B".repeat(64), turnstileToken: "T".repeat(20) })
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
@@ -1268,6 +1268,7 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     ORDER_VERIFY_TOKEN: verifyToken,
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
     DB
   });
   assert.equal(response.status, 200);
