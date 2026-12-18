@@ -6,7 +6,7 @@ import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
 import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
-import { scanMeMainnetBlocks } from "./me-block-scanner.js";
+import { scanMeMainnetBlocks, initializeMeBlockScanCursor } from "./me-block-scanner.js";
 import { scanBscBuyPayments, initializeBscBuyScanCursor } from "./bsc-buy-block-scanner.js";
 import {
   createBuyMecOrderOnce,
@@ -603,6 +603,26 @@ const worker = {
         const cursor = await initializeBscBuyScanCursor(env.DB, { startBlock: input.startBlock, initializedAt: new Date().toISOString() });
         return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedBlock: cursor.last_processed_block });
       } catch { return adminJson({ error: "bsc_buy_scan_cursor_initialization_failed" }, 503); }
+    }
+    if (url.pathname === "/v1/admin/me-block-scan/initialize") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (env.ME_BLOCK_SCAN_ENABLED === "true") return adminJson({ error: "me_block_scan_must_be_disabled_for_cursor_initialization" }, 409);
+      if (!authorized(request, env.ME_BLOCK_SCAN_ADMIN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 2_048); } catch { return adminJson({ error: "invalid_json" }, 400); }
+      if (!input || Object.keys(input).length !== 1 || !/^[1-9][0-9]*$/.test(String(input.startHeight ?? ""))) {
+        return adminJson({ error: "invalid_start_height" }, 400);
+      }
+      try {
+        const cursor = await initializeMeBlockScanCursor(env.DB, {
+          startHeight: input.startHeight,
+          initializedAt: new Date().toISOString()
+        });
+        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedHeight: cursor.last_processed_height });
+      } catch {
+        return adminJson({ error: "me_block_scan_cursor_initialization_failed" }, 503);
+      }
     }
     if (url.pathname === "/v1/admin/buy-mec-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
