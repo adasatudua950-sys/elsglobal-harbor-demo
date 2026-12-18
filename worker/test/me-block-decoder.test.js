@@ -141,6 +141,7 @@ test("fetches the latest ME Hub block from the approved HTTPS REST host", async 
 test("fetches an exact block height and rejects a mismatched response height", async () => {
   const result = await fetchMeHubBlock({
     restUrl: "https://mainnet-rest.example.org/",
+    allowedRestHost: "mainnet-rest.example.org",
     height: "12345",
     fetchImpl: async url => {
       assert.equal(url, "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/blocks/12345");
