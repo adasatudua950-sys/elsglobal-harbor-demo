@@ -1113,6 +1113,9 @@ const worker = {
     }
     const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
     if (request.method === "POST" && manualPayoutMatch) {
+      // Manual payout confirmation is a live Mainnet operation: keep it locked
+      // behind the same explicit feature flag as incoming transfer verification.
+      if (env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "live_verification_disabled" }, 503);
       return handleManualPayoutConfirmation(request, env, manualPayoutMatch[1]);
     }
 
