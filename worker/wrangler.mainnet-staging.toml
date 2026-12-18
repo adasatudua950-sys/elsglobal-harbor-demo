@@ -1,7 +1,7 @@
 name = "elsglobal-mec-usdt-mainnet-staging"
 main = "src/index.js"
 compatibility_date = "2026-12-18"
-workers_dev = false
+workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
