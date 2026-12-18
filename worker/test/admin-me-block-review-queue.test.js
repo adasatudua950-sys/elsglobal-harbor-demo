@@ -59,7 +59,7 @@ test("ME review queue returns only safe review evidence with pending status by d
   assert.equal(body.items[0].reviewReason, "NO_MATCHING_ORDER");
   assert.match(sql, /FROM mec_me_block_review_queue/);
   assert.match(sql, /WHERE status = \?/);
-  assert.match(sql, /ORDER BY length\\(block_height\\) ASC, block_height ASC/);
+  assert.match(sql, /ORDER BY length\(block_height\) ASC, block_height ASC/);
   assert.deepEqual(bindings, ["PENDING", 20, 0]);
   assert.equal(JSON.stringify(body).includes("idempotency_key"), false);
   assert.equal(JSON.stringify(body).includes("private_key"), false);
