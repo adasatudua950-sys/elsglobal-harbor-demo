@@ -34,7 +34,7 @@ function makeRow(overrides = {}) {
   };
 }
 
-function fakeDb(initial = null) {
+function fakeDb(initial = null, options = {}) {
   let row = initial;
   return {
     get row() { return row; },
@@ -62,6 +62,9 @@ function fakeDb(initial = null) {
             return { meta: { changes: 1 } };
           }
           if (sql.includes("UPDATE mec_buy_orders") && sql.includes("incoming_bsc_tx_hash")) {
+            if (options.forceDuplicatePaymentTxHash) {
+              throw new Error("UNIQUE constraint failed: mec_buy_orders.incoming_bsc_tx_hash");
+            }
             if (!row || row.status !== "MENUNGGU_PEMBAYARAN" || row.incoming_bsc_tx_hash) return { meta: { changes: 0 } };
             Object.assign(row, {
               incoming_bsc_tx_hash: values[0], incoming_bsc_sender: values[1],
@@ -156,6 +159,19 @@ test("does not record an incorrect BSC payment amount", async () => {
   });
   assert.equal(result.verified, false);
   assert.equal(db.row.incoming_bsc_tx_hash, null);
+});
+
+test("classifies a BSC payment TxHash already assigned to another order as a hard conflict", async () => {
+  const db = fakeDb(makeRow(), { forceDuplicatePaymentTxHash: true });
+  await assert.rejects(
+    verifyAndRecordBscBuyPayment(db, {
+      orderId: "BUY-MEC-TEST-001", txHash, rpcUrl: "https://bsc-rpc.example",
+      fetchImpl: mockBsc()
+    }),
+    /BUY_PAYMENT_TX_HASH_ALREADY_USED/
+  );
+  assert.equal(db.row.incoming_bsc_tx_hash, null);
+  assert.equal(db.row.status, "MENUNGGU_PEMBAYARAN");
 });
 
 test("verifies a manually sent ME MEC payout before marking Buy MEC complete", async () => {
