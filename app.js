@@ -2788,7 +2788,403 @@ async function copyTokenValue(tokenText, btnEl) {
   }
 }
 
-/* Wallet provider discovery and all wallet connection handlers have been removed. */
+/* Wallet provider discovery has been removed. */
+
+async function refreshFullPage(btnEl) {
+  const savedScrollY = window.scrollY;
+  const keepMethod = activePaymentMethod;
+  const keepJalur2Net = activeJalur2Network;
+  const keepStablecoin = isStablecoinMode;
+
+  if (btnEl) btnEl.disabled = true;
+
+  try {
+    syncMecPriceByUtc();
+    await fetchLiveUsdToIdr(true);
+
+    if (keepMethod === "mepass") {
+      await scanIncomingMecNow(true);
+    } else if (keepMethod === "web3") {
+      setJalur2Network(keepJalur2Net);
+      await scanIncomingMecNow(true);
+    }
+
+    if (currentOrderContext && currentOrderContext.orderId) {
+      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId);
+      if (remote && remote.found) {
+        const isDone = isCompletedOrderStatus(remote.status, remote.token);
+        const tokenText = String(remote.token || "").trim();
+        const patched = updateOrderInHistory(currentOrderContext.orderId, {
+          orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
+          voucherToken: tokenText || currentOrderContext.voucherToken || "",
+          syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
+        });
+        if (patched) {
+          currentOrderContext = { ...currentOrderContext, ...patched };
+          showReceipt(currentOrderContext);
+        }
+      }
+    }
+
+    isStablecoinMode = keepStablecoin;
+    updateSummary();
+    renderOrderHistory();
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+    requestAnimationFrame(() => {
+      try { window.scrollTo({ top: savedScrollY, behavior: "instant" }); } catch (e) { window.scrollTo(0, savedScrollY); }
+    });
+  }
+}
+
+// Product classification and summary calculation
+function isEwalletProduct(productObj, productNameStr = "") {
+  const idVal = String(productObj?.id || "").toLowerCase();
+  const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
+  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
+    return false;
+  }
+  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
+}
+
+function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
+  if (isStablecoinMode) {
+    return {
+      selectedLabel: t("lblSelectedAsset"),
+      receivedLabel: t("lblSumNetStablecoin"),
+      receivedHero: currentLang === "en" ? "Net received without deductions" : "Terima bersih tanpa potongan"
+    };
+  }
+  if (isEwalletProduct(productObj, productNameStr)) {
+    return {
+      selectedLabel: t("lblSelectedEwallet"),
+      receivedLabel: t("lblReceivedEwallet"),
+      receivedHero: currentLang === "en" ? "Received e-wallet" : "E-wallet diterima"
+    };
+  }
+  return {
+    selectedLabel: t("lblSelectedItem"),
+    receivedLabel: t("lblReceivedItem"),
+    receivedHero: currentLang === "en" ? "Received item" : "Item diterima"
+  };
+}
+
+function updateSummary() {
+  syncDefaultProductLanguage();
+  enforceLockedInputs();
+
+  const sym = getTokenSymbol();
+  const bufferRate = getBufferRate();
+  const mecUsd = getMecUsdPrice();
+  lastRenderedMecUsd = mecUsd;
+  const { rate: usdIdr, source } = getActiveUsdIdr();
+  const mecIdrRate = mecUsd * usdIdr;
+  const locale = getDateLocale();
+  const formattedToday = new Date().toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+
+  const safeSetText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const safeSetVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+
+  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+  safeSetText("sumMecDate", formattedToday);
+  safeSetText("mecDailyDateLabel", formattedToday);
+  safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
+  safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
+  const statusKurs = String(source || "").toLowerCase().includes("live")
+    ? (currentLang === "en" ? "Live" : "Real-Time")
+    : (currentLang === "en" ? "Fallback" : "Cadangan");
+  safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
+  safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
+  const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
+  const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
+  const mobilePriceIdr = document.getElementById("mobileMecPriceIdr");
+  const mobilePriceNote = document.getElementById("mobileMecPriceNote");
+  if (mobilePriceHeading) {
+    mobilePriceHeading.textContent = currentLang === "en" ? "MEC Reference Price" : "Harga Acuan MEC";
+  }
+  if (mobilePriceUsd) mobilePriceUsd.textContent = `USD ${mecUsd.toFixed(2)} / MEC`;
+  if (mobilePriceIdr) mobilePriceIdr.textContent = `${formatIdr(mecIdrRate)} / MEC`;
+  if (mobilePriceNote) {
+    mobilePriceNote.textContent = currentLang === "en"
+      ? "USD uses the current ElsGlobal MEC reference price; IDR is calculated from the current USD–IDR rate."
+      : "USD mengikuti harga acuan MEC ElsGlobal; nilai rupiah dihitung dari kurs USD–IDR terkini.";
+  }
+
+  const toggleRow = (id, show) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden-ui", !show);
+  };
+
+  const dynCat = getDynamicCategoryLabels(isStablecoinMode ? null : selectedProduct);
+  const isDefaultSampleItem = !isStablecoinMode && isDefaultDemoProductName(selectedProduct?.name);
+  const summaryBoxEl = document.getElementById("checkoutSummary");
+  if (summaryBoxEl) summaryBoxEl.classList.toggle("hidden-ui", isDefaultSampleItem);
+  const heroCardEl = document.getElementById("summaryHeroCard");
+  if (heroCardEl) heroCardEl.classList.toggle("hidden-ui", isDefaultSampleItem);
+  const itemSelectedLabel = isDefaultSampleItem
+    ? t("lblSelectedItem")
+    : dynCat.selectedLabel;
+  const itemReceivedLabel = isDefaultSampleItem
+    ? t("lblReceivedItem")
+    : dynCat.receivedLabel;
+  const itemReceivedHero = isDefaultSampleItem
+    ? (currentLang === "en" ? "Received item" : "Item diterima")
+    : dynCat.receivedHero;
+  safeSetText("flowStep3Text", itemReceivedHero);
+  safeSetText("heroReceivedLabel", itemReceivedHero);
+  safeSetText("lblSumProduct", itemSelectedLabel);
+
+  let finalMecToSend = "0";
+
+  if (isStablecoinMode) {
+    const isBuy = selectedStablecoinDirection === "buy";
+    const netName = enforceActiveSwapNetwork();
+    const mecInputEl = document.getElementById("swapMecAmountInput");
+    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
+    const buyInputEl = document.getElementById("buyUsdtAmountInput");
+    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 1;
+    if (!isBuy) syncMecPresetButtons(rawMecVal);
+    updateStablecoinDestHint();
+
+    const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
+    const buyGross = Math.max(0, Number(rawUsdtVal) || 0);
+    const buyFee = buyGross * FIXED_STABLECOIN_MARGIN_RATE;
+    const buyNet = Math.max(0, buyGross - buyFee);
+    const buyMec = mecUsd > 0 ? buyNet / mecUsd : 0;
+    const receiveAmount = isBuy ? buyMec.toFixed(4) : sellCalc.netStablecoin;
+    const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
+    const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
+
+    toggleRow("rowSumPriceIdr", false);
+    toggleRow("rowSumUsdIdr", false);
+    toggleRow("rowSumMecIdr", false);
+    toggleRow("rowSumSwapNetwork", true);
+    toggleRow("rowSumToken", true);
+    toggleRow("rowSumNetworkFee", false);
+    toggleRow("rowSumTotalMec", false);
+    toggleRow("rowSumNetStablecoin", true);
+
+    safeSetText("sumProduct", isBuy ? `Beli MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
+    safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
+    safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
+    safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
+    safeSetText("sumSwapNetwork", isBuy ? `${selectedStablecoinAsset} BEP-20 (BSC) → MEC ME Network` : (netName === "BEP-20 (BSC)" ? t("swapOptBep20") : netName));
+    safeSetText("lblSumToken", isBuy ? (currentLang === "en" ? `${selectedStablecoinAsset} to pay:` : `${selectedStablecoinAsset} dibayarkan:`) : (currentLang === "en" ? "MEC to pay:" : "MEC yang dikirim:"));
+    safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} ${selectedStablecoinAsset}` : `${sellCalc.mecQty} ${sym}`);
+    safeSetText("sumNetworkFee", `${sellCalc.networkFeeMec} ${sym}`);
+    safeSetText("sumTotalMec", `${sellCalc.mecQty} ${sym}`);
+    safeSetText("lblSumNetStablecoin", isBuy ? (currentLang === "en" ? "MEC received:" : "MEC diterima:") : (currentLang === "en" ? "Stablecoin received:" : "Stablecoin diterima:"));
+    safeSetText("sumNetStablecoin", `${receiveAmount} ${receiveAsset}`);
+
+    const destAddrVal = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
+    safeSetText("heroTargetValue", destAddrVal ? shortenMiddle(destAddrVal, 10, 6) : "-");
+    safeSetText("heroReceivedValue", `${receiveAmount} ${receiveAsset}`);
+    safeSetText("heroSendValue", isBuy ? `${payAmount} ${selectedStablecoinAsset}` : `${payAmount} ${sym}`);
+
+    const previewEl = document.getElementById("swapNetReceivePreview");
+    if (previewEl) previewEl.textContent = `${t("swapReceivePrefix")}: ${receiveAmount} ${receiveAsset}`;
+    finalMecToSend = isBuy ? "0" : sellCalc.mecQty;
+  }else {
+    toggleRow("rowSumSwapNetwork", false);
+    toggleRow("rowSumPriceIdr", true);
+    toggleRow("rowSumUsdIdr", true);
+    toggleRow("rowSumMecIdr", true);
+    toggleRow("rowSumToken", true);
+    toggleRow("rowSumNetworkFee", false);
+    toggleRow("rowSumTotalMec", false);
+    toggleRow("rowSumNetStablecoin", false);
+
+    const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
+    safeSetText("sumProduct", selectedProduct.name);
+    safeSetText("sumDisplayPriceIdr", formatIdr(calc.displayPriceIdr));
+    safeSetText("sumToken", `${calc.mecAmount} ${sym}`);
+
+    const rawTarget = (document.getElementById("customerId")?.value || "").trim();
+    safeSetText("heroTargetValue", rawTarget ? shortenMiddle(rawTarget, 12, 6) : "-");
+    safeSetText("heroReceivedValue", selectedProduct.name);
+    safeSetText("heroSendValue", `${calc.mecAmount} ${sym}`);
+
+    finalMecToSend = calc.mecAmount;
+  }
+
+  currentExpectedMecAmount = Number(finalMecToSend) || 0;
+  safeSetText(
+    "qrAmountLabel",
+    isDefaultSampleItem
+      ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
+      : (isStablecoinMode && selectedStablecoinDirection === "buy"
+          ? `${(Number(document.getElementById("buyUsdtAmountInput")?.value) || 0).toFixed(4)} ${selectedStablecoinAsset}`
+          : `${finalMecToSend} ${sym}`)
+  );
+
+  // Exchange manual menampilkan alamat pembayaran sesuai arah transaksi.
+  const addr = isStablecoinMode
+    ? (selectedStablecoinDirection === "buy" ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS)
+    : getMerchantAddress();
+  safeSetText("merchantAddrDisplay", addr);
+  updateMerchantQrImage(addr);
+  renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked || txHashState.raw));
+}
+
+function updateMerchantQrImage(address) {
+  const qrImg = document.getElementById("merchantQrImg");
+  if (!qrImg) return;
+  const cleanAddr = encodeURIComponent(String(address || "").trim());
+  const targetSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&ecc=M&data=${cleanAddr}`;
+  if (qrImg.dataset.currentSrc !== targetSrc) {
+    qrImg.dataset.currentSrc = targetSrc;
+    qrImg.src = targetSrc;
+  }
+  qrImg.onerror = function() {
+    this.onerror = null;
+    this.src = `https://quickchart.io/qr?text=${cleanAddr}&size=220&margin=1`;
+  };
+}
+
+// Exchange rate multi-API fetcher with daily cache and fallback
+function formatSyncStatusText(rate, source, updatedAtMs) {
+  const timeStr = updatedAtMs
+    ? new Date(updatedAtMs).toLocaleTimeString(getDateLocale(), {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      })
+    : "--:--:--";
+  return `${t("rateSyncAutoPrefix")} • ${source}: ${formatIdr(rate)} • ${timeStr}`;
+}
+
+function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCache = false) {
+  const numericRate = Number(rate);
+  if (!Number.isFinite(numericRate) || numericRate < 10000 || numericRate > 25000) {
+    return false;
+  }
+  liveUsdIdr = Math.round(numericRate);
+  usdIdrSourceLabel = sourceLabel;
+  usdIdrLastUpdatedAt = updatedAtMs;
+  usdIdrDateKey = getLocalDateKey(new Date(updatedAtMs));
+
+  const syncEl = document.getElementById("rateLastSyncText");
+  if (syncEl) {
+    syncEl.textContent = formatSyncStatusText(liveUsdIdr, sourceLabel, updatedAtMs);
+  }
+
+  if (persistCache) {
+    safeStorageSet(window.localStorage, CACHE_KEY, JSON.stringify({
+      rate: liveUsdIdr,
+      source: sourceLabel,
+      updatedAt: updatedAtMs,
+      dateKey: usdIdrDateKey
+    }));
+  }
+
+  updateSummary();
+  return true;
+}
+
+function loadCachedUsdIdr() {
+  try {
+    const raw = safeStorageGet(window.localStorage, CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.rate !== "number" || !parsed.updatedAt) return false;
+    const age = Date.now() - Number(parsed.updatedAt);
+    const todayKey = getLocalDateKey();
+    const isSameDay = parsed.dateKey === todayKey;
+
+    if (isSameDay && age >= 0 && age < CACHE_TTL_MS) {
+      return setUsdIdrState(parsed.rate, parsed.source || t("sourceLive"), Number(parsed.updatedAt), false);
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function fetchWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLiveUsdToIdr(forceRefresh = false) {
+  if (isFetchingUsdIdr) return;
+  const todayKey = getLocalDateKey();
+
+  if (!forceRefresh && liveUsdIdr && usdIdrDateKey === todayKey && usdIdrLastUpdatedAt && (Date.now() - usdIdrLastUpdatedAt) < CACHE_TTL_MS) {
+    updateSummary();
+    return;
+  }
+
+  isFetchingUsdIdr = true;
+  const syncEl = document.getElementById("rateLastSyncText");
+  if (!liveUsdIdr && syncEl) {
+    syncEl.textContent = t("rateSyncChecking");
+  }
+
+  const providers = [
+    {
+      name: "Frankfurter",
+      fn: async () => {
+        const d = await fetchWithTimeout("https://api.frankfurter.app/latest?from=USD&to=IDR");
+        return d?.rates?.IDR;
+      }
+    },
+    {
+      name: "OpenER-API",
+      fn: async () => {
+        const d = await fetchWithTimeout("https://open.er-api.com/v6/latest/USD");
+        return d?.rates?.IDR;
+      }
+    },
+    {
+      name: "Fawaz-CDN",
+      fn: async () => {
+        const d = await fetchWithTimeout("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
+        return d?.usd?.idr;
+      }
+    }
+  ];
+
+  let updated = false;
+  for (const p of providers) {
+    try {
+      const val = await p.fn();
+      if (setUsdIdrState(val, `${p.name} (${t("sourceLive")})`, Date.now(), true)) {
+        updated = true;
+        break;
+      }
+    } catch (err) {}
+  }
+
+  if (!updated && !liveUsdIdr) {
+    const hadCache = loadCachedUsdIdr();
+    if (!hadCache) {
+      setUsdIdrState(FALLBACK_USD_IDR, t("sourceFallback"), Date.now(), false);
+    }
+  }
+
+  isFetchingUsdIdr = false;
+}
+
+function shortenMiddle(str, startChars = 12, endChars = 8) {
+  const clean = String(str || "").trim();
+  if (!clean || clean.length <= startChars + endChars + 3) return clean;
+  return `${clean.slice(0, startChars)}...${clean.slice(-endChars)}`;
+}
 
 // Order history and receipt rendering
 function isCompletedOrderStatus(statusVal, tokenVal) {
