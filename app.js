@@ -1182,6 +1182,75 @@ function clearCatalogSelectionState() {
   }
 }
 
+const MEC_RECIPIENT_STORAGE_KEYS = {
+  sell: "elsglobal_mec_recipient_bep20_v1",
+  buy: "elsglobal_mec_recipient_me_v1"
+};
+
+function getMecRecipientStorageKey() {
+  return selectedStablecoinDirection === "buy"
+    ? MEC_RECIPIENT_STORAGE_KEYS.buy
+    : MEC_RECIPIENT_STORAGE_KEYS.sell;
+}
+
+function syncSavedMecRecipientAddress() {
+  const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
+  if (!input) return;
+  const saved = safeStorageGet(window.localStorage, getMecRecipientStorageKey()) || "";
+  const network = selectedStablecoinDirection === "buy" ? "ME Network (MEC)" : "BEP-20 (BSC)";
+  const validSaved = saved && isValidSwapDestinationAddress(saved, network);
+  input.value = validSaved ? saved : "";
+  input.readOnly = Boolean(validSaved);
+  input.dataset.autofilled = validSaved ? "1" : "0";
+  if (button) {
+    button.textContent = validSaved
+      ? (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan")
+      : (currentLang === "en" ? "Save this address" : "Simpan alamat ini");
+    button.setAttribute("aria-pressed", validSaved ? "true" : "false");
+  }
+  updateStablecoinDestHint();
+}
+
+function toggleSaveMecRecipientAddress() {
+  const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
+  if (!input) return;
+
+  if (input.readOnly) {
+    input.readOnly = false;
+    input.dataset.autofilled = "0";
+    if (button) {
+      button.textContent = currentLang === "en" ? "Save this address" : "Simpan alamat ini";
+      button.setAttribute("aria-pressed", "false");
+    }
+    input.focus();
+    return;
+  }
+
+  const value = input.value.trim();
+  const network = selectedStablecoinDirection === "buy" ? "ME Network (MEC)" : "BEP-20 (BSC)";
+  if (!isValidSwapDestinationAddress(value, network)) {
+    showElsAlert(
+      currentLang === "en" ? "Invalid recipient address" : "Alamat penerima tidak valid",
+      currentLang === "en"
+        ? "Please enter a valid address for the selected network before saving."
+        : "Masukkan alamat yang valid sesuai jaringan yang dipilih sebelum menyimpannya.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
+
+  safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
+  input.readOnly = true;
+  input.dataset.autofilled = "1";
+  if (button) {
+    button.textContent = currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan";
+    button.setAttribute("aria-pressed", "true");
+  }
+  updateStablecoinDestHint();
+}
+
 function setExchangeDirection(direction) {
   selectedStablecoinDirection = direction === "buy" ? "buy" : "sell";
   if (selectedStablecoinDirection === "buy") {
@@ -1193,6 +1262,7 @@ function setExchangeDirection(direction) {
     if (netInput) netInput.value = "BEP-20 (BSC)";
   }
   syncCustomWalletNetUi();
+  syncSavedMecRecipientAddress();
   updateManualExchangeUi();
   updateSummary();
 }
@@ -4396,6 +4466,7 @@ if (buyUsdtDefaultInput) {
 }
 applyLanguageUi();
 enforceActiveSwapNetwork();
+syncSavedMecRecipientAddress();
 setPaymentMethod("mepass");
 const hasCatalogCheckout = applyUrlCatalogParams();
 if (hasCatalogCheckout) {
