@@ -1,4 +1,5 @@
 import { verifyAndRecordBscBuyPayment } from "./buy-order-store.js";
+import { verifyBep20IncomingReceipt } from "./bsc-incoming-receipt-verifier.js";
 
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const TREASURY = "0x29a6463b7b5c2865568714efa0ab394cce49c3f4".toLowerCase();
@@ -132,10 +133,12 @@ export async function scanBscBuyPayments({
       const sender = topicAddress(log.topics[1]);
       const recipient = topicAddress(log.topics[2]);
       if (!sender || recipient !== TREASURY || !/^0x[0-9a-fA-F]{64}$/.test(log.data || "")) continue;
+      const logBlock = BigInt(log.blockNumber);
+      if (logBlock <= start || logBlock > stop) continue;
       const item = {
         txHash: log.transactionHash.toLowerCase(), tokenContract, tokenSymbol,
         sender, recipient, amountBaseUnits: BigInt(log.data).toString(),
-        blockNumber: BigInt(log.blockNumber).toString()
+        blockNumber: logBlock.toString()
       };
       const existing = logsByHash.get(item.txHash) || [];
       existing.push(item);
@@ -153,7 +156,8 @@ export async function scanBscBuyPayments({
       continue;
     }
     const match = await db.prepare(`
-      SELECT order_id, expected_stablecoin_base_units
+      SELECT order_id, expected_stablecoin_base_units, expected_bsc_sender_address,
+             expected_bsc_recipient_address, stablecoin_contract_address
       FROM mec_buy_orders
       WHERE lower(expected_bsc_sender_address) = ?
         AND lower(stablecoin_contract_address) = ?
@@ -173,7 +177,21 @@ export async function scanBscBuyPayments({
       continue;
     }
     if (dryRun) {
-      verifiedPayments++;
+      const verification = await verifyBep20IncomingReceipt({
+        rpcUrl,
+        txHash,
+        tokenAddress: orders[0].stablecoin_contract_address,
+        expectedSender: orders[0].expected_bsc_sender_address,
+        treasuryAddress: orders[0].expected_bsc_recipient_address,
+        expectedAmountBaseUnits: orders[0].expected_stablecoin_base_units,
+        minConfirmations,
+        fetchImpl
+      });
+      if (verification.verified) verifiedPayments++;
+      else {
+        await queueReview(db, item, verification.reason || "PAYMENT_NOT_VERIFIED", now(), true);
+        queuedForReview++;
+      }
       continue;
     }
     const result = await verifyAndRecordBscBuyPayment(db, {
