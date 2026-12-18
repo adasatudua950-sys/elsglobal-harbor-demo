@@ -35,7 +35,7 @@ function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPayme
             first: async () => sql.includes("mec_bsc_buy_scan_cursor")
               ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
               : sql.includes("lower(incoming_bsc_tx_hash)")
-              ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber } : null)
+              ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber, incoming_bsc_block_hash: priorPaymentBlockHash } : null)
             : sql.includes("FROM mec_buy_orders")
                 ? {
                     order_id: "BUY-MEC-ORDER-01",
