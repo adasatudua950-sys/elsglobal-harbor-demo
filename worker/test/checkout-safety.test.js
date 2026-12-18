@@ -23,6 +23,6 @@ test("Worker does not contain transaction signing or raw transaction broadcast m
 test("outgoing payout confirmation verifies an already-broadcast transaction hash", async () => {
   const payout = await readFile(payoutUrl, "utf8");
   assert.match(payout, /txHash/);
-  assert.match(payout, /verifyBscPayoutReceipt/);
+  assert.match(payout, /verifyBep20PayoutReceipt/);
   assert.doesNotMatch(payout, /eth_sendRawTransaction|wallet\.sendTransaction/i);
 });
