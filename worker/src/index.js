@@ -5,6 +5,7 @@ import { consumePublicRateLimit } from "./public-rate-limit.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
 import { handleAdminPayoutQueue } from "./admin-payout-queue.js";
+import { handleAdminMeBlockReviewQueue } from "./admin-me-block-review-queue.js";
 import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
@@ -1205,6 +1206,9 @@ const worker = {
     }
     if (request.method === "GET" && url.pathname === "/v1/admin/payout-queue") {
       return handleAdminPayoutQueue(request, env);
+    }
+    if (request.method === "GET" && url.pathname === "/v1/admin/me-block-review-queue") {
+      return handleAdminMeBlockReviewQueue(request, env);
     }
     const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
     if (request.method === "POST" && manualPayoutMatch) {
