@@ -161,7 +161,8 @@ export async function scanBscBuyPayments({
     // immutable payment evidence; mismatches remain quarantined for review.
     const priorPayment = await db.prepare(`
       SELECT order_id, stablecoin_contract_address, incoming_bsc_sender,
-             incoming_bsc_recipient, incoming_bsc_amount_base_units
+             incoming_bsc_recipient, incoming_bsc_amount_base_units,
+             incoming_bsc_block_number
       FROM mec_buy_orders
       WHERE lower(incoming_bsc_tx_hash) = ?
       LIMIT 1
@@ -171,11 +172,17 @@ export async function scanBscBuyPayments({
         String(priorPayment.stablecoin_contract_address).toLowerCase() === item.tokenContract &&
         String(priorPayment.incoming_bsc_sender).toLowerCase() === item.sender &&
         String(priorPayment.incoming_bsc_recipient).toLowerCase() === item.recipient &&
-        String(priorPayment.incoming_bsc_amount_base_units) === item.amountBaseUnits;
+        String(priorPayment.incoming_bsc_amount_base_units) === item.amountBaseUnits &&
+        String(priorPayment.incoming_bsc_block_number) === item.blockNumber;
       if (exactReplay) {
         verifiedPayments++;
       } else {
-        await queueReview(db, item, "PAYMENT_TX_HASH_ALREADY_USED", now(), dryRun);
+        const blockMatches = String(priorPayment.incoming_bsc_block_number) === item.blockNumber;
+        await queueReview(
+          db, item,
+          blockMatches ? "PAYMENT_TX_HASH_ALREADY_USED" : "PAYMENT_BLOCK_NUMBER_MISMATCH",
+          now(), dryRun
+        );
         queuedForReview++;
       }
       continue;
