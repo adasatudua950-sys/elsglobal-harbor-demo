@@ -160,7 +160,7 @@ async function handlePublicGateway(request, env, url) {
     if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
     let rateLimit;
     try {
-      rateLimit = await consumePublicRateLimit(env.DB, request, "buy_status");
+      rateLimit = await consumePublicRateLimit(env.DB, request, "buy_status", env.ORDER_VERIFY_TOKEN);
     } catch {
       return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
     }
@@ -223,7 +223,7 @@ async function handlePublicGateway(request, env, url) {
   const rateRoute = isCreateSell ? "create_sell" : isCreateBuy ? "create_buy" : isVerifyBuy ? "verify_buy" : "verify_sell";
   let rateLimit;
   try {
-    rateLimit = await consumePublicRateLimit(env.DB, request, rateRoute);
+    rateLimit = await consumePublicRateLimit(env.DB, request, rateRoute, env.TURNSTILE_SECRET_KEY);
   } catch {
     return publicJson({ error: "public_rate_limit_unavailable" }, 503, origin);
   }
