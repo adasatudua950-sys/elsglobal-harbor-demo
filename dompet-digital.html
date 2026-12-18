@@ -21,12 +21,12 @@
         var token = "eyJhcHAiOiI5MzEyOSIsImF1dGgiOiIyMDIyMDExNyIsInNpZ24iOiJDbklZZHVXY2xOTVdSS0ZwdkdBaUF3PT0ifQ==";
         var data_page = 50;
 
-        // Biaya Admin untuk E-Wallet Bebas Nominal & Parameter MEC/Kurs/Buffer 6%
+        // Biaya Admin untuk E-Wallet Bebas Nominal & Parameter MEC/Kurs/Buffer 8%
         const BIAYA_ADMIN_BEBAS = 1000;
         const MINIMAL_NOMINAL_BEBAS = 10000;
         const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
         const FALLBACK_USD_IDR = 18292;
-        const FIXED_BUFFER_RATE = 0.06;
+        const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
         const CACHE_KEY_EWALLET_RATE = "elsglobal_usd_idr_cache_v4";
@@ -596,7 +596,7 @@
         let currentKategoriNama = "";
         let isFilterOpen = true;
 
-        // Perhitungan harga MEC harian, kurs saat itu & buffer 6% (tanpa menampilkan baris kurs/harga MEC terpisah)
+        // Perhitungan harga MEC harian, kurs saat itu & buffer 8% (tanpa menampilkan baris kurs/harga MEC terpisah)
         let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
 
         function muatKursDariCacheEwallet() {
