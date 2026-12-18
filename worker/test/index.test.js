@@ -1300,8 +1300,10 @@ test("authorized ME block scan cursor initialization persists an explicit positi
   const calls = [];
   const DB = {
     prepare(sql) {
+      calls.push({ sql, values: [] });
+      const current = calls[calls.length - 1];
       return {
-        bind(...values) { calls.push({ sql, values }); return this; },
+        bind(...values) { current.values = values; return this; },
         async run() { return { meta: { changes: 1 } }; },
         async first() { return { chain_id: "me-chain", last_processed_height: "123456", updated_at: "2026-12-18T00:00:00.000Z" }; }
       };
