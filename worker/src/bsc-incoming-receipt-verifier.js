@@ -147,6 +147,7 @@ export async function verifyBep20IncomingReceipt({
     reason: "PAYMENT_CONFIRMED",
     txHash: normalize(txHash),
     blockNumber: blockNumber.toString(),
+    blockHash: normalize(receipt.blockHash),
     confirmations: confirmations.toString(),
     sender,
     tokenAddress: normalize(tokenAddress),
