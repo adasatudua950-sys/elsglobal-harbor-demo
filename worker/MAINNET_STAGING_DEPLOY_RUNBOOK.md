@@ -58,6 +58,8 @@ The public `POST /v1/public/orders` gateway now enforces the existing customer m
 
 ## Remaining customer checkout prerequisites
 
+The staging configuration also sets `PUBLIC_SELL_ORDER_CREATION_ENABLED=false`. The public `POST /v1/public/orders` route fails closed with `sell_order_creation_disabled` before Turnstile or D1 unless that explicit flag, `LIVE_VERIFICATION_ENABLED=true`, and a valid `ORDER_VERIFY_TOKEN` are all present. This is intentionally stricter than internal quote creation. The readiness diagnostic reports `public_sell_order_creation_enabled` separately from `quote_order_creation_enabled`.
+
 The feature branch does not contain a configured public Turnstile site key (a repository search found no `TURNSTILE_SITE_KEY`). Do not invent or expose a site key or the secret. The Worker also intentionally returns `depositAddress: null` and `verificationEnabled: false` while live verification is disabled. Therefore, a frontend create-order button must remain unavailable until:
 - The correct Turnstile public site key for `elsglobal.my.id` is provided and configured in the website.
 - The Worker staging secret and Siteverify hostname/action checks are verified.
