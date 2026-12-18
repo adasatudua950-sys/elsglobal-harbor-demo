@@ -38,7 +38,7 @@ The Worker checks the one-time token with Cloudflare, and checks both the return
 
 JSON fields:
 - `idempotencyKey`: unique checkout-session key (12–128 characters).
-- `requestedMecBaseUnits`: requested MEC amount in 6-decimal base units, as a positive integer string.
+- `requestedMecBaseUnits`: requested MEC amount in 8-decimal base units, as a positive integer string (1 MEC = 100000000 base units).
 - `payoutRecipientAddress`: customer's BEP-20 USDT destination address.
 - `expectedMeSenderAddress`: customer's ME Mainnet sender address.
 - `turnstileToken`: fresh token from the Turnstile widget using action `create_order`.
