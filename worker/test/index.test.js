@@ -1232,6 +1232,9 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
   let queriedId = null;
   const DB = {
     prepare(sql) {
+      if (sql.includes("INSERT INTO public_rate_limits")) {
+        return { bind() { return { first: async () => ({ request_count: 1 }) }; } };
+      }
       assert.match(sql, /SELECT order_id, status, incoming_bsc_tx_hash/);
       return { bind(id) {
         queriedId = id;
@@ -1247,7 +1250,7 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
     }
   };
   const response = await worker.fetch(new Request("https://worker.example/v1/public/buy-orders/" + orderId + "/status", {
-    method: "GET", headers: { origin: "https://elsglobal.my.id" }
+    method: "GET", headers: { origin: "https://elsglobal.my.id", "cf-connecting-ip": "203.0.113.10" }
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     ORDER_VERIFY_TOKEN: verifyToken,
