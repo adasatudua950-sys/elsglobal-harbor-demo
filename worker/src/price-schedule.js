@@ -27,14 +27,22 @@ export function parseUsdCents(value) {
   const [whole, fraction] = value.split(".");
   return validCents(Number(whole) * 100 + Number(fraction));
 }
+const MAX_DAILY_HISTORY_ROWS_PER_BATCH = 50;
+const MAX_DAILY_PRICE_BATCHES_PER_REQUEST = 5;
+
 export function calculateDailyPriceRollForward(settings, now = new Date()) {
   const priceCents = validCents(Number(settings?.price_cents));
   const nextChange = validDate(settings?.next_change_at, "next_change_at");
   const current = validDate(now, "now");
   if (current.getTime() < nextChange.getTime()) {
-    return { changed: false, priceCents, nextChangeAt: nextChange.toISOString(), increments: [] };
+    return {
+      changed: false, priceCents, nextChangeAt: nextChange.toISOString(),
+      increments: [], catchUpPending: false, remainingSteps: 0
+    };
   }
-  const steps = Math.floor((current.getTime() - nextChange.getTime()) / DAY_MS) + 1;
+
+  const stepsDue = Math.floor((current.getTime() - nextChange.getTime()) / DAY_MS) + 1;
+  const steps = Math.min(stepsDue, MAX_DAILY_HISTORY_ROWS_PER_BATCH);
   const newPrice = validCents(priceCents + steps);
   const increments = Array.from({ length: steps }, (_, index) => ({
     priceCents: priceCents + index + 1,
@@ -45,7 +53,9 @@ export function calculateDailyPriceRollForward(settings, now = new Date()) {
     changed: true,
     priceCents: newPrice,
     nextChangeAt: new Date(nextChange.getTime() + steps * DAY_MS).toISOString(),
-    increments
+    increments,
+    catchUpPending: steps < stepsDue,
+    remainingSteps: stepsDue - steps
   };
 }
 export function calculateManualPriceChange(priceCentsInput, now = new Date()) {
@@ -60,11 +70,11 @@ export function calculateManualPriceChange(priceCentsInput, now = new Date()) {
   };
 }
 
-/** Read and atomically roll forward due daily increases. CAS plus D1 batch prevents double increments. */
+/** Read and atomically roll forward due daily increases in bounded D1 batches. */
 export async function getCurrentPrice(db, now = new Date()) {
   requireDb(db);
   const current = validDate(now, "now");
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let batchNumber = 0; batchNumber < MAX_DAILY_PRICE_BATCHES_PER_REQUEST; batchNumber++) {
     const settings = await db.prepare("SELECT id, price_cents, next_change_at, version FROM mec_usdt_price_settings WHERE id = 1").first();
     if (!settings) throw new Error("MEC_USDT_PRICE_NOT_INITIALIZED");
     const plan = calculateDailyPriceRollForward(settings, current);
@@ -72,7 +82,9 @@ export async function getCurrentPrice(db, now = new Date()) {
       priceCents: plan.priceCents,
       priceUsd: formatUsdCents(plan.priceCents),
       nextChangeAt: plan.nextChangeAt,
-      version: Number(settings.version)
+      version: Number(settings.version),
+      catchUpPending: false,
+      remainingDailyIncrements: 0
     };
 
     const oldVersion = Number(settings.version);
@@ -100,19 +112,36 @@ export async function getCurrentPrice(db, now = new Date()) {
     try {
       const results = await db.batch(statements);
       if (Number(results[0]?.meta?.changes ?? 0) === 1) {
-        return {
-          priceCents: plan.priceCents,
-          priceUsd: formatUsdCents(plan.priceCents),
-          nextChangeAt: plan.nextChangeAt,
-          version: newVersion
-        };
+        // Re-read after each successful batch. This completes up to five
+        // batches per request without constructing an unbounded SQL batch.
+        if (!plan.catchUpPending) {
+          return {
+            priceCents: plan.priceCents,
+            priceUsd: formatUsdCents(plan.priceCents),
+            nextChangeAt: plan.nextChangeAt,
+            version: newVersion,
+            catchUpPending: false,
+            remainingDailyIncrements: 0
+          };
+        }
       }
     } catch (error) {
       // Another request may have won the same compare-and-swap; re-read and retry.
-      if (attempt === 4) throw error;
+      if (batchNumber === MAX_DAILY_PRICE_BATCHES_PER_REQUEST - 1) throw error;
     }
   }
-  throw new Error("MEC_USDT_PRICE_UPDATE_CONTENTION");
+
+  const latest = await db.prepare("SELECT price_cents, next_change_at, version FROM mec_usdt_price_settings WHERE id = 1").first();
+  if (!latest) throw new Error("MEC_USDT_PRICE_NOT_INITIALIZED");
+  const pending = calculateDailyPriceRollForward(latest, current);
+  return {
+    priceCents: Number(latest.price_cents),
+    priceUsd: formatUsdCents(Number(latest.price_cents)),
+    nextChangeAt: pending.nextChangeAt,
+    version: Number(latest.version),
+    catchUpPending: pending.changed,
+    remainingDailyIncrements: pending.changed ? pending.increments.length + pending.remainingSteps : 0
+  };
 }
 
 /** Admin correction is immediate and resets the next automatic increase to next UTC midnight. */
