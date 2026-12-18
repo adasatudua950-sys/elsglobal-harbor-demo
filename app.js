@@ -3583,7 +3583,10 @@ function startOrderStatusPolling(orderId) {
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
   const msgEl = document.getElementById("lookupStatusMsg");
-  const orderId = (inputEl?.value || "").trim().toUpperCase();
+  const rawOrderId = (inputEl?.value || "").trim();
+  const orderId = isWorkerSellOrderId(rawOrderId)
+    ? `MEC-${rawOrderId.slice(4).toLowerCase()}`
+    : rawOrderId.toUpperCase();
   if (!orderId) {
     if (msgEl) msgEl.textContent = t("lookupNeedId");
     return;
