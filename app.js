@@ -625,6 +625,7 @@ let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
+let statusPollInitialTimer = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
@@ -3456,6 +3457,10 @@ function stopOrderStatusPolling() {
     clearInterval(statusPollTimer);
     statusPollTimer = null;
   }
+  if (statusPollInitialTimer) {
+    clearTimeout(statusPollInitialTimer);
+    statusPollInitialTimer = null;
+  }
 }
 
 async function fetchOrderStatusFromSheets(orderId) {
@@ -3528,11 +3533,15 @@ function startOrderStatusPolling(orderId) {
   if ((!isSheetsConfigured() && !isWorkerSellOrderId(orderId)) || !orderId) return;
 
   let attempts = 0;
+  let checking = false;
   const maxAttempts = 60;
 
   const checkOnce = async () => {
+    if (checking) return;
+    checking = true;
     attempts += 1;
     const result = await fetchOrderStatusFromSheets(orderId);
+    checking = false;
     if (result && result.found) {
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
@@ -3576,7 +3585,10 @@ function startOrderStatusPolling(orderId) {
     }
   };
 
-  setTimeout(checkOnce, 2500);
+  statusPollInitialTimer = setTimeout(() => {
+    statusPollInitialTimer = null;
+    checkOnce();
+  }, 2500);
   statusPollTimer = setInterval(checkOnce, 5000);
 }
 
