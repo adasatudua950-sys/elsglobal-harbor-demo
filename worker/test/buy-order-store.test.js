@@ -80,6 +80,9 @@ function fakeDb(initial = null, options = {}) {
     },
     async batch(statements) {
       assert.equal(statements.length, 2);
+      if (options.forceDuplicatePayoutTxHash) {
+        throw new Error("UNIQUE constraint failed: mec_buy_orders.payout_me_tx_hash");
+      }
       return [{ meta: { changes: 1 } }, { meta: { changes: 1 } }];
     }
   };
@@ -183,4 +186,23 @@ test("verifies a manually sent ME MEC payout before marking Buy MEC complete", a
   });
   assert.equal(result.confirmed, true);
   assert.equal(result.status, "SELESAI");
+});
+
+
+test("classifies an ME MEC payout TxHash already assigned to another order as a hard conflict", async () => {
+  const db = fakeDb(makeRow({
+    status: "PEMBAYARAN_TERVERIFIKASI",
+    incoming_bsc_tx_hash: txHash
+  }), { forceDuplicatePayoutTxHash: true });
+  await assert.rejects(
+    verifyAndRecordManualMecBuyPayout(db, {
+      orderId: "BUY-MEC-TEST-001", txHash: meHash,
+      restUrl: "https://mainnet-rest.example.org",
+      allowedRestHost: "mainnet-rest.example.org",
+      fetchImpl: mockMePayout()
+    }),
+    /BUY_MEC_PAYOUT_TX_HASH_ALREADY_USED/
+  );
+  assert.equal(db.row.status, "PEMBAYARAN_TERVERIFIKASI");
+  assert.equal(db.row.payout_me_tx_hash, null);
 });
