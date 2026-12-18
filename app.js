@@ -393,7 +393,7 @@ const I18N = {
     swapLockedNetBody: "USDT/USDC recipient addresses for Sell MEC must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC.",
     swapInvalidBep20AddrTitle: "Invalid Destination Address",
     swapInvalidBep20AddrBody: "Enter a valid BEP-20 USDT/USDC recipient address beginning with <strong>0x</strong> and containing 42 characters.",
-    swapDestHintIdle: "Paste your BEP-20 USDT/USDC recipient address (0x...)",
+    swapDestHintIdle: "Paste your USDT/USDC recipient wallet address (BEP-20, 0x...)",
     swapDestHintValid: "✓ Valid destination wallet address",
     swapDestHintInvalid: "⚠ Enter a BEP-20 address beginning with 0x and containing 42 characters",
     swapReceivePrefix: "Net Receive",
@@ -1182,6 +1182,79 @@ function clearCatalogSelectionState() {
   }
 }
 
+const MEC_SENDER_STORAGE_KEYS = {
+  sell: "elsglobal_mec_sender_me_v1",
+  buy: "elsglobal_mec_sender_bep20_v1"
+};
+
+function getMecSenderStorageKey() {
+  return selectedStablecoinDirection === "buy"
+    ? MEC_SENDER_STORAGE_KEYS.buy
+    : MEC_SENDER_STORAGE_KEYS.sell;
+}
+
+function refreshMecSenderSaveButtonLabel() {
+  const input = document.getElementById("stablecoinSenderAddress");
+  const button = document.getElementById("btnSaveMecSenderAddress");
+  if (!input || !button) return;
+  const saved = Boolean(input.readOnly);
+  button.textContent = saved
+    ? (currentLang === "en" ? "Change saved sender" : "Ubah alamat pengirim")
+    : (currentLang === "en" ? "Save sender address" : "Simpan alamat pengirim");
+  button.setAttribute("aria-pressed", saved ? "true" : "false");
+}
+
+function syncSavedMecSenderAddress() {
+  const input = document.getElementById("stablecoinSenderAddress");
+  if (!input) return;
+  const saved = safeStorageGet(window.localStorage, getMecSenderStorageKey()) || "";
+  const network = selectedStablecoinDirection === "buy" ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  const validSaved = saved && isValidSwapDestinationAddress(saved, network);
+  input.value = validSaved ? saved : "";
+  input.readOnly = Boolean(validSaved);
+  input.dataset.autofilled = validSaved ? "1" : "0";
+  refreshMecSenderSaveButtonLabel();
+}
+
+function toggleSaveMecSenderAddress() {
+  const input = document.getElementById("stablecoinSenderAddress");
+  if (!input) return;
+  if (input.readOnly) {
+    input.readOnly = false;
+    input.dataset.autofilled = "0";
+    refreshMecSenderSaveButtonLabel();
+    input.focus();
+    return;
+  }
+  const value = input.value.trim();
+  const network = selectedStablecoinDirection === "buy" ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  if (!isValidSwapDestinationAddress(value, network)) {
+    showElsAlert(
+      currentLang === "en" ? "Invalid sender address" : "Alamat pengirim tidak valid",
+      currentLang === "en"
+        ? "Enter a valid public address for the selected network before saving."
+        : "Masukkan alamat publik yang valid sesuai jaringan sebelum menyimpannya.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
+  safeStorageSet(window.localStorage, getMecSenderStorageKey(), value);
+  input.readOnly = true;
+  input.dataset.autofilled = "1";
+  refreshMecSenderSaveButtonLabel();
+}
+
+function refreshMecRecipientSaveButtonLabel() {
+  const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
+  if (!input || !button) return;
+  const saved = Boolean(input.readOnly);
+  button.textContent = saved
+    ? (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan")
+    : (currentLang === "en" ? "Save this address" : "Simpan alamat ini");
+  button.setAttribute("aria-pressed", saved ? "true" : "false");
+}
+
 const MEC_RECIPIENT_STORAGE_KEYS = {
   sell: "elsglobal_mec_recipient_bep20_v1",
   buy: "elsglobal_mec_recipient_me_v1"
@@ -1203,12 +1276,7 @@ function syncSavedMecRecipientAddress() {
   input.value = validSaved ? saved : "";
   input.readOnly = Boolean(validSaved);
   input.dataset.autofilled = validSaved ? "1" : "0";
-  if (button) {
-    button.textContent = validSaved
-      ? (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan")
-      : (currentLang === "en" ? "Save this address" : "Simpan alamat ini");
-    button.setAttribute("aria-pressed", validSaved ? "true" : "false");
-  }
+  refreshMecRecipientSaveButtonLabel();
   updateStablecoinDestHint();
 }
 
@@ -1220,10 +1288,7 @@ function toggleSaveMecRecipientAddress() {
   if (input.readOnly) {
     input.readOnly = false;
     input.dataset.autofilled = "0";
-    if (button) {
-      button.textContent = currentLang === "en" ? "Save this address" : "Simpan alamat ini";
-      button.setAttribute("aria-pressed", "false");
-    }
+    refreshMecRecipientSaveButtonLabel();
     input.focus();
     return;
   }
@@ -1244,10 +1309,7 @@ function toggleSaveMecRecipientAddress() {
   safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
   input.readOnly = true;
   input.dataset.autofilled = "1";
-  if (button) {
-    button.textContent = currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan";
-    button.setAttribute("aria-pressed", "true");
-  }
+  refreshMecRecipientSaveButtonLabel();
   updateStablecoinDestHint();
 }
 
@@ -1263,6 +1325,7 @@ function setExchangeDirection(direction) {
   }
   syncCustomWalletNetUi();
   syncSavedMecRecipientAddress();
+  syncSavedMecSenderAddress();
   updateManualExchangeUi();
   updateSummary();
 }
@@ -1302,8 +1365,8 @@ function updateManualExchangeUi() {
     : (currentLang === "en" ? "Choose the asset you receive" : "Pilih aset yang Anda terima");
   if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Payment proof" : "Bukti pembayaran";
   if (buyAmountLabel) buyAmountLabel.textContent = isBuy
-    ? (currentLang === "en" ? `${selectedStablecoinAsset} amount to pay (minimum 1 ${selectedStablecoinAsset})` : `Jumlah ${selectedStablecoinAsset} yang dibayarkan (minimal 1 ${selectedStablecoinAsset})`)
-    : (currentLang === "en" ? "USDT amount to pay (minimum 1 USDT)" : "Jumlah USDT yang dibayarkan (minimal 1 USDT)");
+    ? (currentLang === "en" ? "MEC amount to buy (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)")
+    : (currentLang === "en" ? "USDT amount to receive" : "Jumlah USDT yang diterima");
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
   if (buyBtn) buyBtn.classList.toggle("active", isBuy);
@@ -1314,6 +1377,15 @@ function updateManualExchangeUi() {
   if (usdtBtn) usdtBtn.classList.toggle("active", selectedStablecoinAsset === "USDT");
   if (usdcBtn) usdcBtn.classList.toggle("active", selectedStablecoinAsset === "USDC");
   if (amountLabel) amountLabel.textContent = currentLang === "en" ? "MEC amount to sell (minimum 0.1 MEC)" : "Masukkan Jumlah MEC (Minimal 0.1 MEC)";
+  const senderLabel = document.getElementById("lblSenderAddress");
+  const senderInput = document.getElementById("stablecoinSenderAddress");
+  if (senderLabel) senderLabel.textContent = isBuy
+    ? (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda")
+    : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
+  if (senderInput) senderInput.placeholder = isBuy
+    ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
+    : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
+  refreshMecSenderSaveButtonLabel();
   if (destTag) destTag.textContent = isBuy ? "MEC" : selectedStablecoinAsset;
   if (destInput) {
     destInput.placeholder = isBuy
@@ -1460,7 +1532,7 @@ function syncCustomWalletNetUi() {
   if (destInput) {
     if (currentNet === "ME Network (MEC)") {
       destInput.placeholder = currentLang === "en"
-        ? "Paste ME Network recipient address (me1...)"
+        ? "Paste your MEC recipient wallet address (ME Network, me1...)"
         : "Tempel alamat wallet tujuan ME Network (me1...)";
     } else {
       destInput.placeholder = t("swapDestPlaceholderBep20");
@@ -1531,7 +1603,7 @@ function updateStablecoinDestHint() {
 
   if (!raw) {
     hintEl.textContent = selectedStablecoinDirection === "buy"
-      ? (currentLang === "en" ? "Paste your ME Network MEC recipient address (me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+      ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
       : t("swapDestHintIdle");
     return;
   }
@@ -3022,16 +3094,15 @@ function updateSummary() {
     const mecInputEl = document.getElementById("swapMecAmountInput");
     const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
     const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 1;
+    // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).
+    const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
     if (!isBuy) syncMecPresetButtons(rawMecVal);
     updateStablecoinDestHint();
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    const buyGross = Math.max(0, Number(rawUsdtVal) || 0);
-    const buyFee = buyGross * FIXED_STABLECOIN_MARGIN_RATE;
-    const buyNet = Math.max(0, buyGross - buyFee);
-    const buyMec = mecUsd > 0 ? buyNet / mecUsd : 0;
-    const receiveAmount = isBuy ? buyMec.toFixed(4) : sellCalc.netStablecoin;
+    const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
+    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+    const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
 
@@ -3044,7 +3115,7 @@ function updateSummary() {
     toggleRow("rowSumTotalMec", false);
     toggleRow("rowSumNetStablecoin", true);
 
-    safeSetText("sumProduct", isBuy ? `Beli MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
+    safeSetText("sumProduct", isBuy ? `Beli ${buyMecTarget.toFixed(4)} MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
     safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
     safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
     safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
@@ -3093,7 +3164,7 @@ function updateSummary() {
     isDefaultSampleItem
       ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
       : (isStablecoinMode && selectedStablecoinDirection === "buy"
-          ? `${(Number(document.getElementById("buyUsdtAmountInput")?.value) || 0).toFixed(4)} ${selectedStablecoinAsset}`
+          ? `${(mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0).toFixed(4)} ${selectedStablecoinAsset}`
           : `${finalMecToSend} ${sym}`)
   );
 
@@ -3755,24 +3826,26 @@ async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
-  const rawUsdt = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
+  const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
+  const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
+  const senderNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const destNetwork = isBuy ? "ME Network (MEC)" : enforceActiveSwapNetwork();
   const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const paymentAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
-  const payAmount = isBuy ? rawUsdt : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
-  const receiveAmount = isBuy
-    ? ((rawUsdt * (1 - FIXED_STABLECOIN_MARGIN_RATE)) / mecUsd)
-    : (rawMec * mecUsd);
+  const payAmount = isBuy
+    ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+    : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
+  const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
   const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
   const txHash = extractHex64Hash(getResolvedTxHash());
 
-  if (isBuy ? (!Number.isFinite(rawUsdt) || rawUsdt < 1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
+  if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
       currentLang === "en" ? "Invalid exchange amount" : "Nominal exchange tidak valid",
       isBuy
-        ? (currentLang === "en" ? `Enter at least 1 ${selectedStablecoinAsset}.` : `Masukkan minimal 1 ${selectedStablecoinAsset}.`)
+        ? (currentLang === "en" ? "Enter at least 0.1 MEC." : "Masukkan minimal 0.1 MEC.")
         : t("swapMissingMecBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
@@ -3827,7 +3900,7 @@ async function processManualExchangeOrder() {
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
     const productName = isBuy
-      ? `Beli ${receiveAmountText} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
+      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
       : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
     const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
@@ -3846,9 +3919,11 @@ async function processManualExchangeOrder() {
       receiveNetwork: destNetwork,
       receiveAmount: receiveAmountText,
       destinationWallet: destAddress,
+      senderAddress,
+      senderNetwork,
       feeRatePercent: "4%",
       feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (rawUsdt * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
+      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -3866,7 +3941,7 @@ async function processManualExchangeOrder() {
       swapAsset: receiveAsset,
       swapNetwork: destNetwork,
       swapDestAddress: destAddress,
-      swapMecQty: isBuy ? receiveAmountText : rawMec.toFixed(4),
+      swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
@@ -3901,6 +3976,8 @@ async function processManualExchangeOrder() {
       receiveAsset,
       receiveNetwork: destNetwork,
       receiveAmount: receiveAmountText,
+      senderAddress,
+      senderNetwork,
       feeRatePercent: "4%"
     };
     saveOrderToHistory(orderRecord);
@@ -4276,6 +4353,7 @@ function applyLanguageUi() {
   setTxt("socialHeadingSubtitle", currentLang === "en" ? "Follow our official channels" : "Ikuti kanal resmi kami");
   syncMobileBottomNavLanguage();
   document.querySelectorAll("#exploreHomePanel [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
+  document.querySelectorAll("#stablecoinSwapBox [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   setTxt("earlyBadgeText", t("earlyBadge"));
 
   setTxt("kasirHeadingText", t("kasirHeading"));
@@ -4428,6 +4506,8 @@ function applyLanguageUi() {
     }
   }
 
+  refreshMecRecipientSaveButtonLabel();
+  refreshMecSenderSaveButtonLabel();
   updateSummary();
   renderOrderHistory();
   if (currentOrderContext) {
@@ -4461,12 +4541,14 @@ enforceLockedInputs();
 // Always show the intended minimum default for a fresh page visit.
 const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
 if (buyUsdtDefaultInput) {
-  buyUsdtDefaultInput.min = "1";
+  buyUsdtDefaultInput.min = "0.1";
+  buyUsdtDefaultInput.step = "0.1";
   buyUsdtDefaultInput.value = "1";
 }
 applyLanguageUi();
 enforceActiveSwapNetwork();
 syncSavedMecRecipientAddress();
+syncSavedMecSenderAddress();
 setPaymentMethod("mepass");
 const hasCatalogCheckout = applyUrlCatalogParams();
 if (hasCatalogCheckout) {

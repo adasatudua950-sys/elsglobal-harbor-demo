@@ -297,8 +297,8 @@
               </div>
 
               <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
-                <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah USDT yang dibayarkan (minimal 1 USDT)</label>
-                <input id="buyUsdtAmountInput" type="number" step="0.01" min="1" value="1" oninput="updateSummary()" />
+                <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)</label>
+                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="1" oninput="updateSummary()" />
               </div>
             </div>
 
@@ -309,6 +309,13 @@
   <div class="addr-live-hint" style="margin-top:5px;" data-id="Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet." data-en="Address is saved only in this browser/device. No login or wallet connection is needed.">Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet.</div>
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
 </div>
+
+            <div class="field" style="margin-bottom: 8px;">
+              <label id="lblSenderAddress" for="stablecoinSenderAddress">Alamat pengirim MEC Anda</label>
+              <input id="stablecoinSenderAddress" type="text" placeholder="Alamat pengirim ME Network (me1...)" oninput="this.dataset.autofilled='0'" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" id="btnSaveMecSenderAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecSenderAddress()">Simpan alamat pengirim</button>
+              <div class="addr-live-hint" data-id="Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini." data-en="Sender addresses are stored separately for Sell and Buy MEC, only in this browser/device.">Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini.</div>
+            </div>
 
             <div class="swap-calc-pill">
               <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
@@ -644,7 +651,7 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.13"></script>
+<script src="./app.js?v=1.14"></script>
 
 
 </body>
