@@ -15,13 +15,23 @@ function validCloudflareIp(value) {
   return ip.includes(":") && /^[0-9a-fA-F:.]{3,64}$/.test(ip);
 }
 
-async function digestRateKey(route, ip) {
+async function digestRateKey(route, ip, secret) {
+  if (typeof secret !== "string" || secret.length < 32) {
+    throw new Error("PUBLIC_RATE_LIMIT_HASH_SECRET_UNAVAILABLE");
+  }
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
   const bytes = new TextEncoder().encode("elsglobal-public-rate-v1|" + route + "|" + ip);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const digest = await crypto.subtle.sign("HMAC", key, bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function consumePublicRateLimit(db, request, route, nowMs = Date.now()) {
+export async function consumePublicRateLimit(db, request, route, hashSecret, nowMs = Date.now()) {
   const limit = LIMITS[route];
   if (!limit) throw new Error("PUBLIC_RATE_LIMIT_ROUTE_INVALID");
   if (!db || typeof db.prepare !== "function") throw new Error("PUBLIC_RATE_LIMIT_DB_UNAVAILABLE");
@@ -31,7 +41,7 @@ export async function consumePublicRateLimit(db, request, route, nowMs = Date.no
   const windowSeconds = 60;
   const windowStart = Math.floor(nowMs / 1000 / windowSeconds) * windowSeconds;
   const expiresAt = windowStart + windowSeconds * 2;
-  const rateKey = await digestRateKey(route, ip.trim());
+  const rateKey = await digestRateKey(route, ip.trim(), hashSecret);
   const row = await db.prepare(`
     INSERT INTO public_rate_limits (rate_key, window_start, request_count, expires_at)
     VALUES (?, ?, 1, ?)
