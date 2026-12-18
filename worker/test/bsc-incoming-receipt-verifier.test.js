@@ -57,6 +57,23 @@ test("confirms exact customer-to-treasury BEP-20 payment after 12 confirmations"
   assert.equal(result.recipient, treasury.toLowerCase());
 });
 
+test("rejects a receipt whose block hash differs from the scanner-observed log block", async () => {
+  const result = await verifyBep20IncomingReceipt({
+    ...base,
+    expectedBlockHash: "0x" + "c".repeat(64),
+    fetchImpl: mockRpc()
+  });
+  assert.equal(result.verified, false);
+  assert.equal(result.reason, "PAYMENT_LOG_RECEIPT_BLOCK_HASH_MISMATCH");
+});
+
+test("rejects a malformed expected scanner block hash", async () => {
+  await assert.rejects(
+    verifyBep20IncomingReceipt({ ...base, expectedBlockHash: "not-a-hash" }),
+    /Expected BSC block hash is invalid/
+  );
+});
+
 test("supports a separately pinned BEP-20 token contract such as BSC USDC", async () => {
   const usdc = "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d";
   const result = await verifyBep20IncomingReceipt({
