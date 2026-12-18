@@ -103,5 +103,5 @@ test("staging deployment workflow refuses to deploy if any live feature is enabl
   assert.match(workflow, /BUY_MEC_ENABLED = "false"/);
   assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
   assert.match(workflow, /--dry-run/);
-  assert.match(workflow, /wrangler@4 deploy --config wrangler\\.staging\\.toml/);
+  assert.ok(workflow.includes("wrangler@4 deploy --config wrangler.staging.toml"));
 });
