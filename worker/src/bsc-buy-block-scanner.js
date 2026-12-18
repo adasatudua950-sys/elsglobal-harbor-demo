@@ -138,7 +138,8 @@ export async function scanBscBuyPayments({
       const item = {
         txHash: log.transactionHash.toLowerCase(), tokenContract, tokenSymbol,
         sender, recipient, amountBaseUnits: BigInt(log.data).toString(),
-        blockNumber: logBlock.toString()
+        blockNumber: logBlock.toString(),
+        blockHash: typeof log.blockHash === "string" ? log.blockHash.toLowerCase() : null
       };
       const existing = logsByHash.get(item.txHash) || [];
       existing.push(item);
@@ -156,13 +157,19 @@ export async function scanBscBuyPayments({
       continue;
     }
 
+    if (!HASH.test(item.blockHash || "")) {
+      await queueReview(db, item, "PAYMENT_BLOCK_HASH_MISSING_OR_INVALID", now(), dryRun);
+      queuedForReview++;
+      continue;
+    }
+
     // A prior invocation may have committed this payment but lost its response
     // before advancing the block cursor. Accept only an exact match against
     // immutable payment evidence; mismatches remain quarantined for review.
     const priorPayment = await db.prepare(`
       SELECT order_id, stablecoin_contract_address, incoming_bsc_sender,
              incoming_bsc_recipient, incoming_bsc_amount_base_units,
-             incoming_bsc_block_number
+             incoming_bsc_block_number, incoming_bsc_block_hash
       FROM mec_buy_orders
       WHERE lower(incoming_bsc_tx_hash) = ?
       LIMIT 1
@@ -173,14 +180,16 @@ export async function scanBscBuyPayments({
         String(priorPayment.incoming_bsc_sender).toLowerCase() === item.sender &&
         String(priorPayment.incoming_bsc_recipient).toLowerCase() === item.recipient &&
         String(priorPayment.incoming_bsc_amount_base_units) === item.amountBaseUnits &&
-        String(priorPayment.incoming_bsc_block_number) === item.blockNumber;
+        String(priorPayment.incoming_bsc_block_number) === item.blockNumber &&
+        String(priorPayment.incoming_bsc_block_hash || "").toLowerCase() === item.blockHash;
       if (exactReplay) {
         verifiedPayments++;
       } else {
         const blockMatches = String(priorPayment.incoming_bsc_block_number) === item.blockNumber;
+        const blockHashMatches = String(priorPayment.incoming_bsc_block_hash || "").toLowerCase() === item.blockHash;
         await queueReview(
           db, item,
-          blockMatches ? "PAYMENT_TX_HASH_ALREADY_USED" : "PAYMENT_BLOCK_NUMBER_MISMATCH",
+          !blockMatches ? "PAYMENT_BLOCK_NUMBER_MISMATCH" : !blockHashMatches ? "PAYMENT_BLOCK_HASH_MISMATCH" : "PAYMENT_TX_HASH_ALREADY_USED",
           now(), dryRun
         );
         queuedForReview++;
