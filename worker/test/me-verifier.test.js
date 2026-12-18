@@ -32,7 +32,8 @@ function mockFetch(payload, status = 200, network = "me-chain") {
 }
 
 const base = {
-  restUrl: "https://hub-api.me-network.me",
+  restUrl: "https://mainnet-rest.example.org",
+  allowedRestHost: "mainnet-rest.example.org",
   txHash: hash,
   expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
   expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
@@ -40,7 +41,7 @@ const base = {
   fetchImpl: mockFetch(txPayload())
 };
 
-test("uses the official HTTPS ME Hub Mainnet REST endpoint and standard Cosmos routes", async () => {
+test("uses the explicitly configured HTTPS ME Hub Mainnet REST endpoint and standard Cosmos routes", async () => {
   const requested = [];
   const result = await verifyMeHubTransfer({
     ...base,
@@ -53,11 +54,11 @@ test("uses the official HTTPS ME Hub Mainnet REST endpoint and standard Cosmos r
     }
   });
   assert.equal(result.verified, true);
-  assert.equal(requested[0], "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
-  assert.equal(requested[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
+  assert.equal(requested[0], "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/node_info");
+  assert.equal(requested[1], "https://mainnet-rest.example.org/cosmos/tx/v1beta1/txs/" + hash);
 });
 
-test("queries the official support-provided Mainnet REST endpoint", async () => {
+test("queries the configured Mainnet REST endpoint", async () => {
   const urls = [];
   const result = await verifyMeHubTransfer({
     ...base,
@@ -70,8 +71,8 @@ test("queries the official support-provided Mainnet REST endpoint", async () => 
     }
   });
   assert.equal(result.verified, true);
-  assert.equal(urls[0], "https://hub-api.me-network.me/cosmos/base/tendermint/v1beta1/node_info");
-  assert.equal(urls[1], "https://hub-api.me-network.me/cosmos/tx/v1beta1/txs/" + hash);
+  assert.equal(urls[0], "https://mainnet-rest.example.org/cosmos/base/tendermint/v1beta1/node_info");
+  assert.equal(urls[1], "https://mainnet-rest.example.org/cosmos/tx/v1beta1/txs/" + hash);
 });
 
 test("rejects a sender that is not an ME Hub bech32 address", async () => {
@@ -187,15 +188,16 @@ test("rejects a REST endpoint reporting a non-mainnet chain ID", async () => {
 });
 
 
-test("rejects an unapproved HTTPS host before making network requests", async () => {
+test("rejects a host outside the explicit allowlist before making network requests", async () => {
   let called = false;
   await assert.rejects(
     verifyMeHubTransfer({
       ...base,
       restUrl: "https://attacker.example",
+      allowedRestHost: "mainnet-rest.example.org",
       fetchImpl: async () => { called = true; throw new Error("must not be called"); }
     }),
-    /approved ME Hub Mainnet host/
+    /explicitly configured ME_MAINNET_REST_ALLOWED_HOST/
   );
   assert.equal(called, false);
 });
@@ -203,11 +205,11 @@ test("rejects an unapproved HTTPS host before making network requests", async ()
 test("rejects URL credentials and custom ports on the approved host", async () => {
   await assert.rejects(
     verifyMeHubTransfer({ ...base, restUrl: "https://user:pass@hub-api.me-network.me" }),
-    /approved ME Hub Mainnet host/
+    /explicitly configured ME_MAINNET_REST_ALLOWED_HOST/
   );
   await assert.rejects(
-    verifyMeHubTransfer({ ...base, restUrl: "https://hub-api.me-network.me:8443" }),
-    /approved ME Hub Mainnet host/
+    verifyMeHubTransfer({ ...base, restUrl: "https://mainnet-rest.example.org:8443" }),
+    /explicitly configured ME_MAINNET_REST_ALLOWED_HOST/
   );
 });
 
@@ -314,7 +316,7 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
     tx_response: { code: 0, txhash: realHash, height: "16457707" }
   };
   const result = await verifyMeHubTransfer({
-    restUrl: "https://hub-api.me-network.me",
+    restUrl: "https://mainnet-rest.example.org",
     txHash: realHash,
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
     expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
