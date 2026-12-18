@@ -88,3 +88,20 @@ test("Worker preview configuration explicitly disables live verification and Buy
   assert.match(previewVars, /BUY_MEC_ENABLED = "false"/);
   assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
 });
+
+
+test("staging deployment workflow refuses to deploy if any live feature is enabled", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/deploy-mec-usdt-staging.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(workflow, /refs\\/heads\\/feature\\/staging-worker-deploy-guard/);
+  assert.match(workflow, /DEPLOY-STAGING-ONLY/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.match(workflow, /ME_BLOCK_SCAN_ENABLED = "false"/);
+  assert.match(workflow, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(workflow, /BUY_MEC_ENABLED = "false"/);
+  assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
+  assert.match(workflow, /--dry-run/);
+  assert.match(workflow, /wrangler@4 deploy --config wrangler\\.staging\\.toml/);
+});
