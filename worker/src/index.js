@@ -770,6 +770,9 @@ const worker = {
       if (!env.DB) return json({ error: "database_not_ready" }, 503);
       try {
         const price = await getCurrentPrice(env.DB);
+        if (price.catchUpPending) {
+          return json({ error: "price_catch_up_in_progress", ...price }, 503);
+        }
         return json({ currency_pair: "MEC/USDT", source: "ELSGLOBAL_MANUAL_REFERENCE", ...price });
       } catch {
         return json({ error: "price_unavailable" }, 503);
@@ -914,6 +917,7 @@ const worker = {
       try {
         const feeMecBaseUnits = calculateMecFeeBaseUnits(input.requestedMecBaseUnits);
         const price = await getCurrentPrice(env.DB);
+        if (price.catchUpPending) return json({ error: "price_catch_up_in_progress", remainingDailyIncrements: price.remainingDailyIncrements }, 503);
         const quote = calculateMecUsdtQuote({
           requestedMecBaseUnits: input.requestedMecBaseUnits,
           feeMecBaseUnits,
@@ -1001,6 +1005,7 @@ const worker = {
       }
       try {
         const price = await getCurrentPrice(env.DB);
+        if (price.catchUpPending) return json({ error: "price_catch_up_in_progress", remainingDailyIncrements: price.remainingDailyIncrements }, 503);
         const now = new Date().toISOString();
         const result = await createBuyMecOrderOnce(env.DB, {
           orderId: `BUY-MEC-${crypto.randomUUID()}`,
