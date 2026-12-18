@@ -83,9 +83,10 @@ Confirm all of the following before proceeding:
 - Branch is `feature/mainnet-onchain-integration`.
 - The staging D1 ID in `wrangler.mainnet-staging.toml` is `50f4bede-5d63-4f64-85b5-97f6510552d7`.
 - Production D1 `elsglobal-mec-usdt-db` is not referenced by the staging config.
-- Migrations `0001–0015` are already applied to staging.
+- Migrations `0001–0016` are already applied to staging.
 - `workers_dev=true` exposes only the isolated staging Worker endpoint.
-- All live verification, Buy MEC, scanner, and dry-run flags remain `false`.
+- Execution flags remain disabled: `PUBLIC_SELL_ORDER_CREATION_ENABLED=false`, `LIVE_VERIFICATION_ENABLED=false`, `BUY_MEC_ENABLED=false`, `ME_BLOCK_SCAN_ENABLED=false`, and `BSC_BUY_BLOCK_SCAN_ENABLED=false`.
+- `ME_BLOCK_SCAN_DRY_RUN_ENABLED=true` is intentionally retained for the previously validated read-only ME dry-run; `BSC_BUY_SCAN_DRY_RUN_ENABLED=false`. Do not treat a dry-run flag as live scanner activation.
 - The Cron remains daily only: `0 0 * * *`.
 
 Do not run this procedure until the operator has separately approved staging Worker deployment.
@@ -109,7 +110,7 @@ After the first staging deployment, create unique staging-only secrets; never re
 - `ORDER_VERIFY_TOKEN` — private internal order-verification authorization.
 - `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile server-side secret for `elsglobal.my.id`.
 
-Optional secrets are not needed for the initial disabled-feature deployment. Add `PAYOUT_ADMIN_TOKEN`, `PRICE_ADMIN_TOKEN`, and scanner admin/dry-run tokens only when the corresponding separately reviewed test is scheduled.
+The staging ME scanner dry-run token and public rate-limit hashing secret are already installed. Do not expose or replace them. `PAYOUT_ADMIN_TOKEN`, `PRICE_ADMIN_TOKEN`, and BSC scanner credentials are not required for the current disabled-feature stage.
 
 Set each secret interactively with Wrangler. Do not paste secret values into Git, browser code, terminal transcripts shared publicly, or ChatGPT. Secret updates are Worker environment changes; verify they are applied only to the staging Worker.
 
@@ -134,7 +135,7 @@ A public `/health` response only proves Worker liveness; it does not prove D1 or
 - Do not change the Production Worker.
 - Do not enable `LIVE_VERIFICATION_ENABLED`, `BUY_MEC_ENABLED`, `ME_BLOCK_SCAN_ENABLED`, or `BSC_BUY_BLOCK_SCAN_ENABLED`.
 - Do not initialize either scanner cursor.
-- Do not enable scanner dry-runs until the endpoint and token inspection diagnostics are reviewed.
+- Do not invoke scanner dry-run endpoints again until the current endpoint, token, and RPC diagnostics have been rechecked; the existing ME dry-run was previously validated as read-only.
 - Do not submit real customer orders or transfer MEC, USDT, or USDC.
 
 The staging deployment is only for authenticated diagnostics and controlled read-only validation. Production release and any real-asset test require separate explicit approval.
