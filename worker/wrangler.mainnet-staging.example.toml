@@ -15,6 +15,7 @@ crons = ["0 0 * * *"]
 [vars]
 # Do not guess these: official ME docs currently identify the chain and explorer, not node URLs.
 ME_MAINNET_REST_URL = "REPLACE_WITH_OFFICIAL_ME_MAINNET_REST_URL"
+ME_MAINNET_REST_ALLOWED_HOST = "REPLACE_WITH_OFFICIAL_ME_MAINNET_REST_HOST"
 ME_MAINNET_RPC_URL = "REPLACE_WITH_OFFICIAL_ME_MAINNET_RPC_URL"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
