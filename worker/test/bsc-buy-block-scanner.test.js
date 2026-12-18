@@ -21,7 +21,11 @@ function fakeDb({ duplicatePaymentHash = false } = {}) {
             ? {
                 order_id: "BUY-MEC-ORDER-01",
                 status: "MENUNGGU_PEMBAYARAN",
-                incoming_bsc_tx_hash: null
+                incoming_bsc_tx_hash: null,
+                stablecoin_contract_address: TOKEN,
+                expected_bsc_sender_address: SENDER,
+                expected_bsc_recipient_address: TREASURY,
+                expected_stablecoin_base_units: "1000000000000000000"
               }
             : null,
         bind(...values) {
@@ -32,7 +36,11 @@ function fakeDb({ duplicatePaymentHash = false } = {}) {
                 ? {
                     order_id: "BUY-MEC-ORDER-01",
                     status: "MENUNGGU_PEMBAYARAN",
-                    incoming_bsc_tx_hash: null
+                    incoming_bsc_tx_hash: null,
+                    stablecoin_contract_address: TOKEN,
+                    expected_bsc_sender_address: SENDER,
+                    expected_bsc_recipient_address: TREASURY,
+                    expected_stablecoin_base_units: "1000000000000000000"
                   }
                 : null,
             all: async () => ({
