@@ -107,6 +107,7 @@ function reviewReasonForVerification(reason) {
 export async function scanMeMainnetBlocks({
   db,
   restUrl,
+  allowedRestHost,
   maxBlocks = 10,
   now = () => new Date().toISOString(),
   fetchImpl = fetch,
@@ -124,7 +125,7 @@ export async function scanMeMainnetBlocks({
   if (initialCursor.chain_id !== "me-chain") throw new Error("ME_BLOCK_CURSOR_CHAIN_ID_MISMATCH");
 
   const start = parseHeight(initialCursor.last_processed_height, "ME_BLOCK_CURSOR_HEIGHT");
-  const latestPayload = await fetchLatestMeHubBlock({ restUrl, fetchImpl });
+  const latestPayload = await fetchLatestMeHubBlock({ restUrl, allowedRestHost, fetchImpl });
   const latest = parseHeight(latestPayload.block.header.height, "ME_BLOCK_LATEST_HEIGHT");
   if (latest < start) throw new Error("ME_BLOCK_LATEST_BEHIND_CURSOR");
   const stop = latest < start + BigInt(maxBlocks) ? latest : start + BigInt(maxBlocks);
@@ -143,7 +144,7 @@ export async function scanMeMainnetBlocks({
 
   for (let height = start + 1n; height <= stop; height += 1n) {
     const heightText = height.toString();
-    const blockPayload = await fetchMeHubBlock({ restUrl, height: heightText, fetchImpl });
+    const blockPayload = await fetchMeHubBlock({ restUrl, allowedRestHost, height: heightText, fetchImpl });
     const extracted = await extractIncomingMeBlockCandidates(blockPayload, {
       expectedHeight: heightText,
       expectedChainId: "me-chain",
