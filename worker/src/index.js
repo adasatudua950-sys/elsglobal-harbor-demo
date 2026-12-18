@@ -451,30 +451,35 @@ async function inspectBscBuyUsdc(env) {
   }
 }
 async function inspectMeBlockScanner(db, enabled) {
-  if (!enabled) return { enabled: false, schemaReady: false, cursorInitialized: false, ready: false, reason: "disabled" };
   if (!db || typeof db.prepare !== "function") {
-    return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "database_not_ready" };
+    return { enabled, schemaReady: false, cursorInitialized: false, ready: false,
+      reason: enabled ? "database_not_ready" : "disabled" };
   }
   try {
+    // Inspect schema even while disabled so operators can distinguish an
+    // installed scanner schema from a missing migration without enabling it.
     const rows = await db.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)"
     ).bind("mec_me_block_scan_cursor", "mec_me_block_review_queue").all();
     const names = new Set((rows.results || []).map(row => row.name));
     const schemaReady = names.has("mec_me_block_scan_cursor") && names.has("mec_me_block_review_queue");
     if (!schemaReady) {
-      return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "schema_not_ready" };
+      return { enabled, schemaReady: false, cursorInitialized: false, ready: false,
+        reason: enabled ? "schema_not_ready" : "disabled" };
     }
     const cursor = await db.prepare(
       "SELECT chain_id, last_processed_height FROM mec_me_block_scan_cursor WHERE singleton_id = 1"
     ).first();
     const cursorInitialized = Boolean(cursor && cursor.chain_id === "me-chain" && /^[1-9][0-9]*$/.test(String(cursor.last_processed_height || "")));
+    const ready = enabled && cursorInitialized;
     return {
-      enabled: true, schemaReady: true, cursorInitialized, ready: cursorInitialized,
-      reason: cursorInitialized ? "ready" : "cursor_not_initialized",
+      enabled, schemaReady: true, cursorInitialized, ready,
+      reason: !enabled ? "disabled" : cursorInitialized ? "ready" : "cursor_not_initialized",
       lastProcessedHeight: cursorInitialized ? String(cursor.last_processed_height) : null
     };
   } catch {
-    return { enabled: true, schemaReady: false, cursorInitialized: false, ready: false, reason: "scanner_readiness_check_failed" };
+    return { enabled, schemaReady: false, cursorInitialized: false, ready: false,
+      reason: enabled ? "scanner_readiness_check_failed" : "disabled" };
   }
 }
 async function inspectD1(db) {
