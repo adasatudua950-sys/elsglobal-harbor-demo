@@ -159,6 +159,18 @@ test("BSC Buy scanner refuses unencrypted RPC endpoints", async () => {
   );
 });
 
+test("BSC Buy scanner enforces at least 12 confirmations before scanning", async () => {
+  const fetchImpl = rpcFetch();
+  await assert.rejects(
+    scanBscBuyPayments({
+      db: fakeDb(), rpcUrl: "https://bsc-dataseed.bnbchain.org",
+      minConfirmations: 11, fetchImpl, dryRun: true
+    }),
+    /BSC_BUY_SCAN_CONFIRMATIONS_INVALID/
+  );
+  assert.equal(fetchImpl.calls.length, 0);
+});
+
 
 test("BSC Buy scanner quarantines a payment hash already assigned to another order and advances", async () => {
   const db = fakeDb({ duplicatePaymentHash: true });
