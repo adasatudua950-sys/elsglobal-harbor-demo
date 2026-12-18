@@ -1427,3 +1427,20 @@ test("manual MEC payout confirmation stays disabled before D1 or RPC access", as
   assert.equal(d1Touched, false);
   assert.equal(chainFetched, false);
 });
+
+
+test("private diagnostics reports Buy MEC and BSC scanner gates without enabling execution", async () => {
+  const response = await fetchWorker(request("/v1/admin/diagnostics"), {});
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.buy_mec_enabled, false);
+  assert.equal(body.bsc_buy_block_scan_enabled, false);
+  assert.equal(body.bsc_buy_scan_dry_run_enabled, false);
+  assert.equal(body.buy_mec_database.configured, false);
+  assert.equal(body.buy_mec_database.schemaReady, false);
+  assert.equal(body.bsc_buy_scanner.enabled, false);
+  assert.equal(body.bsc_buy_scanner.ready, false);
+  assert.equal(body.buy_mec_public_order_gateway_ready, false);
+  assert.equal(body.buy_mec_public_verification_gateway_ready, false);
+  assert.equal(body.payout_enabled, false);
+});
