@@ -58,6 +58,15 @@ These tests use mocks/fixtures. Passing tests do not prove live RPC compatibilit
 7. Validate read-only health/diagnostics and quote behavior; then perform controlled read-only scanner dry-runs against known Mainnet blocks.
 8. Only after explicit approval, test live incoming-transfer verification with a controlled wallet. Keep outgoing transfers manual and human-approved.
 
+## Operator runbooks
+
+- `MAINNET_STAGING_DEPLOY_RUNBOOK.md` — isolated staging deployment, staging-only secrets, and authenticated read-only diagnostics.
+- `PUBLIC_CHECKOUT_SETUP.md` — public MEC-to-USDT and Buy MEC API contracts, Turnstile actions, and frontend sequence.
+- `MANUAL_METAMASK_PAYOUT_RUNBOOK.md` — manual BEP-20 USDT payout verification for MEC-to-USDT orders.
+- `BUY_MEC_MANUAL_DELIVERY_RUNBOOK.md` — manual ME Mainnet MEC delivery and transaction-hash confirmation for Buy MEC orders.
+
+The private `/v1/admin/diagnostics` endpoint now reports the Buy MEC ledger schema, BSC scanner schema/cursor state, and separate BSC USDT/USDC contract inspections. Diagnostics are read-only; they do not initialize cursors, enable flags, or submit transactions.
+
 ## Storefront separation
 
 The live manual customer flow on `main` remains untouched. This branch is not connected to the public storefront and does not replace the current manual transaction process.
