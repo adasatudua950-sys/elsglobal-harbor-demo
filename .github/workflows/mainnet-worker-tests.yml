@@ -6,6 +6,7 @@ on:
       - feature/mainnet-onchain-integration
     paths:
       - "worker/**"
+      - "app.js"
       - ".github/workflows/mainnet-worker-tests.yml"
   pull_request:
     paths:
@@ -24,6 +25,9 @@ jobs:
         working-directory: worker
     steps:
       - uses: actions/checkout@v4
+      - name: Check frontend JavaScript syntax
+        working-directory: .
+        run: node --check app.js
       - uses: actions/setup-node@v4
         with:
           node-version: 24
