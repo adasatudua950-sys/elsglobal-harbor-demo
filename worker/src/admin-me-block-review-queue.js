@@ -52,7 +52,7 @@ export async function handleAdminMeBlockReviewQueue(request, env) {
              resolution_note, first_seen_at, resolved_at
       FROM mec_me_block_review_queue
       ${where}
-      ORDER BY block_height ASC, tx_index ASC, tx_hash ASC
+      ORDER BY length(block_height) ASC, block_height ASC, tx_index ASC, tx_hash ASC
       LIMIT ? OFFSET ?
     `);
     const result = status === "ALL"
