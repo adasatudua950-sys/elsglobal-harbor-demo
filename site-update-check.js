@@ -48,10 +48,10 @@
     if (document.body.classList.contains("catalog-checkout-active")) return true;
 
     const modal = document.getElementById("elsModalOverlay");
-    if (modal && modal.classList.contains("is-visible")) return true;
+    if (modal && modal.classList.contains("show")) return true;
 
     return Array.from(document.querySelectorAll("input, textarea, select")).some((field) => {
-      if (field.disabled || field.readOnly || field.type === "hidden") return false;
+      if (field.disabled || field.readOnly || field.type === "hidden" || field.getClientRects().length === 0) return false;
       if (field.type === "checkbox" || field.type === "radio") return field.checked;
       return String(field.value || "").trim().length > 0;
     });
