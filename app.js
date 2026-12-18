@@ -393,7 +393,7 @@ const I18N = {
     swapLockedNetBody: "USDT/USDC recipient addresses for Sell MEC must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC.",
     swapInvalidBep20AddrTitle: "Invalid Destination Address",
     swapInvalidBep20AddrBody: "Enter a valid BEP-20 USDT/USDC recipient address beginning with <strong>0x</strong> and containing 42 characters.",
-    swapDestHintIdle: "Paste your BEP-20 USDT/USDC recipient address (0x...)",
+    swapDestHintIdle: "Paste your USDT/USDC recipient wallet address (BEP-20, 0x...)",
     swapDestHintValid: "✓ Valid destination wallet address",
     swapDestHintInvalid: "⚠ Enter a BEP-20 address beginning with 0x and containing 42 characters",
     swapReceivePrefix: "Net Receive",
@@ -1532,7 +1532,7 @@ function syncCustomWalletNetUi() {
   if (destInput) {
     if (currentNet === "ME Network (MEC)") {
       destInput.placeholder = currentLang === "en"
-        ? "Paste ME Network recipient address (me1...)"
+        ? "Paste your MEC recipient wallet address (ME Network, me1...)"
         : "Tempel alamat wallet tujuan ME Network (me1...)";
     } else {
       destInput.placeholder = t("swapDestPlaceholderBep20");
@@ -1603,7 +1603,7 @@ function updateStablecoinDestHint() {
 
   if (!raw) {
     hintEl.textContent = selectedStablecoinDirection === "buy"
-      ? (currentLang === "en" ? "Paste your ME Network MEC recipient address (me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+      ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
       : t("swapDestHintIdle");
     return;
   }
