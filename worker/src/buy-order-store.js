@@ -106,7 +106,7 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
 
 /** Verify an already-broadcast BSC stablecoin payment, then append immutable proof. */
 export async function verifyAndRecordBscBuyPayment(db, {
-  orderId, txHash, rpcUrl, minConfirmations = 12,
+  orderId, txHash, rpcUrl, minConfirmations = 12, expectedBlockHash,
   fetchImpl = fetch, verifiedAt = new Date().toISOString()
 }) {
   requireDb(db);
@@ -130,7 +130,7 @@ export async function verifyAndRecordBscBuyPayment(db, {
     expectedSender: order.expected_bsc_sender_address,
     treasuryAddress: order.expected_bsc_recipient_address,
     expectedAmountBaseUnits: order.expected_stablecoin_base_units,
-    minConfirmations, fetchImpl
+    expectedBlockHash, minConfirmations, fetchImpl
   });
   if (!verification.verified) return { verified: false, verification };
 
