@@ -18,6 +18,36 @@ The dedicated staging Worker has already been deployed and validated. This statu
 
 Do not repeat cursor initialization or assume that a dry-run advances the cursor. The dry-run intentionally scans the same bounded window until a separately approved live scanner operation advances it. No real customer order or asset transfer is part of this validation.
 
+
+## Public sell-order status API (branch code; not yet deployed)
+
+The branch now includes a read-only customer status route:
+
+`GET /v1/public/orders/{orderId}/status`
+
+- Accepts the Worker-generated `MEC-{UUID}` order ID.
+- Requires an allowed `Origin` listed in `PUBLIC_APP_ORIGINS`.
+- Applies a separate per-client rate limit (30 requests per minute).
+- Returns only the order ID, current status, requested/required/received/remaining MEC base units, and `payoutEnabled: false`.
+- Does not return sender or payout wallet addresses, idempotency keys, transaction evidence, or admin notes.
+- Supports `GET` and CORS `OPTIONS`; mutation methods are rejected.
+- Reads D1 only. It does not verify a transaction, change an order, advance a scanner cursor, or initiate payout.
+
+This route is committed in the feature branch but is **not part of the already-verified staging deployment** until a separately approved staging deployment is completed.
+
+## Frontend integration gap
+
+The current `app.js` still submits exchange records to the legacy Google Sheets webhook and uses browser-side chain lookups. It does not yet call the Worker public gateway. The public create-order endpoint requires a valid Cloudflare Turnstile token, and the current page does not yet provide that challenge integration. Therefore, do not simply replace the Sheets URL with the Worker URL.
+
+Before enabling customer-facing Worker orders, the frontend work must:
+1. Add Turnstile using the public site key (never expose the secret key).
+2. Map the existing MEC-to-USDT quote inputs to the Worker create-order contract using integer MEC base units and the customer-supplied sender and BEP-20 payout address.
+3. Use the Worker-returned `orderId` rather than generating a separate browser-only ID.
+4. Poll the new public status route and display cumulative received/remaining MEC without claiming completion or payout.
+5. Keep Google Sheets as monitoring/admin review only; do not treat a Sheets write as authoritative ledger completion.
+
+Until those steps are implemented, the legacy frontend remains separate from the staging Worker. Live verification, scanner activation, payout, and Production changes remain disabled and require separate explicit approval.
+
 ## Safety checks before deployment
 
 From the `worker` directory:
