@@ -330,23 +330,33 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
       WHERE order_id = 'BUY-ORDER-001'
     `).run(), /BSC_BUY_PAYMENT_EVIDENCE_REQUIRED/);
 
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET incoming_bsc_tx_hash = ?, status = 'PEMBAYARAN_TERVERIFIKASI'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run("0x" + "a".repeat(64)), /BSC_BUY_PAYMENT_BLOCK_HASH_REQUIRED/);
+
     db.prepare(`
       UPDATE mec_buy_orders SET
         incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?, incoming_bsc_recipient = ?,
-        incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?,
+        incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?, incoming_bsc_block_hash = ?,
         incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
         status = 'PEMBAYARAN_TERVERIFIKASI'
       WHERE order_id = 'BUY-ORDER-001'
     `).run(
       "0x" + "a".repeat(64), "0x1111111111111111111111111111111111111111",
       "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
-      "10070000000000000000", "500", "12", "2026-12-17T14:10:00.000Z"
+      "10070000000000000000", "500", "0x" + "b".repeat(64), "12", "2026-12-17T14:10:00.000Z"
     );
 
     assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET incoming_bsc_amount_base_units = '1'
       WHERE order_id = 'BUY-ORDER-001'
     `).run(), /BSC_BUY_PAYMENT_EVIDENCE_IS_IMMUTABLE/);
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET incoming_bsc_block_hash = '0x' || printf('%064d', 1)
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BSC_BUY_PAYMENT_BLOCK_HASH_IS_IMMUTABLE/);
 
     assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET status = 'SELESAI'
