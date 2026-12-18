@@ -68,3 +68,29 @@ test("rejects malformed or non-string admin price values", () => {
     assert.throws(() => parseUsdCents(value));
   }
 });
+
+test("bounds missed daily increments to 50 rows per D1 batch without skipping", () => {
+  const result = calculateDailyPriceRollForward({
+    price_cents: 1007,
+    next_change_at: "2026-01-01T00:00:00.000Z"
+  }, "2026-03-01T00:00:00.000Z");
+  assert.equal(result.increments.length, 50);
+  assert.equal(result.priceCents, 1057);
+  assert.equal(result.nextChangeAt, "2026-02-20T00:00:00.000Z");
+  assert.equal(result.catchUpPending, true);
+  assert.equal(result.remainingSteps, 10);
+});
+
+test("bounded catch-up can be repeated until every missed UTC increment is applied", () => {
+  let state = { price_cents: 1000, next_change_at: "2026-01-01T00:00:00.000Z" };
+  let totalIncrements = 0;
+  for (let batch = 0; batch < 5; batch++) {
+    const result = calculateDailyPriceRollForward(state, "2026-03-01T00:00:00.000Z");
+    totalIncrements += result.increments.length;
+    state = { price_cents: result.priceCents, next_change_at: result.nextChangeAt };
+    if (!result.catchUpPending) break;
+  }
+  assert.equal(totalIncrements, 60);
+  assert.equal(state.price_cents, 1060);
+  assert.equal(state.next_change_at, "2026-03-02T00:00:00.000Z");
+});
