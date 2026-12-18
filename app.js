@@ -175,7 +175,7 @@ const I18N = {
     utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
     paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
-    tabWeb3: "Web3 / Testnet",
+    tabWeb3: "Web3 / Mainnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Kirim tepat",
     qrSendSuffix: "ke alamat merchant ElsGlobal — scan QR atau salin alamat.",
@@ -443,7 +443,7 @@ const I18N = {
     utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
     paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
-    tabWeb3: "Web3 / Testnet",
+    tabWeb3: "Web3 / Mainnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Send exact",
     qrSendSuffix: "to the ElsGlobal merchant address — scan the QR code or copy the address.",
@@ -1707,8 +1707,7 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 }
 
 // ============================================================================
-// UNIFIED TESTNET-LIKE FLOW FOR ALL WALLET / MAINNET / TESTNET PATHS
-// (Maintains Mainnet address & Mainnet QR while running Testnet flow)
+// UNIFIED MAINNET-ONLY CUSTOMER TRANSACTION FLOW
 // ============================================================================
 
 const USED_TX_HASHES_MAINNET_KEY = "elsglobal_used_tx_hashes_mainnet_v1";
@@ -1741,7 +1740,7 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
-// Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
+// Seluruh verifikasi pelanggan menggunakan endpoint REST dan Explorer Mainnet.
 function usesTestnetFlowForContext_() { return false; }
 
 function getMainnetExplorerTxUrl(rawHash) {
@@ -1757,7 +1756,7 @@ function getActiveTxNetworkContextFor_() {
 
 function getActiveTxNetworkContext() { return getActiveTxNetworkContextFor_(true); }
 
-// Jalur 2 Testnet / Mainnet switcher and helpers
+// Mainnet-only payment network controls
 function setJalur2Network() {
   activeJalur2Network = "mainnet";
   safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "mainnet");
@@ -1823,7 +1822,7 @@ function isValidRealBlockchainTxHash(hashStr) {
   return Boolean(extractHex64Hash(hashStr));
 }
 
-// Alur validasi hash disamakan dengan alur testnet (menerima 64-hex atau TESTNET_TX_...)
+// Hanya Tx Hash blockchain asli yang diterima pada Mainnet.
 function isValidHashForNetwork(rawHash) { return isValidRealBlockchainTxHash(rawHash); }
 
 function canonicalHashForStorage(rawHash) { return extractHex64Hash(rawHash); }
@@ -2334,10 +2333,11 @@ async function syncActualSentMecFromInput(rawHash) {
   return actualVal || "";
 }
 
-// Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
-async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
+// Verifikasi transaksi hanya dilakukan pada Mainnet.
+async function verifyTransactionHashUnified(rawHash, _isMainnetCtx) {
+  const isMainnetCtx = true;
   const clean = normalizeTxHashInput(rawHash);
-  const netScope = isMainnetCtx ? "mainnet" : "testnet";
+  const netScope = "mainnet";
 
   if (!clean) {
     return { ok: false, reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet") };
@@ -2402,18 +2402,10 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const [mainItems, testItems] = await Promise.all([
-    fetchRecentTransfersUnified(true, 20),
-    fetchRecentTransfersUnified(false, 20)
-  ]);
-
+  const mainItems = await fetchRecentTransfersUnified(true, 20);
   mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
-  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
-
   isBaselineSeededByNet.mainnet = true;
-  isBaselineSeededByNet.testnet = true;
   isMainnetBaselineSeeded = true;
-  isTestnetBaselineSeeded = true;
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -3815,7 +3807,7 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
   };
 }
 
-// Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
+// Main payment confirmation & submission workflow (Mainnet only)
 async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
@@ -4103,14 +4095,11 @@ async function processPayment() {
     tokenAmountStr = calc.mecAmount;
   }
 
-  // ME Pass selalu menggunakan Mainnet. PPOB melalui Web3 mengikuti jaringan
-  // yang dipilih pengguna (Testnet atau Mainnet), agar kedua jalur dapat diuji.
+  // Semua pembayaran pelanggan, termasuk PPOB dan penukaran stablecoin, memakai Mainnet.
   const isPpobOrder = !isStablecoinMode;
-  const isMainnetTx = activePaymentMethod === "mepass"
-    ? true
-    : isMainnetModeGlobal();
-  let networkScope = isMainnetTx ? "mainnet" : "testnet";
-  let merchant = getMerchantAddressForContext(isMainnetTx);
+  const isMainnetTx = true;
+  let networkScope = "mainnet";
+  let merchant = LOCKED_MERCHANT_ADDRESS;
   const txHash = normalizeTxHashInput(getResolvedTxHash());
 
   if (!txHash) {
