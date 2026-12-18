@@ -287,7 +287,8 @@ async function inspectMeRpc(env) {
   try { endpoint = new URL(rpcUrl); } catch {
     return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" };
   }
-  if (endpoint.protocol !== "https:" || endpoint.hostname.toLowerCase() !== "hub-rpc.me-network.me" ||
+  if (endpoint.protocol !== "https:" || typeof env.ME_MAINNET_RPC_ALLOWED_HOST !== "string" ||
+      endpoint.hostname.toLowerCase() !== env.ME_MAINNET_RPC_ALLOWED_HOST.toLowerCase() ||
       endpoint.username || endpoint.password || endpoint.port) {
     return { configured: true, reachable: false, ready: false, reason: "unapproved_me_rpc_host" };
   }
@@ -338,7 +339,8 @@ async function inspectMeTransactionQuery(env) {
   if (endpoint.protocol !== "https:") {
     return { tested: true, reachable: false, reason: "https_required" };
   }
-  if (endpoint.hostname.toLowerCase() !== "hub-api.me-network.me" ||
+  if (typeof env.ME_MAINNET_REST_ALLOWED_HOST !== "string" ||
+      endpoint.hostname.toLowerCase() !== env.ME_MAINNET_REST_ALLOWED_HOST.toLowerCase() ||
       endpoint.username || endpoint.password || endpoint.port) {
     return { tested: true, reachable: false, reason: "unapproved_me_hub_host" };
   }
