@@ -28,7 +28,13 @@ function fakeDb({ duplicatePaymentHash = false } = {}) {
           return {
             first: async () => sql.includes("mec_bsc_buy_scan_cursor")
               ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
-              : null,
+              : sql.includes("FROM mec_buy_orders")
+                ? {
+                    order_id: "BUY-MEC-ORDER-01",
+                    status: "MENUNGGU_PEMBAYARAN",
+                    incoming_bsc_tx_hash: null
+                  }
+                : null,
             all: async () => ({
               results: [{
                 order_id: "BUY-MEC-ORDER-01",
