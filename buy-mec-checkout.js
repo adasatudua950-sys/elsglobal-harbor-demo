@@ -124,11 +124,47 @@
     return true;
   }
 
+  let statusPollTimer = null;
+
+  async function refreshOrderStatus() {
+    if (!API_BASE) return;
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) { return; }
+    if (!saved || typeof saved.orderId !== "string") return;
+    try {
+      const response = await fetch(API_BASE + "/v1/public/buy-orders/" + encodeURIComponent(saved.orderId) + "/status", {
+        method: "GET", cache: "no-store", headers: { accept: "application/json" }
+      });
+      if (!response.ok) return;
+      const status = await response.json();
+      if (status.txHash && byId("buyMecTxHash") && !byId("buyMecTxHash").value) byId("buyMecTxHash").value = status.txHash;
+      if (status.status === "PEMBAYARAN_TERVERIFIKASI") {
+        setStatus("Pembayaran terdeteksi otomatis dan terverifikasi di BSC (" + String(status.confirmations || "12") + " konfirmasi). MEC masih menunggu pengiriman manual admin.");
+        if (statusPollTimer) clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      } else if (status.status === "PERLU_PENINJAUAN") {
+        setStatus("Pembayaran terdeteksi tetapi memerlukan pemeriksaan admin. Jangan mengirim pembayaran ulang.", true);
+        if (statusPollTimer) clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      } else if (status.status === "MENUNGGU_PEMBAYARAN") {
+        setStatus("Menunggu pembayaran. Sistem akan memeriksa transfer BSC secara otomatis; Tx Hash manual tetap tersedia sebagai cadangan.");
+      }
+    } catch (_) { /* A temporary status endpoint outage must not erase the saved order. */ }
+  }
+
+  function startStatusPolling() {
+    if (statusPollTimer) clearInterval(statusPollTimer);
+    statusPollTimer = null;
+    if (!API_BASE) return;
+    refreshOrderStatus();
+    statusPollTimer = setInterval(refreshOrderStatus, 15000);
+  }
   function restoreOrder() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
       if (saved && renderOrder(saved)) {
-        setStatus("Pesanan sebelumnya dipulihkan. Gunakan TxHash pembayaran yang sama untuk pemeriksaan; jangan membuat transfer kedua.");
+        setStatus("Pesanan sebelumnya dipulihkan. Sistem akan memantau status pembayaran; Tx Hash manual tetap tersedia sebagai cadangan.");
+        startStatusPolling();
       }
     } catch (_) {}
   }
@@ -182,6 +218,7 @@
       if (!renderOrder(payload)) throw new Error("Respons kuotasi tidak lengkap. Jangan mengirim pembayaran.");
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       setStatus("Kuotasi berhasil dibuat. Periksa token, jumlah, alamat tujuan, dan alamat treasury sebelum melakukan pembayaran.");
+      startStatusPolling();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Gagal membuat kuotasi.", true);
     } finally {
