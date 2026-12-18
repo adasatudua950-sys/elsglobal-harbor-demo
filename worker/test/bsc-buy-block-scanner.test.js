@@ -96,6 +96,25 @@ test("BSC Buy scanner detects a matching confirmed Transfer log in dry-run witho
   assert.ok(fetchImpl.calls.some((call) => call.method === "eth_getLogs"));
 });
 
+test("BSC Buy scanner ignores provider logs outside the requested cursor window", async () => {
+  const db = fakeDb();
+  const outsideWindow = [{
+    address: TOKEN,
+    topics: [TRANSFER, topic(SENDER), topic(TREASURY)],
+    data: "0x" + (10n ** 18n).toString(16).padStart(64, "0"),
+    blockNumber: "0x200",
+    transactionHash: TX,
+    removed: false
+  }];
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    fetchImpl: rpcFetch({ logs: outsideWindow }), dryRun: true
+  });
+  assert.equal(result.observedTransactions, 0);
+  assert.equal(result.verifiedPayments, 0);
+  assert.equal(db.writes.length, 0);
+});
+
 test("BSC Buy scanner refuses a non-BSC chain before reading cursor or logs", async () => {
   const db = fakeDb();
   await assert.rejects(
