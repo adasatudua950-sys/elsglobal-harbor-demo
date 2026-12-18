@@ -3539,6 +3539,12 @@ function startOrderStatusPolling(orderId) {
       const updatedItem = updateOrderInHistory(orderId, {
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
+        workerGateway: Boolean(result.workerGateway),
+        requestedMec: result.requestedMec || "",
+        expectedTotalMec: result.expectedTotalMec || "",
+        receivedMec: result.receivedMec || "",
+        remainingMec: result.remainingMec || "",
+        payoutEnabled: result.payoutEnabled === true,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
@@ -3548,6 +3554,12 @@ function startOrderStatusPolling(orderId) {
           ...(updatedItem || {}),
           orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
           voucherToken: cleanToken || currentOrderContext.voucherToken,
+          workerGateway: Boolean(result.workerGateway || currentOrderContext.workerGateway),
+          requestedMec: result.requestedMec || currentOrderContext.requestedMec || "",
+          expectedTotalMec: result.expectedTotalMec || currentOrderContext.expectedTotalMec || "",
+          receivedMec: result.receivedMec || currentOrderContext.receivedMec || "",
+          remainingMec: result.remainingMec || currentOrderContext.remainingMec || "",
+          payoutEnabled: result.payoutEnabled === true,
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
         };
         showReceipt(currentOrderContext);
@@ -3595,30 +3607,39 @@ async function lookupOrderById() {
 
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
   const remote = await fetchOrderStatusFromSheets(orderId);
-  if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
+  if (remote && remote.found && (isWorkerSellOrderId(orderId) || isCompletedOrderStatus(remote.status, remote.token))) {
+    const workerPending = Boolean(remote.workerGateway) && !isCompletedOrderStatus(remote.status, remote.token);
     const recoveredOrder = {
       ...(localMatch || {
         orderId,
         customerId: "-",
-        productName: t("defaultProductCategory"),
+        productName: isWorkerSellOrderId(orderId) ? "Jual MEC → USDT" : t("defaultProductCategory"),
         displayPriceIdr: "-",
-        tokenAmount: "-",
-        symbol: getTokenSymbol(),
-        merchantAddress: getMerchantAddress(),
-        methodLabel: "ME Pass / Web3",
+        tokenAmount: remote.expectedTotalMec || "-",
+        symbol: "MEC",
+        merchantAddress: "-",
+        methodLabel: isWorkerSellOrderId(orderId) ? "Worker API (read-only)" : "ME Pass / Web3",
         txHash: "-",
         timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
       }),
       orderId,
-      orderStatus: "SELESAI",
-      voucherToken: remote.token || t("receiptTokenFallback"),
-      syncText: t("syncVerifiedSent")
+      orderStatus: workerPending ? remote.status : "SELESAI",
+      voucherToken: remote.token || (workerPending ? "" : t("receiptTokenFallback")),
+      workerGateway: Boolean(remote.workerGateway),
+      requestedMec: remote.requestedMec || "",
+      expectedTotalMec: remote.expectedTotalMec || "",
+      receivedMec: remote.receivedMec || "",
+      remainingMec: remote.remainingMec || "",
+      payoutEnabled: remote.payoutEnabled === true,
+      syncText: workerPending ? (currentLang === "en" ? "Live status from read-only gateway" : "Status langsung dari gateway baca-saja") : t("syncVerifiedSent")
     };
     saveOrderToHistory(recoveredOrder);
     currentOrderContext = recoveredOrder;
     showReceipt(recoveredOrder);
     if (msgEl) {
-      msgEl.textContent = `${t("lookupFoundPrefix")} ${t("statusDone")} • ${t("lookupFoundToken")}: ${recoveredOrder.voucherToken}`;
+      msgEl.textContent = workerPending
+        ? `${t("lookupFoundPrefix")} ${remote.status} • ${currentLang === "en" ? "Received" : "Diterima"}: ${remote.receivedMec} MEC • ${currentLang === "en" ? "Remaining" : "Sisa"}: ${remote.remainingMec} MEC`
+        : `${t("lookupFoundPrefix")} ${t("statusDone")} • ${t("lookupFoundToken")}: ${recoveredOrder.voucherToken}`;
     }
   } else {
     if (msgEl) {
@@ -3718,6 +3739,15 @@ function showReceipt(data) {
       </div>
     `;
 
+  const workerAmountRowsHtml = data.workerGateway
+    ? `
+      <div><strong>${currentLang === "en" ? "Required MEC (including fee):" : "Total MEC yang diperlukan (termasuk biaya):"}</strong> ${escapeHtml(data.expectedTotalMec || "-")} MEC</div>
+      <div><strong>${currentLang === "en" ? "MEC received:" : "MEC diterima:"}</strong> ${escapeHtml(data.receivedMec || "0")} MEC</div>
+      <div><strong>${currentLang === "en" ? "MEC remaining:" : "Sisa MEC:"}</strong> ${escapeHtml(data.remainingMec || data.expectedTotalMec || "-")} MEC</div>
+      <div><strong>${currentLang === "en" ? "Payout:" : "Pencairan:"}</strong> ${data.payoutEnabled === true ? "Enabled" : "Disabled"}</div>
+    `
+    : "";
+
   const senderRowHtml = data.senderAddress
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
@@ -3743,6 +3773,7 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptOrderId"))}</strong> ${escapeHtml(data.orderId)}</div>
     <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(displaySyncText)})</div>
     ${senderRowHtml}
+    ${workerAmountRowsHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
