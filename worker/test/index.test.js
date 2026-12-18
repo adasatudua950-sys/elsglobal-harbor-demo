@@ -973,6 +973,9 @@ test("Turnstile Siteverify fetch failures log only exception class and correlati
     }), {
       PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
       TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
+      ORDER_CREATE_TOKEN: "O".repeat(40),
+      PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+      DB: { prepare() { return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } },
       TURNSTILE_FETCH: async () => { throw new Error("sensitive-provider-error-detail"); }
     });
     assert.equal(response.status, 503);
@@ -1005,6 +1008,8 @@ test("public gateway validates Turnstile hostname and action and never accepts a
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     TURNSTILE_SECRET_KEY: "S".repeat(32),
+    ORDER_CREATE_TOKEN: "O".repeat(40),
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
     TURNSTILE_FETCH: async (url, init) => {
       assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
       assert.match(init.body, /secret=/);
@@ -1022,7 +1027,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error, "turnstile_verification_failed");
   }
-  assert.equal(touched, false);
+  assert.equal(touched, true);
 });
 
 test("public gateway keeps the private order token server-side and returns exact-origin CORS", async () => {
