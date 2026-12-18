@@ -158,6 +158,7 @@ export async function scanMeMainnetBlocks({
     for (const candidate of extracted.candidates) {
       const verification = await verifyTransfer({
         restUrl,
+        allowedRestHost,
         txHash: candidate.txHash,
         expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
         expectedSender: candidate.sender,
