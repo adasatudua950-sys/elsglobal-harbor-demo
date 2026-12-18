@@ -194,10 +194,19 @@ export async function scanBscBuyPayments({
       }
       continue;
     }
-    const result = await verifyAndRecordBscBuyPayment(db, {
-      orderId: orders[0].order_id, txHash, rpcUrl, minConfirmations, fetchImpl,
-      verifiedAt: now()
-    });
+    let result;
+    try {
+      result = await verifyAndRecordBscBuyPayment(db, {
+        orderId: orders[0].order_id, txHash, rpcUrl, minConfirmations, fetchImpl,
+        verifiedAt: now()
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message !== "BUY_PAYMENT_TX_HASH_ALREADY_USED") throw error;
+      await queueReview(db, item, "PAYMENT_TX_HASH_ALREADY_USED", now(), false);
+      queuedForReview++;
+      continue;
+    }
     if (result.verified) verifiedPayments++;
     else {
       await queueReview(db, item, result.verification?.reason || "PAYMENT_NOT_VERIFIED", now(), false);
