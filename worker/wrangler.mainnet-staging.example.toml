@@ -1,0 +1,30 @@
+name = "elsglobal-mec-usdt-mainnet-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_DEDICATED_STAGING_DB_NAME"
+database_id = "REPLACE_WITH_DEDICATED_STAGING_D1_UUID"
+migrations_dir = "migrations"
+
+[triggers]
+# Keep the daily price roll-forward only. The block scanners require a separately reviewed one-minute Cron.
+crons = ["0 0 * * *"]
+
+[vars]
+ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
+ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
+BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
+PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
+ME_BLOCK_SCAN_ENABLED = "false"
+LIVE_VERIFICATION_ENABLED = "false"
+BUY_MEC_ENABLED = "false"
+BSC_BUY_BLOCK_SCAN_ENABLED = "false"
+ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"
+BSC_BUY_SCAN_DRY_RUN_ENABLED = "false"
+ME_BLOCK_SCAN_MAX_BLOCKS = "10"
+BSC_BUY_BLOCK_SCAN_MAX_BLOCKS = "100"
+
+# This is a template only. Replace the database placeholders with a newly created
+# staging D1 database ID. Never use a Production database ID here.
