@@ -21,10 +21,10 @@
         var token = "eyJhcHAiOiI5MzEyOSIsImF1dGgiOiIyMDIyMDExNyIsInNpZ24iOiJDbklZZHVXY2xOTVdSS0ZwdkdBaUF3PT0ifQ==";
         var data_page = 100;
 
-        // Parameter MEC/Kurs/Buffer 6% (selaras dengan E-Wallet, Token PLN & Pulsa)
+        // Parameter MEC/Kurs/Buffer 8% (selaras dengan E-Wallet, Token PLN & Pulsa)
         const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
         const FALLBACK_USD_IDR = 18292;
-        const FIXED_BUFFER_RATE = 0.06;
+        const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
         const CACHE_KEY_EWALLET_RATE = "elsglobal_usd_idr_cache_v4";
@@ -554,7 +554,7 @@
         let currentOperatorKey = "";
         let isFilterOpen = true;
 
-        // Perhitungan harga MEC harian, kurs saat itu & buffer 6% (selaras dengan E-Wallet, Token PLN & Pulsa)
+        // Perhitungan harga MEC harian, kurs saat itu & buffer 8% (selaras dengan E-Wallet, Token PLN & Pulsa)
         let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
 
         function muatKursDariCachePaketData() {
