@@ -867,3 +867,44 @@ test("rejects numeric JSON encodings for MEC and USDT base-unit order amounts", 
     assert.equal(db.orders.size, 0);
   }
 });
+
+
+test("redacts upstream HTTP 403 details from order verification responses", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    ME_TESTNET_FETCH: async (url) => {
+      if (url.endsWith("/status")) {
+        return new Response(JSON.stringify({
+          result: {
+            node_info: { network: ME_TESTNET_CHAIN_ID },
+            sync_info: { latest_block_height: "102" }
+          }
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return new Response("private upstream diagnostic body", {
+        status: 403,
+        headers: {
+          "content-type": "text/plain",
+          "x-private-upstream-marker": "do-not-expose"
+        }
+      });
+    }
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const bodyText = await response.text();
+  const result = JSON.parse(bodyText);
+  assert.equal(response.status, 422);
+  assert.equal(result.error, "me_testnet_endpoint_rejected_request");
+  assert.equal(Object.hasOwn(result, "diagnostic"), false);
+  assert.equal(bodyText.includes("private upstream diagnostic body"), false);
+  assert.equal(bodyText.includes("do-not-expose"), false);
+  assert.equal(db.orders.get(orderInput.orderId).status, "AWAITING_MEC");
+});
