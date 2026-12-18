@@ -304,7 +304,9 @@
 
             <div class="field" style="margin-bottom: 4px;">
   <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
-  <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" />
+  <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  <button type="button" id="btnSaveMecRecipientAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecRecipientAddress()">Simpan alamat ini</button>
+  <div class="addr-live-hint" style="margin-top:5px;" data-id="Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet." data-en="Address is saved only in this browser/device. No login or wallet connection is needed.">Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet.</div>
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
 </div>
 
@@ -642,7 +644,7 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.12"></script>
+<script src="./app.js?v=1.13"></script>
 
 
 </body>
