@@ -140,11 +140,28 @@ function isPublicGatewayPath(pathname) {
   return pathname === "/v1/public/orders" ||
     /^\/v1\/public\/orders\/[A-Za-z0-9_-]{1,80}\/verify-mec$/.test(pathname) ||
     pathname === "/v1/public/buy-orders" ||
-    /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname);
+    /^\/v1\/public\/buy-orders\/[A-Za-z0-9_-]{1,80}\/verify-bsc$/.test(pathname) ||
+    /^\/v1\/public\/buy-orders\/[A-Za-z0-9-]{36}\/status$/.test(pathname);
 }
 async function handlePublicGateway(request, env, url) {
   const origin = allowedPublicOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  const statusMatch = url.pathname.match(/^\/v1\/public\/buy-orders\/([A-Za-z0-9-]{36})\/status$/);
+  if (statusMatch) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin, "access-control-allow-methods": "GET, OPTIONS"
+    }});
+    if (request.method !== "GET") return publicJson({ error: "method_not_allowed" }, 405, origin);
+    const privateToken = env.ORDER_VERIFY_TOKEN;
+    if (typeof privateToken !== "string" || privateToken.length < 32) return publicJson({ error: "public_gateway_not_configured" }, 503, origin);
+    const internalRequest = new Request(new URL("/v1/buy-orders/" + statusMatch[1] + "/status", url.origin), {
+      method: "GET", headers: { authorization: "Bearer " + privateToken }
+    });
+    const internalResponse = await worker.fetch(internalRequest, env);
+    const headers = new Headers(internalResponse.headers);
+    headers.set("access-control-allow-origin", origin); headers.set("vary", "Origin"); headers.set("cache-control", "no-store");
+    return new Response(internalResponse.body, { status: internalResponse.status, statusText: internalResponse.statusText, headers });
+  }
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
     ...PUBLIC_CORS_HEADERS, "access-control-allow-origin": origin
   }});
@@ -905,6 +922,14 @@ const worker = {
         }
         return json({ error: "order_creation_failed" }, 503);
       }
+    }
+    const buyStatusMatch = url.pathname.match(/^\/v1\/buy-orders\/([A-Za-z0-9-]{36})\/status$/);
+    if (request.method === "GET" && buyStatusMatch) {
+      if (!authorized(request, env.ORDER_VERIFY_TOKEN)) return json({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "database_not_ready" }, 503);
+      const order = await env.DB.prepare("SELECT order_id, status, incoming_bsc_tx_hash, incoming_bsc_confirmations, incoming_bsc_verified_at FROM mec_buy_orders WHERE order_id = ?").bind(buyStatusMatch[1]).first();
+      if (!order) return json({ error: "buy_order_not_found" }, 404);
+      return json({ orderId: order.order_id, status: order.status, txHash: order.incoming_bsc_tx_hash || null, confirmations: order.incoming_bsc_confirmations || null, verifiedAt: order.incoming_bsc_verified_at || null });
     }
     if (request.method === "POST" && url.pathname === "/v1/buy-orders") {
       if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {
