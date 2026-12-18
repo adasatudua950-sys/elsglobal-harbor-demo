@@ -7,6 +7,7 @@ import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks } from "./me-block-scanner.js";
+import { scanBscBuyPayments, initializeBscBuyScanCursor } from "./bsc-buy-block-scanner.js";
 import {
   createBuyMecOrderOnce,
   verifyAndRecordBscBuyPayment,
@@ -544,10 +545,53 @@ const worker = {
       });
       if (!scan.ready) throw new Error("ME_BLOCK_SCAN_NOT_READY:" + scan.reason);
     }
+
+    if (env.BSC_BUY_BLOCK_SCAN_ENABLED === "true") {
+      if (controller?.cron !== "* * * * *") throw new Error("BSC_BUY_BLOCK_SCAN_REQUIRES_ONE_MINUTE_CRON");
+      if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") {
+        throw new Error("BSC_BUY_BLOCK_SCAN_REQUIRES_BUY_MEC_AND_LIVE_VERIFICATION_FLAGS");
+      }
+      const scan = await scanBscBuyPayments({
+        db: env.DB, rpcUrl: env.BSC_RPC_URL,
+        maxBlocks: env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS === undefined ? 100 : Number(env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS),
+        minConfirmations: 12,
+        fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
+      });
+      if (!scan.ready) throw new Error("BSC_BUY_BLOCK_SCAN_NOT_READY:" + scan.reason);
+    }
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
+    if (url.pathname === "/v1/admin/buy-mec-scan/initialize") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (!authorized(request, env.BSC_BUY_SCAN_ADMIN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
+      let input;
+      try { input = await readJsonLimited(request, 2_048); } catch { return adminJson({ error: "invalid_json" }, 400); }
+      if (!input || Object.keys(input).length !== 1 || !/^(0|[1-9][0-9]*)$/.test(String(input.startBlock ?? ""))) {
+        return adminJson({ error: "invalid_start_block" }, 400);
+      }
+      try {
+        const cursor = await initializeBscBuyScanCursor(env.DB, { startBlock: input.startBlock, initializedAt: new Date().toISOString() });
+        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedBlock: cursor.last_processed_block });
+      } catch { return adminJson({ error: "bsc_buy_scan_cursor_initialization_failed" }, 503); }
+    }
+    if (url.pathname === "/v1/admin/buy-mec-scan/dry-run") {
+      if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (env.BSC_BUY_SCAN_DRY_RUN_ENABLED !== "true" || env.BSC_BUY_BLOCK_SCAN_ENABLED === "true") return adminJson({ error: "bsc_buy_scan_dry_run_disabled" }, 503);
+      if (!authorized(request, env.BSC_BUY_SCAN_DRY_RUN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
+      if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
+      try {
+        const scan = await scanBscBuyPayments({
+          db: env.DB, rpcUrl: env.BSC_RPC_URL,
+          maxBlocks: env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS === undefined ? 100 : Number(env.BSC_BUY_BLOCK_SCAN_MAX_BLOCKS),
+          minConfirmations: 12, fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch, dryRun: true
+        });
+        if (!scan.ready) return adminJson({ error: "bsc_buy_scan_not_ready", reason: scan.reason }, 503);
+        return adminJson({ ...scan, dryRun: true, cursorAdvanced: false, ledgerWrites: false, reviewQueueWrites: false });
+      } catch { return adminJson({ error: "bsc_buy_scan_dry_run_failed" }, 503); }
+    }
     if (url.pathname === "/v1/admin/me-block-scan/dry-run") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
       if (env.ME_BLOCK_SCAN_DRY_RUN_ENABLED !== "true" || env.ME_BLOCK_SCAN_ENABLED === "true") {
