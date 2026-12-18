@@ -1593,6 +1593,23 @@ function syncMecPresetButtons(currentVal) {
   });
 }
 
+function setBuyMecPreset(amount) {
+  const input = document.getElementById("buyUsdtAmountInput");
+  if (!input) return;
+  const numeric = Math.max(0.1, Number(amount) || 0.1);
+  input.value = String(numeric);
+  syncBuyMecPresetButtons(numeric);
+  updateSummary();
+}
+
+function syncBuyMecPresetButtons(currentVal) {
+  const val = Number(currentVal);
+  document.querySelectorAll(".btn-quick-mec[data-buy-mec-preset]").forEach((btn) => {
+    const preset = Number(btn.getAttribute("data-buy-mec-preset"));
+    btn.classList.toggle("is-active", Math.abs(val - preset) < 1e-6);
+  });
+}
+
 function updateStablecoinDestHint() {
   const hintEl = document.getElementById("stablecoinDestHint");
   const destInput = document.getElementById("stablecoinDestAddress");
