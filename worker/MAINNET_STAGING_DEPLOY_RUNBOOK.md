@@ -51,6 +51,20 @@ Before enabling customer-facing Worker orders, the frontend work must:
 
 Until those steps are implemented, the legacy frontend remains separate from the staging Worker. Live verification, scanner activation, payout, and Production changes remain disabled and require separate explicit approval.
 
+
+## Public sell-order minimum amount guard
+
+The public `POST /v1/public/orders` gateway now enforces the existing customer minimum of **0.1 MEC** (10,000,000 base units at 8 decimals) before invoking Turnstile Siteverify or accessing D1. Non-canonical, zero, undersized, or overlong amount strings are rejected with `minimum_mec_amount_not_met`. This is a server-side guard; the browser's HTML `min` attribute is not treated as security validation.
+
+## Remaining customer checkout prerequisites
+
+The feature branch does not contain a configured public Turnstile site key (a repository search found no `TURNSTILE_SITE_KEY`). Do not invent or expose a site key or the secret. The Worker also intentionally returns `depositAddress: null` and `verificationEnabled: false` while live verification is disabled. Therefore, a frontend create-order button must remain unavailable until:
+- The correct Turnstile public site key for `elsglobal.my.id` is provided and configured in the website.
+- The Worker staging secret and Siteverify hostname/action checks are verified.
+- A separately approved decision is made about enabling the matching verification route and revealing the ME deposit address.
+
+Creating a quote order without a usable deposit address would strand a customer with an order they cannot fund. The frontend status lookup is safe to use for existing Worker order IDs, but it must not imply that customer checkout is open.
+
 ## Safety checks before deployment
 
 From the `worker` directory:
