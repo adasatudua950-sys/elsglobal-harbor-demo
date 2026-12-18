@@ -771,6 +771,8 @@ const worker = {
         outbound_control_probe: outboundControl,
         me_transaction_query_probe: meTransactionProbe,
         me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
+        buy_mec_state: buyMec.database.schemaReady
+          ? "schema_ready_execution_disabled" : "schema_not_ready_execution_disabled",
         buy_mec_database: buyMec.database,
         bsc_buy_scanner: buyMec.scanner,
         bsc_buy_token_inspection: {
