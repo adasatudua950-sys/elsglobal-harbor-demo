@@ -9,7 +9,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const TX = "0x" + "a".repeat(64);
 const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 
-function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPaymentBlockNumber = "128" } = {}) {
+function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPaymentBlockNumber = "128", priorPaymentBlockHash = "0x" + "b".repeat(64) } = {}) {
   const writes = [];
   return {
     writes,
@@ -18,7 +18,7 @@ function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPayme
         first: async () => sql.includes("mec_bsc_buy_scan_cursor")
           ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
           : sql.includes("lower(incoming_bsc_tx_hash)")
-            ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber } : null)
+            ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000", incoming_bsc_block_number: priorPaymentBlockNumber, incoming_bsc_block_hash: priorPaymentBlockHash } : null)
           : sql.includes("FROM mec_buy_orders")
             ? {
                 order_id: "BUY-MEC-ORDER-01",
@@ -85,6 +85,7 @@ function rpcFetch({ chainId = "0x38", logs = null } = {}) {
       topics: [TRANSFER, topic(SENDER), topic(TREASURY)],
       data: "0x" + (10n ** 18n).toString(16).padStart(64, "0"),
       blockNumber: "0x80",
+      blockHash,
       transactionHash: TX,
       removed: false
     }];
@@ -188,6 +189,21 @@ test("BSC Buy scanner safely recognizes an exact payment replay after a cursor i
   assert.equal(db.writes.length, 1);
   assert.match(db.writes[0].sql, /UPDATE mec_bsc_buy_scan_cursor/);
   assert.equal(fetchImpl.calls.some(call => call.method === "eth_getTransactionReceipt"), false);
+});
+
+test("BSC Buy scanner quarantines a replay when the block hash differs at the same height", async () => {
+  const db = fakeDb({ priorPayment: true, priorPaymentBlockNumber: "128", priorPaymentBlockHash: "0x" + "c".repeat(64) });
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    fetchImpl: rpcFetch(), dryRun: false, now: () => "2026-12-18T00:00:00.000Z"
+  });
+  assert.equal(result.verifiedPayments, 0);
+  assert.equal(result.queuedForReview, 1);
+  assert.ok(db.writes.some((write) =>
+    /INSERT INTO mec_bsc_buy_review_queue/.test(write.sql) &&
+    write.values.includes("PAYMENT_BLOCK_HASH_MISMATCH")
+  ));
+  assert.ok(db.writes.some((write) => /UPDATE mec_bsc_buy_scan_cursor/.test(write.sql)));
 });
 
 test("BSC Buy scanner quarantines an exact-evidence TxHash replay if its stored block number differs", async () => {
