@@ -69,8 +69,8 @@ function fakeDb(initial = null, options = {}) {
             Object.assign(row, {
               incoming_bsc_tx_hash: values[0], incoming_bsc_sender: values[1],
               incoming_bsc_recipient: values[2], incoming_bsc_amount_base_units: values[3],
-              incoming_bsc_block_number: values[4], incoming_bsc_confirmations: values[5],
-              incoming_bsc_verified_at: values[6], status: "PEMBAYARAN_TERVERIFIKASI"
+              incoming_bsc_block_number: values[4], incoming_bsc_block_hash: values[5], incoming_bsc_confirmations: values[6],
+              incoming_bsc_verified_at: values[7], status: "PEMBAYARAN_TERVERIFIKASI"
             });
             return { meta: { changes: 1 } };
           }
@@ -152,6 +152,7 @@ test("verifies exact BSC stablecoin payment and records immutable evidence", asy
   assert.equal(result.status, "PEMBAYARAN_TERVERIFIKASI");
   assert.equal(db.row.incoming_bsc_tx_hash, txHash);
   assert.equal(db.row.incoming_bsc_amount_base_units, amount);
+  assert.equal(db.row.incoming_bsc_block_hash, "0x" + "b".repeat(64));
 });
 
 test("does not record an incorrect BSC payment amount", async () => {
