@@ -548,6 +548,11 @@ async function inspectD1(db) {
 
 const worker = {
   async scheduled(controller, env = {}) {
+    // A live ME deposit scanner must never write payment evidence while live
+    // verification is disabled. Validate this safety gate before any D1 access.
+    if (env.ME_BLOCK_SCAN_ENABLED === "true" && env.LIVE_VERIFICATION_ENABLED !== "true") {
+      throw new Error("ME_BLOCK_SCAN_REQUIRES_LIVE_VERIFICATION_FLAG");
+    }
     if (!env.DB) throw new Error("D1 database binding is required for scheduled price update");
     // Cron runs at 00:00 UTC; roll-forward also catches up safely after missed invocations.
     await getCurrentPrice(env.DB, new Date(controller?.scheduledTime || Date.now()));
