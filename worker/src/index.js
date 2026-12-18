@@ -617,6 +617,15 @@ const worker = {
     // Cron runs at 00:00 UTC; roll-forward also catches up safely after missed invocations.
     await getCurrentPrice(env.DB, new Date(controller?.scheduledTime || Date.now()));
 
+    // Expire old per-client rate-limit keys daily. This is best-effort so a
+    // not-yet-applied staging migration cannot interrupt the price roll-forward.
+    try {
+      const nowSeconds = Math.floor((controller?.scheduledTime || Date.now()) / 1000);
+      await env.DB.prepare("DELETE FROM public_rate_limits WHERE expires_at <= ?").bind(nowSeconds).run();
+    } catch {
+      // Public gateway requests still fail closed if the rate-limit table is absent.
+    }
+
     // The scanner is deliberately disabled by default. Even when enabled, it
     // refuses to run unless the operator has switched Cron to every minute.
     if (env.ME_BLOCK_SCAN_ENABLED === "true") {
