@@ -15,14 +15,26 @@
     const url = new URL(path, window.location.href);
     url.searchParams.set("__els_update_check", String(Date.now()));
     const response = await fetch(url.href, {
-      method: "GET",
+      method: "HEAD",
       cache: "no-store",
       credentials: "same-origin",
       headers: { "Cache-Control": "no-cache" }
     });
     if (!response.ok) throw new Error("update_check_http_" + response.status);
 
-    const body = await response.text();
+    const etag = response.headers.get("ETag") || "";
+    const modified = response.headers.get("Last-Modified") || "";
+    const length = response.headers.get("Content-Length") || "";
+    if (etag || modified) return [etag, modified, length].join("|");
+
+    // Fallback for hosts that omit validators on HEAD responses.
+    const bodyResponse = await fetch(url.href, {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Cache-Control": "no-cache" }
+    });
+    if (!bodyResponse.ok) throw new Error("update_check_http_" + bodyResponse.status);
+    const body = await bodyResponse.text();
     if (window.crypto && window.crypto.subtle && window.TextEncoder) {
       const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
       return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
