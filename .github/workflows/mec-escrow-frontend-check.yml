@@ -9,12 +9,14 @@ on:
       - "app.js"
       - "index.html"
       - "mec-escrow-checkout.js"
+      - "buy-mec-checkout.js"
       - ".github/workflows/mec-escrow-frontend-check.yml"
   pull_request:
     paths:
       - "app.js"
       - "index.html"
       - "mec-escrow-checkout.js"
+      - "buy-mec-checkout.js"
       - ".github/workflows/mec-escrow-frontend-check.yml"
 
 permissions:
@@ -34,6 +36,7 @@ jobs:
         run: |
           node --check app.js
           node --check mec-escrow-checkout.js
+          node --check buy-mec-checkout.js
       - name: Confirm checkout loads escrow integration
         run: |
-          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.1')) process.exit(1);"
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); if (!html.includes('./mec-escrow-checkout.js?v=1.1') || !html.includes('./buy-mec-checkout.js?v=1.0')) process.exit(1);"

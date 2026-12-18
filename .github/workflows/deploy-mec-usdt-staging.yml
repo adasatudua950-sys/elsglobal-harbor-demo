@@ -37,6 +37,7 @@ jobs:
           grep -Fq 'database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"' "$CONFIG"
           grep -Fq 'ME_BLOCK_SCAN_ENABLED = "false"' "$CONFIG"
           grep -Fq 'LIVE_VERIFICATION_ENABLED = "false"' "$CONFIG"
+          grep -Fq 'BUY_MEC_ENABLED = "false"' "$CONFIG"
           if grep -Fq 'e24c39b1-b914-4e3a-88ea-15e74e761c29' "$CONFIG"; then
             echo "Refusing deployment: Production D1 ID found in staging config."
             exit 1
@@ -45,7 +46,7 @@ jobs:
             echo "Refusing deployment: staging Worker must not have cron triggers."
             exit 1
           fi
-          echo "Staging target validated; no migrations will be applied."
+          echo "Staging target validated; Buy MEC and live verification disabled; no migrations will be applied."
 
       - name: Check required GitHub deployment secrets
         shell: bash

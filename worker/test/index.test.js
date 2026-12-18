@@ -379,7 +379,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
           if (sql.includes("SELECT order_id, expected_total_mec_base_units")) {
             return {
               order_id: "ORD-INDEX-LAG",
-              expected_total_mec_base_units: "1040000",
+              expected_total_mec_base_units: "104000000",
               expected_me_sender_address: sender,
               status: "MENUNGGU_PEMBAYARAN"
             };
@@ -449,7 +449,7 @@ test("order creation fails closed when D1 migrations are incomplete", async () =
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({
       idempotencyKey: "checkout-session-schema-01",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       feeMecBaseUnits: "0",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
@@ -536,7 +536,7 @@ test("authenticated order creation locks the server price and idempotent retries
   const token = "O".repeat(40);
   const body = {
     idempotencyKey: "checkout-session-order-01",
-    requestedMecBaseUnits: "1000000",
+    requestedMecBaseUnits: "100000000",
     payoutRecipientAddress: "0x" + "1".repeat(40),
     expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
   };
@@ -549,7 +549,7 @@ test("authenticated order creation locks the server price and idempotent retries
   const firstBody = await first.json();
   assert.equal(first.status, 201);
   assert.equal(firstBody.order.lockedRate, "10.07");
-  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "1040000");
+  assert.equal(firstBody.order.expectedTotalMecBaseUnits, "104000000");
   assert.equal(firstBody.order.lockedUsdtBaseUnits, "10070000000000000000");
   assert.equal(firstBody.depositAddress, null);
   assert.equal(firstBody.verificationEnabled, false);
@@ -877,7 +877,7 @@ test("public order gateway fails closed until the Turnstile secret is configured
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-01",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
@@ -902,7 +902,7 @@ test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", asy
       },
       body: JSON.stringify({
         idempotencyKey: "turnstile-http-error-test",
-        requestedMecBaseUnits: "1000000",
+        requestedMecBaseUnits: "100000000",
         payoutRecipientAddress: "0x" + "1".repeat(40),
         expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
         turnstileToken: "private-challenge-token-value"
@@ -939,7 +939,7 @@ test("Turnstile Siteverify fetch failures log only exception class and correlati
       },
       body: JSON.stringify({
         idempotencyKey: "turnstile-fetch-error-test",
-        requestedMecBaseUnits: "1000000",
+        requestedMecBaseUnits: "100000000",
         payoutRecipientAddress: "0x" + "1".repeat(40),
         expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
         turnstileToken: "private-challenge-token-value"
@@ -971,7 +971,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-02",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
@@ -1005,7 +1005,7 @@ test("public gateway keeps the private order token server-side and returns exact
     headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-03",
-      requestedMecBaseUnits: "1000000",
+      requestedMecBaseUnits: "100000000",
       payoutRecipientAddress: "0x" + "1".repeat(40),
       expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       turnstileToken: "T".repeat(20)
@@ -1128,4 +1128,82 @@ test("public MEC verification gateway rejects a Turnstile token with the wrong a
   assert.equal(response.status, 403);
   assert.deepEqual(await response.json(), { error: "turnstile_verification_failed" });
   assert.equal(d1Touched, false);
+});
+
+
+test("Buy MEC routes remain explicitly disabled before D1 or chain access", async () => {
+  let d1Touched = false;
+  let chainFetched = false;
+  const token = "B".repeat(40);
+  const response = await fetchWorker(new Request("https://worker.example/v1/buy-orders", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({})
+  }), {
+    BUY_MEC_ENABLED: "false",
+    LIVE_VERIFICATION_ENABLED: "false",
+    ORDER_CREATE_TOKEN: token,
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } },
+    BSC_FETCH: async () => { chainFetched = true; throw new Error("must not query BSC"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "buy_mec_disabled" });
+  assert.equal(d1Touched, false);
+  assert.equal(chainFetched, false);
+});
+
+test("public Buy MEC quote gateway uses its own Turnstile action and remains gated", async () => {
+  let d1Touched = false;
+  const token = "C".repeat(40);
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/buy-orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-buy-order-session-01",
+      requestedMecBaseUnits: "100000000",
+      stablecoinSymbol: "USDT",
+      expectedBscSenderAddress: "0x1111111111111111111111111111111111111111",
+      expectedMeRecipientAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+      success: true, hostname: "elsglobal.my.id", action: "create_buy_order"
+    }) }),
+    ORDER_CREATE_TOKEN: token,
+    BUY_MEC_ENABLED: "false",
+    LIVE_VERIFICATION_ENABLED: "false",
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "buy_mec_disabled" });
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+  assert.equal(d1Touched, false);
+});
+
+test("public Buy MEC BSC verification gateway uses verify_buy_bsc action and stays gated", async () => {
+  let d1Touched = false;
+  let chainFetched = false;
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/buy-orders/BUY-MEC-0001/verify-bsc", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({ txHash: "0x" + "a".repeat(64), turnstileToken: "T".repeat(20) })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => ({ ok: true, json: async () => ({
+      success: true, hostname: "elsglobal.my.id", action: "verify_buy_bsc"
+    }) }),
+    ORDER_VERIFY_TOKEN: "V".repeat(40),
+    BUY_MEC_ENABLED: "false",
+    LIVE_VERIFICATION_ENABLED: "false",
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } },
+    BSC_FETCH: async () => { chainFetched = true; throw new Error("must not query BSC"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "buy_mec_disabled" });
+  assert.equal(d1Touched, false);
+  assert.equal(chainFetched, false);
 });

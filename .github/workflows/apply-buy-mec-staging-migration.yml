@@ -1,0 +1,60 @@
+name: Apply Buy MEC staging D1 migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type APPLY-BUY-MEC-STAGING-ONLY to confirm the isolated staging database"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elsglobal-buy-mec-staging-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  apply-buy-mec-staging-migrations:
+    if: github.ref == 'refs/heads/feature/bsc-incoming-stablecoin-verifier' && inputs.confirmation == 'APPLY-BUY-MEC-STAGING-ONLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ceb9eb6c0de3bfe74de9627e27f05ec4
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out the reviewed Buy MEC branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/bsc-incoming-stablecoin-verifier
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate the isolated staging D1 target
+        working-directory: worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
+            echo "Missing repository secret CLOUDFLARE_API_TOKEN"
+            exit 1
+          }
+          grep -F 'database_name = "elsglobal-mec-usdt-staging-db"' wrangler.preview-migrations.toml
+          grep -F 'database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"' wrangler.preview-migrations.toml
+          if grep -Fq 'e24c39b1-b914-4e3a-88ea-15e74e761c29' wrangler.preview-migrations.toml; then
+            echo "Refusing to run: Production D1 ID found in staging migration config"
+            exit 1
+          fi
+          test -f migrations/0013_mec_buy_orders.sql
+
+      - name: Show pending staging migrations
+        working-directory: worker
+        run: npx --yes wrangler@4 d1 migrations list DB --remote --config wrangler.preview-migrations.toml
+
+      - name: Apply migrations to staging D1 only
+        working-directory: worker
+        run: npx --yes wrangler@4 d1 migrations apply DB --remote --config wrangler.preview-migrations.toml

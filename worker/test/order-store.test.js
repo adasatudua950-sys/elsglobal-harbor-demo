@@ -6,9 +6,9 @@ const order = {
   orderId: "ORD-STORE-0001",
   payoutRecipientAddress: "0x" + "1".repeat(40),
   expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
-  requestedMecBaseUnits: "1000000",
-  feeMecBaseUnits: "40000",
-  expectedTotalMecBaseUnits: "1040000",
+  requestedMecBaseUnits: "100000000",
+  feeMecBaseUnits: "4000000",
+  expectedTotalMecBaseUnits: "104000000",
   lockedUsdtBaseUnits: "10070000000000000000",
   lockedRate: "10.07",
   quoteCreatedAt: "2026-12-10T00:00:00.000Z"
@@ -162,7 +162,7 @@ async function makeVerifiedPayout(db, idempotencyKey = "checkout-key-0003") {
   await createOrderOnce(db, order, idempotencyKey);
   await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "b".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   await recordPayoutSubmitted(db, {
@@ -187,7 +187,7 @@ test("order creation is idempotent and preserves the first quote snapshot", asyn
   assert.equal(retryAfterPriceChange.order.order_id, order.orderId);
   assert.equal(retryAfterPriceChange.order.locked_rate, "10.07");
   await assert.rejects(
-    createOrderOnce(db, { ...order, feeMecBaseUnits: "50000", expectedTotalMecBaseUnits: "1050000" }, "checkout-key-0001"),
+    createOrderOnce(db, { ...order, feeMecBaseUnits: "5000000", expectedTotalMecBaseUnits: "105000000" }, "checkout-key-0001"),
     /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_QUOTE/
   );
 });
@@ -206,24 +206,24 @@ test("incoming MEC transfer is recorded once and keeps cumulative underpayment s
   await createOrderOnce(db, order, "checkout-key-0002");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
+    actualMecBaseUnits: "100000000", verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "JUMLAH_KURANG");
-  assert.equal(result.cumulativeMecBaseUnits, "1000000");
+  assert.equal(result.cumulativeMecBaseUnits, "100000000");
   const replay = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:01:00.000Z"
+    actualMecBaseUnits: "100000000", verifiedAt: "2026-12-10T01:01:00.000Z"
   });
   assert.equal(replay.idempotentReplay, true);
-  assert.equal(replay.cumulativeMecBaseUnits, "1000000");
-  assert.equal(replay.requiredMecBaseUnits, "1040000");
-  assert.equal(replay.remainingMecBaseUnits, "40000");
+  assert.equal(replay.cumulativeMecBaseUnits, "100000000");
+  assert.equal(replay.requiredMecBaseUnits, "104000000");
+  assert.equal(replay.remainingMecBaseUnits, "4000000");
 });
 
 test("same TxHash committed concurrently is recognized during optimistic retry", async () => {
   const raced = {
     orderId: order.orderId, txHash: "e".repeat(64),
-    sender: order.expectedMeSenderAddress, amount: "1040000", height: "12345"
+    sender: order.expectedMeSenderAddress, amount: "104000000", height: "12345"
   };
   const db = fakeDb({ raceTransferOnSecondLookup: raced });
   await createOrderOnce(db, order, "checkout-key-race-replay");
@@ -243,7 +243,7 @@ test("incoming MEC TxHash replay rejects altered immutable evidence", async () =
   await createOrderOnce(db, order, "checkout-key-replay-evidence");
   const original = {
     orderId: order.orderId, txHash: "c".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", height: "12345",
+    actualMecBaseUnits: "100000000", height: "12345",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   };
   await recordIncomingTransfer(db, original);
@@ -262,7 +262,7 @@ test("incoming MEC TxHash replay rejects altered immutable evidence", async () =
     ...original, verifiedAt: "2026-12-10T01:05:00.000Z"
   });
   assert.equal(replay.idempotentReplay, true);
-  assert.equal(replay.cumulativeMecBaseUnits, "1000000");
+  assert.equal(replay.cumulativeMecBaseUnits, "100000000");
 });
 
 test("multiple partial MEC transfers accumulate to the exact required total", async () => {
@@ -270,16 +270,16 @@ test("multiple partial MEC transfers accumulate to the exact required total", as
   await createOrderOnce(db, order, "checkout-key-cumulative");
   const first = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "1".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
+    actualMecBaseUnits: "100000000", verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(first.status, "JUMLAH_KURANG");
-  assert.equal(first.remainingMecBaseUnits, "40000");
+  assert.equal(first.remainingMecBaseUnits, "4000000");
   const second = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "2".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "40000", verifiedAt: "2026-12-10T01:01:00.000Z"
+    actualMecBaseUnits: "4000000", verifiedAt: "2026-12-10T01:01:00.000Z"
   });
   assert.equal(second.status, "TERVERIFIKASI");
-  assert.equal(second.cumulativeMecBaseUnits, "1040000");
+  assert.equal(second.cumulativeMecBaseUnits, "104000000");
   assert.equal(second.remainingMecBaseUnits, "0");
 });
 
@@ -288,7 +288,7 @@ test("a short MEC transfer remains underpaid regardless of caller-supplied statu
   await createOrderOnce(db, order, "checkout-key-short-guard");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "f".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "100000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "JUMLAH_KURANG");
@@ -299,7 +299,7 @@ test("an overpayment is always routed to manual review", async () => {
   await createOrderOnce(db, order, "checkout-key-overpay-guard");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "8".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040001", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000001", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "PERLU_PENINJAUAN");
@@ -310,7 +310,7 @@ test("overpayment can only be stored for manual review", async () => {
   await createOrderOnce(db, order, "checkout-key-overpay-review");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "7".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040001", status: "PERLU_PENINJAUAN",
+    actualMecBaseUnits: "104000001", status: "PERLU_PENINJAUAN",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "PERLU_PENINJAUAN");
@@ -321,7 +321,7 @@ test("an exact cumulative MEC payment is verified regardless of caller-supplied 
   await createOrderOnce(db, order, "checkout-key-full-guard");
   const result = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "9".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040000", status: "JUMLAH_KURANG",
+    actualMecBaseUnits: "104000000", status: "JUMLAH_KURANG",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(result.status, "TERVERIFIKASI");
@@ -332,7 +332,7 @@ test("rejects payout amount that differs from the immutable quote", async () => 
   await createOrderOnce(db, order, "checkout-key-amount-guard");
   await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "d".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   await assert.rejects(recordPayoutSubmitted(db, {
@@ -392,7 +392,7 @@ test("rejects an incoming MEC transfer whose sender differs from the order-bound
   await createOrderOnce(db, order, "checkout-key-sender-guard");
   await assert.rejects(recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "a".repeat(64), sender: "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0",
-    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   }), /INCOMING_MEC_SENDER_DOES_NOT_MATCH_ORDER/);
 });
@@ -408,7 +408,7 @@ test("normalizes a D1 UNIQUE collision on incoming MEC TxHash", async () => {
   await createOrderOnce(db, secondOrder, "checkout-key-duplicate-2");
   const tx = {
     txHash: "f".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040000", status: "TERVERIFIKASI",
+    actualMecBaseUnits: "104000000", status: "TERVERIFIKASI",
     verifiedAt: "2026-12-10T01:00:00.000Z"
   };
   await recordIncomingTransfer(db, { orderId: order.orderId, ...tx });
@@ -424,17 +424,17 @@ test("partial MEC payment followed by cumulative overpayment is held for review 
 
   const first = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "3".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1000000", verifiedAt: "2026-12-10T01:00:00.000Z"
+    actualMecBaseUnits: "100000000", verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(first.status, "JUMLAH_KURANG");
-  assert.equal(first.remainingMecBaseUnits, "40000");
+  assert.equal(first.remainingMecBaseUnits, "4000000");
 
   const second = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "4".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "40001", verifiedAt: "2026-12-10T01:01:00.000Z"
+    actualMecBaseUnits: "4000001", verifiedAt: "2026-12-10T01:01:00.000Z"
   });
   assert.equal(second.status, "PERLU_PENINJAUAN");
-  assert.equal(second.cumulativeMecBaseUnits, "1040001");
+  assert.equal(second.cumulativeMecBaseUnits, "104000001");
 
   await assert.rejects(recordPayoutSubmitted(db, {
     orderId: order.orderId, txHash: "0x" + "5".repeat(64),
@@ -448,7 +448,7 @@ test("additional MEC transfers are rejected after the exact cumulative amount is
 
   const exact = await recordIncomingTransfer(db, {
     orderId: order.orderId, txHash: "6".repeat(64), sender: order.expectedMeSenderAddress,
-    actualMecBaseUnits: "1040000", verifiedAt: "2026-12-10T01:00:00.000Z"
+    actualMecBaseUnits: "104000000", verifiedAt: "2026-12-10T01:00:00.000Z"
   });
   assert.equal(exact.status, "TERVERIFIKASI");
 
@@ -464,7 +464,7 @@ test("committed MEC transfer is safely recovered when the response read fails", 
   await createOrderOnce(db, order, "checkout-key-response-recovery");
   const transfer = {
     orderId: order.orderId, txHash: "f".repeat(64),
-    sender: order.expectedMeSenderAddress, actualMecBaseUnits: "1040000",
+    sender: order.expectedMeSenderAddress, actualMecBaseUnits: "104000000",
     height: "223344", verifiedAt: "2026-12-10T02:00:00.000Z"
   };
 
@@ -479,7 +479,7 @@ test("committed MEC transfer is safely recovered when the response read fails", 
   assert.equal(recovered.recorded, false);
   assert.equal(recovered.idempotentReplay, true);
   assert.equal(recovered.status, "TERVERIFIKASI");
-  assert.equal(recovered.cumulativeMecBaseUnits, "1040000");
-  assert.equal(recovered.requiredMecBaseUnits, "1040000");
+  assert.equal(recovered.cumulativeMecBaseUnits, "104000000");
+  assert.equal(recovered.requiredMecBaseUnits, "104000000");
   assert.equal(recovered.remainingMecBaseUnits, "0");
 });

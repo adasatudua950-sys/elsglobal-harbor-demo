@@ -58,3 +58,50 @@ test("read-only staging validation workflow is gated and targets staging only", 
   assert.match(workflow, /PRAGMA table_info/);
   assert.doesNotMatch(workflow, /--command ["'][^"']*\\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE)\\b/i);
 });
+
+
+test("Buy MEC staging migration workflow is manually gated and hard-pinned away from Production", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/apply-buy-mec-staging-migration.yml", import.meta.url), "utf8");
+  assert.match(workflow, /github\.ref == 'refs\/heads\/feature\/bsc-incoming-stablecoin-verifier'/);
+  assert.match(workflow, /APPLY-BUY-MEC-STAGING-ONLY/);
+  assert.match(workflow, /database_name = "elsglobal-mec-usdt-staging-db"/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.match(workflow, /if grep -Fq 'e24c39b1-b914-4e3a-88ea-15e74e761c29'/);
+  assert.match(workflow, /wrangler@4 d1 migrations apply DB --remote --config wrangler\.preview-migrations\.toml/);
+  assert.match(workflow, /migrations\/0013_mec_buy_orders\.sql/);
+});
+
+
+test("staging keeps Buy MEC and all live verification explicitly disabled", async () => {
+  const config = await readFile(new URL("../wrangler.staging.toml", import.meta.url), "utf8");
+  assert.match(config, /BUY_MEC_ENABLED = "false"/);
+  assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.doesNotMatch(config, /database_id = "e24c39b1-b914-4e3a-88ea-15e74e761c29"/);
+});
+
+
+test("Worker preview configuration explicitly disables live verification and Buy MEC", async () => {
+  const config = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const previewVars = config.split("[previews.vars]")[1]?.split("[[previews.d1_databases]]")[0] || "";
+  assert.match(previewVars, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(previewVars, /BUY_MEC_ENABLED = "false"/);
+  assert.match(config, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+});
+
+
+test("staging deployment workflow refuses to deploy if any live feature is enabled", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/deploy-mec-usdt-staging.yml", import.meta.url),
+    "utf8"
+  );
+  assert.ok(workflow.includes("refs/heads/feature/staging-worker-deploy-guard"));
+  assert.match(workflow, /DEPLOY-STAGING-ONLY/);
+  assert.match(workflow, /database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"/);
+  assert.match(workflow, /ME_BLOCK_SCAN_ENABLED = "false"/);
+  assert.match(workflow, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(workflow, /BUY_MEC_ENABLED = "false"/);
+  assert.ok(workflow.includes("if grep -Fq '" + productionDatabaseId + "'"));
+  assert.match(workflow, /--dry-run/);
+  assert.ok(workflow.includes("npx --yes wrangler@4 deploy --config wrangler.staging.toml"));
+});

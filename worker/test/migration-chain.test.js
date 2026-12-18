@@ -15,7 +15,8 @@ const migrationNames = [
   "0009_exact_cumulative_transfer_sum.sql",
   "0010_me_block_scanner_state.sql",
   "0011_one_active_order_per_me_sender.sql",
-  "0012_mark_legacy_receipt_heights_unknown.sql"
+  "0012_mark_legacy_receipt_heights_unknown.sql",
+  "0013_mec_buy_orders.sql"
 ];
 
 function applyMigration(db, name) {
@@ -288,6 +289,75 @@ test("migration 0011 prevents concurrent active orders from sharing one ME sende
       db.prepare("SELECT COUNT(*) AS count FROM mec_usdt_orders WHERE lower(expected_me_sender_address) = lower(?)")
         .get("me1penezqay9fp9fl2y2we02za79jvz97lynscn6y").count,
       1
+    );
+  } finally {
+    db.close();
+  }
+});
+
+
+test("migration 0013 creates an isolated immutable Buy MEC payment and delivery ledger", () => {
+  const db = makeFullyMigratedDb();
+  try {
+    const insertBuy = (orderId, key, symbol = "USDT", contract = "0x55d398326f99059ff775485246999027b3197955", sender = "0x1111111111111111111111111111111111111111") => db.prepare(`
+      INSERT INTO mec_buy_orders (
+        order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
+        expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
+        expected_bsc_sender_address, expected_bsc_recipient_address,
+        expected_me_recipient_address, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      orderId, key, symbol, contract, "10070000000000000000", "100000000",
+      1007, sender,
+      "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
+      "2026-12-17T14:00:00.000Z", "2026-12-17T14:00:00.000Z"
+    );
+
+    insertBuy("BUY-ORDER-001", "buy-idem-001");
+    insertBuy("BUY-ORDER-002", "buy-idem-002", "USDC", "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", "0x2222222222222222222222222222222222222222");
+    assert.throws(() => insertBuy("BUY-ORDER-003", "buy-idem-003", "USDC", "0x55d398326f99059ff775485246999027b3197955", "0x3333333333333333333333333333333333333333"), /CHECK constraint failed/);
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET requested_mec_base_units = '200000000'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BUY_ORDER_QUOTE_IS_IMMUTABLE/);
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET status = 'PEMBAYARAN_TERVERIFIKASI'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BSC_BUY_PAYMENT_EVIDENCE_REQUIRED/);
+
+    db.prepare(`
+      UPDATE mec_buy_orders SET
+        incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?, incoming_bsc_recipient = ?,
+        incoming_bsc_amount_base_units = ?, incoming_bsc_block_number = ?,
+        incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
+        status = 'PEMBAYARAN_TERVERIFIKASI'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(
+      "0x" + "a".repeat(64), "0x1111111111111111111111111111111111111111",
+      "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
+      "10070000000000000000", "500", "12", "2026-12-17T14:10:00.000Z"
+    );
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET incoming_bsc_amount_base_units = '1'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BSC_BUY_PAYMENT_EVIDENCE_IS_IMMUTABLE/);
+
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET status = 'SELESAI'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /ME_MEC_PAYOUT_EVIDENCE_REQUIRED/);
+
+    assert.throws(() => db.prepare(`
+      DELETE FROM mec_buy_orders WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BUY_ORDER_EVIDENCE_CANNOT_BE_DELETED/);
+
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM mec_buy_orders").get().count,
+      2
     );
   } finally {
     db.close();

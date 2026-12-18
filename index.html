@@ -36,7 +36,6 @@
   </header>
 
   <div class="container">
-    <!-- Top bar with brand info and Web3 wallet connection -->
     <div class="topbar">
       <div class="brand">
         <div class="logo-card">
@@ -49,10 +48,6 @@
         </div>
       </div>
 
-      <div class="wallet-box">
-        <span id="walletStatus" class="status-pill">Wallet Belum Terhubung</span>
-        <button id="connectBtn" class="btn-secondary" type="button" onclick="handleWalletAction()">Hubungkan Wallet</button>
-      </div>
     </div>
 
     <div class="grid">
@@ -78,8 +73,8 @@
                   <div class="menu-icon" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;"><i class="fa-solid fa-arrows-rotate"></i></div>
                   <span id="badgeStablecoin" class="menu-badge">USDT / USDC</span>
                 </div>
-                <div id="titleStablecoin" class="menu-title">Tukar MEC → USDT / USDC</div>
-                <div id="subStablecoin" class="menu-sub">Terima USDT/USDC</div>
+                <div id="titleStablecoin" class="menu-title">Beli / Jual MEC</div>
+                <div id="subStablecoin" class="menu-sub">USDT / USDC BEP-20</div>
               </div>
               <div class="menu-foot">
                 <span id="readyStablecoin" class="menu-ready">● Ready</span>
@@ -196,11 +191,11 @@
           <!-- Swap box for MEC -> USDT / USDC -->
           <div id="stablecoinSwapBox" class="stablecoin-box">
             <div class="stablecoin-head">
-              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> Penukaran MEC → USDT / USDC</span>
+              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> Jual MEC — terima USDT BEP-20</span>
               <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup Mode Swap</button>
             </div>
 
-            <label id="lblSelectStablecoin">Pilih Aset Penerima (USDT / USDC)</label>
+            <label id="lblSelectStablecoin">Pilih Aset Penerima (USDT BEP-20)</label>
             <div class="coin-toggle-row">
               <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">
                 <i class="fa-solid fa-dollar-sign"></i> USDT (Tether)
@@ -610,11 +605,6 @@
   <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
 </div>
 
-<a href="./panduan-wallet-bep20.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="walletGuideLinkCard" title="Buka panduan cara menghubungkan wallet BEP-20 dari HP">
-  <span id="walletGuideCardText">Hubungkan wallet <strong>BEP-20</strong> dari HP tanpa ekstensi browser. (Opsional) Jika ingin alamat wallet terdeteksi otomatis.</span>
-  <span class="guide-card-badge"><i class="fa-solid fa-mobile-screen-button"></i> <span id="walletGuideCardBadgeLabel">Panduan Wallet HP</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-</a>
-
 <a href="./panduan-mec.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="guideLinkCard" title="Buka halaman panduan alur tukar MEC ke USDT / USDC">
   <span id="guideCardText">Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.</span>
   <span class="guide-card-badge"><i class="fa-solid fa-book-open"></i> <span id="guideCardBadgeLabel">Buka Panduan</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
@@ -691,68 +681,10 @@
 
 <script src="./app.js?v=1.1"></script>
 <script src="./mec-escrow-checkout.js?v=1.1"></script>
+<script src="./buy-mec-checkout.js?v=1.0"></script>
 
-<script>
-(function() {
-    const ME_REST = "https://explorer-testnet.me";
-    const MERCHANT_TESTNET = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
-    let saldoAwal = null;
+<!-- Legacy browser-side Testnet balance watcher removed: payment verification must use the server-side order ledger. -->
 
-    const getProcessedTxs = () => JSON.parse(localStorage.getItem("els_processed_txs") || "{}");
-    const saveProcessedTx = (id, data) => {
-        const db = getProcessedTxs();
-        db[id] = { ...data, waktu: new Date().toLocaleString("id-ID") };
-        localStorage.setItem("els_processed_txs", JSON.stringify(db));
-    };
-
-    async function autoWatcherMetaEarth() {
-        try {
-            // 1. Cek saldo live merchant di Meta Earth Testnet
-            const resBal = await fetch(`${ME_REST}/cosmos/bank/v1beta1/balances/${MERCHANT_TESTNET}`);
-            const dataBal = await resBal.json();
-            const umec = dataBal?.balances?.find(b => b.denom === "umec");
-            const saldoSekarang = umec ? Number(umec.amount) / 1e6 : 0;
-
-            if (saldoAwal === null) {
-                saldoAwal = saldoSekarang;
-                console.log(`[ElsGlobal On-Chain Watcher] Terhubung! Saldo Merchant Testnet: ${saldoSekarang} MEC`);
-            } else if (saldoSekarang > saldoAwal) {
-                const masukMec = (saldoSekarang - saldoAwal).toFixed(6);
-                saldoAwal = saldoSekarang;
-                const snOtomatis = "ELS-ONCHAIN-" + Date.now();
-
-                saveProcessedTx(snOtomatis, { nominal: masukMec + " MEC", status: "SUKSES_OTOMATIS" });
-                alert(`✅ PEMBAYARAN ON-CHAIN DITERIMA!\nNominal Masuk: +${masukMec} MEC\nStruk / SN Otomatis: ${snOtomatis}`);
-            }
-
-            // 2. Verifikasi Tx Hash & Memo transaksi masuk terbaru
-            const query = encodeURIComponent(`transfer.recipient='${MERCHANT_TESTNET}'`);
-            const resTx = await fetch(`${ME_REST}/cosmos/tx/v1beta1/txs?query=${query}&order_by=ORDER_BY_DESC&pagination.limit=5`);
-            const dataTx = await resTx.json();
-            const txs = dataTx?.tx_responses || [];
-            const processed = getProcessedTxs();
-
-            for (const tx of txs) {
-                if (tx.code === 0 && !processed[tx.txhash]) {
-                    const snOtomatis = "ELS-TX-" + Date.now();
-                    saveProcessedTx(tx.txhash, {
-                        txHash: tx.txhash,
-                        memo: tx.tx?.body?.memo || "-",
-                        sn: snOtomatis,
-                        status: "TERVERIFIKASI_BLOCKCHAIN"
-                    });
-                    console.log(`[TX TERVERIFIKASI OTOMATIS] Hash: ${tx.txhash} | SN: ${snOtomatis}`);
-                }
-            }
-        } catch (err) {
-            console.warn("[Watcher] Menunggu sinkronisasi blok...", err.message);
-        }
-    }
-
-    setInterval(autoWatcherMetaEarth, 4000);
-    autoWatcherMetaEarth();
-})();
-</script>
 
 </body>
 </html>
