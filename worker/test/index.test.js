@@ -1406,3 +1406,24 @@ test("BSC Buy scanner cursor initialization checks chain identity and rejects a 
   assert.deepEqual(await response.json(), { error: "start_block_above_bsc_mainnet_tip", latestBlock: "100" });
   assert.equal(touched, false);
 });
+
+test("manual MEC payout confirmation stays disabled before D1 or RPC access", async () => {
+  let d1Touched = false;
+  let chainFetched = false;
+  const token = "P".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/orders/MEC-test-order/confirm-payout", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ txHash: "a".repeat(64) })
+  }), {
+    LIVE_VERIFICATION_ENABLED: "false",
+    PAYOUT_ADMIN_TOKEN: token,
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } },
+    BSC_RPC_URL: "https://bsc-dataseed.bnbchain.org",
+    BSC_FETCH: async () => { chainFetched = true; throw new Error("must not query BSC"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "live_verification_disabled" });
+  assert.equal(d1Touched, false);
+  assert.equal(chainFetched, false);
+});
