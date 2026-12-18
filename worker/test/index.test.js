@@ -1266,3 +1266,72 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
   }), { PUBLIC_APP_ORIGINS: "https://elsglobal.my.id", ORDER_VERIFY_TOKEN: verifyToken, DB });
   assert.equal(denied.status, 403);
 });
+
+ 
+test("ME block scan cursor initialization requires its dedicated admin token before D1 access", async () => {
+  let touched = false;
+  const DB = { prepare() { touched = true; throw new Error("must not touch D1"); } };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/initialize", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ startHeight: "100" })
+  }), { DB, ME_BLOCK_SCAN_ADMIN_TOKEN: "M".repeat(40) });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(touched, false);
+});
+
+test("ME block scan cursor cannot be initialized while the live scanner is enabled", async () => {
+  let touched = false;
+  const token = "M".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/initialize", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ startHeight: "100" })
+  }), { ME_BLOCK_SCAN_ADMIN_TOKEN: token, ME_BLOCK_SCAN_ENABLED: "true",
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { error: "me_block_scan_must_be_disabled_for_cursor_initialization" });
+  assert.equal(touched, false);
+});
+
+test("authorized ME block scan cursor initialization persists an explicit positive start height", async () => {
+  const token = "M".repeat(40);
+  const calls = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) { calls.push({ sql, values }); return this; },
+        async run() { return { meta: { changes: 1 } }; },
+        async first() { return { chain_id: "me-chain", last_processed_height: "123456", updated_at: "2026-12-18T00:00:00.000Z" }; }
+      };
+    }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/initialize", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ startHeight: "123456" })
+  }), { DB, ME_BLOCK_SCAN_ADMIN_TOKEN: token, ME_BLOCK_SCAN_ENABLED: "false" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { initialized: true, chainId: "me-chain", lastProcessedHeight: "123456" });
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].sql, /INSERT INTO mec_me_block_scan_cursor/);
+  assert.deepEqual(calls[0].values.slice(0, 1), ["123456"]);
+  assert.match(calls[1].sql, /SELECT chain_id, last_processed_height/);
+});
+
+test("ME block scan cursor initialization rejects zero and malformed start heights", async () => {
+  const token = "M".repeat(40);
+  let touched = false;
+  const DB = { prepare() { touched = true; throw new Error("must not touch D1"); } };
+  for (const startHeight of ["0", "-1", "01", "1.5", "abc"]) {
+    const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/initialize", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ startHeight })
+    }), { DB, ME_BLOCK_SCAN_ADMIN_TOKEN: token });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_start_height" });
+  }
+  assert.equal(touched, false);
+});
