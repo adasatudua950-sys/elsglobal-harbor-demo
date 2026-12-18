@@ -1,0 +1,88 @@
+/* ElsGlobal homepage update monitor.
+ * Checks only static site assets; it does not call or modify transaction APIs.
+ * Reloads only when the visitor is safely back on Explore with no active form/modal.
+ */
+(() => {
+  "use strict";
+
+  const CHECK_INTERVAL_MS = 60 * 1000;
+  const FILES = ["./index.html", "./app.js", "./styles.css"];
+  let baseline = null;
+  let pendingUpdate = false;
+  let checking = false;
+
+  async function fingerprint(path) {
+    const url = new URL(path, window.location.href);
+    url.searchParams.set("__els_update_check", String(Date.now()));
+    const response = await fetch(url.href, {
+      method: "GET",
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Cache-Control": "no-cache" }
+    });
+    if (!response.ok) throw new Error("update_check_http_" + response.status);
+
+    const body = await response.text();
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    let hash = 2166136261;
+    for (let i = 0; i < body.length; i += 1) {
+      hash ^= body.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16);
+  }
+
+  async function readSnapshot() {
+    const values = await Promise.all(FILES.map(fingerprint));
+    return values.join(":");
+  }
+
+  function hasActiveWork() {
+    const active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+    if (document.body.dataset.appView && document.body.dataset.appView !== "explore") return true;
+    if (document.body.classList.contains("catalog-checkout-active")) return true;
+
+    const modal = document.getElementById("elsModalOverlay");
+    if (modal && modal.classList.contains("is-visible")) return true;
+
+    return Array.from(document.querySelectorAll("input, textarea, select")).some((field) => {
+      if (field.disabled || field.readOnly || field.type === "hidden") return false;
+      if (field.type === "checkbox" || field.type === "radio") return field.checked;
+      return String(field.value || "").trim().length > 0;
+    });
+  }
+
+  function applyWhenSafe() {
+    if (!pendingUpdate || document.visibilityState !== "visible" || hasActiveWork()) return;
+    window.location.reload();
+  }
+
+  async function checkForUpdate() {
+    if (checking) return;
+    checking = true;
+    try {
+      const current = await readSnapshot();
+      if (baseline === null) {
+        baseline = current;
+      } else if (current !== baseline) {
+        pendingUpdate = true;
+        applyWhenSafe();
+      }
+    } catch (_) {
+      // Temporary network failures must not affect the page or transaction flow.
+    } finally {
+      checking = false;
+    }
+  }
+
+  checkForUpdate();
+  window.setInterval(checkForUpdate, CHECK_INTERVAL_MS);
+  document.addEventListener("visibilitychange", applyWhenSafe);
+  window.addEventListener("focus", applyWhenSafe);
+  window.addEventListener("pageshow", applyWhenSafe);
+})();
