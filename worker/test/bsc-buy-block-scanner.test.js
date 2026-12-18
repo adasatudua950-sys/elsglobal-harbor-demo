@@ -24,7 +24,13 @@ function fakeDb() {
               ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
               : null,
             all: async () => ({
-              results: [{ order_id: "BUY-MEC-ORDER-01", expected_stablecoin_base_units: "1000000000000000000" }]
+              results: [{
+                order_id: "BUY-MEC-ORDER-01",
+                expected_stablecoin_base_units: "1000000000000000000",
+                expected_bsc_sender_address: SENDER,
+                expected_bsc_recipient_address: TREASURY,
+                stablecoin_contract_address: TOKEN
+              }]
             }),
             run: async () => { writes.push({ sql, values }); return { meta: { changes: 1 } }; }
           };
@@ -41,6 +47,7 @@ function rpcFetch({ chainId = "0x38", logs = null } = {}) {
     const request = JSON.parse(init.body);
     calls.push(request);
     let result;
+    const blockHash = "0x" + "b".repeat(64);
     if (request.method === "eth_chainId") result = chainId;
     else if (request.method === "eth_blockNumber") result = "0x100";
     else if (request.method === "eth_getLogs") result = logs ?? [{
@@ -51,6 +58,20 @@ function rpcFetch({ chainId = "0x38", logs = null } = {}) {
       transactionHash: TX,
       removed: false
     }];
+    else if (request.method === "eth_getTransactionReceipt") result = {
+      transactionHash: TX, blockHash, blockNumber: "0x80", status: "0x1",
+      logs: [{
+        address: TOKEN,
+        topics: [TRANSFER, topic(SENDER), topic(TREASURY)],
+        data: "0x" + (10n ** 18n).toString(16).padStart(64, "0")
+      }]
+    };
+    else if (request.method === "eth_getTransactionByHash") result = {
+      hash: TX, blockHash, blockNumber: "0x80", from: SENDER, to: TOKEN
+    };
+    else if (request.method === "eth_getBlockByNumber") result = {
+      hash: blockHash, number: "0x80"
+    };
     else throw new Error("Unexpected RPC method " + request.method);
     return { ok: true, json: async () => ({ jsonrpc: "2.0", id: request.id, result }) };
   };
