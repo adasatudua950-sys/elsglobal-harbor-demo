@@ -48,7 +48,7 @@ class FakeD1 {
         throw new Error("Unexpected first query: " + sql);
       },
       async all() {
-        if (sql.includes("SELECT * FROM me_testnet_orders")) { db.orderQuery = sql; db.orderQueryArgs = args; return { results: db.orders.map(order => ({ ...order })) };
+        if (sql.includes("SELECT * FROM me_testnet_orders")) { db.orderQuery = sql; db.orderQueryArgs = args; return { results: db.orders.map(order => ({ ...order })) }; }
         throw new Error("Unexpected all query: " + sql);
       },
       async run() {
