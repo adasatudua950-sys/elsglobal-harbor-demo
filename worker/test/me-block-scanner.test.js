@@ -161,6 +161,28 @@ test("dry-run scans and verifies candidates without writing ledger, review queue
   assert.equal(db.transfers.size, 0);
 });
 
+test("passes the explicitly approved REST host to every TxHash verification", async () => {
+  const db = new FakeD1({
+    cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
+    orders: [{ order_id: "order-1", expected_me_sender_address: SENDER, status: "MENUNGGU_PEMBAYARAN" }]
+  });
+  const blocks = new Map([["101", block(101, [incomingTxBase64()])]]);
+  let seenHost = null;
+  await scanMeMainnetBlocks({
+    db, restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org",
+    fetchImpl: mockFetch(blocks, 101), now: () => "t1",
+    verifyTransfer: async input => {
+      seenHost = input.allowedRestHost;
+      return {
+        verified: true, txHash: input.txHash, height: "101", sender: SENDER,
+        recipient: RECEIVER, amountBaseUnits: "1040000", denom: "umec"
+      };
+    },
+    recordTransfer: async () => ({ recorded: true })
+  });
+  assert.equal(seenHost, "mainnet-rest.example.org");
+});
+
 test("records a verified candidate only when exactly one eligible sender order exists", async () => {
   const db = new FakeD1({
     cursor: { chain_id: "me-chain", last_processed_height: "100", updated_at: "t0" },
