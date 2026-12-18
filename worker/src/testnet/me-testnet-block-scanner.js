@@ -151,7 +151,7 @@ export async function scanMeTestnetBlocks(env, {
     : cursor + BigInt(maxBlocks);
 
   const ordersResult = await env.DB.prepare(
-    "SELECT * FROM me_testnet_orders WHERE ((status = 'AWAITING_MEC' AND source_tx_hash IS NULL) OR (status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL)) AND created_at >= ? AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
+    "SELECT * FROM me_testnet_orders WHERE ((status = 'AWAITING_MEC' AND source_tx_hash IS NULL AND created_at >= ?) OR (status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL)) AND deposit_address = ? AND NOT EXISTS (SELECT 1 FROM me_testnet_order_cancellations c WHERE c.order_id = me_testnet_orders.order_id) ORDER BY created_at ASC LIMIT ?"
   ).bind("2026-12-16T10:09:15.000Z", depositAddress, MAX_OPEN_ORDERS + 1).all();
   const orders = Array.isArray(ordersResult?.results) ? ordersResult.results : [];
   if (orders.length > MAX_OPEN_ORDERS) throw new Error("me_testnet_too_many_open_orders_to_scan_safely");
