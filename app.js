@@ -900,7 +900,7 @@ function enforceLockedInputs() {
     chainId: LOCKED_CHAIN_ID,
     mainnetChainId: LOCKED_MAINNET_CHAIN_ID,
     symbol: LOCKED_SYMBOL,
-    bufferPercent: "6%",
+    bufferPercent: "8%",
     mecBaseUsd: `USD ${FIXED_MEC_BASE_USD.toFixed(2)}`,
     mecDailyStep: `USD ${FIXED_MEC_DAILY_STEP.toFixed(2)}`
   };
