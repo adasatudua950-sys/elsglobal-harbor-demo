@@ -17,7 +17,8 @@ const migrationNames = [
   "0011_one_active_order_per_me_sender.sql",
   "0012_mark_legacy_receipt_heights_unknown.sql",
   "0013_mec_buy_orders.sql",
-  "0014_mec_bsc_buy_block_scanner.sql"
+  "0014_mec_bsc_buy_block_scanner.sql",
+  "0015_mec_buy_block_hash_evidence.sql"
 ];
 
 function applyMigration(db, name) {
