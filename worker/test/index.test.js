@@ -15,7 +15,11 @@ function normalizedizedHeaders(path) {
     : {};
 }
 async function fetchWorker(req, env = {}) {
-  return worker.fetch(req, { ...env, HEALTH_DIAGNOSTICS_TOKEN });
+  return worker.fetch(req, {
+    ME_MAINNET_REST_ALLOWED_HOST: "mainnet-rest.example.org",
+    ME_MAINNET_RPC_ALLOWED_HOST: "mainnet-rpc.example.org",
+    ...env, HEALTH_DIAGNOSTICS_TOKEN
+  });
 }
 
 test("public health is static and never touches D1 or outbound providers", async () => {
@@ -226,7 +230,7 @@ test("MEC verification stays disabled even when a valid bearer token is supplied
     {
       DB,
       ORDER_VERIFY_TOKEN: token,
-      ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+      ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
       ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
     }
   );
@@ -247,7 +251,7 @@ test("MEC verification rejects oversized authenticated JSON before D1 or chain a
     body: "x".repeat(16_385)
   }), {
     DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true",
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
   });
   assert.equal(response.status, 413);
@@ -338,7 +342,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
-    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH }
   );
   const body = await response.json();
   assert.equal(response.status, 200);
@@ -354,7 +358,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
-    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH }
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH }
   );
   const retryBody = await retryResponse.json();
   assert.equal(retryResponse.status, 200);
@@ -403,7 +407,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
     body: JSON.stringify({ txHash })
   }), {
     DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true",
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me", ME_MAINNET_FETCH
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH
   });
   const body = await response.json();
   assert.equal(response.status, 503);
@@ -696,7 +700,7 @@ test("health distinguishes ME Hub request timeouts without exposing exception de
     throw error;
   };
   const response = await fetchWorker(request("/health"), {
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
     ME_MAINNET_FETCH
   });
   const body = await response.json();
@@ -710,7 +714,7 @@ test("health distinguishes ME Hub request timeouts without exposing exception de
 
 test("health classifies ME Hub fetch network failures safely", async () => {
   const response = await fetchWorker(request("/health"), {
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => { throw new TypeError("private network detail"); }
   });
   const body = await response.json();
@@ -733,7 +737,7 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
   ];
   for (const [code, expected] of cases) {
     const response = await fetchWorker(request("/health"), {
-      ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+      ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
       ME_MAINNET_FETCH: async () => {
         const error = new TypeError("private transport message");
         error.cause = { code, detail: "private nested detail" };
@@ -751,7 +755,7 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
 
 test("health finds allowlisted transport codes in nested fetch causes without leaking details", async () => {
   const response = await fetchWorker(request("/health"), {
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => {
       const error = new TypeError("private outer message");
       error.cause = new Error("private middle message", {
@@ -777,7 +781,7 @@ test("health finds allowlisted transport codes in nested fetch causes without le
 
 test("health uses a generic safe diagnostic for unknown transport codes", async () => {
   const response = await fetchWorker(request("/health"), {
-    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
     ME_MAINNET_FETCH: async () => {
       const error = new TypeError("secret endpoint and credentials");
       error.cause = { code: "PRIVATE_INTERNAL_CODE", detail: "must not escape" };
@@ -796,7 +800,7 @@ test("health transaction probe rejects unapproved ME endpoints before network ac
     ["http://hub-api.me-network.me", "https_required"],
     ["https://example.com", "unapproved_me_hub_host"],
     ["https://user:password@hub-api.me-network.me", "unapproved_me_hub_host"],
-    ["https://hub-api.me-network.me:8443", "unapproved_me_hub_host"],
+    ["https://mainnet-rest.example.org:8443", "unapproved_me_hub_host"],
     ["not-a-url", "invalid_endpoint_url"]
   ];
   for (const [endpoint, expectedReason] of urls) {
@@ -818,7 +822,8 @@ test("health transaction probe rejects unapproved ME endpoints before network ac
 test("health probes the pinned ME Mainnet RPC endpoint independently", async () => {
   let requestedUrl = "";
   const response = await fetchWorker(request("/health"), {
-    ME_MAINNET_RPC_URL: "https://hub-rpc.me-network.me",
+    ME_MAINNET_RPC_URL: "https://mainnet-rpc.example.org",
+    ME_MAINNET_RPC_ALLOWED_HOST: "mainnet-rpc.example.org",
     ME_MAINNET_RPC_FETCH: async (url, options) => {
       requestedUrl = String(url);
       assert.equal(options.redirect, "manual");
@@ -832,7 +837,7 @@ test("health probes the pinned ME Mainnet RPC endpoint independently", async () 
     }
   });
   const body = await response.json();
-  assert.equal(requestedUrl, "https://hub-rpc.me-network.me/status");
+  assert.equal(requestedUrl, "https://mainnet-rpc.example.org/status");
   assert.equal(body.me_mainnet_rpc_api.reachable, true);
   assert.equal(body.me_mainnet_rpc_api.ready, true);
   assert.equal(body.me_mainnet_rpc_api.network, "me-chain");
