@@ -7,7 +7,8 @@ import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
 import { scanMeMainnetBlocks, initializeMeBlockScanCursor } from "./me-block-scanner.js";
-import { scanBscBuyPayments, initializeBscBuyScanCursor } from "./bsc-buy-block-scanner.js";
+import { fetchLatestMeHubBlock } from "./me-block-client.js";
+import { scanBscBuyPayments, initializeBscBuyScanCursor, fetchLatestBscMainnetBlock } from "./bsc-buy-block-scanner.js";
 import {
   createBuyMecOrderOnce,
   verifyAndRecordBscBuyPayment,
@@ -592,6 +593,7 @@ const worker = {
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (url.pathname === "/v1/admin/buy-mec-scan/initialize") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+      if (env.BSC_BUY_BLOCK_SCAN_ENABLED === "true") return adminJson({ error: "bsc_buy_block_scan_must_be_disabled_for_cursor_initialization" }, 409);
       if (!authorized(request, env.BSC_BUY_SCAN_ADMIN_TOKEN)) return adminJson({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function") return adminJson({ error: "database_not_ready" }, 503);
       let input;
@@ -600,8 +602,13 @@ const worker = {
         return adminJson({ error: "invalid_start_block" }, 400);
       }
       try {
+        const latest = await fetchLatestBscMainnetBlock({
+          rpcUrl: env.BSC_RPC_URL,
+          fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
+        });
+        if (BigInt(input.startBlock) > latest) return adminJson({ error: "start_block_above_bsc_mainnet_tip", latestBlock: latest.toString() }, 400);
         const cursor = await initializeBscBuyScanCursor(env.DB, { startBlock: input.startBlock, initializedAt: new Date().toISOString() });
-        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedBlock: cursor.last_processed_block });
+        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedBlock: cursor.last_processed_block, latestBlock: latest.toString() });
       } catch { return adminJson({ error: "bsc_buy_scan_cursor_initialization_failed" }, 503); }
     }
     if (url.pathname === "/v1/admin/me-block-scan/initialize") {
@@ -615,11 +622,18 @@ const worker = {
         return adminJson({ error: "invalid_start_height" }, 400);
       }
       try {
+        const latestPayload = await fetchLatestMeHubBlock({
+          restUrl: env.ME_MAINNET_REST_URL,
+          allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
+          fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
+        });
+        const latest = BigInt(latestPayload.block.header.height);
+        if (BigInt(input.startHeight) > latest) return adminJson({ error: "start_height_above_me_mainnet_tip", latestHeight: latest.toString() }, 400);
         const cursor = await initializeMeBlockScanCursor(env.DB, {
           startHeight: input.startHeight,
           initializedAt: new Date().toISOString()
         });
-        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedHeight: cursor.last_processed_height });
+        return adminJson({ initialized: true, chainId: cursor.chain_id, lastProcessedHeight: cursor.last_processed_height, latestHeight: latest.toString() });
       } catch {
         return adminJson({ error: "me_block_scan_cursor_initialization_failed" }, 503);
       }
