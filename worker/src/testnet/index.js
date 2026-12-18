@@ -492,7 +492,7 @@ async function rebroadcastSavedPayout(env, provider, id) {
 }
 
 async function createPayout(request, env, provider, { singleOrderOnly = false } = {}) {
-  if (!singleOrderOnly && env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
+  if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
   try { validateSignerEnv(env); } catch (error) { return json({ error: error.message }, 503); }
   let input;
   try { input = await readJsonLimited(request, 4096); }
@@ -678,6 +678,7 @@ async function singleOrderPayoutPreflight(env, provider) {
 }
 async function executeSingleOrderPayout(request, env, provider) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);
   const orderId = env.TESTNET_SINGLE_ORDER_PAYOUT_ID;
   if (typeof orderId !== "string" || !/^ME-TN-[a-fA-F0-9]{32}$/.test(orderId)) return json({ error: "single_order_payout_not_configured" }, 503);
   if (env.TESTNET_AUTO_PAYOUT_ENABLED === "true") return json({ error: "automatic_payout_must_remain_disabled" }, 409);
