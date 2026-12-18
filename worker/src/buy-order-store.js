@@ -151,7 +151,7 @@ export async function verifyAndRecordBscBuyPayment(db, {
     ).run();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (/UNIQUE constraint failed: mec_buy_orders\\.incoming_bsc_tx_hash/i.test(message)) {
+    if (/UNIQUE constraint failed: mec_buy_orders\.incoming_bsc_tx_hash/i.test(message)) {
       throw new Error("BUY_PAYMENT_TX_HASH_ALREADY_USED");
     }
     throw error;
