@@ -14,8 +14,9 @@ function normalizeAddress(value) {
 
 /**
  * Read-only ME Hub transaction verifier.
- * Uses the official HTTPS ME Hub Mainnet REST endpoint supplied by Meta Earth
- * Developer Support. The caller supplies the configured URL; no payout/signing
+ * Uses the HTTPS ME Hub Mainnet REST endpoint published in Meta Earth's
+ * official JavaScript SDK network configuration. Live reachability and chain
+ * compatibility must still be verified before activation. No payout/signing
  * occurs in this module.
  */
 export async function verifyMeHubTransfer({
