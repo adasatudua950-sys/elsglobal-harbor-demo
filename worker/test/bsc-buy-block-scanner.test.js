@@ -9,7 +9,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const TX = "0x" + "a".repeat(64);
 const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
 
-function fakeDb({ duplicatePaymentHash = false } = {}) {
+function fakeDb({ duplicatePaymentHash = false, priorPayment = false } = {}) {
   const writes = [];
   return {
     writes,
@@ -17,6 +17,8 @@ function fakeDb({ duplicatePaymentHash = false } = {}) {
       const statement = {
         first: async () => sql.includes("mec_bsc_buy_scan_cursor")
           ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+          : sql.includes("lower(incoming_bsc_tx_hash)")
+            ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000" } : null)
           : sql.includes("FROM mec_buy_orders")
             ? {
                 order_id: "BUY-MEC-ORDER-01",
@@ -32,7 +34,9 @@ function fakeDb({ duplicatePaymentHash = false } = {}) {
           return {
             first: async () => sql.includes("mec_bsc_buy_scan_cursor")
               ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
-              : sql.includes("FROM mec_buy_orders")
+              : sql.includes("lower(incoming_bsc_tx_hash)")
+              ? (priorPayment ? { order_id: "BUY-MEC-ORDER-01", stablecoin_contract_address: TOKEN, incoming_bsc_sender: SENDER, incoming_bsc_recipient: TREASURY, incoming_bsc_amount_base_units: "1000000000000000000" } : null)
+            : sql.includes("FROM mec_buy_orders")
                 ? {
                     order_id: "BUY-MEC-ORDER-01",
                     status: "MENUNGGU_PEMBAYARAN",
@@ -171,6 +175,20 @@ test("BSC Buy scanner enforces at least 12 confirmations before scanning", async
   assert.equal(fetchImpl.calls.length, 0);
 });
 
+
+test("BSC Buy scanner safely recognizes an exact payment replay after a cursor interruption", async () => {
+  const db = fakeDb({ priorPayment: true });
+  const fetchImpl = rpcFetch();
+  const result = await scanBscBuyPayments({
+    db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+    fetchImpl, dryRun: false
+  });
+  assert.equal(result.verifiedPayments, 1);
+  assert.equal(result.queuedForReview, 0);
+  assert.equal(db.writes.length, 1);
+  assert.match(db.writes[0].sql, /UPDATE mec_bsc_buy_scan_cursor/);
+  assert.equal(fetchImpl.calls.some(call => call.method === "eth_getTransactionReceipt"), false);
+});
 
 test("BSC Buy scanner quarantines a payment hash already assigned to another order and advances", async () => {
   const db = fakeDb({ duplicatePaymentHash: true });
