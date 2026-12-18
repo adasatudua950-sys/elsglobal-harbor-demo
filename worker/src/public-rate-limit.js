@@ -3,7 +3,8 @@ const LIMITS = Object.freeze({
   create_buy: 10,
   verify_sell: 6,
   verify_buy: 6,
-  buy_status: 30
+  buy_status: 30,
+  sell_status: 30
 });
 
 function validCloudflareIp(value) {
