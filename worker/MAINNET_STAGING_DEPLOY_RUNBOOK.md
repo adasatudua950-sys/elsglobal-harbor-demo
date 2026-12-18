@@ -35,6 +35,9 @@ The branch now includes a read-only customer status route:
 
 This route is committed in the feature branch but is **not part of the already-verified staging deployment** until a separately approved staging deployment is completed.
 
+
+The frontend branch also contains a **read-only status lookup** for Worker-issued `MEC-{UUID}` sell order IDs. It queries the staging Worker status endpoint and displays required, received, and remaining MEC. It does not create Worker orders, submit transaction hashes, or invoke verification. Legacy `ORD-...` and PPOB/Buy flows continue using their existing paths. This frontend code is not live until the branch is separately reviewed and deployed through the website release process.
+
 ## Frontend integration gap
 
 The current `app.js` still submits exchange records to the legacy Google Sheets webhook and uses browser-side chain lookups. It does not yet call the Worker public gateway. The public create-order endpoint requires a valid Cloudflare Turnstile token, and the current page does not yet provide that challenge integration. Therefore, do not simply replace the Sheets URL with the Worker URL.
