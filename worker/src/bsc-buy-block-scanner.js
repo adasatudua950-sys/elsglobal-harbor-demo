@@ -39,6 +39,17 @@ async function rpc(fetchImpl, rpcUrl, method, params) {
   }
   return payload.result;
 }
+/** Initialize the BSC scan cursor exactly once from an operator-reviewed block. */
+export async function initializeBscBuyScanCursor(db, { startBlock, initializedAt }) {
+  requireDb(db);
+  const height = parseBlock(startBlock, "BSC_BUY_SCAN_START_BLOCK");
+  if (height > 9_223_372_036_854_775_807n) throw new RangeError("BSC_BUY_SCAN_START_BLOCK_TOO_LARGE");
+  if (typeof initializedAt !== "string" || !initializedAt) throw new TypeError("BSC_BUY_SCAN_INITIALIZED_AT_REQUIRED");
+  await db.prepare("INSERT INTO mec_bsc_buy_scan_cursor (singleton_id, chain_id, last_processed_block, updated_at) VALUES (1, 'bsc-mainnet', ?, ?) ON CONFLICT(singleton_id) DO NOTHING").bind(height.toString(), initializedAt).run();
+  const cursor = await getCursor(db);
+  if (!cursor || cursor.chain_id !== "bsc-mainnet") throw new Error("BSC_BUY_SCAN_CURSOR_INITIALIZATION_FAILED");
+  return cursor;
+}
 async function getCursor(db) {
   return db.prepare("SELECT chain_id, last_processed_block, updated_at FROM mec_bsc_buy_scan_cursor WHERE singleton_id = 1").first();
 }
