@@ -623,7 +623,7 @@ let usdIdrLastUpdatedAt = null;
 let usdIdrDateKey = "";
 let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
-let activeJalur2Network = "testnet";
+let activeJalur2Network = "mainnet";
 let statusPollTimer = null;
 let statusPollInitialTimer = null;
 let incomingWatcherTimer = null;
@@ -979,13 +979,9 @@ function getMerchantAddress() {
 }
 
 // Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
-function getMerchantAddressForContext(isMainnetContext) {
-  return isMainnetContext ? LOCKED_MERCHANT_ADDRESS : TESTNET_FAUCET_ADDRESS;
-}
+function getMerchantAddressForContext() { return LOCKED_MERCHANT_ADDRESS; }
 
-function isMainnetModeGlobal() {
-  return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
-}
+function isMainnetModeGlobal() { return true; }
 
 function getBufferRate() {
   return FIXED_BUFFER_RATE;
@@ -1746,145 +1742,49 @@ let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
 // Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
-function usesTestnetFlowForContext_(isMainnetCtx) {
-  return !Boolean(isMainnetCtx);
-}
+function usesTestnetFlowForContext_() { return false; }
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  return hex64 ? `${LOCKED_MAINNET_TX_EXPLORER_BASE}${hex64}` : LOCKED_MAINNET_EXPLORER_URL;
 }
 
-function getActiveTxNetworkContextFor_(isMainnetCtx) {
-  const isMainnet = Boolean(isMainnetCtx);
-  const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
-  return {
-    isMainnet,
-    useTestnetFlow,
-    scope: isMainnet ? "mainnet" : "testnet",
-    chainId: useTestnetFlow ? LOCKED_CHAIN_ID : (isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID),
-    restBase: useTestnetFlow ? "https://beta-hub-1317.explorer-testnet.me" : LOCKED_MAINNET_REST_URL,
-    explorerTxBase: useTestnetFlow ? LOCKED_EXPLORER_URL : LOCKED_MAINNET_TX_EXPLORER_BASE,
-    rpcUrls: useTestnetFlow
-      ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
-      : [],
-    targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
-  };
+function getActiveTxNetworkContextFor_() {
+  return { isMainnet: true, useTestnetFlow: false, scope: "mainnet", chainId: LOCKED_MAINNET_CHAIN_ID,
+    restBase: LOCKED_MAINNET_REST_URL, explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
+    rpcUrls: [], targetAddresses: [getMerchantAddress()] };
 }
 
-function getActiveTxNetworkContext() {
-  const isMainnet = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
-  return getActiveTxNetworkContextFor_(isMainnet);
-}
+function getActiveTxNetworkContext() { return getActiveTxNetworkContextFor_(true); }
 
 // Jalur 2 Testnet / Mainnet switcher and helpers
-function setJalur2Network(netMode) {
-  const requested = netMode || activeJalur2Network || safeStorageGet(window.sessionStorage, JALUR2_NET_KEY) || "testnet";
-  activeJalur2Network = requested === "mainnet" ? "mainnet" : "testnet";
-  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
-  const isMainnet = activeJalur2Network === "mainnet";
-
-  const btnTest = document.getElementById("btnJalur2Testnet");
-  const btnMain = document.getElementById("btnJalur2Mainnet");
-  if (btnTest) btnTest.classList.toggle("active", !isMainnet);
-  if (btnMain) {
-    btnMain.classList.toggle("active", isMainnet);
-    btnMain.classList.toggle("is-mainnet", isMainnet);
-  }
-  const titleEl = document.getElementById("jalur2Title");
-  const descEl = document.getElementById("jalur2Desc");
-  const metaGridEl = document.getElementById("jalur2MetaGrid");
-  const simBtnEl = document.getElementById("btnTestnetSim");
-  const linksEl = document.getElementById("jalur2Links");
-  const hashInputEl = document.getElementById("jalur2TxHash");
-
-  if (isMainnet) {
-    if (titleEl) titleEl.textContent = t("jalur2MainnetTitle");
-    if (descEl) {
-      descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddressForContext(true))}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddressForContext(true))}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = "";
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  } else {
-    if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
-    if (descEl) {
-      descEl.innerHTML = t("jalur2TestnetDesc");
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(TESTNET_FAUCET_ADDRESS)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(TESTNET_FAUCET_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  }
-
-  if (activePaymentMethod === "web3") {
-    document.getElementById("payBtn").textContent = isMainnet
-      ? t("payBtnMainnet")
-      : t("payBtnTestnet");
-  }
-  if (typeof updateSummary === "function") {
-    updateSummary();
-  }
+function setJalur2Network() {
+  activeJalur2Network = "mainnet";
+  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "mainnet");
+  const testButton = document.getElementById("btnJalur2Testnet");
+  const mainButton = document.getElementById("btnJalur2Mainnet");
+  const simButton = document.getElementById("btnTestnetSim");
+  const faucetSlot = document.getElementById("jalur2FaucetSlot");
+  const title = document.getElementById("jalur2Title");
+  const description = document.getElementById("jalur2Desc");
+  const metaGrid = document.getElementById("jalur2MetaGrid");
+  const links = document.getElementById("jalur2Links");
+  const hashInput = document.getElementById("jalur2TxHash");
+  if (testButton) testButton.style.display = "none";
+  if (mainButton) { mainButton.classList.add("active", "is-mainnet"); mainButton.style.display = "none"; }
+  if (simButton) simButton.style.display = "none";
+  if (faucetSlot) faucetSlot.style.display = "none";
+  if (title) title.textContent = t("jalur2MainnetTitle");
+  if (description) description.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddress())}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddress())}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
+  if (metaGrid) metaGrid.innerHTML = `<div class="testnet-meta-item"><span>${escapeHtml(t("jalur2MetaChainId"))}</span><code>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</code></div><div class="testnet-meta-item"><span>${escapeHtml(t("jalur2MetaRest"))}</span><code>${escapeHtml(LOCKED_MAINNET_REST_URL)}</code></div>`;
+  if (links) { links.style.marginLeft = "auto"; links.innerHTML = `<a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("jalur2MainnetExplorer"))}</a>`; }
+  if (hashInput) hashInput.placeholder = t("jalur2MainnetHashPlaceholder");
+  if (activePaymentMethod === "web3") { const payButton = document.getElementById("payBtn"); if (payButton) payButton.textContent = t("payBtnMainnet"); }
+  if (typeof updateSummary === "function") updateSummary();
   renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked));
 }
+
+
 
 function setPaymentMethod() {
   // Halaman hanya menyediakan pembayaran ME Pass / Mainnet.
@@ -1917,28 +1817,16 @@ function extractHex64Hash(rawHash) {
   return /^[0-9A-F]{64}$/.test(clean) ? clean : "";
 }
 
-function isValidSimulatedTestnetHash(hashStr) {
-  return /^TESTNET_TX_[0-9A-F]{64}$/i.test(normalizeTxHashInput(hashStr));
-}
+function isValidSimulatedTestnetHash() { return false; }
 
 function isValidRealBlockchainTxHash(hashStr) {
   return Boolean(extractHex64Hash(hashStr));
 }
 
 // Alur validasi hash disamakan dengan alur testnet (menerima 64-hex atau TESTNET_TX_...)
-function isValidHashForNetwork(rawHash, isMainnetCtx) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) return false;
-  return isValidRealBlockchainTxHash(clean) || isValidSimulatedTestnetHash(clean);
-}
+function isValidHashForNetwork(rawHash) { return isValidRealBlockchainTxHash(rawHash); }
 
-function canonicalHashForStorage(rawHash) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) return "";
-  if (isValidSimulatedTestnetHash(clean)) return clean.toUpperCase();
-  const hex = extractHex64Hash(clean);
-  return hex || clean.toUpperCase();
-}
+function canonicalHashForStorage(rawHash) { return extractHex64Hash(rawHash); }
 
 function encodeHexToBase64TxHash(hex64) {
   try {
@@ -1972,9 +1860,7 @@ function syncTxStateToInputs(value, isAuto = false) {
 }
 
 function setUnifiedTxState(patch = {}) {
-  if (patch.network === "mainnet" || patch.network === "testnet") {
-    txHashState.network = patch.network;
-  }
+  txHashState.network = "mainnet";
   if (patch.raw !== undefined) {
     txHashState.raw = normalizeTxHashInput(patch.raw);
   }
@@ -2047,12 +1933,10 @@ function getLatestUserSubmittedHash() {
   return "";
 }
 
-function getUsedTxHashKey(networkScope) {
-  return networkScope === "testnet" ? USED_TX_HASHES_TESTNET_KEY : USED_TX_HASHES_MAINNET_KEY;
-}
+function getUsedTxHashKey() { return USED_TX_HASHES_MAINNET_KEY; }
 
 function getUsedTxHashSet(networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const usedSet = new Set();
 
   try {
@@ -2073,7 +1957,7 @@ function getUsedTxHashSet(networkScope) {
     if (Array.isArray(hist)) {
       hist.forEach((ord) => {
         if (!ord || !ord.txHash) return;
-        const ordNet = ord.network || (ord.isMainnetContext || ord.isMainnet ? "mainnet" : "testnet");
+        const ordNet = ord.network || "mainnet";
         if (ordNet === targetNet) {
           const norm = canonicalHashForStorage(ord.txHash);
           if (norm) usedSet.add(norm);
@@ -2086,7 +1970,7 @@ function getUsedTxHashSet(networkScope) {
 }
 
 function markTxHashAsUsed(hash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(hash);
   if (!norm) return;
   const usedSet = getUsedTxHashSet(targetNet);
@@ -2095,7 +1979,7 @@ function markTxHashAsUsed(hash, networkScope) {
 }
 
 async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(rawHash);
   if (!norm) return false;
   if (getUsedTxHashSet(targetNet).has(norm)) return true;
