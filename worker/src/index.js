@@ -214,7 +214,9 @@ async function inspectMeMainnet(env) {
   let endpoint;
   try { endpoint = new URL(restUrl); } catch { return { configured: true, reachable: false, ready: false, reason: "invalid_endpoint_url" }; }
   if (endpoint.protocol !== "https:") return { configured: true, reachable: false, ready: false, reason: "https_required" };
-  if (endpoint.hostname.toLowerCase() !== "hub-api.me-network.me" || endpoint.username || endpoint.password || endpoint.port) {
+  if (typeof env.ME_MAINNET_REST_ALLOWED_HOST !== "string" ||
+      endpoint.hostname.toLowerCase() !== env.ME_MAINNET_REST_ALLOWED_HOST.toLowerCase() ||
+      endpoint.username || endpoint.password || endpoint.port) {
     return { configured: true, reachable: false, ready: false, reason: "unapproved_me_hub_host" };
   }
   try {
@@ -557,6 +559,7 @@ const worker = {
       const scan = await scanMeMainnetBlocks({
         db: env.DB,
         restUrl: env.ME_MAINNET_REST_URL,
+        allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
         maxBlocks: env.ME_BLOCK_SCAN_MAX_BLOCKS === undefined ? 10 : Number(env.ME_BLOCK_SCAN_MAX_BLOCKS),
         fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
       });
@@ -788,7 +791,7 @@ const worker = {
           }
         }
         const verification = await verifyMeHubTransfer({
-          restUrl: env.ME_MAINNET_REST_URL, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
+          restUrl: env.ME_MAINNET_REST_URL, allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
           expectedSender: String(order.expected_me_sender_address || ""),
           expectedAmountBaseUnits: "0", expectedDenom: "umec", allowAnyPositiveAmount: true,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
