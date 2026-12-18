@@ -1365,8 +1365,8 @@ function updateManualExchangeUi() {
     : (currentLang === "en" ? "Choose the asset you receive" : "Pilih aset yang Anda terima");
   if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Payment proof" : "Bukti pembayaran";
   if (buyAmountLabel) buyAmountLabel.textContent = isBuy
-    ? (currentLang === "en" ? `${selectedStablecoinAsset} amount to pay (minimum 1 ${selectedStablecoinAsset})` : `Jumlah ${selectedStablecoinAsset} yang dibayarkan (minimal 1 ${selectedStablecoinAsset})`)
-    : (currentLang === "en" ? "USDT amount to pay (minimum 1 USDT)" : "Jumlah USDT yang dibayarkan (minimal 1 USDT)");
+    ? (currentLang === "en" ? "MEC amount to buy (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)")
+    : (currentLang === "en" ? "USDT amount to receive" : "Jumlah USDT yang diterima");
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
   if (buyBtn) buyBtn.classList.toggle("active", isBuy);
@@ -3099,11 +3099,9 @@ function updateSummary() {
     updateStablecoinDestHint();
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    const buyGross = Math.max(0, Number(rawUsdtVal) || 0);
-    const buyFee = buyGross * FIXED_STABLECOIN_MARGIN_RATE;
-    const buyNet = Math.max(0, buyGross - buyFee);
-    const buyMec = mecUsd > 0 ? buyNet / mecUsd : 0;
-    const receiveAmount = isBuy ? buyMec.toFixed(4) : sellCalc.netStablecoin;
+    const buyMecTarget = Math.max(0, Number(rawUsdtVal) || 0);
+    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+    const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
 
@@ -3827,26 +3825,26 @@ async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
-  const rawUsdt = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
+  const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
   const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
   const senderNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const destNetwork = isBuy ? "ME Network (MEC)" : enforceActiveSwapNetwork();
   const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const paymentAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
-  const payAmount = isBuy ? rawUsdt : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
-  const receiveAmount = isBuy
-    ? ((rawUsdt * (1 - FIXED_STABLECOIN_MARGIN_RATE)) / mecUsd)
-    : (rawMec * mecUsd);
+  const payAmount = isBuy
+    ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+    : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
+  const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
   const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
   const txHash = extractHex64Hash(getResolvedTxHash());
 
-  if (isBuy ? (!Number.isFinite(rawUsdt) || rawUsdt < 1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
+  if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
       currentLang === "en" ? "Invalid exchange amount" : "Nominal exchange tidak valid",
       isBuy
-        ? (currentLang === "en" ? `Enter at least 1 ${selectedStablecoinAsset}.` : `Masukkan minimal 1 ${selectedStablecoinAsset}.`)
+        ? (currentLang === "en" ? "Enter at least 0.1 MEC." : "Masukkan minimal 0.1 MEC.")
         : t("swapMissingMecBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
@@ -3901,7 +3899,7 @@ async function processManualExchangeOrder() {
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
     const productName = isBuy
-      ? `Beli ${receiveAmountText} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
+      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
       : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
     const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
@@ -3924,7 +3922,7 @@ async function processManualExchangeOrder() {
       senderNetwork,
       feeRatePercent: "4%",
       feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (rawUsdt * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
+      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -3942,7 +3940,7 @@ async function processManualExchangeOrder() {
       swapAsset: receiveAsset,
       swapNetwork: destNetwork,
       swapDestAddress: destAddress,
-      swapMecQty: isBuy ? receiveAmountText : rawMec.toFixed(4),
+      swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
@@ -4542,7 +4540,8 @@ enforceLockedInputs();
 // Always show the intended minimum default for a fresh page visit.
 const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
 if (buyUsdtDefaultInput) {
-  buyUsdtDefaultInput.min = "1";
+  buyUsdtDefaultInput.min = "0.1";
+  buyUsdtDefaultInput.step = "0.1";
   buyUsdtDefaultInput.value = "1";
 }
 applyLanguageUi();
