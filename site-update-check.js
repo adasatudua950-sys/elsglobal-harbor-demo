@@ -74,17 +74,41 @@
     window.location.reload();
   }
 
+  const loadedBuild = document.querySelector('meta[name="elsglobal-build"]')?.content || "";
+
+  async function readPublishedBuild() {
+    const url = new URL("./index.html", window.location.href);
+    url.searchParams.set("__els_build_check", String(Date.now()));
+    const response = await fetch(url.href, {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Cache-Control": "no-cache" }
+    });
+    if (!response.ok) throw new Error("build_check_http_" + response.status);
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    return parsed.querySelector('meta[name="elsglobal-build"]')?.content || "";
+  }
+
   async function checkForUpdate() {
     if (checking) return;
     checking = true;
     try {
-      const current = await readSnapshot();
+      const [current, publishedBuild] = await Promise.all([
+        readSnapshot(),
+        readPublishedBuild()
+      ]);
       if (baseline === null) {
         baseline = current;
       } else if (current !== baseline) {
         pendingUpdate = true;
-        applyWhenSafe();
       }
+
+      // Also catch a tab that was opened from an older cached index.html.
+      if (publishedBuild && publishedBuild !== loadedBuild) {
+        pendingUpdate = true;
+      }
+      applyWhenSafe();
     } catch (_) {
       // Temporary network failures must not affect the page or transaction flow.
     } finally {
