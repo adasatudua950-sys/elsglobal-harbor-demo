@@ -2,7 +2,6 @@ import { isValidMeBech32Address } from "./me-address.js";
 
 const TX_HASH = /^[A-Fa-f0-9]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
-const ALLOWED_ME_REST_HOSTS = new Set(["hub-api.me-network.me"]);
 const ME_REST_TIMEOUT_MS = 10_000;
 
 function fail(message) {
@@ -21,6 +20,7 @@ function normalizeAddress(value) {
  */
 export async function verifyMeHubTransfer({
   restUrl,
+  allowedRestHost,
   txHash,
   expectedRecipient,
   expectedSender,
@@ -39,8 +39,10 @@ export async function verifyMeHubTransfer({
   if (parsedRestUrl.protocol !== "https:") {
     fail("ME_MAINNET_REST_URL must use HTTPS; unencrypted RPC responses cannot authorize payouts");
   }
-  if (!ALLOWED_ME_REST_HOSTS.has(parsedRestUrl.hostname.toLowerCase()) || parsedRestUrl.username || parsedRestUrl.password || parsedRestUrl.port) {
-    fail("ME_MAINNET_REST_URL must use the approved ME Hub Mainnet host");
+  if (typeof allowedRestHost !== "string" || !/^[a-z0-9.-]+$/i.test(allowedRestHost) ||
+      parsedRestUrl.hostname.toLowerCase() !== allowedRestHost.toLowerCase() ||
+      parsedRestUrl.username || parsedRestUrl.password || parsedRestUrl.port) {
+    fail("ME_MAINNET_REST_URL must match the explicitly configured ME_MAINNET_REST_ALLOWED_HOST");
   }
   if (!TX_HASH.test(String(txHash || ""))) fail("Invalid ME transaction hash");
   if (typeof expectedRecipient !== "string" || !isValidMeBech32Address(expectedRecipient.trim())) {
