@@ -19,6 +19,7 @@ import {
 const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const BSC_CHAIN_ID = 56;
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+const BSC_USDC_CONTRACT = "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d";
 const ME_MAINNET_RECEIVE_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 
 function authorized(request, token) {
@@ -431,6 +432,24 @@ async function inspectBsc(env) {
     return { configured: true, ready: false, reason: "bsc_inspection_failed" };
   }
 }
+async function inspectBscBuyUsdc(env) {
+  if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) {
+    return { configured: false, ready: false, reason: "rpc_url_not_configured" };
+  }
+  try {
+    const result = await inspectBep20TreasuryToken({
+      rpcUrl: env.BSC_RPC_URL,
+      tokenAddress: BSC_USDC_CONTRACT,
+      treasuryAddress: TREASURY_BSC_ADDRESS,
+      expectedSymbol: "USDC",
+      expectedDecimals: 18,
+      fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
+    });
+    return { configured: true, ready: true, ...result };
+  } catch {
+    return { configured: true, ready: false, reason: "bsc_usdc_inspection_failed" };
+  }
+}
 async function inspectMeBlockScanner(db, enabled) {
   if (!enabled) return { enabled: false, schemaReady: false, cursorInitialized: false, ready: false, reason: "disabled" };
   if (!db || typeof db.prepare !== "function") {
@@ -717,8 +736,8 @@ const worker = {
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
       const runOutboundControlProbe = url.searchParams.get("probe_outbound") === "1";
       const runMeTransactionProbe = url.searchParams.get("probe_me_tx") === "1";
-      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl, meTransactionProbe, buyMec] = await Promise.all([
-        inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env),
+      const [database, meMainnet, meRpc, bscToken, bscBuyUsdc, meBlockScanner, outboundControl, meTransactionProbe, buyMec] = await Promise.all([
+        inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env), inspectBscBuyUsdc(env),
         inspectMeBlockScanner(env.DB, scannerEnabled),
         runOutboundControlProbe ? inspectOutboundControl() : Promise.resolve({ tested: false, reason: "not_requested" }),
         runMeTransactionProbe ? inspectMeTransactionQuery(env) : Promise.resolve({ tested: false, reason: "not_requested" }),
@@ -754,6 +773,11 @@ const worker = {
         me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
         buy_mec_database: buyMec.database,
         bsc_buy_scanner: buyMec.scanner,
+        bsc_buy_token_inspection: {
+          usdt: bscToken,
+          usdc: bscBuyUsdc,
+          ready: bscToken.ready === true && bscBuyUsdc.ready === true
+        },
         buy_mec_enabled: buyMec.buyMecEnabled,
         bsc_buy_block_scan_enabled: buyMec.scannerEnabled,
         bsc_buy_scan_dry_run_enabled: env.BSC_BUY_SCAN_DRY_RUN_ENABLED === "true",
