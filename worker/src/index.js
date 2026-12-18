@@ -1046,6 +1046,7 @@ const worker = {
         const result = await verifyAndRecordManualMecBuyPayout(env.DB, {
           orderId: manualBuyPayoutMatch[1], txHash: input.txHash,
           restUrl: env.ME_MAINNET_REST_URL,
+          allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         if (!result.confirmed) {
