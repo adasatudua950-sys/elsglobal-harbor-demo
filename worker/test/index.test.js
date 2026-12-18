@@ -1313,9 +1313,16 @@ test("authorized ME block scan cursor initialization persists an explicit positi
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({ startHeight: "123456" })
-  }), { DB, ME_BLOCK_SCAN_ADMIN_TOKEN: token, ME_BLOCK_SCAN_ENABLED: "false" });
+  }), {
+    DB, ME_BLOCK_SCAN_ADMIN_TOKEN: token, ME_BLOCK_SCAN_ENABLED: "false",
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_ALLOWED_HOST: "hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => new Response(JSON.stringify({
+      block: { header: { chain_id: "me-chain", height: "123456" }, data: { txs: [] } }
+    }), { status: 200, headers: { "content-type": "application/json" } })
+  });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { initialized: true, chainId: "me-chain", lastProcessedHeight: "123456" });
+  assert.deepEqual(await response.json(), { initialized: true, chainId: "me-chain", lastProcessedHeight: "123456", latestHeight: "123456" });
   assert.equal(calls.length, 2);
   assert.match(calls[0].sql, /INSERT INTO mec_me_block_scan_cursor/);
   assert.deepEqual(calls[0].values.slice(0, 1), ["123456"]);
@@ -1335,5 +1342,67 @@ test("ME block scan cursor initialization rejects zero and malformed start heigh
     assert.equal(response.status, 400);
     assert.deepEqual(await response.json(), { error: "invalid_start_height" });
   }
+  assert.equal(touched, false);
+});
+
+
+test("ME block scan cursor initialization rejects a start height above the verified Mainnet tip", async () => {
+  const token = "M".repeat(40);
+  let touched = false;
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/me-block-scan/initialize", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ startHeight: "123457" })
+  }), {
+    ME_BLOCK_SCAN_ADMIN_TOKEN: token, ME_BLOCK_SCAN_ENABLED: "false",
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_ALLOWED_HOST: "hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => new Response(JSON.stringify({
+      block: { header: { chain_id: "me-chain", height: "123456" }, data: { txs: [] } }
+    }), { status: 200 }),
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "start_height_above_me_mainnet_tip", latestHeight: "123456" });
+  assert.equal(touched, false);
+});
+
+test("BSC Buy scanner cursor initialization refuses to run while the scanner is enabled", async () => {
+  const token = "B".repeat(40);
+  let touched = false;
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/buy-mec-scan/initialize", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ startBlock: "100" })
+  }), {
+    BSC_BUY_SCAN_ADMIN_TOKEN: token, BSC_BUY_BLOCK_SCAN_ENABLED: "true",
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { error: "bsc_buy_block_scan_must_be_disabled_for_cursor_initialization" });
+  assert.equal(touched, false);
+});
+
+test("BSC Buy scanner cursor initialization checks chain identity and rejects a future block", async () => {
+  const token = "B".repeat(40);
+  let touched = false;
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/buy-mec-scan/initialize", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ startBlock: "101" })
+  }), {
+    BSC_BUY_SCAN_ADMIN_TOKEN: token, BSC_BUY_BLOCK_SCAN_ENABLED: "false",
+    BSC_RPC_URL: "https://bsc-dataseed.bnbchain.org",
+    BSC_FETCH: async (_url, options) => {
+      const request = JSON.parse(options.body);
+      const result = request.method === "eth_chainId" ? "0x38" : "0x64";
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
+    },
+    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "start_block_above_bsc_mainnet_tip", latestBlock: "100" });
   assert.equal(touched, false);
 });
