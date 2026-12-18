@@ -9,6 +9,12 @@ const REQUIRED_ORDER_COLUMNS = [
   "payout_me_confirmed_at", "created_at", "updated_at"
 ];
 
+const REQUIRED_CURSOR_COLUMNS = ["singleton_id", "chain_id", "last_processed_block", "updated_at"];
+const REQUIRED_REVIEW_COLUMNS = [
+  "tx_hash", "token_contract", "token_symbol", "sender", "recipient",
+  "amount_base_units", "block_number", "review_reason", "status", "first_seen_at", "reviewed_at"
+];
+
 const REQUIRED_ORDER_TRIGGERS = [
   "mec_buy_orders_initial_state_only",
   "mec_buy_orders_valid_status_transition",
@@ -54,6 +60,9 @@ export async function inspectBuyMecReadiness(db, {
       installedOrderTriggerCount: 0,
       requiredOrderTriggerCount: REQUIRED_ORDER_TRIGGERS.length,
       scannerTablesReady: false,
+      scannerColumnsReady: false,
+      presentScannerColumnCount: 0,
+      requiredScannerColumnCount: REQUIRED_CURSOR_COLUMNS.length + REQUIRED_REVIEW_COLUMNS.length,
       schemaReady: false,
       reason: "database_not_ready"
     },
@@ -78,8 +87,24 @@ export async function inspectBuyMecReadiness(db, {
     ).bind("mec_buy_orders", "mec_bsc_buy_scan_cursor", "mec_bsc_buy_review_queue").all();
     const tables = new Set((tableRows.results || []).map(row => row.name));
     const ordersTableReady = tables.has("mec_buy_orders");
-    const scannerTablesReady = tables.has("mec_bsc_buy_scan_cursor") &&
+    const scannerTablesExist = tables.has("mec_bsc_buy_scan_cursor") &&
       tables.has("mec_bsc_buy_review_queue");
+    let cursorColumns = new Set();
+    let reviewColumns = new Set();
+    if (tables.has("mec_bsc_buy_scan_cursor")) {
+      const rows = await db.prepare("PRAGMA table_info(mec_bsc_buy_scan_cursor)").all();
+      cursorColumns = new Set((rows.results || []).map(column => column.name));
+    }
+    if (tables.has("mec_bsc_buy_review_queue")) {
+      const rows = await db.prepare("PRAGMA table_info(mec_bsc_buy_review_queue)").all();
+      reviewColumns = new Set((rows.results || []).map(column => column.name));
+    }
+    const presentScannerColumnCount =
+      REQUIRED_CURSOR_COLUMNS.filter(name => cursorColumns.has(name)).length +
+      REQUIRED_REVIEW_COLUMNS.filter(name => reviewColumns.has(name)).length;
+    const scannerColumnsReady = presentScannerColumnCount ===
+      REQUIRED_CURSOR_COLUMNS.length + REQUIRED_REVIEW_COLUMNS.length;
+    const scannerTablesReady = scannerTablesExist && scannerColumnsReady;
 
     let columnNames = new Set();
     if (ordersTableReady) {
@@ -124,6 +149,9 @@ export async function inspectBuyMecReadiness(db, {
         installedOrderTriggerCount,
         requiredOrderTriggerCount: REQUIRED_ORDER_TRIGGERS.length,
         scannerTablesReady,
+        scannerColumnsReady,
+        presentScannerColumnCount,
+        requiredScannerColumnCount: REQUIRED_CURSOR_COLUMNS.length + REQUIRED_REVIEW_COLUMNS.length,
         schemaReady,
         reason: schemaReady ? "buy_mec_schema_ready" : "buy_mec_schema_incomplete"
       },
