@@ -869,6 +869,31 @@ test("health refuses an unapproved ME RPC host before making a request", async (
 });
 
 
+test("public MEC sell order gateway enforces the 0.1 MEC minimum before Turnstile or D1", async () => {
+  let challenged = false;
+  let dbTouched = false;
+  const response = await fetchWorker(new Request("https://worker.example/v1/public/orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-minimum-test-001",
+      requestedMecBaseUnits: "9999999",
+      payoutRecipientAddress: "0x" + "1".repeat(40),
+      expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => { challenged = true; throw new Error("must not verify below minimum"); },
+    DB: { prepare() { dbTouched = true; throw new Error("must not access D1 below minimum"); } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "minimum_mec_amount_not_met" });
+  assert.equal(challenged, false);
+  assert.equal(dbTouched, false);
+});
+
 test("public order gateway rejects missing or unapproved browser origins before challenge verification", async () => {
   let challenged = false;
   const env = {
