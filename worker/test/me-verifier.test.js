@@ -317,6 +317,7 @@ test("verifies the supplied real ME Mainnet transaction structure and exact ElsG
   };
   const result = await verifyMeHubTransfer({
     restUrl: "https://mainnet-rest.example.org",
+    allowedRestHost: "mainnet-rest.example.org",
     txHash: realHash,
     expectedRecipient: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
     expectedSender: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
