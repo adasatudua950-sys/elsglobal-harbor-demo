@@ -50,7 +50,6 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
 const LANG_KEY = "elsglobal_ui_lang_v1";
-const WALLET_DISCONNECTED_KEY = "elsglobal_wallet_disconnected_v1";
 
 // Bilingual translation dictionaries (ID / EN)
 const I18N = {
@@ -70,10 +69,6 @@ const I18N = {
     brandSubtitle: "Layanan Digital, PPOB & Penukaran MEC",
     communityDisclaimer: "ElsGlobal merupakan layanan komunitas yang bertujuan membantu anggota menambah pasokan MEC serta melakukan penukaran atau pencairan aset digital melalui layanan yang tersedia. ElsGlobal bukan bursa kripto, broker, lembaga keuangan, perusahaan investasi, maupun penasihat keuangan. ElsGlobal tidak menjanjikan keuntungan atau imbal hasil investasi dan tidak mengelola dana untuk tujuan investasi. Transaksi aset digital memiliki risiko, termasuk perubahan nilai, gangguan jaringan, keterlambatan, serta kesalahan alamat tujuan. Pengguna bertanggung jawab memastikan detail transaksi dan alamat wallet sebelum melakukan konfirmasi. Seluruh layanan tunduk pada ketentuan yang berlaku.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
-    walletDisconnected: "Wallet Belum Terhubung",
-    walletConnectedLabel: "Terhubung",
-    connectBtn: "Hubungkan Wallet",
-    disconnectBtn: "Putuskan",
     refreshPageBtn: "Refresh",
     kasirHeading: "Kasir Digital ElsGlobal",
     rateBadgePrefix: "USD-IDR",
@@ -146,7 +141,7 @@ const I18N = {
     swapMissingMecTitle: "Minimal Penukaran 0.1 MEC",
     swapMissingMecBody: "Minimal penukaran MEC ke USDT / USDC adalah <strong>0.1 MEC</strong>. Silakan sesuaikan jumlah MEC yang dikirim.",
     swapMissingAddrTitle: "Alamat Wallet Penerima Wajib Diisi",
-    swapMissingAddrBody: "Silakan masukkan alamat wallet <strong>USDT / USDC</strong> tujuan Anda pada jaringan yang dipilih sebelum melanjutkan transaksi, atau hubungkan wallet Anda agar alamat penerima terdeteksi otomatis.",
+    swapMissingAddrBody: "Silakan masukkan alamat wallet <strong>USDT / USDC</strong> tujuan Anda pada jaringan yang dipilih. Alamat penerima harus diisi secara manual.",
     goLabel: "Pilih",
     mepassRegTitle: "Daftar Meta Earth ME Pass",
     mepassRegSub: "Belum punya akun ME Pass? Daftar lewat tautan referral resmi",
@@ -173,9 +168,6 @@ const I18N = {
     copiedBtn: "Tersalin!",
     copyFailedBtn: "Gagal Salin",
     pasteBtn: "Tempel",
-    walletTxRejectedTitle: "Transaksi Dibatalkan / Gagal",
-    walletPendingTitle: "Menunggu Konfirmasi di Ekstensi Wallet",
-    walletPendingBody: "Jendela persetujuan koneksi sudah terbuka di ikon ekstensi <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> (pojok kanan atas browser). Klik ikon ekstensi tersebut untuk menyetujui koneksi.",
     manualTxPlaceholder: "Tempel Tx Hash / ID Transfer ME Pass (atau terdeteksi otomatis)",
     watcherTitleScanning: "Auto-Deteksi Transfer Masuk On-Chain",
     watcherTitleMatched: "Transfer MEC Masuk Terdeteksi On-Chain (Terkunci)",
@@ -290,9 +282,6 @@ const I18N = {
     ],
     communityHeading: "Komitmen Ekosistem Jangka Panjang",
     communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
-    walletGuideCardText: "Hubungkan wallet <strong>BEP-20</strong> dari HP tanpa ekstensi browser. (Opsional) Jika ingin alamat wallet terdeteksi otomatis.",
-    walletGuideCardBadge: "Panduan Wallet HP",
-    walletGuideCardTitle: "Buka panduan cara menghubungkan wallet BEP-20 dari HP",
     guideCardText: "Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.",
     guideCardBadge: "Buka Panduan",
     guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
@@ -308,8 +297,6 @@ const I18N = {
     modalReadyBtn: "Siap",
     modalContinueBtn: "Lanjutkan",
     modalFillHashBtn: "Isi Tx Hash",
-    walletNotFoundTitle: "Wallet Web3 Tidak Terdeteksi",
-    walletNotFoundBody: "<div><strong>DI PC</strong></div><div>Gunakan ekstensi wallet Web3 di browser, lalu hubungkan wallet.</div><div style='margin-top:12px;'><strong>DI HP</strong></div><div>Buka aplikasi wallet Web3 atau Exchange, masuk ke menu <strong>Jelajah / Discover</strong>, lalu ketik <strong>elsglobal.my.id</strong> di kolom pencarian.</div><div style='margin-top:12px;'><strong>Menghubungkan wallet Web3 tidak wajib (opsional).</strong> Anda tetap bisa menukar MEC ke USDT dengan memasukkan alamat wallet Web3 pada setiap transaksi.</div><div style='margin-top:10px;'>Untuk menukar MEC dengan pulsa, token listrik, atau saldo e-wallet, Anda <strong>tidak perlu menghubungkan wallet Web3</strong>.</div><div style='margin-top:10px;'>Informasi lengkap, silakan baca <strong>halaman panduan</strong>.</div>",
     pasteHashTitle: "Siap Tempel Tx Hash / ID Transfer",
     pasteHashBody: "Setelah menutup pop-up ini, tekan dan tahan pada kolom <strong>Tx Hash / ID Transfer ME Pass</strong> lalu pilih <strong>Tempel</strong> (atau <strong>Paste</strong> di keyboard) agar pesanan Anda segera diproses.",
     pasteJalur2Title: "Siap Tempel Tx Hash",
@@ -350,10 +337,6 @@ const I18N = {
     brandSubtitle: "Digital Services, PPOB & MEC Redemption",
     communityDisclaimer: "ElsGlobal is a community service designed to help members increase their MEC supply and exchange or redeem digital assets through available services. ElsGlobal is not a cryptocurrency exchange, broker, financial institution, investment company, or financial adviser. ElsGlobal does not promise investment profits or returns and does not manage funds for investment purposes. Digital asset transactions involve risks, including price fluctuations, network disruptions, delays, and incorrect destination addresses. Users are responsible for checking transaction details and wallet addresses before confirmation. All services are subject to applicable terms.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
-    walletDisconnected: "Wallet Not Connected",
-    walletConnectedLabel: "Connected",
-    connectBtn: "Connect Wallet",
-    disconnectBtn: "Disconnect",
     refreshPageBtn: "Refresh",
     kasirHeading: "ElsGlobal Digital Cashier",
     rateBadgePrefix: "USD-IDR",
@@ -426,7 +409,7 @@ const I18N = {
     swapMissingMecTitle: "Minimum Swap 0.1 MEC",
     swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
     swapMissingAddrTitle: "Recipient Wallet Address Required",
-    swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network before continuing, or connect your wallet so the recipient address is detected automatically.",
+    swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network. Enter the recipient address manually.",
     goLabel: "Select",
     mepassRegTitle: "Register Meta Earth ME Pass",
     mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
@@ -453,9 +436,6 @@ const I18N = {
     copiedBtn: "Copied!",
     copyFailedBtn: "Copy Failed",
     pasteBtn: "Paste",
-    walletTxRejectedTitle: "Transaction Cancelled / Failed",
-    walletPendingTitle: "Waiting for Wallet Extension Approval",
-    walletPendingBody: "A connection approval prompt is already open in your <strong>MetaMask / OKX Wallet / Meta Earth Wallet</strong> browser extension icon (top right). Click the extension icon to approve.",
     manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (or auto-detected)",
     watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
     watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain (Locked)",
@@ -570,9 +550,6 @@ const I18N = {
     ],
     communityHeading: "Long-Term Ecosystem Commitment",
     communityBody: "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows.",
-    walletGuideCardText: "Connect your <strong>BEP-20</strong> wallet from mobile without browser extensions. (Optional) If you want your wallet address auto-detected.",
-    walletGuideCardBadge: "Mobile Wallet Guide",
-    walletGuideCardTitle: "Open mobile BEP-20 wallet connection guide",
     guideCardText: "Read the complete step-by-step guide for swapping <strong>MEC → USDT / USDC</strong> on <strong>BEP-20</strong>.",
     guideCardBadge: "Open Guide",
     guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
@@ -588,8 +565,6 @@ const I18N = {
     modalReadyBtn: "Ready",
     modalContinueBtn: "Continue",
     modalFillHashBtn: "Enter Tx Hash",
-    walletNotFoundTitle: "Web3 Wallet Not Detected",
-    walletNotFoundBody: "<div><strong>ON PC</strong></div><div>Use a Web3 wallet browser extension, then connect your wallet.</div><div style='margin-top:12px;'><strong>ON MOBILE</strong></div><div>Open your Web3 wallet or exchange app, go to the <strong>Browser / Discover</strong> menu, and search for <strong>elsglobal.my.id</strong>.</div><div style='margin-top:12px;'><strong>Connecting a Web3 wallet is optional.</strong> You can still exchange MEC for USDT by entering your Web3 wallet address for each transaction.</div><div style='margin-top:10px;'>To exchange MEC for mobile credit, electricity tokens, or e-wallet balance, you <strong>do not need to connect a Web3 wallet</strong>.</div><div style='margin-top:10px;'>For complete information, please read the <strong>guide page</strong>.</div>",
     pasteHashTitle: "Ready to Paste Tx Hash / Transfer ID",
     pasteHashBody: "After closing this pop-up, press and hold the <strong>ME Pass Tx Hash / Transfer ID</strong> field and choose <strong>Paste</strong> on your keyboard so your order can be processed.",
     pasteJalur2Title: "Ready to Paste Tx Hash",
@@ -632,7 +607,6 @@ let usdIdrSourceLabel = "Cadangan";
 let usdIdrLastUpdatedAt = null;
 let usdIdrDateKey = "";
 let isFetchingUsdIdr = false;
-let connectedAccount = null;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
@@ -1512,28 +1486,7 @@ function handleStablecoinDestInput() {
 }
 
 function syncConnectedBep20AddressToDestInput() {
-  const destInput = document.getElementById("stablecoinDestAddress");
-  const netInput = document.getElementById("stablecoinNetwork");
-  if (!destInput || !netInput) return;
-
-  const currentNet = (netInput.value || DEFAULT_STABLECOIN_NETWORK).trim();
-  const currentVal = destInput.value.trim();
-  const rawAccount = typeof connectedAccount === "string" ? connectedAccount.trim() : "";
-  const hasValidConnectedEvm = /^0x[a-fA-F0-9]{40}$/.test(rawAccount);
-
-  if (currentNet === "BEP-20 (BSC)" && hasValidConnectedEvm) {
-    if (!currentVal || destInput.dataset.autofilled === "1" || currentVal !== rawAccount) {
-      destInput.value = rawAccount;
-      destInput.dataset.autofilled = "1";
-      updateStablecoinDestHint();
-      updateSummary();
-    }
-  } else if (destInput.dataset.autofilled === "1") {
-    destInput.value = "";
-    destInput.dataset.autofilled = "0";
-    updateStablecoinDestHint();
-    updateSummary();
-  }
+  // Wallet connection is removed; recipient addresses are entered manually.
 }
 
 function clearAutofilledBep20Address() {
@@ -2835,643 +2788,7 @@ async function copyTokenValue(tokenText, btnEl) {
   }
 }
 
-// EIP-6963 provider discovery listener
-window.__elsEip6963Providers = window.__elsEip6963Providers || [];
-window.addEventListener("eip6963:announceProvider", function(event) {
-  const detail = event && event.detail;
-  if (!detail || !isEvmProviderLike(detail.provider)) return;
-  const exists = window.__elsEip6963Providers.some(function(entry) {
-    return entry.provider === detail.provider || (entry.info && detail.info && entry.info.uuid === detail.info.uuid);
-  });
-  if (!exists) {
-    window.__elsEip6963Providers.push(detail);
-  }
-  restoreConnectedWallet();
-});
-try {
-  window.dispatchEvent(new Event("eip6963:requestProvider"));
-} catch (e) {}
-
-// Web3 provider and transaction helpers
-function isEvmProviderLike(p) {
-  return Boolean(p && typeof p.request === "function");
-}
-
-function getMetaEarthCandidateProviders() {
-  const candidates = [];
-  const seen = new Set();
-
-  const addCandidate = (prov, label) => {
-    if (!isEvmProviderLike(prov) || seen.has(prov)) return;
-    seen.add(prov);
-    candidates.push({ provider: prov, label });
-  };
-
-  const directKeys = Object.keys(window).filter((key) => {
-    const low = key.toLowerCase();
-    return (
-      low.includes("metaearth") ||
-      low.includes("meta_earth") ||
-      low.includes("earth") ||
-      low.includes("mepass") ||
-      low.includes("me_wallet") ||
-      low.includes("mewallet") ||
-      low === "me"
-    );
-  });
-
-  for (const key of directKeys) {
-    const val = window[key];
-    if (!val) continue;
-    if (isEvmProviderLike(val)) {
-      addCandidate(val, `Meta Earth Wallet (${key})`);
-    } else if (val.provider && isEvmProviderLike(val.provider)) {
-      addCandidate(val.provider, `Meta Earth Wallet (${key}.provider)`);
-    } else if (val.ethereum && isEvmProviderLike(val.ethereum)) {
-      addCandidate(val.ethereum, `Meta Earth Wallet (${key}.ethereum)`);
-    } else if (val.wallet && isEvmProviderLike(val.wallet)) {
-      addCandidate(val.wallet, `Meta Earth Wallet (${key}.wallet)`);
-    }
-  }
-
-  if (window.ethereum && Array.isArray(window.ethereum.providers)) {
-    for (const p of window.ethereum.providers) {
-      if (!isEvmProviderLike(p)) continue;
-      const infoName = String(p?.info?.name || p?.name || "").toLowerCase();
-      const flags = Object.keys(p).join(" ").toLowerCase();
-      if (
-        p.isMetaEarth ||
-        p.isMEWallet ||
-        p.isMeWallet ||
-        infoName.includes("meta earth") ||
-        infoName.includes("me pass") ||
-        flags.includes("metaearth") ||
-        flags.includes("earth")
-      ) {
-        addCandidate(p, "Meta Earth Wallet");
-      }
-    }
-  }
-
-  if (Array.isArray(window.__elsEip6963Providers)) {
-    for (const item of window.__elsEip6963Providers) {
-      const lowName = String(item?.info?.name || "").toLowerCase();
-      const lowRdns = String(item?.info?.rdns || "").toLowerCase();
-      if (
-        lowName.includes("meta earth") ||
-        lowName.includes("me pass") ||
-        lowRdns.includes("metaearth") ||
-        lowRdns.includes("earth")
-      ) {
-        addCandidate(item.provider, item.info.name || "Meta Earth Wallet");
-      }
-    }
-  }
-
-  return candidates;
-}
-
-function getPreferredEvmProvider() {
-  const meCandidates = getMetaEarthCandidateProviders();
-  if (meCandidates.length > 0) {
-    return meCandidates[0];
-  }
-
-  if (window.okxwallet && isEvmProviderLike(window.okxwallet)) {
-    return { provider: window.okxwallet, label: "OKX Wallet" };
-  }
-
-  if (window.ethereum && Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
-    const okxProv = window.ethereum.providers.find(p => p && p.isOkxWallet);
-    if (isEvmProviderLike(okxProv)) {
-      return { provider: okxProv, label: "OKX Wallet" };
-    }
-    const mmProv = window.ethereum.providers.find(p => p && p.isMetaMask);
-    if (isEvmProviderLike(mmProv)) {
-      return { provider: mmProv, label: "MetaMask" };
-    }
-  }
-
-  if (window.ethereum && isEvmProviderLike(window.ethereum)) {
-    return {
-      provider: window.ethereum,
-      label: window.ethereum.isOkxWallet ? "OKX Wallet" : "MetaMask / Web3"
-    };
-  }
-
-  return null;
-}
-
-async function refreshFullPage(btnEl) {
-  const savedScrollY = window.scrollY;
-  const keepMethod = activePaymentMethod;
-  const keepJalur2Net = activeJalur2Network;
-  const keepStablecoin = isStablecoinMode;
-
-  if (btnEl) btnEl.disabled = true;
-
-  try {
-    syncMecPriceByUtc();
-    await fetchLiveUsdToIdr(true);
-
-    if (keepMethod === "mepass") {
-      await scanIncomingMecNow(true);
-    } else if (keepMethod === "web3") {
-      setJalur2Network(keepJalur2Net);
-      await scanIncomingMecNow(true);
-    }
-
-    if (currentOrderContext && currentOrderContext.orderId) {
-      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId);
-      if (remote && remote.found) {
-        const isDone = isCompletedOrderStatus(remote.status, remote.token);
-        const tokenText = String(remote.token || "").trim();
-        const patched = updateOrderInHistory(currentOrderContext.orderId, {
-          orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
-          voucherToken: tokenText || currentOrderContext.voucherToken || "",
-          syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
-        });
-        if (patched) {
-          currentOrderContext = { ...currentOrderContext, ...patched };
-          showReceipt(currentOrderContext);
-        }
-      }
-    }
-
-    isStablecoinMode = keepStablecoin;
-    updateSummary();
-    renderOrderHistory();
-  } finally {
-    if (btnEl) btnEl.disabled = false;
-    requestAnimationFrame(() => {
-      try { window.scrollTo({ top: savedScrollY, behavior: "instant" }); } catch (e) { window.scrollTo(0, savedScrollY); }
-    });
-  }
-}
-
-// Product classification and summary calculation
-function isEwalletProduct(productObj, productNameStr = "") {
-  const idVal = String(productObj?.id || "").toLowerCase();
-  const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
-  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
-    return false;
-  }
-  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
-}
-
-function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
-  if (isStablecoinMode) {
-    return {
-      selectedLabel: t("lblSelectedAsset"),
-      receivedLabel: t("lblSumNetStablecoin"),
-      receivedHero: currentLang === "en" ? "Net received without deductions" : "Terima bersih tanpa potongan"
-    };
-  }
-  if (isEwalletProduct(productObj, productNameStr)) {
-    return {
-      selectedLabel: t("lblSelectedEwallet"),
-      receivedLabel: t("lblReceivedEwallet"),
-      receivedHero: currentLang === "en" ? "Received e-wallet" : "E-wallet diterima"
-    };
-  }
-  return {
-    selectedLabel: t("lblSelectedItem"),
-    receivedLabel: t("lblReceivedItem"),
-    receivedHero: currentLang === "en" ? "Received item" : "Item diterima"
-  };
-}
-
-function updateSummary() {
-  syncDefaultProductLanguage();
-  enforceLockedInputs();
-
-  const sym = getTokenSymbol();
-  const bufferRate = getBufferRate();
-  const mecUsd = getMecUsdPrice();
-  lastRenderedMecUsd = mecUsd;
-  const { rate: usdIdr, source } = getActiveUsdIdr();
-  const mecIdrRate = mecUsd * usdIdr;
-  const locale = getDateLocale();
-  const formattedToday = new Date().toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
-  });
-
-  const safeSetText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-  const safeSetVal = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.value = val;
-  };
-
-  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
-  safeSetText("sumMecDate", formattedToday);
-  safeSetText("mecDailyDateLabel", formattedToday);
-  safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
-  safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
-  const statusKurs = String(source || "").toLowerCase().includes("live")
-    ? (currentLang === "en" ? "Live" : "Real-Time")
-    : (currentLang === "en" ? "Fallback" : "Cadangan");
-  safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
-  safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
-  const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
-  const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
-  const mobilePriceIdr = document.getElementById("mobileMecPriceIdr");
-  const mobilePriceNote = document.getElementById("mobileMecPriceNote");
-  if (mobilePriceHeading) {
-    mobilePriceHeading.textContent = currentLang === "en" ? "MEC Reference Price" : "Harga Acuan MEC";
-  }
-  if (mobilePriceUsd) mobilePriceUsd.textContent = `USD ${mecUsd.toFixed(2)} / MEC`;
-  if (mobilePriceIdr) mobilePriceIdr.textContent = `${formatIdr(mecIdrRate)} / MEC`;
-  if (mobilePriceNote) {
-    mobilePriceNote.textContent = currentLang === "en"
-      ? "USD uses the current ElsGlobal MEC reference price; IDR is calculated from the current USD–IDR rate."
-      : "USD mengikuti harga acuan MEC ElsGlobal; nilai rupiah dihitung dari kurs USD–IDR terkini.";
-  }
-
-  const toggleRow = (id, show) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle("hidden-ui", !show);
-  };
-
-  const dynCat = getDynamicCategoryLabels(isStablecoinMode ? null : selectedProduct);
-  const isDefaultSampleItem = !isStablecoinMode && isDefaultDemoProductName(selectedProduct?.name);
-  const summaryBoxEl = document.getElementById("checkoutSummary");
-  if (summaryBoxEl) summaryBoxEl.classList.toggle("hidden-ui", isDefaultSampleItem);
-  const heroCardEl = document.getElementById("summaryHeroCard");
-  if (heroCardEl) heroCardEl.classList.toggle("hidden-ui", isDefaultSampleItem);
-  const itemSelectedLabel = isDefaultSampleItem
-    ? t("lblSelectedItem")
-    : dynCat.selectedLabel;
-  const itemReceivedLabel = isDefaultSampleItem
-    ? t("lblReceivedItem")
-    : dynCat.receivedLabel;
-  const itemReceivedHero = isDefaultSampleItem
-    ? (currentLang === "en" ? "Received item" : "Item diterima")
-    : dynCat.receivedHero;
-  safeSetText("flowStep3Text", itemReceivedHero);
-  safeSetText("heroReceivedLabel", itemReceivedHero);
-  safeSetText("lblSumProduct", itemSelectedLabel);
-
-  let finalMecToSend = "0";
-
-  if (isStablecoinMode) {
-    const isBuy = selectedStablecoinDirection === "buy";
-    const netName = enforceActiveSwapNetwork();
-    const mecInputEl = document.getElementById("swapMecAmountInput");
-    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
-    const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    const rawUsdtVal = buyInputEl ? Number(buyInputEl.value) : 1;
-    if (!isBuy) syncMecPresetButtons(rawMecVal);
-    updateStablecoinDestHint();
-
-    const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    const buyGross = Math.max(0, Number(rawUsdtVal) || 0);
-    const buyFee = buyGross * FIXED_STABLECOIN_MARGIN_RATE;
-    const buyNet = Math.max(0, buyGross - buyFee);
-    const buyMec = mecUsd > 0 ? buyNet / mecUsd : 0;
-    const receiveAmount = isBuy ? buyMec.toFixed(4) : sellCalc.netStablecoin;
-    const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
-    const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
-
-    toggleRow("rowSumPriceIdr", false);
-    toggleRow("rowSumUsdIdr", false);
-    toggleRow("rowSumMecIdr", false);
-    toggleRow("rowSumSwapNetwork", true);
-    toggleRow("rowSumToken", true);
-    toggleRow("rowSumNetworkFee", false);
-    toggleRow("rowSumTotalMec", false);
-    toggleRow("rowSumNetStablecoin", true);
-
-    safeSetText("sumProduct", isBuy ? `Beli MEC dengan ${selectedStablecoinAsset}` : `${t("swapOrderPrefix")} ${sellCalc.swapMecQty} ${sym} → ${selectedStablecoinAsset}`);
-    safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
-    safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
-    safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
-    safeSetText("sumSwapNetwork", isBuy ? `${selectedStablecoinAsset} BEP-20 (BSC) → MEC ME Network` : (netName === "BEP-20 (BSC)" ? t("swapOptBep20") : netName));
-    safeSetText("lblSumToken", isBuy ? (currentLang === "en" ? `${selectedStablecoinAsset} to pay:` : `${selectedStablecoinAsset} dibayarkan:`) : (currentLang === "en" ? "MEC to pay:" : "MEC yang dikirim:"));
-    safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} ${selectedStablecoinAsset}` : `${sellCalc.mecQty} ${sym}`);
-    safeSetText("sumNetworkFee", `${sellCalc.networkFeeMec} ${sym}`);
-    safeSetText("sumTotalMec", `${sellCalc.mecQty} ${sym}`);
-    safeSetText("lblSumNetStablecoin", isBuy ? (currentLang === "en" ? "MEC received:" : "MEC diterima:") : (currentLang === "en" ? "Stablecoin received:" : "Stablecoin diterima:"));
-    safeSetText("sumNetStablecoin", `${receiveAmount} ${receiveAsset}`);
-
-    const destAddrVal = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
-    safeSetText("heroTargetValue", destAddrVal ? shortenMiddle(destAddrVal, 10, 6) : "-");
-    safeSetText("heroReceivedValue", `${receiveAmount} ${receiveAsset}`);
-    safeSetText("heroSendValue", isBuy ? `${payAmount} ${selectedStablecoinAsset}` : `${payAmount} ${sym}`);
-
-    const previewEl = document.getElementById("swapNetReceivePreview");
-    if (previewEl) previewEl.textContent = `${t("swapReceivePrefix")}: ${receiveAmount} ${receiveAsset}`;
-    finalMecToSend = isBuy ? "0" : sellCalc.mecQty;
-  }else {
-    toggleRow("rowSumSwapNetwork", false);
-    toggleRow("rowSumPriceIdr", true);
-    toggleRow("rowSumUsdIdr", true);
-    toggleRow("rowSumMecIdr", true);
-    toggleRow("rowSumToken", true);
-    toggleRow("rowSumNetworkFee", false);
-    toggleRow("rowSumTotalMec", false);
-    toggleRow("rowSumNetStablecoin", false);
-
-    const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
-    safeSetText("sumProduct", selectedProduct.name);
-    safeSetText("sumDisplayPriceIdr", formatIdr(calc.displayPriceIdr));
-    safeSetText("sumToken", `${calc.mecAmount} ${sym}`);
-
-    const rawTarget = (document.getElementById("customerId")?.value || "").trim();
-    safeSetText("heroTargetValue", rawTarget ? shortenMiddle(rawTarget, 12, 6) : "-");
-    safeSetText("heroReceivedValue", selectedProduct.name);
-    safeSetText("heroSendValue", `${calc.mecAmount} ${sym}`);
-
-    finalMecToSend = calc.mecAmount;
-  }
-
-  currentExpectedMecAmount = Number(finalMecToSend) || 0;
-  safeSetText(
-    "qrAmountLabel",
-    isDefaultSampleItem
-      ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
-      : (isStablecoinMode && selectedStablecoinDirection === "buy"
-          ? `${(Number(document.getElementById("buyUsdtAmountInput")?.value) || 0).toFixed(4)} ${selectedStablecoinAsset}`
-          : `${finalMecToSend} ${sym}`)
-  );
-
-  // Exchange manual menampilkan alamat pembayaran sesuai arah transaksi.
-  const addr = isStablecoinMode
-    ? (selectedStablecoinDirection === "buy" ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS)
-    : getMerchantAddress();
-  safeSetText("merchantAddrDisplay", addr);
-  updateMerchantQrImage(addr);
-  renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked || txHashState.raw));
-}
-
-function updateMerchantQrImage(address) {
-  const qrImg = document.getElementById("merchantQrImg");
-  if (!qrImg) return;
-  const cleanAddr = encodeURIComponent(String(address || "").trim());
-  const targetSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&ecc=M&data=${cleanAddr}`;
-  if (qrImg.dataset.currentSrc !== targetSrc) {
-    qrImg.dataset.currentSrc = targetSrc;
-    qrImg.src = targetSrc;
-  }
-  qrImg.onerror = function() {
-    this.onerror = null;
-    this.src = `https://quickchart.io/qr?text=${cleanAddr}&size=220&margin=1`;
-  };
-}
-
-// Exchange rate multi-API fetcher with daily cache and fallback
-function formatSyncStatusText(rate, source, updatedAtMs) {
-  const timeStr = updatedAtMs
-    ? new Date(updatedAtMs).toLocaleTimeString(getDateLocale(), {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      })
-    : "--:--:--";
-  return `${t("rateSyncAutoPrefix")} • ${source}: ${formatIdr(rate)} • ${timeStr}`;
-}
-
-function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCache = false) {
-  const numericRate = Number(rate);
-  if (!Number.isFinite(numericRate) || numericRate < 10000 || numericRate > 25000) {
-    return false;
-  }
-  liveUsdIdr = Math.round(numericRate);
-  usdIdrSourceLabel = sourceLabel;
-  usdIdrLastUpdatedAt = updatedAtMs;
-  usdIdrDateKey = getLocalDateKey(new Date(updatedAtMs));
-
-  const syncEl = document.getElementById("rateLastSyncText");
-  if (syncEl) {
-    syncEl.textContent = formatSyncStatusText(liveUsdIdr, sourceLabel, updatedAtMs);
-  }
-
-  if (persistCache) {
-    safeStorageSet(window.localStorage, CACHE_KEY, JSON.stringify({
-      rate: liveUsdIdr,
-      source: sourceLabel,
-      updatedAt: updatedAtMs,
-      dateKey: usdIdrDateKey
-    }));
-  }
-
-  updateSummary();
-  return true;
-}
-
-function loadCachedUsdIdr() {
-  try {
-    const raw = safeStorageGet(window.localStorage, CACHE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.rate !== "number" || !parsed.updatedAt) return false;
-    const age = Date.now() - Number(parsed.updatedAt);
-    const todayKey = getLocalDateKey();
-    const isSameDay = parsed.dateKey === todayKey;
-
-    if (isSameDay && age >= 0 && age < CACHE_TTL_MS) {
-      return setUsdIdrState(parsed.rate, parsed.source || t("sourceLive"), Number(parsed.updatedAt), false);
-    }
-  } catch (e) {}
-  return false;
-}
-
-async function fetchWithTimeout(url, timeoutMs = 4500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function fetchLiveUsdToIdr(forceRefresh = false) {
-  if (isFetchingUsdIdr) return;
-  const todayKey = getLocalDateKey();
-
-  if (!forceRefresh && liveUsdIdr && usdIdrDateKey === todayKey && usdIdrLastUpdatedAt && (Date.now() - usdIdrLastUpdatedAt) < CACHE_TTL_MS) {
-    updateSummary();
-    return;
-  }
-
-  isFetchingUsdIdr = true;
-  const syncEl = document.getElementById("rateLastSyncText");
-  if (!liveUsdIdr && syncEl) {
-    syncEl.textContent = t("rateSyncChecking");
-  }
-
-  const providers = [
-    {
-      name: "Frankfurter",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://api.frankfurter.app/latest?from=USD&to=IDR");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "OpenER-API",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://open.er-api.com/v6/latest/USD");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "Fawaz-CDN",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
-        return d?.usd?.idr;
-      }
-    }
-  ];
-
-  let updated = false;
-  for (const p of providers) {
-    try {
-      const val = await p.fn();
-      if (setUsdIdrState(val, `${p.name} (${t("sourceLive")})`, Date.now(), true)) {
-        updated = true;
-        break;
-      }
-    } catch (err) {}
-  }
-
-  if (!updated && !liveUsdIdr) {
-    const hadCache = loadCachedUsdIdr();
-    if (!hadCache) {
-      setUsdIdrState(FALLBACK_USD_IDR, t("sourceFallback"), Date.now(), false);
-    }
-  }
-
-  isFetchingUsdIdr = false;
-}
-
-// Wallet connection handlers
-function shortenAddr(addr) {
-  if (!addr || addr.length < 10) return addr || "";
-  return addr.slice(0, 6) + "..." + addr.slice(-4);
-}
-
-function shortenMiddle(str, startChars = 12, endChars = 8) {
-  const clean = String(str || "").trim();
-  if (!clean || clean.length <= startChars + endChars + 3) return clean;
-  return `${clean.slice(0, startChars)}...${clean.slice(-endChars)}`;
-}
-
-function setWalletDisconnectedUi() {
-  connectedAccount = null;
-  const statusEl = document.getElementById("walletStatus");
-  const btnEl = document.getElementById("connectBtn");
-  if (statusEl) {
-    statusEl.textContent = t("walletDisconnected");
-    statusEl.classList.remove("connected");
-  }
-  if (btnEl) {
-    btnEl.textContent = t("connectBtn");
-    btnEl.classList.remove("connected");
-  }
-  clearAutofilledBep20Address();
-}
-
-function attachAccountChangeListener(provider, label) {
-  if (!provider || typeof provider.on !== "function" || provider.__elsAccountsListenerAttached) return;
-  provider.__elsAccountsListenerAttached = true;
-  provider.on("accountsChanged", function(accounts) {
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-      setWalletConnectedUi(accounts[0], label);
-    } else {
-      setWalletDisconnectedUi();
-    }
-  });
-}
-
-function setWalletConnectedUi(addr, providerLabel = "Wallet") {
-  connectedAccount = addr;
-  const statusEl = document.getElementById("walletStatus");
-  const btnEl = document.getElementById("connectBtn");
-  if (statusEl) {
-    statusEl.textContent = `${t("walletConnectedLabel")} (${providerLabel}): ${shortenAddr(addr)}`;
-    statusEl.classList.add("connected");
-  }
-  if (btnEl) {
-    btnEl.textContent = t("disconnectBtn");
-    btnEl.classList.add("connected");
-  }
-  syncConnectedBep20AddressToDestInput();
-}
-
-async function handleWalletAction() {
-  if (connectedAccount) {
-    safeStorageSet(window.localStorage, WALLET_DISCONNECTED_KEY, "1");
-    setWalletDisconnectedUi();
-    return;
-  }
-  safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-  await connectWallet();
-}
-
-async function connectWallet() {
-  const selected = getPreferredEvmProvider();
-  if (!selected) {
-    showElsAlert(
-      t("walletNotFoundTitle"),
-      t("walletNotFoundBody"),
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
-    return;
-  }
-
-  const { provider, label } = selected;
-  let pendingTimer = setTimeout(() => {
-    showElsAlert(
-      t("walletPendingTitle"),
-      t("walletPendingBody"),
-      { type: "info", okLabel: t("modalOkLabel") }
-    );
-  }, 1500);
-  try {
-    const accounts = await provider.request({ method: "eth_requestAccounts" });
-    clearTimeout(pendingTimer);
-    closeElsModal();
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      safeStorageRemove(window.localStorage, WALLET_DISCONNECTED_KEY);
-      setWalletConnectedUi(accounts[0], label);
-    }
-  } catch (err) {
-    clearTimeout(pendingTimer);
-    closeElsModal();
-    const msg = err?.message || String(err);
-    showElsAlert(
-      t("walletTxRejectedTitle"),
-      escapeHtml(msg),
-      { type: "warning", okLabel: t("modalCloseBtn") }
-    );
-  }
-}
-
-async function restoreConnectedWallet() {
-  if (safeStorageGet(window.localStorage, WALLET_DISCONNECTED_KEY) === "1") {
-    setWalletDisconnectedUi();
-    return;
-  }
-  const selected = getPreferredEvmProvider();
-  if (!selected) return;
-  const { provider, label } = selected;
-  try {
-    const accounts = await provider.request({ method: "eth_accounts" });
-    if (Array.isArray(accounts) && accounts.length > 0) {
-      setWalletConnectedUi(accounts[0], label);
-      syncConnectedBep20AddressToDestInput();
-    }
-  } catch (e) {}
-}
+/* Wallet provider discovery and all wallet connection handlers have been removed. */
 
 // Order history and receipt rendering
 function isCompletedOrderStatus(statusVal, tokenVal) {
@@ -4078,7 +3395,7 @@ async function processManualExchangeOrder() {
       orderStatus: "MENUNGGU_VERIFIKASI",
       txHash,
       explorerUrl: "",
-      walletAddress: connectedAccount || "",
+      walletAddress: "",
       swapDirection: directionLabel,
       swapAsset: receiveAsset,
       swapNetwork: destNetwork,
@@ -4412,7 +3729,7 @@ async function processPayment() {
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
-    walletAddress: connectedAccount || "",
+    walletAddress: "",
     swapAsset: swapMeta ? swapMeta.asset : "",
     swapNetwork: swapMeta ? swapMeta.network : "",
     swapDestAddress: swapMeta ? swapMeta.destAddress : "",
@@ -4494,17 +3811,6 @@ function applyLanguageUi() {
   syncMobileBottomNavLanguage();
   document.querySelectorAll("#exploreHomePanel [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   setTxt("earlyBadgeText", t("earlyBadge"));
-
-  if (connectedAccount) {
-    const currentStatusText = document.getElementById("walletStatus")?.textContent || "";
-    const parenIdx = currentStatusText.indexOf("(");
-    const providerPart = parenIdx !== -1 ? currentStatusText.slice(parenIdx, currentStatusText.indexOf(")") + 1) : "";
-    setTxt("walletStatus", `${t("walletConnectedLabel")} ${providerPart}: ${shortenAddr(connectedAccount)}`);
-    setTxt("connectBtn", t("disconnectBtn"));
-  } else {
-    setTxt("walletStatus", t("walletDisconnected"));
-    setTxt("connectBtn", t("connectBtn"));
-  }
 
   setTxt("kasirHeadingText", t("kasirHeading"));
   setTxt("customerIdLabel", t("customerIdLabel"));
@@ -4635,10 +3941,6 @@ function applyLanguageUi() {
   }
   setTxt("communityHeading", t("communityHeading"));
   setHtml("communityBodyText", t("communityBody"));
-  setHtml("walletGuideCardText", t("walletGuideCardText"));
-  setTxt("walletGuideCardBadgeLabel", t("walletGuideCardBadge"));
-  const walletGuideLink = document.getElementById("walletGuideLinkCard");
-  if (walletGuideLink) walletGuideLink.title = t("walletGuideCardTitle");
   setHtml("guideCardText", t("guideCardText"));
   setTxt("guideCardBadgeLabel", t("guideCardBadge"));
   const guideCardLink = document.getElementById("guideLinkCard");
@@ -4708,10 +4010,6 @@ updateSummary();
 renderOrderHistory();
 loadCachedUsdIdr();
 fetchLiveUsdToIdr(false);
-restoreConnectedWallet().then(() => {
-  enforceActiveSwapNetwork();
-  syncConnectedBep20AddressToDestInput();
-});
 enforceActiveSwapNetwork();
 syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
