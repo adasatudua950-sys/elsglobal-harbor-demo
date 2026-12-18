@@ -364,3 +364,20 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
     db.close();
   }
 });
+
+test("migration 0014 creates an empty operator-initialized BSC Buy scanner cursor and review queue", () => {
+  const db = makeFullyMigratedDb();
+  try {
+    const cursor = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'mec_bsc_buy_scan_cursor'").get();
+    const queue = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'mec_bsc_buy_review_queue'").get();
+    assert.ok(cursor);
+    assert.ok(queue);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM mec_bsc_buy_scan_cursor").get().count, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM mec_bsc_buy_review_queue").get().count, 0);
+    assert.throws(() => db.prepare(
+      "INSERT INTO mec_bsc_buy_scan_cursor (singleton_id, chain_id, last_processed_block, updated_at) VALUES (1, 'me-chain', '1', 'now')"
+    ).run(), /CHECK constraint failed/);
+  } finally {
+    db.close();
+  }
+});
