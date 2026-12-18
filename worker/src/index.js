@@ -1,4 +1,5 @@
 import { inspectBep20TreasuryToken } from "./bsc-token-inspector.js";
+import { inspectBuyMecReadiness } from "./buy-mec-diagnostics.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 import { createOrderOnce, recordIncomingTransfer } from "./order-store.js";
 import { handleManualPayoutConfirmation } from "./manual-payout.js";
@@ -716,11 +717,16 @@ const worker = {
       const scannerEnabled = env.ME_BLOCK_SCAN_ENABLED === "true";
       const runOutboundControlProbe = url.searchParams.get("probe_outbound") === "1";
       const runMeTransactionProbe = url.searchParams.get("probe_me_tx") === "1";
-      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl, meTransactionProbe] = await Promise.all([
+      const [database, meMainnet, meRpc, bscToken, meBlockScanner, outboundControl, meTransactionProbe, buyMec] = await Promise.all([
         inspectD1(env.DB), inspectMeMainnet(env), inspectMeRpc(env), inspectBsc(env),
         inspectMeBlockScanner(env.DB, scannerEnabled),
         runOutboundControlProbe ? inspectOutboundControl() : Promise.resolve({ tested: false, reason: "not_requested" }),
-        runMeTransactionProbe ? inspectMeTransactionQuery(env) : Promise.resolve({ tested: false, reason: "not_requested" })
+        runMeTransactionProbe ? inspectMeTransactionQuery(env) : Promise.resolve({ tested: false, reason: "not_requested" }),
+        inspectBuyMecReadiness(env.DB, {
+          buyEnabled: env.BUY_MEC_ENABLED === "true",
+          scannerEnabled: env.BSC_BUY_BLOCK_SCAN_ENABLED === "true",
+          rpcUrl: env.BSC_RPC_URL
+        })
       ]);
       // Safe readiness diagnostics: never expose secret values or lengths.
       // Presence and minimum-length checks are separated so operators can
@@ -746,6 +752,15 @@ const worker = {
         outbound_control_probe: outboundControl,
         me_transaction_query_probe: meTransactionProbe,
         me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
+        buy_mec_database: buyMec.database,
+        bsc_buy_scanner: buyMec.scanner,
+        buy_mec_enabled: buyMec.buyMecEnabled,
+        bsc_buy_block_scan_enabled: buyMec.scannerEnabled,
+        bsc_buy_scan_dry_run_enabled: env.BSC_BUY_SCAN_DRY_RUN_ENABLED === "true",
+        buy_mec_public_order_gateway_ready: publicOriginConfigured && turnstileSecretConfigured &&
+          orderCreateTokenConfigured && orderCreationD1BindingReady && buyMec.database.schemaReady,
+        buy_mec_public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured &&
+          orderVerifyTokenConfigured && liveVerificationFeatureEnabled && buyMec.database.schemaReady,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
         payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
