@@ -122,6 +122,7 @@ export async function scanBscBuyPayments({
   if (String(chainId).toLowerCase() !== "0x38") throw new Error("BSC_BUY_SCAN_WRONG_CHAIN");
   const cursor = await getCursor(db);
   if (!cursor) return { ready: false, reason: "cursor_not_initialized", processedBlocks: 0, verifiedPayments: 0, queuedForReview: 0 };
+  if (cursor.chain_id !== "bsc-mainnet") throw new Error("BSC_BUY_SCAN_CURSOR_WRONG_CHAIN");
 
   const start = parseBlock(cursor.last_processed_block, "BSC_BUY_CURSOR");
   const latestHex = await rpc(fetchImpl, rpcUrl, "eth_blockNumber", []);
