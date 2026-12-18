@@ -146,3 +146,21 @@ test("automatic payout endpoint rejects recipient, amount, source transaction an
     });
   }
 });
+
+
+test("manual single-order payout remains blocked by the global kill switch before D1 access", async () => {
+  const db = fakeDb();
+  const adminToken = "test-admin-token-with-more-than-32-characters";
+  const response = await worker.fetch(new Request(
+    "https://worker.test/admin/testnet/single-order-payout",
+    { method: "POST", headers: { authorization: "Bearer " + adminToken } }
+  ), baseEnv(db, {
+    TESTNET_ADMIN_TOKEN: adminToken,
+    TESTNET_SINGLE_ORDER_PAYOUT_ID: orderId,
+    TESTNET_PAYOUT_ENABLED: "false",
+    TESTNET_AUTO_PAYOUT_ENABLED: "false"
+  }));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "testnet_payout_disabled");
+  assert.equal(db.reads, 0);
+});
