@@ -310,6 +310,13 @@
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
 </div>
 
+            <div class="field" style="margin-bottom: 8px;">
+              <label id="lblSenderAddress" for="stablecoinSenderAddress">Alamat pengirim MEC Anda</label>
+              <input id="stablecoinSenderAddress" type="text" placeholder="Alamat pengirim ME Network (me1...)" oninput="this.dataset.autofilled='0'" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" id="btnSaveMecSenderAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecSenderAddress()">Simpan alamat pengirim</button>
+              <div class="addr-live-hint" data-id="Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini." data-en="Sender addresses are stored separately for Sell and Buy MEC, only in this browser/device.">Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini.</div>
+            </div>
+
             <div class="swap-calc-pill">
               <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
               <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
@@ -644,7 +651,7 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.13"></script>
+<script src="./app.js?v=1.14"></script>
 
 
 </body>
