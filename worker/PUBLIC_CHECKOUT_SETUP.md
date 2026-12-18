@@ -23,8 +23,10 @@ npx wrangler secret put TURNSTILE_SECRET_KEY --config .\wrangler.staging.toml
 ```
 
 The public gateway requires a Turnstile token with an action matching the endpoint:
-- `create_order` for order creation.
-- `verify_mec` for transaction verification.
+- `create_order` for MEC-to-USDT order creation.
+- `verify_mec` for MEC-to-USDT transaction verification.
+- `create_buy_order` for USDT/USDC-to-MEC order creation.
+- `verify_buy_bsc` for Buy MEC BSC payment verification.
 
 The Worker checks the one-time token with Cloudflare, and checks both the returned hostname and action. It then injects the existing private bearer token internally. The private order/verification tokens must never be sent by the browser.
 
@@ -65,6 +67,46 @@ The existing checkout code currently verifies a submitted hash before it creates
 6. Call the order-specific verification endpoint and display the server's cumulative receipt status. If the endpoint returns `live_verification_disabled`, tell the customer not to send MEC.
 
 Do not treat a browser-side chain lookup or Google Sheets webhook as proof of payment. The D1 ledger and Worker verifier are authoritative for this escrow route.
+
+## Buy MEC checkout (BSC USDT/USDC → ME MEC)
+
+Buy MEC is a separate flow from MEC-to-USDT. It does not apply the 4% sell-MEC service fee. The Worker locks the current server-side price and exact integer token amount before the customer pays.
+
+### Create a Buy MEC order
+
+`POST /v1/public/buy-orders`
+
+JSON fields:
+- `idempotencyKey`: unique checkout-session key (12–128 characters).
+- `requestedMecBaseUnits`: MEC amount in 8-decimal base units, as a positive integer string.
+- `stablecoinSymbol`: exactly `USDT` or `USDC`.
+- `expectedBscSenderAddress`: customer's BSC wallet address.
+- `expectedMeRecipientAddress`: customer's ME Mainnet MEC destination.
+- `turnstileToken`: fresh token using action `create_buy_order`.
+
+The Worker pins the accepted Binance-Peg BSC token contract, fixed BSC treasury, exact stablecoin base-unit amount, requested MEC amount, sender, and ME recipient. The accepted stablecoin contracts use 18 decimals. Client-supplied prices, token contracts, treasury addresses, and payout amounts are not accepted.
+
+### Check order status
+
+`GET /v1/public/buy-orders/{orderId}/status`
+
+This endpoint is restricted to the configured public origin and returns the order status, verified payment TxHash, and confirmation count. It does not reveal private credentials or permit order changes.
+
+### Verify BSC payment
+
+`POST /v1/public/buy-orders/{orderId}/verify-bsc`
+
+JSON fields:
+- `txHash`: 32-byte BSC transaction hash with `0x` prefix.
+- `turnstileToken`: fresh token using action `verify_buy_bsc`.
+
+The Worker independently checks BSC chain ID 56, token contract, transaction sender, fixed treasury recipient, exact token amount, successful receipt, canonical block hash, and at least 12 confirmations. A browser-side transaction lookup is never proof of payment.
+
+### MEC delivery
+
+MEC delivery is manual only. After the BSC payment is verified, the operator sends the exact requested MEC amount from the pinned ME treasury to the immutable ME recipient and submits the transaction hash to the authenticated admin confirmation endpoint. The Worker verifies the ME Mainnet transfer; it does not sign or broadcast the transfer.
+
+Do not tell the customer that MEC is delivered until the server reports the Buy MEC order as `SELESAI`. Never ask customers for seed phrases, private keys, wallet passwords, email passwords, or OTP codes.
 
 ## Rate limiting before public release
 
