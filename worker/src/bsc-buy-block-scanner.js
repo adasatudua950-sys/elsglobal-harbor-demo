@@ -155,6 +155,32 @@ export async function scanBscBuyPayments({
       queuedForReview++;
       continue;
     }
+
+    // A prior invocation may have committed this payment but lost its response
+    // before advancing the block cursor. Accept only an exact match against
+    // immutable payment evidence; mismatches remain quarantined for review.
+    const priorPayment = await db.prepare(`
+      SELECT order_id, stablecoin_contract_address, incoming_bsc_sender,
+             incoming_bsc_recipient, incoming_bsc_amount_base_units
+      FROM mec_buy_orders
+      WHERE lower(incoming_bsc_tx_hash) = ?
+      LIMIT 1
+    `).bind(txHash).first();
+    if (priorPayment) {
+      const exactReplay =
+        String(priorPayment.stablecoin_contract_address).toLowerCase() === item.tokenContract &&
+        String(priorPayment.incoming_bsc_sender).toLowerCase() === item.sender &&
+        String(priorPayment.incoming_bsc_recipient).toLowerCase() === item.recipient &&
+        String(priorPayment.incoming_bsc_amount_base_units) === item.amountBaseUnits;
+      if (exactReplay) {
+        verifiedPayments++;
+      } else {
+        await queueReview(db, item, "PAYMENT_TX_HASH_ALREADY_USED", now(), dryRun);
+        queuedForReview++;
+      }
+      continue;
+    }
+
     const match = await db.prepare(`
       SELECT order_id, expected_stablecoin_base_units, expected_bsc_sender_address,
              expected_bsc_recipient_address, stablecoin_contract_address
