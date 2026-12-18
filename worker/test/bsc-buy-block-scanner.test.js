@@ -14,7 +14,10 @@ function fakeDb() {
   return {
     writes,
     prepare(sql) {
-      return {
+      const statement = {
+        first: async () => sql.includes("mec_bsc_buy_scan_cursor")
+          ? { chain_id: "bsc-mainnet", last_processed_block: "100", updated_at: "now" }
+          : null,
         bind(...values) {
           return {
             first: async () => sql.includes("mec_bsc_buy_scan_cursor")
@@ -27,6 +30,7 @@ function fakeDb() {
           };
         }
       };
+      return statement;
     }
   };
 }
