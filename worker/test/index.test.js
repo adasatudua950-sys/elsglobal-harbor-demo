@@ -134,6 +134,7 @@ test("health reports dedicated D1 table readiness without enabling execution", a
   assert.equal(body.order_creation_schema_ready, true);
   assert.equal(body.quote_order_creation_enabled, true);
   assert.equal(body.public_sell_order_creation_enabled, false);
+  assert.equal(body.public_order_gateway_ready, false);
 });
 
 
