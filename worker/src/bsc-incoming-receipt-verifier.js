@@ -40,6 +40,7 @@ export async function verifyBep20IncomingReceipt({
   expectedSender,
   treasuryAddress,
   expectedAmountBaseUnits,
+  expectedBlockHash,
   minConfirmations = 12,
   fetchImpl = fetch
 }) {
@@ -51,6 +52,7 @@ export async function verifyBep20IncomingReceipt({
   assert(ADDRESS.test(expectedSender || ""), "Invalid expected BSC sender address");
   assert(ADDRESS.test(treasuryAddress || ""), "Invalid BSC treasury address");
   assert(UINT.test(String(expectedAmountBaseUnits)), "Expected payment amount must be integer base units");
+  if (expectedBlockHash !== undefined) assert(HASH.test(expectedBlockHash), "Expected BSC block hash is invalid");
   assert(Number.isSafeInteger(minConfirmations) && minConfirmations >= 12 && minConfirmations <= 10000,
     "minConfirmations must be an integer from 12 to 10000");
 
@@ -74,6 +76,9 @@ export async function verifyBep20IncomingReceipt({
   if (normalize(transaction.blockHash) !== normalize(receipt.blockHash) ||
       BigInt(transaction.blockNumber) !== BigInt(receipt.blockNumber || "0x0")) {
     return { verified: false, reason: "PAYMENT_BLOCK_REFERENCE_MISMATCH" };
+  }
+  if (expectedBlockHash !== undefined && normalize(receipt.blockHash) !== normalize(expectedBlockHash)) {
+    return { verified: false, reason: "PAYMENT_LOG_RECEIPT_BLOCK_HASH_MISMATCH" };
   }
   if (String(receipt.status).toLowerCase() !== "0x1") {
     return { verified: false, reason: "PAYMENT_TRANSACTION_FAILED" };
