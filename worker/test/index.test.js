@@ -874,6 +874,9 @@ test("public order gateway rejects missing or unapproved browser origins before 
   const env = {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
     TURNSTILE_SECRET_KEY: "S".repeat(32),
+    ORDER_CREATE_TOKEN: "O".repeat(40),
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+    DB: { prepare() { return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } },
     TURNSTILE_FETCH: async () => { challenged = true; throw new Error("must not run"); }
   };
   for (const origin of [null, "https://evil.example"]) {
@@ -915,6 +918,7 @@ test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", asy
       method: "POST",
       headers: {
         origin: "https://elsglobal.my.id",
+        "cf-connecting-ip": "203.0.113.10",
         "content-type": "application/json",
         "cf-ray": "test-ray-123"
       },
@@ -928,6 +932,9 @@ test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", asy
     }), {
       PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
       TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
+      ORDER_CREATE_TOKEN: "O".repeat(40),
+      PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+      DB: { prepare() { return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } },
       TURNSTILE_FETCH: async () => new Response(JSON.stringify({ "error-codes": ["invalid-input-secret", "bad-request"] }), { status: 400, headers: { "content-type": "application/json" } })
     });
     assert.equal(response.status, 503);
@@ -952,6 +959,7 @@ test("Turnstile Siteverify fetch failures log only exception class and correlati
       method: "POST",
       headers: {
         origin: "https://elsglobal.my.id",
+        "cf-connecting-ip": "203.0.113.11",
         "content-type": "application/json",
         "cf-ray": "test-ray-456"
       },
@@ -986,7 +994,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
   const token = "C".repeat(40);
   const send = (turnstileResult) => fetchWorker(new Request("https://worker.example/v1/public/orders", {
     method: "POST",
-    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    headers: { origin: "https://elsglobal.my.id", "cf-connecting-ip": "203.0.113.12", "content-type": "application/json" },
     body: JSON.stringify({
       idempotencyKey: "public-checkout-session-02",
       requestedMecBaseUnits: "100000000",
@@ -1003,7 +1011,7 @@ test("public gateway validates Turnstile hostname and action and never accepts a
       assert.match(init.body, /response=/);
       return { ok: true, json: async () => turnstileResult };
     },
-    DB: { prepare() { touched = true; throw new Error("must not reach D1"); } }
+    DB: { prepare(sql) { touched = true; assert.match(sql, /INSERT INTO public_rate_limits/); return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } }
   });
   for (const result of [
     { success: true, hostname: "attacker.example", action: "create_order" },
@@ -1103,7 +1111,7 @@ test("public MEC verification gateway requires verify_mec Turnstile and remains 
   let chainFetched = false;
   const response = await fetchWorker(new Request("https://worker.example/v1/public/orders/ORD-PUBLIC-VERIFY/verify-mec", {
     method: "POST",
-    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    headers: { origin: "https://elsglobal.my.id", "cf-connecting-ip": "203.0.113.13", "content-type": "application/json" },
     body: JSON.stringify({ txHash: "A".repeat(64), turnstileToken: "T".repeat(20) })
   }), {
     PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
@@ -1140,12 +1148,13 @@ test("public MEC verification gateway rejects a Turnstile token with the wrong a
       success: true, hostname: "elsglobal.my.id", action: "create_order"
     }) }),
     ORDER_VERIFY_TOKEN: "V".repeat(40),
-    LIVE_VERIFICATION_ENABLED: "false",
-    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } }
+    LIVE_VERIFICATION_ENABLED: "true",
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+    DB: { prepare(sql) { d1Touched = true; assert.match(sql, /INSERT INTO public_rate_limits/); return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } }
   });
   assert.equal(response.status, 403);
   assert.deepEqual(await response.json(), { error: "turnstile_verification_failed" });
-  assert.equal(d1Touched, false);
+  assert.equal(d1Touched, true);
 });
 
 
