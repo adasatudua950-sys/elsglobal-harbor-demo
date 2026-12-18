@@ -51,6 +51,7 @@ test("confirms exact customer-to-treasury BEP-20 payment after 12 confirmations"
   assert.equal(result.verified, true);
   assert.equal(result.reason, "PAYMENT_CONFIRMED");
   assert.equal(result.amountBaseUnits, amount.toString());
+  assert.equal(result.blockHash, ("0x" + "b".repeat(64)));
   assert.equal(result.confirmations, "13");
   assert.equal(result.sender, sender.toLowerCase());
   assert.equal(result.recipient, treasury.toLowerCase());
