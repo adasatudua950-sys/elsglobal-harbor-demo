@@ -221,7 +221,16 @@ export async function verifyAndRecordManualMecBuyPayout(db, {
     SET payout_me_confirmed_at = ?, status = 'SELESAI', updated_at = ?
     WHERE order_id = ? AND status = 'PAYOUT_MEC_DIPROSES' AND payout_me_tx_hash = ?
   `).bind(confirmedAt, confirmedAt, orderId, verification.txHash);
-  const results = await db.batch([first, second]);
+  let results;
+  try {
+    results = await db.batch([first, second]);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/UNIQUE constraint failed: mec_buy_orders\.payout_me_tx_hash/i.test(message)) {
+      throw new Error("BUY_MEC_PAYOUT_TX_HASH_ALREADY_USED");
+    }
+    throw error;
+  }
   if (Number(results?.[0]?.meta?.changes ?? 0) !== 1 ||
       Number(results?.[1]?.meta?.changes ?? 0) !== 1) {
     throw new Error("BUY_ORDER_MEC_PAYOUT_STATE_CONFLICT");
