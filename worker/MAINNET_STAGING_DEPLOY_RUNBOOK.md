@@ -18,6 +18,8 @@ The dedicated staging Worker was deployed and validated on 2026-12-20. This stat
 - A bounded ME dry-run successfully inspected 10 blocks through height `16623584`. It found no eligible transfers in that window and confirmed no ledger writes, review-queue writes, or cursor advancement.
 - Runtime flags: `ME_BLOCK_SCAN_DRY_RUN_ENABLED=true`; `ME_BLOCK_SCAN_ENABLED=false`; `LIVE_VERIFICATION_ENABLED=false`; `BUY_MEC_ENABLED=false`; `BSC_BUY_BLOCK_SCAN_ENABLED=false`; `BSC_BUY_SCAN_DRY_RUN_ENABLED=false`.
 - The only scheduled cron remains the daily price roll-forward: `0 0 * * *`.
+- **Configuration drift to resolve before further scanner diagnostics:** the recorded deployed-state check above says `ME_BLOCK_SCAN_DRY_RUN_ENABLED=true`, but the current committed `worker/wrangler.mainnet-staging.toml` sets it to `false`. The example config also sets it to `false`. Do not change the committed flag or invoke the dry-run endpoint based on this historical note alone. First read the deployed Worker diagnostics and reconcile the effective runtime value with the reviewed config; all live scanner flags remain disabled.
+
 - Staging-only secrets are installed for health diagnostics, ME scanner administration/dry-run, and public rate-limit hashing. Secret values must never be committed or shared.
 
 Do not repeat cursor initialization or assume that a dry-run advances the cursor. The dry-run intentionally scans the same bounded window until a separately approved live scanner operation advances it. No real customer order or asset transfer is part of this validation.
