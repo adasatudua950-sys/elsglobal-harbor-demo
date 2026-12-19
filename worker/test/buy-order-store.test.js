@@ -9,7 +9,7 @@ import {
 const meTreasury = "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y";
 const meCustomer = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
 const bscSender = "0x1111111111111111111111111111111111111111";
-const bscTreasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
+const bscTreasury = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const usdt = "0x55d398326f99059fF775485246999027B3197955";
 const txHash = "0x" + "a".repeat(64);
 const meHash = "B".repeat(64);
