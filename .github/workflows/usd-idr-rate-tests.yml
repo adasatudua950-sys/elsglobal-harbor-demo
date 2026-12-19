@@ -6,6 +6,11 @@ on:
       - "app.js"
       - "rate-worker/**"
       - ".github/workflows/usd-idr-rate-tests.yml"
+      - "dompet-digital.html"
+      - "pulsa.html"
+      - "paket-data.html"
+      - "token-listrik.html"
+      - "tests/ppob-usd-idr.test.js"
   push:
     branches:
       - "fix/isolated-usd-idr-shared-rate"
@@ -34,3 +39,5 @@ jobs:
       - name: Run shared-rate Worker tests
         working-directory: rate-worker
         run: npm test
+      - name: Run PPOB shared-rate frontend checks
+        run: node --test tests/ppob-usd-idr.test.js
