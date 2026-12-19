@@ -1,5 +1,7 @@
 // Configuration constants and network endpoints
 const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
+// Read-only sell-order status API on the isolated staging Worker. Never use this for checkout creation.
+const MEC_SELL_STATUS_API_BASE = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
@@ -3443,6 +3445,42 @@ function stopOrderStatusPolling() {
   }
 }
 
+function formatMecBaseUnitsForStatus(value) {
+  if (typeof value !== "string" || !/^(0|[1-9][0-9]*)$/.test(value)) return "—";
+  const amount = BigInt(value);
+  const whole = amount / 100000000n;
+  const fraction = String(amount % 100000000n).padStart(8, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
+async function fetchMecSellOrderStatus(orderId) {
+  if (!/^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+    return { ok: false, error: "invalid_order_id" };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const endpoint = `${MEC_SELL_STATUS_API_BASE}/v1/public/orders/${encodeURIComponent(orderId)}/status`;
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: controller.signal
+    });
+    let data = null;
+    try { data = await response.json(); } catch (e) {}
+    if (!response.ok) return { ok: false, status: response.status, error: data?.error || "status_unavailable" };
+    if (!data || data.orderId !== orderId || data.payoutEnabled !== false) {
+      return { ok: false, error: "unexpected_status_response" };
+    }
+    return { ok: true, data };
+  } catch (error) {
+    return { ok: false, error: "network_unavailable" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchOrderStatusFromSheets(orderId) {
   if (!isSheetsConfigured() || !orderId) return null;
   const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
@@ -3527,6 +3565,33 @@ async function lookupOrderById() {
   const orderId = (inputEl?.value || "").trim().toUpperCase();
   if (!orderId) {
     if (msgEl) msgEl.textContent = t("lookupNeedId");
+    return;
+  }
+
+  // MEC-UUID belongs to the isolated Worker ledger. This lookup is read-only;
+  // legacy ORD-... and PPOB/Buy order lookups continue through Google Sheets.
+  if (orderId.startsWith("MEC-")) {
+    if (msgEl) msgEl.textContent = currentLang === "en" ? "Checking MEC order status..." : "Memeriksa status order MEC...";
+    const result = await fetchMecSellOrderStatus(orderId);
+    if (!result.ok) {
+      const message = result.error === "order_not_found"
+        ? (currentLang === "en" ? "MEC order not found." : "Order MEC tidak ditemukan.")
+        : result.error === "invalid_order_id"
+          ? (currentLang === "en" ? "Invalid MEC order ID." : "Format Order ID MEC tidak valid.")
+          : (currentLang === "en" ? "MEC order status is temporarily unavailable. Please try again." : "Status order MEC sementara tidak tersedia. Silakan coba kembali.");
+      if (msgEl) msgEl.textContent = message;
+      return;
+    }
+    const order = result.data;
+    const requested = formatMecBaseUnitsForStatus(order.requestedMecBaseUnits);
+    const required = formatMecBaseUnitsForStatus(order.expectedTotalMecBaseUnits);
+    const received = formatMecBaseUnitsForStatus(order.receivedMecBaseUnits);
+    const remaining = formatMecBaseUnitsForStatus(order.remainingMecBaseUnits);
+    if (msgEl) {
+      msgEl.textContent = currentLang === "en"
+        ? `Status: ${order.status} • Requested: ${requested} MEC • Required incl. fee: ${required} MEC • Received: ${received} MEC • Remaining: ${remaining} MEC • USDT payout is disabled.`
+        : `Status: ${order.status} • Permintaan: ${requested} MEC • Kewajiban termasuk biaya: ${required} MEC • Diterima: ${received} MEC • Kekurangan: ${remaining} MEC • Payout USDT belum aktif.`;
+    }
     return;
   }
 
