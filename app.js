@@ -3586,13 +3586,12 @@ async function lookupOrderById() {
     }
     const order = result.data;
     const requested = formatMecBaseUnitsForStatus(order.requestedMecBaseUnits);
-    const required = formatMecBaseUnitsForStatus(order.expectedTotalMecBaseUnits);
     const received = formatMecBaseUnitsForStatus(order.receivedMecBaseUnits);
     const remaining = formatMecBaseUnitsForStatus(order.remainingMecBaseUnits);
     if (msgEl) {
       msgEl.textContent = currentLang === "en"
-        ? `Status: ${order.status} • Requested: ${requested} MEC • Required incl. fee: ${required} MEC • Received: ${received} MEC • Remaining: ${remaining} MEC • USDT payout is disabled.`
-        : `Status: ${order.status} • Permintaan: ${requested} MEC • Kewajiban termasuk biaya: ${required} MEC • Diterima: ${received} MEC • Kekurangan: ${remaining} MEC • Payout USDT belum aktif.`;
+        ? `Status: ${order.status} • Requested: ${requested} MEC • Received: ${received} MEC • Remaining: ${remaining} MEC • USDT payout is disabled.`
+        : `Status: ${order.status} • Permintaan: ${requested} MEC • Diterima: ${received} MEC • Kekurangan: ${remaining} MEC • Payout USDT belum aktif.`;
     }
     return;
   }
