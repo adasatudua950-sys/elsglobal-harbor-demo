@@ -908,3 +908,23 @@ test("redacts upstream HTTP 403 details from order verification responses", asyn
   assert.equal(bodyText.includes("do-not-expose"), false);
   assert.equal(db.orders.get(orderInput.orderId).status, "AWAITING_MEC");
 });
+
+test("keeps the scheduled ME Testnet scanner disabled unless explicitly enabled", async () => {
+  for (const setting of [undefined, "false"]) {
+    let scheduledTasks = 0;
+    let dbReads = 0;
+    const db = {
+      prepare() {
+        dbReads++;
+        throw new Error("scanner must not access D1 while disabled");
+      }
+    };
+    await gateway.scheduled(
+      { cron: "* * * * *" },
+      { DB: db, ME_TESTNET_BLOCK_SCAN_ENABLED: setting },
+      { waitUntil() { scheduledTasks++; } }
+    );
+    assert.equal(scheduledTasks, 0);
+    assert.equal(dbReads, 0);
+  }
+});
