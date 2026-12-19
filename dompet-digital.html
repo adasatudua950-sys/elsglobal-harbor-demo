@@ -599,8 +599,32 @@
         // Perhitungan harga MEC harian, kurs saat itu & buffer 8% (tanpa menampilkan baris kurs/harga MEC terpisah)
         let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
 
+        function getHargaMecUsdSaatIni() {
+            const now = new Date();
+            const todayUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
+            const dayDiff = Math.max(0, Math.floor((todayUtcMidnight - BASE_UTC_MIDNIGHT) / (1000 * 60 * 60 * 24)));
+            return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
+        }
+
+        function hitungRincianMecProduk(hargaRupiah) {
+            const baseIdr = Math.max(0, Math.round(Number(hargaRupiah) || 0));
+            const mecUsd = getHargaMecUsdSaatIni();
+            const usdIdr = kursUsdIdrSaatIni || FALLBACK_USD_IDR;
+            const mecIdr = mecUsd * usdIdr;
+            const effectiveIdr = Math.round(baseIdr * (1 + FIXED_BUFFER_RATE));
+            const mecAmount = mecIdr > 0 ? Number((effectiveIdr / mecIdr).toFixed(4)).toString() : "0";
+
+            return {
+                baseIdr,
+                effectiveIdr,
+                mecUsd,
+                usdIdr,
+                mecIdr: Math.round(mecIdr),
+                mecAmount
+            };
+        }
+
         // Gunakan sumber kurs pusat yang sama dengan halaman utama ElsGlobal.
-        let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
 
         async function sinkronKursUsdIdrPpob() {
             const controller = new AbortController();
