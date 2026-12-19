@@ -4,7 +4,6 @@ const CHAIN_ID = "mechain_400-1";
 const MAX_BLOCKS_PER_RUN = 20;
 const MAX_OPEN_ORDERS = 500;
 const HASH_PATTERN = /^[A-Fa-f0-9]{64}$/;
-const INITIAL_BACKFILL_BLOCKS = 100;
 const POSITIVE_HEIGHT = /^[1-9][0-9]*$/;
 
 function parseHeight(value, label) {
@@ -32,22 +31,12 @@ async function readLatestHeight(fetchImpl, rpcUrl) {
   return parseHeight(data?.result?.sync_info?.latest_block_height, "me_testnet_latest_height");
 }
 
-async function getOrInitializeCursor(db, latestHeight, now) {
-  let cursor = await db.prepare(
+async function getInitializedCursor(db) {
+  const cursor = await db.prepare(
     "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
   ).first();
-  if (!cursor) {
-    const initial = latestHeight > BigInt(INITIAL_BACKFILL_BLOCKS)
-      ? latestHeight - BigInt(INITIAL_BACKFILL_BLOCKS)
-      : 1n;
-    await db.prepare(
-      "INSERT INTO me_testnet_block_scan_state (singleton_id, chain_id, last_processed_height, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(singleton_id) DO NOTHING"
-    ).bind(CHAIN_ID, initial.toString(), now()).run();
-    cursor = await db.prepare(
-      "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
-    ).first();
-  }
-  if (!cursor || cursor.chain_id !== CHAIN_ID) throw new Error("me_testnet_block_cursor_invalid");
+  if (!cursor) return null;
+  if (cursor.chain_id !== CHAIN_ID) throw new Error("me_testnet_block_cursor_invalid");
   return parseHeight(cursor.last_processed_height, "me_testnet_cursor_height");
 }
 
@@ -140,7 +129,24 @@ export async function scanMeTestnetBlocks(env, {
   const fetchImpl = typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch;
   const rpcUrl = String(env.ME_TESTNET_RPC_URL || "https://beta-hub-26657.explorer-testnet.me").replace(/\/$/, "");
   const latest = await readLatestHeight(fetchImpl, rpcUrl);
-  let cursor = await getOrInitializeCursor(env.DB, latest, now);
+  let cursor = await getInitializedCursor(env.DB);
+  if (cursor === null) {
+    return {
+      chainId: CHAIN_ID,
+      latestHeight: latest.toString(),
+      lastProcessedHeight: null,
+      skipped: true,
+      reason: "cursor_not_initialized",
+      scannedOrders: 0,
+      processedBlocks: 0,
+      candidates: 0,
+      verified: 0,
+      pendingDelivery: 0,
+      deliveredOnRetry: 0,
+      pendingDeliveryErrors: 0,
+      payoutBroadcast: false
+    };
+  }
   if (latest < cursor) throw new Error("me_testnet_latest_height_behind_cursor");
   // A block is eligible only after it has three confirmations. Scanning the
   // latest two blocks would accept a transaction before the confirmation
