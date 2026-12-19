@@ -10,7 +10,8 @@ const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,128}$/;
  * No floating-point arithmetic is used.
  */
 export function parseMecAmountToBaseUnits(value) {
-  const input = String(value ?? "").trim();
+  if (typeof value !== "string") throw new TypeError("MEC amount must be provided as a decimal string");
+  const input = value.trim();
   const match = /^(0|[1-9][0-9]*)(?:\.([0-9]{1,8}))?$/.exec(input);
   if (!match) throw new TypeError("MEC amount must be a positive decimal with at most 8 fractional digits");
 
