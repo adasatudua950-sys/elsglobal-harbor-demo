@@ -3457,10 +3457,11 @@ async function fetchMecSellOrderStatus(orderId) {
   if (!/^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
     return { ok: false, error: "invalid_order_id" };
   }
+  const canonicalOrderId = `MEC-${orderId.slice(4).toLowerCase()}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
   try {
-    const endpoint = `${MEC_SELL_STATUS_API_BASE}/v1/public/orders/${encodeURIComponent(orderId)}/status`;
+    const endpoint = `${MEC_SELL_STATUS_API_BASE}/v1/public/orders/${encodeURIComponent(canonicalOrderId)}/status`;
     const response = await fetch(endpoint, {
       method: "GET",
       headers: { Accept: "application/json" },
@@ -3470,7 +3471,7 @@ async function fetchMecSellOrderStatus(orderId) {
     let data = null;
     try { data = await response.json(); } catch (e) {}
     if (!response.ok) return { ok: false, status: response.status, error: data?.error || "status_unavailable" };
-    if (!data || String(data.orderId || "").toUpperCase() !== orderId || data.payoutEnabled !== false) {
+    if (!data || String(data.orderId || "").toUpperCase() !== canonicalOrderId.toUpperCase() || data.payoutEnabled !== false) {
       return { ok: false, error: "unexpected_status_response" };
     }
     return { ok: true, data };
