@@ -80,7 +80,7 @@ npx wrangler d1 migrations list elsglobal-mec-usdt-staging-db --remote --config 
 
 Confirm all of the following before proceeding:
 
-- Branch is `feature/mainnet-onchain-integration`.
+- Branch is `feature/mainnet-worker-port`.
 - The staging D1 ID in `wrangler.mainnet-staging.toml` is `50f4bede-5d63-4f64-85b5-97f6510552d7`.
 - Production D1 `elsglobal-mec-usdt-db` is not referenced by the staging config.
 - Migrations `0001–0016` are already applied to staging.
@@ -125,7 +125,7 @@ $headers = @{ Authorization = "Bearer $env:HEALTH_DIAGNOSTICS_TOKEN" }
 Invoke-RestMethod -Method Get -Uri "$stagingUrl/v1/admin/diagnostics" -Headers $headers
 ```
 
-The response should report the Buy MEC database schema ready, scanner tables ready, scanner cursor not initialized, and all execution flags disabled. The BSC token inspection separately checks the pinned USDT and USDC contracts against the fixed treasury.
+The response should report the Buy MEC database schema ready, scanner tables ready, and the previously initialized ME scanner cursor at height `16623574` (do not initialize or reset it again), with all execution flags disabled. The BSC token inspection separately checks the pinned USDT and USDC contracts against the fixed treasury.
 
 A public `/health` response only proves Worker liveness; it does not prove D1 or RPC readiness.
 
