@@ -71,6 +71,17 @@ The feature branch does not contain a configured public Turnstile site key (a re
 
 Creating a quote order without a usable deposit address would strand a customer with an order they cannot fund. The frontend status lookup is safe to use for existing Worker order IDs, but it must not imply that customer checkout is open.
 
+## Buy MEC BSC treasury address blocker
+
+The storefront and Worker currently use different USDT/USDC receiving addresses for Buy MEC:
+
+- Storefront `app.js` on `main`: `0xa5fc9ea5cc40d5c1f728a622a61166701b143aae`.
+- Worker backend: `TREASURY_BSC_ADDRESS` in `worker/src/index.js` and the matching constant in `worker/src/buy-order-store.js`: `0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`.
+
+The Worker returns its own address as `paymentAddress` and its Buy MEC verifier/scanner only accepts transfers to that Worker address. A customer paying the storefront address would therefore not match the Worker order. This is a release blocker, not a cosmetic discrepancy.
+
+Do not change either address, connect the Buy MEC checkout, or instruct customers to pay either address until the operator confirms which address is the authorized ElsGlobal treasury and its ownership/control is independently verified. Then update the storefront and Worker to the same confirmed address in a separately reviewed change, and add a regression test that asserts both configurations agree. No address has been changed in this PR.
+
 ## Safety checks before deployment
 
 From the `worker` directory:
@@ -84,7 +95,7 @@ npx wrangler d1 migrations list elsglobal-mec-usdt-staging-db --remote --config 
 
 Confirm all of the following before proceeding:
 
-- Branch is `feature/mainnet-worker-port`.
+- Branch is `feature/mainnet-worker-backend-isolated` (or the exact reviewed release branch containing this runbook and staging config).
 - The staging D1 ID in `wrangler.mainnet-staging.toml` is `50f4bede-5d63-4f64-85b5-97f6510552d7`.
 - Production D1 `elsglobal-mec-usdt-db` is not referenced by the staging config.
 - Migrations `0001–0016` are already applied to staging.
