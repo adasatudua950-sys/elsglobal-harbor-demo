@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  parseMecAmountToBaseUnits,
+  validateSellMecOrderInput
+} from "../src/sell-order-input.js";
+
+const validInput = {
+  requestedMec: "1.04",
+  payoutRecipientAddress: "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4",
+  expectedMeSenderAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+  idempotencyKey: "sell-mec-order-0001",
+  turnstileToken: "test-token-not-for-production"
+};
+
+test("converts MEC decimal strings to exact 8-decimal base units", () => {
+  assert.equal(parseMecAmountToBaseUnits("1"), "100000000");
+  assert.equal(parseMecAmountToBaseUnits("1.04"), "104000000");
+  assert.equal(parseMecAmountToBaseUnits("0.00000001"), "1");
+  assert.equal(parseMecAmountToBaseUnits("12.34005678"), "1234005678");
+});
+
+test("rejects zero, negative, exponent, excess precision and malformed MEC amounts", () => {
+  for (const value of ["0", "0.00000000", "-1", "+1", "1e2", "1.000000001", "01", "1.", ""]) {
+    assert.throws(() => parseMecAmountToBaseUnits(value), { name: "TypeError" }, value);
+  }
+});
+
+test("rejects MEC amounts outside uint256", () => {
+  assert.throws(
+    () => parseMecAmountToBaseUnits("1" + "0".repeat(80)),
+    /256-bit range/
+  );
+});
+
+test("validates and normalizes all required sell-order fields without network access", () => {
+  const result = validateSellMecOrderInput(validInput);
+  assert.equal(result.requestedMecBaseUnits, "104000000");
+  assert.equal(result.payoutRecipientAddress, validInput.payoutRecipientAddress);
+  assert.equal(result.expectedMeSenderAddress, validInput.expectedMeSenderAddress);
+  assert.equal(result.idempotencyKey, validInput.idempotencyKey);
+  assert.equal(result.turnstileToken, validInput.turnstileToken);
+  assert.equal(Object.isFrozen(result), true);
+});
+
+test("rejects malformed BSC payout addresses", () => {
+  for (const payoutRecipientAddress of ["", "0x1234", "29A6463B7B5c2865568714Efa0aB394CcE49C3F4", "0x" + "g".repeat(40)]) {
+    assert.throws(
+      () => validateSellMecOrderInput({ ...validInput, payoutRecipientAddress }),
+      /valid BSC BEP-20 address/
+    );
+  }
+});
+
+test("rejects invalid ME sender addresses including invalid checksum", () => {
+  for (const expectedMeSenderAddress of ["", "me1invalid", validInput.expectedMeSenderAddress.slice(0, -1) + "q"]) {
+    assert.throws(
+      () => validateSellMecOrderInput({ ...validInput, expectedMeSenderAddress }),
+      /valid ME Network Bech32 address/
+    );
+  }
+});
+
+test("requires a safe idempotency key", () => {
+  for (const idempotencyKey of ["", "short", "has spaces in it", "x".repeat(129)]) {
+    assert.throws(
+      () => validateSellMecOrderInput({ ...validInput, idempotencyKey }),
+      /idempotencyKey/
+    );
+  }
+});
+
+test("requires a non-empty bounded Turnstile token", () => {
+  for (const turnstileToken of ["", " ".repeat(3), "x".repeat(4097)]) {
+    assert.throws(
+      () => validateSellMecOrderInput({ ...validInput, turnstileToken }),
+      /turnstileToken/
+    );
+  }
+});
