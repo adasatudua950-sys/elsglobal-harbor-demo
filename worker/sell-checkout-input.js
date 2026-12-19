@@ -39,7 +39,7 @@
   function parseMecAmountToBaseUnits(value) {
     if (typeof value !== "string") throw new TypeError("MEC amount must be provided as a decimal string");
     const input = value.trim();
-    const match = /^(0|[1-9][0-9]*)(?:\\.([0-9]{1,8}))?$/.exec(input);
+    const match = /^(0|[1-9][0-9]*)(?:\.([0-9]{1,8}))?$/.exec(input);
     if (!match) throw new TypeError("MEC amount must be a positive decimal with at most 8 fractional digits");
     const whole = BigInt(match[1]);
     const fraction = BigInt((match[2] || "").padEnd(MEC_DECIMALS, "0") || "0");
