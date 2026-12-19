@@ -14,7 +14,7 @@ Scope:
 - The current shared MEC amount field is `#swapMecAmountInput`, currently `type="number"` with `step="0.01"`.
 - `processManualExchangeOrder()` handles both Sell MEC and Buy MEC and records the legacy manual flow as `ORD-...` through Google Sheets.
 - Do not route this shared handler to the new Worker endpoint. Its sequence expects a Tx Hash before recording an order; the Worker checkout sequence must create an order before the customer sends MEC.
-- `lookupOrderById()` currently checks local order history and then the legacy Google Sheets webhook. It does not yet route `MEC-...` status lookups to the Worker; add that read-only integration as a separate frontend task while preserving legacy `ORD-...` lookups.
+- `lookupOrderById()` on the current `main` branch still checks local order history and the legacy Google Sheets webhook. A separate proposal in PR #59 adds read-only `MEC-...` and `BUY-MEC-...` status lookup/polling against the public Worker endpoints while preserving legacy `ORD-...` lookups. PR #59 is still draft and not merged, so this integration is not yet present on `main`.
 
 ### Worker public sell-order creation
 - Public route: `POST /v1/public/orders`.
@@ -60,7 +60,7 @@ Scope:
 - [ ] Keep the existing manual Google Sheets flow and shared Buy MEC form separate and unchanged.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
 - [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
-- [ ] Add read-only `MEC-...` status lookup and polling through the Worker public status endpoint; preserve legacy `ORD-...` Google Sheets lookup.
+- [x] Proposed read-only `MEC-...` and `BUY-MEC-...` status lookup/polling in separate PR #59; it preserves legacy `ORD-...` Google Sheets lookup. It remains draft and is not yet part of `main`.
 - [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
 - [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
