@@ -475,7 +475,7 @@ const I18N = {
     historyEmpty: "No transactions recorded in this session yet.",
     lookupPlaceholder: "Check Order ID: MEC-UUID or ORD-...",
     lookupBtn: "Check / Restore",
-    lookupNeedId: "Please enter a MEC-UUID or legacy ORD-... order ID first.
+    lookupNeedId: "Please enter a MEC-UUID or legacy ORD-... order ID first.",
     lookupNoWebhook: "Order verification webhook is not configured.",
     lookupChecking: "Fetching status & token code for",
     lookupFoundPrefix: "Status",
