@@ -4544,8 +4544,7 @@ if (hasCatalogCheckout) {
 }
 updateSummary();
 renderOrderHistory();
-loadCachedUsdIdr();
-fetchLiveUsdToIdr(false);
+fetchLiveUsdToIdr(true);
 enforceActiveSwapNetwork();
 syncConnectedBep20AddressToDestInput();
 seedExistingIncomingHashes();
