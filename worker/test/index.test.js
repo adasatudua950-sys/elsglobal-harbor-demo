@@ -247,8 +247,7 @@ test("MEC verification stays disabled even when a valid bearer token is supplied
       ORDER_VERIFY_TOKEN: token,
       ME_MAINNET_REST_URL: "https://mainnet-rest.example.org",
       ME_MAINNET_FETCH: async () => { fetched = true; throw new Error("must not fetch"); }
-    }
-  );
+    }  );
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "live_verification_disabled" });
   assert.equal(touched, false);
@@ -357,7 +356,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
-    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH }
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_RECEIVE_ADDRESS: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc", ME_MAINNET_FETCH }
   );
   const body = await response.json();
   assert.equal(response.status, 200);
@@ -373,7 +372,7 @@ test("authorized MEC verification records Mainnet transfers and derives cumulati
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ txHash })
     }),
-    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH }
+    { DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true", ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_RECEIVE_ADDRESS: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc", ME_MAINNET_FETCH }
   );
   const retryBody = await retryResponse.json();
   assert.equal(retryResponse.status, 200);
@@ -422,7 +421,7 @@ test("ME Hub transaction not indexed yet returns retryable 503 without writing p
     body: JSON.stringify({ txHash })
   }), {
     DB, ORDER_VERIFY_TOKEN: token, LIVE_VERIFICATION_ENABLED: "true",
-    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_FETCH
+    ME_MAINNET_REST_URL: "https://mainnet-rest.example.org", ME_MAINNET_RECEIVE_ADDRESS: "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc", ME_MAINNET_FETCH
   });
   const body = await response.json();
   assert.equal(response.status, 503);
@@ -497,8 +496,7 @@ test("authenticated order creation locks the server price and idempotent retries
               { name: "mec_usdt_incoming_transfers" }
             ] };
           }
-          if (sql.includes("PRAGMA table_info")) {
-            return { results: [{ name: "payout_recipient_address" }, { name: "expected_me_sender_address" }] };
+          if (sql.includes("PRAGMA table_info")) {            return { results: [{ name: "payout_recipient_address" }, { name: "expected_me_sender_address" }] };
           }
           if (sql.includes("sqlite_master") && sql.includes("type = 'trigger'")) {
             return { results: [
@@ -747,8 +745,7 @@ test("health exposes only allowlisted ME Hub transport diagnostic codes", async 
     ["ECONNRESET", "connection_reset"],
     ["ETIMEDOUT", "transport_timeout"],
     ["CERT_HAS_EXPIRED", "tls_certificate_expired"],
-    ["ERR_TLS_CERT_ALTNAME_INVALID", "tls_hostname_mismatch"],
-    ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
+    ["ERR_TLS_CERT_ALTNAME_INVALID", "tls_hostname_mismatch"],    ["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "tls_certificate_untrusted"]
   ];
   for (const [code, expected] of cases) {
     const response = await fetchWorker(request("/health"), {
@@ -997,8 +994,7 @@ test("Turnstile Siteverify HTTP failures log only safe diagnostic metadata", asy
       TURNSTILE_SECRET_KEY: "private-turnstile-secret-value",
       ORDER_CREATE_TOKEN: "O".repeat(40),
       PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
-      DB: { prepare() { return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } },
-      TURNSTILE_FETCH: async () => new Response(JSON.stringify({ "error-codes": ["invalid-input-secret", "bad-request"] }), { status: 400, headers: { "content-type": "application/json" } })
+      DB: { prepare() { return { bind() { return { first: async () => ({ request_count: 1 }) }; } }; } },      TURNSTILE_FETCH: async () => new Response(JSON.stringify({ "error-codes": ["invalid-input-secret", "bad-request"] }), { status: 400, headers: { "content-type": "application/json" } })
     });
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { error: "turnstile_verification_unavailable" });
@@ -1247,8 +1243,7 @@ test("Buy MEC routes remain explicitly disabled before D1 or chain access", asyn
   const token = "B".repeat(40);
   const response = await fetchWorker(new Request("https://worker.example/v1/buy-orders", {
     method: "POST",
-    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-    body: JSON.stringify({})
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },    body: JSON.stringify({})
   }), {
     BUY_MEC_ENABLED: "false",
     LIVE_VERIFICATION_ENABLED: "false",
@@ -1497,8 +1492,7 @@ test("BSC Buy scanner cursor initialization checks chain identity and rejects a 
       return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }), {
         status: 200, headers: { "content-type": "application/json" }
       });
-    },
-    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
+    },    DB: { prepare() { touched = true; throw new Error("must not touch D1"); } }
   });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "start_block_above_bsc_mainnet_tip", latestBlock: "100" });
