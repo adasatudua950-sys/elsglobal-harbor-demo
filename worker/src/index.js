@@ -18,7 +18,7 @@ import {
   verifyAndRecordManualMecBuyPayout
 } from "./buy-order-store.js";
 
-const TREASURY_BSC_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
+const BUY_MEC_PAYMENT_TREASURY_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const BSC_CHAIN_ID = 56;
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const BSC_USDC_CONTRACT = "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d";
@@ -523,7 +523,7 @@ async function inspectBsc(env) {
   if (typeof env.BSC_RPC_URL !== "string" || !env.BSC_RPC_URL.trim()) return { configured: false, ready: false, reason: "rpc_url_not_configured" };
   try {
     const result = await inspectBep20TreasuryToken({
-      rpcUrl: env.BSC_RPC_URL, tokenAddress: BSC_USDT_CONTRACT, treasuryAddress: TREASURY_BSC_ADDRESS,
+      rpcUrl: env.BSC_RPC_URL, tokenAddress: BSC_USDT_CONTRACT, treasuryAddress: BUY_MEC_PAYMENT_TREASURY_ADDRESS,
       fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
     });
     return { configured: true, ready: true, ...result };
@@ -540,7 +540,7 @@ async function inspectBscBuyUsdc(env) {
     const result = await inspectBep20TreasuryToken({
       rpcUrl: env.BSC_RPC_URL,
       tokenAddress: BSC_USDC_CONTRACT,
-      treasuryAddress: TREASURY_BSC_ADDRESS,
+      treasuryAddress: BUY_MEC_PAYMENT_TREASURY_ADDRESS,
       expectedSymbol: "USDC",
       expectedDecimals: 18,
       fetchImpl: typeof env.BSC_FETCH === "function" ? env.BSC_FETCH : fetch
@@ -907,7 +907,7 @@ const worker = {
           orderVerifyTokenConfigured && liveVerificationFeatureEnabled && buyMec.database.schemaReady,
         payout_network: "BEP-20 (BNB Smart Chain)", payout_chain_id: BSC_CHAIN_ID,
         payout_token_contract: BSC_USDT_CONTRACT, payout_token_decimals: 18,
-        payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: TREASURY_BSC_ADDRESS,
+        payout_token_issuer: "Binance-Peg (not native Tether USDt)", treasury_address: BUY_MEC_PAYMENT_TREASURY_ADDRESS,
         order_create_token_present: orderCreateTokenPresent,
         order_create_token_configured: orderCreateTokenConfigured,
         order_verify_token_present: orderVerifyTokenPresent,
@@ -1185,7 +1185,7 @@ const worker = {
           paymentToken: result.order.stablecoin_symbol,
           paymentTokenContract: result.order.stablecoin_contract_address,
           paymentDecimals: 18,
-          paymentAddress: TREASURY_BSC_ADDRESS,
+          paymentAddress: BUY_MEC_PAYMENT_TREASURY_ADDRESS,
           expectedStablecoinBaseUnits: result.order.expected_stablecoin_base_units,
           requestedMecBaseUnits: result.order.requested_mec_base_units,
           mecDecimals: 8,
