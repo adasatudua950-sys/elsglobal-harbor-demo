@@ -74,16 +74,15 @@ The feature branch does not contain a configured public Turnstile site key (a re
 
 Creating a quote order without a usable deposit address would strand a customer with an order they cannot fund. The frontend status lookup is safe to use for existing Worker order IDs, but it must not imply that customer checkout is open.
 
-## Buy MEC BSC treasury address blocker
+## Buy MEC BSC payment treasury alignment
 
-The storefront and Worker currently use different USDT/USDC receiving addresses for Buy MEC:
+The operator explicitly designated the following BSC BEP-20 address for incoming USDT/USDC payments on Buy MEC:
 
-- Storefront `app.js` on `main`: `0xa5fc9ea5cc40d5c1f728a622a61166701b143aae`.
-- Worker backend: `TREASURY_BSC_ADDRESS` in `worker/src/index.js` and the matching constant in `worker/src/buy-order-store.js`: `0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`.
+`0xa5fc9ea5cc40d5c1f728a622a61166701b143aae`
 
-The Worker returns its own address as `paymentAddress` and its Buy MEC verifier/scanner only accepts transfers to that Worker address. A customer paying the storefront address would therefore not match the Worker order. This is a release blocker, not a cosmetic discrepancy.
+This branch aligns the Buy MEC Worker verifier, scanner, and order store with that same address already used by the storefront. The Worker constant is named `BUY_MEC_PAYMENT_TREASURY_ADDRESS` to distinguish incoming Buy MEC payments from the separate outgoing USDT payout treasury used by Sell MEC. The outgoing Sell MEC payout treasury remains unchanged at `0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`.
 
-Do not change either address, connect the Buy MEC checkout, or instruct customers to pay either address until the operator confirms which address is the authorized ElsGlobal treasury and its ownership/control is independently verified. Then update the storefront and Worker to the same confirmed address in a separately reviewed change, and add a regression test that asserts both configurations agree. No address has been changed in this PR.
+A regression test asserts that the storefront and Buy MEC Worker use the operator-designated address while the Sell MEC payout treasury remains separate. This is a branch-only configuration correction. **Buy MEC remains disabled**; do not accept customer payments or enable checkout until the designated address's control is independently verified and the revised Worker/configuration passes staging deployment and read-only checks. No customer-facing payment instruction is authorized by this code change.
 
 ## Safety checks before deployment
 
