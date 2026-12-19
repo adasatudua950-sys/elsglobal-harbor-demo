@@ -3281,9 +3281,7 @@ async function fetchWithTimeout(url, timeoutMs = 4500) {
 
 async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (isFetchingUsdIdr) return;
-  const todayKey = getLocalDateKey();
-  if (!forceRefresh && liveUsdIdr && usdIdrDateKey === todayKey && usdIdrLastUpdatedAt &&
-      (Date.now() - usdIdrLastUpdatedAt) < CACHE_TTL_MS) { updateSummary(); return; }
+  // Always consult the shared Worker cache on page load; local device caches must never override it.
   isFetchingUsdIdr = true;
   const syncEl = document.getElementById("rateLastSyncText");
   if (!liveUsdIdr && syncEl) syncEl.textContent = t("rateSyncChecking");
