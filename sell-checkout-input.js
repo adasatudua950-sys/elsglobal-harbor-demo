@@ -5,7 +5,6 @@
   const MINIMUM_BASE_UNITS = 10_000_000n;
   const UINT256_MAX = (1n << 256n) - 1n;
   const BSC_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
-  const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{12,128}$/;
 
   function parseMecAmountToBaseUnits(value) {
     if (typeof value !== "string") {
@@ -26,6 +25,7 @@
     return amount.toString();
   }
 
+  // Browser checks are for early feedback only; Worker validation is authoritative.
   function validateSellCheckoutFields(fields) {
     const requestedMecBaseUnits = parseMecAmountToBaseUnits(fields && fields.requestedMec);
     const payoutRecipientAddress = String(fields && fields.payoutRecipientAddress || "").trim();
