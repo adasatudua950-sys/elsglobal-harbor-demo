@@ -74,8 +74,12 @@ test("rejects invalid ME sender addresses including invalid checksum", () => {
   }
 });
 
-test("requires a safe idempotency key", () => {
-  for (const idempotencyKey of ["", "short", "has spaces in it", "x".repeat(129)]) {
+test("matches the backend's 12 to 128 character idempotency-key bounds", () => {
+  assert.equal(
+    validateSellMecOrderInput({ ...validInput, idempotencyKey: "x".repeat(12) }).idempotencyKey,
+    "x".repeat(12)
+  );
+  for (const idempotencyKey of ["", "x".repeat(11), "has spaces in it", "x".repeat(129)]) {
     assert.throws(
       () => validateSellMecOrderInput({ ...validInput, idempotencyKey }),
       /idempotencyKey/
