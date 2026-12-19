@@ -1,0 +1,36 @@
+name: Shared USD-IDR rate checks
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "rate-worker/**"
+      - ".github/workflows/usd-idr-rate-tests.yml"
+  push:
+    branches:
+      - "fix/isolated-usd-idr-shared-rate"
+    paths:
+      - "app.js"
+      - "rate-worker/**"
+      - ".github/workflows/usd-idr-rate-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check frontend JavaScript syntax
+        run: node --check app.js
+      - name: Check Worker JavaScript syntax
+        run: node --check rate-worker/src/index.js
+      - name: Run shared-rate Worker tests
+        working-directory: rate-worker
+        run: npm test
