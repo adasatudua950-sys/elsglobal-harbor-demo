@@ -42,7 +42,7 @@ test("concrete Mainnet staging config uses only the dedicated staging D1 databas
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
   assert.match(config, /BUY_MEC_ENABLED = "false"/);
   assert.match(config, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
-  assert.match(config, /ME_BLOCK_SCAN_DRY_RUN_ENABLED = "true"/);
+  assert.match(config, /ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"/);
   assert.match(config, /BSC_BUY_SCAN_DRY_RUN_ENABLED = "false"/);
   assert.match(config, /crons = \["0 0 \* \* \*"\]/);
 });
