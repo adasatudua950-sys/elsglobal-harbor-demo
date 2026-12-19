@@ -63,7 +63,8 @@ Scope:
 - [x] `index.html` cache version bumped to `sell-checkout-input.js?v=3` for the updated helper.
 - [x] Existing manual Google Sheets flow and shared Buy MEC form remain separate and unchanged by this helper.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
-- [ ] Separate customer-facing order-first checkout UI and Indonesian/English messages are not implemented yet.
+- [x] Added a separate bilingual order-first checkout preview in `index.html`; all fields and the create-order button are disabled, and the notice explicitly says not to send MEC.
+- [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
 - [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 
 ## Readiness checklist before customer-facing activation
