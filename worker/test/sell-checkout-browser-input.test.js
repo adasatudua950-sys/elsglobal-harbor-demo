@@ -169,3 +169,25 @@ test("unknown gateway errors use a safe no-deposit fallback", () => {
   assert.match(result.message, /Do not send MEC/);
   assert.doesNotMatch(result.message, /internal_details/);
 });
+
+
+const html = await readFile(new URL("../../index.html", import.meta.url), "utf8");
+const checkoutMatch = html.match(/<section id="mecOrderFirstCheckout"\\b[\\s\\S]*?<\\/section>/);
+const checkoutMarkup = checkoutMatch?.[0] ?? "";
+
+test("new order-first checkout preview stays disabled and cannot submit transactions", () => {
+  assert.notEqual(checkoutMarkup, "");
+  assert.match(checkoutMarkup, /<fieldset id="mecOrderFirstCheckoutFields" disabled/);
+  assert.match(checkoutMarkup, /<button id="mecOrderFirstCreateButton"[^>]*disabled/);
+  assert.match(checkoutMarkup, /id="mecOrderFirstAmount"/);
+  assert.match(checkoutMarkup, /id="mecOrderFirstRecipient"/);
+  assert.match(checkoutMarkup, /id="mecOrderFirstSender"/);
+  assert.doesNotMatch(checkoutMarkup, /<form\\b|onsubmit\\s*=|fetch\\s*\\(/i);
+});
+
+test("new order-first checkout preview keeps bilingual safety instructions", () => {
+  assert.match(checkoutMarkup, /data-id="Jangan kirim MEC[^"]*"/);
+  assert.match(checkoutMarkup, /data-en="Do not send MEC[^"]*"/);
+  assert.match(checkoutMarkup, /data-id="Belum tersedia"/);
+  assert.match(checkoutMarkup, /data-en="Not available yet"/);
+});
