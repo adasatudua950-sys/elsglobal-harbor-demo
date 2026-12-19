@@ -73,8 +73,8 @@ const I18N = {
     kasirHeading: "Kasir Digital ElsGlobal",
     rateBadgePrefix: "USD-IDR",
     rateLoading: "Memuat...",
-    sourceFallback: "Cadangan",
-    sourceFallbackShort: "Fallback",
+    sourceFallback: "Kurs Pusat",
+    sourceFallbackShort: "Kurs Pusat",
     sourceLive: "Live API",
     sourceYesterdayCache: "Cache Kemarin",
     customerIdLabel: "Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan",
@@ -341,8 +341,8 @@ const I18N = {
     kasirHeading: "ElsGlobal Digital Cashier",
     rateBadgePrefix: "USD-IDR",
     rateLoading: "Loading...",
-    sourceFallback: "Fallback",
-    sourceFallbackShort: "Fallback",
+    sourceFallback: "Central Rate",
+    sourceFallbackShort: "Central Rate",
     sourceLive: "Live API",
     sourceYesterdayCache: "Yesterday Cache",
     customerIdLabel: "Phone Number / PLN Customer ID / Destination E-Wallet Number",
@@ -3059,7 +3059,8 @@ function updateSummary() {
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
   safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
-  safeSetText("sumUsdIdr", formatSyncStatusText(usdIdr, source, usdIdrLastUpdatedAt));
+  const statusKurs = "Auto Multi-API";
+  safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
   const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
