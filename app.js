@@ -1410,8 +1410,8 @@ function updateManualExchangeUi() {
   if (paymentSuffix) paymentSuffix.textContent = !isStablecoinMode
     ? t("qrSendSuffix")
     : (isBuy
-        ? (currentLang === "en" ? `${selectedStablecoinAsset} via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash.` : `${selectedStablecoinAsset} melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash.`)
-        : (currentLang === "en" ? "MEC to ElsGlobal on ME Network, then paste the transaction hash." : "MEC ke ElsGlobal melalui ME Network, lalu tempel Tx Hash."));
+        ? (currentLang === "en" ? "via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash.")
+        : (currentLang === "en" ? "to ElsGlobal on ME Network, then paste the transaction hash." : "ke ElsGlobal melalui ME Network, lalu tempel Tx Hash."));
   if (merchantDisplay) merchantDisplay.textContent = payAddress;
   if (hashInput) hashInput.placeholder = !isStablecoinMode
     ? t("manualTxPlaceholder")
