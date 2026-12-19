@@ -1315,6 +1315,7 @@ test("public Buy MEC BSC verification gateway uses verify_buy_bsc action and sta
 
 test("public Buy MEC status endpoint exposes only payment status and requires the configured site origin", async () => {
   const orderId = "BUY-MEC-12345678-1234-1234-1234-123456789012";
+  const storedOrderId = orderId.toLowerCase();
   const verifyToken = "V".repeat(40);
   let queriedId = null;
   const DB = {
@@ -1326,7 +1327,7 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
       return { bind(id) {
         queriedId = id;
         return { first: async () => ({
-          order_id: orderId,
+          order_id: storedOrderId,
           status: "PEMBAYARAN_TERVERIFIKASI",
           incoming_bsc_tx_hash: "0x" + "a".repeat(64),
           incoming_bsc_confirmations: "12",
@@ -1346,9 +1347,9 @@ test("public Buy MEC status endpoint exposes only payment status and requires th
   });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
-  assert.equal(queriedId, orderId);
+  assert.equal(queriedId, storedOrderId);
   assert.deepEqual(await response.json(), {
-    orderId,
+    orderId: storedOrderId,
     status: "PEMBAYARAN_TERVERIFIKASI",
     txHash: "0x" + "a".repeat(64),
     confirmations: "12",
@@ -1572,6 +1573,7 @@ test("private diagnostics reports installed ME scanner schema while scanner rema
 
 test("public Sell MEC status endpoint returns bounded cumulative status and rejects foreign origins", async () => {
   const orderId = "MEC-12345678-1234-1234-1234-123456789012";
+  const storedOrderId = orderId.toLowerCase();
   const calls = [];
   const DB = {
     prepare(sql) {
@@ -1585,7 +1587,7 @@ test("public Sell MEC status endpoint returns bounded cumulative status and reje
       return { bind(id) {
         calls.push({ kind: "order", id });
         return { first: async () => ({
-          order_id: orderId,
+          order_id: storedOrderId,
           status: "JUMLAH_KURANG",
           requested_mec_base_units: "100000000",
           expected_total_mec_base_units: "104000000",
@@ -1611,9 +1613,9 @@ test("public Sell MEC status endpoint returns bounded cumulative status and reje
   assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(calls.filter(call => call.kind === "rate").length, 1);
-  assert.deepEqual(calls.find(call => call.kind === "order"), { kind: "order", id: orderId });
+  assert.deepEqual(calls.find(call => call.kind === "order"), { kind: "order", id: storedOrderId });
   assert.deepEqual(await response.json(), {
-    orderId,
+    orderId: storedOrderId,
     status: "JUMLAH_KURANG",
     requestedMecBaseUnits: "100000000",
     expectedTotalMecBaseUnits: "104000000",
