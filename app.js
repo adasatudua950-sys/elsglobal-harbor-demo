@@ -1365,7 +1365,7 @@ function updateManualExchangeUi() {
     : (currentLang === "en" ? "Choose the asset you receive" : "Pilih aset yang Anda terima");
   if (paymentLabel) paymentLabel.textContent = currentLang === "en" ? "Payment proof" : "Bukti pembayaran";
   if (buyAmountLabel) buyAmountLabel.textContent = isBuy
-    ? (currentLang === "en" ? "MEC amount to buy (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)")
+    ? (currentLang === "en" ? "Amount of MEC you want to buy (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)")
     : (currentLang === "en" ? "USDT amount to receive" : "Jumlah USDT yang diterima");
 
   if (sellBtn) sellBtn.classList.toggle("active", !isBuy);
