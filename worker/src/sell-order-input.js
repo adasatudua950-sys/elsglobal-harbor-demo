@@ -54,8 +54,8 @@ export function validateSellMecOrderInput({
   }
 
   const captcha = String(turnstileToken ?? "").trim();
-  if (!captcha || captcha.length > 2048) {
-    throw new TypeError("turnstileToken is required and must not exceed 2048 characters");
+  if (captcha.length < 10 || captcha.length > 2048) {
+    throw new TypeError("turnstileToken must contain 10 to 2048 characters");
   }
 
   return Object.freeze({
