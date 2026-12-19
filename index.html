@@ -211,6 +211,32 @@
               <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup</button>
             </div>
 
+            <!-- Separate order-first checkout preview. Intentionally disabled until gateway, Turnstile and live verification are approved. -->
+            <section id="mecOrderFirstCheckout" aria-labelledby="mecOrderFirstCheckoutTitle" style="margin:14px 0;padding:14px;border:1px solid rgba(126,232,255,.25);border-radius:14px;background:rgba(8,20,35,.45);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <strong id="mecOrderFirstCheckoutTitle" data-id="Checkout Jual MEC — Pesanan Baru" data-en="Sell MEC Checkout — New Order">Checkout Jual MEC — Pesanan Baru</strong>
+                <span id="mecOrderFirstCheckoutBadge" style="font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(245,158,11,.14);color:#fbbf24;" data-id="Belum tersedia" data-en="Not available yet">Belum tersedia</span>
+              </div>
+              <p id="mecOrderFirstCheckoutNotice" class="addr-live-hint" style="margin:8px 0 12px;" data-id="Alur pesanan baru sedang disiapkan. Fitur ini belum terhubung ke gateway dan belum menerima transaksi." data-en="The new order flow is being prepared. It is not connected to the gateway and cannot accept transactions yet.">Alur pesanan baru sedang disiapkan. Fitur ini belum terhubung ke gateway dan belum menerima transaksi.</p>
+              <fieldset id="mecOrderFirstCheckoutFields" disabled style="border:0;padding:0;margin:0;min-width:0;opacity:.72;">
+                <div class="field" style="margin-bottom:8px;">
+                  <label for="mecOrderFirstAmount" data-id="Jumlah MEC yang dijual" data-en="MEC amount to sell">Jumlah MEC yang dijual</label>
+                  <input id="mecOrderFirstAmount" type="text" inputmode="decimal" placeholder="Contoh: 1.25" autocomplete="off" />
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label for="mecOrderFirstRecipient" data-id="Alamat penerima USDT BEP-20" data-en="USDT BEP-20 recipient address">Alamat penerima USDT BEP-20</label>
+                  <input id="mecOrderFirstRecipient" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label for="mecOrderFirstSender" data-id="Alamat pengirim MEC ME Network" data-en="ME Network MEC sender address">Alamat pengirim MEC ME Network</label>
+                  <input id="mecOrderFirstSender" type="text" placeholder="me1..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+                </div>
+                <button id="mecOrderFirstCreateButton" class="btn-primary" type="button" disabled data-id="Buat Pesanan (belum aktif)" data-en="Create Order (disabled)">Buat Pesanan (belum aktif)</button>
+              </fieldset>
+              <p id="mecOrderFirstSafetyNote" class="addr-live-hint" style="margin:10px 0 0;color:#fbbf24;" data-id="Jangan kirim MEC untuk formulir ini. Alamat deposit belum tersedia dan verifikasi on-chain belum diaktifkan." data-en="Do not send MEC for this form. No deposit address is available and on-chain verification is not enabled.">Jangan kirim MEC untuk formulir ini. Alamat deposit belum tersedia dan verifikasi on-chain belum diaktifkan.</p>
+            </section>
+
+
             <div class="coin-toggle-row" role="group" aria-label="Pilih arah transaksi MEC" style="margin: 12px 0;">
               <button type="button" id="btnExchangeSell" class="coin-toggle-btn active" onclick="setExchangeDirection('sell')">Jual MEC</button>
               <button type="button" id="btnExchangeBuy" class="coin-toggle-btn" onclick="setExchangeDirection('buy')">Beli MEC</button>
@@ -661,7 +687,8 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.15"></script>
+<script src="./sell-checkout-input.js?v=3"></script>
+<script src="./app.js?v=1.16"></script>
 <script src="./site-update-check.js?v=2"></script>
 
 

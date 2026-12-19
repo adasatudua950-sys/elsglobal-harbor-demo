@@ -1,0 +1,31 @@
+name = "elsglobal-mec-usdt-mainnet-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-mec-usdt-staging-db"
+database_id = "50f4bede-5d63-4f64-85b5-97f6510552d7"
+migrations_dir = "migrations"
+
+[triggers]
+# Keep only the daily price roll-forward. Scanners remain disabled.
+crons = ["0 0 * * *"]
+
+[vars]
+ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
+ME_MAINNET_REST_ALLOWED_HOST = "hub-api.me-network.me"
+ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
+ME_MAINNET_RPC_ALLOWED_HOST = "hub-rpc.me-network.me"
+BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
+PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
+PUBLIC_SELL_ORDER_CREATION_ENABLED = "false"
+ME_BLOCK_SCAN_ENABLED = "false"
+LIVE_VERIFICATION_ENABLED = "false"
+BUY_MEC_ENABLED = "false"
+BSC_BUY_BLOCK_SCAN_ENABLED = "false"
+ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"
+BSC_BUY_SCAN_DRY_RUN_ENABLED = "false"
+ME_BLOCK_SCAN_MAX_BLOCKS = "10"
+BSC_BUY_BLOCK_SCAN_MAX_BLOCKS = "100"
