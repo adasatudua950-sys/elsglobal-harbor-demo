@@ -58,6 +58,7 @@ Scope:
 - [x] Browser helper tests target the exact root file served to customers; latest local suite result: 292 passed, 0 failed (2026-12-20).
 - [x] Browser helper now builds only the five documented public-order fields and validates idempotency/Turnstile input without making a network request.
 - [x] Browser helper exposes a fail-closed deposit-instruction gate: instructions are eligible only when `verificationEnabled === true` and a non-empty `depositAddress` is present; otherwise the address is withheld.
+- [x] Browser helper classifies public checkout responses with Indonesian/English safe messages, validates the MEC order ID and payout-disabled invariant, and never exposes a deposit address unless verification is explicitly ready.
 - [x] `index.html` cache version bumped to `sell-checkout-input.js?v=3` for the updated helper.
 - [x] Existing manual Google Sheets flow and shared Buy MEC form remain separate and unchanged by this helper.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
