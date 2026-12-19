@@ -185,7 +185,7 @@ test("new order-first checkout preview stays disabled and cannot submit transact
   assert.match(checkoutMarkup, /id="mecOrderFirstAmount"/);
   assert.match(checkoutMarkup, /id="mecOrderFirstRecipient"/);
   assert.match(checkoutMarkup, /id="mecOrderFirstSender"/);
-  assert.doesNotMatch(checkoutMarkup, /<form\\b|onsubmit\\s*=|fetch\\s*\\(/i);
+  assert.doesNotMatch(checkoutMarkup, /<form\b|onsubmit\s*=|fetch\s*\(/i);
 });
 
 test("new order-first checkout preview keeps bilingual safety instructions", () => {
