@@ -19,7 +19,8 @@ const migrationNames = [
   "0013_mec_buy_orders.sql",
   "0014_mec_bsc_buy_block_scanner.sql",
   "0015_mec_buy_block_hash_evidence.sql",
-  "0016_public_gateway_rate_limits.sql"
+  "0016_public_gateway_rate_limits.sql",
+  "0017_bind_buy_mec_payout_sender.sql"
 ];
 
 function applyMigration(db, name) {
@@ -307,12 +308,13 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
         expected_bsc_sender_address, expected_bsc_recipient_address,
-        expected_me_recipient_address, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        expected_me_recipient_address, expected_me_payout_sender_address, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       orderId, key, symbol, contract, "10070000000000000000", "100000000",
       1007, sender,
       "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
+      "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
       "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
       "2026-12-17T14:00:00.000Z", "2026-12-17T14:00:00.000Z"
     );
@@ -325,6 +327,14 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
       UPDATE mec_buy_orders SET requested_mec_base_units = '200000000'
       WHERE order_id = 'BUY-ORDER-001'
     `).run(), /BUY_ORDER_QUOTE_IS_IMMUTABLE/);
+    assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET expected_me_payout_sender_address = 'me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(), /BUY_ORDER_QUOTE_IS_IMMUTABLE/);
+    assert.equal(
+      db.prepare("SELECT expected_me_payout_sender_address FROM mec_buy_orders WHERE order_id = 'BUY-ORDER-001'").get().expected_me_payout_sender_address,
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y"
+    );
 
     assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET status = 'PEMBAYARAN_TERVERIFIKASI'
@@ -360,9 +370,34 @@ test("migration 0013 creates an isolated immutable Buy MEC payment and delivery 
     `).run(), /BSC_BUY_PAYMENT_BLOCK_HASH_IS_IMMUTABLE/);
 
     assert.throws(() => db.prepare(`
+      UPDATE mec_buy_orders SET
+        payout_me_tx_hash = ?, payout_me_sender = ?, payout_me_recipient = ?,
+        payout_me_amount_base_units = ?, payout_me_height = ?,
+        status = 'PAYOUT_MEC_DIPROSES'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(
+      "F".repeat(64), "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+      "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt", "100000000", "501"
+    ), /ME_MEC_PAYOUT_EVIDENCE_REQUIRED/);
+
+    db.prepare(`
+      UPDATE mec_buy_orders SET
+        payout_me_tx_hash = ?, payout_me_sender = ?, payout_me_recipient = ?,
+        payout_me_amount_base_units = ?, payout_me_height = ?,
+        status = 'PAYOUT_MEC_DIPROSES'
+      WHERE order_id = 'BUY-ORDER-001'
+    `).run(
+      "F".repeat(64), "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y",
+      "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt", "100000000", "501"
+    );
+    assert.equal(
+      db.prepare("SELECT status FROM mec_buy_orders WHERE order_id = 'BUY-ORDER-001'").get().status,
+      "PAYOUT_MEC_DIPROSES"
+    );
+    assert.throws(() => db.prepare(`
       UPDATE mec_buy_orders SET status = 'SELESAI'
       WHERE order_id = 'BUY-ORDER-001'
-    `).run(), /ME_MEC_PAYOUT_EVIDENCE_REQUIRED/);
+    `).run(), /ME_MEC_PAYOUT_CONFIRMATION_REQUIRED/);
 
     assert.throws(() => db.prepare(`
       DELETE FROM mec_buy_orders WHERE order_id = 'BUY-ORDER-001'
