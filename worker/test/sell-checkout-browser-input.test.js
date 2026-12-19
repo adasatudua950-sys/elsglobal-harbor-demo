@@ -111,8 +111,8 @@ test("checkout response fails closed for malformed success payloads", () => {
   for (const response of [
     {},
     { created: true, order: { orderId: "ORD-123" }, payoutEnabled: false },
-    { created: true, order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" }, payoutEnabled: true },
-    { created: true, order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" } }
+    { created: true, order: { orderId: "MEC-12345678-1234-4234-a234-123456789abc" }, payoutEnabled: true },
+    { created: true, order: { orderId: "MEC-12345678-1234-4234-a234-123456789abc" } }
   ]) {
     const result = input.classifyPublicSellOrderResponse(201, response, "id");
     assert.equal(result.kind, "error");
@@ -123,13 +123,13 @@ test("checkout response fails closed for malformed success payloads", () => {
 test("valid order without explicit deposit readiness never exposes a deposit address", () => {
   const result = input.classifyPublicSellOrderResponse(201, {
     created: true,
-    order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" },
+    order: { orderId: "MEC-12345678-1234-4234-a234-123456789abc" },
     verificationEnabled: false,
     depositAddress: "me1mustnotshow",
     payoutEnabled: false
   }, "id");
   assert.equal(result.kind, "deposit_blocked");
-  assert.equal(result.orderId, "MEC-12345678-1234-1234-1234-123456789abc");
+  assert.equal(result.orderId, "MEC-12345678-1234-4234-a234-123456789abc");
   assert.equal(result.depositAddress, null);
   assert.match(result.message, /Jangan kirim MEC/);
 });
@@ -138,13 +138,29 @@ test("idempotent replay is accepted only with a valid order ID and payout disabl
   const result = input.classifyPublicSellOrderResponse(200, {
     created: false,
     idempotentReplay: true,
-    order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" },
+    order: { orderId: "MEC-12345678-1234-4234-a234-123456789abc" },
     verificationEnabled: true,
     depositAddress: "me1verifiedaddress",
     payoutEnabled: false
   }, "en");
   assert.equal(result.kind, "ready");
   assert.equal(result.depositAddress, "me1verifiedaddress");
+});
+
+test("checkout response rejects UUIDs that the read-only status endpoint would reject", () => {
+  for (const orderId of [
+    "MEC-12345678-1234-0234-a234-123456789abc",
+    "MEC-12345678-1234-4234-1234-123456789abc",
+    "MEC-12345678-1234-9234-b234-123456789abc"
+  ]) {
+    const result = input.classifyPublicSellOrderResponse(201, {
+      created: true,
+      order: { orderId },
+      payoutEnabled: false
+    }, "id");
+    assert.equal(result.kind, "error");
+    assert.equal(result.error, "invalid_checkout_response");
+  }
 });
 
 test("unknown gateway errors use a safe no-deposit fallback", () => {
