@@ -1,0 +1,80 @@
+(function attachSellCheckoutInput(root) {
+  "use strict";
+
+  const MEC_DECIMALS = 8;
+  const UINT256_MAX = (1n << 256n) - 1n;
+  const BSC_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
+  const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  const GENERATORS = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+
+  function polymod(values) {
+    let checksum = 1;
+    for (const value of values) {
+      const top = checksum >>> 25;
+      checksum = ((checksum & 0x1ffffff) << 5) ^ value;
+      for (let i = 0; i < 5; i++) {
+        if ((top >>> i) & 1) checksum ^= GENERATORS[i];
+      }
+    }
+    return checksum >>> 0;
+  }
+
+  function isValidMeAddress(value) {
+    if (typeof value !== "string" || value.length < 8 || value.length > 90) return false;
+    if (value !== value.toLowerCase()) return false;
+    const separator = value.lastIndexOf("1");
+    if (separator !== 2 || value.slice(0, separator) !== "me") return false;
+    const encoded = value.slice(separator + 1);
+    if (encoded.length < 6) return false;
+    const data = [];
+    for (const char of encoded) {
+      const index = CHARSET.indexOf(char);
+      if (index < 0) return false;
+      data.push(index);
+    }
+    const hrp = [3, 3, 0, 13, 5];
+    return polymod([...hrp, ...data]) === 1;
+  }
+
+  function parseMecAmountToBaseUnits(value) {
+    if (typeof value !== "string") throw new TypeError("MEC amount must be provided as a decimal string");
+    const input = value.trim();
+    const match = /^(0|[1-9][0-9]*)(?:\\.([0-9]{1,8}))?$/.exec(input);
+    if (!match) throw new TypeError("MEC amount must be a positive decimal with at most 8 fractional digits");
+    const whole = BigInt(match[1]);
+    const fraction = BigInt((match[2] || "").padEnd(MEC_DECIMALS, "0") || "0");
+    const amount = whole * (10n ** BigInt(MEC_DECIMALS)) + fraction;
+    if (amount <= 0n) throw new RangeError("MEC amount must be greater than zero");
+    if (amount < 10000000n) throw new RangeError("MEC amount must be at least 0.1 MEC");
+    if (amount > UINT256_MAX) throw new RangeError("MEC amount exceeds the supported 256-bit range");
+    return amount.toString();
+  }
+
+  function validateSellCheckoutFields(fields) {
+    const requestedMecBaseUnits = parseMecAmountToBaseUnits(fields && fields.requestedMec);
+    const payoutRecipientAddress = String(fields.payoutRecipientAddress ?? "").trim();
+    if (!BSC_ADDRESS.test(payoutRecipientAddress)) {
+      throw new TypeError("payoutRecipientAddress must be a valid BSC BEP-20 address");
+    }
+    const expectedMeSenderAddress = String(fields.expectedMeSenderAddress ?? "").trim();
+    if (!isValidMeAddress(expectedMeSenderAddress)) {
+      throw new TypeError("expectedMeSenderAddress must be a valid ME Network Bech32 address");
+    }
+    return Object.freeze({ requestedMecBaseUnits, payoutRecipientAddress, expectedMeSenderAddress });
+  }
+
+  function createIdempotencyKey(cryptoProvider) {
+    if (!cryptoProvider || typeof cryptoProvider.getRandomValues !== "function") {
+      throw new Error("Secure random generation is required");
+    }
+    const bytes = new Uint8Array(16);
+    cryptoProvider.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  root.ElsGlobalSellCheckoutInput = Object.freeze({
+    parseMecAmountToBaseUnits,
+    validateSellCheckoutFields,
+    createIdempotencyKey
+  });
+})(typeof window !== "undefined" ? window : globalThis);
