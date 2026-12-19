@@ -39,7 +39,6 @@ function generateUniqueOrderId() {
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
-const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -1737,8 +1736,6 @@ let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
 // Seluruh verifikasi pelanggan menggunakan endpoint REST dan Explorer Mainnet.
-function usesTestnetFlowForContext_() { return false; }
-
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
   return hex64 ? `${LOCKED_MAINNET_TX_EXPLORER_BASE}${hex64}` : LOCKED_MAINNET_EXPLORER_URL;
@@ -2145,7 +2142,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
 
-  // 1. Prioritas utama: Testnet Cosmos REST API (alur seperti testnet)
+  // 1. Prioritas utama: Meta Earth Mainnet Cosmos REST API
   const restUrls = [
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
@@ -2177,7 +2174,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
     }
   }
 
-  // 2. Fallback: Testnet RPC (alur seperti testnet)
+  // 2. Fallback: Mainnet RPC (if configured)
   if (ctx.rpcUrls.length > 0) {
     const b64 = encodeHexToBase64TxHash(hex64);
     const hashParams = Array.from(new Set([`0x${hex64}`, hex64, b64].filter(Boolean)));
@@ -2387,10 +2384,6 @@ async function verifyTransactionHashUnified(rawHash, _isMainnetCtx) {
       ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
       : `${t("verifyErrNotFound")} (${netScope})`
   };
-}
-
-async function verifyTestnetTxHashOnChain(rawHash) {
-  return verifyTransactionHashUnified(rawHash, false);
 }
 
 async function verifyMainnetTxHashOnChain(rawHash) {
@@ -3929,57 +3922,7 @@ async function processPayment() {
 
   let verifiedMecAmount = 0;
 
-  if (isStablecoinMode) {
-    const netName = enforceActiveSwapNetwork();
-    const mecInputEl = document.getElementById("swapMecAmountInput");
-    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0;
-    const destAddr = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
-
-    if (!Number.isFinite(rawMecVal) || rawMecVal < 0.1) {
-      showElsAlert(
-        t("swapMissingMecTitle"),
-        t("swapMissingMecBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!destAddr) {
-      showElsAlert(
-        t("swapMissingAddrTitle"),
-        t("swapMissingAddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!isValidSwapDestinationAddress(destAddr, netName)) {
-      showElsAlert(
-        t("swapInvalidBep20AddrTitle"),
-        t("swapInvalidBep20AddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    verifiedMecAmount = Number(swapCalc.swapMecQty) || rawMecVal;
-    customerId = `${destAddr} [${netName}]`;
-    productIdForOrder = `faucet-swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} Faucet → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} Faucet (${netName})`;
-    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    tokenAmountStr = swapCalc.mecQty;
-    swapMeta = {
-      asset: selectedStablecoinAsset,
-      network: netName,
-      destAddress: destAddr,
-      swapMecQty: swapCalc.swapMecQty,
-      networkFeeMec: swapCalc.networkFeeMec,
-      feeRatePercent: "4%",
-      netStablecoin: swapCalc.netStablecoin,
-      faucetAddress: TESTNET_FAUCET_ADDRESS
-    };
-  } else {
+  
     const hasSelectedProduct = Boolean(
       selectedProduct &&
       String(selectedProduct.id || "").trim() &&
@@ -4014,7 +3957,7 @@ async function processPayment() {
     const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
     displayPriceIdrText = formatIdr(calc.displayPriceIdr);
     tokenAmountStr = calc.mecAmount;
-  }
+  
 
   // Semua pembayaran pelanggan, termasuk PPOB dan penukaran stablecoin, memakai Mainnet.
   const isPpobOrder = !isStablecoinMode;
