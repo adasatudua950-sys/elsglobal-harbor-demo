@@ -3142,11 +3142,11 @@ function updateSummary() {
     safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
     safeSetText("sumSwapNetwork", isBuy
       ? (currentLang === "en"
-          ? `Sender: BEP-20 (BSC)\\nRecipient: ME Network`
-          : `Pengirim: BEP-20 (BSC)\\nPenerima: ME Network`)
+          ? `Sender: BEP-20 (BSC)\nRecipient: ME Network`
+          : `Pengirim: BEP-20 (BSC)\nPenerima: ME Network`)
       : (currentLang === "en"
-          ? `Sender: ME Network\\nRecipient: BEP-20 (BSC)`
-          : `Pengirim: ME Network\\nPenerima: BEP-20 (BSC)`));
+          ? `Sender: ME Network\nRecipient: BEP-20 (BSC)`
+          : `Pengirim: ME Network\nPenerima: BEP-20 (BSC)`));
     const networkSummaryEl = document.getElementById("sumSwapNetwork");
     if (networkSummaryEl) {
       networkSummaryEl.style.whiteSpace = "pre-line";
