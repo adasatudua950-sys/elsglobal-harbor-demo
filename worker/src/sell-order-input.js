@@ -34,7 +34,11 @@ export function validateSellMecOrderInput({
   turnstileToken
 }) {
   const requestedMecBaseUnits = parseMecAmountToBaseUnits(requestedMec);
-  if (BigInt(requestedMecBaseUnits) < 10_000_000n) {\n    throw new RangeError("MEC order amount must be at least 0.1 MEC");\n  }\n\n  const payout = String(payoutRecipientAddress ?? "").trim();
+  if (BigInt(requestedMecBaseUnits) < 10_000_000n) {
+    throw new RangeError("MEC order amount must be at least 0.1 MEC");
+  }
+
+  const payout = String(payoutRecipientAddress ?? "").trim();
   if (!BSC_ADDRESS.test(payout)) {
     throw new TypeError("payoutRecipientAddress must be a valid BSC BEP-20 address");
   }
