@@ -3059,9 +3059,7 @@ function updateSummary() {
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
   safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
-  const statusKurs = String(source || "").toLowerCase().includes("live")
-    ? (currentLang === "en" ? "Live" : "Real-Time")
-    : (currentLang === "en" ? "Fallback" : "Cadangan");
+  const statusKurs = "Auto Multi-API";
   safeSetText("sumUsdIdr", `${formatIdr(usdIdr)} · ${statusKurs}`);
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
