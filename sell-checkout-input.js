@@ -104,11 +104,83 @@
     });
   }
 
+  function classifyPublicSellOrderResponse(httpStatus, response, language) {
+    const isEnglish = language === "en";
+    const messages = {
+      sell_order_creation_disabled: isEnglish
+        ? "Online MEC checkout is not available yet. Do not send MEC."
+        : "Checkout MEC online belum tersedia. Jangan kirim MEC.",
+      public_gateway_not_configured: isEnglish
+        ? "The checkout service is not configured yet. Do not send MEC."
+        : "Layanan checkout belum dikonfigurasi. Jangan kirim MEC.",
+      turnstile_verification_failed: isEnglish
+        ? "Security verification failed. Please try again."
+        : "Verifikasi keamanan gagal. Silakan coba kembali.",
+      turnstile_verification_unavailable: isEnglish
+        ? "Security verification is temporarily unavailable. Please try again later."
+        : "Verifikasi keamanan sementara tidak tersedia. Silakan coba lagi nanti.",
+      rate_limit_exceeded: isEnglish
+        ? "Too many attempts. Please wait before trying again."
+        : "Terlalu banyak percobaan. Tunggu sebelum mencoba lagi.",
+      me_sender_has_active_order: isEnglish
+        ? "This ME sender address already has an active order."
+        : "Alamat pengirim ME ini masih memiliki pesanan aktif.",
+      idempotency_key_reused_with_different_order: isEnglish
+        ? "The retry key was already used for different order details. Review the details and start again."
+        : "Kunci percobaan ulang sudah digunakan untuk detail pesanan berbeda. Periksa detail lalu mulai kembali."
+    };
+    const error = response && typeof response.error === "string" ? response.error : "";
+    if (!Number.isInteger(httpStatus) || httpStatus < 200 || httpStatus >= 300 || error) {
+      return Object.freeze({
+        kind: "error",
+        error: error || "checkout_request_failed",
+        message: messages[error] || (isEnglish
+          ? "The order could not be created. Do not send MEC."
+          : "Pesanan belum dapat dibuat. Jangan kirim MEC.")
+      });
+    }
+
+    const orderId = response?.order?.orderId;
+    const validOrderId = typeof orderId === "string" &&
+      /^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId);
+    const validCreation = response?.created === true || response?.idempotentReplay === true;
+    if (!validOrderId || !validCreation || response?.payoutEnabled !== false) {
+      return Object.freeze({
+        kind: "error",
+        error: "invalid_checkout_response",
+        message: isEnglish
+          ? "The checkout response could not be confirmed. Do not send MEC."
+          : "Respons checkout belum dapat dipastikan. Jangan kirim MEC."
+      });
+    }
+
+    const deposit = getDepositInstructionState(response);
+    if (!deposit.ready) {
+      return Object.freeze({
+        kind: "deposit_blocked",
+        orderId,
+        depositAddress: null,
+        message: isEnglish
+          ? "The order exists, but deposit verification is not ready. Do not send MEC."
+          : "Pesanan tercatat, tetapi verifikasi deposit belum siap. Jangan kirim MEC."
+      });
+    }
+    return Object.freeze({
+      kind: "ready",
+      orderId,
+      depositAddress: deposit.depositAddress,
+      message: isEnglish
+        ? "The order and deposit verification are ready."
+        : "Pesanan dan verifikasi deposit siap."
+    });
+  }
+
   root.ElsGlobalSellCheckoutInput = Object.freeze({
     parseMecAmountToBaseUnits,
     validateSellCheckoutFields,
     createIdempotencyKey,
     buildPublicSellOrderPayload,
-    getDepositInstructionState
+    getDepositInstructionState,
+    classifyPublicSellOrderResponse
   });
 })(typeof window !== "undefined" ? window : globalThis);
