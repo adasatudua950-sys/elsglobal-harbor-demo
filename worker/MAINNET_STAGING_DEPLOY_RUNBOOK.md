@@ -4,11 +4,15 @@ This runbook is for the dedicated Worker `elsglobal-mec-usdt-mainnet-staging` on
 
 ## Current isolated staging state (2026-12-19)
 
-The dedicated staging Worker has already been deployed and validated. This status section takes precedence over the initial-deployment checklist below when operating the existing staging environment.
+The dedicated staging Worker was deployed and validated on 2026-12-20. This status section takes precedence over the initial-deployment checklist below when operating the existing staging environment.
 
 - Worker: `elsglobal-mec-usdt-mainnet-staging`.
 - Staging D1: `elsglobal-mec-usdt-staging-db` (dedicated staging database only).
-- Latest deployment verified by the operator: `41bdb526-5cf2-478f-8eed-15633e386a88`.
+- Latest deployment verified by the operator on 2026-12-20: `5da38636-5661-48f1-8841-1bfc46a5917a`.
+- Staging URL: `https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev`.
+- Read-only checks after deployment: `/health` returned `ok`; `/v1/price` returned MEC/USDT `$10.17`, version `11`, with `catchUpPending=false`.
+- Authenticated diagnostics confirmed D1 order and Buy MEC schemas ready; ME Mainnet REST/RPC reachable; BSC USDT/USDC contract inspections ready. Payout and all execution flags remained disabled.
+- The BSC Buy scanner cursor is not initialized. This is expected while the scanner is disabled; do not initialize it during the current validation stage.
 - Migration `0016_public_gateway_rate_limits.sql` has been applied to staging; Production D1 was not changed.
 - ME scanner cursor was initialized once at height `16623574`; do not initialize or reset it again.
 - A bounded ME dry-run successfully inspected 10 blocks through height `16623584`. It found no eligible transfers in that window and confirmed no ledger writes, review-queue writes, or cursor advancement.
@@ -36,7 +40,7 @@ The branch now includes a read-only customer status route:
 This route is committed in the feature branch but is **not part of the already-verified staging deployment** until a separately approved staging deployment is completed.
 
 
-The frontend branch also contains a **read-only status lookup** for Worker-issued `MEC-{UUID}` sell order IDs. It queries the staging Worker status endpoint and displays required, received, and remaining MEC. It does not create Worker orders, submit transaction hashes, or invoke verification. Legacy `ORD-...` and PPOB/Buy flows continue using their existing paths. This frontend code is not live until the branch is separately reviewed and deployed through the website release process.
+The current `app.js` does **not** yet contain a Worker-backed status lookup for `MEC-{UUID}` sell order IDs. It continues to use the legacy Google Sheets lookup for `ORD-...` IDs. No frontend Worker status integration is included in this branch at present. The read-only Worker status API exists in the backend branch, but the browser UI must still be implemented and reviewed separately. Legacy PPOB/Buy flows must remain unchanged.
 
 ## Frontend integration gap
 
