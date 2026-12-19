@@ -3133,7 +3133,7 @@ function updateSummary() {
     toggleRow("rowSumNetStablecoin", true);
 
     safeSetText("lblSumProduct", currentLang === "en" ? "Transaction:" : "Transaksi:");
-    safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Networks:" : "Jaringan:");
+    safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Sender network:\nRecipient network:" : "Jaringan pengirim:\nJaringan penerima:");
     safeSetText("sumProduct", isBuy
       ? (currentLang === "en" ? `Buy ${buyMecTarget.toFixed(4)} MEC` : `Beli ${buyMecTarget.toFixed(4)} MEC`)
       : (currentLang === "en" ? `Sell ${sellCalc.swapMecQty} MEC` : `Jual ${sellCalc.swapMecQty} MEC`));
@@ -3141,12 +3141,10 @@ function updateSummary() {
     safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
     safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
     safeSetText("sumSwapNetwork", isBuy
-      ? (currentLang === "en"
-          ? `Sender: BEP-20 (BSC)\nRecipient: ME Network`
-          : `Pengirim: BEP-20 (BSC)\nPenerima: ME Network`)
-      : (currentLang === "en"
-          ? `Sender: ME Network\nRecipient: BEP-20 (BSC)`
-          : `Pengirim: ME Network\nPenerima: BEP-20 (BSC)`));
+      ? `BEP-20 (BSC)\nME Network`
+      : `ME Network\nBEP-20 (BSC)`);
+    const networkLabelEl = document.getElementById("lblSumSwapNetwork");
+    if (networkLabelEl) networkLabelEl.style.whiteSpace = "pre-line";
     const networkSummaryEl = document.getElementById("sumSwapNetwork");
     if (networkSummaryEl) {
       networkSummaryEl.style.whiteSpace = "pre-line";
