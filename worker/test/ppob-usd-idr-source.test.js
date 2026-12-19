@@ -22,6 +22,11 @@ test("all PPOB product pages use the shared USD-IDR Worker", () => {
     assert.match(html, /Number\.isFinite\(updatedAt\)/, `${page} must validate the update timestamp`);
     assert.match(html, /kursUsdIdrSaatIni = Math\.round\(rate\)/, `${page} must apply the Worker rate`);
     assert.match(html, /kursUsdIdrSaatIni = FALLBACK_USD_IDR/, `${page} must use the common fallback on failure`);
+    assert.match(html, /function getHargaMecUsdSaatIni\\(\\)/, `${page} must retain the daily MEC USD price`);
+    assert.match(html, /function hitungRincianMecProduk\\(hargaRupiah\\)/, `${page} must retain the MEC quote calculation`);
+    assert.match(html, /const usdIdr = kursUsdIdrSaatIni \\|\\| FALLBACK_USD_IDR/, `${page} MEC quote must use the synchronized Worker rate`);
+    assert.equal((html.match(/let kursUsdIdrSaatIni = FALLBACK_USD_IDR/g) || []).length, 1,
+      `${page} must declare the synchronized rate exactly once`);
     assert.doesNotMatch(html, /api\.frankfurter\.app|open\.er-api\.com|fawazahmed0\/currency-api/,
       `${page} must not independently fetch legacy FX providers`);
     assert.doesNotMatch(html, /elsglobal_usd_idr_cache_v4/,
