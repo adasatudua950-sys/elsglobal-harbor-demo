@@ -17,7 +17,7 @@ export function parseMecAmountToBaseUnits(value) {
   const whole = BigInt(match[1]);
   const fraction = BigInt((match[2] || "").padEnd(MEC_DECIMALS, "0") || "0");
   const amount = whole * (10n ** BigInt(MEC_DECIMALS)) + fraction;
-  if (amount < 10_000_000n) throw new RangeError("MEC amount must be at least 0.1 MEC");
+  if (amount <= 0n) throw new RangeError("MEC amount must be greater than zero");
   if (amount > UINT256_MAX) throw new RangeError("MEC amount exceeds the supported 256-bit range");
   return amount.toString();
 }
@@ -34,7 +34,7 @@ export function validateSellMecOrderInput({
   turnstileToken
 }) {
   const requestedMecBaseUnits = parseMecAmountToBaseUnits(requestedMec);
-  const payout = String(payoutRecipientAddress ?? "").trim();
+  if (BigInt(requestedMecBaseUnits) < 10_000_000n) {\n    throw new RangeError("MEC order amount must be at least 0.1 MEC");\n  }\n\n  const payout = String(payoutRecipientAddress ?? "").trim();
   if (!BSC_ADDRESS.test(payout)) {
     throw new TypeError("payoutRecipientAddress must be a valid BSC BEP-20 address");
   }
