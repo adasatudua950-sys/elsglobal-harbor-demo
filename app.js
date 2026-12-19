@@ -4500,6 +4500,9 @@ function applyLanguageUi() {
   if (currentOrderContext) {
     showReceipt(currentOrderContext);
   }
+
+  // Refresh the saved-address action label whenever the interface language changes.
+  syncSavedMecRecipientAddress();
 }
 
 function setLanguage(lang) {
