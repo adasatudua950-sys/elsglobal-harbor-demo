@@ -3595,7 +3595,7 @@ function startOnchainOrderStatusPolling(orderId, msgEl) {
             : result.response.status === 429
               ? (currentLang === "en" ? "Automatic refresh paused due to rate limiting. Search again shortly." : "Pembaruan otomatis dihentikan karena batas permintaan. Coba cari kembali sebentar lagi.")
               : (currentLang === "en" ? "Automatic refresh paused because the status service is temporarily unavailable." : "Pembaruan otomatis dihentikan karena layanan status sementara tidak tersedia.");
-          msgEl.textContent = `${msgEl.textContent}\\n\\n${message}`;
+          msgEl.textContent = `${msgEl.textContent} — ${message}`;
         }
         stopOrderStatusPolling();
       }
