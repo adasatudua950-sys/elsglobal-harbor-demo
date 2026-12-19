@@ -33,7 +33,7 @@ Scope:
 ### Exact amount handling
 - Customer amount must remain a string from input through conversion; do not call `Number()`, `parseFloat()`, or use floating-point multiplication to build base units.
 - Convert at most 8 fractional decimal places to base units using integer arithmetic.
-- The isolated helper `worker/src/sell-order-input.js` is a validation reference/tested contract, not browser-ready code. It imports a Worker module and must not be imported directly into the page without an explicit browser-compatible build or a separate browser module.
+- The isolated helper `worker/src/sell-order-input.js` is the server-side validation reference. A separate browser-safe helper now exists at repository root (`sell-checkout-input.js`), is loaded by `index.html` with a versioned URL, and is covered by Node tests that read the actual served file. It uses exact decimal-string conversion, minimum-amount checks, BSC address format checks, ME Bech32 checksum validation, and cryptographic idempotency-key generation.
 - The current `type="number"`/two-decimal shared input is not suitable as the new checkout's input contract. Build a separate text/decimal-string field so Buy MEC and the existing manual handler are not affected.
 
 ## Required frontend sequence (not yet implemented)
@@ -51,6 +51,14 @@ Scope:
 8. Show an order ID and deposit instructions only if the response explicitly contains both `verificationEnabled: true` and a non-empty `depositAddress`. Otherwise show a clear not-ready state and instruct the customer not to send MEC.
 9. After an eligible order exists, accept a Tx Hash only in the later verification stage. Do not submit it until the dedicated public verification route, Turnstile action `verify_mec`, and live verification gates are separately reviewed and deliberately enabled.
 10. Status refresh remains read-only through `GET /v1/public/orders/{MEC-UUID}/status`; preserve the existing `ORD-...` Google Sheets lookup.
+
+## Preparation progress (branch-only)
+
+- [x] Browser-safe sell checkout validation helper added at repository root and loaded by `index.html`.
+- [x] Browser helper tests target the exact root file served to customers; latest local suite result: 288 passed, 0 failed.
+- [x] Existing manual Google Sheets flow and shared Buy MEC form remain separate and unchanged by this helper.
+- [ ] Separate customer-facing order-first checkout UI and Indonesian/English messages are not implemented yet.
+- [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 
 ## Readiness checklist before customer-facing activation
 
