@@ -994,7 +994,7 @@ const worker = {
           }
         }
         const verification = await verifyMeHubTransfer({
-          restUrl: env.ME_MAINNET_REST_URL, allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST, txHash, expectedRecipient: ME_MAINNET_RECEIVE_ADDRESS,
+          restUrl: env.ME_MAINNET_REST_URL, allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST, txHash, expectedRecipient: env.ME_MAINNET_RECEIVE_ADDRESS || "",
           expectedSender: String(order.expected_me_sender_address || ""),
           expectedAmountBaseUnits: "0", expectedDenom: "umec", allowAnyPositiveAmount: true,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
@@ -1100,7 +1100,7 @@ const worker = {
           source: "ELSGLOBAL_MANUAL_REFERENCE",
           // Never reveal the live deposit destination until the matching
           // order-verification gateway is deliberately enabled and configured.
-          depositAddress: verificationEnabled ? ME_MAINNET_RECEIVE_ADDRESS : null,
+          depositAddress: verificationEnabled && env.ME_MAINNET_RECEIVE_ADDRESS === ME_MAINNET_RECEIVE_ADDRESS ? env.ME_MAINNET_RECEIVE_ADDRESS : null,
           verificationEnabled,
           order: {
             orderId: result.order.order_id,
