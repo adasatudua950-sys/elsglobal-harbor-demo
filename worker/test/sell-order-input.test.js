@@ -43,7 +43,7 @@ test("validates and normalizes all required sell-order fields without network ac
   assert.equal(Object.isFrozen(result), true);
 });
 
-test("rejects malformed BSC payout addresses", () => {
+test("enforces the backend minimum of 0.1 MEC for sell orders", () => {\n  assert.equal(validateSellMecOrderInput({ ...validInput, requestedMec: "0.1" }).requestedMecBaseUnits, "10000000");\n  assert.throws(() => validateSellMecOrderInput({ ...validInput, requestedMec: "0.09999999" }), /at least 0.1 MEC/);\n});\n\ntest("rejects malformed BSC payout addresses", () => {
   for (const payoutRecipientAddress of ["", "0x1234", "29A6463B7B5c2865568714Efa0aB394CcE49C3F4", "0x" + "g".repeat(40)]) {
     assert.throws(
       () => validateSellMecOrderInput({ ...validInput, payoutRecipientAddress }),
@@ -71,7 +71,7 @@ test("requires a safe idempotency key", () => {
 });
 
 test("requires a non-empty bounded Turnstile token", () => {
-  for (const turnstileToken of ["", " ".repeat(3), "x".repeat(4097)]) {
+  for (const turnstileToken of ["", " ".repeat(3), "x".repeat(2049)]) {
     assert.throws(
       () => validateSellMecOrderInput({ ...validInput, turnstileToken }),
       /turnstileToken/
