@@ -114,7 +114,7 @@ const I18N = {
     lblSwapNetwork: "Pilih Jaringan (Alamat Wallet)",
     walletNetActiveBadge: "AKTIF",
     walletNetOffBadge: "NONAKTIF",
-    lblSwapMecInput: "Masukkan Jumlah MEC (Minimal 0.1 MEC)",
+    lblSwapMecInput: "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)",
     lblDestAddrPrefix: "Alamat Wallet Penerima",
     lblDestAddrSuffix: "Anda",
     swapFeeCaption: "Konversi otomatis berbasis harga MEC harian",
@@ -382,7 +382,7 @@ const I18N = {
     lblSwapNetwork: "Select Network (Wallet Address)",
     walletNetActiveBadge: "ACTIVE",
     walletNetOffBadge: "DISABLED",
-    lblSwapMecInput: "Enter MEC Amount (Minimum 0.1 MEC)",
+    lblSwapMecInput: "MEC amount to sell (minimum 0.1 MEC)",
     lblDestAddrPrefix: "Recipient",
     lblDestAddrSuffix: "Wallet Address",
     swapFeeCaption: "Automatic conversion based on daily MEC price",
@@ -4560,13 +4560,13 @@ const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
 if (buyUsdtDefaultInput) {
   buyUsdtDefaultInput.min = "0.1";
   buyUsdtDefaultInput.step = "0.1";
-  buyUsdtDefaultInput.value = "1";
+  buyUsdtDefaultInput.value = "0.1";
 }
 applyLanguageUi();
 enforceActiveSwapNetwork();
 syncSavedMecRecipientAddress();
 syncSavedMecSenderAddress();
-setPaymentMethod("mepass");
+syncBuyMecPresetButtons(0.1); applyLanguageUi(); enforceActiveSwapNetwork(); syncSavedMecRecipientAddress(); syncSavedMecSenderAddress(); setPaymentMethod("mepass");
 const hasCatalogCheckout = applyUrlCatalogParams();
 if (hasCatalogCheckout) {
   document.body.dataset.appView = "services";
