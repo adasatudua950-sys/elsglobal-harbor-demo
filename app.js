@@ -3119,7 +3119,7 @@ function updateSummary() {
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
     const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
-    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd : 0;
     const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
@@ -3839,7 +3839,7 @@ async function processManualExchangeOrder() {
   const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const paymentAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
   const payAmount = isBuy
-    ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+    ? (mecUsd > 0 ? rawBuyMec * mecUsd : 0)
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
@@ -3926,9 +3926,9 @@ async function processManualExchangeOrder() {
       destinationWallet: destAddress,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%",
-      feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
+      feeRatePercent: isBuy ? "0%" : "4%",
+      feeAsset: isBuy ? "" : "MEC",
+      feeAmount: isBuy ? "0.0000" : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -3983,7 +3983,7 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%"
+      feeRatePercent: isBuy ? "0%" : "4%"
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
