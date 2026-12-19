@@ -978,7 +978,7 @@ function getMerchantAddress() {
   return LOCKED_MERCHANT_ADDRESS;
 }
 
-// Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
+// Alamat wallet dan seluruh pemrosesan transaksi menggunakan Mainnet
 function getMerchantAddressForContext() { return LOCKED_MERCHANT_ADDRESS; }
 
 function isMainnetModeGlobal() { return true; }
@@ -1724,7 +1724,7 @@ const isBaselineSeededByNet = {
 };
 
 const txHashState = {
-  network: "testnet",
+  network: "mainnet",
   raw: "",
   hex64: "",
   isSimulated: false,
@@ -3943,7 +3943,7 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      isMainnetContext: true,
       isSimulated: false,
       txHash,
       explorerUrl: "",
