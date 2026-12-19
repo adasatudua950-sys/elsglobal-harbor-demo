@@ -14,7 +14,7 @@ Scope:
 - The current shared MEC amount field is `#swapMecAmountInput`, currently `type="number"` with `step="0.01"`.
 - `processManualExchangeOrder()` handles both Sell MEC and Buy MEC and records the legacy manual flow as `ORD-...` through Google Sheets.
 - Do not route this shared handler to the new Worker endpoint. Its sequence expects a Tx Hash before recording an order; the Worker checkout sequence must create an order before the customer sends MEC.
-- `lookupOrderById()` already routes `MEC-...` status lookups to the Worker read-only status endpoint, while legacy `ORD-...` lookups remain on Google Sheets.
+- `lookupOrderById()` currently checks local order history and then the legacy Google Sheets webhook. It does not yet route `MEC-...` status lookups to the Worker; add that read-only integration as a separate frontend task while preserving legacy `ORD-...` lookups.
 
 ### Worker public sell-order creation
 - Public route: `POST /v1/public/orders`.
