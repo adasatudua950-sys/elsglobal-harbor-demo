@@ -759,7 +759,6 @@ const worker = {
         const latestPayload = await fetchLatestMeHubBlock({
           restUrl: env.ME_MAINNET_REST_URL,
           allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
-          expectedSender: env.ME_BUY_PAYOUT_TREASURY_ADDRESS,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         const latest = BigInt(latestPayload.block.header.height);
@@ -1251,6 +1250,7 @@ const worker = {
           orderId: manualBuyPayoutMatch[1], txHash: input.txHash,
           restUrl: env.ME_MAINNET_REST_URL,
           allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
+          expectedSender: env.ME_BUY_PAYOUT_TREASURY_ADDRESS,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         if (!result.confirmed) {
