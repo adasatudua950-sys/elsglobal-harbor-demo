@@ -4557,6 +4557,10 @@ setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
+window.addEventListener("online", () => fetchLiveUsdToIdr(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") fetchLiveUsdToIdr(true);
+});
 
 
 // Mobile bottom navigation helpers
