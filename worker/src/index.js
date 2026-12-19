@@ -1171,6 +1171,7 @@ const worker = {
           stablecoinSymbol: String(input.stablecoinSymbol).toUpperCase(),
           expectedBscSenderAddress: input.expectedBscSenderAddress,
           expectedMeRecipientAddress: input.expectedMeRecipientAddress,
+          expectedMePayoutSenderAddress: env.ME_BUY_PAYOUT_TREASURY_ADDRESS,
           priceCents: price.priceCents
         }, input.idempotencyKey.trim(), now);
         return json({
@@ -1250,7 +1251,6 @@ const worker = {
           orderId: manualBuyPayoutMatch[1], txHash: input.txHash,
           restUrl: env.ME_MAINNET_REST_URL,
           allowedRestHost: env.ME_MAINNET_REST_ALLOWED_HOST,
-          expectedSender: env.ME_BUY_PAYOUT_TREASURY_ADDRESS,
           fetchImpl: typeof env.ME_MAINNET_FETCH === "function" ? env.ME_MAINNET_FETCH : fetch
         });
         if (!result.confirmed) {
