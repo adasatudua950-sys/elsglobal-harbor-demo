@@ -27,6 +27,7 @@ function makeRow(overrides = {}) {
     expected_bsc_sender_address: bscSender,
     expected_bsc_recipient_address: bscTreasury.toLowerCase(),
     expected_me_recipient_address: meCustomer,
+    expected_me_payout_sender_address: meTreasury,
     status: "MENUNGGU_PEMBAYARAN",
     incoming_bsc_tx_hash: null,
     payout_me_tx_hash: null,
@@ -56,7 +57,8 @@ function fakeDb(initial = null, options = {}) {
               expected_stablecoin_base_units: values[4], requested_mec_base_units: values[5],
               locked_rate_cents: values[6], expected_bsc_sender_address: values[7],
               expected_bsc_recipient_address: values[8], expected_me_recipient_address: values[9],
-              created_at: values[10], updated_at: values[11], status: "MENUNGGU_PEMBAYARAN",
+              expected_me_payout_sender_address: values[10],
+              created_at: values[11], updated_at: values[12], status: "MENUNGGU_PEMBAYARAN",
               incoming_bsc_tx_hash: null, payout_me_tx_hash: null
             };
             return { meta: { changes: 1 } };
@@ -132,7 +134,7 @@ test("creates a Buy MEC order with a locked stablecoin quote and idempotent repl
   const input = {
     orderId: "BUY-MEC-TEST-001", requestedMecBaseUnits: "100000000",
     stablecoinSymbol: "USDT", expectedBscSenderAddress: bscSender,
-    expectedMeRecipientAddress: meCustomer, priceCents: 1007
+    expectedMeRecipientAddress: meCustomer, expectedMePayoutSenderAddress: meTreasury, priceCents: 1007
   };
   const first = await createBuyMecOrderOnce(db, input, "buy-mec-idempotency-001", "2026-12-17T14:00:00.000Z");
   assert.equal(first.created, true);
@@ -182,7 +184,7 @@ test("verifies a manually sent ME MEC payout before marking Buy MEC complete", a
   const db = fakeDb(makeRow({ status: "PEMBAYARAN_TERVERIFIKASI", incoming_bsc_tx_hash: txHash }));
   const result = await verifyAndRecordManualMecBuyPayout(db, {
     orderId: "BUY-MEC-TEST-001", txHash: meHash,
-    restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", expectedSender: meTreasury, fetchImpl: mockMePayout(),
+    restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", fetchImpl: mockMePayout(),
     confirmedAt: "2026-12-17T14:20:00.000Z"
   });
   assert.equal(result.confirmed, true);
