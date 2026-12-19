@@ -19,7 +19,8 @@ const migrationNames = [
   "0013_mec_buy_orders.sql",
   "0014_mec_bsc_buy_block_scanner.sql",
   "0015_mec_buy_block_hash_evidence.sql",
-  "0016_public_gateway_rate_limits.sql"
+  "0016_public_gateway_rate_limits.sql",
+  "0017_shared_usd_idr_rate_cache.sql"
 ];
 
 function applyMigration(db, name) {

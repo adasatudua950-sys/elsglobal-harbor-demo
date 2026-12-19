@@ -47,6 +47,7 @@ const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
 const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
+const USD_IDR_SHARED_API_URL = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev/v1/public/exchange-rate";
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
 const LANG_KEY = "elsglobal_ui_lang_v1";
@@ -3280,62 +3281,23 @@ async function fetchWithTimeout(url, timeoutMs = 4500) {
 
 async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (isFetchingUsdIdr) return;
-  const todayKey = getLocalDateKey();
-
-  if (!forceRefresh && liveUsdIdr && usdIdrDateKey === todayKey && usdIdrLastUpdatedAt && (Date.now() - usdIdrLastUpdatedAt) < CACHE_TTL_MS) {
-    updateSummary();
-    return;
-  }
-
+  // Always consult the shared Worker cache on page load; local device caches must never override it.
   isFetchingUsdIdr = true;
   const syncEl = document.getElementById("rateLastSyncText");
-  if (!liveUsdIdr && syncEl) {
-    syncEl.textContent = t("rateSyncChecking");
-  }
-
-  const providers = [
-    {
-      name: "Frankfurter",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://api.frankfurter.app/latest?from=USD&to=IDR");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "OpenER-API",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://open.er-api.com/v6/latest/USD");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "Fawaz-CDN",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
-        return d?.usd?.idr;
-      }
-    }
-  ];
-
-  let updated = false;
-  for (const p of providers) {
-    try {
-      const val = await p.fn();
-      if (setUsdIdrState(val, `${p.name} (${t("sourceLive")})`, Date.now(), true)) {
-        updated = true;
-        break;
-      }
-    } catch (err) {}
-  }
-
-  if (!updated && !liveUsdIdr) {
+  if (!liveUsdIdr && syncEl) syncEl.textContent = t("rateSyncChecking");
+  try {
+    const response = await fetchWithTimeout(USD_IDR_SHARED_API_URL, 8000);
+    const rate = Number(response?.rate), updatedAt = Number(response?.updatedAt);
+    if (!response?.ok || !Number.isFinite(rate) || !Number.isFinite(updatedAt) || updatedAt <= 0) throw new Error("shared_exchange_rate_unavailable");
+    const source = response.stale
+      ? `${response.source || "Data pusat"} (${currentLang === "en" ? "shared stale cache" : "cache pusat lama"})`
+      : `${response.source || "Data pusat"} (${currentLang === "en" ? "shared live rate" : "kurs pusat"})`;
+    if (!setUsdIdrState(rate, source, updatedAt, true)) throw new Error("shared_exchange_rate_invalid");
+  } catch (error) {
     const hadCache = loadCachedUsdIdr();
-    if (!hadCache) {
-      setUsdIdrState(FALLBACK_USD_IDR, t("sourceFallback"), Date.now(), false);
-    }
-  }
-
-  isFetchingUsdIdr = false;
+    if (!hadCache && !liveUsdIdr) setUsdIdrState(FALLBACK_USD_IDR, t("sourceFallback"), Date.now(), false);
+    if (syncEl && liveUsdIdr) syncEl.textContent = `${formatSyncStatusText(liveUsdIdr, usdIdrSourceLabel, usdIdrLastUpdatedAt)} • ${currentLang === "en" ? "sync unavailable" : "sinkronisasi terganggu"}`;
+  } finally { isFetchingUsdIdr = false; }
 }
 
 function shortenMiddle(str, startChars = 12, endChars = 8) {
@@ -4538,6 +4500,18 @@ function setLanguage(lang) {
   applyLanguageUi();
 }
 
+window.addEventListener("online", () => fetchLiveUsdToIdr(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") fetchLiveUsdToIdr(true);
+});
+window.addEventListener("storage", (event) => {
+  if (event.key === CACHE_KEY && event.newValue) {
+    try {
+      const shared = JSON.parse(event.newValue);
+      if (Number.isFinite(shared.rate) && Number.isFinite(shared.updatedAt)) setUsdIdrState(shared.rate, shared.source || t("sourceLive"), shared.updatedAt, false);
+    } catch (error) {}
+  }
+});
 window.addEventListener("resize", () => {
   const compact = window.matchMedia("(max-width: 640px)").matches;
   const titles = {

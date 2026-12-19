@@ -9,6 +9,7 @@ import { handleAdminMeBlockReviewQueue } from "./admin-me-block-review-queue.js"
 import { handleAdminOrders } from "./admin-orders.js";
 import { calculateMecFeeBaseUnits, calculateMecUsdtQuote } from "./order-logic.js";
 import { getCurrentPrice, parseUsdCents, setManualPrice } from "./price-schedule.js";
+import { getSharedUsdIdrRate } from "./shared-usd-idr-rate.js";
 import { scanMeMainnetBlocks, initializeMeBlockScanCursor } from "./me-block-scanner.js";
 import { fetchLatestMeHubBlock } from "./me-block-client.js";
 import { scanBscBuyPayments, initializeBscBuyScanCursor, fetchLatestBscMainnetBlock } from "./bsc-buy-block-scanner.js";
@@ -724,6 +725,17 @@ const worker = {
   },
   async fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname === "/v1/public/exchange-rate") {
+      const origin = request.headers.get("origin");
+      const allowed = typeof env.PUBLIC_APP_ORIGINS === "string" && env.PUBLIC_APP_ORIGINS.split(",").map((item) => item.trim()).includes(origin);
+      const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "vary": "Origin",
+        "access-control-allow-origin": allowed ? origin : "null", "access-control-allow-methods": "GET, OPTIONS", "access-control-allow-headers": "content-type" };
+      if (!allowed) return new Response(JSON.stringify({ error: "origin_not_allowed" }), { status: 403, headers });
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+      if (request.method !== "GET") return new Response(JSON.stringify({ error: "method_not_allowed" }), { status: 405, headers });
+      try { return new Response(JSON.stringify({ ok: true, ...await getSharedUsdIdrRate(env.DB) }), { status: 200, headers }); }
+      catch { return new Response(JSON.stringify({ error: "exchange_rate_unavailable" }), { status: 503, headers }); }
+    }
     if (isPublicGatewayPath(url.pathname)) return handlePublicGateway(request, env, url);
     if (url.pathname === "/v1/admin/buy-mec-scan/initialize") {
       if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
