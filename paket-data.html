@@ -27,7 +27,7 @@
         const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
-        const CACHE_KEY_EWALLET_RATE = "elsglobal_usd_idr_cache_v4";
+        const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
 
         const urlKategori = [
             {
@@ -557,67 +557,38 @@
         // Perhitungan harga MEC harian, kurs saat itu & buffer 8% (selaras dengan E-Wallet, Token PLN & Pulsa)
         let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
 
-        function muatKursDariCachePaketData() {
+        // Gunakan sumber kurs pusat yang sama dengan halaman utama ElsGlobal.
+        let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
+
+        async function sinkronKursUsdIdrPpob() {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
             try {
-                const raw = localStorage.getItem(CACHE_KEY_EWALLET_RATE);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                const rate = Number(parsed?.rate);
-                if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000) {
-                    kursUsdIdrSaatIni = Math.round(rate);
+                const res = await fetch(USD_IDR_SHARED_API_URL, {
+                    cache: "no-store",
+                    signal: controller.signal
+                });
+                if (!res.ok) throw new Error(`shared_usd_idr_http_${res.status}`);
+                const payload = await res.json();
+                const rate = Number(payload?.rate);
+                const updatedAt = Number(payload?.updatedAt);
+                if (payload?.ok !== true || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
+                    !Number.isFinite(updatedAt) || updatedAt <= 0) {
+                    throw new Error("shared_usd_idr_rate_invalid");
                 }
-            } catch (e) {}
-        }
-
-        function getHargaMecUsdSaatIni() {
-            const now = new Date();
-            const todayUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
-            const dayDiff = Math.max(0, Math.floor((todayUtcMidnight - BASE_UTC_MIDNIGHT) / (1000 * 60 * 60 * 24)));
-            return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
-        }
-
-        function hitungRincianMecProduk(hargaRupiah) {
-            const baseIdr = Math.max(0, Math.round(Number(hargaRupiah) || 0));
-            const mecUsd = getHargaMecUsdSaatIni();
-            const usdIdr = kursUsdIdrSaatIni || FALLBACK_USD_IDR;
-            const mecIdr = mecUsd * usdIdr;
-            const effectiveIdr = Math.round(baseIdr * (1 + FIXED_BUFFER_RATE));
-            const mecAmount = mecIdr > 0 ? Number((effectiveIdr / mecIdr).toFixed(4)).toString() : "0";
-
-            return {
-                baseIdr,
-                effectiveIdr,
-                mecUsd,
-                usdIdr,
-                mecIdr: Math.round(mecIdr),
-                mecAmount
-            };
-        }
-
-        async function sinkronKursPaketData() {
-            const endpoints = [
-                { url: "https://api.frankfurter.app/latest?from=USD&to=IDR", parse: d => d?.rates?.IDR },
-                { url: "https://open.er-api.com/v6/latest/USD", parse: d => d?.rates?.IDR },
-                { url: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", parse: d => d?.usd?.idr }
-            ];
-
-            for (const ep of endpoints) {
-                try {
-                    const res = await fetch(ep.url, { cache: "no-store" });
-                    if (!res.ok) continue;
-                    const data = await res.json();
-                    const rate = Number(ep.parse(data));
-                    if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000) {
-                        kursUsdIdrSaatIni = Math.round(rate);
-                        if (dataProduk != null) loopProduk(dataProduk, dataDesc);
-                        break;
-                    }
-                } catch (e) {}
+                // Respons stale dari Worker tetap sah; Worker pusat yang menentukan cache/fallback-nya.
+                kursUsdIdrSaatIni = Math.round(rate);
+            } catch (error) {
+                // Samakan fallback dengan halaman utama; jangan gunakan cache lama per perangkat.
+                kursUsdIdrSaatIni = FALLBACK_USD_IDR;
+            } finally {
+                clearTimeout(timeoutId);
+                if (dataProduk != null) loopProduk(dataProduk, dataDesc);
+                 
             }
         }
 
-        muatKursDariCachePaketData();
-        sinkronKursPaketData();
+        sinkronKursUsdIdrPpob();
 
         function toggleFilterMenu() {
             if (isFilterOpen) {
