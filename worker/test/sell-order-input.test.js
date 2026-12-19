@@ -21,9 +21,11 @@ test("converts MEC decimal strings to exact 8-decimal base units", () => {
 });
 
 test("rejects zero, negative, exponent, excess precision and malformed MEC amounts", () => {
-  for (const value of ["0", "0.00000000", "-1", "+1", "1e2", "1.000000001", "01", "1.", ""]) {
+  for (const value of ["-1", "+1", "1e2", "1.000000001", "01", "1.", ""]) {
     assert.throws(() => parseMecAmountToBaseUnits(value), { name: "TypeError" }, value);
   }
+  assert.throws(() => parseMecAmountToBaseUnits("0"), /greater than zero/);
+  assert.throws(() => parseMecAmountToBaseUnits("0.00000000"), /greater than zero/);
 });
 
 test("rejects MEC amounts outside uint256", () => {
