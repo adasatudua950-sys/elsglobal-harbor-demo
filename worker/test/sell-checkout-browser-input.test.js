@@ -172,8 +172,11 @@ test("unknown gateway errors use a safe no-deposit fallback", () => {
 
 
 const html = await readFile(new URL("../../index.html", import.meta.url), "utf8");
-const checkoutMatch = html.match(/<section id="mecOrderFirstCheckout"\\b[\\s\\S]*?<\\/section>/);
-const checkoutMarkup = checkoutMatch?.[0] ?? "";
+const checkoutStart = html.indexOf('<section id="mecOrderFirstCheckout"');
+const checkoutEnd = html.indexOf("</section>", checkoutStart);
+const checkoutMarkup = checkoutStart >= 0 && checkoutEnd >= 0
+  ? html.slice(checkoutStart, checkoutEnd + "</section>".length)
+  : "";
 
 test("new order-first checkout preview stays disabled and cannot submit transactions", () => {
   assert.notEqual(checkoutMarkup, "");
