@@ -5,6 +5,7 @@ on:
     branches:
       - feature/mainnet-onchain-integration
       - feature/mainnet-worker-port
+      - feature/mainnet-worker-backend-isolated
     paths:
       - "worker/**"
       - "app.js"
