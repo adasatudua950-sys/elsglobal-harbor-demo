@@ -26,6 +26,10 @@ function fakeDb() {
     orders, intents, cancellations, state,
     prepare(sql) {
       return {
+        async first() {
+          if (sql.includes("FROM me_testnet_block_scan_state")) return state.cursor || null;
+          throw new Error("unexpected unbound SQL first: " + sql);
+        },
         bind(...values) {
           return {
             async first() {
