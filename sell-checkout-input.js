@@ -142,7 +142,7 @@
 
     const orderId = response?.order?.orderId;
     const validOrderId = typeof orderId === "string" &&
-      /^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId);
+      /^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId);
     const validCreation = response?.created === true || response?.idempotentReplay === true;
     if (!validOrderId || !validCreation || response?.payoutEnabled !== false) {
       return Object.freeze({
