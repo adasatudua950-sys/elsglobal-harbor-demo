@@ -16,10 +16,9 @@ BEGIN
   SELECT RAISE(ABORT, 'BUY_ORDER_ME_PAYOUT_SENDER_REQUIRED');
 END;
 
-DROP TRIGGER mec_buy_orders_new_payment_requires_block_hash;
 DROP TRIGGER mec_buy_orders_status_requires_evidence;
 CREATE TRIGGER mec_buy_orders_status_requires_evidence
-BEFORE UPDATE ON mec_buy_orders
+BEFORE UPDATE OF status ON mec_buy_orders
 BEGIN
   SELECT CASE WHEN OLD.incoming_bsc_tx_hash IS NULL
     AND NEW.incoming_bsc_tx_hash IS NOT NULL
