@@ -3470,7 +3470,7 @@ async function fetchMecSellOrderStatus(orderId) {
     let data = null;
     try { data = await response.json(); } catch (e) {}
     if (!response.ok) return { ok: false, status: response.status, error: data?.error || "status_unavailable" };
-    if (!data || data.orderId !== orderId || data.payoutEnabled !== false) {
+    if (!data || String(data.orderId || "").toUpperCase() !== orderId || data.payoutEnabled !== false) {
       return { ok: false, error: "unexpected_status_response" };
     }
     return { ok: true, data };
@@ -3562,7 +3562,8 @@ function startOrderStatusPolling(orderId) {
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
   const msgEl = document.getElementById("lookupStatusMsg");
-  const orderId = (inputEl?.value || "").trim().toUpperCase();
+  const enteredOrderId = (inputEl?.value || "").trim();
+  const orderId = enteredOrderId.toUpperCase();
   if (!orderId) {
     if (msgEl) msgEl.textContent = t("lookupNeedId");
     return;
@@ -3572,7 +3573,7 @@ async function lookupOrderById() {
   // legacy ORD-... and PPOB/Buy order lookups continue through Google Sheets.
   if (orderId.startsWith("MEC-")) {
     if (msgEl) msgEl.textContent = currentLang === "en" ? "Checking MEC order status..." : "Memeriksa status order MEC...";
-    const result = await fetchMecSellOrderStatus(orderId);
+    const result = await fetchMecSellOrderStatus(enteredOrderId);
     if (!result.ok) {
       const message = result.error === "order_not_found"
         ? (currentLang === "en" ? "MEC order not found." : "Order MEC tidak ditemukan.")
