@@ -33,7 +33,7 @@ Scope:
 ### Exact amount handling
 - Customer amount must remain a string from input through conversion; do not call `Number()`, `parseFloat()`, or use floating-point multiplication to build base units.
 - Convert at most 8 fractional decimal places to base units using integer arithmetic.
-- The isolated helper `worker/src/sell-order-input.js` is the server-side validation reference. A separate browser-safe helper now exists at repository root (`sell-checkout-input.js`), is loaded by `index.html` with a versioned URL, and is covered by Node tests that read the actual served file. It uses exact decimal-string conversion, minimum-amount checks, BSC address format checks, ME Bech32 checksum validation, and cryptographic idempotency-key generation.
+- `worker/src/sell-order-input.js` is the server-side validation reference. `worker/sell-checkout-input.js` is present in this PR, but it is under the Worker directory and is not loaded by the website's `index.html`; there is no browser-root helper at `sell-checkout-input.js` in this branch.
 - The current `type="number"`/two-decimal shared input is not suitable as the new checkout's input contract. Build a separate text/decimal-string field so Buy MEC and the existing manual handler are not affected.
 
 ## Required frontend sequence (not yet implemented)
@@ -54,14 +54,14 @@ Scope:
 
 ## Preparation progress (branch-only)
 
-- [x] Browser-safe sell checkout validation helper added at repository root and loaded by `index.html`.
-- [x] Browser helper tests target the exact root file served to customers; local suite previously reported 297 passed, 0 failed before the additional UUID-variant regression test. GitHub Actions test checks completed successfully for commit `80603f7`.
-- [x] Browser helper now builds only the five documented public-order fields and validates idempotency/Turnstile input without making a network request.
-- [x] Browser helper exposes a fail-closed deposit-instruction gate: instructions are eligible only when `verificationEnabled === true` and a non-empty `depositAddress` is present; otherwise the address is withheld.
-- [x] Browser helper classifies public checkout responses with Indonesian/English safe messages, validates the MEC order ID and payout-disabled invariant, and never exposes a deposit address unless verification is explicitly ready.
-- [x] Checkout response order-ID validation uses the same RFC 4122 version/variant constraints as the read-only status lookup, with regression coverage for invalid UUID variants.
-- [x] `index.html` cache version bumped to `sell-checkout-input.js?v=3` for the updated helper.
-- [x] Existing manual Google Sheets flow and shared Buy MEC form remain separate and unchanged by this helper.
+- [x] Server-side sell checkout input validation exists in `worker/src/sell-order-input.js`.
+- [ ] Move or adapt the browser-safe validation helper into a root-level asset, load it from `index.html` with a versioned URL, and add tests against the exact served file.
+- [ ] Add the separate bilingual order-first checkout UI. The current `index.html` has no such preview; do not treat the existing shared manual exchange form as the Worker checkout.
+- [ ] Keep the existing manual Google Sheets flow and shared Buy MEC form separate and unchanged.
+- [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
+- [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
+- [ ] Add read-only `MEC-...` status lookup and polling through the Worker public status endpoint; preserve legacy `ORD-...` Google Sheets lookup.
+- [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
 - [x] Added a separate bilingual order-first checkout preview in `index.html`; all fields and the create-order button are disabled, and the notice explicitly says not to send MEC.
 - [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
