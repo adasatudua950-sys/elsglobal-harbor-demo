@@ -98,3 +98,58 @@ test("deposit instructions are eligible only for an explicitly verified response
   assert.equal(state.ready, true);
   assert.equal(state.depositAddress, "me1validdeposit");
 });
+
+test("checkout response rejects disabled gateway and gives a safe bilingual message", () => {
+  const result = input.classifyPublicSellOrderResponse(503, { error: "sell_order_creation_disabled" }, "id");
+  assert.equal(result.kind, "error");
+  assert.match(result.message, /Jangan kirim MEC/);
+  const english = input.classifyPublicSellOrderResponse(503, { error: "sell_order_creation_disabled" }, "en");
+  assert.match(english.message, /Do not send MEC/);
+});
+
+test("checkout response fails closed for malformed success payloads", () => {
+  for (const response of [
+    {},
+    { created: true, order: { orderId: "ORD-123" }, payoutEnabled: false },
+    { created: true, order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" }, payoutEnabled: true },
+    { created: true, order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" } }
+  ]) {
+    const result = input.classifyPublicSellOrderResponse(201, response, "id");
+    assert.equal(result.kind, "error");
+    assert.equal(result.depositAddress, undefined);
+  }
+});
+
+test("valid order without explicit deposit readiness never exposes a deposit address", () => {
+  const result = input.classifyPublicSellOrderResponse(201, {
+    created: true,
+    order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" },
+    verificationEnabled: false,
+    depositAddress: "me1mustnotshow",
+    payoutEnabled: false
+  }, "id");
+  assert.equal(result.kind, "deposit_blocked");
+  assert.equal(result.orderId, "MEC-12345678-1234-1234-1234-123456789abc");
+  assert.equal(result.depositAddress, null);
+  assert.match(result.message, /Jangan kirim MEC/);
+});
+
+test("idempotent replay is accepted only with a valid order ID and payout disabled", () => {
+  const result = input.classifyPublicSellOrderResponse(200, {
+    created: false,
+    idempotentReplay: true,
+    order: { orderId: "MEC-12345678-1234-1234-1234-123456789abc" },
+    verificationEnabled: true,
+    depositAddress: "me1verifiedaddress",
+    payoutEnabled: false
+  }, "en");
+  assert.equal(result.kind, "ready");
+  assert.equal(result.depositAddress, "me1verifiedaddress");
+});
+
+test("unknown gateway errors use a safe no-deposit fallback", () => {
+  const result = input.classifyPublicSellOrderResponse(503, { error: "internal_details_must_not_be_shown" }, "en");
+  assert.equal(result.error, "internal_details_must_not_be_shown");
+  assert.match(result.message, /Do not send MEC/);
+  assert.doesNotMatch(result.message, /internal_details/);
+});
