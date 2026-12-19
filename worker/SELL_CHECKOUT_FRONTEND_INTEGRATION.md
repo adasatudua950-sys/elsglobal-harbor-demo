@@ -55,7 +55,7 @@ Scope:
 ## Preparation progress (branch-only)
 
 - [x] Browser-safe sell checkout validation helper added at repository root and loaded by `index.html`.
-- [x] Browser helper tests target the exact root file served to customers; latest local suite result: 288 passed, 0 failed.
+- [x] Browser helper tests target the exact root file served to customers; latest local suite result: 292 passed, 0 failed (2026-12-20).
 - [x] Browser helper now builds only the five documented public-order fields and validates idempotency/Turnstile input without making a network request.
 - [x] Browser helper exposes a fail-closed deposit-instruction gate: instructions are eligible only when `verificationEnabled === true` and a non-empty `depositAddress` is present; otherwise the address is withheld.
 - [x] `index.html` cache version bumped to `sell-checkout-input.js?v=3` for the updated helper.
