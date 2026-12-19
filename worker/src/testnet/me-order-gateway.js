@@ -921,6 +921,17 @@ async function scanRecentMeTestnetDeposits(env) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    // The minute cron remains installed for operational readiness, but the
+    // block scanner must be explicitly enabled after an operator initializes
+    // and verifies its cursor. Missing configuration is safely disabled.
+    if (env.ME_TESTNET_BLOCK_SCAN_ENABLED !== "true") {
+      console.log(JSON.stringify({
+        event: "me_testnet_auto_scan_skipped",
+        reason: "scanner_disabled",
+        payoutBroadcast: false
+      }));
+      return;
+    }
     ctx.waitUntil(
       scanRecentMeTestnetDeposits(env)
         .then((result) => {
