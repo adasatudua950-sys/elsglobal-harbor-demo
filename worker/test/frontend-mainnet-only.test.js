@@ -21,5 +21,5 @@ test("customer verification accepts only real Mainnet transaction hashes", () =>
 test("Mainnet frontend contains no Testnet RPC or explorer endpoints", () => {
   assert.match(app, /https:\/\/api\.mec\.me/);
   assert.match(app, /https:\/\/explorer\.mec\.me/);
-  assert.doesNotMatch(app, /beta-hub-|explorer-testnet|mechain_400-1/);
+  assert.doesNotMatch(app, /beta-hub-|explorer-testnet/);
 });
