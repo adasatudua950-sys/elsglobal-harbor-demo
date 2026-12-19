@@ -23,3 +23,8 @@ test("Mainnet frontend contains no Testnet RPC or explorer endpoints", () => {
   assert.match(app, /https:\/\/explorer\.mec\.me/);
   assert.doesNotMatch(app, /beta-hub-|explorer-testnet/);
 });
+
+test("customer payment path has no legacy Testnet faucet branch", () => {
+  assert.match(app, /async function processPayment\(\) \{\s*if \(isStablecoinMode\) \{\s*await processManualExchangeOrder\(\);\s*return;\s*\}/);
+  assert.doesNotMatch(app, /TESTNET_FAUCET_ADDRESS|faucet-swap-mec-|verifyTestnetTxHashOnChain|usesTestnetFlowForContext_/);
+});
