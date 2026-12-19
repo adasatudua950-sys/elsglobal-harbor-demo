@@ -459,7 +459,7 @@ test("migration 0017 preserves proven historical Buy MEC senders and assigns tre
   const db = new DatabaseSync(":memory:");
   try {
     for (const name of migrationNames.slice(0, 16)) applyMigration(db, name);
-    const insertBuy = (orderId, key) => db.prepare(`
+    const insertBuy = (orderId, key, bscSender) => db.prepare(`
       INSERT INTO mec_buy_orders (
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
@@ -467,13 +467,13 @@ test("migration 0017 preserves proven historical Buy MEC senders and assigns tre
         expected_me_recipient_address, created_at, updated_at
       ) VALUES (?, ?, 'USDT', '0x55d398326f99059ff775485246999027b3197955',
         '1000000000000000000', '100000000', 1000,
-        '0x1111111111111111111111111111111111111111',
+        ?,
         '0x29a6463b7b5c2865568714efa0ab394cce49c3f4',
         'me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt',
         '2026-12-17T14:00:00.000Z', '2026-12-17T14:00:00.000Z')
-    `).run(orderId, key);
-    insertBuy("BUY-HISTORICAL-PAYOUT", "buy-historical-payout");
-    insertBuy("BUY-UNPAID-LEGACY", "buy-unpaid-legacy");
+    `).run(orderId, key, bscSender);
+    insertBuy("BUY-HISTORICAL-PAYOUT", "buy-historical-payout", "0x1111111111111111111111111111111111111111");
+    insertBuy("BUY-UNPAID-LEGACY", "buy-unpaid-legacy", "0x2222222222222222222222222222222222222222");
 
     db.prepare(`
       UPDATE mec_buy_orders SET
