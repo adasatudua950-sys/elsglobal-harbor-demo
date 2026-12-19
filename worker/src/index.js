@@ -184,7 +184,7 @@ async function handlePublicGateway(request, env, url) {
         FROM mec_usdt_orders o
         LEFT JOIN mec_usdt_receipt_totals r ON r.order_id = o.order_id
         WHERE o.order_id = ?
-      `).bind(sellStatusMatch[1].toLowerCase()).first();
+      `).bind("MEC-" + sellStatusMatch[1].slice(4).toLowerCase()).first();
       if (!order) return publicGetJson({ error: "order_not_found" }, 404, origin);
       const received = BigInt(String(order.total_mec_base_units || "0"));
       const required = BigInt(String(order.expected_total_mec_base_units || "0"));
@@ -222,7 +222,7 @@ async function handlePublicGateway(request, env, url) {
       limited.headers.set("x-ratelimit-limit", String(rateLimit.limit));
       return limited;
     }
-    const internalRequest = new Request(new URL("/v1/buy-orders/" + statusMatch[1].toLowerCase() + "/status", url.origin), {
+    const internalRequest = new Request(new URL("/v1/buy-orders/BUY-MEC-" + statusMatch[1].slice(8).toLowerCase() + "/status", url.origin), {
       method: "GET", headers: { authorization: "Bearer " + privateToken }
     });
     const internalResponse = await worker.fetch(internalRequest, env);
