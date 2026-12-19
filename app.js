@@ -40,9 +40,6 @@ function generateUniqueOrderId() {
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
-const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
-const LOCKED_CHAIN_ID = "mechain_400-1";
-const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -912,8 +909,7 @@ function enforceLockedInputs() {
 
   const lockedMap = {
     merchantAddress: LOCKED_MERCHANT_ADDRESS,
-    rpcUrl: LOCKED_RPC_URL,
-    chainId: LOCKED_CHAIN_ID,
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     mainnetChainId: LOCKED_MAINNET_CHAIN_ID,
     symbol: LOCKED_SYMBOL,
     bufferPercent: "6%",
@@ -933,10 +929,10 @@ function enforceLockedInputs() {
   const explorerEl = document.getElementById("explorerUrl");
   const explorerTextEl = document.getElementById("explorerUrlText");
   if (explorerEl) {
-    explorerEl.href = LOCKED_EXPLORER_URL;
+    explorerEl.href = LOCKED_MAINNET_EXPLORER_URL;
   }
   if (explorerTextEl) {
-    explorerTextEl.textContent = LOCKED_EXPLORER_URL.replace(/\/+$/, "");
+    explorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
   }
 
   const mainnetExplorerEl = document.getElementById("mainnetExplorerUrl");
@@ -2269,7 +2265,7 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
           explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          isFaucet: false,
           network: ctx.scope
         });
       }
@@ -2378,7 +2374,7 @@ async function verifyTransactionHashUnified(rawHash, _isMainnetCtx) {
       txHash: hex64,
       explorerUrl: isMainnetCtx
         ? getMainnetExplorerTxUrl(hex64)
-        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+        : getMainnetExplorerTxUrl(hex64),
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2436,9 +2432,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
-    isFaucet: Boolean(txInfo.isFaucet)
+    chainId: LOCKED_MAINNET_CHAIN_ID,
+    flowMode: "mainnet_flow",
+    isFaucet: false
   };
 
   try {
@@ -3649,7 +3645,7 @@ function showReceipt(data) {
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
-    : LOCKED_EXPLORER_URL;
+    : LOCKED_MAINNET_EXPLORER_URL;
   const explorerBtnHtml = data.flowMode !== "manual_exchange" && data.txHash && !String(data.txHash).startsWith("TESTNET_TX_")
     ? `<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer" class="btn-reset" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(t("receiptCheckExplorer"))}</a>`
     : "";
@@ -4225,7 +4221,7 @@ async function processPayment() {
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
     ? getMainnetExplorerTxUrl(normalizedTxHash)
-    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
+    : getMainnetExplorerTxUrl(normalizedTxHash);
 
   const sheetsPayload = {
     orderId,
@@ -4249,7 +4245,7 @@ async function processPayment() {
     method: methodLabel,
     network: networkScope,
     flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
-    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
