@@ -886,7 +886,9 @@ const worker = {
         database, me_mainnet_api: meMainnet, me_mainnet_rpc_api: meRpc,
         outbound_control_probe: outboundControl,
         me_transaction_query_probe: meTransactionProbe,
-        me_block_scanner: meBlockScanner, bsc_token_inspection: bscToken,
+        me_block_scanner: meBlockScanner,
+        me_block_scan_dry_run_enabled: env.ME_BLOCK_SCAN_DRY_RUN_ENABLED === "true",
+        bsc_token_inspection: bscToken,
         buy_mec_state: buyMec.database.schemaReady
           ? "schema_ready_execution_disabled" : "schema_not_ready_execution_disabled",
         buy_mec_database: buyMec.database,
