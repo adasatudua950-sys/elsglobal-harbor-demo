@@ -2713,33 +2713,6 @@ function pasteJalur2TxHash() {
   );
 }
 
-function generateTestnetDemoHash() {
-  const hexChars = "0123456789ABCDEF";
-  let hashBody = "";
-  for (let i = 0; i < 64; i++) {
-    hashBody += hexChars[Math.floor(Math.random() * hexChars.length)];
-  }
-  const demoHash = "TESTNET_TX_" + hashBody;
-  const { scope } = getActiveTxNetworkContext();
-
-  setUnifiedTxState({
-    network: scope,
-    raw: demoHash,
-    hex64: "",
-    isSimulated: true,
-    source: "sim",
-    actualMecAmount: ""
-  });
-  syncTxStateToInputs(demoHash, false);
-  renderWatcherState(true);
-
-  showElsAlert(
-    t("simHashTitle"),
-    `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
-    { type: "info", okLabel: t("modalReadyBtn") }
-  );
-}
-
 // Clipboard copy helpers
 function fallbackCopyText(text) {
   try {
@@ -3755,54 +3728,6 @@ async function sendOrderToGoogleSheets(payload) {
   }
 }
 
-async function verifyMecFaucetSwapOnTestnet(rawHash) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) {
-    return { ok: false, reason: t("missingHashTestnet") };
-  }
-
-  // Mendukung Tx Hash simulasi maupun Tx Hash 64-hex asli di Testnet
-  if (isValidSimulatedTestnetHash(clean)) {
-    return {
-      ok: true,
-      simulated: true,
-      txHash: clean.toUpperCase(),
-      sender: "",
-      recipient: TESTNET_FAUCET_ADDRESS,
-      actualMec: ""
-    };
-  }
-
-  const hex64 = extractHex64Hash(clean);
-  if (!hex64) {
-    return { ok: false, reason: t("verifyErrFormat") };
-  }
-
-  const chainRes = await querySingleTxUnified(hex64, false);
-  if (!chainRes || !chainRes.found) {
-    return { ok: false, reason: t("verifyErrNotFound") };
-  }
-  if (!chainRes.success) {
-    return { ok: false, reason: t("verifyErrChainError") };
-  }
-
-  const parsed = parseTransferFromTxPayload(
-    chainRes.tx,
-    chainRes.txResponse,
-    [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
-  );
-
-  return {
-    ok: true,
-    simulated: false,
-    txHash: hex64,
-    explorerUrl: getMainnetExplorerTxUrl(hex64),
-    sender: parsed?.sender || "",
-    recipient: parsed?.recipient || TESTNET_FAUCET_ADDRESS,
-    actualMec: parsed?.amountMec || ""
-  };
-}
-
 // Main payment confirmation & submission workflow (Mainnet only)
 async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
@@ -4244,7 +4169,7 @@ async function processPayment() {
     senderAddress: verifyRes.sender || detectedSenderAddress || "",
     method: methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    flowMode: "mainnet_flow",
     chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
@@ -4275,7 +4200,7 @@ async function processPayment() {
     senderAddress: sheetsPayload.senderAddress,
     methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    flowMode: "mainnet_flow",
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
