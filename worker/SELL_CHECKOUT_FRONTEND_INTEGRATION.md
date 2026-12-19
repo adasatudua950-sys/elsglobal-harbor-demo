@@ -56,14 +56,13 @@ Scope:
 
 - [x] Server-side sell checkout input validation exists in `worker/src/sell-order-input.js`.
 - [ ] Move or adapt the browser-safe validation helper into a root-level asset, load it from `index.html` with a versioned URL, and add tests against the exact served file.
-- [ ] Add the separate bilingual order-first checkout UI. The current `index.html` has no such preview; do not treat the existing shared manual exchange form as the Worker checkout.
+- [ ] Add the separate bilingual order-first checkout UI in the website root `index.html`. The current PR intentionally excludes `index.html` and `app.js`, so no Worker checkout UI is present in this branch; do not treat the existing shared manual exchange form as the Worker checkout.
 - [ ] Keep the existing manual Google Sheets flow and shared Buy MEC form separate and unchanged.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
 - [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
 - [ ] Add read-only `MEC-...` status lookup and polling through the Worker public status endpoint; preserve legacy `ORD-...` Google Sheets lookup.
 - [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 - [x] Audited the public sell-order gateway guard: it rejects checkout unless both `PUBLIC_SELL_ORDER_CREATION_ENABLED` and `LIVE_VERIFICATION_ENABLED` are true and `ORDER_VERIFY_TOKEN` is configured; the existing regression test asserts the disabled path stops before Turnstile and D1 access.
-- [x] Added a separate bilingual order-first checkout preview in `index.html`; all fields and the create-order button are disabled, and the notice explicitly says not to send MEC.
 - [ ] Connect the separate checkout UI to the public order API only after Turnstile, gateway readiness, and explicit activation approval.
 - [ ] Public order creation and live verification remain disabled in staging; no deposit address is available and customers must not be instructed to send MEC.
 
