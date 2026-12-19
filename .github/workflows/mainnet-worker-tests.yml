@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/mainnet-onchain-integration
+      - feature/mainnet-worker-port
     paths:
       - "worker/**"
       - "app.js"
