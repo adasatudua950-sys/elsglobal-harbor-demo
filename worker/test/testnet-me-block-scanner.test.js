@@ -366,3 +366,32 @@ test("retries delivery for legacy verified deposits without admitting legacy unp
   assert.match(db.orderQuery, /OR \(status = 'MEC_VERIFIED' AND source_tx_hash IS NOT NULL\)/);
   assert.equal(db.orderQueryArgs[0], "2026-12-16T10:09:15.000Z");
 });
+
+test("does not guess or create an ME Testnet scan cursor when none is initialized", async () => {
+  const db = new FakeD1({ orders: [openOrder()] });
+  let blockReads = 0;
+  const baseFetch = mockFetch();
+  const fetchImpl = async (url, options) => {
+    if (String(url).includes("/block?height=") || String(url).includes("/block_results?height=")) blockReads++;
+    return baseFetch(url, options);
+  };
+  let verified = 0;
+  const result = await scanMeTestnetBlocks({
+    DB: db,
+    ME_TESTNET_DEPOSIT_ADDRESS: RECEIVER,
+    ME_TESTNET_RPC_URL: "https://beta-hub-26657.explorer-testnet.me",
+    ME_TESTNET_FETCH: fetchImpl
+  }, {
+    now: () => "t1",
+    verifyDeposit: async () => { verified++; return new Response("{}", { status: 200 }); }
+  });
+
+  assert.equal(result.skipped, true);
+  assert.equal(result.reason, "cursor_not_initialized");
+  assert.equal(result.lastProcessedHeight, null);
+  assert.equal(result.processedBlocks, 0);
+  assert.equal(result.payoutBroadcast, false);
+  assert.equal(db.cursor, null);
+  assert.equal(blockReads, 0);
+  assert.equal(verified, 0);
+});
