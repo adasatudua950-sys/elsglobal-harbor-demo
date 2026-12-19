@@ -21,6 +21,7 @@ function stableInputMatches(row, input) {
   return String(row.stablecoin_symbol) === input.stablecoinSymbol &&
     String(row.expected_bsc_sender_address).toLowerCase() === input.expectedBscSenderAddress &&
     String(row.expected_me_recipient_address).toLowerCase() === input.expectedMeRecipientAddress &&
+    String(row.expected_me_payout_sender_address).toLowerCase() === input.expectedMePayoutSenderAddress &&
     String(row.requested_mec_base_units) === input.requestedMecBaseUnits;
 }
 
@@ -34,6 +35,10 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
   if (!isValidMeBech32Address(input.expectedMeRecipientAddress)) {
     throw new TypeError("expectedMeRecipientAddress must be a checksum-valid ME Hub address");
   }
+  if (!isValidMeBech32Address(input.expectedMePayoutSenderAddress)) {
+    throw new TypeError("expectedMePayoutSenderAddress must be a checksum-valid ME Hub address");
+  }
+  const expectedMePayoutSenderAddress = input.expectedMePayoutSenderAddress;
   const quote = createLockedBuyMecQuote({
     orderId: input.orderId,
     requestedMecBaseUnits: input.requestedMecBaseUnits,
@@ -60,6 +65,7 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
       stablecoinSymbol: quote.stablecoinSymbol,
       expectedBscSenderAddress,
       expectedMeRecipientAddress: quote.meRecipientAddress,
+      expectedMePayoutSenderAddress,
       requestedMecBaseUnits: quote.requestedMecBaseUnits
     })) throw new Error("BUY_ORDER_IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_INTENT");
     return { created: false, order: existing };
@@ -72,15 +78,15 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
         order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
         expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
         expected_bsc_sender_address, expected_bsc_recipient_address,
-        expected_me_recipient_address, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        expected_me_recipient_address, expected_me_payout_sender_address, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(idempotency_key) DO NOTHING
     `).bind(
       quote.orderId, idempotencyKey, quote.stablecoinSymbol,
       quote.stablecoinContractAddress, quote.expectedStablecoinBaseUnits,
       quote.requestedMecBaseUnits, quote.lockedRateCents,
       expectedBscSenderAddress, BSC_TREASURY.toLowerCase(),
-      quote.meRecipientAddress, now, now
+      quote.meRecipientAddress, expectedMePayoutSenderAddress, now, now
     ).run();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -98,6 +104,7 @@ export async function createBuyMecOrderOnce(db, input, idempotencyKey, now = new
     stablecoinSymbol: quote.stablecoinSymbol,
     expectedBscSenderAddress,
     expectedMeRecipientAddress: quote.meRecipientAddress,
+    expectedMePayoutSenderAddress,
     requestedMecBaseUnits: quote.requestedMecBaseUnits
   })) throw new Error("BUY_ORDER_IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_INTENT");
   return { created: Number(inserted?.meta?.changes ?? 0) === 1, order: row };
@@ -196,7 +203,7 @@ export async function verifyAndRecordManualMecBuyPayout(db, {
   const verification = await verifyMeHubTransfer({
     restUrl, allowedRestHost, txHash: normalizedHash,
     expectedRecipient: order.expected_me_recipient_address,
-    expectedSender,
+    expectedSender: order.expected_me_payout_sender_address,
     expectedAmountBaseUnits: order.requested_mec_base_units,
     expectedDenom: "umec",
     fetchImpl
