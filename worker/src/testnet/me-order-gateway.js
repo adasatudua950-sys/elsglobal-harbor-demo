@@ -940,7 +940,7 @@ async function initializeMeTestnetBlockCursor(request, env) {
 
   const existing = await env.DB.prepare(
     "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
-  ).bind(1).first();
+  ).first();
   if (existing) {
     return json({ error: "me_testnet_block_cursor_already_initialized",
       chainId: existing.chain_id, height: existing.last_processed_height }, 409);
@@ -982,7 +982,7 @@ async function initializeMeTestnetBlockCursor(request, env) {
   } catch {
     const raced = await env.DB.prepare(
       "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
-    ).bind(1).first();
+    ).first();
     if (raced) {
       return json({ error: "me_testnet_block_cursor_already_initialized",
         chainId: raced.chain_id, height: raced.last_processed_height }, 409);
