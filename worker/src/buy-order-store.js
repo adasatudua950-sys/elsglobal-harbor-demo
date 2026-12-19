@@ -3,7 +3,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 import { verifyBep20IncomingReceipt } from "./bsc-incoming-receipt-verifier.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 
-const BSC_TREASURY = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
+const BSC_TREASURY = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 
 function requireDb(db) {
