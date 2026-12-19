@@ -104,7 +104,7 @@ Confirm all of the following before proceeding:
 - Migrations `0001–0016` are already applied to staging.
 - `workers_dev=true` exposes only the isolated staging Worker endpoint.
 - Execution flags remain disabled: `PUBLIC_SELL_ORDER_CREATION_ENABLED=false`, `LIVE_VERIFICATION_ENABLED=false`, `BUY_MEC_ENABLED=false`, `ME_BLOCK_SCAN_ENABLED=false`, and `BSC_BUY_BLOCK_SCAN_ENABLED=false`.
-- `ME_BLOCK_SCAN_DRY_RUN_ENABLED=true` is intentionally retained for the previously validated read-only ME dry-run; `BSC_BUY_SCAN_DRY_RUN_ENABLED=false`. Do not treat a dry-run flag as live scanner activation.
+- The reviewed staging TOML sets `ME_BLOCK_SCAN_DRY_RUN_ENABLED=false` and `BSC_BUY_SCAN_DRY_RUN_ENABLED=false`. Keep both false until the deployed runtime value has been read through authenticated diagnostics and any proposed dry-run is separately reviewed. Do not invoke a dry-run merely because an earlier deployment note recorded the ME dry-run flag as true.
 - The Cron remains daily only: `0 0 * * *`.
 
 Do not run this procedure until the operator has separately approved staging Worker deployment.
