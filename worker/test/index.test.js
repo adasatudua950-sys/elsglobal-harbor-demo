@@ -1315,7 +1315,7 @@ test("public Buy MEC BSC verification gateway uses verify_buy_bsc action and sta
 
 test("public Buy MEC status endpoint exposes only payment status and requires the configured site origin", async () => {
   const orderId = "BUY-MEC-12345678-1234-1234-1234-123456789012";
-  const storedOrderId = orderId.toLowerCase();
+  const storedOrderId = "BUY-MEC-" + orderId.slice(8).toLowerCase();
   const verifyToken = "V".repeat(40);
   let queriedId = null;
   const DB = {
@@ -1573,7 +1573,7 @@ test("private diagnostics reports installed ME scanner schema while scanner rema
 
 test("public Sell MEC status endpoint returns bounded cumulative status and rejects foreign origins", async () => {
   const orderId = "MEC-12345678-1234-1234-1234-123456789012";
-  const storedOrderId = orderId.toLowerCase();
+  const storedOrderId = "MEC-" + orderId.slice(4).toLowerCase();
   const calls = [];
   const DB = {
     prepare(sql) {
