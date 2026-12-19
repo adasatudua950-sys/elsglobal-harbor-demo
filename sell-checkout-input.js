@@ -72,9 +72,43 @@
     return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  function buildPublicSellOrderPayload(fields, idempotencyKey, turnstileToken) {
+    const validated = validateSellCheckoutFields(fields);
+    const key = String(idempotencyKey ?? "").trim();
+    if (!/^[A-Za-z0-9_-]{12,128}$/.test(key)) {
+      throw new TypeError("idempotencyKey must contain 12 to 128 safe identifier characters");
+    }
+    const token = String(turnstileToken ?? "").trim();
+    if (token.length < 10 || token.length > 2048) {
+      throw new TypeError("turnstileToken must contain 10 to 2048 characters");
+    }
+    return Object.freeze({
+      idempotencyKey: key,
+      requestedMecBaseUnits: validated.requestedMecBaseUnits,
+      payoutRecipientAddress: validated.payoutRecipientAddress,
+      expectedMeSenderAddress: validated.expectedMeSenderAddress,
+      turnstileToken: token
+    });
+  }
+
+  function getDepositInstructionState(response) {
+    const ready = Boolean(
+      response &&
+      response.verificationEnabled === true &&
+      typeof response.depositAddress === "string" &&
+      response.depositAddress.trim().length > 0
+    );
+    return Object.freeze({
+      ready,
+      depositAddress: ready ? response.depositAddress.trim() : null
+    });
+  }
+
   root.ElsGlobalSellCheckoutInput = Object.freeze({
     parseMecAmountToBaseUnits,
     validateSellCheckoutFields,
-    createIdempotencyKey
+    createIdempotencyKey,
+    buildPublicSellOrderPayload,
+    getDepositInstructionState
   });
 })(typeof window !== "undefined" ? window : globalThis);
