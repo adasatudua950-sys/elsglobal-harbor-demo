@@ -92,6 +92,8 @@ The Worker pins the accepted Binance-Peg BSC token contract, fixed BSC treasury,
 
 This endpoint is restricted to the configured public origin and returns the order status, verified payment TxHash, and confirmation count. It does not reveal private credentials or permit order changes.
 
+The public status wrapper also requires the server-side `ORDER_VERIFY_TOKEN` secret to be installed on the Worker (minimum 32 characters). The Worker uses it internally to read the private order-status route; **the browser must never send or receive this token**. If the secret is missing, the public status request returns `public_gateway_not_configured` (HTTP 503). This requirement does not enable Buy MEC order creation, payment verification, or MEC delivery.
+
 ### Verify BSC payment
 
 `POST /v1/public/buy-orders/{orderId}/verify-bsc`
