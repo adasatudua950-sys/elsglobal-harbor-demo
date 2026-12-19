@@ -1569,3 +1569,68 @@ test("private diagnostics reports installed ME scanner schema while scanner rema
   assert.equal(body.me_block_scanner.ready, false);
   assert.equal(body.me_block_scanner.reason, "disabled");
 });
+
+test("public Sell MEC status endpoint returns bounded cumulative status and rejects foreign origins", async () => {
+  const orderId = "MEC-12345678-1234-1234-1234-123456789012";
+  const calls = [];
+  const DB = {
+    prepare(sql) {
+      if (sql.includes("INSERT INTO public_rate_limits")) {
+        return { bind(...args) {
+          calls.push({ kind: "rate", args });
+          return { first: async () => ({ request_count: 1 }) };
+        } };
+      }
+      assert.match(sql, /SELECT o\.order_id, o\.status, o\.requested_mec_base_units/);
+      return { bind(id) {
+        calls.push({ kind: "order", id });
+        return { first: async () => ({
+          order_id: orderId,
+          status: "JUMLAH_KURANG",
+          requested_mec_base_units: "100000000",
+          expected_total_mec_base_units: "104000000",
+          total_mec_base_units: "40000000",
+          expected_me_sender_address: "must-not-be-exposed",
+          payout_recipient_address: "must-not-be-exposed"
+        }) };
+      } };
+    }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/v1/public/orders/" + orderId + "/status", {
+    method: "GET",
+    headers: {
+      origin: "https://elsglobal.my.id",
+      "cf-connecting-ip": "203.0.113.10"
+    }
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+    DB
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://elsglobal.my.id");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(calls.filter(call => call.kind === "rate").length, 1);
+  assert.deepEqual(calls.find(call => call.kind === "order"), { kind: "order", id: orderId });
+  assert.deepEqual(await response.json(), {
+    orderId,
+    status: "JUMLAH_KURANG",
+    requestedMecBaseUnits: "100000000",
+    expectedTotalMecBaseUnits: "104000000",
+    receivedMecBaseUnits: "40000000",
+    remainingMecBaseUnits: "64000000",
+    payoutEnabled: false
+  });
+
+  let foreignOriginDbTouched = false;
+  const denied = await worker.fetch(new Request("https://worker.example/v1/public/orders/" + orderId + "/status", {
+    method: "GET",
+    headers: { origin: "https://attacker.example", "cf-connecting-ip": "203.0.113.11" }
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    PUBLIC_RATE_LIMIT_HASH_SECRET: "R".repeat(32),
+    DB: { prepare() { foreignOriginDbTouched = true; throw new Error("must reject before D1"); } }
+  });
+  assert.equal(denied.status, 403);
+  assert.equal(foreignOriginDbTouched, false);
+});
