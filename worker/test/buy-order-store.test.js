@@ -182,7 +182,7 @@ test("verifies a manually sent ME MEC payout before marking Buy MEC complete", a
   const db = fakeDb(makeRow({ status: "PEMBAYARAN_TERVERIFIKASI", incoming_bsc_tx_hash: txHash }));
   const result = await verifyAndRecordManualMecBuyPayout(db, {
     orderId: "BUY-MEC-TEST-001", txHash: meHash,
-    restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", fetchImpl: mockMePayout(),
+    restUrl: "https://mainnet-rest.example.org", allowedRestHost: "mainnet-rest.example.org", expectedSender: meTreasury, fetchImpl: mockMePayout(),
     confirmedAt: "2026-12-17T14:20:00.000Z"
   });
   assert.equal(result.confirmed, true);
@@ -200,6 +200,7 @@ test("classifies an ME MEC payout TxHash already assigned to another order as a 
       orderId: "BUY-MEC-TEST-001", txHash: meHash,
       restUrl: "https://mainnet-rest.example.org",
       allowedRestHost: "mainnet-rest.example.org",
+      expectedSender: meTreasury,
       fetchImpl: mockMePayout()
     }),
     /BUY_MEC_PAYOUT_TX_HASH_ALREADY_USED/
