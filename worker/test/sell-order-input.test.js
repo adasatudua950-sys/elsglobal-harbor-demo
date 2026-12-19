@@ -20,6 +20,12 @@ test("converts MEC decimal strings to exact 8-decimal base units", () => {
   assert.equal(parseMecAmountToBaseUnits("12.34005678"), "1234005678");
 });
 
+test("requires the MEC amount to remain a decimal string (no prior floating-point conversion)", () => {
+  for (const value of [1, 0.1, 1.04, 1.00000001]) {
+    assert.throws(() => parseMecAmountToBaseUnits(value), /decimal string/);
+  }
+});
+
 test("rejects zero, negative, exponent, excess precision and malformed MEC amounts", () => {
   for (const value of ["-1", "+1", "1e2", "1.000000001", "01", "1.", ""]) {
     assert.throws(() => parseMecAmountToBaseUnits(value), { name: "TypeError" }, value);
