@@ -453,3 +453,57 @@ test("migration 0016 stores only hashed public client keys and enforces bounded 
     db.close();
   }
 });
+
+
+test("migration 0017 preserves proven historical Buy MEC senders and assigns treasury only to unpaid legacy orders", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const name of migrationNames.slice(0, 16)) applyMigration(db, name);
+    const insertBuy = (orderId, key) => db.prepare(`
+      INSERT INTO mec_buy_orders (
+        order_id, idempotency_key, stablecoin_symbol, stablecoin_contract_address,
+        expected_stablecoin_base_units, requested_mec_base_units, locked_rate_cents,
+        expected_bsc_sender_address, expected_bsc_recipient_address,
+        expected_me_recipient_address, created_at, updated_at
+      ) VALUES (?, ?, 'USDT', '0x55d398326f99059ff775485246999027b3197955',
+        '1000000000000000000', '100000000', 1000,
+        '0x1111111111111111111111111111111111111111',
+        '0x29a6463b7b5c2865568714efa0ab394cce49c3f4',
+        'me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt',
+        '2026-12-17T14:00:00.000Z', '2026-12-17T14:00:00.000Z')
+    `).run(orderId, key);
+    insertBuy("BUY-HISTORICAL-PAYOUT", "buy-historical-payout");
+    insertBuy("BUY-UNPAID-LEGACY", "buy-unpaid-legacy");
+
+    db.prepare(`
+      UPDATE mec_buy_orders SET
+        payout_me_tx_hash = ?, payout_me_sender = ?,
+        payout_me_recipient = ?, payout_me_amount_base_units = ?,
+        payout_me_height = ?, status = 'PAYOUT_MEC_DIPROSES'
+      WHERE order_id = ?
+    `).run(
+      "A".repeat(64),
+      "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
+      "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      "100000000", "501", "BUY-HISTORICAL-PAYOUT"
+    );
+
+    applyMigration(db, migrationNames[16]);
+    const historical = db.prepare(
+      "SELECT expected_me_payout_sender_address FROM mec_buy_orders WHERE order_id = ?"
+    ).get("BUY-HISTORICAL-PAYOUT");
+    const unpaid = db.prepare(
+      "SELECT expected_me_payout_sender_address FROM mec_buy_orders WHERE order_id = ?"
+    ).get("BUY-UNPAID-LEGACY");
+    assert.equal(
+      historical.expected_me_payout_sender_address,
+      "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc"
+    );
+    assert.equal(
+      unpaid.expected_me_payout_sender_address,
+      "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y"
+    );
+  } finally {
+    db.close();
+  }
+});
