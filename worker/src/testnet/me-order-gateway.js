@@ -623,15 +623,9 @@ async function verifyOrderDeposit(request, env, orderId, trustedBlockEvidence = 
   } catch (error) {
     const code = String(error?.message || "me_testnet_verification_failed");
     const status = code === "me_testnet_transaction_not_found" || code === "me_testnet_transaction_not_finalized" ? 409 : 422;
-    const diagnostic = error?.endpoint === "rest_tx" || error?.endpoint === "rpc_tx" || error?.endpoint === "rpc_status"
-      ? {
-          endpoint: error.endpoint,
-          httpStatus: Number.isInteger(error.httpStatus) ? error.httpStatus : null,
-          responseHeaders: error.responseHeaders && typeof error.responseHeaders === "object" ? error.responseHeaders : {},
-          responseBody: typeof error.responseBody === "string" ? error.responseBody.slice(0, 600) : ""
-        }
-      : undefined;
-    return json({ orderId, status: "AWAITING_MEC", error: code, ...(diagnostic ? { diagnostic } : {}) }, status);
+    // Keep upstream endpoint details out of order verification responses.
+    // Admin-only /diagnose-https remains the dedicated diagnostic surface.
+    return json({ orderId, status: "AWAITING_MEC", error: code }, status);
   }
 
   const now = new Date().toISOString();
@@ -919,6 +913,89 @@ async function readGithubVerificationInput(request, env, orderId) {
 }
 
 
+async function initializeMeTestnetBlockCursor(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!env.DB || typeof env.DB.prepare !== "function") {
+    return json({ error: "testnet_database_not_configured" }, 503);
+  }
+  let input;
+  try { input = await readJson(request, 2048); }
+  catch { return json({ error: "invalid_json" }, 400); }
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).some(key => !["chainId", "height", "confirmation"].includes(key)) ||
+      input.chainId !== CHAIN_ID ||
+      input.confirmation !== "INITIALIZE_ME_TESTNET_CURSOR" ||
+      typeof input.height !== "string" || !/^[1-9][0-9]*$/.test(input.height)) {
+    return json({ error: "cursor_initialization_input_invalid" }, 400);
+  }
+  let height;
+  try {
+    height = BigInt(input.height);
+    if (height > 9_223_372_036_854_775_807n) {
+      return json({ error: "cursor_height_too_large" }, 400);
+    }
+  } catch {
+    return json({ error: "cursor_height_invalid" }, 400);
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
+  ).first();
+  if (existing) {
+    return json({ error: "me_testnet_block_cursor_already_initialized",
+      chainId: existing.chain_id, height: existing.last_processed_height }, 409);
+  }
+
+  const fetchImpl = typeof env.ME_TESTNET_FETCH === "function" ? env.ME_TESTNET_FETCH : fetch;
+  const rpcUrl = String(env.ME_TESTNET_RPC_URL || "https://beta-hub-26657.explorer-testnet.me").replace(/\/$/, "");
+  let statusResponse;
+  let statusData;
+  try {
+    statusResponse = await fetchImpl(rpcUrl + "/status", {
+      method: "GET", headers: { accept: "application/json" }, redirect: "manual",
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!statusResponse?.ok) {
+      return json({ error: "me_testnet_rpc_status_unavailable" }, 502);
+    }
+    statusData = await statusResponse.json();
+  } catch {
+    return json({ error: "me_testnet_rpc_status_unavailable" }, 502);
+  }
+  if (statusData?.result?.node_info?.network !== CHAIN_ID) {
+    return json({ error: "me_testnet_rpc_chain_id_mismatch" }, 502);
+  }
+  const latestText = String(statusData?.result?.sync_info?.latest_block_height || "");
+  if (!/^[1-9][0-9]*$/.test(latestText)) {
+    return json({ error: "me_testnet_rpc_latest_height_invalid" }, 502);
+  }
+  const latest = BigInt(latestText);
+  if (height > latest) {
+    return json({ error: "cursor_height_exceeds_latest_block",
+      latestHeight: latest.toString() }, 422);
+  }
+
+  try {
+    await env.DB.prepare(
+      "INSERT INTO me_testnet_block_scan_state (singleton_id, chain_id, last_processed_height, updated_at) VALUES (1, ?, ?, ?)"
+    ).bind(CHAIN_ID, height.toString(), new Date().toISOString()).run();
+  } catch {
+    const raced = await env.DB.prepare(
+      "SELECT chain_id, last_processed_height FROM me_testnet_block_scan_state WHERE singleton_id = 1"
+    ).first();
+    if (raced) {
+      return json({ error: "me_testnet_block_cursor_already_initialized",
+        chainId: raced.chain_id, height: raced.last_processed_height }, 409);
+    }
+    return json({ error: "me_testnet_block_cursor_initialization_failed" }, 503);
+  }
+  return json({
+    ok: true, initialized: true, chainId: CHAIN_ID,
+    lastProcessedHeight: height.toString(), latestHeight: latest.toString(),
+    scannerEnabled: false, payoutBroadcast: false
+  }, 201);
+}
+
 async function scanRecentMeTestnetDeposits(env) {
   return scanMeTestnetBlocks(env, {
     verifyDeposit: (request, orderId, blockEvidence) => verifyOrderDeposit(request, env, orderId, blockEvidence)
@@ -927,6 +1004,17 @@ async function scanRecentMeTestnetDeposits(env) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    // The minute cron remains installed for operational readiness, but the
+    // block scanner must be explicitly enabled after an operator initializes
+    // and verifies its cursor. Missing configuration is safely disabled.
+    if (env.ME_TESTNET_BLOCK_SCAN_ENABLED !== "true") {
+      console.log(JSON.stringify({
+        event: "me_testnet_auto_scan_skipped",
+        reason: "scanner_disabled",
+        payoutBroadcast: false
+      }));
+      return;
+    }
     ctx.waitUntil(
       scanRecentMeTestnetDeposits(env)
         .then((result) => {
@@ -987,6 +1075,7 @@ export default {
     }
     if (!url.pathname.startsWith("/admin/me-testnet/")) return json({ error: "not_found" }, 404);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+    if (url.pathname === "/admin/me-testnet/block-scan-cursor") return initializeMeTestnetBlockCursor(request, env);
     if (url.pathname === "/admin/me-testnet/diagnose-rest") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       try {

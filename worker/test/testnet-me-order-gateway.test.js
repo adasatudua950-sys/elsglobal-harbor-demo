@@ -26,6 +26,10 @@ function fakeDb() {
     orders, intents, cancellations, state,
     prepare(sql) {
       return {
+        async first() {
+          if (sql.includes("FROM me_testnet_block_scan_state")) return state.cursor || null;
+          throw new Error("unexpected unbound SQL first: " + sql);
+        },
         bind(...values) {
           return {
             async first() {
@@ -33,6 +37,9 @@ function fakeDb() {
                 return [...orders.values()].find(row => row.expected_sender.toLowerCase() === values[0].toLowerCase() &&
                   ["AWAITING_MEC", "MEC_VERIFIED", "PAYOUT_QUEUED", "REVIEW"].includes(row.status) &&
                   !cancellations.has(row.order_id)) || null;
+              }
+              if (sql.includes("FROM me_testnet_block_scan_state")) {
+                return state.cursor || null;
               }
               if (sql.includes("FROM me_testnet_order_cancellations")) {
                 return cancellations.has(values[0]) ? { cancelled_at: cancellations.get(values[0]) } : null;
@@ -47,6 +54,12 @@ function fakeDb() {
               throw new Error("unexpected SQL first: " + sql);
             },
             async run() {
+              if (sql.includes("INSERT INTO me_testnet_block_scan_state")) {
+                if (state.cursor) throw new Error("UNIQUE constraint failed");
+                const [chainId, height, updatedAt] = values;
+                state.cursor = { chain_id: chainId, last_processed_height: height, updated_at: updatedAt };
+                return { meta: { changes: 1 } };
+              }
               if (sql.includes("INSERT INTO me_testnet_order_cancellations")) {
                 const [cancelledAt, orderId] = values;
                 const row = orders.get(orderId);
@@ -865,5 +878,144 @@ test("rejects numeric JSON encodings for MEC and USDT base-unit order amounts", 
     const result = await response.json();
     assert.equal(result.error, index === 0 ? "expected_mec_amount_invalid" : "locked_usdt_amount_invalid");
     assert.equal(db.orders.size, 0);
+  }
+});
+
+
+test("redacts upstream HTTP 403 details from order verification responses", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    ME_TESTNET_FETCH: async (url) => {
+      if (url.endsWith("/status")) {
+        return new Response(JSON.stringify({
+          result: {
+            node_info: { network: ME_TESTNET_CHAIN_ID },
+            sync_info: { latest_block_height: "102" }
+          }
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return new Response("private upstream diagnostic body", {
+        status: 403,
+        headers: {
+          "content-type": "text/plain",
+          "x-private-upstream-marker": "do-not-expose"
+        }
+      });
+    }
+  });
+
+  const created = await gateway.fetch(
+    request("/admin/me-testnet/orders", orderInput), runtime
+  );
+  assert.equal(created.status, 201);
+
+  const response = await gateway.fetch(
+    request("/admin/me-testnet/orders/ME-ORDER-0001/verify", { txHash }), runtime
+  );
+  const bodyText = await response.text();
+  const result = JSON.parse(bodyText);
+  assert.equal(response.status, 422);
+  assert.equal(result.error, "me_testnet_endpoint_rejected_request");
+  assert.equal(Object.hasOwn(result, "diagnostic"), false);
+  assert.equal(bodyText.includes("private upstream diagnostic body"), false);
+  assert.equal(bodyText.includes("do-not-expose"), false);
+  assert.equal(db.orders.get(orderInput.orderId).status, "AWAITING_MEC");
+});
+
+test("initializes the ME Testnet scan cursor only with an explicit authenticated operator height", async () => {
+  const db = fakeDb();
+  let statusReads = 0;
+  const runtime = env(db, {
+    ME_TESTNET_FETCH: async (url) => {
+      statusReads += 1;
+      assert.equal(url, "https://beta-hub-26657.explorer-testnet.me/status");
+      return new Response(JSON.stringify({ result: {
+        node_info: { network: ME_TESTNET_CHAIN_ID },
+        sync_info: { latest_block_height: "900" }
+      } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+  });
+  const path = "/admin/me-testnet/block-scan-cursor";
+  const unauthenticated = await gateway.fetch(request(path, {
+    chainId: ME_TESTNET_CHAIN_ID, height: "800",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }, null), runtime);
+  assert.equal(unauthenticated.status, 401);
+  assert.equal(db.state.cursor, undefined);
+  assert.equal(statusReads, 0);
+
+  const invalid = await gateway.fetch(request(path, {
+    chainId: ME_TESTNET_CHAIN_ID, height: "0800",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }), runtime);
+  assert.equal(invalid.status, 400);
+  assert.equal(db.state.cursor, undefined);
+
+  const future = await gateway.fetch(request(path, {
+    chainId: ME_TESTNET_CHAIN_ID, height: "901",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }), runtime);
+  assert.equal(future.status, 422);
+  assert.equal((await future.json()).latestHeight, "900");
+  assert.equal(db.state.cursor, undefined);
+
+  const initialized = await gateway.fetch(request(path, {
+    chainId: ME_TESTNET_CHAIN_ID, height: "800",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }), runtime);
+  const result = await initialized.json();
+  assert.equal(initialized.status, 201);
+  assert.equal(result.initialized, true);
+  assert.equal(result.lastProcessedHeight, "800");
+  assert.equal(result.scannerEnabled, false);
+  assert.equal(result.payoutBroadcast, false);
+  assert.deepEqual(db.state.cursor && {
+    chain_id: db.state.cursor.chain_id,
+    last_processed_height: db.state.cursor.last_processed_height
+  }, { chain_id: ME_TESTNET_CHAIN_ID, last_processed_height: "800" });
+
+  const conflict = await gateway.fetch(request(path, {
+    chainId: ME_TESTNET_CHAIN_ID, height: "850",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }), runtime);
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).height, "800");
+  assert.equal(db.state.cursor.last_processed_height, "800");
+});
+
+test("rejects cursor initialization when the RPC reports a different ME chain", async () => {
+  const db = fakeDb();
+  const runtime = env(db, {
+    ME_TESTNET_FETCH: async () => new Response(JSON.stringify({ result: {
+      node_info: { network: "wrong-chain" },
+      sync_info: { latest_block_height: "900" }
+    } }), { status: 200, headers: { "content-type": "application/json" } })
+  });
+  const response = await gateway.fetch(request("/admin/me-testnet/block-scan-cursor", {
+    chainId: ME_TESTNET_CHAIN_ID, height: "800",
+    confirmation: "INITIALIZE_ME_TESTNET_CURSOR"
+  }), runtime);
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, "me_testnet_rpc_chain_id_mismatch");
+  assert.equal(db.state.cursor, undefined);
+});
+
+test("keeps the scheduled ME Testnet scanner disabled unless explicitly enabled", async () => {
+  for (const setting of [undefined, "false"]) {
+    let scheduledTasks = 0;
+    let dbReads = 0;
+    const db = {
+      prepare() {
+        dbReads++;
+        throw new Error("scanner must not access D1 while disabled");
+      }
+    };
+    await gateway.scheduled(
+      { cron: "* * * * *" },
+      { DB: db, ME_TESTNET_BLOCK_SCAN_ENABLED: setting },
+      { waitUntil() { scheduledTasks++; } }
+    );
+    assert.equal(scheduledTasks, 0);
+    assert.equal(dbReads, 0);
   }
 });

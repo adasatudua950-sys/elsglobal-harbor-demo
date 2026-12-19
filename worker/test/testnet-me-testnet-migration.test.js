@@ -14,6 +14,19 @@ const orderCancellations = readFileSync(new URL("../testnet-migrations/0008_me_t
 const payoutConfirmation = readFileSync(new URL("../testnet-migrations/0009_bsc_payout_confirmation_sync.sql", import.meta.url), "utf8");
 const blockScanState = readFileSync(new URL("../testnet-migrations/0010_me_testnet_block_scan_state.sql", import.meta.url), "utf8");
 
+function databaseBeforePayoutConfirmation() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(payout);
+  db.exec(review);
+  db.exec(meTestnet);
+  db.exec(meTestnetQueuedLock);
+  db.exec(reviewQuarantine);
+  db.exec(publicQuote);
+  db.exec(githubCallback);
+  db.exec(orderCancellations);
+  return db;
+}
+
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec(payout);
@@ -263,6 +276,42 @@ test("ME Testnet cancellation cannot release a sender after source evidence or p
   } finally { db.close(); }
 });
 
+
+test("migration 0009 preserves pre-existing queued ME orders and payout intents during table rebuild", () => {
+  const db = databaseBeforePayoutConfirmation();
+  try {
+    insertOrder(db);
+    const sourceHash = "D".repeat(64);
+    db.prepare(`
+      UPDATE me_testnet_orders
+      SET status = 'PAYOUT_QUEUED', source_tx_hash = ?, verified_mec_base_units = ?,
+          source_height = ?, payout_intent_status = 'QUEUED'
+      WHERE order_id = ?
+    `).run(sourceHash, order.mec, "5857461", order.orderId);
+    insertIntent(db, sourceHash);
+
+    const beforeOrder = db.prepare(
+      "SELECT order_id, status, source_tx_hash, source_height, payout_recipient, locked_usdt_base_units FROM me_testnet_orders WHERE order_id = ?"
+    ).get(order.orderId);
+    const beforeIntent = db.prepare(
+      "SELECT order_id, source_tx_hash, source_network_id, source_sender, source_deposit_address, source_amount_base_units, recipient, amount_base_units, status, created_at, updated_at FROM me_testnet_payout_intents WHERE order_id = ?"
+    ).get(order.orderId);
+
+    db.exec(payoutConfirmation);
+
+    const afterOrder = db.prepare(
+      "SELECT order_id, status, source_tx_hash, source_height, payout_recipient, locked_usdt_base_units FROM me_testnet_orders WHERE order_id = ?"
+    ).get(order.orderId);
+    const afterIntent = db.prepare(
+      "SELECT order_id, source_tx_hash, source_network_id, source_sender, source_deposit_address, source_amount_base_units, recipient, amount_base_units, status, created_at, updated_at FROM me_testnet_payout_intents WHERE order_id = ?"
+    ).get(order.orderId);
+
+    assert.deepEqual(afterOrder, beforeOrder);
+    assert.deepEqual(afterIntent, beforeIntent);
+    assert.equal(db.prepare("SELECT payout_request_id FROM me_testnet_orders WHERE order_id = ?").get(order.orderId).payout_request_id, null);
+    assert.equal(db.prepare("SELECT payout_request_id, bsc_tx_hash, confirmed_at FROM me_testnet_payout_intents WHERE order_id = ?").get(order.orderId).payout_request_id, null);
+  } finally { db.close(); }
+});
 
 test("BSC payout confirmation migration preserves ME order history and permits confirmed intent evidence", () => {
   const db = database();

@@ -110,10 +110,11 @@ test("Testnet payout code checks chain ID, confirms Transfer evidence, and block
   assert.match(source, /isKnownTransaction\(error\)/);
   assert.match(source, /async function rebroadcastSavedPayout\(env, provider, id\)/);
   assert.ok(source.includes("async function createPayout(request, env, provider, { singleOrderOnly = false } = {}) {"));
-  assert.ok(source.includes('if (!singleOrderOnly && env.TESTNET_PAYOUT_ENABLED !== "true")'));
+  assert.ok(source.includes('if (env.TESTNET_PAYOUT_ENABLED !== "true") return json({ error: "testnet_payout_disabled" }, 403);'));
   const singleOrderStart = source.indexOf("async function executeSingleOrderPayout");
   const singleOrderEnd = source.indexOf("async function readOnlyPayoutPreflight", singleOrderStart);
   const singleOrderSource = source.slice(singleOrderStart, singleOrderEnd);
+  assert.match(singleOrderSource, /if \(env\.TESTNET_PAYOUT_ENABLED !== "true"\) return json\(\{ error: "testnet_payout_disabled" \}, 403\)/);
   assert.match(singleOrderSource, /TESTNET_AUTO_PAYOUT_ENABLED === "true"/);
   assert.match(singleOrderSource, /TESTNET_SINGLE_ORDER_PAYOUT_ID/);
   assert.match(singleOrderSource, /single_order_payout_integrity_check_failed/);
