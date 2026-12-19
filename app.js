@@ -3,6 +3,21 @@ const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeq
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
+// Read-only customer status endpoint for Worker-issued MEC sell order IDs.
+const MEC_SELL_STATUS_API_BASE = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
+function isWorkerSellOrderId(orderId) {
+  return /^MEC-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(orderId || "").trim());
+}
+function formatMecBaseUnits(baseUnits) {
+  try {
+    const value = BigInt(String(baseUnits || "0"));
+    const whole = value / 100000000n;
+    const fraction = (value % 100000000n).toString().padStart(8, "0").replace(/0+$/, "");
+    return fraction ? `${whole}.${fraction}` : whole.toString();
+  } catch (e) {
+    return "0";
+  }
+}
 const GOOGLE_SHEETS_WEBHOOK_URL = (function() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -24,10 +39,6 @@ function generateUniqueOrderId() {
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
-const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
-const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
-const LOCKED_CHAIN_ID = "mechain_400-1";
-const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -114,7 +125,7 @@ const I18N = {
     lblSwapNetwork: "Pilih Jaringan (Alamat Wallet)",
     walletNetActiveBadge: "AKTIF",
     walletNetOffBadge: "NONAKTIF",
-    lblSwapMecInput: "Masukkan Jumlah MEC (Minimal 0.1 MEC)",
+    lblSwapMecInput: "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)",
     lblDestAddrPrefix: "Alamat Wallet Penerima",
     lblDestAddrSuffix: "Anda",
     swapFeeCaption: "Konversi otomatis berbasis harga MEC harian",
@@ -160,7 +171,7 @@ const I18N = {
     utilityNote: "✓ Harga mengikuti pembaruan harian 00:00 UTC & real-time pasar serta pergerakan kurs yang berlaku.",
     paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
-    tabWeb3: "Web3 / Testnet",
+    tabWeb3: "Web3 / Mainnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Kirim tepat",
     qrSendSuffix: "ke alamat merchant ElsGlobal — scan QR atau salin alamat.",
@@ -382,7 +393,7 @@ const I18N = {
     lblSwapNetwork: "Select Network (Wallet Address)",
     walletNetActiveBadge: "ACTIVE",
     walletNetOffBadge: "DISABLED",
-    lblSwapMecInput: "Enter MEC Amount (Minimum 0.1 MEC)",
+    lblSwapMecInput: "MEC amount to sell (minimum 0.1 MEC)",
     lblDestAddrPrefix: "Recipient",
     lblDestAddrSuffix: "Wallet Address",
     swapFeeCaption: "Automatic conversion based on daily MEC price",
@@ -428,7 +439,7 @@ const I18N = {
     utilityNote: "✓ Pricing follows daily 00:00 UTC updates, live market rates, and prevailing exchange rate movements.",
     paymentMethodLabel: "MEC Redemption Method (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
-    tabWeb3: "Web3 / Testnet",
+    tabWeb3: "Web3 / Mainnet",
     qrTitle: "MEC payment address (ME Pass)",
     qrSendPrefix: "Send exact",
     qrSendSuffix: "to the ElsGlobal merchant address — scan the QR code or copy the address.",
@@ -608,8 +619,9 @@ let usdIdrLastUpdatedAt = null;
 let usdIdrDateKey = "";
 let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
-let activeJalur2Network = "testnet";
+let activeJalur2Network = "mainnet";
 let statusPollTimer = null;
+let statusPollInitialTimer = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
@@ -896,8 +908,7 @@ function enforceLockedInputs() {
 
   const lockedMap = {
     merchantAddress: LOCKED_MERCHANT_ADDRESS,
-    rpcUrl: LOCKED_RPC_URL,
-    chainId: LOCKED_CHAIN_ID,
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     mainnetChainId: LOCKED_MAINNET_CHAIN_ID,
     symbol: LOCKED_SYMBOL,
     bufferPercent: "8%",
@@ -917,10 +928,10 @@ function enforceLockedInputs() {
   const explorerEl = document.getElementById("explorerUrl");
   const explorerTextEl = document.getElementById("explorerUrlText");
   if (explorerEl) {
-    explorerEl.href = LOCKED_EXPLORER_URL;
+    explorerEl.href = LOCKED_MAINNET_EXPLORER_URL;
   }
   if (explorerTextEl) {
-    explorerTextEl.textContent = LOCKED_EXPLORER_URL.replace(/\/+$/, "");
+    explorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
   }
 
   const mainnetExplorerEl = document.getElementById("mainnetExplorerUrl");
@@ -962,14 +973,10 @@ function getMerchantAddress() {
   return LOCKED_MERCHANT_ADDRESS;
 }
 
-// Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
-function getMerchantAddressForContext(isMainnetContext) {
-  return isMainnetContext ? LOCKED_MERCHANT_ADDRESS : TESTNET_FAUCET_ADDRESS;
-}
+// Alamat wallet dan seluruh pemrosesan transaksi menggunakan Mainnet
+function getMerchantAddressForContext() { return LOCKED_MERCHANT_ADDRESS; }
 
-function isMainnetModeGlobal() {
-  return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
-}
+function isMainnetModeGlobal() { return true; }
 
 function getBufferRate() {
   return FIXED_BUFFER_RATE;
@@ -1695,8 +1702,7 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 }
 
 // ============================================================================
-// UNIFIED TESTNET-LIKE FLOW FOR ALL WALLET / MAINNET / TESTNET PATHS
-// (Maintains Mainnet address & Mainnet QR while running Testnet flow)
+// UNIFIED MAINNET-ONLY CUSTOMER TRANSACTION FLOW
 // ============================================================================
 
 const USED_TX_HASHES_MAINNET_KEY = "elsglobal_used_tx_hashes_mainnet_v1";
@@ -1713,7 +1719,7 @@ const isBaselineSeededByNet = {
 };
 
 const txHashState = {
-  network: "testnet",
+  network: "mainnet",
   raw: "",
   hex64: "",
   isSimulated: false,
@@ -1729,146 +1735,48 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
-// Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
-function usesTestnetFlowForContext_(isMainnetCtx) {
-  return !Boolean(isMainnetCtx);
-}
-
+// Seluruh verifikasi pelanggan menggunakan endpoint REST dan Explorer Mainnet.
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  return hex64 ? `${LOCKED_MAINNET_TX_EXPLORER_BASE}${hex64}` : LOCKED_MAINNET_EXPLORER_URL;
 }
 
-function getActiveTxNetworkContextFor_(isMainnetCtx) {
-  const isMainnet = Boolean(isMainnetCtx);
-  const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
-  return {
-    isMainnet,
-    useTestnetFlow,
-    scope: isMainnet ? "mainnet" : "testnet",
-    chainId: useTestnetFlow ? LOCKED_CHAIN_ID : (isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID),
-    restBase: useTestnetFlow ? "https://beta-hub-1317.explorer-testnet.me" : LOCKED_MAINNET_REST_URL,
-    explorerTxBase: useTestnetFlow ? LOCKED_EXPLORER_URL : LOCKED_MAINNET_TX_EXPLORER_BASE,
-    rpcUrls: useTestnetFlow
-      ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
-      : [],
-    targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
-  };
+function getActiveTxNetworkContextFor_() {
+  return { isMainnet: true, useTestnetFlow: false, scope: "mainnet", chainId: LOCKED_MAINNET_CHAIN_ID,
+    restBase: LOCKED_MAINNET_REST_URL, explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
+    rpcUrls: [], targetAddresses: [getMerchantAddress()] };
 }
 
-function getActiveTxNetworkContext() {
-  const isMainnet = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
-  return getActiveTxNetworkContextFor_(isMainnet);
-}
+function getActiveTxNetworkContext() { return getActiveTxNetworkContextFor_(true); }
 
-// Jalur 2 Testnet / Mainnet switcher and helpers
-function setJalur2Network(netMode) {
-  const requested = netMode || activeJalur2Network || safeStorageGet(window.sessionStorage, JALUR2_NET_KEY) || "testnet";
-  activeJalur2Network = requested === "mainnet" ? "mainnet" : "testnet";
-  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
-  const isMainnet = activeJalur2Network === "mainnet";
-
-  const btnTest = document.getElementById("btnJalur2Testnet");
-  const btnMain = document.getElementById("btnJalur2Mainnet");
-  if (btnTest) btnTest.classList.toggle("active", !isMainnet);
-  if (btnMain) {
-    btnMain.classList.toggle("active", isMainnet);
-    btnMain.classList.toggle("is-mainnet", isMainnet);
-  }
-  const titleEl = document.getElementById("jalur2Title");
-  const descEl = document.getElementById("jalur2Desc");
-  const metaGridEl = document.getElementById("jalur2MetaGrid");
-  const simBtnEl = document.getElementById("btnTestnetSim");
-  const linksEl = document.getElementById("jalur2Links");
-  const hashInputEl = document.getElementById("jalur2TxHash");
-
-  if (isMainnet) {
-    if (titleEl) titleEl.textContent = t("jalur2MainnetTitle");
-    if (descEl) {
-      descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddressForContext(true))}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddressForContext(true))}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = "";
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  } else {
-    if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
-    if (descEl) {
-      descEl.innerHTML = t("jalur2TestnetDesc");
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(TESTNET_FAUCET_ADDRESS)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(TESTNET_FAUCET_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  }
-
-  if (activePaymentMethod === "web3") {
-    document.getElementById("payBtn").textContent = isMainnet
-      ? t("payBtnMainnet")
-      : t("payBtnTestnet");
-  }
-  if (typeof updateSummary === "function") {
-    updateSummary();
-  }
+// Mainnet-only payment network controls
+function setJalur2Network() {
+  activeJalur2Network = "mainnet";
+  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, "mainnet");
+  const testButton = document.getElementById("btnJalur2Testnet");
+  const mainButton = document.getElementById("btnJalur2Mainnet");
+  const simButton = document.getElementById("btnTestnetSim");
+  const faucetSlot = document.getElementById("jalur2FaucetSlot");
+  const title = document.getElementById("jalur2Title");
+  const description = document.getElementById("jalur2Desc");
+  const metaGrid = document.getElementById("jalur2MetaGrid");
+  const links = document.getElementById("jalur2Links");
+  const hashInput = document.getElementById("jalur2TxHash");
+  if (testButton) testButton.style.display = "none";
+  if (mainButton) { mainButton.classList.add("active", "is-mainnet"); mainButton.style.display = "none"; }
+  if (simButton) simButton.style.display = "none";
+  if (faucetSlot) faucetSlot.style.display = "none";
+  if (title) title.textContent = t("jalur2MainnetTitle");
+  if (description) description.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddress())}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddress())}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
+  if (metaGrid) metaGrid.innerHTML = `<div class="testnet-meta-item"><span>${escapeHtml(t("jalur2MetaChainId"))}</span><code>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</code></div><div class="testnet-meta-item"><span>${escapeHtml(t("jalur2MetaRest"))}</span><code>${escapeHtml(LOCKED_MAINNET_REST_URL)}</code></div>`;
+  if (links) { links.style.marginLeft = "auto"; links.innerHTML = `<a href="${LOCKED_MAINNET_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("jalur2MainnetExplorer"))}</a>`; }
+  if (hashInput) hashInput.placeholder = t("jalur2MainnetHashPlaceholder");
+  if (activePaymentMethod === "web3") { const payButton = document.getElementById("payBtn"); if (payButton) payButton.textContent = t("payBtnMainnet"); }
+  if (typeof updateSummary === "function") updateSummary();
   renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked));
 }
+
+
 
 function setPaymentMethod() {
   // Halaman hanya menyediakan pembayaran ME Pass / Mainnet.
@@ -1901,28 +1809,16 @@ function extractHex64Hash(rawHash) {
   return /^[0-9A-F]{64}$/.test(clean) ? clean : "";
 }
 
-function isValidSimulatedTestnetHash(hashStr) {
-  return /^TESTNET_TX_[0-9A-F]{64}$/i.test(normalizeTxHashInput(hashStr));
-}
+function isValidSimulatedTestnetHash() { return false; }
 
 function isValidRealBlockchainTxHash(hashStr) {
   return Boolean(extractHex64Hash(hashStr));
 }
 
-// Alur validasi hash disamakan dengan alur testnet (menerima 64-hex atau TESTNET_TX_...)
-function isValidHashForNetwork(rawHash, isMainnetCtx) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) return false;
-  return isValidRealBlockchainTxHash(clean) || isValidSimulatedTestnetHash(clean);
-}
+// Hanya Tx Hash blockchain asli yang diterima pada Mainnet.
+function isValidHashForNetwork(rawHash) { return isValidRealBlockchainTxHash(rawHash); }
 
-function canonicalHashForStorage(rawHash) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) return "";
-  if (isValidSimulatedTestnetHash(clean)) return clean.toUpperCase();
-  const hex = extractHex64Hash(clean);
-  return hex || clean.toUpperCase();
-}
+function canonicalHashForStorage(rawHash) { return extractHex64Hash(rawHash); }
 
 function encodeHexToBase64TxHash(hex64) {
   try {
@@ -1956,9 +1852,7 @@ function syncTxStateToInputs(value, isAuto = false) {
 }
 
 function setUnifiedTxState(patch = {}) {
-  if (patch.network === "mainnet" || patch.network === "testnet") {
-    txHashState.network = patch.network;
-  }
+  txHashState.network = "mainnet";
   if (patch.raw !== undefined) {
     txHashState.raw = normalizeTxHashInput(patch.raw);
   }
@@ -2031,12 +1925,10 @@ function getLatestUserSubmittedHash() {
   return "";
 }
 
-function getUsedTxHashKey(networkScope) {
-  return networkScope === "testnet" ? USED_TX_HASHES_TESTNET_KEY : USED_TX_HASHES_MAINNET_KEY;
-}
+function getUsedTxHashKey() { return USED_TX_HASHES_MAINNET_KEY; }
 
 function getUsedTxHashSet(networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const usedSet = new Set();
 
   try {
@@ -2057,7 +1949,7 @@ function getUsedTxHashSet(networkScope) {
     if (Array.isArray(hist)) {
       hist.forEach((ord) => {
         if (!ord || !ord.txHash) return;
-        const ordNet = ord.network || (ord.isMainnetContext || ord.isMainnet ? "mainnet" : "testnet");
+        const ordNet = ord.network || "mainnet";
         if (ordNet === targetNet) {
           const norm = canonicalHashForStorage(ord.txHash);
           if (norm) usedSet.add(norm);
@@ -2070,7 +1962,7 @@ function getUsedTxHashSet(networkScope) {
 }
 
 function markTxHashAsUsed(hash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(hash);
   if (!norm) return;
   const usedSet = getUsedTxHashSet(targetNet);
@@ -2079,7 +1971,7 @@ function markTxHashAsUsed(hash, networkScope) {
 }
 
 async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
-  const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
+  const targetNet = "mainnet";
   const norm = canonicalHashForStorage(rawHash);
   if (!norm) return false;
   if (getUsedTxHashSet(targetNet).has(norm)) return true;
@@ -2250,7 +2142,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
   const ctx = getActiveTxNetworkContextFor_(isMainnetCtx);
 
-  // 1. Prioritas utama: Testnet Cosmos REST API (alur seperti testnet)
+  // 1. Prioritas utama: Meta Earth Mainnet Cosmos REST API
   const restUrls = [
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64}`,
     `${ctx.restBase}/cosmos/tx/v1beta1/txs/${hex64.toLowerCase()}`
@@ -2282,7 +2174,7 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
     }
   }
 
-  // 2. Fallback: Testnet RPC (alur seperti testnet)
+  // 2. Fallback: Mainnet RPC (if configured)
   if (ctx.rpcUrls.length > 0) {
     const b64 = encodeHexToBase64TxHash(hex64);
     const hashParams = Array.from(new Set([`0x${hex64}`, hex64, b64].filter(Boolean)));
@@ -2370,7 +2262,7 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
           explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          isFaucet: false,
           network: ctx.scope
         });
       }
@@ -2434,10 +2326,11 @@ async function syncActualSentMecFromInput(rawHash) {
   return actualVal || "";
 }
 
-// Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
-async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
+// Verifikasi transaksi hanya dilakukan pada Mainnet.
+async function verifyTransactionHashUnified(rawHash, _isMainnetCtx) {
+  const isMainnetCtx = true;
   const clean = normalizeTxHashInput(rawHash);
-  const netScope = isMainnetCtx ? "mainnet" : "testnet";
+  const netScope = "mainnet";
 
   if (!clean) {
     return { ok: false, reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet") };
@@ -2478,7 +2371,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       txHash: hex64,
       explorerUrl: isMainnetCtx
         ? getMainnetExplorerTxUrl(hex64)
-        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+        : getMainnetExplorerTxUrl(hex64),
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2493,27 +2386,15 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
   };
 }
 
-async function verifyTestnetTxHashOnChain(rawHash) {
-  return verifyTransactionHashUnified(rawHash, false);
-}
-
 async function verifyMainnetTxHashOnChain(rawHash) {
   return verifyTransactionHashUnified(rawHash, true);
 }
 
 async function seedExistingIncomingHashes() {
-  const [mainItems, testItems] = await Promise.all([
-    fetchRecentTransfersUnified(true, 20),
-    fetchRecentTransfersUnified(false, 20)
-  ]);
-
+  const mainItems = await fetchRecentTransfersUnified(true, 20);
   mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
-  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
-
   isBaselineSeededByNet.mainnet = true;
-  isBaselineSeededByNet.testnet = true;
   isMainnetBaselineSeeded = true;
-  isTestnetBaselineSeeded = true;
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -2544,9 +2425,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
-    isFaucet: Boolean(txInfo.isFaucet)
+    chainId: LOCKED_MAINNET_CHAIN_ID,
+    flowMode: "mainnet_flow",
+    isFaucet: false
   };
 
   try {
@@ -2822,33 +2703,6 @@ function pasteJalur2TxHash() {
         }
       }
     }
-  );
-}
-
-function generateTestnetDemoHash() {
-  const hexChars = "0123456789ABCDEF";
-  let hashBody = "";
-  for (let i = 0; i < 64; i++) {
-    hashBody += hexChars[Math.floor(Math.random() * hexChars.length)];
-  }
-  const demoHash = "TESTNET_TX_" + hashBody;
-  const { scope } = getActiveTxNetworkContext();
-
-  setUnifiedTxState({
-    network: scope,
-    raw: demoHash,
-    hex64: "",
-    isSimulated: true,
-    source: "sim",
-    actualMecAmount: ""
-  });
-  syncTxStateToInputs(demoHash, false);
-  renderWatcherState(true);
-
-  showElsAlert(
-    t("simHashTitle"),
-    `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
-    { type: "info", okLabel: t("modalReadyBtn") }
   );
 }
 
@@ -3441,10 +3295,46 @@ function stopOrderStatusPolling() {
     clearInterval(statusPollTimer);
     statusPollTimer = null;
   }
+  if (statusPollInitialTimer) {
+    clearTimeout(statusPollInitialTimer);
+    statusPollInitialTimer = null;
+  }
 }
 
 async function fetchOrderStatusFromSheets(orderId) {
-  if (!isSheetsConfigured() || !orderId) return null;
+  if (!orderId) return null;
+  if (isWorkerSellOrderId(orderId)) {
+    const endpoint = `${MEC_SELL_STATUS_API_BASE}/v1/public/orders/${encodeURIComponent(orderId)}/status`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+        cache: "no-store"
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (!data || data.orderId !== orderId) return null;
+      return {
+        found: true,
+        status: String(data.status || ""),
+        token: "",
+        workerGateway: true,
+        requestedMec: formatMecBaseUnits(data.requestedMecBaseUnits),
+        expectedTotalMec: formatMecBaseUnits(data.expectedTotalMecBaseUnits),
+        receivedMec: formatMecBaseUnits(data.receivedMecBaseUnits),
+        remainingMec: formatMecBaseUnits(data.remainingMecBaseUnits),
+        payoutEnabled: data.payoutEnabled === true
+      };
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (!isSheetsConfigured()) return null;
   const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
@@ -3478,20 +3368,30 @@ async function fetchOrderStatusFromSheets(orderId) {
 
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
-  if (!isSheetsConfigured() || !orderId) return;
+  if ((!isSheetsConfigured() && !isWorkerSellOrderId(orderId)) || !orderId) return;
 
   let attempts = 0;
+  let checking = false;
   const maxAttempts = 60;
 
   const checkOnce = async () => {
+    if (checking) return;
+    checking = true;
     attempts += 1;
     const result = await fetchOrderStatusFromSheets(orderId);
+    checking = false;
     if (result && result.found) {
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
       const updatedItem = updateOrderInHistory(orderId, {
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
+        workerGateway: Boolean(result.workerGateway),
+        requestedMec: result.requestedMec || "",
+        expectedTotalMec: result.expectedTotalMec || "",
+        receivedMec: result.receivedMec || "",
+        remainingMec: result.remainingMec || "",
+        payoutEnabled: result.payoutEnabled === true,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
@@ -3501,6 +3401,12 @@ function startOrderStatusPolling(orderId) {
           ...(updatedItem || {}),
           orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
           voucherToken: cleanToken || currentOrderContext.voucherToken,
+          workerGateway: Boolean(result.workerGateway || currentOrderContext.workerGateway),
+          requestedMec: result.requestedMec || currentOrderContext.requestedMec || "",
+          expectedTotalMec: result.expectedTotalMec || currentOrderContext.expectedTotalMec || "",
+          receivedMec: result.receivedMec || currentOrderContext.receivedMec || "",
+          remainingMec: result.remainingMec || currentOrderContext.remainingMec || "",
+          payoutEnabled: result.payoutEnabled === true,
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
         };
         showReceipt(currentOrderContext);
@@ -3517,21 +3423,27 @@ function startOrderStatusPolling(orderId) {
     }
   };
 
-  setTimeout(checkOnce, 2500);
+  statusPollInitialTimer = setTimeout(() => {
+    statusPollInitialTimer = null;
+    checkOnce();
+  }, 2500);
   statusPollTimer = setInterval(checkOnce, 5000);
 }
 
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
   const msgEl = document.getElementById("lookupStatusMsg");
-  const orderId = (inputEl?.value || "").trim().toUpperCase();
+  const rawOrderId = (inputEl?.value || "").trim();
+  const orderId = isWorkerSellOrderId(rawOrderId)
+    ? `MEC-${rawOrderId.slice(4).toLowerCase()}`
+    : rawOrderId.toUpperCase();
   if (!orderId) {
     if (msgEl) msgEl.textContent = t("lookupNeedId");
     return;
   }
 
   const localList = getOrderHistoryList();
-  const localMatch = localList.find(item => String(item.orderId || "").toUpperCase() === orderId);
+  const localMatch = localList.find(item => String(item.orderId || "").toUpperCase() === orderId.toUpperCase());
   if (localMatch && isCompletedOrderStatus(localMatch.orderStatus, localMatch.voucherToken)) {
     currentOrderContext = localMatch;
     showReceipt(localMatch);
@@ -3541,37 +3453,46 @@ async function lookupOrderById() {
     return;
   }
 
-  if (!isSheetsConfigured()) {
+  if (!isSheetsConfigured() && !isWorkerSellOrderId(orderId)) {
     if (msgEl) msgEl.textContent = t("lookupNoWebhook");
     return;
   }
 
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
   const remote = await fetchOrderStatusFromSheets(orderId);
-  if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
+  if (remote && remote.found && (isWorkerSellOrderId(orderId) || isCompletedOrderStatus(remote.status, remote.token))) {
+    const workerPending = Boolean(remote.workerGateway) && !isCompletedOrderStatus(remote.status, remote.token);
     const recoveredOrder = {
       ...(localMatch || {
         orderId,
         customerId: "-",
-        productName: t("defaultProductCategory"),
+        productName: isWorkerSellOrderId(orderId) ? "Jual MEC → USDT" : t("defaultProductCategory"),
         displayPriceIdr: "-",
-        tokenAmount: "-",
-        symbol: getTokenSymbol(),
-        merchantAddress: getMerchantAddress(),
-        methodLabel: "ME Pass / Web3",
+        tokenAmount: remote.expectedTotalMec || "-",
+        symbol: "MEC",
+        merchantAddress: "-",
+        methodLabel: isWorkerSellOrderId(orderId) ? "Worker API (read-only)" : "ME Pass / Web3",
         txHash: "-",
         timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
       }),
       orderId,
-      orderStatus: "SELESAI",
-      voucherToken: remote.token || t("receiptTokenFallback"),
-      syncText: t("syncVerifiedSent")
+      orderStatus: workerPending ? remote.status : "SELESAI",
+      voucherToken: remote.token || (workerPending ? "" : t("receiptTokenFallback")),
+      workerGateway: Boolean(remote.workerGateway),
+      requestedMec: remote.requestedMec || "",
+      expectedTotalMec: remote.expectedTotalMec || "",
+      receivedMec: remote.receivedMec || "",
+      remainingMec: remote.remainingMec || "",
+      payoutEnabled: remote.payoutEnabled === true,
+      syncText: workerPending ? (currentLang === "en" ? "Live status from read-only gateway" : "Status langsung dari gateway baca-saja") : t("syncVerifiedSent")
     };
     saveOrderToHistory(recoveredOrder);
     currentOrderContext = recoveredOrder;
     showReceipt(recoveredOrder);
     if (msgEl) {
-      msgEl.textContent = `${t("lookupFoundPrefix")} ${t("statusDone")} • ${t("lookupFoundToken")}: ${recoveredOrder.voucherToken}`;
+      msgEl.textContent = workerPending
+        ? `${t("lookupFoundPrefix")} ${remote.status} • ${currentLang === "en" ? "Received" : "Diterima"}: ${remote.receivedMec} MEC • ${currentLang === "en" ? "Remaining" : "Sisa"}: ${remote.remainingMec} MEC`
+        : `${t("lookupFoundPrefix")} ${t("statusDone")} • ${t("lookupFoundToken")}: ${recoveredOrder.voucherToken}`;
     }
   } else {
     if (msgEl) {
@@ -3671,6 +3592,15 @@ function showReceipt(data) {
       </div>
     `;
 
+  const workerAmountRowsHtml = data.workerGateway
+    ? `
+      <div><strong>${currentLang === "en" ? "Required MEC (including fee):" : "Total MEC yang diperlukan (termasuk biaya):"}</strong> ${escapeHtml(data.expectedTotalMec || "-")} MEC</div>
+      <div><strong>${currentLang === "en" ? "MEC received:" : "MEC diterima:"}</strong> ${escapeHtml(data.receivedMec || "0")} MEC</div>
+      <div><strong>${currentLang === "en" ? "MEC remaining:" : "Sisa MEC:"}</strong> ${escapeHtml(data.remainingMec || data.expectedTotalMec || "-")} MEC</div>
+      <div><strong>${currentLang === "en" ? "Payout:" : "Pencairan:"}</strong> ${data.payoutEnabled === true ? "Enabled" : "Disabled"}</div>
+    `
+    : "";
+
   const senderRowHtml = data.senderAddress
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
@@ -3681,7 +3611,7 @@ function showReceipt(data) {
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
-    : LOCKED_EXPLORER_URL;
+    : LOCKED_MAINNET_EXPLORER_URL;
   const explorerBtnHtml = data.flowMode !== "manual_exchange" && data.txHash && !String(data.txHash).startsWith("TESTNET_TX_")
     ? `<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer" class="btn-reset" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(t("receiptCheckExplorer"))}</a>`
     : "";
@@ -3696,6 +3626,7 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptOrderId"))}</strong> ${escapeHtml(data.orderId)}</div>
     <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(displaySyncText)})</div>
     ${senderRowHtml}
+    ${workerAmountRowsHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
@@ -3790,55 +3721,7 @@ async function sendOrderToGoogleSheets(payload) {
   }
 }
 
-async function verifyMecFaucetSwapOnTestnet(rawHash) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) {
-    return { ok: false, reason: t("missingHashTestnet") };
-  }
-
-  // Mendukung Tx Hash simulasi maupun Tx Hash 64-hex asli di Testnet
-  if (isValidSimulatedTestnetHash(clean)) {
-    return {
-      ok: true,
-      simulated: true,
-      txHash: clean.toUpperCase(),
-      sender: "",
-      recipient: TESTNET_FAUCET_ADDRESS,
-      actualMec: ""
-    };
-  }
-
-  const hex64 = extractHex64Hash(clean);
-  if (!hex64) {
-    return { ok: false, reason: t("verifyErrFormat") };
-  }
-
-  const chainRes = await querySingleTxUnified(hex64, false);
-  if (!chainRes || !chainRes.found) {
-    return { ok: false, reason: t("verifyErrNotFound") };
-  }
-  if (!chainRes.success) {
-    return { ok: false, reason: t("verifyErrChainError") };
-  }
-
-  const parsed = parseTransferFromTxPayload(
-    chainRes.tx,
-    chainRes.txResponse,
-    [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
-  );
-
-  return {
-    ok: true,
-    simulated: false,
-    txHash: hex64,
-    explorerUrl: getMainnetExplorerTxUrl(hex64),
-    sender: parsed?.sender || "",
-    recipient: parsed?.recipient || TESTNET_FAUCET_ADDRESS,
-    actualMec: parsed?.amountMec || ""
-  };
-}
-
-// Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
+// Main payment confirmation & submission workflow (Mainnet only)
 async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
@@ -3974,7 +3857,7 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      isMainnetContext: true,
       isSimulated: false,
       txHash,
       explorerUrl: "",
@@ -4039,57 +3922,7 @@ async function processPayment() {
 
   let verifiedMecAmount = 0;
 
-  if (isStablecoinMode) {
-    const netName = enforceActiveSwapNetwork();
-    const mecInputEl = document.getElementById("swapMecAmountInput");
-    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0;
-    const destAddr = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
-
-    if (!Number.isFinite(rawMecVal) || rawMecVal < 0.1) {
-      showElsAlert(
-        t("swapMissingMecTitle"),
-        t("swapMissingMecBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!destAddr) {
-      showElsAlert(
-        t("swapMissingAddrTitle"),
-        t("swapMissingAddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!isValidSwapDestinationAddress(destAddr, netName)) {
-      showElsAlert(
-        t("swapInvalidBep20AddrTitle"),
-        t("swapInvalidBep20AddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    verifiedMecAmount = Number(swapCalc.swapMecQty) || rawMecVal;
-    customerId = `${destAddr} [${netName}]`;
-    productIdForOrder = `faucet-swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} Faucet → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} Faucet (${netName})`;
-    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    tokenAmountStr = swapCalc.mecQty;
-    swapMeta = {
-      asset: selectedStablecoinAsset,
-      network: netName,
-      destAddress: destAddr,
-      swapMecQty: swapCalc.swapMecQty,
-      networkFeeMec: swapCalc.networkFeeMec,
-      feeRatePercent: "4%",
-      netStablecoin: swapCalc.netStablecoin,
-      faucetAddress: TESTNET_FAUCET_ADDRESS
-    };
-  } else {
+  
     const hasSelectedProduct = Boolean(
       selectedProduct &&
       String(selectedProduct.id || "").trim() &&
@@ -4124,16 +3957,13 @@ async function processPayment() {
     const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
     displayPriceIdrText = formatIdr(calc.displayPriceIdr);
     tokenAmountStr = calc.mecAmount;
-  }
+  
 
-  // ME Pass selalu menggunakan Mainnet. PPOB melalui Web3 mengikuti jaringan
-  // yang dipilih pengguna (Testnet atau Mainnet), agar kedua jalur dapat diuji.
+  // Semua pembayaran pelanggan, termasuk PPOB dan penukaran stablecoin, memakai Mainnet.
   const isPpobOrder = !isStablecoinMode;
-  const isMainnetTx = activePaymentMethod === "mepass"
-    ? true
-    : isMainnetModeGlobal();
-  let networkScope = isMainnetTx ? "mainnet" : "testnet";
-  let merchant = getMerchantAddressForContext(isMainnetTx);
+  const isMainnetTx = true;
+  let networkScope = "mainnet";
+  let merchant = LOCKED_MERCHANT_ADDRESS;
   const txHash = normalizeTxHashInput(getResolvedTxHash());
 
   if (!txHash) {
@@ -4259,7 +4089,7 @@ async function processPayment() {
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
     ? getMainnetExplorerTxUrl(normalizedTxHash)
-    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
+    : getMainnetExplorerTxUrl(normalizedTxHash);
 
   const sheetsPayload = {
     orderId,
@@ -4282,8 +4112,8 @@ async function processPayment() {
     senderAddress: verifyRes.sender || detectedSenderAddress || "",
     method: methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
-    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: "mainnet_flow",
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
@@ -4313,7 +4143,7 @@ async function processPayment() {
     senderAddress: sheetsPayload.senderAddress,
     methodLabel,
     network: networkScope,
-    flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
+    flowMode: "mainnet_flow",
     isMainnetContext: isMainnetTx,
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
@@ -4560,7 +4390,8 @@ const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
 if (buyUsdtDefaultInput) {
   buyUsdtDefaultInput.min = "0.1";
   buyUsdtDefaultInput.step = "0.1";
-  buyUsdtDefaultInput.value = "1";
+  buyUsdtDefaultInput.value = "0.1";
+  syncBuyMecPresetButtons(0.1);
 }
 applyLanguageUi();
 enforceActiveSwapNetwork();
