@@ -3278,64 +3278,34 @@ async function fetchWithTimeout(url, timeoutMs = 4500) {
   }
 }
 
+const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+
 async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (isFetchingUsdIdr) return;
-  const todayKey = getLocalDateKey();
-
-  if (!forceRefresh && liveUsdIdr && usdIdrDateKey === todayKey && usdIdrLastUpdatedAt && (Date.now() - usdIdrLastUpdatedAt) < CACHE_TTL_MS) {
-    updateSummary();
-    return;
-  }
-
   isFetchingUsdIdr = true;
   const syncEl = document.getElementById("rateLastSyncText");
-  if (!liveUsdIdr && syncEl) {
-    syncEl.textContent = t("rateSyncChecking");
-  }
+  if (syncEl && !liveUsdIdr) syncEl.textContent = t("rateSyncChecking");
 
-  const providers = [
-    {
-      name: "Frankfurter",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://api.frankfurter.app/latest?from=USD&to=IDR");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "OpenER-API",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://open.er-api.com/v6/latest/USD");
-        return d?.rates?.IDR;
-      }
-    },
-    {
-      name: "Fawaz-CDN",
-      fn: async () => {
-        const d = await fetchWithTimeout("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
-        return d?.usd?.idr;
-      }
+  try {
+    const response = await fetchWithTimeout(USD_IDR_SHARED_API_URL, 8000);
+    const rate = Number(response?.rate);
+    const updatedAt = Number(response?.updatedAt);
+    if (!response?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
+        !Number.isFinite(updatedAt) || updatedAt <= 0) {
+      throw new Error("shared_usd_idr_rate_invalid");
     }
-  ];
-
-  let updated = false;
-  for (const p of providers) {
-    try {
-      const val = await p.fn();
-      if (setUsdIdrState(val, `${p.name} (${t("sourceLive")})`, Date.now(), true)) {
-        updated = true;
-        break;
-      }
-    } catch (err) {}
+    const source = response.stale
+      ? `${response.source || "Kurs pusat"} (${currentLang === "en" ? "shared stale cache" : "cache pusat lama"})`
+      : `${response.source || "Kurs pusat"} (${currentLang === "en" ? "shared live rate" : "kurs pusat"})`;
+    setUsdIdrState(rate, source, updatedAt, true);
+  } catch (error) {
+    // A fixed fallback is identical on every device; never fall back to a device-specific quote.
+    setUsdIdrState(FALLBACK_USD_IDR,
+      currentLang === "en" ? "Shared rate unavailable — common fallback" : "Kurs pusat belum tersedia — nilai cadangan seragam",
+      Date.now(), false);
+  } finally {
+    isFetchingUsdIdr = false;
   }
-
-  if (!updated && !liveUsdIdr) {
-    const hadCache = loadCachedUsdIdr();
-    if (!hadCache) {
-      setUsdIdrState(FALLBACK_USD_IDR, t("sourceFallback"), Date.now(), false);
-    }
-  }
-
-  isFetchingUsdIdr = false;
 }
 
 function shortenMiddle(str, startChars = 12, endChars = 8) {
