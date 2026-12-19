@@ -1,6 +1,6 @@
 # Buy MEC — manual ME Mainnet delivery runbook
 
-This is an operator-only procedure for an already verified Buy MEC order. The Worker never holds a wallet key and cannot sign or broadcast MEC.
+This is an operator-only procedure for an already verified Buy MEC order. The Worker never holds a wallet key and cannot sign or broadcast MEC. The configured `ME_BUY_PAYOUT_TREASURY_ADDRESS` identifies the dedicated sender wallet; it is separate from the receive wallet.
 
 ## Preconditions
 
@@ -11,7 +11,7 @@ Do not use this procedure until all of the following are true:
 - `BUY_MEC_ENABLED=true` and `LIVE_VERIFICATION_ENABLED=true` are intentionally enabled in the correct Worker environment.
 - `PAYOUT_ADMIN_TOKEN` is configured as a server-side Worker secret and held only by a trusted operator backend.
 - The order is in `PEMBAYARAN_TERVERIFIKASI`.
-- The ME treasury address, recipient, exact MEC amount, and Mainnet network have been independently confirmed.
+- The configured `ME_BUY_PAYOUT_TREASURY_ADDRESS`, recipient, exact MEC amount, and Mainnet network have been independently confirmed.
 
 Never send a customer payment or MEC payout while the order is still pending or under review.
 
@@ -28,7 +28,7 @@ Do not accept a replacement recipient address or amount from a chat message afte
 
 ## Send MEC manually
 
-1. Open the approved ME Mainnet wallet holding the ElsGlobal MEC treasury.
+1. Open the approved ME Mainnet wallet matching `ME_BUY_PAYOUT_TREASURY_ADDRESS` and holding the ElsGlobal MEC inventory.
 2. Confirm the wallet is on ME Network Mainnet.
 3. Enter the exact immutable ME recipient from the order.
 4. Enter the exact requested MEC amount from the order, converted from 8-decimal base units without rounding.
@@ -56,7 +56,7 @@ JSON body:
 The endpoint independently verifies the transaction against the pinned ME Mainnet REST host and checks:
 
 - The ME transaction hash and successful execution.
-- The sender is the pinned ElsGlobal ME treasury.
+- The sender matches the configured dedicated ElsGlobal ME payout wallet (`ME_BUY_PAYOUT_TREASURY_ADDRESS`).
 - The recipient matches the immutable order recipient.
 - The denomination is `umec`.
 - The transferred amount equals the exact requested MEC base units.

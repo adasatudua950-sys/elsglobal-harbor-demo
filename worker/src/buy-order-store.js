@@ -3,7 +3,6 @@ import { isValidMeBech32Address } from "./me-address.js";
 import { verifyBep20IncomingReceipt } from "./bsc-incoming-receipt-verifier.js";
 import { verifyMeHubTransfer } from "./me-verifier.js";
 
-const ME_TREASURY = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const BSC_TREASURY = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 
@@ -174,7 +173,7 @@ export async function verifyAndRecordBscBuyPayment(db, {
  * Verification is read-only; this function cannot sign or broadcast tokens.
  */
 export async function verifyAndRecordManualMecBuyPayout(db, {
-  orderId, txHash, restUrl, allowedRestHost,
+  orderId, txHash, restUrl, allowedRestHost, expectedSender,
   fetchImpl = fetch, confirmedAt = new Date().toISOString()
 }) {
   requireDb(db);
@@ -197,7 +196,7 @@ export async function verifyAndRecordManualMecBuyPayout(db, {
   const verification = await verifyMeHubTransfer({
     restUrl, allowedRestHost, txHash: normalizedHash,
     expectedRecipient: order.expected_me_recipient_address,
-    expectedSender: ME_TREASURY,
+    expectedSender,
     expectedAmountBaseUnits: order.requested_mec_base_units,
     expectedDenom: "umec",
     fetchImpl

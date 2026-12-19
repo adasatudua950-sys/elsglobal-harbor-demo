@@ -6,7 +6,7 @@ import {
   verifyAndRecordManualMecBuyPayout
 } from "../src/buy-order-store.js";
 
-const meTreasury = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
+const meTreasury = "me1penezqay9fp9fl2y2we02za79jvz97lynscn6y";
 const meCustomer = "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt";
 const bscSender = "0x1111111111111111111111111111111111111111";
 const bscTreasury = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
