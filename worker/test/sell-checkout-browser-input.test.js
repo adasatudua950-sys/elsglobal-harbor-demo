@@ -60,3 +60,40 @@ test("browser helper generates a 32-character cryptographically sourced idempote
 test("browser helper refuses to generate a key without secure randomness", () => {
   assert.throws(() => input.createIdempotencyKey({}), /Secure random/);
 });
+
+test("public sell payload contains only the five documented gateway fields", () => {
+  const payload = input.buildPublicSellOrderPayload(validFields, "retry-key-1234", "T".repeat(20));
+  assert.deepEqual(Object.keys(payload), [
+    "idempotencyKey",
+    "requestedMecBaseUnits",
+    "payoutRecipientAddress",
+    "expectedMeSenderAddress",
+    "turnstileToken"
+  ]);
+  assert.equal(payload.requestedMecBaseUnits, "104000000");
+  assert.equal(Object.isFrozen(payload), true);
+});
+
+test("public sell payload rejects invalid idempotency keys and Turnstile tokens", () => {
+  assert.throws(() => input.buildPublicSellOrderPayload(validFields, "short", "T".repeat(20)), /idempotencyKey/);
+  assert.throws(() => input.buildPublicSellOrderPayload(validFields, "retry-key-1234", "short"), /turnstileToken/);
+});
+
+test("deposit instructions remain blocked unless verification is true and address is present", () => {
+  for (const response of [
+    null,
+    {},
+    { verificationEnabled: false, depositAddress: "me1example" },
+    { verificationEnabled: true, depositAddress: "" },
+    { verificationEnabled: true, depositAddress: null }
+  ]) {
+    assert.deepEqual(input.getDepositInstructionState(response), { ready: false, depositAddress: null });
+  }
+});
+
+test("deposit instructions are eligible only for an explicitly verified response with an address", () => {
+  assert.deepEqual(
+    input.getDepositInstructionState({ verificationEnabled: true, depositAddress: "  me1validdeposit  " }),
+    { ready: true, depositAddress: "me1validdeposit" }
+  );
+});
