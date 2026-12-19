@@ -17,7 +17,7 @@ export function parseMecAmountToBaseUnits(value) {
   const whole = BigInt(match[1]);
   const fraction = BigInt((match[2] || "").padEnd(MEC_DECIMALS, "0") || "0");
   const amount = whole * (10n ** BigInt(MEC_DECIMALS)) + fraction;
-  if (amount <= 0n) throw new RangeError("MEC amount must be greater than zero");
+  if (amount < 10_000_000n) throw new RangeError("MEC amount must be at least 0.1 MEC");
   if (amount > UINT256_MAX) throw new RangeError("MEC amount exceeds the supported 256-bit range");
   return amount.toString();
 }
@@ -50,8 +50,8 @@ export function validateSellMecOrderInput({
   }
 
   const captcha = String(turnstileToken ?? "").trim();
-  if (!captcha || captcha.length > 4096) {
-    throw new TypeError("turnstileToken is required and must not exceed 4096 characters");
+  if (!captcha || captcha.length > 2048) {
+    throw new TypeError("turnstileToken is required and must not exceed 2048 characters");
   }
 
   return Object.freeze({
