@@ -20,7 +20,9 @@ ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
 ME_MAINNET_REST_ALLOWED_HOST = "hub-api.me-network.me"
 ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
 ME_MAINNET_RPC_ALLOWED_HOST = "hub-rpc.me-network.me"
-# Set this to the dedicated Meta Earth wallet used to send MEC to Buy MEC customers.
+# Dedicated receive wallet for Sell MEC deposits (customer -> ElsGlobal).
+ME_MAINNET_RECEIVE_ADDRESS = "REPLACE_WITH_DEDICATED_ME_RECEIVE_WALLET"
+# Dedicated send wallet for Buy MEC delivery (ElsGlobal -> customer).
 ME_BUY_PAYOUT_TREASURY_ADDRESS = "REPLACE_WITH_DEDICATED_ME_PAYOUT_WALLET"
 BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
 PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
