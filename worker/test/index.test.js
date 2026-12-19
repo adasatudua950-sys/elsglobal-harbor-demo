@@ -1528,6 +1528,7 @@ test("private diagnostics reports Buy MEC and BSC scanner gates without enabling
   assert.equal(body.buy_mec_enabled, false);
   assert.equal(body.bsc_buy_block_scan_enabled, false);
   assert.equal(body.bsc_buy_scan_dry_run_enabled, false);
+  assert.equal(body.me_block_scan_dry_run_enabled, false);
   assert.equal(body.buy_mec_state, "schema_not_ready_execution_disabled");
   assert.equal(body.buy_mec_database.configured, false);
   assert.equal(body.buy_mec_database.schemaReady, false);
@@ -1558,9 +1559,10 @@ test("private diagnostics reports installed ME scanner schema while scanner rema
       };
     }
   };
-  const response = await fetchWorker(request("/v1/admin/diagnostics"), { DB });
+  const response = await fetchWorker(request("/v1/admin/diagnostics"), { DB, ME_BLOCK_SCAN_DRY_RUN_ENABLED: "true" });
   const body = await response.json();
   assert.equal(response.status, 200);
+  assert.equal(body.me_block_scan_dry_run_enabled, true);
   assert.equal(body.me_block_scanner.enabled, false);
   assert.equal(body.me_block_scanner.schemaReady, true);
   assert.equal(body.me_block_scanner.cursorInitialized, false);
