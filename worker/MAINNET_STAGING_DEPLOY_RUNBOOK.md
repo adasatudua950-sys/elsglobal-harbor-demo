@@ -37,7 +37,7 @@ The branch now includes a read-only customer status route:
 - Supports `GET` and CORS `OPTIONS`; mutation methods are rejected.
 - Reads D1 only. It does not verify a transaction, change an order, advance a scanner cursor, or initiate payout.
 
-This route is committed in the feature branch but is **not part of the already-verified staging deployment** until a separately approved staging deployment is completed.
+The operator's read-only smoke test on 2026-12-20 called this route on the deployed staging URL with an allowed `Origin` and a deliberately nonexistent UUID. The Worker returned HTTP 404 with `order_not_found`, confirming that the status route is present and reachable on the deployed staging Worker. This does not prove that a real order can be retrieved, nor does it enable order creation, transaction verification, scanning, or payout.
 
 
 The feature branch `app.js` now includes a read-only lookup for Worker-issued `MEC-{UUID}` sell order IDs. It calls the staging status route, displays requested/required/received/remaining MEC, and explicitly states that USDT payout is disabled. It does not create Worker orders, submit transaction hashes, or invoke verification. Legacy `ORD-...` and PPOB/Buy flows continue using their existing Google Sheets paths. This frontend code is committed to the feature branch only and is not live on the public website until separately reviewed and released.
