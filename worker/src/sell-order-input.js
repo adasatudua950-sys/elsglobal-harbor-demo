@@ -3,7 +3,7 @@ import { isValidMeBech32Address } from "./me-address.js";
 const MEC_DECIMALS = 8;
 const UINT256_MAX = (1n << 256n) - 1n;
 const BSC_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
-const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,128}$/;
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{12,128}$/;
 
 /**
  * Convert a customer-entered MEC decimal amount to exact 8-decimal base units.
@@ -51,7 +51,7 @@ export function validateSellMecOrderInput({
 
   const key = String(idempotencyKey ?? "").trim();
   if (!IDEMPOTENCY_KEY.test(key)) {
-    throw new TypeError("idempotencyKey must contain 16 to 128 safe identifier characters");
+    throw new TypeError("idempotencyKey must contain 12 to 128 safe identifier characters");
   }
 
   const captcha = String(turnstileToken ?? "").trim();
