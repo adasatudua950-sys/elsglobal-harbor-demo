@@ -83,6 +83,17 @@ async function queueReview(db, item, reason, now, dryRun) {
     item.blockNumber, reason, now
   ).run();
 }
+function isRetryableReceiptFailure(reason) {
+  return [
+    "PAYMENT_TRANSACTION_NOT_FOUND",
+    "PAYMENT_BLOCK_NOT_FINAL",
+    "PAYMENT_CONFIRMATIONS_PENDING",
+    "PAYMENT_BLOCK_REFERENCE_INVALID",
+    "PAYMENT_BLOCK_REFERENCE_MISMATCH",
+    "PAYMENT_BLOCK_REORGED_OR_NOT_CANONICAL"
+  ].includes(String(reason || ""));
+}
+
 async function advanceCursor(db, previous, next, now) {
   const result = await db.prepare(`
     UPDATE mec_bsc_buy_scan_cursor
@@ -269,7 +280,13 @@ export async function scanBscBuyPayments({
     }
     if (result.verified) verifiedPayments++;
     else {
-      await queueReview(db, item, result.verification?.reason || "PAYMENT_NOT_VERIFIED", now(), false);
+      const reason = result.verification?.reason || "PAYMENT_NOT_VERIFIED";
+      // A lagging or temporarily inconsistent RPC must not move the cursor
+      // past a payment that may become verifiable on the next invocation.
+      if (isRetryableReceiptFailure(reason)) {
+        throw new Error("BSC_BUY_SCAN_RETRY:" + reason);
+      }
+      await queueReview(db, item, reason, now(), false);
       queuedForReview++;
     }
   }
