@@ -3551,6 +3551,15 @@ function renderOnchainOrderStatus(orderId, payload, isBuyOrder) {
     if (payload.verifiedAt) {
       lines.push(`${currentLang === "en" ? "Payment verified" : "Pembayaran diverifikasi"}: ${new Date(payload.verifiedAt).toLocaleString(getDateLocale())}`);
     }
+    if (status === "PEMBAYARAN_TERVERIFIKASI") {
+      lines.push(currentLang === "en"
+        ? "MEC delivery: manual processing; awaiting transfer confirmation."
+        : "Pengiriman MEC: diproses manual; menunggu konfirmasi transfer.");
+    } else if (status === "PAYOUT_MEC_DIPROSES") {
+      lines.push(currentLang === "en"
+        ? "MEC delivery: transfer submitted; awaiting network confirmation."
+        : "Pengiriman MEC: transaksi telah dikirim; menunggu konfirmasi jaringan.");
+    }
   } else {
     lines.push(`${currentLang === "en" ? "Required MEC" : "MEC yang wajib dikirim"}: ${formatMecBaseUnits(payload.expectedTotalMecBaseUnits)} MEC`);
     lines.push(`${currentLang === "en" ? "Received MEC" : "MEC diterima"}: ${formatMecBaseUnits(payload.receivedMecBaseUnits)} MEC`);
