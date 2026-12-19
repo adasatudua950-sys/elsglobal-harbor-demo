@@ -1,5 +1,5 @@
 -- Bind each Buy MEC order to the dedicated ME wallet authorized to deliver its MEC.
--- Existing rows are backfilled to the already-confirmed dedicated payout wallet.
+-- Existing payout evidence is preserved; unpaid legacy rows use the dedicated payout wallet.
 -- This migration does not broadcast, sign, or enable any payout.
 
 ALTER TABLE mec_buy_orders ADD COLUMN expected_me_payout_sender_address TEXT;
