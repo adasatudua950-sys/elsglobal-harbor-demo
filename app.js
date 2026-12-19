@@ -3588,8 +3588,15 @@ function startOnchainOrderStatusPolling(orderId, msgEl) {
         if (String(result.payload.status || "").toUpperCase() === "SELESAI") {
           stopOrderStatusPolling();
         }
-      } else if (result?.response?.status === 404) {
-        if (msgEl) msgEl.textContent = currentLang === "en" ? "On-chain order not found." : "Pesanan on-chain tidak ditemukan.";
+      } else if (result?.response) {
+        if (msgEl) {
+          const message = result.response.status === 404
+            ? (currentLang === "en" ? "On-chain order not found." : "Pesanan on-chain tidak ditemukan.")
+            : result.response.status === 429
+              ? (currentLang === "en" ? "Automatic refresh paused due to rate limiting. Search again shortly." : "Pembaruan otomatis dihentikan karena batas permintaan. Coba cari kembali sebentar lagi.")
+              : (currentLang === "en" ? "Automatic refresh paused because the status service is temporarily unavailable." : "Pembaruan otomatis dihentikan karena layanan status sementara tidak tersedia.");
+          msgEl.textContent = `${msgEl.textContent}\\n\\n${message}`;
+        }
         stopOrderStatusPolling();
       }
     } catch {
