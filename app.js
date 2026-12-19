@@ -1376,7 +1376,7 @@ function updateManualExchangeUi() {
   if (usdcBtn) usdcBtn.classList.remove("hidden-ui");
   if (usdtBtn) usdtBtn.classList.toggle("active", selectedStablecoinAsset === "USDT");
   if (usdcBtn) usdcBtn.classList.toggle("active", selectedStablecoinAsset === "USDC");
-  if (amountLabel) amountLabel.textContent = currentLang === "en" ? "MEC amount to sell (minimum 0.1 MEC)" : "Masukkan Jumlah MEC (Minimal 0.1 MEC)";
+  if (amountLabel) amountLabel.textContent = currentLang === "en" ? "MEC amount to sell (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)";
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
   if (senderLabel) senderLabel.textContent = isBuy
