@@ -2,7 +2,7 @@
 
 This runbook is for the dedicated Worker `elsglobal-mec-usdt-mainnet-staging` only. It must never be used with the Production database or Production Worker.
 
-## Current isolated staging state (2026-12-19)
+## Current isolated staging state (2026-12-20)
 
 The dedicated staging Worker was deployed and validated on 2026-12-20. This status section takes precedence over the initial-deployment checklist below when operating the existing staging environment.
 
@@ -23,7 +23,7 @@ The dedicated staging Worker was deployed and validated on 2026-12-20. This stat
 Do not repeat cursor initialization or assume that a dry-run advances the cursor. The dry-run intentionally scans the same bounded window until a separately approved live scanner operation advances it. No real customer order or asset transfer is part of this validation.
 
 
-## Public sell-order status API (branch code; not yet deployed)
+## Public sell-order status API (deployed and smoke-tested on staging)
 
 The branch now includes a read-only customer status route:
 
@@ -40,7 +40,7 @@ The branch now includes a read-only customer status route:
 This route is committed in the feature branch but is **not part of the already-verified staging deployment** until a separately approved staging deployment is completed.
 
 
-The current `app.js` does **not** yet contain a Worker-backed status lookup for `MEC-{UUID}` sell order IDs. It continues to use the legacy Google Sheets lookup for `ORD-...` IDs. No frontend Worker status integration is included in this branch at present. The read-only Worker status API exists in the backend branch, but the browser UI must still be implemented and reviewed separately. Legacy PPOB/Buy flows must remain unchanged.
+The feature branch `app.js` now includes a read-only lookup for Worker-issued `MEC-{UUID}` sell order IDs. It calls the staging status route, displays requested/required/received/remaining MEC, and explicitly states that USDT payout is disabled. It does not create Worker orders, submit transaction hashes, or invoke verification. Legacy `ORD-...` and PPOB/Buy flows continue using their existing Google Sheets paths. This frontend code is committed to the feature branch only and is not live on the public website until separately reviewed and released.
 
 ## Frontend integration gap
 
