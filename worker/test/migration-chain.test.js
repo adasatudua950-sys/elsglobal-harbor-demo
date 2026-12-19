@@ -477,11 +477,20 @@ test("migration 0017 preserves proven historical Buy MEC senders and assigns tre
 
     db.prepare(`
       UPDATE mec_buy_orders SET
+        incoming_bsc_tx_hash = ?, incoming_bsc_sender = ?,
+        incoming_bsc_recipient = ?, incoming_bsc_amount_base_units = ?,
+        incoming_bsc_block_number = ?, incoming_bsc_block_hash = ?,
+        incoming_bsc_confirmations = ?, incoming_bsc_verified_at = ?,
         payout_me_tx_hash = ?, payout_me_sender = ?,
         payout_me_recipient = ?, payout_me_amount_base_units = ?,
         payout_me_height = ?, status = 'PAYOUT_MEC_DIPROSES'
       WHERE order_id = ?
     `).run(
+      "0x" + "1".repeat(64),
+      "0x1111111111111111111111111111111111111111",
+      "0x29a6463b7b5c2865568714efa0ab394cce49c3f4",
+      "1000000000000000000", "500", "0x" + "2".repeat(64),
+      "12", "2026-12-17T14:10:00.000Z",
       "A".repeat(64),
       "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc",
       "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
