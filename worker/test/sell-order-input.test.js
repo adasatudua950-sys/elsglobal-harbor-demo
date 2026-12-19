@@ -77,11 +77,15 @@ test("requires a safe idempotency key", () => {
   }
 });
 
-test("requires a non-empty bounded Turnstile token", () => {
-  for (const turnstileToken of ["", " ".repeat(3), "x".repeat(2049)]) {
+test("requires a Turnstile token within the backend's 10 to 2048 character bounds", () => {
+  for (const turnstileToken of ["", " ".repeat(3), "x".repeat(9), "x".repeat(2049)]) {
     assert.throws(
       () => validateSellMecOrderInput({ ...validInput, turnstileToken }),
       /turnstileToken/
     );
   }
+  assert.equal(
+    validateSellMecOrderInput({ ...validInput, turnstileToken: "x".repeat(10) }).turnstileToken.length,
+    10
+  );
 });
