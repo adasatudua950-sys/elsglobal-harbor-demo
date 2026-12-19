@@ -4,8 +4,13 @@
 
 ALTER TABLE mec_buy_orders ADD COLUMN expected_me_payout_sender_address TEXT;
 
+-- Preserve the sender already proven by a historical payout. Only orders without
+-- payout evidence inherit the dedicated wallet for future manual delivery.
 UPDATE mec_buy_orders
-SET expected_me_payout_sender_address = 'me1penezqay9fp9fl2y2we02za79jvz97lynscn6y'
+SET expected_me_payout_sender_address = COALESCE(
+  NULLIF(lower(payout_me_sender), ''),
+  'me1penezqay9fp9fl2y2we02za79jvz97lynscn6y'
+)
 WHERE expected_me_payout_sender_address IS NULL;
 
 CREATE TRIGGER mec_buy_orders_payout_sender_required_on_insert
