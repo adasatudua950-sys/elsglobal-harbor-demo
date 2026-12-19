@@ -71,7 +71,7 @@ function fakeDb({ duplicatePaymentHash = false, priorPayment = false, priorPayme
   };
 }
 
-function rpcFetch({ chainId = "0x38", logs = null, receiptBlockHash = null } = {}) {
+function rpcFetch({ chainId = "0x38", logs = null, receiptBlockHash = null, receiptMissing = false } = {}) {
   const calls = [];
   const fetchImpl = async (_url, init) => {
     const request = JSON.parse(init.body);
@@ -89,7 +89,7 @@ function rpcFetch({ chainId = "0x38", logs = null, receiptBlockHash = null } = {
       transactionHash: TX,
       removed: false
     }];
-    else if (request.method === "eth_getTransactionReceipt") result = {
+    else if (request.method === "eth_getTransactionReceipt") result = receiptMissing ? null : {
       transactionHash: TX, blockHash: receiptBlockHash || blockHash, blockNumber: "0x80", status: "0x1",
       logs: [{
         address: TOKEN,
@@ -259,4 +259,17 @@ test("BSC Buy scanner quarantines a payment hash already assigned to another ord
   assert.ok(db.writes.some((write) => /INSERT INTO mec_bsc_buy_review_queue/.test(write.sql) &&
     write.values.includes("PAYMENT_TX_HASH_ALREADY_USED")));
   assert.ok(db.writes.some((write) => /UPDATE mec_bsc_buy_scan_cursor/.test(write.sql)));
+});
+
+test("BSC Buy scanner leaves its cursor unchanged when the RPC has not indexed a payment receipt yet", async () => {
+  const db = fakeDb();
+  await assert.rejects(
+    scanBscBuyPayments({
+      db, rpcUrl: "https://bsc-dataseed.bnbchain.org",
+      fetchImpl: rpcFetch({ receiptMissing: true }), dryRun: false
+    }),
+    /BSC_BUY_SCAN_RETRY:PAYMENT_TRANSACTION_NOT_FOUND/
+  );
+  assert.equal(db.writes.some((write) => /UPDATE mec_bsc_buy_scan_cursor/.test(write.sql)), false);
+  assert.equal(db.writes.some((write) => /INSERT INTO mec_bsc_buy_review_queue/.test(write.sql)), false);
 });
