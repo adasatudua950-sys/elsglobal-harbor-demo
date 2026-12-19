@@ -34,7 +34,7 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
     try {
       const response = await fetchImpl(provider.url, {
         headers: { accept: "application/json" },
-        redirect: "error",
+        redirect: "follow",
         signal: AbortSignal.timeout(5000)
       });
       if (!response.ok) continue;
@@ -46,7 +46,9 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
           rate_idr=excluded.rate_idr, source=excluded.source, fetched_at_ms=excluded.fetched_at_ms`)
         .bind(rate, provider.name, now).run();
       return { rate, source: provider.name, updatedAt: now, stale: false };
-    } catch (_) {}
+    } catch (error) {
+      console.error("USD-IDR provider request failed:", provider.name, error?.name || "Error", error?.message || String(error));
+    }
   }
 
   if (cachedRate && cachedAt > 0) {
