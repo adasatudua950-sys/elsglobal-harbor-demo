@@ -40,7 +40,7 @@ The branch now includes a read-only customer status route:
 The operator's read-only smoke test on 2026-12-20 called this route on the deployed staging URL with an allowed `Origin` and a deliberately nonexistent UUID. The Worker returned HTTP 404 with `order_not_found`, confirming that the status route is present and reachable on the deployed staging Worker. This does not prove that a real order can be retrieved, nor does it enable order creation, transaction verification, scanning, or payout.
 
 
-The feature branch `app.js` now includes a read-only lookup for Worker-issued `MEC-{UUID}` sell order IDs. It calls the staging status route, displays requested/required/received/remaining MEC, and explicitly states that USDT payout is disabled. It does not create Worker orders, submit transaction hashes, or invoke verification. Legacy `ORD-...` and PPOB/Buy flows continue using their existing Google Sheets paths. This frontend code is committed to the feature branch only and is not live on the public website until separately reviewed and released.
+The backend-only PR does not modify `app.js` or `index.html`. The current storefront still uses its legacy Google Sheets flow for exchange records; no Worker-issued sell-order lookup or checkout integration is included in this branch. The frontend integration gap is described below. Legacy `ORD-...` and PPOB flows remain untouched.
 
 ## Frontend integration gap
 
