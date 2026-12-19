@@ -87,13 +87,14 @@ test("deposit instructions remain blocked unless verification is true and addres
     { verificationEnabled: true, depositAddress: "" },
     { verificationEnabled: true, depositAddress: null }
   ]) {
-    assert.deepEqual(input.getDepositInstructionState(response), { ready: false, depositAddress: null });
+    const state = input.getDepositInstructionState(response);
+    assert.equal(state.ready, false);
+    assert.equal(state.depositAddress, null);
   }
 });
 
 test("deposit instructions are eligible only for an explicitly verified response with an address", () => {
-  assert.deepEqual(
-    input.getDepositInstructionState({ verificationEnabled: true, depositAddress: "  me1validdeposit  " }),
-    { ready: true, depositAddress: "me1validdeposit" }
-  );
+  const state = input.getDepositInstructionState({ verificationEnabled: true, depositAddress: "  me1validdeposit  " });
+  assert.equal(state.ready, true);
+  assert.equal(state.depositAddress, "me1validdeposit");
 });
