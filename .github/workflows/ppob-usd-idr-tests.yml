@@ -1,0 +1,25 @@
+name: PPOB shared USD-IDR frontend checks
+
+on:
+  pull_request:
+    paths:
+      - "dompet-digital.html"
+      - "pulsa.html"
+      - "paket-data.html"
+      - "token-listrik.html"
+      - "tests/ppob-usd-idr.test.js"
+      - ".github/workflows/ppob-usd-idr-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run PPOB shared-rate assertions
+        run: node --test tests/ppob-usd-idr.test.js
