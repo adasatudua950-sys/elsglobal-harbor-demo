@@ -22,7 +22,7 @@ async function readCache(db) {
   return db.prepare("SELECT rate_idr, source, fetched_at_ms FROM usd_idr_rate_cache WHERE singleton_id = 1").first();
 }
 
-async function getRate(db, now = Date.now()) {
+export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
   const cached = await readCache(db);
   const cachedRate = validRate(cached?.rate_idr);
   const cachedAt = Number(cached?.fetched_at_ms || 0);
@@ -32,7 +32,7 @@ async function getRate(db, now = Date.now()) {
 
   for (const provider of PROVIDERS) {
     try {
-      const response = await fetch(provider.url, {
+      const response = await fetchImpl(provider.url, {
         headers: { accept: "application/json" },
         redirect: "error",
         signal: AbortSignal.timeout(5000)
