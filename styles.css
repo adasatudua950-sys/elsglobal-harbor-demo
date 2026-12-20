@@ -3763,32 +3763,37 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 }
 
 
-/* Buy MEC: clear bilingual guidance for the USDT BEP-20 payment QR. */
-.buy-bep20-qr-guide {
-  margin: 10px 0 12px;
-  padding: 11px 12px;
-  border: 1px solid rgba(29, 211, 248, 0.32);
-  border-radius: 12px;
-  background: rgba(29, 211, 248, 0.055);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
+/* Buy MEC QR guidance is mobile-only and remains part of the existing QR info area.
+   Desktop keeps its previous layout unchanged. */
+@media (max-width: 767px) {
+  .buy-bep20-qr-guide {
+    display: block;
+    margin: 7px 0 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .buy-bep20-qr-guide strong {
+    display: block;
+    color: var(--text);
+    margin: 0 0 4px;
+    font-size: 12px;
+  }
+  .buy-bep20-qr-guide ol {
+    margin: 3px 0 5px;
+    padding-left: 17px;
+  }
+  .buy-bep20-qr-guide li { margin: 2px 0; }
+  .buy-bep20-qr-guide span {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
+  }
 }
-.buy-bep20-qr-guide strong {
-  display: block;
-  color: var(--text);
-  margin-bottom: 5px;
-  font-size: 13px;
-}
-.buy-bep20-qr-guide ol {
-  margin: 5px 0 7px;
-  padding-left: 19px;
-}
-.buy-bep20-qr-guide li {
-  margin: 3px 0;
-}
-.buy-bep20-qr-guide span {
-  display: block;
-  color: var(--accent);
-  font-weight: 600;
+@media (min-width: 768px) {
+  .buy-bep20-qr-guide { display: none !important; }
 }
