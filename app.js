@@ -1363,6 +1363,92 @@ function handleBuyPaymentRouteChange(value) {
   updateManualExchangeUi();
 }
 
+// Custom ElsGlobal payment-route dropdowns (Beli/Jual MEC).
+function closeRouteDropdowns(exceptId) {
+  document.querySelectorAll("#stablecoinSwapBox .route-method-dropdown.is-open").forEach((dropdown) => {
+    if (exceptId && dropdown.id === exceptId) return;
+    dropdown.classList.remove("is-open");
+    const trigger = dropdown.querySelector(".els-dd-trigger");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  });
+}
+
+function toggleRouteDropdown(dropdownId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  const shouldOpen = !dropdown.classList.contains("is-open");
+  closeRouteDropdowns(dropdownId);
+  dropdown.classList.toggle("is-open", shouldOpen);
+  const trigger = dropdown.querySelector(".els-dd-trigger");
+  if (trigger) trigger.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+}
+
+function syncRouteDropdownUi(dropdownId, value, label) {
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  const labelNode = dropdown.querySelector(".els-dd-trigger-label");
+  if (labelNode && label) labelNode.textContent = label;
+  dropdown.querySelectorAll(".els-dd-option[data-route-value]").forEach((option) => {
+    const selected = option.dataset.routeValue === value;
+    option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-selected", selected ? "true" : "false");
+  });
+}
+
+function chooseBuyPaymentRoute(value, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const next = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  const select = document.getElementById("buyPaymentRoute");
+  if (select) select.value = next;
+  selectedBuyPaymentRoute = next;
+  syncRouteDropdownUi("buyPaymentDropdown", next,
+    next === "BINANCE_UID" ? "Binance UID (Transfer Internal)" : "Wallet BEP-20 (USDT)");
+  closeRouteDropdowns();
+  handleBuyPaymentRouteChange(next);
+}
+
+function chooseSellPayoutRoute(value, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const next = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+  const select = document.getElementById("sellPayoutMethod");
+  if (select) select.value = next;
+  syncRouteDropdownUi("sellPayoutDropdown", next,
+    next === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)");
+  closeRouteDropdowns();
+  handleSellPayoutMethodChange();
+}
+
+function handleSellPayoutMethodChange() {
+  const select = document.getElementById("sellPayoutMethod");
+  if (select) select.value = select.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+  const value = select ? select.value : "BEP-20";
+  syncRouteDropdownUi("sellPayoutDropdown", value,
+    value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)");
+  syncSavedMecRecipientAddress();
+  updateManualExchangeUi();
+  updateSummary();
+}
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("#stablecoinSwapBox .route-method-dropdown")) {
+    closeRouteDropdowns();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeRouteDropdowns();
+});
+
 function updateManualExchangeUi() {
   const isBuy = selectedStablecoinDirection === "buy";
   const sellBtn = document.getElementById("btnExchangeSell");
@@ -1451,6 +1537,8 @@ function updateManualExchangeUi() {
     : 0;
   if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy || buyGrossForRoute < 5);
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
+  syncRouteDropdownUi("buyPaymentDropdown", selectedBuyPaymentRoute,
+    selectedBuyPaymentRoute === "BINANCE_UID" ? "Binance UID (Transfer Internal)" : "Wallet BEP-20 (USDT)");
   if (buyPaymentRouteHint) buyPaymentRouteHint.textContent = selectedBuyPaymentRoute === "BINANCE_UID"
     ? (currentLang === "en" ? "Send USDT by Binance internal transfer to ElsGlobal UID 1129610623." : "Kirim USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623.")
     : (currentLang === "en" ? "Send USDT via BEP-20 (BSC) to ElsGlobal." : "Kirim USDT melalui BEP-20 (BSC) ke ElsGlobal.");
@@ -1460,6 +1548,8 @@ function updateManualExchangeUi() {
   }
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || sellNetForRoute < 5);
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
+  syncRouteDropdownUi("sellPayoutDropdown", payoutMethod?.value || "BEP-20",
+    payoutMethod?.value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)");
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
   if (saveRecipientButton) saveRecipientButton.classList.remove("hidden-ui");
   const destLabel = document.getElementById("lblDestAddrPrefix");
