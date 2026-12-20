@@ -313,6 +313,14 @@
             </div>
 
             <div class="field" style="margin-bottom: 4px;">
+  <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
+    <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
+    <select id="buyPaymentRoute" onchange="handleBuyPaymentRouteChange(this.value)" style="width:100%;padding:12px;border-radius:10px;">
+      <option value="BEP20">Wallet BEP-20 (USDT)</option>
+      <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
+    </select>
+    <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
+  </div>
   <div id="sellPayoutMethodField" class="hidden-ui" style="margin-bottom:8px;">
     <label for="sellPayoutMethod">Metode penerimaan USDT</label>
     <select id="sellPayoutMethod" onchange="handleSellPayoutMethodChange()">
@@ -328,7 +336,7 @@
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
 </div>
 
-            <div class="field" style="margin-bottom: 8px;">
+            <div id="stablecoinSenderField" class="field" style="margin-bottom: 8px;">
               <label id="lblSenderAddress" for="stablecoinSenderAddress">Alamat pengirim MEC Anda</label>
               <input id="stablecoinSenderAddress" type="text" placeholder="Alamat pengirim ME Network (me1...)" oninput="this.dataset.autofilled='0'" autocomplete="off" autocapitalize="off" spellcheck="false" />
               <button type="button" id="btnSaveMecSenderAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecSenderAddress()">Simpan alamat pengirim</button>
@@ -402,15 +410,6 @@
             <div id="utilityNoteText" class="utility-note">
               ✓ Harga mengikuti pembaruan harian 00:00 UTC &amp; real-time pasar serta pergerakan kurs yang berlaku.
             </div>
-          </div>
-
-          <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
-            <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
-            <select id="buyPaymentRoute" onchange="handleBuyPaymentRouteChange(this.value)" style="width:100%;padding:12px;border-radius:10px;">
-              <option value="BEP20">Wallet BEP-20 (USDT)</option>
-              <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
-            </select>
-            <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
           </div>
 
           <!-- Payment method tabs & panels -->
