@@ -3354,9 +3354,15 @@ function updateSummary() {
     safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
     safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
     safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
+    const buyPaymentNetworkLabel = selectedBuyPaymentRoute === "BINANCE_UID"
+      ? "Binance UID (Internal Transfer)"
+      : "BEP-20 (BSC)";
+    const sellPayoutNetworkLabel = getSellPayoutMethod() === "BINANCE_UID"
+      ? "Binance UID (Internal Transfer)"
+      : "BEP-20 (BSC)";
     safeSetText("sumSwapNetwork", isBuy
-      ? `BEP-20 (BSC)\nME Network`
-      : `ME Network\nBEP-20 (BSC)`);
+      ? `${buyPaymentNetworkLabel}\nME Network`
+      : `ME Network\n${sellPayoutNetworkLabel}`);
     const networkLabelEl = document.getElementById("lblSumSwapNetwork");
     if (networkLabelEl) networkLabelEl.style.whiteSpace = "pre-line";
     const networkSummaryEl = document.getElementById("sumSwapNetwork");
