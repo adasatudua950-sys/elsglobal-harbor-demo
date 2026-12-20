@@ -26,6 +26,8 @@ const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const ELSGLOBAL_BINANCE_UID = "1129610623";
 let selectedBuyPaymentRoute = "BEP20";
+let wasBuyPaymentRouteChoiceAvailable = false;
+let wasSellPayoutRouteChoiceAvailable = false;
 const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 const LOCKED_CHAIN_ID = "mechain_400-1";
@@ -1559,11 +1561,25 @@ function getAutomaticStablecoinRoute(amount) {
 function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
   const previousBuyRoute = selectedBuyPaymentRoute;
   const previousSellRoute = document.getElementById("sellPayoutMethod")?.value || "BEP-20";
-  if (Number(buyUsdtAmount) < 5) selectedBuyPaymentRoute = "BINANCE_UID";
+  const buyChoiceAvailable = Number(buyUsdtAmount) >= 5;
+  const sellChoiceAvailable = Number(sellUsdtAmount) >= 5;
+
+  // Below 5 USDT, force Binance UID. When crossing back to 5+, restore
+  // BEP-20 as the default once, then preserve the customer's manual choice.
+  if (!buyChoiceAvailable) {
+    selectedBuyPaymentRoute = "BINANCE_UID";
+  } else if (!wasBuyPaymentRouteChoiceAvailable) {
+    selectedBuyPaymentRoute = "BEP20";
+  }
+  wasBuyPaymentRouteChoiceAvailable = buyChoiceAvailable;
+
   const buyRoute = document.getElementById("buyPaymentRoute");
   if (buyRoute) buyRoute.value = selectedBuyPaymentRoute;
   const sellRoute = document.getElementById("sellPayoutMethod");
-  const nextSellRoute = Number(sellUsdtAmount) < 5 ? "BINANCE_UID" : previousSellRoute;
+  const nextSellRoute = !sellChoiceAvailable
+    ? "BINANCE_UID"
+    : (!wasSellPayoutRouteChoiceAvailable ? "BEP-20" : previousSellRoute);
+  wasSellPayoutRouteChoiceAvailable = sellChoiceAvailable;
   if (sellRoute) sellRoute.value = nextSellRoute;
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
