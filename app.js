@@ -1473,7 +1473,6 @@ function updateManualExchangeUi() {
   const paymentTitle = document.getElementById("qrTitleText");
   const paymentPrefix = document.getElementById("qrSendPrefix");
   const paymentSuffix = document.getElementById("qrSendSuffix");
-  const buyBep20QrHint = document.getElementById("buyBep20QrHint");
   const merchantDisplay = document.getElementById("merchantAddrDisplay");
   const watcher = document.getElementById("onchainWatcherBox");
   const hashInput = document.getElementById("manualTxHash");
@@ -1596,13 +1595,6 @@ function updateManualExchangeUi() {
             ? (currentLang === "en" ? "Send USDT internally to ElsGlobal UID above, then enter the Binance transfer reference." : "Kirim USDT melalui transfer internal ke UID ElsGlobal di atas, lalu isi nomor referensi transfer Binance.")
             : (currentLang === "en" ? "via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash."))
         : (currentLang === "en" ? "to ElsGlobal on ME Network, then paste the transaction hash." : "ke ElsGlobal melalui ME Network, lalu tempel Tx Hash."));
-  if (buyBep20QrHint) {
-    const showBep20Hint = isBuy && selectedBuyPaymentRoute !== "BINANCE_UID";
-    buyBep20QrHint.textContent = currentLang === "en"
-      ? "Payment guide: use the BEP-20 (BSC) network only. Check the network and recipient address before sending the exact amount."
-      : "Petunjuk pembayaran: gunakan jaringan BEP-20 (BSC) saja. Periksa jaringan dan alamat penerima sebelum mengirim sesuai nominal.";
-    buyBep20QrHint.classList.toggle("hidden-ui", !showBep20Hint);
-  }
   if (merchantDisplay) merchantDisplay.textContent = payAddress;
   if (hashInput) hashInput.placeholder = !isStablecoinMode
     ? t("manualTxPlaceholder")
