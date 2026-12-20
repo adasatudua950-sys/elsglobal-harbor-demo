@@ -3665,7 +3665,6 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 }
 #elsModalOverlay {
   z-index: 10050;
-  display: none;
   align-items: center;
   justify-content: center;
   padding: 18px;
