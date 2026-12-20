@@ -3761,3 +3761,34 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
   .desktop-highlight-points b{color:#e7f5ff;font-size:10px;white-space:nowrap;}
   .desktop-highlight-points small{color:#91a5bb;font-size:9px;white-space:nowrap;}
 }
+
+
+/* Buy MEC: clear bilingual guidance for the USDT BEP-20 payment QR. */
+.buy-bep20-qr-guide {
+  margin: 10px 0 12px;
+  padding: 11px 12px;
+  border: 1px solid rgba(29, 211, 248, 0.32);
+  border-radius: 12px;
+  background: rgba(29, 211, 248, 0.055);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.buy-bep20-qr-guide strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.buy-bep20-qr-guide ol {
+  margin: 5px 0 7px;
+  padding-left: 19px;
+}
+.buy-bep20-qr-guide li {
+  margin: 3px 0;
+}
+.buy-bep20-qr-guide span {
+  display: block;
+  color: var(--accent);
+  font-weight: 600;
+}
