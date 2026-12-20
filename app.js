@@ -1476,7 +1476,7 @@ function updateManualExchangeUi() {
   if (senderLabel) senderLabel.textContent = isBuy
     ? (isBinanceBuySenderRoute
         ? (currentLang === "en" ? "Your Binance sender UID (optional)" : "UID Binance pengirim Anda (opsional)")
-        : (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda"))
+        : (currentLang === "en" ? "Your USDT sender address" : "Alamat pengirim USDT Anda"))
     : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
   if (senderInput) senderInput.placeholder = isBuy
     ? (isBinanceBuySenderRoute
@@ -1535,6 +1535,13 @@ function updateManualExchangeUi() {
       ? "Enter the Binance Transaction ID after sending USDT"
       : "Masukkan Binance Transaction ID setelah mengirim USDT";
     if (!isBinanceBuyRoute) binanceTransactionInput.value = "";
+  }
+  const buyUsdtDestinationLabel = document.getElementById("buyUsdtDestinationLabel");
+  if (buyUsdtDestinationLabel) {
+    buyUsdtDestinationLabel.classList.toggle("hidden-ui", !(isStablecoinMode && isBuy));
+    buyUsdtDestinationLabel.textContent = currentLang === "en"
+      ? "ElsGlobal USDT receiving destination"
+      : "Tujuan penerimaan USDT ElsGlobal";
   }
   if (paymentTitle) paymentTitle.textContent = isStablecoinMode
     ? (isBuy
