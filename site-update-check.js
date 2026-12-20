@@ -118,7 +118,13 @@
 
   checkForUpdate();
   window.setInterval(checkForUpdate, CHECK_INTERVAL_MS);
-  document.addEventListener("visibilitychange", applyWhenSafe);
-  window.addEventListener("focus", applyWhenSafe);
-  window.addEventListener("pageshow", applyWhenSafe);
+  // Recheck immediately when a visitor returns to the tab. This catches a newly
+  // published build without waiting for the next polling interval. The existing
+  // applyWhenSafe guard still prevents interrupting forms or active transactions.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForUpdate();
+    else applyWhenSafe();
+  });
+  window.addEventListener("focus", checkForUpdate);
+  window.addEventListener("pageshow", checkForUpdate);
 })();
