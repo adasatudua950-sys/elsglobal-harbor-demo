@@ -1435,6 +1435,8 @@ function updateManualExchangeUi() {
   const merchantDisplay = document.getElementById("merchantAddrDisplay");
   const watcher = document.getElementById("onchainWatcherBox");
   const hashInput = document.getElementById("manualTxHash");
+  const binanceTransactionField = document.getElementById("binanceTransactionField");
+  const binanceTransactionInput = document.getElementById("binanceTransactionId");
   const payBtn = document.getElementById("payBtn");
   const boxTitle = document.getElementById("swapBoxTitle");
   const directionSellText = currentLang === "en" ? "Sell MEC" : "Jual MEC";
@@ -1526,6 +1528,14 @@ function updateManualExchangeUi() {
   if (qrBox) qrBox.style.display = isBinanceBuyRoute ? "none" : "";
   if (hashRow) hashRow.style.display = isBinanceBuyRoute ? "none" : "";
   if (hashInput) hashInput.required = !isBinanceBuyRoute;
+  if (binanceTransactionField) binanceTransactionField.classList.toggle("hidden-ui", !isBinanceBuyRoute);
+  if (binanceTransactionInput) {
+    binanceTransactionInput.required = isBinanceBuyRoute;
+    binanceTransactionInput.placeholder = currentLang === "en"
+      ? "Enter the Binance Transaction ID after sending USDT"
+      : "Masukkan Binance Transaction ID setelah mengirim USDT";
+    if (!isBinanceBuyRoute) binanceTransactionInput.value = "";
+  }
   if (paymentTitle) paymentTitle.textContent = isStablecoinMode
     ? (isBuy
         ? (isBinanceBuyRoute ? "ElsGlobal Binance UID (USDT)" : `${selectedStablecoinAsset} BEP-20 payment address (ElsGlobal)`)
@@ -1539,7 +1549,7 @@ function updateManualExchangeUi() {
     ? t("qrSendSuffix")
     : (isBuy
         ? (isBinanceBuyRoute
-            ? (currentLang === "en" ? "Send USDT by Binance internal transfer. Admin verifies receipt before MEC is sent; no blockchain TxHash is needed." : "Kirim USDT melalui transfer internal Binance. Admin memverifikasi dana masuk sebelum MEC dikirim; tidak perlu TxHash blockchain.")
+            ? (currentLang === "en" ? "Send USDT by Binance internal transfer to the UID above, then enter the Binance Transaction ID below. Admin verifies receipt before MEC is sent." : "Kirim USDT melalui transfer internal Binance ke UID di atas, lalu masukkan Binance Transaction ID di bawah. Admin memverifikasi dana masuk sebelum MEC dikirim.")
             : (currentLang === "en" ? "via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel TxHash."))
         : (currentLang === "en" ? "to ElsGlobal on ME Network, then paste the transaction hash." : "ke ElsGlobal melalui ME Network, lalu tempel TxHash."));
   if (merchantDisplay) merchantDisplay.textContent = payAddress;
@@ -3814,7 +3824,9 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptTarget")} ${item.customerId}`,
     `${t("receiptProduct")} ${item.productName}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
-    `${t("receiptRefTx")} ${item.txHash || "-"}`,
+    item.paymentMethod === "BINANCE_UID_INTERNAL_TRANSFER"
+      ? `Binance Transaction ID: ${item.paymentReference || item.binanceTransactionId || "-"}`
+      : `${t("receiptRefTx")} ${item.txHash || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : (item.orderStatus || t("statusPending"))}`
   ];
   if (item.voucherToken) {
@@ -3913,7 +3925,7 @@ function showReceipt(data) {
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     ${data.paymentMethod === "BINANCE_UID_INTERNAL_TRANSFER"
-      ? `<div><strong>${currentLang === "en" ? "Order reference (not a TxHash):" : "Referensi pesanan (bukan TxHash):"}</strong> ${escapeHtml(data.paymentReference || data.orderId)}</div>`
+      ? `<div><strong>Binance Transaction ID:</strong> <code>${escapeHtml(data.paymentReference || data.binanceTransactionId || "-")}</code></div>`
       : `<div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>`}
     ${tokenBlockHtml}
     <div class="receipt-actions-row">
@@ -4057,6 +4069,7 @@ async function processManualExchangeOrder() {
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
   const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
+  const binanceTransactionId = String(document.getElementById("binanceTransactionId")?.value || "").trim();
   const payAmount = isBuy
     ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
@@ -4102,12 +4115,23 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  if (isBinanceBuy && senderAddress && !/^\\d{6,12}$/.test(senderAddress)) {
+  if (isBinanceBuy && senderAddress && !/^\d{6,12}$/.test(senderAddress)) {
     showElsAlert(
       currentLang === "en" ? "Invalid sender Binance UID" : "UID Binance pengirim tidak valid",
       currentLang === "en" ? "The optional sender UID must contain 6–12 digits." : "UID Binance pengirim (opsional) harus terdiri dari 6–12 angka.",
       { type: "warning", okLabel: t("modalFixBtn") }
     );
+    return;
+  }
+  if (isBinanceBuy && !/^[A-Za-z0-9_-]{6,128}$/.test(binanceTransactionId)) {
+    showElsAlert(
+      currentLang === "en" ? "Binance Transaction ID required" : "Binance Transaction ID wajib diisi",
+      currentLang === "en"
+        ? "Enter the Transaction ID shown in your Binance internal-transfer history (6–128 letters, numbers, hyphens or underscores)."
+        : "Masukkan Transaction ID dari riwayat transfer internal Binance (6–128 huruf, angka, tanda hubung, atau garis bawah).",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    document.getElementById("binanceTransactionId")?.focus({ preventScroll: true });
     return;
   }
   if (!isBinanceBuy && !txHash) {
@@ -4141,7 +4165,7 @@ async function processManualExchangeOrder() {
   }
   try {
     const orderId = generateUniqueOrderId();
-    const paymentReference = isBinanceBuy ? orderId : "";
+    const paymentReference = isBinanceBuy ? binanceTransactionId : "";
     const payAmountText = payAmount.toFixed(4);
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
@@ -4186,6 +4210,8 @@ async function processManualExchangeOrder() {
       orderStatus: "MENUNGGU_VERIFIKASI",
       txHash: isBinanceBuy ? "" : txHash,
       paymentReference,
+      paymentReferenceType: isBinanceBuy ? "BINANCE_TRANSACTION_ID" : (txHash ? "ONCHAIN_TX_HASH" : ""),
+      binanceTransactionId: isBinanceBuy ? binanceTransactionId : "",
       explorerUrl: "",
       walletAddress: "",
       swapDirection: directionLabel,
@@ -4236,7 +4262,9 @@ async function processManualExchangeOrder() {
       paymentMode: isBinanceBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN",
       payoutMethod,
       payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
-      paymentReference
+      paymentReference,
+      paymentReferenceType: isBinanceBuy ? "BINANCE_TRANSACTION_ID" : (txHash ? "ONCHAIN_TX_HASH" : ""),
+      binanceTransactionId: isBinanceBuy ? binanceTransactionId : ""
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
