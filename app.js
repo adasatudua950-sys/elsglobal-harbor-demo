@@ -3923,6 +3923,9 @@ async function processManualExchangeOrder() {
       receiveAsset,
       receiveNetwork: destNetwork,
       receiveAmount: receiveAmountText,
+      // Kolom Nominal MEC di Google Sheets harus berisi MEC yang ditagihkan,
+      // bukan nilai aset keluaran (USDT) pada transaksi Jual MEC.
+      nominalMec: isBuy ? receiveAmountText : payAmountText,
       destinationWallet: destAddress,
       senderAddress,
       senderNetwork,
