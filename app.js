@@ -3469,44 +3469,62 @@ function startOrderStatusPolling(orderId) {
   if (!isSheetsConfigured() || !orderId) return;
 
   let attempts = 0;
-  const maxAttempts = 60;
+  let inFlight = false;
+  // Keep the legacy Google Sheets order status live for up to 30 minutes.
+  // Poll quickly at first, then reduce requests while manual processing continues.
+  const fastPollAttempts = 60;
+  const maxAttempts = 160;
+  const fastPollIntervalMs = 5000;
+  const slowPollIntervalMs = 15000;
 
   const checkOnce = async () => {
+    if (inFlight) return;
+    inFlight = true;
     attempts += 1;
-    const result = await fetchOrderStatusFromSheets(orderId);
-    if (result && result.found) {
-      const isDone = isCompletedOrderStatus(result.status, result.token);
-      const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
-      const updatedItem = updateOrderInHistory(orderId, {
-        orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
-        voucherToken: cleanToken,
-        syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
-      });
 
-      if (currentOrderContext && currentOrderContext.orderId === orderId) {
-        currentOrderContext = {
-          ...currentOrderContext,
-          ...(updatedItem || {}),
-          orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
-          voucherToken: cleanToken || currentOrderContext.voucherToken,
+    try {
+      const result = await fetchOrderStatusFromSheets(orderId);
+      if (result && result.found) {
+        const isDone = isCompletedOrderStatus(result.status, result.token);
+        const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+        const updatedItem = updateOrderInHistory(orderId, {
+          orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
+          voucherToken: cleanToken,
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
-        };
-        showReceipt(currentOrderContext);
+        });
+
+        if (currentOrderContext && currentOrderContext.orderId === orderId) {
+          currentOrderContext = {
+            ...currentOrderContext,
+            ...(updatedItem || {}),
+            orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
+            voucherToken: cleanToken || currentOrderContext.voucherToken,
+            syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
+          };
+          showReceipt(currentOrderContext);
+        }
+
+        if (isDone) {
+          stopOrderStatusPolling();
+          return;
+        }
       }
 
-      if (isDone) {
+      if (attempts === fastPollAttempts && statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = setInterval(checkOnce, slowPollIntervalMs);
+      }
+
+      if (attempts >= maxAttempts) {
         stopOrderStatusPolling();
-        return;
       }
-    }
-
-    if (attempts >= maxAttempts) {
-      stopOrderStatusPolling();
+    } finally {
+      inFlight = false;
     }
   };
 
-  setTimeout(checkOnce, 2500);
-  statusPollTimer = setInterval(checkOnce, 5000);
+  setTimeout(checkOnce, 1500);
+  statusPollTimer = setInterval(checkOnce, fastPollIntervalMs);
 }
 
 async function lookupOrderById() {
