@@ -1383,6 +1383,14 @@ function syncBinanceUidThresholdRoute(isBuy, amountUsdt) {
       : document.getElementById("sellPayoutMethod")?.value === "BINANCE_UID";
     usdcBtn.classList.toggle("hidden-ui", uidRoute);
   }
+  if (changed) {
+    const routeSpecificInput = document.getElementById(isBuy ? "stablecoinSenderAddress" : "stablecoinDestAddress");
+    if (routeSpecificInput) {
+      routeSpecificInput.value = "";
+      routeSpecificInput.dataset.autofilled = "0";
+      routeSpecificInput.readOnly = false;
+    }
+  }
   const destTag = document.getElementById("lblDestCoinTag");
   if (destTag) destTag.textContent = isBuy ? "MEC" : selectedStablecoinAsset;
   return changed;
@@ -1460,14 +1468,16 @@ function updateManualExchangeUi() {
   if (amountLabel) amountLabel.textContent = currentLang === "en" ? "Amount of MEC you want to sell (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)";
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
-  const isBinanceBuyRoute = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  const isBinanceBuySenderRoute = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  const senderSaveButton = document.getElementById("btnSaveMecSenderAddress");
+  if (senderSaveButton) senderSaveButton.classList.toggle("hidden-ui", isBinanceBuySenderRoute);
   if (senderLabel) senderLabel.textContent = isBuy
-    ? (isBinanceBuyRoute
+    ? (isBinanceBuySenderRoute
         ? (currentLang === "en" ? "Your Binance sender UID (optional)" : "UID Binance pengirim Anda (opsional)")
         : (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda"))
     : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
   if (senderInput) senderInput.placeholder = isBuy
-    ? (isBinanceBuyRoute
+    ? (isBinanceBuySenderRoute
         ? (currentLang === "en" ? "Optional: your Binance UID (numbers only)" : "Opsional: UID Binance Anda (angka saja)")
         : (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)"))
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
@@ -1828,6 +1838,11 @@ async function copyDetectedHash() {
 
 function handleBuyPaymentRouteChange(value) {
   buyRouteAutoForcedByThreshold = false;
+  const senderInput = document.getElementById("stablecoinSenderAddress");
+  if (senderInput) {
+    senderInput.value = "";
+    senderInput.dataset.autofilled = "0";
+  }
   selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
   if (selectedBuyPaymentRoute === "BINANCE_UID") {
     if (selectedStablecoinAsset !== "USDT") buyAssetBeforeUidRoute = selectedStablecoinAsset;
