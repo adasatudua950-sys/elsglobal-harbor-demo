@@ -2623,6 +2623,23 @@ a.social-pill.is-tt:hover {
   }
 }
 
+/* Mobile-only Beli MEC QR: show ElsGlobal's BEP-20 payment QR; keep UID route QR hidden. Desktop layout is unchanged. */
+@media (max-width: 640px) {
+  body[data-app-view="swap"].stablecoin-buy-bep20-active #paymentMethodSection,
+  body[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel {
+    display: block !important;
+    visibility: visible !important;
+  }
+  body[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel .qr-box {
+    display: flex !important;
+    visibility: visible !important;
+    order: 2 !important;
+  }
+  body[data-app-view="swap"].stablecoin-buy-uid-active #mepassQrPanel .qr-box {
+    display: none !important;
+  }
+}
+
 /* Mainnet-only payment layout after removing the second payment tab */
 #paymentMethodSection .method-tabs {
   grid-template-columns: minmax(0, 1fr);
