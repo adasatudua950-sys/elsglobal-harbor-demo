@@ -3665,6 +3665,9 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 }
 #elsModalOverlay {
   z-index: 10050;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
   overscroll-behavior: contain;
 }
 #elsModalOverlay .els-modal-card {
@@ -3688,9 +3691,9 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     line-height: 1.35;
   }
   #elsModalOverlay {
-    align-items: flex-end;
+    align-items: center;
+    justify-content: center;
     padding: 12px;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   #elsModalOverlay .els-modal-card {
     width: 100%;
