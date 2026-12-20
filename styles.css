@@ -3094,7 +3094,7 @@ body[data-app-view="explore"] .bottom-social-bar{display:flex;}
 body[data-app-view="swap"] .explore-home-panel,body[data-app-view="services"] .explore-home-panel,body[data-app-view="history"] .explore-home-panel,body[data-app-view="account"] .explore-home-panel{display:none;}
 body[data-app-view="swap"] #accountInfoCard,body[data-app-view="services"] #accountInfoCard,body[data-app-view="history"] #accountInfoCard{display:none;}
 body[data-app-view="swap"] #kasirCard>h2,body[data-app-view="swap"] #customerIdField,body[data-app-view="swap"] #serviceMenuSection,body[data-app-view="swap"] #orderHistory{display:none!important;}
-body[data-app-view="swap"] #checkoutActiveArea> :not(#flowStepper):not(#stablecoinSwapBox):not(#checkoutSummary):not(#utilityNoteText):not(#paymentMethodSection):not(#mepassQrPanel):not(#onchainWatcherBox):not(#receiptBox):not(#payBtn){display:none!important;}
+body[data-app-view="swap"] #checkoutActiveArea> :not(#flowStepper):not(#stablecoinSwapBox):not(#checkoutSummary):not(#utilityNoteText):not(#buyPaymentRouteField):not(#paymentMethodSection):not(#mepassQrPanel):not(#onchainWatcherBox):not(#receiptBox):not(#payBtn){display:none!important;}
 body[data-app-view="swap"] #stablecoinSwapBox{display:block!important;}
 body[data-app-view="services"] #kasirCard>h2{display:flex;}
 body[data-app-view="services"] #stablecoinSwapBox{display:none!important;}
