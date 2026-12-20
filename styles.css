@@ -2617,7 +2617,7 @@ a.social-pill.is-tt:hover {
   }
 
   /* The legacy ME Pass guide must not appear in the Beli/Jual MEC stablecoin flow. */
-  body.stablecoin-exchange-active #mepassQrPanel .qr-box::after {
+  body.stablecoin-buy-active #mepassQrPanel .qr-box::after {
     content: none !important;
     display: none !important;
   }
