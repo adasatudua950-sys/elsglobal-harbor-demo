@@ -1255,25 +1255,39 @@ function toggleSaveMecSenderAddress() {
   refreshMecSenderSaveButtonLabel();
 }
 
+function getMecRecipientNetwork() {
+  if (selectedStablecoinDirection === "buy") return "ME Network (MEC)";
+  return getSellPayoutMethod() === "BINANCE_UID"
+    ? "Binance UID (Internal Transfer)"
+    : "BEP-20 (BSC)";
+}
+
 function refreshMecRecipientSaveButtonLabel() {
   const input = document.getElementById("stablecoinDestAddress");
   const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input || !button) return;
   const saved = Boolean(input.readOnly);
+  const isUid = getMecRecipientNetwork() === "Binance UID (Internal Transfer)";
   button.textContent = saved
-    ? (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan")
-    : (currentLang === "en" ? "Save this address" : "Simpan alamat ini");
+    ? (isUid
+        ? (currentLang === "en" ? "Change saved UID" : "Ubah UID tersimpan")
+        : (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan"))
+    : (isUid
+        ? (currentLang === "en" ? "Save Binance UID" : "Simpan UID Binance")
+        : (currentLang === "en" ? "Save this address" : "Simpan alamat ini"));
   button.setAttribute("aria-pressed", saved ? "true" : "false");
 }
 
 const MEC_RECIPIENT_STORAGE_KEYS = {
   sell: "elsglobal_mec_recipient_bep20_v1",
+  sellBinanceUid: "elsglobal_mec_recipient_binance_uid_v1",
   buy: "elsglobal_mec_recipient_me_v1"
 };
 
 function getMecRecipientStorageKey() {
-  return selectedStablecoinDirection === "buy"
-    ? MEC_RECIPIENT_STORAGE_KEYS.buy
+  if (selectedStablecoinDirection === "buy") return MEC_RECIPIENT_STORAGE_KEYS.buy;
+  return getSellPayoutMethod() === "BINANCE_UID"
+    ? MEC_RECIPIENT_STORAGE_KEYS.sellBinanceUid
     : MEC_RECIPIENT_STORAGE_KEYS.sell;
 }
 
@@ -1282,7 +1296,7 @@ function syncSavedMecRecipientAddress() {
   const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input) return;
   const saved = safeStorageGet(window.localStorage, getMecRecipientStorageKey()) || "";
-  const network = selectedStablecoinDirection === "buy" ? "ME Network (MEC)" : "BEP-20 (BSC)";
+  const network = getMecRecipientNetwork();
   const validSaved = saved && isValidSwapDestinationAddress(saved, network);
   input.value = validSaved ? saved : "";
   input.readOnly = Boolean(validSaved);
@@ -1305,7 +1319,7 @@ function toggleSaveMecRecipientAddress() {
   }
 
   const value = input.value.trim();
-  const network = selectedStablecoinDirection === "buy" ? "ME Network (MEC)" : "BEP-20 (BSC)";
+  const network = getMecRecipientNetwork();
   if (!isValidSwapDestinationAddress(value, network)) {
     showElsAlert(
       currentLang === "en" ? "Invalid recipient address" : "Alamat penerima tidak valid",
@@ -1445,7 +1459,7 @@ function updateManualExchangeUi() {
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || sellNetForRoute < 5);
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
-  if (saveRecipientButton) saveRecipientButton.classList.toggle("hidden-ui", uidPayout);
+  if (saveRecipientButton) saveRecipientButton.classList.remove("hidden-ui");
   const destLabel = document.getElementById("lblDestAddrPrefix");
   if (destLabel) destLabel.textContent = uidPayout
     ? (currentLang === "en" ? "Binance UID recipient" : "UID Binance penerima")
@@ -1559,14 +1573,7 @@ function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
     resetUnifiedTxState(false);
   }
   if (previousSellRoute !== nextSellRoute) {
-    const destInput = document.getElementById("stablecoinDestAddress");
-    if (destInput) {
-      destInput.value = "";
-      destInput.readOnly = false;
-      destInput.dataset.autofilled = "0";
-    }
-    const saveButton = document.getElementById("btnSaveMecRecipientAddress");
-    if (saveButton) saveButton.classList.toggle("hidden-ui", nextSellRoute === "BINANCE_UID");
+    syncSavedMecRecipientAddress();
   }
 }
 
@@ -1576,14 +1583,12 @@ function handleSellPayoutMethodChange() {
   const saveButton = document.getElementById("btnSaveMecRecipientAddress");
   const label = document.getElementById("lblDestAddrPrefix");
   if (input) {
-    input.value = "";
-    input.readOnly = false;
-    input.dataset.autofilled = "0";
     input.placeholder = uidMode
-      ? (currentLang === "en" ? "Enter the customer's Binance UID (numbers only)" : "Masukkan Binance UID pelanggan (angka saja)")
+      ? (currentLang === "en" ? "Enter your Binance UID (6–12 digits)" : "Masukkan UID Binance Anda (6–12 angka)")
       : t("swapDestPlaceholderBep20");
   }
-  if (saveButton) saveButton.classList.toggle("hidden-ui", uidMode);
+  if (saveButton) saveButton.classList.remove("hidden-ui");
+  syncSavedMecRecipientAddress();
   if (label) label.textContent = uidMode
     ? (currentLang === "en" ? "Binance UID penerima" : "UID Binance penerima")
     : t("lblDestAddrPrefix");
