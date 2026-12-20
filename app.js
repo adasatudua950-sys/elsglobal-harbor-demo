@@ -1446,7 +1446,9 @@ function updateManualExchangeUi() {
   }
   if (networkNotice) {
     networkNotice.innerHTML = isBuy
-      ? (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay with ${selectedStablecoinAsset} on <strong>BEP-20 (BSC)</strong> to the ElsGlobal address.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`)
+      ? (selectedBuyPaymentRoute === "BINANCE_UID"
+          ? (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay ${selectedStablecoinAsset} by Binance internal transfer to ElsGlobal UID.` : `Anda menerima MEC di <strong>ME Network</strong>. Kirim ${selectedStablecoinAsset} melalui transfer internal Binance ke UID ElsGlobal.`)
+          : (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay with ${selectedStablecoinAsset} on <strong>BEP-20 (BSC)</strong> to the ElsGlobal address.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`))
       : t("swapBep20OnlyNotice");
   }
   const payAddress = isStablecoinMode
@@ -1472,7 +1474,9 @@ function updateManualExchangeUi() {
   if (hashInput) hashInput.placeholder = !isStablecoinMode
     ? t("manualTxPlaceholder")
     : (isBuy
-        ? (currentLang === "en" ? `Paste ${selectedStablecoinAsset} BEP-20 transaction hash` : `Tempel Tx Hash pembayaran ${selectedStablecoinAsset} BEP-20`)
+        ? (selectedBuyPaymentRoute === "BINANCE_UID"
+            ? (currentLang === "en" ? "Enter Binance transfer reference / transaction ID" : "Masukkan nomor referensi / ID transfer Binance")
+            : (currentLang === "en" ? `Paste ${selectedStablecoinAsset} BEP-20 transaction hash` : `Tempel Tx Hash pembayaran ${selectedStablecoinAsset} BEP-20`))
         : (currentLang === "en" ? "Paste MEC ME Network transaction hash" : "Tempel Tx Hash pembayaran MEC ME Network"));
   if (watcher) watcher.style.display = isStablecoinMode ? "none" : "";
   if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Exchange Order" : "Kirim Pesanan Exchange";
@@ -1534,7 +1538,12 @@ function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
   const nextSellRoute = getAutomaticStablecoinRoute(sellUsdtAmount) === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
   if (sellRoute) sellRoute.value = nextSellRoute;
 
-  if (previousBuyRoute !== selectedBuyPaymentRoute) syncSavedMecSenderAddress();
+  if (previousBuyRoute !== selectedBuyPaymentRoute) {
+    syncSavedMecSenderAddress();
+    const proofInput = document.getElementById("manualTxHash");
+    if (proofInput) proofInput.value = "";
+    resetUnifiedTxState(false);
+  }
   if (previousSellRoute !== nextSellRoute) {
     const destInput = document.getElementById("stablecoinDestAddress");
     if (destInput) {
@@ -2905,10 +2914,7 @@ function handleUnifiedTxHashInput(rawVal, sourceElId) {
 function handleManualTxHashInput(inputEl) {
   if (!inputEl) return;
   if (isStablecoinMode && selectedStablecoinDirection === "buy" && selectedBuyPaymentRoute === "BINANCE_UID") {
-    txHashState.raw = String(inputEl.value || "").trim();
-    txHashState.hex64 = "";
-    txHashState.isSimulated = false;
-    txHashState.source = "manual_binance_reference";
+    inputEl.dataset.autoDetected = "0";
     return;
   }
   handleUnifiedTxHashInput(inputEl.value, "manualTxHash");
@@ -3248,6 +3254,7 @@ function updateSummary() {
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
     syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
     updateStablecoinDestHint();
+    if (isStablecoinMode) updateManualExchangeUi();
 
     toggleRow("rowSumPriceIdr", false);
     toggleRow("rowSumUsdIdr", false);
