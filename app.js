@@ -1451,6 +1451,7 @@ document.addEventListener("keydown", (event) => {
 
 function updateManualExchangeUi() {
   const isBuy = selectedStablecoinDirection === "buy";
+  document.body?.classList.toggle("stablecoin-exchange-active", Boolean(isStablecoinMode));
   const sellBtn = document.getElementById("btnExchangeSell");
   const buyBtn = document.getElementById("btnExchangeBuy");
   const networkField = document.getElementById("walletNetworkField");
