@@ -1525,11 +1525,26 @@ function getAutomaticStablecoinRoute(amount) {
 }
 
 function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
+  const previousBuyRoute = selectedBuyPaymentRoute;
+  const previousSellRoute = document.getElementById("sellPayoutMethod")?.value || "BEP-20";
   selectedBuyPaymentRoute = getAutomaticStablecoinRoute(buyUsdtAmount);
   const buyRoute = document.getElementById("buyPaymentRoute");
   if (buyRoute) buyRoute.value = selectedBuyPaymentRoute;
   const sellRoute = document.getElementById("sellPayoutMethod");
-  if (sellRoute) sellRoute.value = getAutomaticStablecoinRoute(sellUsdtAmount) === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+  const nextSellRoute = getAutomaticStablecoinRoute(sellUsdtAmount) === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+  if (sellRoute) sellRoute.value = nextSellRoute;
+
+  if (previousBuyRoute !== selectedBuyPaymentRoute) syncSavedMecSenderAddress();
+  if (previousSellRoute !== nextSellRoute) {
+    const destInput = document.getElementById("stablecoinDestAddress");
+    if (destInput) {
+      destInput.value = "";
+      destInput.readOnly = false;
+      destInput.dataset.autofilled = "0";
+    }
+    const saveButton = document.getElementById("btnSaveMecRecipientAddress");
+    if (saveButton) saveButton.classList.toggle("hidden-ui", nextSellRoute === "BINANCE_UID");
+  }
 }
 
 function handleSellPayoutMethodChange() {
@@ -3232,6 +3247,7 @@ function updateSummary() {
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
     syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
+    updateStablecoinDestHint();
 
     toggleRow("rowSumPriceIdr", false);
     toggleRow("rowSumUsdIdr", false);
