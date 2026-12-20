@@ -4099,6 +4099,14 @@ async function processManualExchangeOrder() {
     );
     return;
   }
+  if (isBinanceBuy && senderAddress && !/^\\d{6,12}$/.test(senderAddress)) {
+    showElsAlert(
+      currentLang === "en" ? "Invalid sender Binance UID" : "UID Binance pengirim tidak valid",
+      currentLang === "en" ? "The optional sender UID must contain 6–12 digits." : "UID Binance pengirim (opsional) harus terdiri dari 6–12 angka.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
   if (!isBinanceBuy && !txHash) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash required" : "Tx Hash wajib diisi",
