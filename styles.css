@@ -2530,7 +2530,7 @@ a.social-pill.is-tt:hover {
   color: #fcd34d;
 }
 
-/* Mobile QR panel: full-width info/address/hash above, QR on left + usage guide on right in QR card */
+/* Mobile QR panel: QR tile first, followed by payment label/address and Tx Hash. */
 @media (max-width: 640px) {
   #mepassQrPanel .qr-flex {
     display: flex !important;
@@ -2570,7 +2570,7 @@ a.social-pill.is-tt:hover {
   }
 
   #mepassQrPanel .qr-box {
-    order: 2 !important;
+    order: 0 !important;
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
@@ -2644,7 +2644,7 @@ a.social-pill.is-tt:hover {
   body[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel .qr-box {
     display: flex !important;
     visibility: visible !important;
-    order: 2 !important;
+    order: 0 !important;
   }
   body[data-app-view="swap"].stablecoin-buy-uid-active #mepassQrPanel .qr-box {
     display: none !important;
