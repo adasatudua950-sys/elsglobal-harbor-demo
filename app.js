@@ -4094,7 +4094,9 @@ async function processManualExchangeOrder() {
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
-  const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
+  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+    ? String(txHashState.sender || detectedSenderAddress || "").trim()
+    : "";
   const senderNetwork = getMecSenderNetwork();
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
@@ -4142,18 +4144,6 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  if (!isBuy && !isValidSwapDestinationAddress(senderAddress, senderNetwork)) {
-    showElsAlert(
-      currentLang === "en" ? "Sender details required" : "Data pengirim wajib diisi",
-      selectedBuyPaymentRoute === "BINANCE_UID"
-        ? (currentLang === "en" ? "Enter your Binance UID (6–12 digits). You can save it on this device for the next order." : "Masukkan Binance UID Anda (6–12 angka). Anda dapat menyimpannya di perangkat ini untuk pesanan berikutnya.")
-        : (currentLang === "en" ? "Enter your Binance UID (6–12 digits)." : "Masukkan Binance UID Anda (6–12 angka)."),
-      { type: "warning", okLabel: t("modalFixBtn") }
-    );
-    document.getElementById("stablecoinSenderAddress")?.focus({ preventScroll: true });
-    return;
-  }
-
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? /^[A-Za-z0-9_-]{6,100}$/.test(txHash)
     : Boolean(txHash);
