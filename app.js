@@ -1405,7 +1405,7 @@ function updateManualExchangeUi() {
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
-  if (senderField) senderField.classList.toggle("hidden-ui", isBuy && !isBuyBinanceUid);
+  if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
     : isBuy
@@ -4031,7 +4031,7 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  if (isBuy && selectedBuyPaymentRoute === "BINANCE_UID" && !isValidSwapDestinationAddress(senderAddress, senderNetwork)) {
+  if (!isBuy && !isValidSwapDestinationAddress(senderAddress, senderNetwork)) {
     showElsAlert(
       currentLang === "en" ? "Sender details required" : "Data pengirim wajib diisi",
       selectedBuyPaymentRoute === "BINANCE_UID"
