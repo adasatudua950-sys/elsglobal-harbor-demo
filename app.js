@@ -1343,6 +1343,9 @@ function updateManualExchangeUi() {
   const amountLabel = document.getElementById("lblSwapMecInput");
   const destTag = document.getElementById("lblDestCoinTag");
   const destInput = document.getElementById("stablecoinDestAddress");
+  const payoutMethodField = document.getElementById("sellPayoutMethodField");
+  const payoutMethod = document.getElementById("sellPayoutMethod");
+  const saveRecipientButton = document.getElementById("btnSaveMecRecipientAddress");
   const paymentTitle = document.getElementById("qrTitleText");
   const paymentPrefix = document.getElementById("qrSendPrefix");
   const paymentSuffix = document.getElementById("qrSendSuffix");
@@ -1386,9 +1389,19 @@ function updateManualExchangeUi() {
     ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
   refreshMecSenderSaveButtonLabel();
+  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
+  if (payoutMethodField && isBuy && payoutMethod) payoutMethod.value = "BEP-20";
+  const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
+  if (saveRecipientButton) saveRecipientButton.classList.toggle("hidden-ui", uidPayout);
+  const destLabel = document.getElementById("lblDestAddrPrefix");
+  if (destLabel) destLabel.textContent = uidPayout
+    ? (currentLang === "en" ? "Binance UID recipient" : "UID Binance penerima")
+    : t("lblDestAddrPrefix");
   if (destTag) destTag.textContent = isBuy ? "MEC" : selectedStablecoinAsset;
   if (destInput) {
-    destInput.placeholder = isBuy
+    destInput.placeholder = uidPayout
+      ? (currentLang === "en" ? "Enter the customer's Binance UID (numbers only)" : "Masukkan Binance UID pelanggan (angka saja)")
+      : isBuy
       ? (currentLang === "en" ? "Enter your ME Network MEC wallet (me1...)" : "Masukkan alamat wallet MEC ME Network (me1...)")
       : (currentLang === "en" ? "Enter your BEP-20 USDT/USDC recipient wallet (0x...)" : "Masukkan alamat penerima USDT/USDC BEP-20 (0x...)");
   }
@@ -1460,9 +1473,35 @@ function getActiveStablecoinNetworks() {
     : ["BEP-20 (BSC)"];
 }
 
+function getSellPayoutMethod() {
+  return document.getElementById("sellPayoutMethod")?.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+}
+
+function handleSellPayoutMethodChange() {
+  const uidMode = selectedStablecoinDirection === "sell" && getSellPayoutMethod() === "BINANCE_UID";
+  const input = document.getElementById("stablecoinDestAddress");
+  const saveButton = document.getElementById("btnSaveMecRecipientAddress");
+  const label = document.getElementById("lblDestAddrPrefix");
+  if (input) {
+    input.value = "";
+    input.readOnly = false;
+    input.dataset.autofilled = "0";
+    input.placeholder = uidMode
+      ? (currentLang === "en" ? "Enter the customer's Binance UID (numbers only)" : "Masukkan Binance UID pelanggan (angka saja)")
+      : t("swapDestPlaceholderBep20");
+  }
+  if (saveButton) saveButton.classList.toggle("hidden-ui", uidMode);
+  if (label) label.textContent = uidMode
+    ? (currentLang === "en" ? "Binance UID penerima" : "UID Binance penerima")
+    : t("lblDestAddrPrefix");
+  updateStablecoinDestHint();
+  updateSummary();
+}
+
 function isValidSwapDestinationAddress(addr, netName) {
   const raw = String(addr || "").trim();
   if (!raw) return false;
+  if (netName === "Binance UID (Internal Transfer)") return /^\d{6,12}$/.test(raw);
   if (netName === "ME Network (MEC)") {
     return /^me1[a-z0-9]{25,85}$/.test(raw);
   }
@@ -1614,14 +1653,19 @@ function updateStablecoinDestHint() {
   const hintEl = document.getElementById("stablecoinDestHint");
   const destInput = document.getElementById("stablecoinDestAddress");
   if (!hintEl || !destInput) return;
-  const netName = enforceActiveSwapNetwork();
+  const payoutMethod = selectedStablecoinDirection === "sell" ? getSellPayoutMethod() : "ONCHAIN";
+  const netName = selectedStablecoinDirection === "sell" && payoutMethod === "BINANCE_UID"
+    ? "Binance UID (Internal Transfer)"
+    : enforceActiveSwapNetwork();
   const raw = destInput.value.trim();
   hintEl.classList.remove("is-valid", "is-invalid");
 
   if (!raw) {
-    hintEl.textContent = selectedStablecoinDirection === "buy"
-      ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
-      : t("swapDestHintIdle");
+    hintEl.textContent = netName === "Binance UID (Internal Transfer)"
+      ? (currentLang === "en" ? "Enter the numeric Binance UID for an internal transfer." : "Masukkan Binance UID berupa angka untuk transfer internal.")
+      : selectedStablecoinDirection === "buy"
+        ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+        : t("swapDestHintIdle");
     return;
   }
   if (isValidSwapDestinationAddress(raw, netName)) {
@@ -1629,9 +1673,11 @@ function updateStablecoinDestHint() {
     hintEl.textContent = t("swapDestHintValid");
   } else {
     hintEl.classList.add("is-invalid");
-    hintEl.textContent = selectedStablecoinDirection === "buy"
-      ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
-      : t("swapDestHintInvalid");
+    hintEl.textContent = netName === "Binance UID (Internal Transfer)"
+      ? (currentLang === "en" ? "Binance UID must contain 6–12 digits." : "Binance UID harus terdiri dari 6–12 angka.")
+      : selectedStablecoinDirection === "buy"
+        ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+        : t("swapDestHintInvalid");
   }
 }
 
@@ -3835,7 +3881,8 @@ async function processManualExchangeOrder() {
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
   const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
   const senderNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
-  const destNetwork = isBuy ? "ME Network (MEC)" : enforceActiveSwapNetwork();
+  const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
+  const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
   const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
   const paymentAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
   const payAmount = isBuy
@@ -3862,10 +3909,14 @@ async function processManualExchangeOrder() {
   }
   if (!destAddress || !isValidSwapDestinationAddress(destAddress, destNetwork)) {
     showElsAlert(
-      t("swapInvalidBep20AddrTitle"),
-      isBuy
-        ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
-        : t("swapInvalidBep20AddrBody"),
+      payoutMethod === "BINANCE_UID"
+        ? (currentLang === "en" ? "Invalid Binance UID" : "Binance UID tidak valid")
+        : t("swapInvalidBep20AddrTitle"),
+      payoutMethod === "BINANCE_UID"
+        ? (currentLang === "en" ? "Enter the customer's numeric Binance UID (6–12 digits)." : "Masukkan Binance UID pelanggan berupa 6–12 angka.")
+        : isBuy
+          ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+          : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
@@ -3924,6 +3975,8 @@ async function processManualExchangeOrder() {
       receiveNetwork: destNetwork,
       receiveAmount: receiveAmountText,
       destinationWallet: destAddress,
+      payoutMethod: payoutMethod,
+      payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       senderAddress,
       senderNetwork,
       feeRatePercent: "4%",
@@ -3946,6 +3999,8 @@ async function processManualExchangeOrder() {
       swapAsset: receiveAsset,
       swapNetwork: destNetwork,
       swapDestAddress: destAddress,
+      payoutMethod: payoutMethod,
+      payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
