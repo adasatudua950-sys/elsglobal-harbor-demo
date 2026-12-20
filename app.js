@@ -4643,6 +4643,7 @@ function applyLanguageUi() {
   setTxt("socialHeadingSubtitle", currentLang === "en" ? "Follow our official channels" : "Ikuti kanal resmi kami");
   syncMobileBottomNavLanguage();
   document.querySelectorAll("#exploreHomePanel [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
+  document.querySelectorAll("#desktopBrandHighlights [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   document.querySelectorAll(".workspace-back-button [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   document.querySelectorAll("#stablecoinSwapBox [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
   setTxt("earlyBadgeText", t("earlyBadge"));
