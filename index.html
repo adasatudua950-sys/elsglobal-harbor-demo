@@ -12,7 +12,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="./styles.css?v=1.48" />
+  <link rel="stylesheet" href="./styles.css?v=1.49" />
 </head>
 <body>
   <!-- Splash screen shown on initial load -->
@@ -59,18 +59,46 @@
 
 
     <section id="exploreHomePanel" class="explore-home-panel" aria-label="Explore ElsGlobal">
-      <div class="explore-hero">
-        <div class="explore-kicker"><i class="fa-solid fa-compass"></i> <span data-id="JELAJAHI ELKOSISTEM" data-en="EXPLORE THE ECOSYSTEM">JELAJAHI EKOSISTEM</span></div>
-        <h2 data-id="Satu tempat untuk kebutuhan digital dan utilitas MEC." data-en="One place for digital services and MEC utility.">Satu tempat untuk kebutuhan digital dan utilitas MEC.</h2>
-        <p data-id="Temukan layanan ElsGlobal, jelajahi utilitas MEC, dan kelola aktivitas digital Anda dalam satu pengalaman." data-en="Discover ElsGlobal services, explore MEC utility, and manage your digital activity in one experience.">Temukan layanan ElsGlobal, jelajahi utilitas MEC, dan kelola aktivitas digital Anda dalam satu pengalaman.</p>
-        <div class="explore-actions"><button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrows-rotate"></i> <span data-id="JUAL/BELI" data-en="BUY/SELL">JUAL/BELI</span></button><button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Layanan PPOB" data-en="PPOB Services">Layanan PPOB</span></button></div>
+      <div class="home-hero-shell">
+        <div class="explore-hero">
+          <div class="explore-kicker"><i class="fa-solid fa-compass"></i> <span data-id="EKOSISTEM LAYANAN DIGITAL" data-en="DIGITAL SERVICES ECOSYSTEM">EKOSISTEM LAYANAN DIGITAL</span></div>
+          <h2 data-id="Semua kebutuhan digital, dalam satu pengalaman." data-en="Your digital essentials, in one seamless experience.">Semua kebutuhan digital, dalam satu pengalaman.</h2>
+          <p data-id="Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas." data-en="Explore ElsGlobal services for MEC transactions and everyday digital needs. Choose what you need through a simple flow with clear information.">Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas.</p>
+          <div class="explore-actions">
+            <button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-id="Mulai Beli / Jual MEC" data-en="Start Buying / Selling MEC">Mulai Beli / Jual MEC</span></button>
+            <button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Jelajahi PPOB" data-en="Explore PPOB">Jelajahi PPOB</span></button>
+          </div>
+          <div class="home-hero-foot">
+            <span><i class="fa-solid fa-shield-halved"></i> <span data-id="Kendali wallet tetap pada Anda" data-en="You remain in control of your wallet">Kendali wallet tetap pada Anda</span></span>
+            <span><i class="fa-solid fa-mobile-screen-button"></i> <span data-id="Nyaman di HP dan desktop" data-en="Designed for mobile and desktop">Nyaman di HP dan desktop</span></span>
+          </div>
+        </div>
+        <aside class="home-visual-card" aria-label="ElsGlobal services overview">
+          <div class="home-visual-orbit home-orbit-one"></div>
+          <div class="home-visual-orbit home-orbit-two"></div>
+          <div class="home-visual-top"><span class="home-live-dot"></span><span data-id="SATU EKOSISTEM" data-en="ONE ECOSYSTEM">SATU EKOSISTEM</span></div>
+          <div class="home-visual-mark"><img src="./icon-192.png" alt="ElsGlobal" onerror="this.style.display='none'"></div>
+          <div class="home-visual-title">ElsGlobal</div>
+          <div class="home-visual-sub" data-id="Digital Services & MEC Utility" data-en="Digital Services & MEC Utility">Digital Services &amp; MEC Utility</div>
+          <div class="home-visual-links">
+            <span><i class="fa-solid fa-coins"></i> MEC</span>
+            <span><i class="fa-solid fa-bolt"></i> PPOB</span>
+            <span><i class="fa-solid fa-wallet"></i> E-Wallet</span>
+          </div>
+          <div class="home-visual-glow"></div>
+        </aside>
+      </div>
+
+      <div class="home-section-heading">
+        <div><span data-id="LAYANAN ELSGLOBAL" data-en="ELSGLOBAL SERVICES">LAYANAN ELSGLOBAL</span><h3 data-id="Pilih layanan yang Anda butuhkan" data-en="Choose the service you need">Pilih layanan yang Anda butuhkan</h3></div>
+        <p data-id="Akses langsung ke layanan utama." data-en="Quick access to our main services.">Akses langsung ke layanan utama.</p>
       </div>
       <div class="explore-feature-grid">
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-coins"></i></span><strong data-id="Utilitas MEC" data-en="MEC Utility">Utilitas MEC</strong><p data-id="Akses layanan beli dan jual MEC melalui pilihan aset yang tersedia." data-en="Access MEC buy and sell services through available asset options.">Akses layanan beli dan jual MEC melalui pilihan aset yang tersedia.</p></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="Layanan Harian" data-en="Everyday Services">Layanan Harian</strong><p data-id="Jelajahi layanan digital seperti pulsa, paket data, dan pembayaran." data-en="Explore digital services such as mobile credit, data packages, and payments.">Jelajahi layanan digital seperti pulsa, paket data, dan pembayaran.</p></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-shield-halved"></i></span><strong data-id="Aktivitas Terpantau" data-en="Trackable Activity">Aktivitas Terpantau</strong><p data-id="Temukan riwayat pesanan dan informasi status transaksi Anda." data-en="Find your order history and transaction status information.">Temukan riwayat pesanan dan informasi status transaksi Anda.</p></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Beli & Jual MEC" data-en="Buy & Sell MEC">Beli &amp; Jual MEC</strong><p data-id="Lihat pilihan transaksi MEC dengan USDT atau USDC melalui alur yang tersedia." data-en="Explore MEC transactions with USDT or USDC through the available flow.">Lihat pilihan transaksi MEC dengan USDT atau USDC melalui alur yang tersedia.</p><button type="button" class="home-feature-link" onclick="selectAppView('swap')"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="Layanan PPOB" data-en="PPOB Services">Layanan PPOB</strong><p data-id="Akses pulsa, paket data, token listrik, dan layanan digital lainnya." data-en="Access mobile credit, data packages, electricity tokens, and other digital services.">Akses pulsa, paket data, token listrik, dan layanan digital lainnya.</p><button type="button" class="home-feature-link" onclick="selectAppView('services')"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="selectAppView('history')"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
       </div>
-      <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Pilih menu di bawah untuk menjelajahi setiap bagian ElsGlobal." data-en="Choose a menu below to explore each part of ElsGlobal.">Pilih menu di bawah untuk menjelajahi setiap bagian ElsGlobal.</span></div>
+      <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
     </section>
 
     <button type="button" id="workspaceBackButton" class="workspace-back-button" onclick="selectAppView('explore')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-id="Kembali ke Beranda" data-en="Back to Home">Kembali ke Beranda</span></button>
