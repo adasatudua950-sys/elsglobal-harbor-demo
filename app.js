@@ -1490,7 +1490,7 @@ function updateManualExchangeUi() {
   if (usdcBtn) usdcBtn.classList.toggle("hidden-ui", uidRouteActive);
   if (buyPaymentRouteHint) buyPaymentRouteHint.textContent = selectedBuyPaymentRoute === "BINANCE_UID"
     ? (currentLang === "en" ? "Send USDT using Binance internal transfer to ElsGlobal UID 1129610623. Admin verifies receipt before MEC is sent." : "Kirim USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623. Admin memverifikasi dana masuk sebelum MEC dikirim.")
-    : (currentLang === "en" ? "Send USDT via BEP-20 (BSC) to ElsGlobal." : "Kirim USDT melalui BEP-20 (BSC) ke ElsGlobal.");
+    : (currentLang === "en" ? `Send ${selectedStablecoinAsset} via BEP-20 (BSC) to ElsGlobal.` : `Kirim ${selectedStablecoinAsset} melalui BEP-20 (BSC) ke ElsGlobal.`);
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
   if (payoutMethodField && isBuy && payoutMethod) {
     payoutMethod.value = "BEP-20";
