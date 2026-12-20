@@ -4104,9 +4104,6 @@ async function processManualExchangeOrder() {
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
-  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
-    ? String(txHashState.sender || detectedSenderAddress || "").trim()
-    : "";
   const senderNetwork = getMecSenderNetwork();
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
@@ -4125,6 +4122,9 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
+  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+    ? String(txHashState.sender || detectedSenderAddress || "").trim()
+    : "";
 
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
