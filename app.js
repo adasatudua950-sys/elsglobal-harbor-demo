@@ -1419,7 +1419,19 @@ function updateManualExchangeUi() {
     senderInput.maxLength = isBuyBinanceUid ? 12 : 128;
   }
   refreshMecSenderSaveButtonLabel();
-  if (buyPaymentRouteField) buyPaymentRouteField.classList.add("hidden-ui");
+  const buyGrossForRoute = isBuy
+    ? (getMecUsdPrice() > 0
+        ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * getMecUsdPrice() / (1 - FIXED_STABLECOIN_MARGIN_RATE)
+        : 0)
+    : 0;
+  const sellNetForRoute = !isBuy
+    ? calculateStablecoinPayout(
+        Number(document.getElementById("swapMecAmountInput")?.value) || 0,
+        getMecUsdPrice(),
+        FIXED_STABLECOIN_MARGIN_RATE
+      ).netStablecoin
+    : 0;
+  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy || buyGrossForRoute < 5);
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
   if (buyPaymentRouteHint) buyPaymentRouteHint.textContent = selectedBuyPaymentRoute === "BINANCE_UID"
     ? (currentLang === "en" ? "Send USDT by Binance internal transfer to ElsGlobal UID 1129610623." : "Kirim USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623.")
@@ -1428,7 +1440,7 @@ function updateManualExchangeUi() {
     buyUsdtDestinationLabel.classList.toggle("hidden-ui", !(isStablecoinMode && isBuy));
     buyUsdtDestinationLabel.textContent = currentLang === "en" ? "ElsGlobal USDT receiving destination" : "Tujuan penerimaan USDT ElsGlobal";
   }
-  if (payoutMethodField) payoutMethodField.classList.add("hidden-ui");
+  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || sellNetForRoute < 5);
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
   if (saveRecipientButton) saveRecipientButton.classList.toggle("hidden-ui", uidPayout);
@@ -1531,11 +1543,11 @@ function getAutomaticStablecoinRoute(amount) {
 function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
   const previousBuyRoute = selectedBuyPaymentRoute;
   const previousSellRoute = document.getElementById("sellPayoutMethod")?.value || "BEP-20";
-  selectedBuyPaymentRoute = getAutomaticStablecoinRoute(buyUsdtAmount);
+  if (Number(buyUsdtAmount) < 5) selectedBuyPaymentRoute = "BINANCE_UID";
   const buyRoute = document.getElementById("buyPaymentRoute");
   if (buyRoute) buyRoute.value = selectedBuyPaymentRoute;
   const sellRoute = document.getElementById("sellPayoutMethod");
-  const nextSellRoute = getAutomaticStablecoinRoute(sellUsdtAmount) === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20";
+  const nextSellRoute = Number(sellUsdtAmount) < 5 ? "BINANCE_UID" : previousSellRoute;
   if (sellRoute) sellRoute.value = nextSellRoute;
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
