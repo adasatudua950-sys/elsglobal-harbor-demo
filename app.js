@@ -1501,7 +1501,7 @@ function handleSellPayoutMethodChange() {
 function isValidSwapDestinationAddress(addr, netName) {
   const raw = String(addr || "").trim();
   if (!raw) return false;
-  if (netName === "Binance UID (Internal Transfer)") return /^\\d{6,12}$/.test(raw);
+  if (netName === "Binance UID (Internal Transfer)") return /^\d{6,12}$/.test(raw);
   if (netName === "ME Network (MEC)") {
     return /^me1[a-z0-9]{25,85}$/.test(raw);
   }
@@ -3912,9 +3912,11 @@ async function processManualExchangeOrder() {
       payoutMethod === "BINANCE_UID"
         ? (currentLang === "en" ? "Invalid Binance UID" : "Binance UID tidak valid")
         : t("swapInvalidBep20AddrTitle"),
-      isBuy
-        ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
-        : t("swapInvalidBep20AddrBody"),
+      payoutMethod === "BINANCE_UID"
+        ? (currentLang === "en" ? "Enter the customer's numeric Binance UID (6–12 digits)." : "Masukkan Binance UID pelanggan berupa 6–12 angka.")
+        : isBuy
+          ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+          : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
