@@ -3600,7 +3600,13 @@ function startOnchainOrderStatusPolling(orderId, msgEl) {
         stopOrderStatusPolling();
       }
     } catch {
-      // Keep the last confirmed status visible; a later read-only poll may recover.
+      if (msgEl) {
+        const message = currentLang === "en"
+          ? "Automatic refresh paused because the network connection was interrupted. Search again to retry."
+          : "Pembaruan otomatis dihentikan karena koneksi jaringan terputus. Cari kembali untuk mencoba lagi.";
+        msgEl.textContent = `${msgEl.textContent} — ${message}`;
+      }
+      stopOrderStatusPolling();
     } finally {
       inFlight = false;
       if (attempts >= maxAttempts) stopOrderStatusPolling();
