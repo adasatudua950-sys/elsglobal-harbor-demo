@@ -1460,11 +1460,16 @@ function updateManualExchangeUi() {
   if (amountLabel) amountLabel.textContent = currentLang === "en" ? "Amount of MEC you want to sell (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)";
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
+  const isBinanceBuyRoute = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderLabel) senderLabel.textContent = isBuy
-    ? (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda")
+    ? (isBinanceBuyRoute
+        ? (currentLang === "en" ? "Your Binance sender UID (optional)" : "UID Binance pengirim Anda (opsional)")
+        : (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda"))
     : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
   if (senderInput) senderInput.placeholder = isBuy
-    ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
+    ? (isBinanceBuyRoute
+        ? (currentLang === "en" ? "Optional: your Binance UID (numbers only)" : "Opsional: UID Binance Anda (angka saja)")
+        : (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)"))
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
   refreshMecSenderSaveButtonLabel();
   if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
@@ -1497,7 +1502,9 @@ function updateManualExchangeUi() {
   }
   if (networkNotice) {
     networkNotice.innerHTML = isBuy
-      ? (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay with ${selectedStablecoinAsset} on <strong>BEP-20 (BSC)</strong> to the ElsGlobal address.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`)
+      ? (selectedBuyPaymentRoute === "BINANCE_UID"
+          ? (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay USDT by Binance internal transfer to ElsGlobal UID 1129610623.` : `MEC diterima di <strong>ME Network</strong>. Bayar USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623.`)
+          : (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay with ${selectedStablecoinAsset} on <strong>BEP-20 (BSC)</strong> to the ElsGlobal address.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`))
       : t("swapBep20OnlyNotice");
   }
   const isBinanceBuyRoute = isStablecoinMode && isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
@@ -3876,6 +3883,9 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("historyStatusLabel"))}:</strong> <span style="color:${statusBadgeColor};font-weight:700;">${escapeHtml(displayStatusText)}</span> (${escapeHtml(displaySyncText)})</div>
     ${senderRowHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
+    ${data.payoutMethod === "BINANCE_UID"
+      ? `<div><strong>${currentLang === "en" ? "Payout method:" : "Metode penerimaan:"}</strong> Binance UID (manual internal transfer)</div>`
+      : ""}
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${escapeHtml(data.displayPriceIdr)}</div>
@@ -4039,7 +4049,7 @@ async function processManualExchangeOrder() {
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
   const paymentNetwork = isBuy ? (isBinanceBuy ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)") : "ME Network (MEC)";
   const paymentAddress = isBuy ? (isBinanceBuy ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS;
-  const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
+  const receiveAsset = isBuy ? "MEC" : (payoutMethod === "BINANCE_UID" ? "USDT" : selectedStablecoinAsset);
   const payAsset = isBuy ? (isBinanceBuy ? "USDT" : selectedStablecoinAsset) : "MEC";
   const txHash = isBinanceBuy ? "" : extractHex64Hash(getResolvedTxHash());
 
@@ -4108,7 +4118,7 @@ async function processManualExchangeOrder() {
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
     const productName = isBuy
       ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${payAsset} (${paymentNetwork})`
-      : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
+      : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${receiveAsset} (${destNetwork})`;
     const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
       orderId,
