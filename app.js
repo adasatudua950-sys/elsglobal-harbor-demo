@@ -1,5 +1,6 @@
 // Configuration constants and network endpoints
 const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
+const BINANCE_UID_TEST_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwAL5d-5UKl5Xzwbz8P5XaECL3ncMw0U-I7x9Ly97DCC1zFKd3yxHX3LpPv5X7gK9Gs/exec";
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
@@ -3999,11 +4000,20 @@ async function sendOrderToGoogleSheets(payload) {
     return { sent: false, reason: t("syncLocal") };
   }
 
+  const isBinanceUidTestBuy =
+    payload &&
+    payload.paymentMethod === "BINANCE_UID_INTERNAL_TRANSFER" &&
+    payload.paymentMode === "MANUAL_BINANCE_INTERNAL_TRANSFER" &&
+    payload.swapDirection === "BUY_MEC";
+  const webhookUrl = isBinanceUidTestBuy
+    ? BINANCE_UID_TEST_SHEETS_WEBHOOK_URL
+    : GOOGLE_SHEETS_WEBHOOK_URL;
+
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      await fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
