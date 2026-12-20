@@ -24,6 +24,8 @@ function generateUniqueOrderId() {
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
+const ELSGLOBAL_BINANCE_UID = "1129610623";
+let selectedBuyPaymentRoute = "BEP20";
 const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 const LOCKED_CHAIN_ID = "mechain_400-1";
@@ -1330,6 +1332,11 @@ function setExchangeDirection(direction) {
   updateSummary();
 }
 
+function handleBuyPaymentRouteChange(value) {
+  selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  updateManualExchangeUi();
+}
+
 function updateManualExchangeUi() {
   const isBuy = selectedStablecoinDirection === "buy";
   const sellBtn = document.getElementById("btnExchangeSell");
@@ -1359,6 +1366,10 @@ function updateManualExchangeUi() {
   const assetLabel = document.getElementById("lblSelectStablecoin");
   const paymentLabel = document.getElementById("paymentMethodLabel");
   const buyAmountLabel = document.getElementById("lblBuyUsdtAmount");
+  const buyPaymentRouteField = document.getElementById("buyPaymentRouteField");
+  const buyPaymentRoute = document.getElementById("buyPaymentRoute");
+  const buyPaymentRouteHint = document.getElementById("buyPaymentRouteHint");
+  const buyUsdtDestinationLabel = document.getElementById("buyUsdtDestinationLabel");
 
   if (sellBtn) sellBtn.textContent = directionSellText;
   if (buyBtn) buyBtn.textContent = directionBuyText;
@@ -1383,12 +1394,21 @@ function updateManualExchangeUi() {
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
   if (senderLabel) senderLabel.textContent = isBuy
-    ? (currentLang === "en" ? "Your USDT/USDC sender address" : "Alamat pengirim USDT/USDC Anda")
+    ? (currentLang === "en" ? "Your USDT sender address" : "Alamat pengirim USDT Anda")
     : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
   if (senderInput) senderInput.placeholder = isBuy
     ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
   refreshMecSenderSaveButtonLabel();
+  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
+  if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
+  if (buyPaymentRouteHint) buyPaymentRouteHint.textContent = selectedBuyPaymentRoute === "BINANCE_UID"
+    ? (currentLang === "en" ? "Send USDT by Binance internal transfer to ElsGlobal UID 1129610623." : "Kirim USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623.")
+    : (currentLang === "en" ? "Send USDT via BEP-20 (BSC) to ElsGlobal." : "Kirim USDT melalui BEP-20 (BSC) ke ElsGlobal.");
+  if (buyUsdtDestinationLabel) {
+    buyUsdtDestinationLabel.classList.toggle("hidden-ui", !(isStablecoinMode && isBuy));
+    buyUsdtDestinationLabel.textContent = currentLang === "en" ? "ElsGlobal USDT receiving destination" : "Tujuan penerimaan USDT ElsGlobal";
+  }
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
   if (payoutMethodField && isBuy && payoutMethod) payoutMethod.value = "BEP-20";
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
@@ -1411,10 +1431,10 @@ function updateManualExchangeUi() {
       : t("swapBep20OnlyNotice");
   }
   const payAddress = isStablecoinMode
-    ? (isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS)
+    ? (isBuy ? (selectedBuyPaymentRoute === "BINANCE_UID" ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS)
     : getMerchantAddress();
   if (paymentTitle) paymentTitle.textContent = isStablecoinMode
-    ? (isBuy ? `${selectedStablecoinAsset} BEP-20 payment address (ElsGlobal)` : "Alamat pembayaran MEC (ME Network)")
+    ? (isBuy ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "ElsGlobal Binance UID (USDT)" : `${selectedStablecoinAsset} BEP-20 payment address (ElsGlobal)`) : "Alamat pembayaran MEC (ME Network)")
     : t("qrTitle");
   if (paymentLabel) paymentLabel.textContent = isStablecoinMode
     ? (currentLang === "en" ? "Payment proof" : "Bukti pembayaran")
@@ -1423,7 +1443,7 @@ function updateManualExchangeUi() {
   if (paymentSuffix) paymentSuffix.textContent = !isStablecoinMode
     ? t("qrSendSuffix")
     : (isBuy
-        ? (currentLang === "en" ? "via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash.")
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? (currentLang === "en" ? "Send USDT by Binance internal transfer to the UID above." : "Kirim USDT melalui transfer internal Binance ke UID di atas.") : (currentLang === "en" ? "via BEP-20 (BSC) to ElsGlobal, then paste the transaction hash." : "melalui BEP-20 (BSC) ke ElsGlobal, lalu tempel Tx Hash."))
         : (currentLang === "en" ? "to ElsGlobal on ME Network, then paste the transaction hash." : "ke ElsGlobal melalui ME Network, lalu tempel Tx Hash."));
   if (merchantDisplay) merchantDisplay.textContent = payAddress;
   if (hashInput) hashInput.placeholder = !isStablecoinMode
