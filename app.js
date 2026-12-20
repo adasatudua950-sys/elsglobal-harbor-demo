@@ -3302,7 +3302,10 @@ function updateSummary() {
     const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
     const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
     const routeChanged = syncBinanceUidThresholdRoute(isBuy, isBuy ? buyGross : sellCalc.netStablecoin);
-    if (routeChanged) updateManualExchangeUi();
+    if (routeChanged) {
+      updateManualExchangeUi();
+      updateStablecoinDestHint();
+    }
     const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
