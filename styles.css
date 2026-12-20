@@ -3571,3 +3571,107 @@ body[data-app-view="services"] .workspace-back-button{display:inline-flex;}
   .usd-idr-desktop { display: none; }
   .usd-idr-mobile { display: inline; white-space: nowrap; }
 }
+
+
+/* ElsGlobal MEC exchange: consistent branded popups and dropdowns on desktop/mobile */
+#stablecoinSwapBox .els-custom-dropdown {
+  position: relative;
+  isolation: isolate;
+}
+#stablecoinSwapBox .els-custom-dropdown.is-open {
+  z-index: 320;
+}
+#stablecoinSwapBox .els-dd-trigger {
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid rgba(29, 211, 248, .48);
+  background: linear-gradient(145deg, rgba(22, 34, 57, .98), rgba(8, 15, 29, .99));
+  color: #f8fafc;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+#stablecoinSwapBox .els-dd-trigger:focus-visible,
+#stablecoinSwapBox .els-dd-option:focus-visible {
+  outline: 2px solid #1dd3f8;
+  outline-offset: 2px;
+}
+#stablecoinSwapBox .els-dd-menu {
+  z-index: 330;
+  max-height: min( min(52vh, 360px), 360px );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 15px;
+  border: 1px solid rgba(29, 211, 248, .55);
+  background: linear-gradient(160deg, rgba(19, 30, 51, .995), rgba(6, 12, 24, .995));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .62), 0 0 0 1px rgba(29, 211, 248, .08), 0 0 20px rgba(29, 211, 248, .12);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(29, 211, 248, .55) rgba(8, 15, 29, .8);
+}
+#stablecoinSwapBox .els-dd-option {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  color: #e2e8f0;
+  font-size: 12px;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+#stablecoinSwapBox .els-dd-option.is-selected,
+#stablecoinSwapBox .els-dd-option[aria-selected="true"] {
+  background: rgba(16, 185, 129, .16);
+  border-color: rgba(52, 211, 153, .42);
+  color: #ecfdf5;
+}
+#stablecoinSwapBox .route-method-dropdown .els-dd-option {
+  min-height: 46px;
+}
+#elsModalOverlay {
+  z-index: 10050;
+  overscroll-behavior: contain;
+}
+#elsModalOverlay .els-modal-card {
+  max-height: min(88vh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 640px) {
+  #stablecoinSwapBox .els-dd-menu {
+    max-height: min(48vh, 300px);
+    padding: 7px;
+  }
+  #stablecoinSwapBox .els-dd-option {
+    min-height: 46px;
+    padding: 11px 12px;
+    font-size: 12px;
+  }
+  #stablecoinSwapBox .els-dd-opt-name {
+    white-space: normal;
+    line-height: 1.35;
+  }
+  #elsModalOverlay {
+    align-items: flex-end;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #elsModalOverlay .els-modal-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 84vh;
+    border-radius: 20px 20px 16px 16px;
+    padding: 18px 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stablecoinSwapBox .els-custom-dropdown.is-open .els-dd-menu {
+    animation: elsDropdownEnter .14s ease-out;
+    transform-origin: top center;
+  }
+  @keyframes elsDropdownEnter {
+    from { opacity: 0; transform: translateY(-5px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
