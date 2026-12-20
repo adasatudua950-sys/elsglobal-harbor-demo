@@ -1453,6 +1453,8 @@ function updateManualExchangeUi() {
   const isBuy = selectedStablecoinDirection === "buy";
   document.body?.classList.toggle("stablecoin-exchange-active", Boolean(isStablecoinMode));
   document.body?.classList.toggle("stablecoin-buy-active", Boolean(isStablecoinMode && isBuy));
+  document.body?.classList.toggle("stablecoin-buy-bep20-active", Boolean(isStablecoinMode && isBuy && selectedBuyPaymentRoute !== "BINANCE_UID"));
+  document.body?.classList.toggle("stablecoin-buy-uid-active", Boolean(isStablecoinMode && isBuy && selectedBuyPaymentRoute === "BINANCE_UID"));
   const sellBtn = document.getElementById("btnExchangeSell");
   const buyBtn = document.getElementById("btnExchangeBuy");
   const networkField = document.getElementById("walletNetworkField");
