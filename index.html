@@ -313,6 +313,14 @@
             </div>
 
             <div class="field" style="margin-bottom: 4px;">
+  <div id="sellPayoutMethodField" class="hidden-ui" style="margin-bottom:8px;">
+    <label for="sellPayoutMethod">Metode penerimaan USDT</label>
+    <select id="sellPayoutMethod" onchange="handleSellPayoutMethodChange()">
+      <option value="BEP-20">Wallet BEP-20 (On-chain)</option>
+      <option value="BINANCE_UID">Binance UID (Transfer internal)</option>
+    </select>
+    <div class="addr-live-hint" data-id="Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain." data-en="Binance UID is for internal Binance transfers and is processed manually by an admin. It is not an on-chain wallet address.">Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain.</div>
+  </div>
   <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
   <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" autocomplete="off" autocapitalize="off" spellcheck="false" />
   <button type="button" id="btnSaveMecRecipientAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecRecipientAddress()">Simpan alamat ini</button>
