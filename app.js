@@ -1401,8 +1401,10 @@ function updateManualExchangeUi() {
   if (usdtBtn) usdtBtn.classList.toggle("active", selectedStablecoinAsset === "USDT");
   if (usdcBtn) usdcBtn.classList.toggle("active", selectedStablecoinAsset === "USDC");
   if (amountLabel) amountLabel.textContent = currentLang === "en" ? "Amount of MEC you want to sell (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)";
+  const senderField = document.getElementById("stablecoinSenderField");
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
+  if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
@@ -4027,18 +4029,6 @@ async function processManualExchangeOrder() {
           : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
-    return;
-  }
-  if (isBuy && selectedBuyPaymentRoute === "BINANCE_UID" &&
-      !isValidSwapDestinationAddress(senderAddress, "Binance UID (Internal Transfer)")) {
-    showElsAlert(
-      currentLang === "en" ? "Invalid Binance sender UID" : "Binance UID pengirim tidak valid",
-      currentLang === "en"
-        ? "Enter your Binance UID using 6–12 digits."
-        : "Masukkan Binance UID akun Binance pengirim Anda, terdiri dari 6–12 angka.",
-      { type: "warning", okLabel: t("modalFixBtn") }
-    );
-    document.getElementById("stablecoinSenderAddress")?.focus({ preventScroll: true });
     return;
   }
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
