@@ -1343,6 +1343,9 @@ function updateManualExchangeUi() {
   const amountLabel = document.getElementById("lblSwapMecInput");
   const destTag = document.getElementById("lblDestCoinTag");
   const destInput = document.getElementById("stablecoinDestAddress");
+  const payoutMethodField = document.getElementById("sellPayoutMethodField");
+  const payoutMethod = document.getElementById("sellPayoutMethod");
+  const saveRecipientButton = document.getElementById("btnSaveMecRecipientAddress");
   const paymentTitle = document.getElementById("qrTitleText");
   const paymentPrefix = document.getElementById("qrSendPrefix");
   const paymentSuffix = document.getElementById("qrSendSuffix");
@@ -1386,9 +1389,19 @@ function updateManualExchangeUi() {
     ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
   refreshMecSenderSaveButtonLabel();
+  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
+  if (payoutMethodField && isBuy && payoutMethod) payoutMethod.value = "BEP-20";
+  const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
+  if (saveRecipientButton) saveRecipientButton.classList.toggle("hidden-ui", uidPayout);
+  const destLabel = document.getElementById("lblDestAddrPrefix");
+  if (destLabel) destLabel.textContent = uidPayout
+    ? (currentLang === "en" ? "Binance UID recipient" : "UID Binance penerima")
+    : t("lblDestAddrPrefix");
   if (destTag) destTag.textContent = isBuy ? "MEC" : selectedStablecoinAsset;
   if (destInput) {
-    destInput.placeholder = isBuy
+    destInput.placeholder = uidPayout
+      ? (currentLang === "en" ? "Enter the customer's Binance UID (numbers only)" : "Masukkan Binance UID pelanggan (angka saja)")
+      : isBuy
       ? (currentLang === "en" ? "Enter your ME Network MEC wallet (me1...)" : "Masukkan alamat wallet MEC ME Network (me1...)")
       : (currentLang === "en" ? "Enter your BEP-20 USDT/USDC recipient wallet (0x...)" : "Masukkan alamat penerima USDT/USDC BEP-20 (0x...)");
   }
