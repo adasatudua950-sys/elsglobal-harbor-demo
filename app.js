@@ -2267,12 +2267,18 @@ function resetUnifiedTxState(clearInputs = false) {
 }
 
 function getResolvedTxHash() {
-  const mainVal = normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "");
-  const jalur2Val = normalizeTxHashInput(document.getElementById("jalur2TxHash")?.value || "");
+  const mainInput = document.getElementById("manualTxHash");
+  const jalur2Input = document.getElementById("jalur2TxHash");
+  const mainVal = normalizeTxHashInput(mainInput?.value || "");
+  const jalur2Val = normalizeTxHashInput(jalur2Input?.value || "");
+
+  // The visible input fields are the source of truth for payment confirmation.
+  // Do not revive a previously detected hash from memory after the user clears
+  // the field; watcher-driven hashes are synchronized into these inputs.
   if (activePaymentMethod === "web3") {
-    return jalur2Val || mainVal || txHashState.raw || "";
+    return jalur2Val || mainVal;
   }
-  return mainVal || jalur2Val || txHashState.raw || "";
+  return mainVal || jalur2Val;
 }
 
 function getLatestUserSubmittedHash() {
