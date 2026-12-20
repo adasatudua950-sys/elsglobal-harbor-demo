@@ -483,7 +483,8 @@
                   <strong id="qrTitleText" style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
                   <span><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel" style="color: var(--accent);">sesuai nominal</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal — scan QR atau salin alamat.</span></span>
                   <div id="buyUsdtDestinationLabel" class="addr-live-hint hidden-ui" style="font-weight:700;margin-top:10px;">Tujuan penerimaan USDT ElsGlobal</div>
-                  <div class="addr-row">
+                    <div id="buyBep20QrGuide" class="buy-bep20-qr-guide hidden-ui" aria-live="polite"></div>
+                <div class="addr-row">
                     <code id="merchantAddrDisplay" class="addr-code">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
                   </div>
