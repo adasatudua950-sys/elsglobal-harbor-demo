@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "index.html"
       - "styles.css"
+      - "tests/manual-exchange-order.test.js"
       - ".github/workflows/mobile-buy-mec-qr-layout.yml"
 
 permissions:
@@ -21,5 +22,7 @@ jobs:
           node-version: 24
       - name: Check JavaScript syntax
         run: node --check app.js
+      - name: Check manual exchange initialization order
+        run: node --test tests/manual-exchange-order.test.js
       - name: Check patch whitespace
         run: git diff --check
