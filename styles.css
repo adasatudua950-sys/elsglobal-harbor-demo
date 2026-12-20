@@ -1836,6 +1836,18 @@ a.menu-card.featured:hover {
   color: var(--muted);
 }
 
+/* The BEP-20 Buy MEC guide stays inside the existing QR info area and is mobile-only. */
+.buy-bep20-qr-hint { display: none; }
+@media (max-width: 640px) {
+  .buy-bep20-qr-hint:not(.hidden-ui) {
+    display: block;
+    margin-top: 5px;
+    color: #9fb5cc;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+}
+
 .addr-row, .hash-row {
   display: flex;
   align-items: stretch;
