@@ -1836,17 +1836,6 @@ a.menu-card.featured:hover {
   color: var(--muted);
 }
 
-/* The BEP-20 Buy MEC guide stays inside the existing QR info area and is mobile-only. */
-.buy-bep20-qr-hint { display: none; }
-@media (max-width: 640px) {
-  .buy-bep20-qr-hint:not(.hidden-ui) {
-    display: block;
-    margin-top: 5px;
-    color: #9fb5cc;
-    font-size: 10.5px;
-    line-height: 1.4;
-  }
-}
 
 .addr-row, .hash-row {
   display: flex;
@@ -2632,6 +2621,16 @@ a.social-pill.is-tt:hover {
   body.stablecoin-buy-active #mepassQrPanel .qr-box::after {
     content: none !important;
     display: none !important;
+  }
+
+  /* BEP-20 Buy MEC instructions belong inside the existing QR tile, beside the QR image. */
+  body[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel .qr-box::after {
+    content: "Petunjuk pembayaran: scan QR ini dari wallet yang mendukung USDT/USDC BEP-20 (BSC). Pastikan jaringan dan nominal benar sebelum mengirim." !important;
+    display: block !important;
+  }
+  body.lang-en[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel .qr-box::after,
+  html.lang-en body[data-app-view="swap"].stablecoin-buy-bep20-active #mepassQrPanel .qr-box::after {
+    content: "Payment guide: scan this QR using a wallet that supports USDT/USDC on BEP-20 (BSC). Check the network and amount before sending." !important;
   }
 }
 
