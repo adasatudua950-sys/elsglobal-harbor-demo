@@ -404,6 +404,15 @@
             </div>
           </div>
 
+          <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
+            <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
+            <select id="buyPaymentRoute" onchange="handleBuyPaymentRouteChange(this.value)" style="width:100%;padding:12px;border-radius:10px;">
+              <option value="BEP20">USDT BEP-20 (BSC)</option>
+              <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
+            </select>
+            <div id="buyPaymentRouteHint" class="addr-live-hint">Transfer USDT melalui jaringan BEP-20.</div>
+          </div>
+
           <!-- Payment method tabs & panels -->
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
             <label id="paymentMethodLabel">Metode Penukaran MEC (ME Pass QR / Internal)</label>
