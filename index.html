@@ -335,6 +335,12 @@
               <div class="addr-live-hint" data-id="Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini." data-en="Sender addresses are stored separately for Sell and Buy MEC, only in this browser/device.">Alamat pengirim disimpan terpisah untuk Jual dan Beli MEC, hanya di browser/perangkat ini.</div>
             </div>
 
+            <div id="binanceTransactionField" class="field hidden-ui" style="margin-bottom: 10px;">
+              <label for="binanceTransactionId">Binance Transaction ID (ID transaksi internal)</label>
+              <input id="binanceTransactionId" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" placeholder="Masukkan Transaction ID setelah transfer USDT" />
+              <div class="addr-live-hint" data-id="Masukkan Transaction ID dari riwayat transfer Binance. Ini bukan TxHash blockchain." data-en="Enter the Transaction ID from Binance transfer history. This is not a blockchain TxHash.">Masukkan Transaction ID dari riwayat transfer Binance. Ini bukan TxHash blockchain.</div>
+            </div>
+
             <div class="swap-calc-pill">
               <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
               <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
