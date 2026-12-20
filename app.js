@@ -3471,9 +3471,11 @@ function startOrderStatusPolling(orderId) {
   let attempts = 0;
   let inFlight = false;
   // Keep the legacy Google Sheets order status live for up to 30 minutes.
-  // This covers cases where the admin completes an order well after checkout.
-  const maxAttempts = 225;
-  const pollIntervalMs = 8000;
+  // Poll quickly at first, then reduce requests while manual processing continues.
+  const fastPollAttempts = 60;
+  const maxAttempts = 160;
+  const fastPollIntervalMs = 5000;
+  const slowPollIntervalMs = 15000;
 
   const checkOnce = async () => {
     if (inFlight) return;
@@ -3508,6 +3510,11 @@ function startOrderStatusPolling(orderId) {
         }
       }
 
+      if (attempts === fastPollAttempts && statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = setInterval(checkOnce, slowPollIntervalMs);
+      }
+
       if (attempts >= maxAttempts) {
         stopOrderStatusPolling();
       }
@@ -3517,7 +3524,7 @@ function startOrderStatusPolling(orderId) {
   };
 
   setTimeout(checkOnce, 1500);
-  statusPollTimer = setInterval(checkOnce, pollIntervalMs);
+  statusPollTimer = setInterval(checkOnce, fastPollIntervalMs);
 }
 
 async function lookupOrderById() {
