@@ -5,7 +5,7 @@ on:
     paths:
       - "app.js"
       - "index.html"
-      - "styles.css"
+      - "styles.css"\n      - "tests/manual-exchange-order.test.js"
       - ".github/workflows/mobile-buy-mec-qr-layout.yml"
 
 permissions:
