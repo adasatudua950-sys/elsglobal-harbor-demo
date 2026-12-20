@@ -1404,7 +1404,7 @@ function updateManualExchangeUi() {
   const senderField = document.getElementById("stablecoinSenderField");
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
-  if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
+  if (senderField) senderField.classList.remove("hidden-ui");
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
@@ -4031,6 +4031,18 @@ async function processManualExchangeOrder() {
     );
     return;
   }
+  if (isBuy && !isValidSwapDestinationAddress(senderAddress, senderNetwork)) {
+    showElsAlert(
+      currentLang === "en" ? "Sender details required" : "Data pengirim wajib diisi",
+      selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (currentLang === "en" ? "Enter your Binance UID (6–12 digits). You can save it on this device for the next order." : "Masukkan Binance UID Anda (6–12 angka). Anda dapat menyimpannya di perangkat ini untuk pesanan berikutnya.")
+        : (currentLang === "en" ? "Enter your BEP-20 sender wallet address (0x...). You can save it on this device for the next order." : "Masukkan alamat wallet pengirim BEP-20 (0x...). Anda dapat menyimpannya di perangkat ini untuk pesanan berikutnya."),
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    document.getElementById("stablecoinSenderAddress")?.focus({ preventScroll: true });
+    return;
+  }
+
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? /^[A-Za-z0-9_-]{6,100}$/.test(txHash)
     : Boolean(txHash);
