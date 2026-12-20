@@ -315,10 +315,20 @@
             <div class="field" style="margin-bottom: 4px;">
   <div id="sellPayoutMethodField" class="hidden-ui" style="margin-bottom:8px;">
     <label for="sellPayoutMethod">Metode penerimaan USDT</label>
-    <select id="sellPayoutMethod" onchange="handleSellPayoutMethodChange()">
+    <select id="sellPayoutMethod" class="hidden-ui" onchange="handleSellPayoutMethodChange()" aria-hidden="true" tabindex="-1">
       <option value="BEP-20">Wallet BEP-20 (On-chain)</option>
       <option value="BINANCE_UID">Binance UID (Transfer internal)</option>
     </select>
+    <div id="sellPayoutDropdown" class="els-custom-dropdown route-method-dropdown">
+      <button type="button" id="sellPayoutDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('sellPayoutDropdown', event)">
+        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="sellPayoutDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
+        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="sellPayoutDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode penerimaan USDT">
+        <button type="button" class="els-dd-option is-selected" data-route-value="BEP-20" role="option" aria-selected="true" onclick="chooseSellPayoutRoute('BEP-20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+      </div>
+    </div>
     <div class="addr-live-hint" data-id="Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain." data-en="Binance UID is for internal Binance transfers and is processed manually by an admin. It is not an on-chain wallet address.">Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain.</div>
   </div>
   <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
@@ -328,10 +338,20 @@
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
   <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
     <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
-    <select id="buyPaymentRoute" onchange="handleBuyPaymentRouteChange(this.value)" style="width:100%;padding:12px;border-radius:10px;">
+    <select id="buyPaymentRoute" class="hidden-ui" onchange="handleBuyPaymentRouteChange(this.value)" aria-hidden="true" tabindex="-1">
       <option value="BEP20">Wallet BEP-20 (USDT)</option>
       <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
     </select>
+    <div id="buyPaymentDropdown" class="els-custom-dropdown route-method-dropdown">
+      <button type="button" id="buyPaymentDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('buyPaymentDropdown', event)">
+        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (USDT)</span></span>
+        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="buyPaymentDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode pembayaran USDT ke ElsGlobal">
+        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (USDT)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer Internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+      </div>
+    </div>
     <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
   </div>
 </div>
