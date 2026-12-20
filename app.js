@@ -1584,14 +1584,6 @@ function updateManualExchangeUi() {
     : t("qrTitle");
   const paymentQrBox = document.querySelector("#merchantQrImg")?.closest(".qr-box");
   if (paymentQrBox) paymentQrBox.classList.toggle("hidden-ui", isBuy && selectedBuyPaymentRoute === "BINANCE_UID");
-  const buyBep20QrGuide = document.getElementById("buyBep20QrGuide");
-  if (buyBep20QrGuide) {
-    const showBuyBep20Guide = isStablecoinMode && isBuy && selectedBuyPaymentRoute !== "BINANCE_UID";
-    buyBep20QrGuide.classList.toggle("hidden-ui", !showBuyBep20Guide);
-    buyBep20QrGuide.innerHTML = currentLang === "en"
-      ? "<strong>How to scan this BEP-20 QR</strong><ol><li>Open a wallet or exchange that supports <strong>BNB Smart Chain (BEP-20)</strong>.</li><li>Scan this QR and confirm the recipient address matches the ElsGlobal address above.</li><li>Send the <strong>exact USDT amount</strong> shown. Make sure the network is <strong>BEP-20 (BSC)</strong>, not Meta Earth Network or another network.</li><li>After the transfer is confirmed, paste its transaction hash (Tx Hash) below, then refresh or submit your exchange order.</li></ol><span>Network and address must both be correct. Transfers sent through the wrong network may not be recoverable.</span>"
-      : "<strong>Petunjuk Scan QR BEP-20</strong><ol><li>Buka wallet atau exchange yang mendukung <strong>BNB Smart Chain (BEP-20)</strong>.</li><li>Scan QR ini dan pastikan alamat penerima sama dengan alamat ElsGlobal di atas.</li><li>Kirim <strong>USDT dengan nominal tepat</strong> seperti yang ditampilkan. Pastikan jaringan <strong>BEP-20 (BSC)</strong>, bukan Meta Earth Network atau jaringan lain.</li><li>Setelah transfer terkonfirmasi, tempel Tx Hash transaksi di bawah, lalu refresh atau kirim pesanan exchange.</li></ol><span>Jaringan dan alamat harus sama-sama benar. Transfer melalui jaringan yang salah mungkin tidak dapat dipulihkan.</span>";
-  }
   if (paymentLabel) paymentLabel.textContent = isStablecoinMode
     ? (currentLang === "en" ? "Payment proof" : "Bukti pembayaran")
     : t("paymentMethodLabel");
