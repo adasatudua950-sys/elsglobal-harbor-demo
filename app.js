@@ -1186,13 +1186,22 @@ function clearCatalogSelectionState() {
 
 const MEC_SENDER_STORAGE_KEYS = {
   sell: "elsglobal_mec_sender_me_v1",
-  buy: "elsglobal_mec_sender_bep20_v1"
+  buy: "elsglobal_mec_sender_bep20_v1",
+  buyBinanceUid: "elsglobal_mec_sender_binance_uid_v1"
 };
 
+function getMecSenderNetwork() {
+  if (selectedStablecoinDirection !== "buy") return "ME Network (MEC)";
+  return selectedBuyPaymentRoute === "BINANCE_UID"
+    ? "Binance UID (Internal Transfer)"
+    : "BEP-20 (BSC)";
+}
+
 function getMecSenderStorageKey() {
-  return selectedStablecoinDirection === "buy"
-    ? MEC_SENDER_STORAGE_KEYS.buy
-    : MEC_SENDER_STORAGE_KEYS.sell;
+  if (selectedStablecoinDirection !== "buy") return MEC_SENDER_STORAGE_KEYS.sell;
+  return selectedBuyPaymentRoute === "BINANCE_UID"
+    ? MEC_SENDER_STORAGE_KEYS.buyBinanceUid
+    : MEC_SENDER_STORAGE_KEYS.buy;
 }
 
 function refreshMecSenderSaveButtonLabel() {
@@ -1210,7 +1219,7 @@ function syncSavedMecSenderAddress() {
   const input = document.getElementById("stablecoinSenderAddress");
   if (!input) return;
   const saved = safeStorageGet(window.localStorage, getMecSenderStorageKey()) || "";
-  const network = selectedStablecoinDirection === "buy" ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  const network = getMecSenderNetwork();
   const validSaved = saved && isValidSwapDestinationAddress(saved, network);
   input.value = validSaved ? saved : "";
   input.readOnly = Boolean(validSaved);
@@ -1229,7 +1238,7 @@ function toggleSaveMecSenderAddress() {
     return;
   }
   const value = input.value.trim();
-  const network = selectedStablecoinDirection === "buy" ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  const network = getMecSenderNetwork();
   if (!isValidSwapDestinationAddress(value, network)) {
     showElsAlert(
       currentLang === "en" ? "Invalid sender address" : "Alamat pengirim tidak valid",
@@ -1334,6 +1343,7 @@ function setExchangeDirection(direction) {
 
 function handleBuyPaymentRouteChange(value) {
   selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  syncSavedMecSenderAddress();
   updateManualExchangeUi();
 }
 
@@ -1393,12 +1403,21 @@ function updateManualExchangeUi() {
   if (amountLabel) amountLabel.textContent = currentLang === "en" ? "Amount of MEC you want to sell (minimum 0.1 MEC)" : "Jumlah MEC yang ingin dijual (minimal 0.1 MEC)";
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
-  if (senderLabel) senderLabel.textContent = isBuy
-    ? (currentLang === "en" ? "Your USDT sender address" : "Alamat pengirim USDT Anda")
-    : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
-  if (senderInput) senderInput.placeholder = isBuy
-    ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
-    : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
+  const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  if (senderLabel) senderLabel.textContent = isBuyBinanceUid
+    ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
+    : isBuy
+      ? (currentLang === "en" ? "Your USDT sender address" : "Alamat pengirim USDT Anda")
+      : (currentLang === "en" ? "Your MEC sender address" : "Alamat pengirim MEC Anda");
+  if (senderInput) {
+    senderInput.placeholder = isBuyBinanceUid
+      ? (currentLang === "en" ? "Enter your Binance UID (6–12 digits)" : "Masukkan Binance UID Anda (6–12 angka)")
+      : isBuy
+        ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
+        : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
+    senderInput.inputMode = isBuyBinanceUid ? "numeric" : "text";
+    senderInput.maxLength = isBuyBinanceUid ? 12 : 128;
+  }
   refreshMecSenderSaveButtonLabel();
   if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
@@ -3900,7 +3919,7 @@ async function processManualExchangeOrder() {
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
   const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
-  const senderNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  const senderNetwork = getMecSenderNetwork();
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
   const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
@@ -3941,6 +3960,18 @@ async function processManualExchangeOrder() {
     );
     return;
   }
+  if (isBuy && selectedBuyPaymentRoute === "BINANCE_UID" &&
+      !isValidSwapDestinationAddress(senderAddress, "Binance UID (Internal Transfer)")) {
+    showElsAlert(
+      currentLang === "en" ? "Invalid Binance sender UID" : "Binance UID pengirim tidak valid",
+      currentLang === "en"
+        ? "Enter your Binance UID using 6–12 digits."
+        : "Masukkan Binance UID akun Binance pengirim Anda, terdiri dari 6–12 angka.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    document.getElementById("stablecoinSenderAddress")?.focus({ preventScroll: true });
+    return;
+  }
   if (!txHash) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash required" : "Tx Hash wajib diisi",
@@ -3976,7 +4007,7 @@ async function processManualExchangeOrder() {
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
     const productName = isBuy
-      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
+      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (${selectedBuyPaymentRoute === "BINANCE_UID" ? "Binance UID" : "BEP-20"})`
       : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
     const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
