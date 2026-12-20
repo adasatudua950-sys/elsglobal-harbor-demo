@@ -24,6 +24,8 @@ function generateUniqueOrderId() {
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
+const ELSGLOBAL_BINANCE_UID = "1129610623";
+let selectedBuyPaymentRoute = "BEP20";
 const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
 const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
 const LOCKED_CHAIN_ID = "mechain_400-1";
@@ -1359,6 +1361,9 @@ function updateManualExchangeUi() {
   const assetLabel = document.getElementById("lblSelectStablecoin");
   const paymentLabel = document.getElementById("paymentMethodLabel");
   const buyAmountLabel = document.getElementById("lblBuyUsdtAmount");
+  const buyPaymentRouteField = document.getElementById("buyPaymentRouteField");
+  const buyPaymentRoute = document.getElementById("buyPaymentRoute");
+  const buyPaymentRouteHint = document.getElementById("buyPaymentRouteHint");
 
   if (sellBtn) sellBtn.textContent = directionSellText;
   if (buyBtn) buyBtn.textContent = directionBuyText;
@@ -1389,6 +1394,12 @@ function updateManualExchangeUi() {
     ? (currentLang === "en" ? "BEP-20 sender address (0x...)" : "Alamat pengirim BEP-20 (0x...)")
     : (currentLang === "en" ? "ME Network sender address (me1...)" : "Alamat pengirim ME Network (me1...)");
   refreshMecSenderSaveButtonLabel();
+  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
+  if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
+  if (usdcBtn && isBuy && selectedBuyPaymentRoute === "BINANCE_UID") usdcBtn.classList.add("hidden-ui");
+  if (buyPaymentRouteHint) buyPaymentRouteHint.textContent = selectedBuyPaymentRoute === "BINANCE_UID"
+    ? (currentLang === "en" ? "Send USDT using Binance internal transfer to ElsGlobal UID 1129610623. Admin verifies receipt before MEC is sent." : "Kirim USDT melalui transfer internal Binance ke UID ElsGlobal 1129610623. Admin memverifikasi dana masuk sebelum MEC dikirim.")
+    : (currentLang === "en" ? "Send USDT via BEP-20 (BSC) to ElsGlobal." : "Kirim USDT melalui BEP-20 (BSC) ke ElsGlobal.");
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
   if (payoutMethodField && isBuy && payoutMethod) payoutMethod.value = "BEP-20";
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
@@ -1709,6 +1720,13 @@ async function copyDetectedHash() {
   const hashToCopy = detectedIncomingTxHash || getResolvedTxHash();
   if (!hashToCopy || hashToCopy === "-") return;
   await copyTextSafe(hashToCopy);
+}
+
+function handleBuyPaymentRouteChange(value) {
+  selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  if (selectedBuyPaymentRoute === "BINANCE_UID") selectedStablecoinAsset = "USDT";
+  updateManualExchangeUi();
+  updateSummary();
 }
 
 function setStablecoinAsset(asset) {
@@ -3250,8 +3268,9 @@ function updateSummary() {
   );
 
   // Exchange manual menampilkan alamat pembayaran sesuai arah transaksi.
+  const useBinanceBuy = isStablecoinMode && selectedStablecoinDirection === "buy" && selectedBuyPaymentRoute === "BINANCE_UID";
   const addr = isStablecoinMode
-    ? (selectedStablecoinDirection === "buy" ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS)
+    ? (selectedStablecoinDirection === "buy" ? (useBinanceBuy ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS)
     : getMerchantAddress();
   safeSetText("merchantAddrDisplay", addr);
   updateMerchantQrImage(addr);
@@ -3875,23 +3894,24 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processManualExchangeOrder() {
   const isBuy = selectedStablecoinDirection === "buy";
+  const isBinanceBuy = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
   const senderAddress = String(document.getElementById("stablecoinSenderAddress")?.value || "").trim();
-  const senderNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
+  const senderNetwork = isBuy ? (isBinanceBuy ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)") : "ME Network (MEC)";
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
-  const paymentNetwork = isBuy ? "BEP-20 (BSC)" : "ME Network (MEC)";
-  const paymentAddress = isBuy ? ELSGLOBAL_USDT_BEP20_ADDRESS : LOCKED_MERCHANT_ADDRESS;
+  const paymentNetwork = isBuy ? (isBinanceBuy ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)") : "ME Network (MEC)";
+  const paymentAddress = isBuy ? (isBinanceBuy ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS;
   const payAmount = isBuy
     ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
-  const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
-  const txHash = extractHex64Hash(getResolvedTxHash());
+  const payAsset = isBuy ? (isBinanceBuy ? "USDT" : selectedStablecoinAsset) : "MEC";
+  const txHash = isBinanceBuy ? "" : extractHex64Hash(getResolvedTxHash());
 
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
@@ -3921,7 +3941,7 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  if (!txHash) {
+  if (!isBinanceBuy && !txHash) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash required" : "Tx Hash wajib diisi",
       currentLang === "en"
@@ -3933,7 +3953,7 @@ async function processManualExchangeOrder() {
     return;
   }
 
-  const duplicate = getOrderHistoryList().some(item =>
+  const duplicate = !isBinanceBuy && getOrderHistoryList().some(item =>
     item && canonicalHashForStorage(item.txHash) === txHash
   );
   if (duplicate) {
@@ -3952,11 +3972,12 @@ async function processManualExchangeOrder() {
   }
   try {
     const orderId = generateUniqueOrderId();
+    const orderReference = isBinanceBuy ? `BINANCE_UID_PENDING_${orderId}` : txHash;
     const payAmountText = payAmount.toFixed(4);
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
     const productName = isBuy
-      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${selectedStablecoinAsset} (BEP-20)`
+      ? `Beli ${rawBuyMec.toFixed(4)} MEC dengan ${payAmountText} ${payAsset} (${paymentNetwork})`
       : `Jual ${rawMec.toFixed(4)} MEC → ${receiveAmountText} ${selectedStablecoinAsset} (${destNetwork})`;
     const methodLabel = `${payAsset} / ${paymentNetwork}`;
     const payload = {
@@ -3990,9 +4011,11 @@ async function processManualExchangeOrder() {
       network: paymentNetwork,
       flowMode: "manual_exchange",
       verificationStatus: "PENDING_ADMIN_REVIEW",
+      paymentMethod: isBinanceBuy ? "BINANCE_UID_INTERNAL_TRANSFER" : "ONCHAIN",
+      paymentMode: isBinanceBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN",
       isVerifiedOnChain: false,
       orderStatus: "MENUNGGU_VERIFIKASI",
-      txHash,
+      txHash: orderReference,
       explorerUrl: "",
       walletAddress: "",
       swapDirection: directionLabel,
@@ -4005,7 +4028,7 @@ async function processManualExchangeOrder() {
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
-    markTxHashAsUsed(txHash, "mainnet");
+    if (!isBinanceBuy) markTxHashAsUsed(txHash, "mainnet");
     const orderRecord = {
       orderId,
       customerId: destAddress,
@@ -4038,7 +4061,9 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%"
+      feeRatePercent: "4%",
+      paymentMethod: isBinanceBuy ? "BINANCE_UID_INTERNAL_TRANSFER" : "ONCHAIN",
+      paymentMode: isBinanceBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN"
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
