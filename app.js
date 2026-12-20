@@ -3317,7 +3317,8 @@ function updateSummary() {
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
     const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
     const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
-    const routeChanged = syncBinanceUidThresholdRoute(isBuy, isBuy ? buyGross : sellCalc.netStablecoin);
+    const routeThresholdAmount = Number((isBuy ? buyGross : Number(sellCalc.netStablecoin)).toFixed(4));
+    const routeChanged = syncBinanceUidThresholdRoute(isBuy, routeThresholdAmount);
     if (routeChanged) {
       updateManualExchangeUi();
       updateStablecoinDestHint();
@@ -4060,9 +4061,10 @@ async function processManualExchangeOrder() {
     ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
-  const isBinanceBuy = isBuy && (payAmount < BINANCE_UID_AUTO_THRESHOLD_USDT || selectedBuyPaymentRoute === "BINANCE_UID");
+  const thresholdAmountUsdt = Number((isBuy ? payAmount : receiveAmount).toFixed(4));
+  const isBinanceBuy = isBuy && (thresholdAmountUsdt < BINANCE_UID_AUTO_THRESHOLD_USDT || selectedBuyPaymentRoute === "BINANCE_UID");
   const payoutMethod = !isBuy
-    ? (receiveAmount < BINANCE_UID_AUTO_THRESHOLD_USDT || getSellPayoutMethod() === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20")
+    ? (thresholdAmountUsdt < BINANCE_UID_AUTO_THRESHOLD_USDT || getSellPayoutMethod() === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20")
     : "ONCHAIN";
   const senderNetwork = isBuy ? (isBinanceBuy ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)") : "ME Network (MEC)";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
