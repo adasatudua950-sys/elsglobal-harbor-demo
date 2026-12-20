@@ -614,6 +614,7 @@ let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
+let statusPollCheck = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
@@ -3694,6 +3695,7 @@ function stopOrderStatusPolling() {
     clearInterval(statusPollTimer);
     statusPollTimer = null;
   }
+  statusPollCheck = null;
 }
 
 async function fetchOrderStatusFromSheets(orderId) {
@@ -3733,13 +3735,14 @@ function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
   if (!isSheetsConfigured() || !orderId) return;
 
-  let attempts = 0;
-  const maxAttempts = 60;
-
+  let requestInFlight = false;
   const checkOnce = async () => {
-    attempts += 1;
-    const result = await fetchOrderStatusFromSheets(orderId);
-    if (result && result.found) {
+    if (requestInFlight || document.visibilityState !== "visible") return;
+    requestInFlight = true;
+    try {
+      const result = await fetchOrderStatusFromSheets(orderId);
+      if (!result || !result.found) return;
+
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
       const updatedItem = updateOrderInHistory(orderId, {
@@ -3759,21 +3762,18 @@ function startOrderStatusPolling(orderId) {
         showReceipt(currentOrderContext);
       }
 
-      if (isDone) {
-        stopOrderStatusPolling();
-        return;
-      }
-    }
-
-    if (attempts >= maxAttempts) {
-      stopOrderStatusPolling();
+      if (isDone) stopOrderStatusPolling();
+    } finally {
+      requestInFlight = false;
     }
   };
 
-  setTimeout(checkOnce, 2500);
-  statusPollTimer = setInterval(checkOnce, 5000);
+  statusPollCheck = checkOnce;
+  // Keep checking while the customer page is open; pause in background tabs.
+  // The admin may complete an order later than the previous five-minute window.
+  setTimeout(checkOnce, 1500);
+  statusPollTimer = setInterval(checkOnce, 10000);
 }
-
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
   const msgEl = document.getElementById("lookupStatusMsg");
@@ -4915,3 +4915,10 @@ function selectAppView(view, clickedItem) {
   if (next === "history") renderOrderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && statusPollCheck) {
+    statusPollCheck();
+  }
+});
