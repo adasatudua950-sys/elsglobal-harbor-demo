@@ -1619,6 +1619,7 @@ function handleSellPayoutMethodChange() {
   if (label) label.textContent = uidMode
     ? (currentLang === "en" ? "Binance UID penerima" : "UID Binance penerima")
     : t("lblDestAddrPrefix");
+  updateManualExchangeUi();
   updateStablecoinDestHint();
   updateSummary();
 }
