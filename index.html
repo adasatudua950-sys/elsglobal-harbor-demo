@@ -404,6 +404,15 @@
             </div>
           </div>
 
+          <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
+            <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
+            <select id="buyPaymentRoute" onchange="handleBuyPaymentRouteChange(this.value)" style="width:100%;padding:12px;border-radius:10px;">
+              <option value="BEP20">Wallet BEP-20 (USDT)</option>
+              <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
+            </select>
+            <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
+          </div>
+
           <!-- Payment method tabs & panels -->
           <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
             <label id="paymentMethodLabel">Metode Penukaran MEC (ME Pass QR / Internal)</label>
@@ -421,6 +430,7 @@
                 <div class="qr-info">
                   <strong id="qrTitleText" style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
                   <span><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel" style="color: var(--accent);">sesuai nominal</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal — scan QR atau salin alamat.</span></span>
+                  <div id="buyUsdtDestinationLabel" class="addr-live-hint hidden-ui" style="font-weight:700;margin-top:10px;">Tujuan penerimaan USDT ElsGlobal</div>
                   <div class="addr-row">
                     <code id="merchantAddrDisplay" class="addr-code">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
                     <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
