@@ -1636,3 +1636,57 @@ test("public Sell MEC status endpoint returns bounded cumulative status and reje
   assert.equal(denied.status, 403);
   assert.equal(foreignOriginDbTouched, false);
 });
+
+test("internal Buy MEC order creation enforces the 0.1 MEC minimum before D1 access", async () => {
+  let d1Touched = false;
+  const token = "M".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/buy-orders", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "buy-mec-minimum-session",
+      requestedMecBaseUnits: "9999999",
+      stablecoinSymbol: "USDT",
+      expectedBscSenderAddress: "0x1111111111111111111111111111111111111111",
+      expectedMeRecipientAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt"
+    })
+  }), {
+    BUY_MEC_ENABLED: "true",
+    LIVE_VERIFICATION_ENABLED: "true",
+    ORDER_CREATE_TOKEN: token,
+    DB: { prepare() { d1Touched = true; throw new Error("minimum must be checked before D1"); } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "minimum_mec_amount_not_met" });
+  assert.equal(d1Touched, false);
+});
+
+test("public Buy MEC order creation enforces the 0.1 MEC minimum before Turnstile or D1", async () => {
+  let d1Touched = false;
+  let turnstileCalled = false;
+  const response = await worker.fetch(new Request("https://worker.example/v1/public/buy-orders", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id", "content-type": "application/json" },
+    body: JSON.stringify({
+      idempotencyKey: "public-buy-mec-minimum",
+      requestedMecBaseUnits: "9999999",
+      stablecoinSymbol: "USDT",
+      expectedBscSenderAddress: "0x1111111111111111111111111111111111111111",
+      expectedMeRecipientAddress: "me1pncwwke2r0lzavqknj7l85duv2kvxwj4e0dyjt",
+      turnstileToken: "T".repeat(20)
+    })
+  }), {
+    PUBLIC_APP_ORIGINS: "https://elsglobal.my.id",
+    TURNSTILE_SECRET_KEY: "S".repeat(32),
+    TURNSTILE_FETCH: async () => { turnstileCalled = true; return { ok: true, json: async () => ({ success: true, hostname: "elsglobal.my.id", action: "create_buy_order" }) }; },
+    ORDER_CREATE_TOKEN: "C".repeat(40),
+    BUY_MEC_ENABLED: "false",
+    LIVE_VERIFICATION_ENABLED: "false",
+    DB: { prepare() { d1Touched = true; throw new Error("minimum must be checked before D1"); } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "minimum_mec_amount_not_met" });
+  assert.equal(turnstileCalled, false);
+  assert.equal(d1Touched, false);
+});
+
