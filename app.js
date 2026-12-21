@@ -615,6 +615,7 @@ let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
+let statusPollTimeout = null;
 let statusPollCheck = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
@@ -3724,6 +3725,10 @@ function stopOrderStatusPolling() {
     clearInterval(statusPollTimer);
     statusPollTimer = null;
   }
+  if (statusPollTimeout) {
+    clearTimeout(statusPollTimeout);
+    statusPollTimeout = null;
+  }
   statusPollCheck = null;
 }
 
@@ -3800,7 +3805,10 @@ function startOrderStatusPolling(orderId) {
   statusPollCheck = checkOnce;
   // Keep checking while the customer page is open; pause in background tabs.
   // The admin may complete an order later than the previous five-minute window.
-  setTimeout(checkOnce, 1500);
+  statusPollTimeout = setTimeout(() => {
+    statusPollTimeout = null;
+    checkOnce();
+  }, 1500);
   statusPollTimer = setInterval(checkOnce, 10000);
 }
 async function lookupOrderById() {
