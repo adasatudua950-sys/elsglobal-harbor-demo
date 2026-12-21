@@ -18,6 +18,7 @@
   let turnstileWidgetId = null;
   let isBuyRequestRunning = false;
   let lastStatusRefreshOrderId = "";
+  let buyStatusPollTimer = null;
 
   function byId(id) {
     return document.getElementById(id);
@@ -170,6 +171,7 @@
         lastStatusRefreshOrderId = activeBuyOrder.orderId;
         refreshActiveBuyOrderStatus();
       }
+      if (BUY_MEC_CHECKOUT_ENABLED) startBuyStatusPolling();
     }
     setHashRowVisible(hasOrder && activeBuyOrder.status !== "PEMBAYARAN_TERVERIFIKASI" &&
       activeBuyOrder.status !== "SELESAI");
@@ -354,6 +356,18 @@
     }
     clearPendingCreateIntent();
     renderCreatedOrder(result);
+  }
+
+  function startBuyStatusPolling() {
+    if (!activeBuyOrder?.orderId || !BUY_MEC_CHECKOUT_ENABLED || buyStatusPollTimer !== null) return;
+    buyStatusPollTimer = setInterval(async () => {
+      if (!activeBuyOrder?.orderId) return;
+      await refreshActiveBuyOrderStatus();
+      if (activeBuyOrder && ["SELESAI", "CANCELLED", "EXPIRED"].includes(activeBuyOrder.status)) {
+        clearInterval(buyStatusPollTimer);
+        buyStatusPollTimer = null;
+      }
+    }, 30000);
   }
 
   async function refreshActiveBuyOrderStatus() {
