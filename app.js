@@ -1372,7 +1372,12 @@ function setExchangeDirection(direction) {
 }
 
 function handleBuyPaymentRouteChange(value) {
-  selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  const nextRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  if (nextRoute !== selectedBuyPaymentRoute) {
+    const senderInput = document.getElementById("buyPaymentSenderAddress");
+    if (senderInput) senderInput.value = "";
+  }
+  selectedBuyPaymentRoute = nextRoute;
   syncSavedMecSenderAddress();
   updateManualExchangeUi();
 }
@@ -1709,6 +1714,8 @@ function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
     syncSavedMecSenderAddress();
+    const senderInput = document.getElementById("buyPaymentSenderAddress");
+    if (senderInput) senderInput.value = "";
     const proofInput = document.getElementById("manualTxHash");
     if (proofInput) proofInput.value = "";
     resetUnifiedTxState(false);
