@@ -118,3 +118,21 @@ test("stops exposing a cached staging quote after its freshness window", async (
   clock += 300001;
   assert.equal(controller.getFreshPrice(), null);
 });
+
+test("clears the previous quote when a fresh staging check fails", async () => {
+  let shouldFail = false;
+  const api = loadApi();
+  const controller = api.createController({
+    isActive: () => true,
+    fetchImpl: async () => shouldFail
+      ? ({ ok: false, json: async () => ({}) })
+      : validResponse(1019)
+  });
+
+  assert.equal(await controller.refresh("/v1/price"), true);
+  assert.equal(controller.getFreshPrice(), 10.19);
+
+  shouldFail = true;
+  assert.equal(await controller.refresh("/v1/price"), false);
+  assert.equal(controller.getFreshPrice(), null);
+});
