@@ -401,6 +401,29 @@
     </div>
     <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
   </div>
+  <div id="buyMecBackendPanel" class="field hidden-ui" style="margin:12px 0;padding:12px;border:1px solid rgba(90,180,220,.35);border-radius:12px;">
+    <strong data-id="Checkout BEP-20 terlindungi" data-en="Protected BEP-20 checkout">Checkout BEP-20 terlindungi</strong>
+    <p class="addr-live-hint" data-id="Selesaikan pemeriksaan keamanan sebelum membuat pesanan." data-en="Complete the security check before creating an order.">Selesaikan pemeriksaan keamanan sebelum membuat pesanan.</p>
+    <div id="buyMecTurnstileWidget" style="min-height:65px;margin:8px 0;"></div>
+    <div id="buyMecBackendStatus" role="status" aria-live="polite" class="addr-live-hint">Menunggu pemeriksaan keamanan.</div>
+    <div id="buyMecLockedQuote" class="hidden-ui" style="margin-top:10px;">
+      <div class="summary-row"><span>Order ID</span><strong id="buyMecLockedOrderId">-</strong></div>
+      <div class="summary-row"><span>Nominal pembayaran terkunci</span><strong id="buyMecLockedAmount">-</strong></div>
+      <div class="summary-row"><span>Alamat pembayaran BSC</span><code id="buyMecLockedAddress" style="overflow-wrap:anywhere;">-</code></div>
+      <div class="summary-row"><span>Kurs terkunci (USD/MEC)</span><strong id="buyMecLockedRate">-</strong></div>
+      <div class="summary-row"><span>Alamat penerima MEC</span><code id="buyMecLockedRecipient" style="overflow-wrap:anywhere;">-</code></div>
+    </div>
+    <div id="buyMecBscTxHashField" class="hidden-ui" style="margin-top:10px;">
+      <label for="buyMecBscTxHash">Tx Hash pembayaran BSC</label>
+      <input id="buyMecBscTxHash" type="text" inputmode="text" maxlength="66" placeholder="0x + 64 karakter hex" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button id="buyMecVerifyBtn" type="button" class="btn-copy hidden-ui" style="margin-top:8px;" onclick="verifyBackendBuyMecPayment()">Verifikasi pembayaran</button>
+    </div>
+  </div>
+  <div id="buyPaymentSenderField" class="field hidden-ui" style="margin-bottom:10px;">
+    <label id="lblBuyPaymentSenderAddress" for="buyPaymentSenderAddress">Alamat pengirim USDT/USDC BEP-20 Anda</label>
+    <input id="buyPaymentSenderAddress" type="text" inputmode="text" maxlength="42" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <div id="buyPaymentSenderHint" class="addr-live-hint" data-id="Masukkan alamat publik wallet BSC yang akan digunakan untuk mengirim pembayaran. Jangan masukkan private key atau seed phrase." data-en="Enter the public BSC wallet address that will send the payment. Never enter a private key or seed phrase.">Masukkan alamat publik wallet BSC yang akan digunakan untuk mengirim pembayaran. Jangan masukkan private key atau seed phrase.</div>
+  </div>
 </div>
 
             <div class="swap-calc-pill">
@@ -738,7 +761,8 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.37"></script>
+<script src="./app.js?v=1.38"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onloadElsGlobalTurnstile" async defer></script>
 <script src="./site-update-check.js?v=3"></script>
 
 

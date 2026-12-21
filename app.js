@@ -25,6 +25,261 @@ function generateUniqueOrderId() {
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
 const ELSGLOBAL_USDT_BEP20_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const ELSGLOBAL_BINANCE_UID = "1129610623";
+const BUY_MEC_PUBLIC_API_BASE = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
+const BUY_MEC_TURNSTILE_SITE_KEY = "0x4AAAAAAGtkDxNF1HBFJaHc";
+let buyMecTurnstileWidgetId = null;
+let buyMecTurnstileAction = "";
+let buyMecTurnstileToken = "";
+let buyMecTurnstileReady = false;
+let activeBackendBuyMecOrder = null;
+let pendingBackendBuyMecCreate = null;
+
+function onloadElsGlobalTurnstile() {
+  buyMecTurnstileReady = Boolean(window.turnstile && typeof window.turnstile.render === "function");
+  try {
+    const saved = JSON.parse(localStorage.getItem("elsglobal_buy_mec_backend_order") || "null");
+    if (saved && typeof saved.orderId === "string" && /^BUY-MEC-[A-Za-z0-9-]{36}$/.test(saved.orderId)) {
+      activeBackendBuyMecOrder = saved;
+      const quote = document.getElementById("buyMecLockedQuote");
+      if (quote) {
+        quote.classList.remove("hidden-ui");
+        document.getElementById("buyMecLockedOrderId").textContent = saved.orderId;
+        document.getElementById("buyMecLockedAmount").textContent = formatTokenBaseUnits(saved.expectedStablecoinBaseUnits) + " " + saved.paymentToken;
+        document.getElementById("buyMecLockedAddress").textContent = saved.paymentAddress || "-";
+        document.getElementById("buyMecLockedRate").textContent = saved.lockedRate || "-";
+        document.getElementById("buyMecLockedRecipient").textContent = saved.receiveAddress || "-";
+      }
+      document.getElementById("buyMecBscTxHashField")?.classList.remove("hidden-ui");
+      document.getElementById("buyMecVerifyBtn")?.classList.remove("hidden-ui");
+      document.getElementById("payBtn")?.classList.add("hidden-ui");
+      setBuyMecBackendStatus(currentLang === "en" ? "Previous order restored. Continue with BSC payment verification." : "Pesanan sebelumnya dipulihkan. Lanjutkan dengan verifikasi pembayaran BSC.");
+    }
+  } catch (_) {}
+  syncBuyMecTurnstileVisibility();
+}
+
+function syncBuyMecTurnstileVisibility() {
+  const panel = document.getElementById("buyMecBackendPanel");
+  const widget = document.getElementById("buyMecTurnstileWidget");
+  const shouldShow = Boolean(isStablecoinMode && selectedStablecoinDirection === "buy" && selectedBuyPaymentRoute !== "BINANCE_UID");
+  if (panel) panel.classList.toggle("hidden-ui", !shouldShow);
+  const payButton = document.getElementById("payBtn");
+  if (payButton) payButton.classList.toggle("hidden-ui", Boolean(shouldShow && activeBackendBuyMecOrder));
+  if (!shouldShow || !widget || !buyMecTurnstileReady) return;
+  const wantedAction = activeBackendBuyMecOrder ? "verify_buy_bsc" : "create_buy_order";
+  if (buyMecTurnstileWidgetId !== null && buyMecTurnstileAction === wantedAction) return;
+  if (buyMecTurnstileWidgetId !== null) {
+    try { window.turnstile.remove(buyMecTurnstileWidgetId); } catch (_) {}
+    buyMecTurnstileWidgetId = null;
+  }
+  buyMecTurnstileToken = "";
+  buyMecTurnstileAction = wantedAction;
+  widget.innerHTML = "";
+  try {
+    buyMecTurnstileWidgetId = window.turnstile.render(widget, {
+      sitekey: BUY_MEC_TURNSTILE_SITE_KEY,
+      action: wantedAction,
+      theme: "dark",
+      callback: (token) => { buyMecTurnstileToken = String(token || ""); },
+      "expired-callback": () => { buyMecTurnstileToken = ""; },
+      "error-callback": () => { buyMecTurnstileToken = ""; }
+    });
+  } catch (_) {
+    buyMecTurnstileWidgetId = null;
+    const status = document.getElementById("buyMecBackendStatus");
+    if (status) status.textContent = currentLang === "en"
+      ? "Security verification could not be loaded. Please refresh and try again."
+      : "Verifikasi keamanan belum dapat dimuat. Silakan refresh lalu coba kembali.";
+  }
+}
+
+function mecAmountToBaseUnits(value) {
+  const raw = String(value ?? "").trim();
+  if (!/^\d+(?:\.\d{1,8})?$/.test(raw)) throw new Error("invalid_mec_amount");
+  const [whole, fraction = ""] = raw.split(".");
+  const units = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
+  if (units < 10000000n) throw new Error("minimum_mec_amount_not_met");
+  return units.toString();
+}
+
+function formatTokenBaseUnits(value, decimals = 18) {
+  const units = BigInt(String(value || "0"));
+  const divisor = 10n ** BigInt(decimals);
+  const whole = units / divisor;
+  const fraction = String(units % divisor).padStart(decimals, "0").slice(0, 4);
+  return whole.toString() + "." + fraction;
+}
+
+function resetBuyMecTurnstile() {
+  buyMecTurnstileToken = "";
+  if (buyMecTurnstileWidgetId !== null && window.turnstile && typeof window.turnstile.reset === "function") {
+    try { window.turnstile.reset(buyMecTurnstileWidgetId); } catch (_) {}
+  }
+}
+
+function setBuyMecBackendStatus(message, isError = false) {
+  const node = document.getElementById("buyMecBackendStatus");
+  if (node) {
+    node.textContent = message;
+    node.dataset.state = isError ? "error" : "info";
+  }
+}
+
+async function callBuyMecPublicApi(path, payload, method = "POST") {
+  const response = await fetch(BUY_MEC_PUBLIC_API_BASE + path, {
+    method,
+    headers: { "content-type": "application/json", accept: "application/json" },
+    ...(method === "POST" ? { body: JSON.stringify(payload) } : {}),
+    cache: "no-store",
+    credentials: "omit"
+  });
+  let result = {};
+  try { result = await response.json(); } catch (_) {}
+  if (!response.ok) {
+    const error = new Error(String(result.error || "buy_mec_request_failed"));
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+async function processBackendBuyMecOrder() {
+  const status = document.getElementById("buyMecBackendStatus");
+  const verifyButton = document.getElementById("buyMecVerifyBtn");
+  const amountInput = document.getElementById("buyUsdtAmountInput");
+  const senderInput = document.getElementById("buyPaymentSenderAddress");
+  const recipientInput = document.getElementById("stablecoinDestAddress");
+  if (!buyMecTurnstileToken) {
+    setBuyMecBackendStatus(currentLang === "en"
+      ? "Complete the Cloudflare security check first."
+      : "Selesaikan pemeriksaan keamanan Cloudflare terlebih dahulu.", true);
+    return;
+  }
+  if (activeBackendBuyMecOrder) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Enter the BSC transaction hash, then select Verify payment." : "Masukkan Tx Hash BSC, lalu pilih Verifikasi pembayaran.");
+    return;
+  }
+  let requestedMecBaseUnits;
+  try { requestedMecBaseUnits = mecAmountToBaseUnits(amountInput?.value || ""); }
+  catch (_) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Enter at least 0.1 MEC with up to 8 decimal places." : "Masukkan minimal 0,1 MEC dengan maksimal 8 angka desimal.", true);
+    return;
+  }
+  const sender = String(senderInput?.value || "").trim();
+  const recipient = String(recipientInput?.value || "").trim();
+  if (!/^0x[a-fA-F0-9]{40}$/.test(sender)) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Enter a valid public BSC sender address." : "Masukkan alamat publik pengirim BSC yang valid.", true);
+    return;
+  }
+  if (!/^me1[a-z0-9]{20,}$/i.test(recipient)) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Enter a valid ME Network recipient address." : "Masukkan alamat penerima ME Network yang valid.", true);
+    return;
+  }
+  const button = document.getElementById("payBtn");
+  if (button) button.disabled = true;
+  setBuyMecBackendStatus(currentLang === "en" ? "Creating a locked payment order..." : "Membuat pesanan dengan nominal pembayaran terkunci...");
+  try {
+    if (!pendingBackendBuyMecCreate) {
+      pendingBackendBuyMecCreate = {
+        idempotencyKey: "els-buy-mec-" + (window.crypto?.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2)),
+        requestedMecBaseUnits,
+        stablecoinSymbol: String(selectedStablecoinAsset || "USDT").toUpperCase(),
+        expectedBscSenderAddress: sender,
+        expectedMeRecipientAddress: recipient
+      };
+    }
+    const result = await callBuyMecPublicApi("/v1/public/buy-orders", {
+      ...pendingBackendBuyMecCreate,
+      turnstileToken: buyMecTurnstileToken
+    });
+    buyMecTurnstileToken = "";
+    activeBackendBuyMecOrder = {
+      orderId: result.orderId,
+      expectedStablecoinBaseUnits: String(result.expectedStablecoinBaseUnits),
+      paymentAddress: result.paymentAddress,
+      paymentToken: result.paymentToken,
+      receiveAddress: result.receiveAddress,
+      lockedRate: result.lockedRate,
+      status: result.status
+    };
+    pendingBackendBuyMecCreate = null;
+    try { localStorage.setItem("elsglobal_buy_mec_backend_order", JSON.stringify(activeBackendBuyMecOrder)); } catch (_) {}
+    const quote = document.getElementById("buyMecLockedQuote");
+    if (quote) {
+      quote.classList.remove("hidden-ui");
+      document.getElementById("buyMecLockedOrderId").textContent = result.orderId || "-";
+      document.getElementById("buyMecLockedAmount").textContent = formatTokenBaseUnits(result.expectedStablecoinBaseUnits) + " " + result.paymentToken;
+      document.getElementById("buyMecLockedAddress").textContent = result.paymentAddress || "-";
+      document.getElementById("buyMecLockedRate").textContent = result.lockedRate || "-";
+      document.getElementById("buyMecLockedRecipient").textContent = result.receiveAddress || "-";
+    }
+    const hashField = document.getElementById("buyMecBscTxHashField");
+    if (hashField) hashField.classList.remove("hidden-ui");
+    if (verifyButton) verifyButton.classList.remove("hidden-ui");
+    setBuyMecBackendStatus(currentLang === "en"
+      ? "Order created. Send the exact amount to the address shown, then submit the BSC transaction hash."
+      : "Pesanan berhasil dibuat. Kirim nominal persis ke alamat di atas, lalu masukkan Tx Hash BSC.");
+    syncBuyMecTurnstileVisibility();
+    if (button) button.classList.add("hidden-ui");
+  } catch (error) {
+    resetBuyMecTurnstile();
+    const message = error.message === "buy_mec_disabled"
+      ? (currentLang === "en" ? "Staging checkout is still disabled by the Worker safety gates." : "Checkout staging masih dinonaktifkan oleh pengaman Worker.")
+      : (currentLang === "en" ? "Order could not be created (" + error.message + ")." : "Pesanan belum dapat dibuat (" + error.message + ").");
+    setBuyMecBackendStatus(message, true);
+    syncBuyMecTurnstileVisibility();
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function verifyBackendBuyMecPayment() {
+  const hash = String(document.getElementById("buyMecBscTxHash")?.value || "").trim();
+  if (!activeBackendBuyMecOrder?.orderId) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Create an order first." : "Buat pesanan terlebih dahulu.", true);
+    return;
+  }
+  if (!/^0x[a-fA-F0-9]{64}$/.test(hash)) {
+    setBuyMecBackendStatus(currentLang === "en" ? "Enter a valid BSC transaction hash (0x + 64 hex characters)." : "Masukkan Tx Hash BSC yang valid (0x + 64 karakter heksadesimal).", true);
+    return;
+  }
+  if (!buyMecTurnstileToken || buyMecTurnstileAction !== "verify_buy_bsc") {
+    setBuyMecBackendStatus(currentLang === "en" ? "Complete the new security check for payment verification." : "Selesaikan pemeriksaan keamanan baru untuk verifikasi pembayaran.", true);
+    return;
+  }
+  const button = document.getElementById("buyMecVerifyBtn");
+  if (button) button.disabled = true;
+  setBuyMecBackendStatus(currentLang === "en" ? "Verifying the BSC payment..." : "Memverifikasi pembayaran BSC...");
+  try {
+    const result = await callBuyMecPublicApi("/v1/public/buy-orders/" + encodeURIComponent(activeBackendBuyMecOrder.orderId) + "/verify-bsc", {
+      txHash,
+      turnstileToken: buyMecTurnstileToken
+    });
+    buyMecTurnstileToken = "";
+    let currentStatus = result.order?.status || result.status || result.verification?.reason || "PAYMENT_VERIFIED";
+    try {
+      const statusResult = await callBuyMecPublicApi("/v1/public/buy-orders/" + encodeURIComponent(activeBackendBuyMecOrder.orderId) + "/status", null, "GET");
+      currentStatus = statusResult.status || currentStatus;
+    } catch (_) {}
+    const statusText = String(currentStatus);
+    resetBuyMecTurnstile();
+    setBuyMecBackendStatus(currentLang === "en"
+      ? "Payment verification response: " + statusText + ". MEC payout remains a separate admin-controlled step."
+      : "Hasil verifikasi pembayaran: " + statusText + ". Payout MEC tetap merupakan tahap terpisah yang dikendalikan admin.");
+  } catch (error) {
+    resetBuyMecTurnstile();
+    const message = error.message === "bsc_payment_pending"
+      ? (currentLang === "en" ? "Payment found but 12 confirmations are not complete yet. Retry later." : "Pembayaran ditemukan tetapi 12 konfirmasi belum terpenuhi. Coba lagi nanti.")
+      : error.message === "buy_mec_disabled"
+        ? (currentLang === "en" ? "Staging verification is disabled by the Worker safety gates." : "Verifikasi staging dinonaktifkan oleh pengaman Worker.")
+        : (currentLang === "en" ? "Payment verification failed (" + error.message + ")." : "Verifikasi pembayaran gagal (" + error.message + ").");
+    setBuyMecBackendStatus(message, true);
+  } finally {
+    if (button) button.disabled = false;
+    syncBuyMecTurnstileVisibility();
+  }
+}
+
 let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
 let wasSellPayoutRouteChoiceAvailable = false;
@@ -987,6 +1242,19 @@ function getMecUsdPrice() {
   return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
 }
 
+// Buy MEC on BSC BEP-20 uses the backend integer-cent quote; the 4% fee is Sell MEC only.
+function calculateBuyMecBep20Quote(mecAmount, mecUsdPrice) {
+  const raw = String(mecAmount ?? "").trim();
+  if (!/^\d+(?:\.\d{1,8})?$/.test(raw)) return 0;
+  const [whole, fraction = ""] = raw.split(".");
+  const mecBaseUnits = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
+  const priceCents = BigInt(Math.round(Number(mecUsdPrice) * 100));
+  if (mecBaseUnits <= 0n || priceCents <= 0n) return 0;
+  const stablecoinBaseUnits = mecBaseUnits * priceCents * 100000000n;
+  const fourDecimalUnits = (stablecoinBaseUnits + 50000000000000n) / 100000000000000n;
+  return Number(fourDecimalUnits) / 10000;
+}
+
 function syncMecPriceByUtc() {
   const currentMecUsd = getMecUsdPrice();
   if (lastRenderedMecUsd !== null && currentMecUsd !== lastRenderedMecUsd) {
@@ -1359,7 +1627,12 @@ function setExchangeDirection(direction) {
 }
 
 function handleBuyPaymentRouteChange(value) {
-  selectedBuyPaymentRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  const nextRoute = value === "BINANCE_UID" ? "BINANCE_UID" : "BEP20";
+  if (nextRoute !== selectedBuyPaymentRoute) {
+    const senderInput = document.getElementById("buyPaymentSenderAddress");
+    if (senderInput) senderInput.value = "";
+  }
+  selectedBuyPaymentRoute = nextRoute;
   syncSavedMecSenderAddress();
   updateManualExchangeUi();
 }
@@ -1511,8 +1784,24 @@ function updateManualExchangeUi() {
   const senderField = document.getElementById("stablecoinSenderField");
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
+  const buyPaymentSenderField = document.getElementById("buyPaymentSenderField");
+  const buyPaymentSenderLabel = document.getElementById("lblBuyPaymentSenderAddress");
+  const buyPaymentSenderInput = document.getElementById("buyPaymentSenderAddress");
+  const buyPaymentSenderHint = document.getElementById("buyPaymentSenderHint");
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
+  if (buyPaymentSenderField) buyPaymentSenderField.classList.toggle("hidden-ui", !isBuy);
+  if (buyPaymentSenderLabel) buyPaymentSenderLabel.textContent = isBuyBinanceUid
+    ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
+    : (currentLang === "en" ? "Your USDT/USDC BEP-20 sender address" : "Alamat pengirim USDT/USDC BEP-20 Anda");
+  if (buyPaymentSenderInput) {
+    buyPaymentSenderInput.placeholder = isBuyBinanceUid ? "6–12 digit UID" : "0x...";
+    buyPaymentSenderInput.inputMode = isBuyBinanceUid ? "numeric" : "text";
+    buyPaymentSenderInput.maxLength = isBuyBinanceUid ? 12 : 42;
+  }
+  if (buyPaymentSenderHint) buyPaymentSenderHint.textContent = isBuyBinanceUid
+    ? (currentLang === "en" ? "Enter the numeric Binance UID used to send the internal transfer. This route is handled manually." : "Masukkan Binance UID pengirim transfer internal. Jalur ini diproses manual oleh admin.")
+    : (currentLang === "en" ? "Enter the public BSC wallet address that will send the payment. Never enter a private key or seed phrase." : "Masukkan alamat publik wallet BSC yang akan mengirim pembayaran. Jangan masukkan private key atau seed phrase.");
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
     : isBuy
@@ -1529,9 +1818,10 @@ function updateManualExchangeUi() {
   }
   refreshMecSenderSaveButtonLabel();
   const buyGrossForRoute = isBuy
-    ? (getMecUsdPrice() > 0
-        ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * getMecUsdPrice() / (1 - FIXED_STABLECOIN_MARGIN_RATE)
-        : 0)
+    ? calculateBuyMecBep20Quote(
+        document.getElementById("buyUsdtAmountInput")?.value || 0,
+        getMecUsdPrice()
+      )
     : 0;
   const sellNetForRoute = !isBuy
     ? calculateStablecoinPayout(
@@ -1607,6 +1897,7 @@ function updateManualExchangeUi() {
   if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Exchange Order" : "Kirim Pesanan Exchange";
   if (payBtn && !isStablecoinMode) payBtn.textContent = t("payBtnDefault");
   if (typeof updateMerchantQrImage === "function") updateMerchantQrImage(payAddress);
+  syncBuyMecTurnstileVisibility();
 }
 
 function activateStablecoinMode(e) {
@@ -1679,6 +1970,8 @@ function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
     syncSavedMecSenderAddress();
+    const senderInput = document.getElementById("buyPaymentSenderAddress");
+    if (senderInput) senderInput.value = "";
     const proofInput = document.getElementById("manualTxHash");
     if (proofInput) proofInput.value = "";
     resetUnifiedTxState(false);
@@ -3384,11 +3677,14 @@ function updateSummary() {
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
     const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
-    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+    const buyBep20Quote = calculateBuyMecBep20Quote(rawBuyMecVal, mecUsd);
+    syncAutomaticStablecoinRoutes(buyBep20Quote, sellCalc.netStablecoin);
+    const buyGross = selectedBuyPaymentRoute === "BINANCE_UID"
+      ? (mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+      : buyBep20Quote;
     const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
-    syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
     updateStablecoinDestHint();
     if (isStablecoinMode) updateManualExchangeUi();
 
@@ -3467,7 +3763,9 @@ function updateSummary() {
     isDefaultSampleItem
       ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
       : (isStablecoinMode && selectedStablecoinDirection === "buy"
-          ? `${(mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0).toFixed(4)} ${selectedStablecoinAsset}`
+          ? `${(selectedBuyPaymentRoute === "BINANCE_UID"
+              ? (mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+              : calculateBuyMecBep20Quote(document.getElementById("buyUsdtAmountInput")?.value || 0, mecUsd)).toFixed(4)} ${selectedStablecoinAsset}`
           : `${finalMecToSend} ${sym}`)
   );
 
@@ -4099,6 +4397,11 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processManualExchangeOrder() {
+  if (selectedStablecoinDirection === "buy" && selectedBuyPaymentRoute !== "BINANCE_UID") {
+    await processBackendBuyMecOrder();
+    return;
+  }
+
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
@@ -4114,7 +4417,9 @@ async function processManualExchangeOrder() {
     ? (selectedBuyPaymentRoute === "BINANCE_UID" ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS)
     : LOCKED_MERCHANT_ADDRESS;
   const payAmount = isBuy
-    ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+    ? (selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+        : calculateBuyMecBep20Quote(document.getElementById("buyUsdtAmountInput")?.value || 0, mecUsd))
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
@@ -4122,9 +4427,12 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
-  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
-    ? String(txHashState.sender || detectedSenderAddress || "").trim()
-    : "";
+  const buyPaymentSenderAddress = String(document.getElementById("buyPaymentSenderAddress")?.value || "").trim();
+  const senderAddress = isBuy
+    ? buyPaymentSenderAddress
+    : (canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+        ? String(txHashState.sender || detectedSenderAddress || "").trim()
+        : "");
 
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
@@ -4152,6 +4460,22 @@ async function processManualExchangeOrder() {
           : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
+    return;
+  }
+  if (isBuy && !isValidSwapDestinationAddress(
+      buyPaymentSenderAddress,
+      selectedBuyPaymentRoute === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)"
+  )) {
+    showElsAlert(
+      selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (currentLang === "en" ? "Binance sender UID required" : "Binance UID pengirim wajib diisi")
+        : (currentLang === "en" ? "BSC sender address required" : "Alamat pengirim BSC wajib diisi"),
+      selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (currentLang === "en" ? "Enter the numeric Binance UID used to send the internal transfer." : "Masukkan Binance UID yang digunakan untuk mengirim transfer internal.")
+        : (currentLang === "en" ? "Enter the public BEP-20 address that will send the USDT/USDC payment." : "Masukkan alamat publik BEP-20 yang digunakan untuk mengirim pembayaran USDT/USDC."),
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    document.getElementById("buyPaymentSenderAddress")?.focus({ preventScroll: true });
     return;
   }
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
@@ -4215,9 +4539,13 @@ async function processManualExchangeOrder() {
       payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%",
+      feeRatePercent: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "4%" : "0%")
+        : "4%",
       feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
+      feeAmount: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : "0.0000")
+        : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -4274,7 +4602,9 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%"
+      feeRatePercent: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "4%" : "0%")
+        : "4%"
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
