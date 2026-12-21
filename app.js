@@ -1002,10 +1002,14 @@ function syncMecPriceByUtc() {
 }
 
 async function fetchMecPriceFromStaging() {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
   try {
     const response = await fetch(STAGING_PRICE_API_URL, {
       method: "GET",
-      cache: "no-store"
+      cache: "no-store",
+      signal: controller.signal
     });
 
     if (!response.ok) return;
@@ -1026,7 +1030,9 @@ async function fetchMecPriceFromStaging() {
       updateSummary();
     }
   } catch (error) {
-    console.warn("Harga staging tidak tersedia; memakai harga cadangan lokal.", error);
+    console.warn("Harga staging tidak tersedia atau melewati batas 5 detik; memakai harga cadangan lokal.", error);
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
