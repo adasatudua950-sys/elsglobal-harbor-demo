@@ -256,7 +256,12 @@ async function verifyBackendBuyMecPayment() {
       turnstileToken: buyMecTurnstileToken
     });
     buyMecTurnstileToken = "";
-    const statusText = String(result.order?.status || result.status || result.verification?.reason || "PAYMENT_VERIFIED");
+    let currentStatus = result.order?.status || result.status || result.verification?.reason || "PAYMENT_VERIFIED";
+    try {
+      const statusResult = await callBuyMecPublicApi("/v1/public/buy-orders/" + encodeURIComponent(activeBackendBuyMecOrder.orderId) + "/status", null, "GET");
+      currentStatus = statusResult.status || currentStatus;
+    } catch (_) {}
+    const statusText = String(currentStatus);
     resetBuyMecTurnstile();
     setBuyMecBackendStatus(currentLang === "en"
       ? "Payment verification response: " + statusText + ". MEC payout remains a separate admin-controlled step."
