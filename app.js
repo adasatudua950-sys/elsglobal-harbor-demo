@@ -3855,34 +3855,6 @@ async function lookupOrderById() {
     if (msgEl) {
       msgEl.textContent = `${t("lookupFoundPrefix")} ${t("statusDone")} • ${t("lookupFoundToken")}: ${recoveredOrder.voucherToken}`;
     }
-  } else if (remote && remote.found) {
-    const recoveredOrder = {
-      ...(localMatch || {
-        orderId,
-        customerId: "-",
-        productName: t("defaultProductCategory"),
-        displayPriceIdr: "-",
-        tokenAmount: "-",
-        symbol: getTokenSymbol(),
-        merchantAddress: getMerchantAddress(),
-        methodLabel: "ME Pass / Web3",
-        txHash: "-",
-        timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
-      }),
-      orderId,
-      orderStatus: remote.status || "MENUNGGU_VERIFIKASI",
-      voucherToken: remote.token || "",
-      syncText: t("syncQueue")
-    };
-    saveOrderToHistory(recoveredOrder);
-    currentOrderContext = recoveredOrder;
-    showReceipt(recoveredOrder);
-    startOrderStatusPolling(orderId);
-    if (msgEl) {
-      msgEl.textContent = currentLang === "en"
-        ? "Order found. It is still being reviewed; this page will refresh its status automatically."
-        : "Pesanan ditemukan. Pesanan masih diperiksa; status akan diperbarui otomatis.";
-    }
   } else {
     if (msgEl) {
       msgEl.textContent = `${t("lookupNotFoundPrefix")} ${orderId} ${t("lookupNotFoundSuffix")}`;
@@ -4344,7 +4316,6 @@ async function processManualExchangeOrder() {
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
     showReceipt(orderRecord);
-    startOrderStatusPolling(orderId);
     const lookupMsg = document.getElementById("lookupStatusMsg");
     if (lookupMsg) lookupMsg.textContent = currentLang === "en"
       ? "Order recorded. Await admin verification and processing."
@@ -4677,7 +4648,6 @@ async function processPayment() {
   saveOrderToHistory(orderRecord);
   currentOrderContext = orderRecord;
   showReceipt(orderRecord);
-  startOrderStatusPolling(orderId);
 
   payBtn.disabled = false;
   payBtn.textContent = defaultBtnLabel;
