@@ -46,6 +46,7 @@
       const controller = new root.AbortController();
       activeController = controller;
       const timeoutId = root.setTimeout(() => controller.abort(), 5000);
+      let accepted = false;
 
       try {
         const response = await fetchImpl(url, {
@@ -61,12 +62,18 @@
         price = data.priceCents / 100;
         updatedAt = now();
         onPrice(price);
+        accepted = true;
         return true;
       } catch (error) {
         return false;
       } finally {
         root.clearTimeout(timeoutId);
         if (activeController === controller) activeController = null;
+        if (!accepted && version === requestVersion && isActive()) {
+          price = null;
+          updatedAt = 0;
+          onPrice(null);
+        }
       }
     }
 
