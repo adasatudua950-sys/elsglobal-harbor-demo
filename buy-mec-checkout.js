@@ -17,6 +17,7 @@
   let activeBuyOrder = null;
   let turnstileWidgetId = null;
   let isBuyRequestRunning = false;
+  let lastStatusRefreshOrderId = "";
 
   function byId(id) {
     return document.getElementById(id);
@@ -160,7 +161,13 @@
     }
 
     const hasOrder = Boolean(activeBuyOrder);
-    if (hasOrder) populateOrderDetails(activeBuyOrder);
+    if (hasOrder) {
+      populateOrderDetails(activeBuyOrder);
+      if (BUY_MEC_CHECKOUT_ENABLED && lastStatusRefreshOrderId !== activeBuyOrder.orderId) {
+        lastStatusRefreshOrderId = activeBuyOrder.orderId;
+        refreshActiveBuyOrderStatus();
+      }
+    }
     setHashRowVisible(hasOrder && activeBuyOrder.status !== "PEMBAYARAN_TERVERIFIKASI" &&
       activeBuyOrder.status !== "SELESAI");
     const details = byId("buyMecQuoteDetails");
