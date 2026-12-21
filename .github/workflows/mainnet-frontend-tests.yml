@@ -1,0 +1,27 @@
+name: Mainnet frontend syntax checks
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "buy-mec-checkout.js"
+      - "index.html"
+      - ".github/workflows/mainnet-frontend-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check application JavaScript syntax
+        run: node --check app.js
+      - name: Check guarded Buy MEC module syntax
+        run: node --check buy-mec-checkout.js
+      - name: Confirm checkout remains disabled
+        run: grep -F 'const BUY_MEC_CHECKOUT_ENABLED = false;' buy-mec-checkout.js
