@@ -2,7 +2,7 @@ const REQUIRED_ORDER_COLUMNS = [
   "order_id", "idempotency_key", "stablecoin_symbol", "stablecoin_contract_address",
   "expected_stablecoin_base_units", "requested_mec_base_units", "locked_rate_cents",
   "expected_bsc_sender_address", "expected_bsc_recipient_address", "expected_me_recipient_address",
-  "status", "incoming_bsc_tx_hash", "incoming_bsc_sender", "incoming_bsc_recipient",
+  "expected_me_payout_sender_address", "status", "incoming_bsc_tx_hash", "incoming_bsc_sender", "incoming_bsc_recipient",
   "incoming_bsc_amount_base_units", "incoming_bsc_block_number", "incoming_bsc_confirmations",
   "incoming_bsc_verified_at", "incoming_bsc_block_hash", "payout_me_tx_hash", "payout_me_sender",
   "payout_me_recipient", "payout_me_amount_base_units", "payout_me_height",
@@ -17,6 +17,7 @@ const REQUIRED_REVIEW_COLUMNS = [
 
 const REQUIRED_ORDER_TRIGGERS = [
   "mec_buy_orders_initial_state_only",
+  "mec_buy_orders_payout_sender_required_on_insert",
   "mec_buy_orders_valid_status_transition",
   "mec_buy_orders_status_requires_evidence",
   "mec_buy_orders_quote_immutable",
