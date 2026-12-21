@@ -45,6 +45,9 @@ export function createLockedBuyMecQuote({
   if (!UINT.test(amount) || BigInt(amount) <= 0n) {
     throw new TypeError("requestedMecBaseUnits must be a positive integer string");
   }
+  if (BigInt(amount) < 10_000_000n) {
+    throw new RangeError("minimum_mec_amount_not_met");
+  }
   if (BigInt(amount) > UINT256_MAX) {
     throw new RangeError("MEC amount exceeds the supported 256-bit range");
   }
