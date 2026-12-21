@@ -74,15 +74,15 @@ The feature branch does not contain a configured public Turnstile site key (a re
 
 Creating a quote order without a usable deposit address would strand a customer with an order they cannot fund. The frontend status lookup is safe to use for existing Worker order IDs, but it must not imply that customer checkout is open.
 
-## Buy MEC BSC payment treasury alignment
+## Unified BEP-20 USDT treasury alignment
 
-The operator explicitly designated the following BSC BEP-20 address for incoming USDT/USDC payments on Buy MEC:
+The operator designated one MetaMask-controlled BSC BEP-20 address for both incoming Buy MEC USDT/USDC payments and outgoing Sell MEC USDT payouts:
 
-`0xa5fc9ea5cc40d5c1f728a622a61166701b143aae`
+`0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4`
 
-This branch aligns the Buy MEC Worker verifier, scanner, and order store with that same address already used by the storefront. The Worker constant is named `BUY_MEC_PAYMENT_TREASURY_ADDRESS` to distinguish incoming Buy MEC payments from the separate outgoing USDT payout treasury used by Sell MEC. The outgoing Sell MEC payout treasury remains unchanged at `0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4`.
+The homepage, Buy MEC payment verifier/scanner/order store, diagnostics, and manual Sell MEC payout source now use this same treasury address. Binance UID remains a separate Binance internal-transfer route and is not replaced by this BEP-20 address.
 
-A regression test asserts that the storefront and Buy MEC Worker use the operator-designated address while the Sell MEC payout treasury remains separate. This is a branch-only configuration correction. The currently deployed staging Worker has not yet received this branch update and must be treated as still using its previously deployed Buy MEC address until a separately approved staging redeployment is completed. **Buy MEC remains disabled**; do not accept customer payments or enable checkout until the designated address's control is independently verified, the revised Worker is deployed to the dedicated staging environment, and read-only diagnostics confirm the new address and verifier/scanner alignment. No customer-facing payment instruction is authorized by this code change.
+This is a code/configuration alignment only. **Buy MEC, live verification, public Sell order creation, scanners, and payout automation remain disabled.** Before accepting customer payments or making any transfer, independently verify control of the wallet and re-deploy the updated code to the dedicated staging Worker. Read-only diagnostics must confirm the exact treasury address and token inspection. No customer-facing payment instruction or real asset transfer is authorized by this change.
 
 ## Safety checks before deployment
 
