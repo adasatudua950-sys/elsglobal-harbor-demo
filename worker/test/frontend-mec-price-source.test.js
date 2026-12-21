@@ -61,6 +61,8 @@ test("accepts a valid MEC/USDT staging quote only while exchange mode is active"
   assert.deepEqual(updates, [10.19]);
 
   active = false;
+  controller.invalidate();
+  active = true;
   assert.equal(controller.getFreshPrice(), null);
 });
 
