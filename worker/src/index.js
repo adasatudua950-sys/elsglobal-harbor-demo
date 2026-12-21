@@ -159,6 +159,16 @@ async function handlePublicGateway(request, env, url) {
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
   const sellStatusMatch = url.pathname.match(/^\/v1\/public\/orders\/(MEC-[A-Za-z0-9-]{36})\/status$/);
   if (sellStatusMatch) {
+    // The public reference-price endpoint is read-only; advertise GET only.
+    if (url.pathname === "/v1/price" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "access-control-max-age": "86400"
+      }});
+    }
+
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       ...PUBLIC_CORS_HEADERS, "access-control-allow-methods": "GET, OPTIONS",
       "access-control-allow-origin": origin
@@ -933,11 +943,17 @@ const worker = {
       try {
         const price = await getCurrentPrice(env.DB);
         if (price.catchUpPending) {
-          return json({ error: "price_catch_up_in_progress", ...price }, 503);
+          const response = json({ error: "price_catch_up_in_progress", ...price }, 503);
+          response.headers.set("access-control-allow-methods", "GET, OPTIONS");
+          return response;
         }
-        return json({ currency_pair: "MEC/USDT", source: "ELSGLOBAL_MANUAL_REFERENCE", ...price });
+        const response = json({ currency_pair: "MEC/USDT", source: "ELSGLOBAL_MANUAL_REFERENCE", ...price });
+        response.headers.set("access-control-allow-methods", "GET, OPTIONS");
+        return response;
       } catch {
-        return json({ error: "price_unavailable" }, 503);
+        const response = json({ error: "price_unavailable" }, 503);
+        response.headers.set("access-control-allow-methods", "GET, OPTIONS");
+        return response;
       }
     }
 
