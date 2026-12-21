@@ -9,6 +9,7 @@
   const BUY_MEC_API_BASE = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
   const BUY_MEC_TURNSTILE_SITE_KEY = "0x4AAAAAAGtkDxNF1HBFJaHc";
   const BUY_MEC_SESSION_KEY = "elsglobal_buy_mec_staging_order_v1";
+  const BUY_MEC_PENDING_INTENT_KEY = "elsglobal_buy_mec_pending_intent_v1";
   const BUY_MEC_MIN_BASE_UNITS = 10000000n;
   const BUY_MEC_DECIMALS = 8;
   const STABLECOIN_DECIMALS = 18;
@@ -88,6 +89,27 @@
     return "buy-mec-" + Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  function getPendingCreateIntent(fields) {
+    try {
+      const saved = sessionStorage.getItem(BUY_MEC_PENDING_INTENT_KEY);
+      if (saved) {
+        const previous = JSON.parse(saved);
+        if (previous && previous.requestedMecBaseUnits === fields.requestedMecBaseUnits &&
+            previous.stablecoinSymbol === fields.stablecoinSymbol &&
+            previous.expectedBscSenderAddress === fields.expectedBscSenderAddress &&
+            previous.expectedMeRecipientAddress === fields.expectedMeRecipientAddress &&
+            typeof previous.idempotencyKey === "string") return previous;
+      }
+    } catch (_) {}
+    const intent = { ...fields, idempotencyKey: createIdempotencyKey() };
+    try { sessionStorage.setItem(BUY_MEC_PENDING_INTENT_KEY, JSON.stringify(intent)); } catch (_) {}
+    return intent;
+  }
+
+  function clearPendingCreateIntent() {
+    try { sessionStorage.removeItem(BUY_MEC_PENDING_INTENT_KEY); } catch (_) {}
+  }
+
   function saveActiveOrder() {
     try {
       if (activeBuyOrder) sessionStorage.setItem(BUY_MEC_SESSION_KEY, JSON.stringify(activeBuyOrder));
@@ -115,6 +137,17 @@
     if (hashInput) hashInput.required = Boolean(visible);
   }
 
+  function populateOrderDetails(order) {
+    if (!order) return;
+    text("buyMecOrderId", order.orderId);
+    if (typeof order.expectedStablecoinBaseUnits === "string" && order.paymentToken) {
+      text("buyMecPayAmount", formatBaseUnits(order.expectedStablecoinBaseUnits, STABLECOIN_DECIMALS) + " " + order.paymentToken);
+    }
+    text("buyMecPayAddress", order.paymentAddress);
+    text("buyMecReceiveAddress", order.receiveAddress);
+    text("buyMecLockedRate", order.lockedRate + " USD/MEC");
+  }
+
   function updateBuyUi() {
     const panel = getPanel();
     if (!panel) return;
@@ -127,6 +160,7 @@
     }
 
     const hasOrder = Boolean(activeBuyOrder);
+    if (hasOrder) populateOrderDetails(activeBuyOrder);
     setHashRowVisible(hasOrder && activeBuyOrder.status !== "PEMBAYARAN_TERVERIFIKASI" &&
       activeBuyOrder.status !== "SELESAI");
     const details = byId("buyMecQuoteDetails");
@@ -249,11 +283,7 @@
   function renderCreatedOrder(order) {
     activeBuyOrder = order;
     saveActiveOrder();
-    text("buyMecOrderId", order.orderId);
-    text("buyMecPayAmount", formatBaseUnits(order.expectedStablecoinBaseUnits, STABLECOIN_DECIMALS) + " " + order.paymentToken);
-    text("buyMecPayAddress", order.paymentAddress);
-    text("buyMecReceiveAddress", order.receiveAddress);
-    text("buyMecLockedRate", order.lockedRate + " USD/MEC");
+    populateOrderDetails(order);
     text("merchantAddrDisplay", order.paymentAddress);
     text("qrTitleText", order.paymentToken + " BEP-20 payment address (ElsGlobal)");
     text("qrSendPrefix", currentLang === "en" ? "Send exactly" : "Kirim tepat");
@@ -291,14 +321,19 @@
       throw new Error("invalid_me_recipient_address");
     }
 
-    const turnstileToken = await getTurnstileToken("create_buy_order");
-    const idempotencyKey = createIdempotencyKey();
-    const result = await publicRequest("/v1/public/buy-orders", "POST", {
-      idempotencyKey,
+    const intent = getPendingCreateIntent({
       requestedMecBaseUnits,
       stablecoinSymbol: selectedStablecoinAsset,
       expectedBscSenderAddress,
-      expectedMeRecipientAddress,
+      expectedMeRecipientAddress
+    });
+    const turnstileToken = await getTurnstileToken("create_buy_order");
+    const result = await publicRequest("/v1/public/buy-orders", "POST", {
+      idempotencyKey: intent.idempotencyKey,
+      requestedMecBaseUnits: intent.requestedMecBaseUnits,
+      stablecoinSymbol: intent.stablecoinSymbol,
+      expectedBscSenderAddress: intent.expectedBscSenderAddress,
+      expectedMeRecipientAddress: intent.expectedMeRecipientAddress,
       turnstileToken
     });
 
@@ -307,7 +342,22 @@
         typeof result.paymentAddress !== "string" || typeof result.receiveAddress !== "string") {
       throw new Error("invalid_order_response");
     }
+    clearPendingCreateIntent();
     renderCreatedOrder(result);
+  }
+
+  async function refreshActiveBuyOrderStatus() {
+    if (!activeBuyOrder?.orderId) return;
+    try {
+      const result = await publicRequest("/v1/public/buy-orders/" + encodeURIComponent(activeBuyOrder.orderId) + "/status", "GET", null);
+      if (result && typeof result.status === "string") {
+        activeBuyOrder.status = result.status;
+        saveActiveOrder();
+        updateBuyUi();
+      }
+    } catch (_) {
+      // Status lookup is read-only and may be temporarily unavailable; keep the last saved state.
+    }
   }
 
   async function verifyBuyPayment() {
