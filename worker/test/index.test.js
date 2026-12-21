@@ -647,9 +647,17 @@ test("public price endpoint is cross-origin readable but remains GET-only and re
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
   const body = await response.json();
   assert.equal(body.priceCents, 1019);
   assert.equal(body.source, "ELSGLOBAL_MANUAL_REFERENCE");
+
+  const preflight = await fetchWorker(new Request("https://worker.example/v1/price", {
+    method: "OPTIONS",
+    headers: { origin: "https://elsglobal.my.id", "access-control-request-method": "GET" }
+  }), { DB });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-methods"), "GET, OPTIONS");
 
   const post = await fetchWorker(new Request("https://worker.example/v1/price", {
     method: "POST",
