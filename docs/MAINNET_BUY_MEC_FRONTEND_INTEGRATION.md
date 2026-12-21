@@ -12,28 +12,69 @@ This work is isolated on `feature/mainnet-buy-mec-checkout-ui`, based on the rea
 
 ## Existing backend contract
 
-The Worker already exposes these public routes:
+The Worker exposes these public routes:
 
 - `POST /v1/public/buy-orders` — create and lock a quote.
-- `GET /v1/public/buy-orders/{BUY-MEC-UUID}/status` — read order status.
+- `GET /v1/public/buy-orders/{BUY-MEC-UUID}/status` — read order status. The actual ID format is `BUY-MEC-{UUID}`.
 - `POST /v1/public/buy-orders/{BUY-MEC-UUID}/verify-bsc` — verify a submitted BSC payment.
 
 Order creation accepts exactly:
 
 - `idempotencyKey`
-- `requestedMecBaseUnits` (decimal string, 8 MEC decimals)
+- `requestedMecBaseUnits` (positive decimal string; MEC uses 8 decimals)
 - `stablecoinSymbol` (`USDT` or `USDC`)
 - `expectedBscSenderAddress`
 - `expectedMeRecipientAddress`
 - `turnstileToken`
 
-The public gateway validates the configured storefront origin, rate-limits requests, verifies Turnstile with action `create_buy_order`, and forwards to the private Worker route using the server-side `ORDER_CREATE_TOKEN`. The browser must never send that private token.
+The public gateway validates the configured storefront origin, rate-limits requests, verifies Turnstile with action `create_buy_order`, strips the Turnstile token, and forwards to the private Worker route using the server-side `ORDER_CREATE_TOKEN`. The browser must never send that private token.
 
-BSC verification uses Turnstile action `verify_buy_bsc`. The public status route uses the server-side `ORDER_VERIFY_TOKEN`; no browser bearer token is needed for status lookup.
+### Authoritative create response
+
+The browser must render the returned quote, not calculate or substitute its own payment amount:
+
+```json
+{
+  "created": true,
+  "idempotentReplay": false,
+  "side": "BUY_MEC",
+  "paymentNetwork": "BSC BEP-20",
+  "paymentChainId": 56,
+  "paymentToken": "USDT",
+  "paymentTokenContract": "0x...",
+  "paymentDecimals": 18,
+  "paymentAddress": "0x...",
+  "expectedStablecoinBaseUnits": "…",
+  "requestedMecBaseUnits": "…",
+  "mecDecimals": 8,
+  "lockedRate": "…",
+  "receiveNetwork": "ME Network Mainnet",
+  "receiveAddress": "me1…",
+  "status": "…",
+  "orderId": "BUY-MEC-{UUID}",
+  "payoutEnabled": false
+}
+```
+
+The response values above describe the field names and types; ellipses are illustrative, not literal values. Stablecoin base units use 18 decimals for the configured BSC tokens. Format base-unit integers as decimal strings without floating-point arithmetic.
+
+### Verification and status
+
+BSC verification requires a fresh Turnstile token with action `verify_buy_bsc` and accepts `txHash` plus `turnstileToken`. The public gateway removes the token before forwarding the request.
+
+The read-only status response contains:
+
+- `orderId`
+- `status`
+- `txHash` (nullable)
+- `confirmations` (nullable)
+- `verifiedAt` (nullable)
+
+Status lookup uses the server-side `ORDER_VERIFY_TOKEN`; no browser bearer token is needed. Polling must be rate-conscious and stop when the order reaches a terminal state.
 
 ## Required storefront sequence
 
-1. Customer selects Buy MEC, stablecoin, amount, BSC sender address, and ME recipient address.
+1. Customer selects Buy MEC, stablecoin, MEC amount, BSC sender address, and ME recipient address.
 2. Browser requests a fresh Turnstile token for action `create_buy_order`.
 3. Browser posts the exact public create-order payload. It must not calculate or submit the authoritative quote, payment amount, payment treasury, or order ID.
 4. UI displays only the Worker response: order ID, locked rate, exact stablecoin amount, token contract/network, payment address, ME recipient, and status. Payment instructions must identify BSC chain ID 56.
@@ -42,7 +83,7 @@ BSC verification uses Turnstile action `verify_buy_bsc`. The public status route
 
 ## Current blockers before enabling checkout
 
-- The staging diagnostics previously reported `ORDER_CREATE_TOKEN`, `ORDER_VERIFY_TOKEN`, and `TURNSTILE_SECRET_KEY` absent. These are server-side staging secrets and must be configured separately by the operator.
+- Staging diagnostics previously reported `ORDER_CREATE_TOKEN`, `ORDER_VERIFY_TOKEN`, and `TURNSTILE_SECRET_KEY` absent. These are server-side staging secrets and must be configured separately by the operator.
 - A Cloudflare Turnstile **site key** for `elsglobal.my.id` has not been supplied or confirmed. It is public and may be used by browser code; the corresponding secret must remain in Worker secrets.
 - The current staging feature flags `BUY_MEC_ENABLED` and `LIVE_VERIFICATION_ENABLED` must remain false until the operator explicitly approves a controlled staging test.
 - The public API endpoint must be the staging Worker URL only.
