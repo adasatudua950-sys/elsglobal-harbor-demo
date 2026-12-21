@@ -987,6 +987,19 @@ function getMecUsdPrice() {
   return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
 }
 
+// Buy MEC on BSC BEP-20 uses the backend integer-cent quote; the 4% fee is Sell MEC only.
+function calculateBuyMecBep20Quote(mecAmount, mecUsdPrice) {
+  const raw = String(mecAmount ?? "").trim();
+  if (!/^\\d+(?:\\.\\d{1,8})?$/.test(raw)) return 0;
+  const [whole, fraction = ""] = raw.split(".");
+  const mecBaseUnits = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
+  const priceCents = BigInt(Math.round(Number(mecUsdPrice) * 100));
+  if (mecBaseUnits <= 0n || priceCents <= 0n) return 0;
+  const stablecoinBaseUnits = mecBaseUnits * priceCents * 100000000n;
+  const fourDecimalUnits = (stablecoinBaseUnits + 50000000000000n) / 100000000000000n;
+  return Number(fourDecimalUnits) / 10000;
+}
+
 function syncMecPriceByUtc() {
   const currentMecUsd = getMecUsdPrice();
   if (lastRenderedMecUsd !== null && currentMecUsd !== lastRenderedMecUsd) {
@@ -1511,8 +1524,10 @@ function updateManualExchangeUi() {
   const senderField = document.getElementById("stablecoinSenderField");
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
+  const buyBscSenderField = document.getElementById("buyBscSenderField");
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
+  if (buyBscSenderField) buyBscSenderField.classList.toggle("hidden-ui", !isBuy || isBuyBinanceUid);
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
     : isBuy
@@ -1529,9 +1544,10 @@ function updateManualExchangeUi() {
   }
   refreshMecSenderSaveButtonLabel();
   const buyGrossForRoute = isBuy
-    ? (getMecUsdPrice() > 0
-        ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * getMecUsdPrice() / (1 - FIXED_STABLECOIN_MARGIN_RATE)
-        : 0)
+    ? calculateBuyMecBep20Quote(
+        document.getElementById("buyUsdtAmountInput")?.value || 0,
+        getMecUsdPrice()
+      )
     : 0;
   const sellNetForRoute = !isBuy
     ? calculateStablecoinPayout(
@@ -3384,11 +3400,14 @@ function updateSummary() {
 
     const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
     const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
-    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+    const buyBep20Quote = calculateBuyMecBep20Quote(rawBuyMecVal, mecUsd);
+    syncAutomaticStablecoinRoutes(buyBep20Quote, sellCalc.netStablecoin);
+    const buyGross = selectedBuyPaymentRoute === "BINANCE_UID"
+      ? (mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+      : buyBep20Quote;
     const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
     const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
     const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
-    syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
     updateStablecoinDestHint();
     if (isStablecoinMode) updateManualExchangeUi();
 
@@ -3467,7 +3486,9 @@ function updateSummary() {
     isDefaultSampleItem
       ? (currentLang === "en" ? "the exact amount" : "sesuai nominal")
       : (isStablecoinMode && selectedStablecoinDirection === "buy"
-          ? `${(mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0).toFixed(4)} ${selectedStablecoinAsset}`
+          ? `${(selectedBuyPaymentRoute === "BINANCE_UID"
+              ? (mecUsd > 0 ? (Number(document.getElementById("buyUsdtAmountInput")?.value) || 0) * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+              : calculateBuyMecBep20Quote(document.getElementById("buyUsdtAmountInput")?.value || 0, mecUsd)).toFixed(4)} ${selectedStablecoinAsset}`
           : `${finalMecToSend} ${sym}`)
   );
 
@@ -4114,7 +4135,9 @@ async function processManualExchangeOrder() {
     ? (selectedBuyPaymentRoute === "BINANCE_UID" ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS)
     : LOCKED_MERCHANT_ADDRESS;
   const payAmount = isBuy
-    ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+    ? (selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (mecUsd > 0 ? rawBuyMec * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0)
+        : calculateBuyMecBep20Quote(document.getElementById("buyUsdtAmountInput")?.value || 0, mecUsd))
     : rawMec * (1 + FIXED_STABLECOIN_MARGIN_RATE);
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
@@ -4122,9 +4145,12 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
-  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
-    ? String(txHashState.sender || detectedSenderAddress || "").trim()
-    : "";
+  const buyBscSenderAddress = String(document.getElementById("buyBscSenderAddress")?.value || "").trim();
+  const senderAddress = isBuy
+    ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "" : buyBscSenderAddress)
+    : (canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+        ? String(txHashState.sender || detectedSenderAddress || "").trim()
+        : "");
 
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
@@ -4152,6 +4178,18 @@ async function processManualExchangeOrder() {
           : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
+    return;
+  }
+  if (isBuy && selectedBuyPaymentRoute !== "BINANCE_UID" &&
+      !isValidSwapDestinationAddress(buyBscSenderAddress, "BEP-20 (BSC)")) {
+    showElsAlert(
+      currentLang === "en" ? "BSC sender address required" : "Alamat pengirim BSC wajib diisi",
+      currentLang === "en"
+        ? "Enter the public BEP-20 address that will send the USDT/USDC payment."
+        : "Masukkan alamat publik BEP-20 yang digunakan untuk mengirim pembayaran USDT/USDC.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    document.getElementById("buyBscSenderAddress")?.focus({ preventScroll: true });
     return;
   }
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
@@ -4215,9 +4253,13 @@ async function processManualExchangeOrder() {
       payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%",
+      feeRatePercent: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "4%" : "0%")
+        : "4%",
       feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
+      feeAmount: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : "0.0000")
+        : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -4274,7 +4316,9 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%"
+      feeRatePercent: isBuy
+        ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "4%" : "0%")
+        : "4%"
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
