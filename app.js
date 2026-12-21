@@ -110,6 +110,13 @@ function formatTokenBaseUnits(value, decimals = 18) {
   return whole.toString() + "." + fraction;
 }
 
+function resetBuyMecTurnstile() {
+  buyMecTurnstileToken = "";
+  if (buyMecTurnstileWidgetId !== null && window.turnstile && typeof window.turnstile.reset === "function") {
+    try { window.turnstile.reset(buyMecTurnstileWidgetId); } catch (_) {}
+  }
+}
+
 function setBuyMecBackendStatus(message, isError = false) {
   const node = document.getElementById("buyMecBackendStatus");
   if (node) {
@@ -215,7 +222,7 @@ async function processBackendBuyMecOrder() {
     syncBuyMecTurnstileVisibility();
     if (button) button.classList.add("hidden-ui");
   } catch (error) {
-    buyMecTurnstileToken = "";
+    resetBuyMecTurnstile();
     const message = error.message === "buy_mec_disabled"
       ? (currentLang === "en" ? "Staging checkout is still disabled by the Worker safety gates." : "Checkout staging masih dinonaktifkan oleh pengaman Worker.")
       : (currentLang === "en" ? "Order could not be created (" + error.message + ")." : "Pesanan belum dapat dibuat (" + error.message + ").");
@@ -250,11 +257,12 @@ async function verifyBackendBuyMecPayment() {
     });
     buyMecTurnstileToken = "";
     const statusText = String(result.order?.status || result.status || result.verification?.reason || "PAYMENT_VERIFIED");
+    resetBuyMecTurnstile();
     setBuyMecBackendStatus(currentLang === "en"
       ? "Payment verification response: " + statusText + ". MEC payout remains a separate admin-controlled step."
       : "Hasil verifikasi pembayaran: " + statusText + ". Payout MEC tetap merupakan tahap terpisah yang dikendalikan admin.");
   } catch (error) {
-    buyMecTurnstileToken = "";
+    resetBuyMecTurnstile();
     const message = error.message === "bsc_payment_pending"
       ? (currentLang === "en" ? "Payment found but 12 confirmations are not complete yet. Retry later." : "Pembayaran ditemukan tetapi 12 konfirmasi belum terpenuhi. Coba lagi nanti.")
       : error.message === "buy_mec_disabled"
