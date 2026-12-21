@@ -159,16 +159,6 @@ async function handlePublicGateway(request, env, url) {
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
   const sellStatusMatch = url.pathname.match(/^\/v1\/public\/orders\/(MEC-[A-Za-z0-9-]{36})\/status$/);
   if (sellStatusMatch) {
-    // The public reference-price endpoint is read-only; advertise GET only.
-    if (url.pathname === "/v1/price" && request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: {
-        "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, OPTIONS",
-        "access-control-allow-headers": "content-type",
-        "access-control-max-age": "86400"
-      }});
-    }
-
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       ...PUBLIC_CORS_HEADERS, "access-control-allow-methods": "GET, OPTIONS",
       "access-control-allow-origin": origin
@@ -841,6 +831,16 @@ const worker = {
       return adminJson({ error: "not_found" }, 404);
     }
 
+    // The public reference-price endpoint is read-only; advertise GET only.
+    if (url.pathname === "/v1/price" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "access-control-max-age": "86400"
+      }});
+    }
+
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {
@@ -939,7 +939,11 @@ const worker = {
     }
 
     if (request.method === "GET" && url.pathname === "/v1/price") {
-      if (!env.DB) return json({ error: "database_not_ready" }, 503);
+      if (!env.DB) {
+        const response = json({ error: "database_not_ready" }, 503);
+        response.headers.set("access-control-allow-methods", "GET, OPTIONS");
+        return response;
+      }
       try {
         const price = await getCurrentPrice(env.DB);
         if (price.catchUpPending) {
