@@ -620,13 +620,19 @@ let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
 let isStablecoinMode = false;
-const stagingMecPriceSource = window.ElsGlobalMecPriceSource.createController({
-  isActive: () => isStablecoinMode,
-  onPrice: () => {
-    lastRenderedMecUsd = getMecUsdPrice();
-    updateSummary();
-  }
-});
+const stagingMecPriceSource = window.ElsGlobalMecPriceSource?.createController
+  ? window.ElsGlobalMecPriceSource.createController({
+      isActive: () => isStablecoinMode,
+      onPrice: () => {
+        lastRenderedMecUsd = getMecUsdPrice();
+        updateSummary();
+      }
+    })
+  : {
+      getFreshPrice: () => null,
+      invalidate: () => {},
+      refresh: async () => false
+    };
 let selectedStablecoinAsset = "USDT";
 let selectedStablecoinDirection = "sell";
 let currentExpectedMecAmount = 0;
