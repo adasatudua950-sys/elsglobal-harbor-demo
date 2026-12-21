@@ -6,6 +6,7 @@ on:
       - feature/mainnet-onchain-integration
       - feature/mainnet-worker-port
       - feature/mainnet-worker-backend-isolated
+      - feature/mainnet-worker-backend-isolated-refresh
     paths:
       - "worker/**"
       - "app.js"
