@@ -153,14 +153,17 @@
     const panel = getPanel();
     if (!panel) return;
     const isBuy = isBuyDirection();
+    const qrFlex = byId("mepassQrPanel")?.querySelector(".qr-flex");
     panel.classList.toggle("hidden-ui", !isBuy);
 
     if (!isBuy) {
+      if (qrFlex) qrFlex.classList.remove("hidden-ui");
       setHashRowVisible(true);
       return;
     }
 
     const hasOrder = Boolean(activeBuyOrder);
+    if (qrFlex) qrFlex.classList.toggle("hidden-ui", !hasOrder);
     if (hasOrder) {
       populateOrderDetails(activeBuyOrder);
       if (BUY_MEC_CHECKOUT_ENABLED && lastStatusRefreshOrderId !== activeBuyOrder.orderId) {
@@ -433,6 +436,28 @@
       window.processPayment = async function (...args) {
         if (isBuyDirection()) return processBuyMecCheckout();
         return originalProcessPayment.apply(this, args);
+      };
+    }
+
+    const originalCopyMerchantAddress = window.copyMerchantAddress;
+    if (typeof originalCopyMerchantAddress === "function") {
+      window.copyMerchantAddress = async function (...args) {
+        if (!isBuyDirection()) return originalCopyMerchantAddress.apply(this, args);
+        if (!activeBuyOrder?.paymentAddress) {
+          showElsAlert(
+            currentLang === "en" ? "Create an order first" : "Buat pesanan terlebih dahulu",
+            currentLang === "en" ? "The payment address and exact amount appear only after the Worker creates a locked quote. Do not send funds before that." : "Alamat pembayaran dan nominal tepat baru ditampilkan setelah Worker membuat pesanan dengan nominal terkunci. Jangan kirim dana sebelumnya.",
+            { type: "warning", okLabel: t("modalOkLabel") }
+          );
+          return;
+        }
+        const ok = await copyTextSafe(activeBuyOrder.paymentAddress);
+        const button = byId("copyAddrBtn");
+        if (button) {
+          const previous = t("copyBtn");
+          button.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
+          setTimeout(() => { button.textContent = previous; }, 1800);
+        }
       };
     }
 
