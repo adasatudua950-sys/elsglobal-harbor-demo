@@ -3777,3 +3777,31 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 }
 
 
+
+
+/* Desktop only: place all six official social links in a single horizontal row. */
+@media (min-width: 1024px) {
+  .bottom-social-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bottom-social-bar .social-row-top,
+  .bottom-social-bar .social-row-bottom {
+    display: contents;
+  }
+  .bottom-social-bar > a.social-pill,
+  .bottom-social-bar > .social-row-top > a.social-pill,
+  .bottom-social-bar > .social-row-bottom > a.social-pill {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .bottom-social-bar a.social-pill {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+}
