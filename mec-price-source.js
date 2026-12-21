@@ -34,6 +34,8 @@
       requestVersion += 1;
       if (activeController) activeController.abort();
       activeController = null;
+      price = null;
+      updatedAt = 0;
     }
 
     async function refresh(url) {
