@@ -36,6 +36,25 @@ let pendingBackendBuyMecCreate = null;
 
 function onloadElsGlobalTurnstile() {
   buyMecTurnstileReady = Boolean(window.turnstile && typeof window.turnstile.render === "function");
+  try {
+    const saved = JSON.parse(localStorage.getItem("elsglobal_buy_mec_backend_order") || "null");
+    if (saved && typeof saved.orderId === "string" && /^BUY-MEC-[A-Za-z0-9-]{36}$/.test(saved.orderId)) {
+      activeBackendBuyMecOrder = saved;
+      const quote = document.getElementById("buyMecLockedQuote");
+      if (quote) {
+        quote.classList.remove("hidden-ui");
+        document.getElementById("buyMecLockedOrderId").textContent = saved.orderId;
+        document.getElementById("buyMecLockedAmount").textContent = formatTokenBaseUnits(saved.expectedStablecoinBaseUnits) + " " + saved.paymentToken;
+        document.getElementById("buyMecLockedAddress").textContent = saved.paymentAddress || "-";
+        document.getElementById("buyMecLockedRate").textContent = saved.lockedRate || "-";
+        document.getElementById("buyMecLockedRecipient").textContent = saved.receiveAddress || "-";
+      }
+      document.getElementById("buyMecBscTxHashField")?.classList.remove("hidden-ui");
+      document.getElementById("buyMecVerifyBtn")?.classList.remove("hidden-ui");
+      document.getElementById("payBtn")?.classList.add("hidden-ui");
+      setBuyMecBackendStatus(currentLang === "en" ? "Previous order restored. Continue with BSC payment verification." : "Pesanan sebelumnya dipulihkan. Lanjutkan dengan verifikasi pembayaran BSC.");
+    }
+  } catch (_) {}
   syncBuyMecTurnstileVisibility();
 }
 
@@ -44,6 +63,8 @@ function syncBuyMecTurnstileVisibility() {
   const widget = document.getElementById("buyMecTurnstileWidget");
   const shouldShow = Boolean(isStablecoinMode && selectedStablecoinDirection === "buy" && selectedBuyPaymentRoute !== "BINANCE_UID");
   if (panel) panel.classList.toggle("hidden-ui", !shouldShow);
+  const payButton = document.getElementById("payBtn");
+  if (payButton) payButton.classList.toggle("hidden-ui", Boolean(shouldShow && activeBackendBuyMecOrder));
   if (!shouldShow || !widget || !buyMecTurnstileReady) return;
   const wantedAction = activeBackendBuyMecOrder ? "verify_buy_bsc" : "create_buy_order";
   if (buyMecTurnstileWidgetId !== null && buyMecTurnstileAction === wantedAction) return;
