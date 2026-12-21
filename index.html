@@ -331,10 +331,10 @@
 
               <div id="swapMecAmountField" class="field" style="margin-bottom: 8px;">
                 <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC yang ingin dijual (minimal 0.1 MEC)</label>
-                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.1" oninput="updateSummary(); updateManualExchangeUi()" />
+                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.5" oninput="updateSummary(); updateManualExchangeUi()" />
                 <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
-                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
                   <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
                   <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
                 </div>
@@ -342,10 +342,10 @@
 
               <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
                 <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)</label>
-                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.1" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
+                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.5" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
                 <div class="quick-mec-row" role="group" aria-label="Pilihan cepat jumlah MEC yang dibeli">
-                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
                   <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="1" onclick="setBuyMecPreset(1)">1 MEC</button>
                   <button type="button" class="btn-quick-mec" data-buy-mec-preset="5" onclick="setBuyMecPreset(5)">5 MEC</button>
                 </div>
@@ -731,7 +731,7 @@
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
 
-<script src="./app.js?v=1.36"></script>
+<script src="./app.js?v=1.38"></script>
 <script src="./site-update-check.js?v=3"></script>
 
 
