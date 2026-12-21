@@ -3242,7 +3242,6 @@ async function refreshFullPage(btnEl) {
   const savedScrollY = window.scrollY;
   const keepMethod = activePaymentMethod;
   const keepJalur2Net = activeJalur2Network;
-  const keepStablecoin = isStablecoinMode;
 
   if (btnEl) btnEl.disabled = true;
 
@@ -3275,7 +3274,6 @@ async function refreshFullPage(btnEl) {
       }
     }
 
-    isStablecoinMode = keepStablecoin;
     updateSummary();
     renderOrderHistory();
   } finally {
@@ -4034,6 +4032,7 @@ function resetOrderForm() {
   currentOrderContext = null;
   syncFlowStepUi(1);
   clearCatalogSelectionState();
+  stagingMecPriceSource.invalidate();
   isStablecoinMode = false;
   const swapBox = document.getElementById("stablecoinSwapBox");
   if (swapBox) swapBox.classList.remove("show");
@@ -4963,8 +4962,9 @@ function selectAppView(view, clickedItem) {
   });
   if (next === "swap") {
     activateStablecoinMode();
-  } else if (next === "services") {
-    if (typeof exitStablecoinMode === "function") exitStablecoinMode();
+  } else if (typeof exitStablecoinMode === "function") {
+    // Leaving the swap workspace must invalidate its staging quote on every route.
+    exitStablecoinMode();
   }
   if (next === "history") renderOrderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
