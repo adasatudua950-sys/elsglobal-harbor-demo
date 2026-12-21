@@ -1524,10 +1524,24 @@ function updateManualExchangeUi() {
   const senderField = document.getElementById("stablecoinSenderField");
   const senderLabel = document.getElementById("lblSenderAddress");
   const senderInput = document.getElementById("stablecoinSenderAddress");
-  const buyBscSenderField = document.getElementById("buyBscSenderField");
+  const buyPaymentSenderField = document.getElementById("buyPaymentSenderField");
+  const buyPaymentSenderLabel = document.getElementById("lblBuyPaymentSenderAddress");
+  const buyPaymentSenderInput = document.getElementById("buyPaymentSenderAddress");
+  const buyPaymentSenderHint = document.getElementById("buyPaymentSenderHint");
   const isBuyBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
   if (senderField) senderField.classList.toggle("hidden-ui", isBuy);
-  if (buyBscSenderField) buyBscSenderField.classList.toggle("hidden-ui", !isBuy || isBuyBinanceUid);
+  if (buyPaymentSenderField) buyPaymentSenderField.classList.toggle("hidden-ui", !isBuy);
+  if (buyPaymentSenderLabel) buyPaymentSenderLabel.textContent = isBuyBinanceUid
+    ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
+    : (currentLang === "en" ? "Your USDT/USDC BEP-20 sender address" : "Alamat pengirim USDT/USDC BEP-20 Anda");
+  if (buyPaymentSenderInput) {
+    buyPaymentSenderInput.placeholder = isBuyBinanceUid ? "6–12 digit UID" : "0x...";
+    buyPaymentSenderInput.inputMode = isBuyBinanceUid ? "numeric" : "text";
+    buyPaymentSenderInput.maxLength = isBuyBinanceUid ? 12 : 42;
+  }
+  if (buyPaymentSenderHint) buyPaymentSenderHint.textContent = isBuyBinanceUid
+    ? (currentLang === "en" ? "Enter the numeric Binance UID used to send the internal transfer. This route is handled manually." : "Masukkan Binance UID pengirim transfer internal. Jalur ini diproses manual oleh admin.")
+    : (currentLang === "en" ? "Enter the public BSC wallet address that will send the payment. Never enter a private key or seed phrase." : "Masukkan alamat publik wallet BSC yang akan mengirim pembayaran. Jangan masukkan private key atau seed phrase.");
   if (senderLabel) senderLabel.textContent = isBuyBinanceUid
     ? (currentLang === "en" ? "Your Binance sender UID" : "Binance UID pengirim Anda")
     : isBuy
@@ -4145,9 +4159,9 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
-  const buyBscSenderAddress = String(document.getElementById("buyBscSenderAddress")?.value || "").trim();
+  const buyPaymentSenderAddress = String(document.getElementById("buyPaymentSenderAddress")?.value || "").trim();
   const senderAddress = isBuy
-    ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "" : buyBscSenderAddress)
+    ? buyPaymentSenderAddress
     : (canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
         ? String(txHashState.sender || detectedSenderAddress || "").trim()
         : "");
@@ -4180,16 +4194,20 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  if (isBuy && selectedBuyPaymentRoute !== "BINANCE_UID" &&
-      !isValidSwapDestinationAddress(buyBscSenderAddress, "BEP-20 (BSC)")) {
+  if (isBuy && !isValidSwapDestinationAddress(
+      buyPaymentSenderAddress,
+      selectedBuyPaymentRoute === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)"
+  )) {
     showElsAlert(
-      currentLang === "en" ? "BSC sender address required" : "Alamat pengirim BSC wajib diisi",
-      currentLang === "en"
-        ? "Enter the public BEP-20 address that will send the USDT/USDC payment."
-        : "Masukkan alamat publik BEP-20 yang digunakan untuk mengirim pembayaran USDT/USDC.",
+      selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (currentLang === "en" ? "Binance sender UID required" : "Binance UID pengirim wajib diisi")
+        : (currentLang === "en" ? "BSC sender address required" : "Alamat pengirim BSC wajib diisi"),
+      selectedBuyPaymentRoute === "BINANCE_UID"
+        ? (currentLang === "en" ? "Enter the numeric Binance UID used to send the internal transfer." : "Masukkan Binance UID yang digunakan untuk mengirim transfer internal.")
+        : (currentLang === "en" ? "Enter the public BEP-20 address that will send the USDT/USDC payment." : "Masukkan alamat publik BEP-20 yang digunakan untuk mengirim pembayaran USDT/USDC."),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
-    document.getElementById("buyBscSenderAddress")?.focus({ preventScroll: true });
+    document.getElementById("buyPaymentSenderAddress")?.focus({ preventScroll: true });
     return;
   }
   const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
