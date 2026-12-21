@@ -23,7 +23,7 @@ function generateUniqueOrderId() {
 }
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
-const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
+const ELSGLOBAL_USDT_BEP20_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const ELSGLOBAL_BINANCE_UID = "1129610623";
 let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
