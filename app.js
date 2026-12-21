@@ -3780,12 +3780,134 @@ function startOrderStatusPolling(orderId) {
   setTimeout(checkOnce, 1500);
   statusPollTimer = setInterval(checkOnce, 10000);
 }
+const MAINNET_STAGING_ORDER_STATUS_URL = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev";
+
+function formatMecBaseUnits(value) {
+  const raw = String(value ?? "");
+  if (!/^(0|[1-9][0-9]*)$/.test(raw)) return "-";
+  const amount = BigInt(raw);
+  const whole = (amount / 100000000n).toString();
+  const fraction = (amount % 100000000n).toString().padStart(8, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
+async function lookupOnchainOrderStatus(orderId) {
+  const isBuyOrder = /^BUY-MEC-[A-F0-9-]{36}$/.test(orderId);
+  const isSellOrder = /^MEC-[A-F0-9-]{36}$/.test(orderId);
+  if (!isBuyOrder && !isSellOrder) return null;
+
+  const route = isBuyOrder
+    ? `/v1/public/buy-orders/${encodeURIComponent(orderId)}/status`
+    : `/v1/public/orders/${encodeURIComponent(orderId)}/status`;
+  const response = await fetch(`${MAINNET_STAGING_ORDER_STATUS_URL}${route}`, {
+    method: "GET", headers: { accept: "application/json" }, cache: "no-store"
+  });
+  let payload = {};
+  try { payload = await response.json(); } catch { /* handled below */ }
+  return { response, payload, isBuyOrder };
+}
+
+function renderOnchainOrderStatus(orderId, payload, isBuyOrder) {
+  const status = String(payload.status || "-");
+  const lines = [
+    `${currentLang === "en" ? "Order" : "Pesanan"}: ${orderId}`,
+    `Status: ${status}`
+  ];
+  if (isBuyOrder) {
+    if (payload.confirmations !== null && payload.confirmations !== undefined) {
+      lines.push(`${currentLang === "en" ? "BSC confirmations" : "Konfirmasi BSC"}: ${payload.confirmations}`);
+    }
+    if (payload.verifiedAt) {
+      lines.push(`${currentLang === "en" ? "Payment verified" : "Pembayaran diverifikasi"}: ${new Date(payload.verifiedAt).toLocaleString(getDateLocale())}`);
+    }
+    if (status === "PEMBAYARAN_TERVERIFIKASI") {
+      lines.push(currentLang === "en" ? "MEC delivery: manual processing; awaiting transfer confirmation." : "Pengiriman MEC: diproses manual; menunggu konfirmasi transfer.");
+    } else if (status === "PAYOUT_MEC_DIPROSES") {
+      lines.push(currentLang === "en" ? "MEC delivery: transfer submitted; awaiting network confirmation." : "Pengiriman MEC: transaksi telah dikirim; menunggu konfirmasi jaringan.");
+    }
+  } else {
+    lines.push(`${currentLang === "en" ? "Required MEC" : "MEC yang wajib dikirim"}: ${formatMecBaseUnits(payload.expectedTotalMecBaseUnits)} MEC`);
+    lines.push(`${currentLang === "en" ? "Received MEC" : "MEC diterima"}: ${formatMecBaseUnits(payload.receivedMecBaseUnits)} MEC`);
+    lines.push(`${currentLang === "en" ? "Remaining MEC" : "Sisa MEC"}: ${formatMecBaseUnits(payload.remainingMecBaseUnits)} MEC`);
+    lines.push(currentLang === "en" ? "USDT payout: not enabled" : "Payout USDT: belum diaktifkan");
+  }
+  return lines.join("\n");
+}
+
+function startOnchainOrderStatusPolling(orderId, msgEl) {
+  stopOrderStatusPolling();
+  let attempts = 0;
+  let inFlight = false;
+  const maxAttempts = 60;
+  statusPollTimer = setInterval(async () => {
+    if (inFlight || attempts >= maxAttempts) {
+      if (attempts >= maxAttempts) stopOrderStatusPolling();
+      return;
+    }
+    inFlight = true;
+    attempts += 1;
+    try {
+      const result = await lookupOnchainOrderStatus(orderId);
+      if (result?.response?.ok && msgEl) {
+        msgEl.textContent = renderOnchainOrderStatus(orderId, result.payload, result.isBuyOrder);
+        if (String(result.payload.status || "").toUpperCase() === "SELESAI") stopOrderStatusPolling();
+      } else if (result?.response) {
+        const message = result.response.status === 404
+          ? (currentLang === "en" ? "On-chain order not found." : "Pesanan on-chain tidak ditemukan.")
+          : result.response.status === 429
+            ? (currentLang === "en" ? "Automatic refresh paused due to rate limiting. Search again shortly." : "Pembaruan otomatis dihentikan karena batas permintaan. Coba cari kembali sebentar lagi.")
+            : (currentLang === "en" ? "Automatic refresh paused because the status service is temporarily unavailable." : "Pembaruan otomatis dihentikan karena layanan status sementara tidak tersedia.");
+        if (msgEl) msgEl.textContent = `${msgEl.textContent} — ${message}`;
+        stopOrderStatusPolling();
+      }
+    } catch {
+      const message = currentLang === "en" ? "Automatic refresh paused because the network connection was interrupted. Search again to retry." : "Pembaruan otomatis dihentikan karena koneksi jaringan terputus. Cari kembali untuk mencoba lagi.";
+      if (msgEl) msgEl.textContent = `${msgEl.textContent} — ${message}`;
+      stopOrderStatusPolling();
+    } finally {
+      inFlight = false;
+      if (attempts >= maxAttempts) stopOrderStatusPolling();
+    }
+  }, 5000);
+}
+
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
   const msgEl = document.getElementById("lookupStatusMsg");
   const orderId = (inputEl?.value || "").trim().toUpperCase();
   if (!orderId) {
     if (msgEl) msgEl.textContent = t("lookupNeedId");
+    return;
+  }
+  stopOrderStatusPolling();
+
+  if (/^(MEC-|BUY-MEC-)/.test(orderId)) {
+    if (msgEl) msgEl.textContent = currentLang === "en" ? "Checking on-chain order status..." : "Memeriksa status pesanan on-chain...";
+    try {
+      const result = await lookupOnchainOrderStatus(orderId);
+      if (!result) {
+        if (msgEl) msgEl.textContent = currentLang === "en" ? "Invalid on-chain order ID." : "ID pesanan on-chain tidak valid.";
+        return;
+      }
+      const { response, payload, isBuyOrder } = result;
+      if (response.status === 404) {
+        if (msgEl) msgEl.textContent = currentLang === "en" ? "On-chain order not found." : "Pesanan on-chain tidak ditemukan.";
+        return;
+      }
+      if (!response.ok) {
+        const message = response.status === 429
+          ? (currentLang === "en" ? "Too many requests. Please try again shortly." : "Terlalu banyak permintaan. Silakan coba kembali sebentar lagi.")
+          : (currentLang === "en" ? "On-chain status service is temporarily unavailable." : "Layanan status on-chain sementara tidak tersedia.");
+        if (msgEl) msgEl.textContent = message;
+        return;
+      }
+      if (msgEl) {
+        msgEl.textContent = renderOnchainOrderStatus(orderId, payload, isBuyOrder);
+        startOnchainOrderStatusPolling(orderId, msgEl);
+      }
+    } catch {
+      if (msgEl) msgEl.textContent = currentLang === "en" ? "Could not connect to the on-chain status service. Please try again." : "Tidak dapat terhubung ke layanan status on-chain. Silakan coba kembali.";
+    }
     return;
   }
 
