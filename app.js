@@ -49,6 +49,8 @@ const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
+const STAGING_PRICE_API_URL = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev/v1/price";
+let remoteMecUsdPrice = null;
 const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
@@ -981,6 +983,10 @@ function getBufferRate() {
 }
 
 function getMecUsdPrice() {
+  if (Number.isFinite(remoteMecUsdPrice) && remoteMecUsdPrice > 0) {
+    return remoteMecUsdPrice;
+  }
+
   const now = new Date();
   const todayUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
   const dayDiff = Math.max(0, Math.floor((todayUtcMidnight - BASE_UTC_MIDNIGHT) / (1000 * 60 * 60 * 24)));
@@ -993,6 +999,35 @@ function syncMecPriceByUtc() {
     updateSummary();
   }
   lastRenderedMecUsd = currentMecUsd;
+}
+
+async function fetchMecPriceFromStaging() {
+  try {
+    const response = await fetch(STAGING_PRICE_API_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+    if (
+      data.currency_pair !== "MEC/USDT" ||
+      data.catchUpPending !== false ||
+      !Number.isInteger(data.priceCents) ||
+      data.priceCents <= 0 ||
+      data.priceCents > 100000
+    ) return;
+
+    const nextPrice = data.priceCents / 100;
+    if (nextPrice !== remoteMecUsdPrice) {
+      remoteMecUsdPrice = nextPrice;
+      lastRenderedMecUsd = nextPrice;
+      updateSummary();
+    }
+  } catch (error) {
+    console.warn("Harga staging tidak tersedia; memakai harga cadangan lokal.", error);
+  }
 }
 
 function formatIdr(num) {
@@ -3224,6 +3259,7 @@ async function refreshFullPage(btnEl) {
 
   try {
     syncMecPriceByUtc();
+    void fetchMecPriceFromStaging();
     await fetchLiveUsdToIdr(true);
 
     if (keepMethod === "mepass") {
@@ -4863,6 +4899,8 @@ startIncomingMecWatcher();
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
+setInterval(fetchMecPriceFromStaging, 5 * 60 * 1000);
+void fetchMecPriceFromStaging();
 setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(true);
