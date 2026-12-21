@@ -49,7 +49,6 @@ const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
-const STAGING_PRICE_API_URL = "https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev/v1/price";
 const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
@@ -156,7 +155,7 @@ const I18N = {
     lblSumProduct: "Item dipilih:",
     lblSumSwapNetwork: "Jaringan Dipilih:",
     lblSumPriceIdr: "Harga Produk (IDR):",
-    lblSumMecPrice: "Harga Acuan MEC",
+    lblSumMecPrice: "Harga Pasar MEC",
     lblSumUsdIdr: "Kurs USD–IDR:",
     lblSumMecIdr: "Harga 1 MEC (IDR):",
     lblSumToken: "Jumlah Penukaran MEC:",
@@ -424,7 +423,7 @@ const I18N = {
     lblSumProduct: "Selected item:",
     lblSumSwapNetwork: "Selected Network:",
     lblSumPriceIdr: "Product Price (IDR):",
-    lblSumMecPrice: "MEC Reference Price",
+    lblSumMecPrice: "MEC Market Price",
     lblSumUsdIdr: "USD–IDR:",
     lblSumMecIdr: "MEC Price (IDR):",
     lblSumToken: "MEC Redemption Amount:",
@@ -615,25 +614,11 @@ let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
 let activeJalur2Network = "testnet";
 let statusPollTimer = null;
-let statusPollTimeout = null;
 let statusPollCheck = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
 let isStablecoinMode = false;
-const stagingMecPriceSource = window.ElsGlobalMecPriceSource?.createController
-  ? window.ElsGlobalMecPriceSource.createController({
-      isActive: () => isStablecoinMode,
-      onPrice: () => {
-        lastRenderedMecUsd = getMecUsdPrice();
-        updateSummary();
-      }
-    })
-  : {
-      getFreshPrice: () => null,
-      invalidate: () => {},
-      refresh: async () => false
-    };
 let selectedStablecoinAsset = "USDT";
 let selectedStablecoinDirection = "sell";
 let currentExpectedMecAmount = 0;
@@ -996,9 +981,6 @@ function getBufferRate() {
 }
 
 function getMecUsdPrice() {
-  const stagingPrice = isStablecoinMode ? stagingMecPriceSource.getFreshPrice() : null;
-  if (Number.isFinite(stagingPrice) && stagingPrice > 0) return stagingPrice;
-
   const now = new Date();
   const todayUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
   const dayDiff = Math.max(0, Math.floor((todayUtcMidnight - BASE_UTC_MIDNIGHT) / (1000 * 60 * 60 * 24)));
@@ -1011,11 +993,6 @@ function syncMecPriceByUtc() {
     updateSummary();
   }
   lastRenderedMecUsd = currentMecUsd;
-}
-
-async function fetchMecPriceFromStaging() {
-  if (!isStablecoinMode) return false;
-  return stagingMecPriceSource.refresh(STAGING_PRICE_API_URL);
 }
 
 function formatIdr(num) {
@@ -1643,7 +1620,6 @@ function activateStablecoinMode(e) {
   stopIncomingMecWatcher();
   updateManualExchangeUi();
   updateSummary();
-  void fetchMecPriceFromStaging();
   syncConnectedBep20AddressToDestInput();
   if (swapBox) {
     swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1651,7 +1627,6 @@ function activateStablecoinMode(e) {
 }
 
 function exitStablecoinMode() {
-  stagingMecPriceSource.invalidate();
   isStablecoinMode = false;
   closeWalletNetDropdown();
   const swapBox = document.getElementById("stablecoinSwapBox");
@@ -3243,12 +3218,12 @@ async function refreshFullPage(btnEl) {
   const savedScrollY = window.scrollY;
   const keepMethod = activePaymentMethod;
   const keepJalur2Net = activeJalur2Network;
+  const keepStablecoin = isStablecoinMode;
 
   if (btnEl) btnEl.disabled = true;
 
   try {
     syncMecPriceByUtc();
-    if (isStablecoinMode) void fetchMecPriceFromStaging();
     await fetchLiveUsdToIdr(true);
 
     if (keepMethod === "mepass") {
@@ -3275,6 +3250,7 @@ async function refreshFullPage(btnEl) {
       }
     }
 
+    isStablecoinMode = keepStablecoin;
     updateSummary();
     renderOrderHistory();
   } finally {
@@ -3725,10 +3701,6 @@ function stopOrderStatusPolling() {
     clearInterval(statusPollTimer);
     statusPollTimer = null;
   }
-  if (statusPollTimeout) {
-    clearTimeout(statusPollTimeout);
-    statusPollTimeout = null;
-  }
   statusPollCheck = null;
 }
 
@@ -3805,10 +3777,7 @@ function startOrderStatusPolling(orderId) {
   statusPollCheck = checkOnce;
   // Keep checking while the customer page is open; pause in background tabs.
   // The admin may complete an order later than the previous five-minute window.
-  statusPollTimeout = setTimeout(() => {
-    statusPollTimeout = null;
-    checkOnce();
-  }, 1500);
+  setTimeout(checkOnce, 1500);
   statusPollTimer = setInterval(checkOnce, 10000);
 }
 async function lookupOrderById() {
@@ -4040,7 +4009,6 @@ function resetOrderForm() {
   currentOrderContext = null;
   syncFlowStepUi(1);
   clearCatalogSelectionState();
-  stagingMecPriceSource.invalidate();
   isStablecoinMode = false;
   const swapBox = document.getElementById("stablecoinSwapBox");
   if (swapBox) swapBox.classList.remove("show");
@@ -4131,19 +4099,6 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processManualExchangeOrder() {
-  // A local fallback may be shown for reference, but never lock a customer order
-  // unless the isolated Mainnet staging API confirms the current price.
-  const stagingPriceReady = await fetchMecPriceFromStaging();
-  if (!stagingPriceReady) {
-    showElsAlert(
-      currentLang === "en" ? "MEC rate temporarily unavailable" : "Kurs MEC sementara tidak tersedia",
-      currentLang === "en"
-        ? "The current MEC rate could not be confirmed. Please try again shortly; no order has been recorded."
-        : "Harga MEC terbaru belum dapat dikonfirmasi. Silakan coba beberapa saat lagi; pesanan belum dicatat.",
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
-    return;
-  }
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
@@ -4915,23 +4870,13 @@ startIncomingMecWatcher();
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
-setInterval(() => {
-  if (isStablecoinMode) void fetchMecPriceFromStaging();
-}, 5 * 60 * 1000);
-if (isStablecoinMode) void fetchMecPriceFromStaging();
 setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
-window.addEventListener("online", () => {
-  fetchLiveUsdToIdr(true);
-  if (isStablecoinMode) void fetchMecPriceFromStaging();
-});
+window.addEventListener("online", () => fetchLiveUsdToIdr(true));
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    fetchLiveUsdToIdr(true);
-    if (isStablecoinMode) void fetchMecPriceFromStaging();
-  }
+  if (document.visibilityState === "visible") fetchLiveUsdToIdr(true);
 });
 
 
@@ -4977,9 +4922,8 @@ function selectAppView(view, clickedItem) {
   });
   if (next === "swap") {
     activateStablecoinMode();
-  } else if (isStablecoinMode && typeof exitStablecoinMode === "function") {
-    // Leaving the swap workspace must invalidate its staging quote on every route.
-    exitStablecoinMode();
+  } else if (next === "services") {
+    if (typeof exitStablecoinMode === "function") exitStablecoinMode();
   }
   if (next === "history") renderOrderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
