@@ -23,6 +23,7 @@ function validResponse(priceCents = 1019) {
     ok: true,
     json: async () => ({
       currency_pair: "MEC/USDT",
+      source: "ELSGLOBAL_MANUAL_REFERENCE",
       catchUpPending: false,
       priceCents
     })
@@ -68,7 +69,8 @@ test("accepts a valid MEC/USDT staging quote only while exchange mode is active"
 
 test("rejects incomplete, stale-catch-up, wrong-pair, and invalid-cent responses", async () => {
   const invalidPayloads = [
-    { currency_pair: "MEC/USDC", catchUpPending: false, priceCents: 1019 },
+    { currency_pair: "MEC/USDC", source: "ELSGLOBAL_MANUAL_REFERENCE", catchUpPending: false, priceCents: 1019 },
+    { currency_pair: "MEC/USDT", source: "UNVERIFIED_MARKET_FEED", catchUpPending: false, priceCents: 1019 },
     { currency_pair: "MEC/USDT", catchUpPending: true, priceCents: 1019 },
     { currency_pair: "MEC/USDT", catchUpPending: false, priceCents: 0 },
     { currency_pair: "MEC/USDT", catchUpPending: false, priceCents: 10.19 }
