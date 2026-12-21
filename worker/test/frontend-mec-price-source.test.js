@@ -138,3 +138,12 @@ test("clears the previous quote when a fresh staging check fails", async () => {
   assert.equal(await controller.refresh("/v1/price"), false);
   assert.equal(controller.getFreshPrice(), null);
 });
+
+const appSource = await readFile(new URL("../../app.js", import.meta.url), "utf8");
+
+test("order status polling clears its pending initial timeout when stopped", () => {
+  assert.match(appSource, /let statusPollTimeout = null;/);
+  assert.match(appSource, /if \(statusPollTimeout\)\s*\{\s*clearTimeout\(statusPollTimeout\);\s*statusPollTimeout = null;/);
+  assert.match(appSource, /statusPollTimeout = setTimeout\(\(\) => \{\s*statusPollTimeout = null;\s*checkOnce\(\);/);
+  assert.match(appSource, /showReceipt\(orderRecord\);\s*startOrderStatusPolling\(orderId\);/);
+});
