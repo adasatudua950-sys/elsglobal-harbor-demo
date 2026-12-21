@@ -253,7 +253,7 @@ async function handlePublicGateway(request, env, url) {
   if (Object.keys(input).some((key) => !fields.includes(key)) || !Object.prototype.hasOwnProperty.call(input, "turnstileToken")) {
     return publicJson({ error: "invalid_public_fields" }, 400, origin);
   }
-  if (isCreateSell) {
+  if (isCreateSell || isCreateBuy) {
     const amount = input.requestedMecBaseUnits;
     if (typeof amount !== "string" || !/^[1-9][0-9]{0,77}$/.test(amount) || BigInt(amount) < 10_000_000n) {
       return publicJson({ error: "minimum_mec_amount_not_met" }, 400, origin);
@@ -1162,6 +1162,9 @@ const worker = {
           typeof input.requestedMecBaseUnits !== "string" || !/^[1-9][0-9]*$/.test(input.requestedMecBaseUnits) ||
           !["USDT", "USDC"].includes(String(input.stablecoinSymbol).toUpperCase())) {
         return json({ error: "invalid_buy_order_input" }, 400);
+      }
+      if (BigInt(input.requestedMecBaseUnits) < 10_000_000n) {
+        return json({ error: "minimum_mec_amount_not_met" }, 400);
       }
       try {
         const price = await getCurrentPrice(env.DB);
