@@ -1500,7 +1500,7 @@ test("BSC Buy scanner cursor initialization checks chain identity and rejects a 
   assert.equal(touched, false);
 });
 
-test("manual MEC payout confirmation stays disabled before D1 or RPC access", async () => {
+test("Sell MEC manual payout confirmation has an independent gate before D1 or RPC access", async () => {
   let d1Touched = false;
   let chainFetched = false;
   const token = "P".repeat(40);
@@ -1509,14 +1509,39 @@ test("manual MEC payout confirmation stays disabled before D1 or RPC access", as
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
     body: JSON.stringify({ txHash: "a".repeat(64) })
   }), {
-    LIVE_VERIFICATION_ENABLED: "false",
+    LIVE_VERIFICATION_ENABLED: "true",
+    MANUAL_PAYOUT_CONFIRMATION_ENABLED: "false",
     PAYOUT_ADMIN_TOKEN: token,
     DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); } },
     BSC_RPC_URL: "https://bsc-dataseed.bnbchain.org",
     BSC_FETCH: async () => { chainFetched = true; throw new Error("must not query BSC"); }
   });
   assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: "live_verification_disabled" });
+  assert.deepEqual(await response.json(), { error: "manual_payout_confirmation_disabled" });
+  assert.equal(d1Touched, false);
+  assert.equal(chainFetched, false);
+});
+
+test("Buy MEC manual payout confirmation has an independent gate before D1 or ME RPC access", async () => {
+  let d1Touched = false;
+  let chainFetched = false;
+  const token = "P".repeat(40);
+  const response = await worker.fetch(new Request("https://worker.example/v1/admin/buy-orders/BUY-MEC-test-order/confirm-mec-payout", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ txHash: "b".repeat(64) })
+  }), {
+    BUY_MEC_ENABLED: "true",
+    LIVE_VERIFICATION_ENABLED: "true",
+    MANUAL_PAYOUT_CONFIRMATION_ENABLED: "false",
+    PAYOUT_ADMIN_TOKEN: token,
+    DB: { prepare() { d1Touched = true; throw new Error("must not touch D1"); }, batch() { d1Touched = true; throw new Error("must not touch D1"); } },
+    ME_MAINNET_REST_URL: "https://hub-api.me-network.me",
+    ME_MAINNET_REST_ALLOWED_HOST: "hub-api.me-network.me",
+    ME_MAINNET_FETCH: async () => { chainFetched = true; throw new Error("must not query ME"); }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "manual_payout_confirmation_disabled" });
   assert.equal(d1Touched, false);
   assert.equal(chainFetched, false);
 });
@@ -1537,6 +1562,7 @@ test("private diagnostics reports Buy MEC and BSC scanner gates without enabling
   assert.equal(body.bsc_buy_scanner.ready, false);
   assert.equal(body.buy_mec_public_order_gateway_ready, false);
   assert.equal(body.buy_mec_public_verification_gateway_ready, false);
+  assert.equal(body.manual_payout_confirmation_enabled, false);
   assert.equal(body.payout_enabled, false);
 });
 
