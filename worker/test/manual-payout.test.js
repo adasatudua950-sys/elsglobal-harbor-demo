@@ -113,7 +113,7 @@ test("manual payout endpoint rejects unauthenticated calls before touching D1", 
   let touched = false;
   const response = await worker.fetch(payoutRequest({ txHash }, "Bearer wrong"), {
     DB: { prepare() { touched = true; throw new Error("must not be called"); } },
-    LIVE_VERIFICATION_ENABLED: "true",
+    LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token,
     BSC_RPC_URL: "https://bsc-rpc.example"
   });
@@ -127,7 +127,7 @@ test("manual payout endpoint rejects the read-only Sheets token before touching 
   const sheetsToken = "S".repeat(40);
   const response = await worker.fetch(payoutRequest({ txHash }, "Bearer " + sheetsToken), {
     DB: { prepare() { touched = true; throw new Error("must not be called"); } },
-    LIVE_VERIFICATION_ENABLED: "true",
+    LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token,
     SHEETS_PAYOUT_ADMIN_TOKEN: sheetsToken,
     BSC_RPC_URL: "https://bsc-rpc.example"
@@ -141,7 +141,7 @@ test("manual payout endpoint accepts only a TxHash and rejects extra fields", as
   let touched = false;
   const response = await worker.fetch(payoutRequest({ txHash, amount }), {
     DB: { prepare() { touched = true; throw new Error("must not be called"); } },
-    LIVE_VERIFICATION_ENABLED: "true",
+    LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token,
     BSC_RPC_URL: "https://bsc-rpc.example"
   });
@@ -153,7 +153,7 @@ test("manual payout endpoint accepts only a TxHash and rejects extra fields", as
 test("manual payout endpoint confirms a matching MetaMask transfer and is idempotent", async () => {
   const { DB, state } = makeDb();
   const env = {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: rpcFetch()
   };
@@ -177,7 +177,7 @@ test("manual payout endpoint confirms a matching MetaMask transfer and is idempo
 test("manual payout endpoint reports a conflict when a TxHash is already assigned to another order", async () => {
   const { DB, state } = makeDb({ forceDuplicateTxHash: true });
   const response = await worker.fetch(payoutRequest({ txHash }), {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: rpcFetch()
   });
@@ -194,7 +194,7 @@ test("manual payout endpoint can re-verify the same stored TxHash while payout i
     amount
   });
   const response = await worker.fetch(payoutRequest({ txHash }), {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: rpcFetch()
   });
@@ -215,7 +215,7 @@ test("manual payout endpoint rejects a different TxHash for an in-progress payou
   });
   const differentHash = "0x" + "c".repeat(64);
   const response = await worker.fetch(payoutRequest({ txHash: differentHash }), {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: async () => { throw new Error("RPC must not be called for a conflicting hash"); }
   });
@@ -233,7 +233,7 @@ test("manual payout endpoint rejects a different TxHash after an order is comple
   });
   const differentHash = "0x" + "c".repeat(64);
   const response = await worker.fetch(payoutRequest({ txHash: differentHash }), {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: async () => { throw new Error("RPC must not be called for a conflicting hash"); }
   });
@@ -261,7 +261,7 @@ test("manual payout endpoint never records a transaction with an incorrect trans
     throw new Error("Unexpected RPC method");
   };
   const response = await worker.fetch(payoutRequest({ txHash }), {
-    DB, LIVE_VERIFICATION_ENABLED: "true",
+    DB, LIVE_VERIFICATION_ENABLED: "true", MANUAL_PAYOUT_CONFIRMATION_ENABLED: "true",
     PAYOUT_ADMIN_TOKEN: token, BSC_RPC_URL: "https://bsc-rpc.example",
     BSC_FETCH: badFetch
   });
