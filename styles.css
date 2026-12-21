@@ -3802,3 +3802,64 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     white-space: nowrap;
   }
 }
+
+
+/* Mobile-only community disclaimer presentation; desktop keeps the original inline paragraph. */
+.community-disclaimer .disclaimer-mobile-heading { display: none; }
+.community-disclaimer .disclaimer-point { display: inline; }
+.community-disclaimer .disclaimer-label { display: none; }
+
+@media (max-width: 640px) {
+  .community-disclaimer {
+    margin: 12px 0 16px;
+    padding: 15px 13px 13px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-left: 3px solid #22d3ee;
+    border-radius: 15px;
+    background: linear-gradient(155deg, rgba(17, 39, 61, 0.96), rgba(10, 24, 40, 0.94));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .community-disclaimer .disclaimer-mobile-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+    color: #a5f3fc;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.015em;
+  }
+  .community-disclaimer .disclaimer-mobile-heading i { color: #38d9ed; font-size: 15px; }
+  .community-disclaimer .disclaimer-point {
+    display: block;
+    margin: 0;
+    padding: 9px 10px 10px 11px;
+    border-left: 2px solid rgba(125, 211, 252, 0.45);
+    border-radius: 0 9px 9px 0;
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .community-disclaimer .disclaimer-point + .disclaimer-point { margin-top: 7px; }
+  .community-disclaimer .disclaimer-label {
+    display: block;
+    margin: 0 0 3px;
+    color: #7dd3fc;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+  .community-disclaimer .disclaimer-copy { display: block; color: #e2eaf4; }
+  .community-disclaimer .disclaimer-scope { border-left-color: #a78bfa; }
+  .community-disclaimer .disclaimer-scope .disclaimer-label { color: #c4b5fd; }
+  .community-disclaimer .disclaimer-investment { border-left-color: #5eead4; }
+  .community-disclaimer .disclaimer-investment .disclaimer-label { color: #5eead4; }
+  .community-disclaimer .disclaimer-risk { border-left-color: #fbbf24; }
+  .community-disclaimer .disclaimer-risk .disclaimer-label { color: #fcd34d; }
+  .community-disclaimer .disclaimer-responsibility { border-left-color: #93c5fd; }
+  .community-disclaimer .disclaimer-responsibility .disclaimer-label { color: #93c5fd; }
+}
