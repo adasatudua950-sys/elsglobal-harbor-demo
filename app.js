@@ -1863,6 +1863,7 @@ function updateManualExchangeUi() {
   if (payBtn && isStablecoinMode) payBtn.textContent = currentLang === "en" ? "Submit Exchange Order" : "Kirim Pesanan Exchange";
   if (payBtn && !isStablecoinMode) payBtn.textContent = t("payBtnDefault");
   if (typeof updateMerchantQrImage === "function") updateMerchantQrImage(payAddress);
+  syncBuyMecTurnstileVisibility();
 }
 
 function activateStablecoinMode(e) {
