@@ -5,6 +5,7 @@
     return Boolean(
       data &&
       data.currency_pair === "MEC/USDT" &&
+      data.source === "ELSGLOBAL_MANUAL_REFERENCE" &&
       data.catchUpPending === false &&
       Number.isInteger(data.priceCents) &&
       data.priceCents > 0 &&
