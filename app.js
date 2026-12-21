@@ -990,7 +990,7 @@ function getMecUsdPrice() {
 // Buy MEC on BSC BEP-20 uses the backend integer-cent quote; the 4% fee is Sell MEC only.
 function calculateBuyMecBep20Quote(mecAmount, mecUsdPrice) {
   const raw = String(mecAmount ?? "").trim();
-  if (!/^\\d+(?:\\.\\d{1,8})?$/.test(raw)) return 0;
+  if (!/^\d+(?:\.\d{1,8})?$/.test(raw)) return 0;
   const [whole, fraction = ""] = raw.split(".");
   const mecBaseUnits = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
   const priceCents = BigInt(Math.round(Number(mecUsdPrice) * 100));
