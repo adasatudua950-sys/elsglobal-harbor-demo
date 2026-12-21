@@ -23,7 +23,7 @@ function generateUniqueOrderId() {
 }
 
 const LOCKED_MERCHANT_ADDRESS = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
-const ELSGLOBAL_USDT_BEP20_ADDRESS = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
+const ELSGLOBAL_USDT_BEP20_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const ELSGLOBAL_BINANCE_UID = "1129610623";
 let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
@@ -4873,18 +4873,25 @@ window.addEventListener("resize", () => {
 // Initialization on page load
 document.body.dataset.appView = "explore";
 enforceLockedInputs();
-// Always show the intended minimum default for a fresh page visit.
+// Fresh visits start at 0.5 MEC for both directions; the enforced minimum remains 0.1 MEC.
+const sellMecDefaultInput = document.getElementById("swapMecAmountInput");
+if (sellMecDefaultInput) {
+  sellMecDefaultInput.min = "0.1";
+  sellMecDefaultInput.value = "0.5";
+  syncMecPresetButtons(0.5);
+}
 const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
 if (buyUsdtDefaultInput) {
   buyUsdtDefaultInput.min = "0.1";
   buyUsdtDefaultInput.step = "0.1";
-  buyUsdtDefaultInput.value = "0.1";
+  buyUsdtDefaultInput.value = "0.5";
+  syncBuyMecPresetButtons(0.5);
 }
 applyLanguageUi();
 enforceActiveSwapNetwork();
 syncSavedMecRecipientAddress();
 syncSavedMecSenderAddress();
-syncBuyMecPresetButtons(0.1); applyLanguageUi(); enforceActiveSwapNetwork(); syncSavedMecRecipientAddress(); syncSavedMecSenderAddress(); setPaymentMethod("mepass");
+syncBuyMecPresetButtons(0.5); applyLanguageUi(); enforceActiveSwapNetwork(); syncSavedMecRecipientAddress(); syncSavedMecSenderAddress(); setPaymentMethod("mepass");
 const hasCatalogCheckout = applyUrlCatalogParams();
 if (hasCatalogCheckout) {
   document.body.dataset.appView = "services";

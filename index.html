@@ -77,8 +77,8 @@
           <h2 data-id="Semua kebutuhan digital, dalam satu pengalaman." data-en="Your digital essentials, in one seamless experience.">Semua kebutuhan digital, dalam satu pengalaman.</h2>
           <p data-id="Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas." data-en="Explore ElsGlobal services for MEC transactions and everyday digital needs. Choose what you need through a simple flow with clear information.">Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas.</p>
           <div class="explore-actions">
-            <button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-id="Mulai Beli / Jual MEC" data-en="Start Buying / Selling MEC">Mulai Beli / Jual MEC</span></button>
-            <button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Jelajahi PPOB" data-en="Explore PPOB">Jelajahi PPOB</span></button>
+            <button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</span></button>
+            <button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Layanan Rupiah (IDR)" data-en="Rupiah Services (IDR)">Layanan Rupiah (IDR)</span></button>
           </div>
           <div class="home-hero-foot">
             <span><i class="fa-solid fa-shield-halved"></i> <span data-id="Kendali wallet tetap pada Anda" data-en="You remain in control of your wallet">Kendali wallet tetap pada Anda</span></span>
@@ -106,8 +106,8 @@
         <p data-id="Akses langsung ke layanan utama." data-en="Quick access to our main services.">Akses langsung ke layanan utama.</p>
       </div>
       <div class="explore-feature-grid">
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Beli & Jual MEC (USDT/USDC)" data-en="Buy & Sell MEC (USDT/USDC)">Beli &amp; Jual MEC (USDT/USDC)</strong><p data-id="Lihat pilihan transaksi MEC dengan USDT atau USDC melalui alur yang tersedia." data-en="Explore MEC transactions with USDT or USDC through the available flow.">Lihat pilihan transaksi MEC dengan USDT atau USDC melalui alur yang tersedia.</p><button type="button" class="home-feature-link" onclick="selectAppView('swap')"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="Tukar MEC (Rupiah/PPOB)" data-en="Exchange MEC (Rupiah/PPOB)">Tukar MEC (Rupiah/PPOB)</strong><p data-id="Akses pulsa, paket data, token listrik, dan layanan digital lainnya." data-en="Access mobile credit, data packages, electricity tokens, and other digital services.">Akses pulsa, paket data, token listrik, dan layanan digital lainnya.</p><button type="button" class="home-feature-link" onclick="selectAppView('services')"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</strong><p data-id="Lihat layanan penukaran MEC dengan USDT atau USDC." data-en="Explore MEC swaps with USDT or USDC.">Lihat layanan penukaran MEC dengan USDT atau USDC.</p><button type="button" class="home-feature-link" onclick="selectAppView('swap')"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="selectAppView('services')"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
         <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="selectAppView('history')"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
       </div>
       <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
@@ -331,10 +331,10 @@
 
               <div id="swapMecAmountField" class="field" style="margin-bottom: 8px;">
                 <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC yang ingin dijual (minimal 0.1 MEC)</label>
-                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.1" oninput="updateSummary(); updateManualExchangeUi()" />
+                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.5" oninput="updateSummary(); updateManualExchangeUi()" />
                 <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
-                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
                   <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
                   <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
                 </div>
@@ -342,11 +342,11 @@
 
               <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
                 <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)</label>
-                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.1" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
+                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.5" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
                 <div class="quick-mec-row" role="group" aria-label="Pilihan cepat jumlah MEC yang dibeli">
-                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
-                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="1" onclick="setBuyMecPreset(1)">1 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="1" onclick="setBuyMecPreset(1)">1 MEC</button>
                   <button type="button" class="btn-quick-mec" data-buy-mec-preset="5" onclick="setBuyMecPreset(5)">5 MEC</button>
                 </div>
               </div>
@@ -725,8 +725,8 @@
 
   <nav class="mobile-bottom-nav" aria-label="Navigasi utama" id="mobileBottomNav">
     <button type="button" class="mobile-nav-item is-active" data-nav="explore" onclick="selectAppView('explore', this)"><i class="fa-solid fa-compass" aria-hidden="true"></i><span data-id="Explore" data-en="Explore">Explore</span></button>
-    <button type="button" class="mobile-nav-item" data-nav="swap" onclick="selectAppView('swap', this)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="JUAL/BELI" data-en="BUY/SELL">JUAL/BELI</span></button>
-    <button type="button" class="mobile-nav-item" data-nav="services" onclick="selectAppView('services', this)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="TUKAR PPOB" data-en="SWAP PPOB">TUKAR PPOB</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="swap" onclick="selectAppView('swap', this)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="MEC ↔ USDT/USDC" data-en="MEC ↔ USDT/USDC">MEC ↔ USDT/USDC</span></button>
+    <button type="button" class="mobile-nav-item" data-nav="services" onclick="selectAppView('services', this)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="PPOB (IDR)" data-en="PPOB (IDR)">PPOB (IDR)</span></button>
     <button type="button" class="mobile-nav-item" data-nav="history" onclick="selectAppView('history', this)"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-id="Riwayat" data-en="History">Riwayat</span></button>
     <button type="button" class="mobile-nav-item" data-nav="account" onclick="selectAppView('account', this)"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></button>
   </nav>
