@@ -84,13 +84,13 @@ Status lookup uses the server-side `ORDER_VERIFY_TOKEN`; no browser bearer token
 ## Current blockers before enabling checkout
 
 - Staging diagnostics previously reported `ORDER_CREATE_TOKEN`, `ORDER_VERIFY_TOKEN`, and `TURNSTILE_SECRET_KEY` absent. These are server-side staging secrets and must be configured separately by the operator.
-- A Cloudflare Turnstile **site key** for `elsglobal.my.id` has not been supplied or confirmed. It is public and may be used by browser code; the corresponding secret must remain in Worker secrets.
+- The Cloudflare Turnstile staging widget is confirmed: `ElsGlobal MEC USDT Staging`. Its public site key is `0x4AAAAAAGtkDxNF1HBFJaHc` and is embedded only in the staging checkout module. The corresponding secret must remain in Worker secrets.
 - The current staging feature flags `BUY_MEC_ENABLED` and `LIVE_VERIFICATION_ENABLED` must remain false until the operator explicitly approves a controlled staging test.
 - The public API endpoint must be the staging Worker URL only.
 
 ## Acceptance tests (no real payment)
 
-- Feature gate off: legacy storefront behavior is unchanged and no staging Buy MEC API request is made.
+- Feature gate off: Buy MEC checkout remains visibly locked and makes no staging API request; Sell MEC, PPOB, and Testnet flows remain unchanged.
 - Invalid amount/address/symbol: rejected client-side without creating an order.
 - Missing or invalid Turnstile token: Worker rejects request; no order is created.
 - Valid mocked create response: UI renders the exact Worker quote and payment instructions without client-side repricing.
@@ -102,3 +102,12 @@ Status lookup uses the server-side `ORDER_VERIFY_TOKEN`; no browser bearer token
 ## Explicit exclusions
 
 Do not enable production or staging feature flags, configure or rotate secrets, run D1 migrations, initialize scanner cursors, broadcast transactions, or confirm MEC payouts as part of this frontend patch.
+
+
+## Frontend implementation status
+
+- `buy-mec-checkout.js` is loaded after the existing `app.js` and isolates the new Buy MEC path from the legacy Sell MEC path.
+- The module points only to `https://elsglobal-mec-usdt-mainnet-staging.ekaslhantue.workers.dev` and uses the confirmed staging Site Key above.
+- `BUY_MEC_CHECKOUT_ENABLED` is hard-coded to `false` for this review patch. No public Buy MEC order can be created from the storefront until a separately reviewed change enables it.
+- The module does not contain `ORDER_CREATE_TOKEN`, `ORDER_VERIFY_TOKEN`, a Turnstile secret, signer material, or any transaction-broadcast capability.
+- The checkout expects a Worker-authoritative quote, then a separate BSC transaction-hash verification. MEC delivery remains manual.
