@@ -6,7 +6,7 @@ const columns = [
   "order_id", "idempotency_key", "stablecoin_symbol", "stablecoin_contract_address",
   "expected_stablecoin_base_units", "requested_mec_base_units", "locked_rate_cents",
   "expected_bsc_sender_address", "expected_bsc_recipient_address", "expected_me_recipient_address",
-  "status", "incoming_bsc_tx_hash", "incoming_bsc_sender", "incoming_bsc_recipient",
+  "expected_me_payout_sender_address", "status", "incoming_bsc_tx_hash", "incoming_bsc_sender", "incoming_bsc_recipient",
   "incoming_bsc_amount_base_units", "incoming_bsc_block_number", "incoming_bsc_confirmations",
   "incoming_bsc_verified_at", "incoming_bsc_block_hash", "payout_me_tx_hash", "payout_me_sender",
   "payout_me_recipient", "payout_me_amount_base_units", "payout_me_height",
@@ -18,7 +18,7 @@ const reviewColumns = [
   "amount_base_units", "block_number", "review_reason", "status", "first_seen_at", "reviewed_at"
 ];
 
-function readyDb(cursor = null, missingColumn = null, missingScannerColumn = null) {
+function readyDb(cursor = null, missingColumn = null, missingScannerColumn = null, missingTrigger = null) {
   return {
     prepare(sql) {
       if (sql.includes("sqlite_master") && sql.includes("type = 'table'")) {
@@ -36,7 +36,7 @@ function readyDb(cursor = null, missingColumn = null, missingScannerColumn = nul
         return { all: async () => ({ results: reviewColumns.filter(name => name !== missingScannerColumn).map(name => ({ name })) }) };
       }
       if (sql.includes("type = 'trigger'")) {
-        return { bind: (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
+        return { bind: (...names) => ({ all: async () => ({ results: names.filter(name => name !== missingTrigger).map(name => ({ name })) }) }) };
       }
       if (sql.includes("FROM mec_bsc_buy_scan_cursor")) {
         return { first: async () => cursor };
@@ -58,6 +58,23 @@ test("Buy MEC diagnostics recognizes migrated schema but keeps scanner not ready
   assert.equal(result.scanner.ready, false);
   assert.equal(result.scanner.reason, "cursor_not_initialized");
   assert.equal(result.buyMecEnabled, false);
+});
+
+
+test("Buy MEC diagnostics fails closed when the migrated payout sender column or insert trigger is missing", async () => {
+  const missingSenderColumn = await inspectBuyMecReadiness(
+    readyDb(null, "expected_me_payout_sender_address"),
+    { rpcUrl: "https://bsc-dataseed.bnbchain.org" }
+  );
+  assert.equal(missingSenderColumn.database.schemaReady, false);
+  assert.equal(missingSenderColumn.database.orderColumnsReady, false);
+
+  const missingSenderTrigger = await inspectBuyMecReadiness(
+    readyDb(null, null, null, "mec_buy_orders_payout_sender_required_on_insert"),
+    { rpcUrl: "https://bsc-dataseed.bnbchain.org" }
+  );
+  assert.equal(missingSenderTrigger.database.schemaReady, false);
+  assert.equal(missingSenderTrigger.database.orderTriggersReady, false);
 });
 
 test("Buy MEC scanner readiness requires the correct chain cursor and HTTPS RPC", async () => {
