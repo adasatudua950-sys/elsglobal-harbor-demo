@@ -43,6 +43,13 @@ test("rejects unsupported stablecoins, malformed amounts, rates and recipients",
   assert.throws(() => createLockedBuyMecQuote({ ...base, meRecipientAddress: "me1invalid" }), /valid-format ME Network address/);
 });
 
+test("rejects Buy MEC amounts below the 0.1 MEC minimum", () => {
+  assert.throws(
+    () => createLockedBuyMecQuote({ ...base, requestedMecBaseUnits: "9999999" }),
+    /minimum_mec_amount_not_met/
+  );
+});
+
 test("rejects quote amounts outside uint256", () => {
   assert.throws(() => createLockedBuyMecQuote({
     ...base, requestedMecBaseUnits: ((1n << 256n) - 1n).toString()
