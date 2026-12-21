@@ -1012,7 +1012,7 @@ async function fetchMecPriceFromStaging() {
       signal: controller.signal
     });
 
-    if (!response.ok) return;
+    if (!response.ok) return false;
 
     const data = await response.json();
     if (
@@ -1021,7 +1021,7 @@ async function fetchMecPriceFromStaging() {
       !Number.isInteger(data.priceCents) ||
       data.priceCents <= 0 ||
       data.priceCents > 100000
-    ) return;
+    ) return false;
 
     const nextPrice = data.priceCents / 100;
     if (nextPrice !== remoteMecUsdPrice) {
@@ -1029,8 +1029,10 @@ async function fetchMecPriceFromStaging() {
       lastRenderedMecUsd = nextPrice;
       updateSummary();
     }
+    return true;
   } catch (error) {
-    console.warn("Harga staging tidak tersedia atau melewati batas 5 detik; memakai harga cadangan lokal.", error);
+    console.warn("Harga staging tidak tersedia atau melewati batas 5 detik.", error);
+    return false;
   } finally {
     clearTimeout(timeoutId);
   }
@@ -4141,8 +4143,19 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processManualExchangeOrder() {
-  // Wait for the staging reference-price request before locking this order's quote.
-  await fetchMecPriceFromStaging();
+  // A local fallback may be shown for reference, but never lock a customer order
+  // unless the isolated Mainnet staging API confirms the current price.
+  const stagingPriceReady = await fetchMecPriceFromStaging();
+  if (!stagingPriceReady) {
+    showElsAlert(
+      currentLang === "en" ? "MEC rate temporarily unavailable" : "Kurs MEC sementara tidak tersedia",
+      currentLang === "en"
+        ? "The current MEC rate could not be confirmed. Please try again shortly; no order has been recorded."
+        : "Harga MEC terbaru belum dapat dikonfirmasi. Silakan coba beberapa saat lagi; pesanan belum dicatat.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
