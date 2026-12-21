@@ -623,6 +623,42 @@ test("public price endpoint returns the stored manual reference price", async ()
   assert.equal(body.nextChangeAt, "2099-01-01T00:00:00.000Z");
 });
 
+test("public price endpoint is cross-origin readable but remains GET-only and read-only", async () => {
+  let writes = 0;
+  const DB = {
+    prepare(sql) {
+      assert.match(sql, /SELECT id, price_cents, next_change_at, version/);
+      return {
+        async first() {
+          return {
+            id: 1,
+            price_cents: 1019,
+            next_change_at: "2099-01-01T00:00:00.000Z",
+            version: 13
+          };
+        }
+      };
+    },
+    async batch() { writes++; throw new Error("public price reads must not write"); }
+  };
+  const response = await fetchWorker(new Request("https://worker.example/v1/price", {
+    headers: { origin: "https://elsglobal.my.id" }
+  }), { DB });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = await response.json();
+  assert.equal(body.priceCents, 1019);
+  assert.equal(body.source, "ELSGLOBAL_MANUAL_REFERENCE");
+
+  const post = await fetchWorker(new Request("https://worker.example/v1/price", {
+    method: "POST",
+    headers: { origin: "https://elsglobal.my.id" }
+  }), { DB });
+  assert.equal(post.status, 404);
+  assert.equal(writes, 0);
+});
+
 test("manual price endpoint rejects requests without admin bearer token", async () => {
   let touched = false;
   const DB = { prepare() { touched = true; throw new Error("must not be called"); } };
