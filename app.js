@@ -4648,6 +4648,7 @@ async function processPayment() {
   saveOrderToHistory(orderRecord);
   currentOrderContext = orderRecord;
   showReceipt(orderRecord);
+  startOrderStatusPolling(orderId);
 
   payBtn.disabled = false;
   payBtn.textContent = defaultBtnLabel;
