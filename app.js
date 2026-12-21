@@ -74,7 +74,7 @@ function syncBuyMecTurnstileVisibility() {
 
 function mecAmountToBaseUnits(value) {
   const raw = String(value ?? "").trim();
-  if (!/^\\d+(?:\\.\\d{1,8})?$/.test(raw)) throw new Error("invalid_mec_amount");
+  if (!/^\d+(?:\.\d{1,8})?$/.test(raw)) throw new Error("invalid_mec_amount");
   const [whole, fraction = ""] = raw.split(".");
   const units = BigInt(whole) * 100000000n + BigInt((fraction + "00000000").slice(0, 8));
   if (units < 10000000n) throw new Error("minimum_mec_amount_not_met");
