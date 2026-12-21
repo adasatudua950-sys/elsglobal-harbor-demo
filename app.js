@@ -4962,7 +4962,7 @@ function selectAppView(view, clickedItem) {
   });
   if (next === "swap") {
     activateStablecoinMode();
-  } else if (typeof exitStablecoinMode === "function") {
+  } else if (isStablecoinMode && typeof exitStablecoinMode === "function") {
     // Leaving the swap workspace must invalidate its staging quote on every route.
     exitStablecoinMode();
   }
