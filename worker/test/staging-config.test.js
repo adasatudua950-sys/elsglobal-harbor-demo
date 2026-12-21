@@ -9,6 +9,7 @@ test("Mainnet staging template requires an explicit staging D1 identity", async 
   assert.match(config, /workers_dev = true/);
   assert.match(config, /ME_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(config, /MANUAL_PAYOUT_CONFIRMATION_ENABLED = "false"/);
   assert.match(config, /BUY_MEC_ENABLED = "false"/);
   assert.match(config, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"/);
@@ -40,6 +41,7 @@ test("concrete Mainnet staging config uses only the dedicated staging D1 databas
   assert.doesNotMatch(config, /e24c39b1-b914-4e3a-88ea-15e74e761c29/);
   assert.match(config, /ME_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /LIVE_VERIFICATION_ENABLED = "false"/);
+  assert.match(config, /MANUAL_PAYOUT_CONFIRMATION_ENABLED = "false"/);
   assert.match(config, /BUY_MEC_ENABLED = "false"/);
   assert.match(config, /BSC_BUY_BLOCK_SCAN_ENABLED = "false"/);
   assert.match(config, /ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"/);
