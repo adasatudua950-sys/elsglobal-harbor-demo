@@ -4135,6 +4135,8 @@ async function verifyMecFaucetSwapOnTestnet(rawHash) {
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
 async function processManualExchangeOrder() {
+  // Wait for the staging reference-price request before locking this order's quote.
+  await fetchMecPriceFromStaging();
   const isBuy = selectedStablecoinDirection === "buy";
   const mecUsd = getMecUsdPrice();
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
