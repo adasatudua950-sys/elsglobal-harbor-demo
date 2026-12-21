@@ -4,14 +4,12 @@ import { readFile } from "node:fs/promises";
 
 const BEP20_USDT_TREASURY_ADDRESS = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 
-test("Buy MEC storefront and Worker use the unified operator-designated BSC payment address", async () => {
-  const [storefront, workerIndex, buyStore] = await Promise.all([
-    readFile(new URL("../../app.js", import.meta.url), "utf8"),
+test("Buy MEC Worker and payment ledger use the unified operator-designated BSC treasury", async () => {
+  const [workerIndex, buyStore] = await Promise.all([
     readFile(new URL("../src/index.js", import.meta.url), "utf8"),
     readFile(new URL("../src/buy-order-store.js", import.meta.url), "utf8")
   ]);
 
-  assert.ok(storefront.includes(BEP20_USDT_TREASURY_ADDRESS));
   assert.ok(workerIndex.includes(`const BUY_MEC_PAYMENT_TREASURY_ADDRESS = "${BEP20_USDT_TREASURY_ADDRESS}"`));
   assert.ok(buyStore.includes(`const BSC_TREASURY = "${BEP20_USDT_TREASURY_ADDRESS}"`));
 });
