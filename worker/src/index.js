@@ -921,8 +921,10 @@ const worker = {
         public_sell_order_creation_enabled: publicSellOrderCreationEnabled,
         public_order_gateway_ready: publicSellOrderCreationEnabled && publicOriginConfigured && turnstileSecretConfigured && orderCreateTokenConfigured && orderCreationD1BindingReady && orderCreationSchemaReady,
         public_verification_gateway_ready: publicOriginConfigured && turnstileSecretConfigured && orderVerifyTokenConfigured && liveVerificationFeatureEnabled,
-        live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured, payout_enabled: false,
-        note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Transaction signing and USDT payouts remain disabled."
+        live_verification: liveVerificationFeatureEnabled && orderVerifyTokenConfigured,
+        manual_payout_confirmation_enabled: env.MANUAL_PAYOUT_CONFIRMATION_ENABLED === "true",
+        payout_enabled: false,
+        note: "Live MEC verification requires the explicit LIVE_VERIFICATION_ENABLED flag and ORDER_VERIFY_TOKEN. Manual payout confirmation has a separate feature gate; transaction signing and automatic USDT payouts remain disabled."
       });
     }
 
@@ -1242,6 +1244,7 @@ const worker = {
 
     const manualBuyPayoutMatch = url.pathname.match(/^\/v1\/admin\/buy-orders\/([A-Za-z0-9_-]{1,80})\/confirm-mec-payout$/);
     if (request.method === "POST" && manualBuyPayoutMatch) {
+      if (env.MANUAL_PAYOUT_CONFIRMATION_ENABLED !== "true") return json({ error: "manual_payout_confirmation_disabled" }, 503);
       if (env.BUY_MEC_ENABLED !== "true" || env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "buy_mec_disabled" }, 503);
       if (!authorized(request, env.PAYOUT_ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
       if (!env.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") return json({ error: "database_not_ready" }, 503);
@@ -1285,8 +1288,8 @@ const worker = {
     }
     const manualPayoutMatch = url.pathname.match(/^\/v1\/admin\/orders\/([A-Za-z0-9_-]{1,80})\/confirm-payout$/);
     if (request.method === "POST" && manualPayoutMatch) {
-      // Manual payout confirmation is a live Mainnet operation: keep it locked
-      // behind the same explicit feature flag as incoming transfer verification.
+      // Manual payout confirmation has its own explicit Mainnet operation gate.
+      if (env.MANUAL_PAYOUT_CONFIRMATION_ENABLED !== "true") return json({ error: "manual_payout_confirmation_disabled" }, 503);
       if (env.LIVE_VERIFICATION_ENABLED !== "true") return json({ error: "live_verification_disabled" }, 503);
       return handleManualPayoutConfirmation(request, env, manualPayoutMatch[1]);
     }
