@@ -1,7 +1,7 @@
 import { confirmPayout, recordPayoutSubmitted } from "./order-store.js";
 import { verifyBep20PayoutReceipt } from "./bsc-receipt-verifier.js";
 
-const TREASURY = "0x29A6463B7B5c2865568714Efa0aB394CcE49C3F4";
+const TREASURY = "0x29A6463B7B5c2865568714Efa0aB394CcE49c3F4";
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";
 const MIN_CONFIRMATIONS = 12;
 
