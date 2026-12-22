@@ -41,3 +41,62 @@ jobs:
         run: npm test
       - name: Run PPOB shared-rate frontend checks
         run: node --test tests/ppob-usd-idr.test.js
+
+
+  live-binance-probe:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Probe Binance public P2P USDT/IDR sell ads (read-only)
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://www.binance.com/bapi/c2c/v1/public/c2c/agent/ad-list?fiat=IDR&asset=USDT&tradeType=SELL&limit=20";
+          const response = await fetch(url, {
+            headers: {
+              accept: "application/json",
+              referer: "https://www.binance.com/",
+              origin: "https://www.binance.com",
+              "user-agent": "Mozilla/5.0"
+            },
+            signal: AbortSignal.timeout(12000)
+          });
+          const raw = await response.text();
+          let payload;
+          try { payload = JSON.parse(raw); }
+          catch { throw new Error("Binance returned non-JSON; HTTP " + response.status); }
+          if (!response.ok) throw new Error("Binance HTTP " + response.status + "; code=" + (payload.code ?? "n/a"));
+          if (payload.success === false || (payload.code && payload.code !== "000000")) {
+            throw new Error("Binance API rejected request; code=" + payload.code);
+          }
+          const data = payload.data;
+          const ads = Array.isArray(data) ? data
+            : Array.isArray(data?.list) ? data.list
+            : Array.isArray(data?.data) ? data.data
+            : Array.isArray(data?.items) ? data.items : [];
+          const prices = ads.map(item => Number(item?.adv?.price ?? item?.price))
+            .filter(price => Number.isFinite(price) && price >= 10000 && price <= 25000);
+          console.log(JSON.stringify({
+            diagnostic: true,
+            httpStatus: response.status,
+            success: payload.success ?? null,
+            code: payload.code ?? null,
+            message: payload.message ?? payload.msg ?? null,
+            dataType: Array.isArray(data) ? "array" : typeof data,
+            dataKeys: data && typeof data === "object" && !Array.isArray(data) ? Object.keys(data) : [],
+            adsReturned: ads.length,
+            validPrices: prices.length,
+            firstAdKeys: ads[0] && typeof ads[0] === "object" ? Object.keys(ads[0]) : []
+          }));
+          if (prices.length < 3) {
+            throw new Error("Expected at least 3 valid IDR prices; received " + prices.length + "; ads=" + ads.length);
+          }
+          console.log(JSON.stringify({
+            ok: true,
+            httpStatus: response.status,
+            adsReturned: ads.length,
+            validPrices: prices.length,
+            minIdr: Math.min(...prices),
+            maxIdr: Math.max(...prices),
+            medianIdr: prices.sort((a,b) => a-b)[Math.floor(prices.length / 2)]
+          }));
+          NODE

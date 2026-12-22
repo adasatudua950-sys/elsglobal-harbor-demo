@@ -3502,13 +3502,15 @@ function updateMerchantQrImage(address) {
 // Exchange rate multi-API fetcher with daily cache and fallback
 function formatSyncStatusText(rate, source, updatedAtMs) {
   const timeStr = updatedAtMs
-    ? new Date(updatedAtMs).toLocaleTimeString(getDateLocale(), {
+    ? new Date(updatedAtMs).toLocaleTimeString("id-ID", {
         hour: "2-digit",
         minute: "2-digit",
-        second: "2-digit"
-      })
-    : "--:--:--";
-  return `${t("rateSyncAutoPrefix")} • ${source}: ${formatIdr(rate)} • ${timeStr}`;
+        second: "2-digit",
+        hour12: false
+      }).replace(/:/g, ".")
+    : "--.--.--";
+  const centralRateLabel = currentLang === "en" ? "(central rate)" : "(kurs pusat)";
+  return `${t("rateSyncAutoPrefix")} • ${centralRateLabel}: ${formatIdr(rate)} • ${timeStr}`;
 }
 
 function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCache = false) {

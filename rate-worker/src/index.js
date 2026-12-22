@@ -1,11 +1,20 @@
 const TTL_MS = 5 * 60 * 1000;
 const ALLOWED_ORIGIN = "https://elsglobal.my.id";
-const PROVIDERS = [
-  { name: "Frankfurter", url: "https://api.frankfurter.app/latest?from=USD&to=IDR", read: d => d?.rates?.IDR },
-  { name: "OpenER-API", url: "https://open.er-api.com/v6/latest/USD", read: d => d?.rates?.IDR },
-  { name: "Fawaz-CDN", url: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", read: d => d?.usd?.idr }
-];
-const validRate = value => Number.isFinite(Number(value)) && Number(value) >= 10000 && Number(value) <= 25000 ? Math.round(Number(value)) : null;
+const INDODAX_PROVIDER = {
+  name: "Indodax",
+  url: "https://api.indodax.com/api/v2/ticker/bookTicker?symbol=USDTIDR"
+};
+
+const validRate = value => Number.isFinite(Number(value)) && Number(value) >= 10000 && Number(value) <= 25000
+  ? Math.round(Number(value))
+  : null;
+
+function readIndodaxBid(payload) {
+  const ticker = payload?.data ?? payload;
+  if (!ticker || typeof ticker !== "object" || Array.isArray(ticker)) return null;
+  if (ticker.symbol && ticker.symbol !== "USDTIDR") return null;
+  return validRate(ticker.bidPrice);
+}
 
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -26,35 +35,59 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
   const cached = await readCache(db);
   const cachedRate = validRate(cached?.rate_idr);
   const cachedAt = Number(cached?.fetched_at_ms || 0);
-  if (cachedRate && cachedAt > 0 && now >= cachedAt && now - cachedAt < TTL_MS) {
-    return { rate: cachedRate, source: cached.source, updatedAt: cachedAt, stale: false };
+  const isIndodaxCache = cached?.source === INDODAX_PROVIDER.name;
+
+  // Never present a legacy Binance or FX-provider cache as an Indodax quote.
+  if (isIndodaxCache && cachedRate && cachedAt > 0 && now >= cachedAt && now - cachedAt < TTL_MS) {
+    return { rate: cachedRate, source: INDODAX_PROVIDER.name, updatedAt: cachedAt, stale: false };
   }
 
-  for (const provider of PROVIDERS) {
-    try {
-      const response = await fetchImpl(provider.url, {
-        headers: { accept: "application/json" },
-        redirect: "follow",
-        signal: AbortSignal.timeout(5000)
+  try {
+    const response = await fetchImpl(INDODAX_PROVIDER.url, {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        "user-agent": "ElsGlobalRateWorker/1.0 (+https://elsglobal.my.id)",
+        origin: ALLOWED_ORIGIN,
+        referer: `${ALLOWED_ORIGIN}/`
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(7000)
+    });
+    if (response.ok) {
+      const payload = await response.json();
+      const rate = readIndodaxBid(payload);
+      if (rate !== null) {
+        await db.prepare(`INSERT INTO usd_idr_rate_cache(singleton_id, rate_idr, source, fetched_at_ms)
+          VALUES(1, ?, ?, ?)
+          ON CONFLICT(singleton_id) DO UPDATE SET
+            rate_idr=excluded.rate_idr, source=excluded.source, fetched_at_ms=excluded.fetched_at_ms`)
+          .bind(rate, INDODAX_PROVIDER.name, now).run();
+        return { rate, source: INDODAX_PROVIDER.name, updatedAt: now, stale: false };
+      }
+      console.warn("Indodax response contained no usable USDTIDR bid price", {
+        symbol: payload?.symbol ?? payload?.data?.symbol ?? null,
+        hasBidPrice: payload?.bidPrice != null || payload?.data?.bidPrice != null
       });
-      if (!response.ok) continue;
-      const rate = validRate(provider.read(await response.json()));
-      if (!rate) continue;
-      await db.prepare(`INSERT INTO usd_idr_rate_cache(singleton_id, rate_idr, source, fetched_at_ms)
-        VALUES(1, ?, ?, ?)
-        ON CONFLICT(singleton_id) DO UPDATE SET
-          rate_idr=excluded.rate_idr, source=excluded.source, fetched_at_ms=excluded.fetched_at_ms`)
-        .bind(rate, provider.name, now).run();
-      return { rate, source: provider.name, updatedAt: now, stale: false };
-    } catch (error) {
-      console.error("USD-IDR provider request failed:", provider.name, error?.name || "Error", error?.message || String(error));
+    } else {
+      const errorBody = await response.text().catch(() => "");
+      console.warn("Indodax returned non-OK HTTP status", {
+        status: response.status,
+        contentType: response.headers.get("content-type"),
+        server: response.headers.get("server"),
+        cfRay: response.headers.get("cf-ray"),
+        bodyPreview: errorBody.slice(0, 240)
+      });
     }
+  } catch (error) {
+    console.error("Indodax USD-IDR request failed:", error?.name || "Error", error?.message || String(error));
   }
 
-  if (cachedRate && cachedAt > 0) {
-    return { rate: cachedRate, source: cached.source, updatedAt: cachedAt, stale: true };
+  // Only a previous Indodax quote may be used as stale data.
+  if (isIndodaxCache && cachedRate && cachedAt > 0) {
+    return { rate: cachedRate, source: INDODAX_PROVIDER.name, updatedAt: cachedAt, stale: true };
   }
-  throw new Error("shared_rate_unavailable");
+  throw new Error("indodax_rate_unavailable");
 }
 
 export default {
@@ -74,7 +107,7 @@ export default {
     try {
       return json({ ok: true, ...(await getRate(env.DB)), cacheTtlMs: TTL_MS }, 200, ALLOWED_ORIGIN);
     } catch (_) {
-      return json({ error: "exchange_rate_unavailable" }, 503, ALLOWED_ORIGIN);
+      return json({ error: "indodax_rate_unavailable" }, 503, ALLOWED_ORIGIN);
     }
   }
 };

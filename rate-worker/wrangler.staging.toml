@@ -1,0 +1,10 @@
+name = "elsglobal-usd-idr-rate-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elsglobal-usd-idr-rate-staging-db"
+database_id = "8383bb44-7a8e-4186-af4e-06d1ab45bb30"
+migrations_dir = "migrations"
