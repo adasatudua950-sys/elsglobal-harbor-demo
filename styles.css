@@ -3868,3 +3868,15 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="swap"] .mobile-price-idr { display: none; }
   body[data-app-view="services"] .mobile-price-usd { display: none; }
 }
+
+/* Desktop: show only the currency relevant to the selected transaction menu. */
+@media (min-width: 641px) {
+  body[data-app-view="swap"] .mobile-market-price,
+  body[data-app-view="services"] .mobile-market-price {
+    display: block;
+    margin: 18px auto 22px;
+    max-width: 1060px;
+  }
+  body[data-app-view="swap"] .mobile-price-idr { display: none; }
+  body[data-app-view="services"] .mobile-price-usd { display: none; }
+}
