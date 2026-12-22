@@ -71,6 +71,20 @@ test("Sell MEC orders identify the incoming hash as Mainnet", () => {
   assert.ok(handler.includes('explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : ""'));
 });
 
+
+test("manual exchange starts Google Sheets status polling after saving the order", () => {
+  const saveIndex = handler.indexOf("saveOrderToHistory(orderRecord)");
+  const receiptIndex = handler.indexOf("showReceipt(orderRecord)", saveIndex);
+  const pollingIndex = handler.indexOf("startOrderStatusPolling(orderId)", receiptIndex);
+  assert.notEqual(saveIndex, -1);
+  assert.notEqual(receiptIndex, -1);
+  assert.notEqual(pollingIndex, -1);
+  assert.ok(
+    saveIndex < receiptIndex && receiptIndex < pollingIndex,
+    "status polling must start after the local order is saved and its receipt is shown"
+  );
+});
+
 test("Binance UID Buy stores a payment reference, not an on-chain Tx Hash", () => {
   assert.ok(handler.includes("const isBinanceUidBuy = isBuy && selectedBuyPaymentRoute === \"BINANCE_UID\""));
   assert.ok(handler.includes("const txHash = isBinanceUidBuy ? \"\" : extractHex64Hash(getResolvedTxHash())"));
