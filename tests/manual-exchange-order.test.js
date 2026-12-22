@@ -38,3 +38,24 @@ test("homepage incoming baseline seeds Mainnet only", () => {
     "homepage startup must initialize the Mainnet watcher baseline"
   );
 });
+
+test("Mainnet incoming metadata stays on the Mainnet network", () => {
+  const explorerStart = normalizedSource.indexOf("function getMainnetExplorerTxUrl(rawHash)");
+  const explorerEnd = normalizedSource.indexOf("\n}\n", explorerStart);
+  const explorerHelper = normalizedSource.slice(explorerStart, explorerEnd);
+  assert.ok(explorerHelper.includes("LOCKED_MAINNET_TX_EXPLORER_BASE"));
+  assert.ok(!explorerHelper.includes("LOCKED_EXPLORER_URL"));
+
+  const contextStart = normalizedSource.indexOf("function getActiveTxNetworkContextFor_(isMainnetCtx)");
+  const contextEnd = normalizedSource.indexOf("\n}\n", contextStart);
+  const contextHelper = normalizedSource.slice(contextStart, contextEnd);
+  assert.ok(contextHelper.includes("? [getMerchantAddress()]"));
+  assert.ok(!contextHelper.includes("? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]"));
+
+  const incomingStart = normalizedSource.indexOf("async function sendIncomingTxToGoogleSheets(txInfo)");
+  const incomingEnd = normalizedSource.indexOf("\n}\n", incomingStart);
+  const incomingHelper = normalizedSource.slice(incomingStart, incomingEnd);
+  assert.ok(incomingHelper.includes("chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID"));
+  assert.ok(incomingHelper.includes('flowMode: isMainnet ? "mainnet_flow" : "testnet_flow"'));
+  assert.ok(incomingHelper.includes("isFaucet: !isMainnet && Boolean(txInfo.isFaucet)"));
+});
