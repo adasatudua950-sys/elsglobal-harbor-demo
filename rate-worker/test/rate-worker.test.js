@@ -24,7 +24,8 @@ function fakeDb(initial = null) {
 
 const binancePayload = prices => ({
   success: true,
-  data: prices.map(price => ({ adv: { price: String(price) } }))
+  code: "000000",
+  data: { items: prices.map(price => ({ price: String(price) })) }
 });
 
 test("returns a fresh Binance P2P cache without another provider call", async () => {
@@ -52,6 +53,21 @@ test("refreshes the quote from Binance P2P and persists the median sell-USDT pri
   assert.equal(result.updatedAt, 1400000);
   assert.equal(result.stale, false);
   assert.equal(db.current().source, "Binance P2P");
+});
+
+test("parses Binance live response shape with data.items and direct price fields", async () => {
+  const db = fakeDb();
+  const result = await getRate(db, 1500000, async () => new Response(JSON.stringify({
+    success: true,
+    code: "000000",
+    data: { items: [
+      { price: "18450" }, { price: "18460" }, { price: "18470" },
+      { price: "18480" }, { price: "18490" }
+    ] }
+  }), { status: 200 }));
+  assert.equal(result.rate, 18470);
+  assert.equal(result.source, "Binance P2P");
+  assert.equal(db.current().rate_idr, 18470);
 });
 
 test("does not return legacy Frankfurter cache if Binance is unavailable", async () => {
