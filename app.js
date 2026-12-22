@@ -1,7 +1,7 @@
 // Configuration constants and network endpoints
-const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
+const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwj_pFqk-jxuBMyJl6NpDfizkhttJ_pptB61dpZZqx4gDnHpVWPd5vCtTeWYYaOthU/exec";
 const ALLOWED_WEBHOOK_PREFIXES = [
-  "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
+  "https://script.google.com/macros/s/AKfycbwj_pFqk-jxuBMyJl6NpDfizkhttJ_pptB61dpZZqx4gDnHpVWPd5vCtTeWYYaOthU/"
 ];
 const GOOGLE_SHEETS_WEBHOOK_URL = (function() {
   try {
