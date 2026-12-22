@@ -2,7 +2,7 @@ import { verifyAndRecordBscBuyPayment } from "./buy-order-store.js";
 import { verifyBep20IncomingReceipt } from "./bsc-incoming-receipt-verifier.js";
 
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-const TREASURY = "0x29a6463b7b5c2865568714efa0ab394cce49c3f4".toLowerCase();
+const TREASURY = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae".toLowerCase();
 const TOKENS = new Map([
   ["0x55d398326f99059ff775485246999027b3197955", "USDT"],
   ["0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", "USDC"]
