@@ -4252,7 +4252,7 @@ async function processManualExchangeOrder() {
       symbol: receiveAsset,
       merchantAddress: paymentAddress,
       methodLabel,
-      network: paymentNetwork,
+      network: isBuy ? paymentNetwork : "MAINNET",
       flowMode: "manual_exchange",
       isMainnetContext: !isBuy,
       isSimulated: false,
