@@ -1,0 +1,1 @@
+ALTER TABLE usd_idr_rate_cache ADD COLUMN publication_date TEXT;
