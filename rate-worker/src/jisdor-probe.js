@@ -57,6 +57,29 @@ export default {
       return probe(endpoint.toString(), `Bank Indonesia wsKursBI getSubKursJisdor2 date ${date}`);
     }
 
+    if (url.pathname === "/probe-jisdor-range") {
+      const startDate = url.searchParams.get("startDate") || "2026-12-22";
+      const endDate = url.searchParams.get("endDate") || "2026-12-22";
+      if (![startDate, endDate].every(value => /^\d{4}-\d{2}-\d{2}$/.test(value))) {
+        return Response.json({ error: "invalid_date_format", expected: "YYYY-MM-DD" }, { status: 400 });
+      }
+      const endpoint = new URL("https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor3");
+      endpoint.searchParams.set("mts", "USD");
+      endpoint.searchParams.set("startDate", startDate);
+      endpoint.searchParams.set("endDate", endDate);
+      return probe(endpoint.toString(), `Bank Indonesia wsKursBI getSubKursJisdor3 USD ${startDate} to ${endDate}`);
+    }
+
+    if (url.pathname === "/probe-jisdor-all") {
+      const date = url.searchParams.get("startDate") || "2026-12-22";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return Response.json({ error: "invalid_date_format", expected: "YYYY-MM-DD" }, { status: 400 });
+      }
+      const endpoint = new URL("https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor4");
+      endpoint.searchParams.set("startDate", date);
+      return probe(endpoint.toString(), `Bank Indonesia wsKursBI getSubKursJisdor4 date ${date}`);
+    }
+
     return Response.json({ error: "not_found" }, { status: 404 });
   }
 };
