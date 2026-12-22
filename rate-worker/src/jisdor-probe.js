@@ -146,7 +146,7 @@ export default {
 
     if (url.pathname === "/probe-jisdor-date") {
       const date = url.searchParams.get("tgl") || "2026-12-22";
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return Response.json({ error: "invalid_date_format", expected: "YYYY-MM-DD" }, { status: 400 });
       }
       const endpoint = new URL(BI_DATE_URL);
@@ -157,7 +157,7 @@ export default {
     if (url.pathname === "/probe-jisdor-range" || url.pathname === "/probe-jisdor-parse") {
       const startDate = url.searchParams.get("startDate") || "2026-12-22";
       const endDate = url.searchParams.get("endDate") || "2026-12-22";
-      if (![startDate, endDate].every(value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) ||
+      if (![startDate, endDate].every(value => /^\d{4}-\d{2}-\d{2}$/.test(value)) ||
           startDate > endDate) {
         return Response.json({ error: "invalid_date_range", expected: "YYYY-MM-DD and startDate <= endDate" }, { status: 400 });
       }
@@ -173,7 +173,7 @@ export default {
 
     if (url.pathname === "/probe-jisdor-all") {
       const date = url.searchParams.get("startDate") || "2026-12-22";
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return Response.json({ error: "invalid_date_format", expected: "YYYY-MM-DD" }, { status: 400 });
       }
       const endpoint = new URL("https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor4");
