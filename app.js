@@ -1991,8 +1991,8 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  if (!hex64) return LOCKED_MAINNET_TX_EXPLORER_BASE;
+  return `${LOCKED_MAINNET_TX_EXPLORER_BASE.replace(/\\/+$/, "")}/tx/${hex64}`;
 }
 
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
@@ -2009,8 +2009,8 @@ function getActiveTxNetworkContextFor_(isMainnetCtx) {
       ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
       : [],
     targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+      ? [getMerchantAddress()]
+      : [TESTNET_FAUCET_ADDRESS]
   };
 }
 
