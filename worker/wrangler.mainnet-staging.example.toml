@@ -1,0 +1,40 @@
+name = "elsglobal-mec-usdt-mainnet-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_DEDICATED_STAGING_DB_NAME"
+database_id = "REPLACE_WITH_DEDICATED_STAGING_D1_UUID"
+migrations_dir = "migrations"
+
+[triggers]
+# Keep the daily price roll-forward only. The block scanners require a separately reviewed one-minute Cron.
+crons = ["0 0 * * *"]
+
+[vars]
+# Mainnet HUB endpoints are taken from Meta Earth's official JS SDK network config.
+# They must still pass read-only connectivity and chain-ID checks before staging use.
+ME_MAINNET_REST_URL = "https://hub-api.me-network.me"
+ME_MAINNET_REST_ALLOWED_HOST = "hub-api.me-network.me"
+ME_MAINNET_RPC_URL = "https://hub-rpc.me-network.me"
+ME_MAINNET_RPC_ALLOWED_HOST = "hub-rpc.me-network.me"
+# Dedicated receive wallet for Sell MEC deposits (customer -> ElsGlobal).
+ME_MAINNET_RECEIVE_ADDRESS = "REPLACE_WITH_DEDICATED_ME_RECEIVE_WALLET"
+# Dedicated send wallet for Buy MEC delivery (ElsGlobal -> customer).
+ME_BUY_PAYOUT_TREASURY_ADDRESS = "REPLACE_WITH_DEDICATED_ME_PAYOUT_WALLET"
+BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org"
+PUBLIC_APP_ORIGINS = "https://elsglobal.my.id"
+PUBLIC_SELL_ORDER_CREATION_ENABLED = "false"
+ME_BLOCK_SCAN_ENABLED = "false"
+LIVE_VERIFICATION_ENABLED = "false"
+BUY_MEC_ENABLED = "false"
+BSC_BUY_BLOCK_SCAN_ENABLED = "false"
+ME_BLOCK_SCAN_DRY_RUN_ENABLED = "false"
+BSC_BUY_SCAN_DRY_RUN_ENABLED = "false"
+ME_BLOCK_SCAN_MAX_BLOCKS = "10"
+BSC_BUY_BLOCK_SCAN_MAX_BLOCKS = "100"
+
+# This is a template only. Replace the database placeholders with a newly created
+# staging D1 database ID. Never use a Production database ID here.
