@@ -1,4 +1,4 @@
-const TTL_MS = 5 * 60 * 1000;
+const TTL_MS = 12 * 60 * 60 * 1000;
 const ALLOWED_ORIGIN = "https://elsglobal.my.id";
 const BI_SOURCE = "Bank Indonesia JISDOR";
 const BI_LATEST_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor1?";
@@ -90,13 +90,13 @@ function cacheResult(cached, today, forcedStale = false) {
   };
 }
 
-export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
+export async function getRate(db, now = Date.now(), fetchImpl = fetch, forceRefresh = false) {
   const today = jakartaDate(now);
   const cached = await readCache(db);
   const hasJisdorCache = usableJisdorCache(cached);
   const cachedAt = Number(cached?.fetched_at_ms || 0);
 
-  if (hasJisdorCache && cachedAt > 0 && now >= cachedAt && now - cachedAt < TTL_MS) {
+  if (!forceRefresh && hasJisdorCache && cachedAt > 0 && now >= cachedAt && now - cachedAt < TTL_MS) {
     return cacheResult(cached, today);
   }
 
@@ -143,6 +143,13 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
 }
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    const refresh = getRate(env.DB, Date.now(), fetch, true).catch(error => {
+      console.error("Scheduled JISDOR refresh failed:", error?.message || String(error));
+    });
+    if (ctx?.waitUntil) ctx.waitUntil(refresh);
+    else await refresh;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
