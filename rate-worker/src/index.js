@@ -66,13 +66,13 @@ function parseJisdorXml(xml) {
 
 export function parseKursTransaksiXml(xml) {
   const rows = [];
-  const tablePattern = /<Table\\b[^>]*>([\\s\\S]*?)<\\/Table>/gi;
+  const tablePattern = /<Table\b[^>]*>([\s\S]*?)<\/Table>/gi;
   let table;
 
   while ((table = tablePattern.exec(xml)) !== null) {
     const block = table[1];
     const read = tag => {
-      const match = block.match(new RegExp("<" + tag + ">([\\\\s\\\\S]*?)<\\/" + tag + ">", "i"));
+      const match = block.match(new RegExp("<" + tag + ">([\\s\\S]*?)<\\/" + tag + ">", "i"));
       return match ? match[1].trim() : null;
     };
 
@@ -82,7 +82,7 @@ export function parseKursTransaksiXml(xml) {
     const nominalText = read("nil_subkurslokal");
     if (currency !== "USD" || !publishedAt || !buyText || !nominalText) continue;
 
-    const dateMatch = publishedAt.match(/^(\\d{4}-\\d{2}-\\d{2})T/);
+    const dateMatch = publishedAt.match(/^(\d{4}-\d{2}-\d{2})T/);
     const buy = Number(buyText);
     const nominal = Number(nominalText);
     if (!dateMatch || !Number.isFinite(buy) || !Number.isFinite(nominal) ||
