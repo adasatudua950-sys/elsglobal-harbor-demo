@@ -262,7 +262,7 @@ const I18N = {
     netParamsHeading: "Parameter Jaringan & Kurs",
     netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
     mecDailyIdrPrefix: "Harga MEC hari ini",
-    usdIdrLabel: "Kurs USD–IDR (Auto Multi-API)",
+    usdIdrLabel: "Kurs USD–IDR (Kurs Pusat Bank Indonesia)",
     rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
     rateSyncAutoPrefix: "Otomatis",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -530,7 +530,7 @@ const I18N = {
     netParamsHeading: "Network Parameters & Rates",
     netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC.",
     mecDailyIdrPrefix: "Today's MEC price",
-    usdIdrLabel: "USD–IDR Rate (Auto Multi-API)",
+    usdIdrLabel: "USD–IDR Rate (Bank Indonesia Central Rate)",
     rateSyncChecking: "Automatic rate sync: checking...",
     rateSyncAutoPrefix: "Auto",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -3502,14 +3502,22 @@ function updateMerchantQrImage(address) {
 
 // Exchange rate multi-API fetcher with daily cache and fallback
 function formatSyncStatusText(rate, source, updatedAtMs) {
-  const timeStr = updatedAtMs
-    ? new Date(updatedAtMs).toLocaleTimeString(getDateLocale(), {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      })
-    : "--:--:--";
-  return `${t("rateSyncAutoPrefix")} • ${source}: ${formatIdr(rate)} • ${timeStr}`;
+  const isEnglish = currentLang === "en";
+  let statusText;
+  let sourceText;
+
+  if (source === "BI_STALE") {
+    statusText = isEnglish ? "Last available rate" : "Kurs terakhir yang tersedia";
+    sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
+  } else if (source === "BI_CURRENT") {
+    statusText = isEnglish ? "Current applicable rate" : "Kurs berlaku saat ini";
+    sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
+  } else {
+    statusText = isEnglish ? "Temporary common fallback" : "Kurs cadangan sementara";
+    sourceText = isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
+  }
+
+  return `${formatIdr(rate)} • ${statusText} • ${sourceText}`;
 }
 
 function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCache = false) {
@@ -3593,14 +3601,12 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
         !Number.isFinite(updatedAt) || updatedAt <= 0) {
       throw new Error("shared_usd_idr_rate_invalid");
     }
-    const source = response.stale
-      ? `${response.source || "Kurs pusat"} (${currentLang === "en" ? "shared stale cache" : "cache pusat lama"})`
-      : `${response.source || "Kurs pusat"} (${currentLang === "en" ? "shared live rate" : "kurs pusat"})`;
+    const source = response.stale ? "BI_STALE" : "BI_CURRENT";
     setUsdIdrState(rate, source, updatedAt, true);
   } catch (error) {
     // A fixed fallback is identical on every device; never fall back to a device-specific quote.
     setUsdIdrState(FALLBACK_USD_IDR,
-      currentLang === "en" ? "Shared rate unavailable — common fallback" : "Kurs pusat belum tersedia — nilai cadangan seragam",
+      "BI_FALLBACK",
       Date.now(), false);
   } finally {
     isFetchingUsdIdr = false;
