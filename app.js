@@ -1991,10 +1991,10 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_MAINNET_TX_EXPLORER_BASE;
-  return `${LOCKED_MAINNET_TX_EXPLORER_BASE.replace(/\\/+$/, "")}/tx/${hex64}`;
+  const base = LOCKED_MAINNET_TX_EXPLORER_BASE;
+  if (!hex64) return base;
+  return `${base}${base.endsWith("/") ? "" : "/"}${hex64}`;
 }
-
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
   const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
