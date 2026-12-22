@@ -45,7 +45,12 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
   try {
     const response = await fetchImpl(INDODAX_PROVIDER.url, {
       method: "GET",
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        "user-agent": "ElsGlobalRateWorker/1.0 (+https://elsglobal.my.id)",
+        origin: ALLOWED_ORIGIN,
+        referer: `${ALLOWED_ORIGIN}/`
+      },
       redirect: "follow",
       signal: AbortSignal.timeout(7000)
     });
@@ -65,7 +70,14 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
         hasBidPrice: payload?.bidPrice != null || payload?.data?.bidPrice != null
       });
     } else {
-      console.warn("Indodax returned non-OK HTTP status", response.status);
+      const errorBody = await response.text().catch(() => "");
+      console.warn("Indodax returned non-OK HTTP status", {
+        status: response.status,
+        contentType: response.headers.get("content-type"),
+        server: response.headers.get("server"),
+        cfRay: response.headers.get("cf-ray"),
+        bodyPreview: errorBody.slice(0, 240)
+      });
     }
   } catch (error) {
     console.error("Indodax USD-IDR request failed:", error?.name || "Error", error?.message || String(error));
