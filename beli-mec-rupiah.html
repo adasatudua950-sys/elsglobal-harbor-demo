@@ -39,7 +39,7 @@
     <section class="hero">
       <div class="hero-icon"><i class="fa-solid fa-coins"></i></div>
       <h1>Beli MEC dengan Rupiah</h1>
-      <p>Halaman khusus pembelian MEC menggunakan Rupiah. Acuan konversi menggunakan harga MEC harian ElsGlobal dan kurs USD–IDR JISDOR Bank Indonesia.</p>
+      <p>Halaman khusus pembelian MEC menggunakan Rupiah. Harga ditampilkan dalam Rupiah agar pelanggan dapat langsung melihat perkiraan nilai pembelian.</p>
     </section>
     <div class="layout">
       <section class="panel">
@@ -55,8 +55,7 @@
           <div class="quote-row"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Jumlah MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
-        <div class="rate-status"><span id="rateDot" class="dot"></span><span id="rateStatus">Mengambil kurs acuan...</span></div>
-        <div class="hint">Harga jual dihitung dengan rumus harga dasar MEC ÷ 0,96 (margin 4%), lalu dikonversi memakai JISDOR. Estimasi MEC = nominal Rupiah ÷ harga jual. Tidak ada biaya gas, bank, atau e-wallet tambahan yang dibebankan kepada pelanggan.</div>
+        <div class="hint">Jumlah MEC yang diterima ditampilkan sebagai estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, sehingga tidak ada biaya tambahan yang dibebankan kepada pelanggan.</div>
       </section>
       <section class="panel">
         <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--accent)"></i> Metode Pembayaran</h2>
@@ -104,8 +103,6 @@
       document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
     }
     async function loadUsdIdr() {
-      const status = document.getElementById("rateStatus");
-      const dot = document.getElementById("rateDot");
       try {
         const response = await fetch(USD_IDR_SHARED_API_URL, {cache:"no-store"});
         if (!response.ok) throw new Error("HTTP " + response.status);
@@ -113,17 +110,13 @@
         const rate = Number(data?.rate);
         const updatedAt = Number(data?.updatedAt);
         if (!data?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 || !Number.isFinite(updatedAt) || updatedAt <= 0) {
-          throw new Error("JISDOR response invalid");
+          throw new Error("USD-IDR rate response invalid");
         }
         usdIdrRate = rate;
         rateIsLive = !data.stale;
-        status.textContent = data.stale ? "Kurs JISDOR terakhir tersedia (data tertunda)." : "Kurs JISDOR berhasil diperbarui.";
-        dot.classList.toggle("live", rateIsLive);
       } catch (error) {
         usdIdrRate = FALLBACK_USD_IDR;
         rateIsLive = false;
-        status.textContent = "Kurs JISDOR tidak dapat dimuat. Menampilkan nilai cadangan yang sama dengan acuan sistem.";
-        dot.classList.remove("live");
       }
       renderQuote();
     }
