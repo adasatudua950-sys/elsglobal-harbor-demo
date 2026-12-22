@@ -157,9 +157,15 @@ export default {
     if (url.pathname === "/probe-jisdor-range" || url.pathname === "/probe-jisdor-parse") {
       const startDate = url.searchParams.get("startDate") || "2026-12-22";
       const endDate = url.searchParams.get("endDate") || "2026-12-22";
-      if (![startDate, endDate].every(value => /^\d{4}-\d{2}-\d{2}$/.test(value)) ||
-          startDate > endDate) {
-        return Response.json({ error: "invalid_date_range", expected: "YYYY-MM-DD and startDate <= endDate" }, { status: 400 });
+      const startDateValid = /^\d{4}-\d{2}-\d{2}$/.test(startDate);
+      const endDateValid = /^\d{4}-\d{2}-\d{2}$/.test(endDate);
+      if (!startDateValid || !endDateValid || startDate > endDate) {
+        return Response.json({
+          error: "invalid_date_range",
+          expected: "YYYY-MM-DD and startDate <= endDate",
+          received: { startDate, endDate, startDateValid, endDateValid, orderValid: startDate <= endDate },
+          diagnosticOnly: true
+        }, { status: 400 });
       }
       if (url.pathname === "/probe-jisdor-parse") {
         return probeParsedRange(startDate, endDate);
