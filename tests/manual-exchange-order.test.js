@@ -104,3 +104,25 @@ test("Binance UID Buy stores a payment reference, not an on-chain Tx Hash", () =
   const summary = normalizedSource.slice(summaryStart, summaryEnd);
   assert.ok(summary.includes("item.txHash || item.paymentReference || item.binanceTransactionId"));
 });
+
+test("customer receipt receives the actual on-chain MEC amount from Google Sheets", () => {
+  const statusStart = normalizedSource.indexOf("async function fetchOrderStatusFromSheets(orderId)");
+  const statusEnd = normalizedSource.indexOf("\\nfunction startOrderStatusPolling", statusStart);
+  assert.notEqual(statusStart, -1);
+  assert.notEqual(statusEnd, -1);
+  const statusReader = normalizedSource.slice(statusStart, statusEnd);
+  assert.ok(statusReader.includes("row.actualSentMec"));
+  assert.ok(statusReader.includes("actualSentMec"));
+
+  const pollStart = normalizedSource.indexOf("function startOrderStatusPolling(orderId)");
+  const pollEnd = normalizedSource.indexOf("\\nasync function lookupOrderById", pollStart);
+  const poller = normalizedSource.slice(pollStart, pollEnd);
+  assert.ok(poller.includes("actualSentMec: result.actualSentMec"));
+  assert.ok(poller.includes("actualSentMecVerified: true"));
+
+  const receiptStart = normalizedSource.indexOf("function showReceipt(data)");
+  const receiptEnd = normalizedSource.indexOf("\\n}\\n", receiptStart);
+  const receipt = normalizedSource.slice(receiptStart, receiptEnd);
+  assert.ok(receipt.includes("MEC Benar-Benar Diterima (On-Chain):"));
+  assert.ok(receipt.includes("Waiting for on-chain verification"));
+});
