@@ -43,12 +43,19 @@ test("returns a fresh Indodax cache without another provider call", async () => 
 test("refreshes from Indodax USDTIDR best bid and persists bid rather than ask", async () => {
   const db = fakeDb({ rate_idr: 18340, source: "Binance P2P", fetched_at_ms: 1000000 });
   let requestedUrl = "";
-  const result = await getRate(db, 1400000, async url => {
+  let requestedInit;
+  const result = await getRate(db, 1400000, async (url, init) => {
     requestedUrl = url;
+    requestedInit = init;
     return new Response(JSON.stringify(indodaxTicker(18463, 18464)), { status: 200 });
   });
   assert.match(requestedUrl, /api\/v2\/ticker\/bookTicker/);
   assert.match(requestedUrl, /symbol=USDTIDR/);
+  assert.equal(requestedInit.method, "GET");
+  assert.equal(requestedInit.headers.accept, "application/json");
+  assert.equal(requestedInit.headers.origin, "https://elsglobal.my.id");
+  assert.equal(requestedInit.headers.referer, "https://elsglobal.my.id/");
+  assert.match(requestedInit.headers["user-agent"], /^ElsGlobalRateWorker\\/1\\.0/);
   assert.equal(result.rate, 18463);
   assert.equal(result.source, "Indodax");
   assert.equal(result.updatedAt, 1400000);
