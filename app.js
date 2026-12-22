@@ -4305,6 +4305,7 @@ async function processManualExchangeOrder() {
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
     showReceipt(orderRecord);
+    startOrderStatusPolling(orderId);
     const lookupMsg = document.getElementById("lookupStatusMsg");
     if (lookupMsg) lookupMsg.textContent = currentLang === "en"
       ? "Order recorded. Await admin verification and processing."
