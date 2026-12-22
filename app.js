@@ -4835,7 +4835,7 @@ function setLanguage(lang) {
 window.addEventListener("resize", () => {
   const compact = window.matchMedia("(max-width: 640px)").matches;
   const titles = {
-    titleEwallet: compact ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : (currentLang === "en" ? "Sell MEC for IDR" : "Jual MEC Rupiah"),
+    titleEwallet: compact ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC Rupiah") : (currentLang === "en" ? "Sell MEC for IDR" : "Jual MEC Rupiah"),
     titlePulsa: compact ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : (currentLang === "en" ? "Regular Mobile Credit" : "Pulsa Reguler"),
     titleData: compact ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : (currentLang === "en" ? "Data Packages" : "Paket Data"),
     titlePln: compact ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : (currentLang === "en" ? "Electricity Token" : "Token Listrik")
