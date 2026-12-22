@@ -4028,3 +4028,13 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     display: none;
   }
 }
+
+
+/* Mobile only: make the ecosystem card square so the existing outer orbit fits. */
+@media (max-width: 640px) {
+  .home-visual-card {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+}
