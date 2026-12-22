@@ -1,7 +1,25 @@
 const TTL_MS = 5 * 60 * 1000;
 const ALLOWED_ORIGIN = "https://elsglobal.my.id";
 const PROVIDERS = [
-  { name: "Frankfurter", url: "https://api.frankfurter.app/latest?from=USD&to=IDR", read: d => d?.rates?.IDR },
+  {
+    name: "Binance P2P",
+    url: "https://www.binance.com/bapi/c2c/v1/public/c2c/agent/ad-list?fiat=IDR&asset=USDT&tradeType=SELL&limit=20",
+    read: d => {
+      if (d?.success === false) return null;
+      const ads = Array.isArray(d?.data)
+        ? d.data
+        : Array.isArray(d?.data?.list) ? d.data.list : [];
+      const prices = ads
+        .map(item => validRate(item?.adv?.price ?? item?.price))
+        .filter(Boolean)
+        .sort((a, b) => a - b);
+      if (!prices.length) return null;
+      const middle = Math.floor(prices.length / 2);
+      return prices.length % 2
+        ? prices[middle]
+        : Math.round((prices[middle - 1] + prices[middle]) / 2);
+    }
+  },
   { name: "OpenER-API", url: "https://open.er-api.com/v6/latest/USD", read: d => d?.rates?.IDR },
   { name: "Fawaz-CDN", url: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", read: d => d?.usd?.idr }
 ];
@@ -33,7 +51,11 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
   for (const provider of PROVIDERS) {
     try {
       const response = await fetchImpl(provider.url, {
-        headers: { accept: "application/json" },
+        headers: {
+          accept: "application/json",
+          referer: "https://www.binance.com/",
+          origin: "https://www.binance.com"
+        },
         redirect: "follow",
         signal: AbortSignal.timeout(5000)
       });
