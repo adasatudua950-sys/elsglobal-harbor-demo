@@ -59,13 +59,15 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
       headers: {
         accept: "application/json",
         referer: "https://www.binance.com/",
-        origin: "https://www.binance.com"
+        origin: "https://www.binance.com",
+        "user-agent": "Mozilla/5.0"
       },
       redirect: "follow",
       signal: AbortSignal.timeout(7000)
     });
     if (response.ok) {
-      const rate = readBinanceP2pMedian(await response.json());
+      const payload = await response.json();
+      const rate = readBinanceP2pMedian(payload);
       if (rate !== null) {
         await db.prepare(`INSERT INTO usd_idr_rate_cache(singleton_id, rate_idr, source, fetched_at_ms)
           VALUES(1, ?, ?, ?)
@@ -74,6 +76,15 @@ export async function getRate(db, now = Date.now(), fetchImpl = fetch) {
           .bind(rate, BINANCE_PROVIDER.name, now).run();
         return { rate, source: BINANCE_PROVIDER.name, updatedAt: now, stale: false };
       }
+      const data = payload?.data;
+      console.warn("Binance P2P response contained no usable IDR prices", {
+        success: payload?.success ?? null,
+        code: payload?.code ?? null,
+        dataType: Array.isArray(data) ? "array" : typeof data,
+        dataKeys: data && typeof data === "object" && !Array.isArray(data) ? Object.keys(data) : []
+      });
+    } else {
+      console.warn("Binance P2P returned non-OK HTTP status", response.status);
     }
   } catch (error) {
     console.error("Binance P2P USD-IDR request failed:", error?.name || "Error", error?.message || String(error));
