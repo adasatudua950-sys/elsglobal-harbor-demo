@@ -4222,7 +4222,9 @@ async function processManualExchangeOrder() {
       tokenAmount: receiveAmountText,
       merchantAddress: paymentAddress,
       method: methodLabel,
-      network: paymentNetwork,
+      // Sell MEC payments are received on ME Mainnet; Buy MEC payment
+      // references remain on their selected external payment route.
+      network: isBuy ? paymentNetwork : "MAINNET",
       flowMode: "manual_exchange",
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
@@ -4240,7 +4242,7 @@ async function processManualExchangeOrder() {
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
-    markTxHashAsUsed(txHash, "mainnet");
+    if (!isBuy) markTxHashAsUsed(txHash, "mainnet");
     const orderRecord = {
       orderId,
       customerId: destAddress,
@@ -4252,10 +4254,10 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
-      explorerUrl: "",
+      explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : "",
       orderStatus: "MENUNGGU_VERIFIKASI",
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
