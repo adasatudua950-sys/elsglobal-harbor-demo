@@ -1,13 +1,23 @@
-# ElsGlobal shared USD-IDR rate Worker
+# ElsGlobal USD-IDR rate Worker
 
-Standalone, read-only rate service for the display on https://elsglobal.my.id/.
-It is intentionally isolated from the MEC/USDT transaction Workers and PPOB.
+Read-only rate service for https://elsglobal.my.id/. The service keeps separate central caches and endpoints so changing the PPOB conversion rate does not alter the existing general USD-IDR/JISDOR display.
 
-## Provisioning
-1. Create a new Cloudflare D1 database named `elsglobal-usd-idr-rate-db`.
-2. Replace the placeholder `database_id` in `wrangler.toml`.
-3. From this directory run `npx wrangler d1 migrations apply elsglobal-usd-idr-rate-db --remote`.
-4. Deploy with `npx wrangler deploy`.
-5. Verify `GET https://elsglobal-usd-idr-rate.<account-subdomain>.workers.dev/v1/public/usd-idr` using an Origin header of `https://elsglobal.my.id`.
+## Public endpoints
 
-Only the exact ElsGlobal origin is allowed. The endpoint supports GET/OPTIONS only and cannot initiate or modify transactions. The shared rate refreshes centrally every five minutes, with the last central value returned if providers fail.
+- `GET /v1/public/usd-idr`: existing Bank Indonesia JISDOR reference rate. Keep this endpoint for the existing general display.
+- `GET /v1/public/ppob-usd-idr`: Bank Indonesia Kurs Transaksi USD **Beli** side, preserving two decimal places. PPOB MEC conversion pages use this endpoint only.
+
+Both endpoints allow only the exact ElsGlobal origin and support GET/OPTIONS only. They cannot initiate or modify transactions.
+
+## Provisioning and migration
+
+1. Use the existing D1 database `elsglobal-usd-idr-rate-db`.
+2. Apply pending migrations from this directory, including `0003_ppob_bi_transaction_buy_rate_cache.sql`, before deploying the Worker.
+3. Deploy with `npx wrangler deploy`.
+4. Verify both endpoints with an Origin header of `https://elsglobal.my.id`.
+
+The Worker refreshes the JISDOR and PPOB Kurs Transaksi caches separately on its scheduled run. Each endpoint also refreshes on demand when its own cache expires. If Bank Indonesia is temporarily unavailable, each endpoint serves only its own last valid cached value and marks it stale; neither cache overwrites the other.
+
+## PPOB calculation scope
+
+The PPOB pages `pulsa.html`, `paket-data.html`, `token-listrik.html`, and `dompet-digital.html` use the Kurs Transaksi BI **Beli** rate when calculating the MEC amount for Rupiah-denominated products. Other pages continue using the existing JISDOR endpoint.
