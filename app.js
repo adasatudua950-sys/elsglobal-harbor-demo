@@ -3320,6 +3320,7 @@ function updateSummary() {
   };
 
   safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+  safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
@@ -3520,6 +3521,14 @@ function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCach
   usdIdrSourceLabel = sourceLabel;
   usdIdrLastUpdatedAt = updatedAtMs;
   usdIdrDateKey = getLocalDateKey(new Date(updatedAtMs));
+
+  // Update the visible rate field immediately, independently of summary rendering.
+  const rateInput = document.getElementById("usdIdrOverride");
+  if (rateInput) {
+    rateInput.type = "text";
+    rateInput.value = formatIdr(liveUsdIdr);
+    rateInput.readOnly = true;
+  }
 
   const syncEl = document.getElementById("rateLastSyncText");
   if (syncEl) {
