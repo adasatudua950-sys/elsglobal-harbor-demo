@@ -3337,14 +3337,14 @@ function updateSummary() {
   const mobilePriceIdr = document.getElementById("mobileMecPriceIdr");
   const mobilePriceNote = document.getElementById("mobileMecPriceNote");
   if (mobilePriceHeading) {
-    mobilePriceHeading.textContent = currentLang === "en" ? "MEC Reference Price" : "Harga Acuan MEC";
+    mobilePriceHeading.textContent = currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI";
   }
-  if (mobilePriceUsd) mobilePriceUsd.textContent = `USD ${mecUsd.toFixed(2)} / MEC`;
+  if (mobilePriceUsd) mobilePriceUsd.textContent = `USDT ${mecUsd.toFixed(2)} / MEC`;
   if (mobilePriceIdr) mobilePriceIdr.textContent = `${formatIdr(mecIdrRate)} / MEC`;
   if (mobilePriceNote) {
     mobilePriceNote.textContent = currentLang === "en"
-      ? "USD uses the current ElsGlobal MEC reference price; IDR is calculated from the current USD–IDR rate."
-      : "USD mengikuti harga acuan MEC ElsGlobal; nilai rupiah dihitung dari kurs USD–IDR terkini.";
+      ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
+      : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
   const toggleRow = (id, show) => {
