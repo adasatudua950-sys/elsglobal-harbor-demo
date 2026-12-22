@@ -3,8 +3,8 @@ const ALLOWED_ORIGIN = "https://elsglobal.my.id";
 const BI_SOURCE = "Bank Indonesia JISDOR";
 const BI_LATEST_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor1?";
 const PPOB_BI_SOURCE = "Bank Indonesia Kurs Transaksi (Beli)";
-const PPOB_BI_LATEST_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal1?";
-const PPOB_TTL_MS = 12 * 60 * 60 * 1000;
+const PPOB_BI_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal3";
+const PPOB_TTL_MS = 3 * 60 * 60 * 1000;
 
 const validRate = value =>
   Number.isFinite(Number(value)) && Number(value) >= 10000 && Number(value) <= 25000
@@ -193,7 +193,7 @@ async function readPpobCache(db) {
 function usablePpobCache(cached) {
   return cached?.source === PPOB_BI_SOURCE &&
     validPreciseRate(cached.rate_idr) !== null &&
-    /^\\d{4}-\\d{2}-\\d{2}$/.test(String(cached.publication_date || ""));
+    /^\d{4}-\d{2}-\d{2}$/.test(String(cached.publication_date || ""));
 }
 
 function ppobCacheResult(cached, today, forcedStale = false) {
@@ -218,7 +218,10 @@ export async function getPpobBuyRate(db, now = Date.now(), fetchImpl = fetch, fo
   }
 
   try {
-    const response = await fetchImpl(PPOB_BI_LATEST_URL, {
+    const startDate = new Date(Date.parse(`${today}T00:00:00.000Z`) - 7 * 24 * 60 * 60 * 1000)
+      .toISOString().slice(0, 10);
+    const requestUrl = `${PPOB_BI_URL}?mts=USD&startdate=${startDate}&enddate=${today}`;
+    const response = await fetchImpl(requestUrl, {
       method: "GET",
       headers: {
         accept: "application/xml, text/xml;q=0.9, */*;q=0.8",
