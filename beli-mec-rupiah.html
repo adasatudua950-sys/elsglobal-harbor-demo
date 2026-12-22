@@ -52,7 +52,6 @@
         <div class="quote" aria-live="polite">
           <div class="quote-row"><span>Harga 1 MEC hari ini</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
           <div class="quote-row"><span>Harga jual 1 MEC hari ini</span><strong id="mecPriceIdr">Memuat...</strong></div>
-          <div class="quote-row"><span>Harga dasar MEC (USD)</span><strong id="mecPriceUsd">Memuat...</strong></div>
           <div class="quote-row"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Jumlah MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
@@ -100,7 +99,6 @@
       const mecSaleIdr = mecSaleUsd * rate;
       const amount = Math.max(0, Number(document.getElementById("idrAmount").value) || 0);
       document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
-      document.getElementById("mecPriceUsd").textContent = "USD " + mecUsd.toFixed(2);
       document.getElementById("mecPriceIdr").textContent = formatIdr(mecSaleIdr);
       document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
       document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
