@@ -2763,14 +2763,14 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  // Homepage startup seeds Testnet only. Do not make automatic Mainnet REST
-  // requests while the customer is merely opening the page.
-  const testItems = await fetchRecentTransfersUnified(false, 20);
+  // Seed only Mainnet before the incoming watcher starts. Testnet is not part
+  // of the customer transaction flow.
+  const mainItems = await fetchRecentTransfersUnified(true, 20);
 
-  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
+  mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
 
-  isBaselineSeededByNet.testnet = true;
-  isTestnetBaselineSeeded = true;
+  isBaselineSeededByNet.mainnet = true;
+  isMainnetBaselineSeeded = true;
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -4861,7 +4861,7 @@ renderOrderHistory();
 fetchLiveUsdToIdr(true);
 enforceActiveSwapNetwork();
 syncConnectedBep20AddressToDestInput();
-// Baseline transaksi tidak dipindai otomatis saat homepage dibuka.
+seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
 
