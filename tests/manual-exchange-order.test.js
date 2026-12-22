@@ -61,7 +61,11 @@ test("Mainnet incoming metadata stays on the Mainnet network", () => {
 });
 
 test("Sell MEC orders identify the incoming hash as Mainnet", () => {
-  assert.ok(handler.includes('network: isBuy ? paymentNetwork : "MAINNET"'));
+  assert.equal(
+    (handler.match(/network: isBuy \? paymentNetwork : "MAINNET"/g) || []).length,
+    2,
+    "both the Sheets payload and local history must identify Sell MEC as Mainnet"
+  );
   assert.ok(handler.includes('if (!isBuy) markTxHashAsUsed(txHash, "mainnet")'));
   assert.ok(handler.includes("isMainnetContext: !isBuy"));
   assert.ok(handler.includes('explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : ""'));
