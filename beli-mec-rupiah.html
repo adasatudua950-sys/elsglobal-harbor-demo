@@ -62,12 +62,21 @@
         <label class="method"><input type="radio" name="paymentMethod" value="bank" checked><span><strong>Transfer Bank</strong><small>Pembayaran melalui rekening bank.</small></span></label>
         <label class="method"><input type="radio" name="paymentMethod" value="ewallet"><span><strong>E-Wallet</strong><small>Pembayaran melalui dompet digital.</small></span></label>
         <div class="field">
+          <label for="payerName">Nama pengirim sesuai rekening atau e-wallet</label>
+          <input id="payerName" type="text" autocomplete="name" placeholder="Nama pemilik rekening/e-wallet">
+        </div>
+        <div class="field">
+          <label for="payerAccount">Nomor rekening atau nomor HP e-wallet pengirim</label>
+          <input id="payerAccount" type="text" inputmode="text" autocomplete="off" placeholder="Nomor rekening atau nomor HP e-wallet">
+          <div class="hint">Data pengirim diperlukan agar admin dapat mencocokkan pembayaran yang masuk dengan pesanan dan memastikan MEC dikirim kepada penerima yang benar.</div>
+        </div>
+        <div class="field">
           <label for="recipientAddress">Alamat wallet ME Network penerima MEC</label>
           <input id="recipientAddress" type="text" placeholder="Alamat publik ME Network (me1...)">
-          <div class="hint">Masukkan alamat publik ME Network milik Anda. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
+          <div class="hint">Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
         </div>
-        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Tahap persiapan</strong><br>Halaman ini masih berupa rancangan awal. Tujuan transfer bank/e-wallet, pembuatan pesanan, verifikasi pembayaran, dan pengiriman MEC belum diaktifkan. Jangan melakukan pembayaran melalui halaman ini.</div>
-        <button class="disabled-btn" type="button" disabled>Fitur pembelian belum diaktifkan</button>
+        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Proses Pembelian</strong><br>Pilih metode pembayaran dan isi data pengirim serta alamat wallet penerima. Setelah pembayaran masuk dan diverifikasi oleh admin ElsGlobal, MEC dikirim ke alamat ME Network yang tercantum pada pesanan.</div>
+        <button class="disabled-btn" type="button" disabled>Pemesanan segera tersedia</button>
       </section>
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
