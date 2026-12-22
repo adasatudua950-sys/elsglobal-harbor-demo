@@ -1991,10 +1991,9 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
+  return `${LOCKED_MAINNET_TX_EXPLORER_BASE.replace(/\/+$/, "")}/${hex64}`;
 }
-
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
   const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
@@ -2009,7 +2008,7 @@ function getActiveTxNetworkContextFor_(isMainnetCtx) {
       ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
       : [],
     targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
+      ? [getMerchantAddress()]
       : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
   };
 }
@@ -2630,8 +2629,10 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           sender: parsed.sender || "",
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
-          explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          explorerUrl: ctx.isMainnet
+            ? getMainnetExplorerTxUrl(hex64)
+            : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+          isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
           network: ctx.scope
         });
       }
@@ -2793,7 +2794,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
-    explorerUrl: getMainnetExplorerTxUrl(normHash),
+    explorerUrl: isMainnet
+      ? getMainnetExplorerTxUrl(normHash)
+      : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normHash}`,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
@@ -2801,9 +2804,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
-    isFaucet: Boolean(txInfo.isFaucet)
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
+    isFaucet: !isMainnet && Boolean(txInfo.isFaucet)
   };
 
   try {
