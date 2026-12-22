@@ -2763,17 +2763,13 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const [mainItems, testItems] = await Promise.all([
-    fetchRecentTransfersUnified(true, 20),
-    fetchRecentTransfersUnified(false, 20)
-  ]);
+  // Homepage startup seeds Testnet only. Do not make automatic Mainnet REST
+  // requests while the customer is merely opening the page.
+  const testItems = await fetchRecentTransfersUnified(false, 20);
 
-  mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
   testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
 
-  isBaselineSeededByNet.mainnet = true;
   isBaselineSeededByNet.testnet = true;
-  isMainnetBaselineSeeded = true;
   isTestnetBaselineSeeded = true;
 }
 
