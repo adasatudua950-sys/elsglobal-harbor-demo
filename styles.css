@@ -3933,3 +3933,54 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="swap"] .mobile-price-idr { display: none; }
   body[data-app-view="services"] .mobile-price-usd { display: none; }
 }
+
+/* Final desktop override: both currencies stay visible in their own cards. */
+@media (min-width: 641px) {
+  body[data-app-view="swap"] .mobile-market-price,
+  body[data-app-view="services"] .mobile-market-price {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+    max-width: 1060px;
+    margin: 18px auto 22px;
+    padding: 18px 22px;
+  }
+  body[data-app-view="swap"] .mobile-market-price-heading,
+  body[data-app-view="services"] .mobile-market-price-heading,
+  body[data-app-view="swap"] .mobile-market-price-note,
+  body[data-app-view="services"] .mobile-market-price-note { grid-column: 1 / -1; }
+  body[data-app-view="swap"] .mobile-price-usd,
+  body[data-app-view="swap"] .mobile-price-idr,
+  body[data-app-view="services"] .mobile-price-usd,
+  body[data-app-view="services"] .mobile-price-idr {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 20px 14px;
+    border: 1px solid rgba(90,180,220,.28);
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(24,48,72,.88), rgba(10,22,39,.96));
+    font-size: clamp(20px, 2vw, 27px);
+  }
+  body[data-app-view="swap"] .mobile-price-usd::before,
+  body[data-app-view="services"] .mobile-price-usd::before {
+    content: "USD / USDT";
+    display: block;
+    margin-bottom: 8px;
+    color: #7ee8ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+  body[data-app-view="swap"] .mobile-price-idr::before,
+  body[data-app-view="services"] .mobile-price-idr::before {
+    content: "RUPIAH / IDR";
+    display: block;
+    margin-bottom: 8px;
+    color: #6ee7b7;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+}
