@@ -1991,10 +1991,9 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
+  return `${LOCKED_MAINNET_TX_EXPLORER_BASE.replace(/\/+$/, "")}/${hex64}`;
 }
-
 function getActiveTxNetworkContextFor_(isMainnetCtx) {
   const isMainnet = Boolean(isMainnetCtx);
   const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
@@ -2009,7 +2008,7 @@ function getActiveTxNetworkContextFor_(isMainnetCtx) {
       ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
       : [],
     targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
+      ? [getMerchantAddress()]
       : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
   };
 }
@@ -2630,8 +2629,10 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           sender: parsed.sender || "",
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
-          explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          explorerUrl: ctx.isMainnet
+            ? getMainnetExplorerTxUrl(hex64)
+            : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+          isFaucet: !ctx.isMainnet && parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
           network: ctx.scope
         });
       }
@@ -2763,18 +2764,14 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const [mainItems, testItems] = await Promise.all([
-    fetchRecentTransfersUnified(true, 20),
-    fetchRecentTransfersUnified(false, 20)
-  ]);
+  // Seed only Mainnet before the incoming watcher starts. Testnet is not part
+  // of the customer transaction flow.
+  const mainItems = await fetchRecentTransfersUnified(true, 20);
 
   mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
-  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
 
   isBaselineSeededByNet.mainnet = true;
-  isBaselineSeededByNet.testnet = true;
   isMainnetBaselineSeeded = true;
-  isTestnetBaselineSeeded = true;
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -2797,7 +2794,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
-    explorerUrl: getMainnetExplorerTxUrl(normHash),
+    explorerUrl: isMainnet
+      ? getMainnetExplorerTxUrl(normHash)
+      : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normHash}`,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
@@ -2805,9 +2804,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
-    isFaucet: Boolean(txInfo.isFaucet)
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
+    isFaucet: !isMainnet && Boolean(txInfo.isFaucet)
   };
 
   try {
@@ -3738,10 +3737,19 @@ async function fetchOrderStatusFromSheets(orderId) {
       row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || ""
     ).trim();
 
+    const actualSentRaw = row.actualSentMec !== undefined && row.actualSentMec !== null
+      ? String(row.actualSentMec).trim()
+      : "";
+    const actualSentMatch = actualSentRaw.match(/^\d+(?:\.\d+)?$/);
+    const actualSentMec = actualSentMatch && Number(actualSentRaw) > 0
+      ? Number(Number(actualSentRaw).toFixed(8)).toString()
+      : "";
+
     return {
       found: Boolean(statusVal || tokenVal || row.orderId),
       status: statusVal,
-      token: tokenVal
+      token: tokenVal,
+      actualSentMec
     };
   } catch (e) {
     return null;
@@ -3764,9 +3772,13 @@ function startOrderStatusPolling(orderId) {
 
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+      const actualSentPatch = result.actualSentMec
+        ? { actualSentMec: result.actualSentMec, actualSentMecVerified: true }
+        : {};
       const updatedItem = updateOrderInHistory(orderId, {
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
+        ...actualSentPatch,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
@@ -3776,6 +3788,7 @@ function startOrderStatusPolling(orderId) {
           ...(updatedItem || {}),
           orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
           voucherToken: cleanToken || currentOrderContext.voucherToken,
+          ...(result.actualSentMec ? { actualSentMec: result.actualSentMec, actualSentMecVerified: true } : {}),
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
         };
         showReceipt(currentOrderContext);
@@ -3880,7 +3893,7 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptTarget")} ${item.customerId}`,
     `${t("receiptProduct")} ${item.productName}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
-    `${t("receiptRefTx")} ${item.txHash || "-"}`,
+    `${t("receiptRefTx")} ${item.txHash || item.paymentReference || item.binanceTransactionId || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : (item.orderStatus || t("statusPending"))}`
   ];
   if (item.voucherToken) {
@@ -3947,9 +3960,13 @@ function showReceipt(data) {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const isManualSellMec = data.flowMode === "manual_exchange" &&
+    String(data.swapDirection || "").toUpperCase() === "SELL_MEC";
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
-    : "";
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Benar-Benar Diterima (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+    : (isManualSellMec
+      ? `<div style="color:#fcd34d;"><strong>${currentLang === "en" ? "Actual MEC Received:" : "MEC Aktual Diterima:"}</strong> ${currentLang === "en" ? "Waiting for on-chain verification; the amount will appear here after confirmation." : "Menunggu verifikasi on-chain; jumlah aktual akan tampil di sini setelah terkonfirmasi."}</div>`
+      : "");
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
@@ -3975,7 +3992,7 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
-    <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
+    <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || data.paymentReference || data.binanceTransactionId || "-")}</div>
     ${tokenBlockHtml}
     <div class="receipt-actions-row">
       <button type="button" id="btnCopySummary" class="btn-copy" onclick="copyReceiptSummary('${escapeHtml(data.orderId)}')">${escapeHtml(t("copySummaryBtn"))}</button>
@@ -4132,9 +4149,11 @@ async function processManualExchangeOrder() {
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
   const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
-  const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
+  const isBinanceUidBuy = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  const paymentReference = isBinanceUidBuy
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
-    : extractHex64Hash(getResolvedTxHash());
+    : "";
+  const txHash = isBinanceUidBuy ? "" : extractHex64Hash(getResolvedTxHash());
   const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
     : "";
@@ -4167,8 +4186,19 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
-    ? /^[A-Za-z0-9_-]{6,100}$/.test(txHash)
+  if (isBinanceUidBuy && payAsset !== "USDT") {
+    showElsAlert(
+      currentLang === "en" ? "Binance UID supports USDT only" : "Binance UID hanya mendukung USDT",
+      currentLang === "en"
+        ? "Choose USDT or use the BEP-20 payment route for another asset."
+        : "Pilih USDT atau gunakan jalur pembayaran BEP-20 untuk aset lain.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
+  const submittedPaymentReference = isBinanceUidBuy ? paymentReference : txHash;
+  const validPaymentReference = isBinanceUidBuy
+    ? /^[A-Za-z0-9_-]{6,100}$/.test(paymentReference)
     : Boolean(txHash);
   if (!validPaymentReference) {
     showElsAlert(
@@ -4182,9 +4212,13 @@ async function processManualExchangeOrder() {
     return;
   }
 
-  const duplicate = getOrderHistoryList().some(item =>
-    item && canonicalHashForStorage(item.txHash) === txHash
-  );
+  const duplicate = getOrderHistoryList().some(item => {
+    const existingReference = item && (
+      item.paymentReference || item.binanceTransactionId || item.txHash
+    );
+    return existingReference &&
+      canonicalHashForStorage(existingReference) === canonicalHashForStorage(submittedPaymentReference);
+  });
   if (duplicate) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash already used" : "Tx Hash sudah pernah digunakan",
@@ -4236,7 +4270,14 @@ async function processManualExchangeOrder() {
       tokenAmount: receiveAmountText,
       merchantAddress: paymentAddress,
       method: methodLabel,
-      network: paymentNetwork,
+      paymentMethod: isBinanceUidBuy ? "BINANCE_UID_INTERNAL_TRANSFER" : methodLabel,
+      paymentMode: isBinanceUidBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "",
+      paymentReference: isBinanceUidBuy ? paymentReference : "",
+      binanceTransactionId: isBinanceUidBuy ? paymentReference : "",
+      paymentReferenceType: isBinanceUidBuy ? "BINANCE_TRANSACTION_ID" : "",
+      // Sell MEC payments are received on ME Mainnet; Buy MEC payment
+      // references remain on their selected external payment route.
+      network: isBuy ? paymentNetwork : "MAINNET",
       flowMode: "manual_exchange",
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
@@ -4254,7 +4295,7 @@ async function processManualExchangeOrder() {
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
-    markTxHashAsUsed(txHash, "mainnet");
+    if (!isBuy) markTxHashAsUsed(txHash, "mainnet");
     const orderRecord = {
       orderId,
       customerId: destAddress,
@@ -4264,12 +4305,19 @@ async function processManualExchangeOrder() {
       symbol: receiveAsset,
       merchantAddress: paymentAddress,
       methodLabel,
-      network: paymentNetwork,
+      network: isBuy ? paymentNetwork : "MAINNET",
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      swapDirection: directionLabel,
+      swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
+      actualSentMec: "",
+      actualSentMecVerified: false,
+      isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
-      explorerUrl: "",
+      paymentReference: isBinanceUidBuy ? paymentReference : "",
+      binanceTransactionId: isBinanceUidBuy ? paymentReference : "",
+      paymentReferenceType: isBinanceUidBuy ? "BINANCE_TRANSACTION_ID" : "",
+      explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : "",
       orderStatus: "MENUNGGU_VERIFIKASI",
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
@@ -4292,6 +4340,7 @@ async function processManualExchangeOrder() {
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
     showReceipt(orderRecord);
+    startOrderStatusPolling(orderId);
     const lookupMsg = document.getElementById("lookupStatusMsg");
     if (lookupMsg) lookupMsg.textContent = currentLang === "en"
       ? "Order recorded. Await admin verification and processing."
