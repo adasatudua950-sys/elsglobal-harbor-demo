@@ -4118,9 +4118,11 @@ async function processManualExchangeOrder() {
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
   const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
-  const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
+  const isBinanceUidBuy = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  const paymentReference = isBinanceUidBuy
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
-    : extractHex64Hash(getResolvedTxHash());
+    : "";
+  const txHash = isBinanceUidBuy ? "" : extractHex64Hash(getResolvedTxHash());
   const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
     : "";
@@ -4153,8 +4155,19 @@ async function processManualExchangeOrder() {
     );
     return;
   }
-  const validPaymentReference = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
-    ? /^[A-Za-z0-9_-]{6,100}$/.test(txHash)
+  if (isBinanceUidBuy && payAsset !== "USDT") {
+    showElsAlert(
+      currentLang === "en" ? "Binance UID supports USDT only" : "Binance UID hanya mendukung USDT",
+      currentLang === "en"
+        ? "Choose USDT or use the BEP-20 payment route for another asset."
+        : "Pilih USDT atau gunakan jalur pembayaran BEP-20 untuk aset lain.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
+  const submittedPaymentReference = isBinanceUidBuy ? paymentReference : txHash;
+  const validPaymentReference = isBinanceUidBuy
+    ? /^[A-Za-z0-9_-]{6,100}$/.test(paymentReference)
     : Boolean(txHash);
   if (!validPaymentReference) {
     showElsAlert(
@@ -4168,9 +4181,13 @@ async function processManualExchangeOrder() {
     return;
   }
 
-  const duplicate = getOrderHistoryList().some(item =>
-    item && canonicalHashForStorage(item.txHash) === txHash
-  );
+  const duplicate = getOrderHistoryList().some(item => {
+    const existingReference = item && (
+      item.paymentReference || item.binanceTransactionId || item.txHash
+    );
+    return existingReference &&
+      canonicalHashForStorage(existingReference) === canonicalHashForStorage(submittedPaymentReference);
+  });
   if (duplicate) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash already used" : "Tx Hash sudah pernah digunakan",
@@ -4222,6 +4239,11 @@ async function processManualExchangeOrder() {
       tokenAmount: receiveAmountText,
       merchantAddress: paymentAddress,
       method: methodLabel,
+      paymentMethod: isBinanceUidBuy ? "BINANCE_UID_INTERNAL_TRANSFER" : methodLabel,
+      paymentMode: isBinanceUidBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "",
+      paymentReference: isBinanceUidBuy ? paymentReference : "",
+      binanceTransactionId: isBinanceUidBuy ? paymentReference : "",
+      paymentReferenceType: isBinanceUidBuy ? "BINANCE_TRANSACTION_ID" : "",
       // Sell MEC payments are received on ME Mainnet; Buy MEC payment
       // references remain on their selected external payment route.
       network: isBuy ? paymentNetwork : "MAINNET",
@@ -4257,6 +4279,9 @@ async function processManualExchangeOrder() {
       isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
+      paymentReference: isBinanceUidBuy ? paymentReference : "",
+      binanceTransactionId: isBinanceUidBuy ? paymentReference : "",
+      paymentReferenceType: isBinanceUidBuy ? "BINANCE_TRANSACTION_ID" : "",
       explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : "",
       orderStatus: "MENUNGGU_VERIFIKASI",
       verificationStatus: "PENDING_ADMIN_REVIEW",
