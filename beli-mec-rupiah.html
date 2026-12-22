@@ -47,8 +47,8 @@
         <h2><i class="fa-solid fa-calculator" style="color:var(--accent)"></i> Hitung Estimasi Pembelian</h2>
         <div class="field">
           <label for="idrAmount">Nominal pembayaran (Rupiah)</label>
-          <input id="idrAmount" type="number" min="20000" step="1000" value="" inputmode="numeric">
-          <div class="hint">Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
+          <input id="idrAmount" type="text" value="" inputmode="numeric" autocomplete="off" aria-describedby="idrAmountHint">
+          <div class="hint" id="idrAmountHint">Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
         </div>
         <div class="quote" aria-live="polite">
           <div class="quote-row"><span>Harga 1 MEC hari ini</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
@@ -125,7 +125,7 @@
       const mecBaseIdr = mecUsd * rate;
       const mecSaleUsd = mecUsd / 0.96;
       const mecSaleIdr = mecSaleUsd * rate;
-      const amount = Math.max(0, Number(document.getElementById("idrAmount").value) || 0);
+      const amount = Math.max(0, Number(document.getElementById("idrAmount").value.replace(/\D/g, "")) || 0);
       document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
       document.getElementById("mecPriceIdr").textContent = formatIdr(mecSaleIdr);
       document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
@@ -174,7 +174,21 @@
         }
       });
     });
-    document.getElementById("idrAmount").addEventListener("input", renderQuote);
+    const idrAmountInput = document.getElementById("idrAmount");
+    idrAmountInput.addEventListener("input", () => {
+      const digitsBeforeCaret = idrAmountInput.value.slice(0, idrAmountInput.selectionStart).replace(/\D/g, "").length;
+      const digits = idrAmountInput.value.replace(/\D/g, "");
+      const formatted = digits ? Number(digits).toLocaleString("id-ID") : "";
+      idrAmountInput.value = formatted;
+      let caret = 0;
+      let digitCount = 0;
+      while (caret < formatted.length && digitCount < digitsBeforeCaret) {
+        if (/\d/.test(formatted[caret])) digitCount++;
+        caret++;
+      }
+      idrAmountInput.setSelectionRange(caret, caret);
+      renderQuote();
+    });
     renderQuote();
     loadUsdIdr();
   </script>
