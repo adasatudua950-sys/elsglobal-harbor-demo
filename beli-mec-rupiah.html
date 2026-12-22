@@ -46,17 +46,18 @@
         <h2><i class="fa-solid fa-calculator" style="color:var(--accent)"></i> Hitung Estimasi Pembelian</h2>
         <div class="field">
           <label for="idrAmount">Nominal pembayaran (Rupiah)</label>
-          <input id="idrAmount" type="number" min="10000" step="1000" value="100000" inputmode="numeric">
-          <div class="hint">Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
+          <input id="idrAmount" type="number" min="20000" step="1000" value="100000" inputmode="numeric">
+          <div class="hint">Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
         </div>
         <div class="quote" aria-live="polite">
-          <div class="quote-row"><span>Harga acuan 1 MEC</span><strong id="mecPriceIdr">Memuat...</strong></div>
-          <div class="quote-row"><span>Harga MEC (USD)</span><strong id="mecPriceUsd">Memuat...</strong></div>
+          <div class="quote-row"><span>Harga dasar 1 MEC</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
+          <div class="quote-row"><span>Harga jual 1 MEC (termasuk margin 4%)</span><strong id="mecPriceIdr">Memuat...</strong></div>
+          <div class="quote-row"><span>Harga dasar MEC (USD)</span><strong id="mecPriceUsd">Memuat...</strong></div>
           <div class="quote-row"><span>Kurs USD–IDR JISDOR</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Estimasi MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
         <div class="rate-status"><span id="rateDot" class="dot"></span><span id="rateStatus">Mengambil kurs acuan...</span></div>
-        <div class="hint">Perhitungan estimasi menggunakan nominal Rupiah ÷ harga acuan MEC dalam Rupiah. Nilai akhir dapat mengikuti konfirmasi pesanan.</div>
+        <div class="hint">Harga jual dihitung dengan rumus harga dasar MEC ÷ 0,96 (margin 4%), lalu dikonversi memakai JISDOR. Estimasi MEC = nominal Rupiah ÷ harga jual. Tidak ada biaya gas, bank, atau e-wallet tambahan yang dibebankan kepada pelanggan.</div>
       </section>
       <section class="panel">
         <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--accent)"></i> Metode Pembayaran</h2>
@@ -93,12 +94,16 @@
     }
     function renderQuote() {
       const mecUsd = getMecUsdPrice();
-      const mecIdr = mecUsd * (usdIdrRate || FALLBACK_USD_IDR);
+      const rate = usdIdrRate || FALLBACK_USD_IDR;
+      const mecBaseIdr = mecUsd * rate;
+      const mecSaleUsd = mecUsd / 0.96;
+      const mecSaleIdr = mecSaleUsd * rate;
       const amount = Math.max(0, Number(document.getElementById("idrAmount").value) || 0);
+      document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
       document.getElementById("mecPriceUsd").textContent = "USD " + mecUsd.toFixed(2);
-      document.getElementById("mecPriceIdr").textContent = formatIdr(mecIdr);
-      document.getElementById("usdIdr").textContent = (usdIdrRate || FALLBACK_USD_IDR).toLocaleString("id-ID");
-      document.getElementById("mecEstimate").textContent = amount > 0 ? (amount / mecIdr).toFixed(4) + " MEC" : "-";
+      document.getElementById("mecPriceIdr").textContent = formatIdr(mecSaleIdr);
+      document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
+      document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
     }
     async function loadUsdIdr() {
       const status = document.getElementById("rateStatus");
