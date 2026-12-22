@@ -115,7 +115,7 @@ test("customer receipt receives the actual on-chain MEC amount from Google Sheet
   assert.ok(statusReader.includes("actualSentMec"));
 
   const pollStart = normalizedSource.indexOf("function startOrderStatusPolling(orderId)");
-  const pollEnd = normalizedSource.indexOf("\\nasync function lookupOrderById", pollStart);
+  const pollEnd = normalizedSource.indexOf("\nasync function lookupOrderById", pollStart);
   const poller = normalizedSource.slice(pollStart, pollEnd);
   assert.ok(poller.includes("actualSentMec: result.actualSentMec"));
   assert.ok(poller.includes("actualSentMecVerified: true"));
