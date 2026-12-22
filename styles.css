@@ -3165,8 +3165,7 @@ body[data-app-view="swap"] .community-disclaimer{display:none!important;}
 /* Focused workspaces: community notice belongs only on Explore. */
 body[data-app-view]:not([data-app-view="explore"]) .community-disclaimer{display:none!important;}
 /* PPOB workspace contains only the four digital utility products. */
-body[data-app-view="services"] #cardStablecoin,
-body[data-app-view="services"] #cardComingSoon{display:none!important;}
+body[data-app-view="services"] #cardStablecoin{display:none!important;}
 body[data-app-view="services"] #serviceMenuSection .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
 
 
