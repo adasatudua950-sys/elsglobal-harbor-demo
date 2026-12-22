@@ -4028,3 +4028,21 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     display: none;
   }
 }
+
+
+/* Mobile ecosystem visual: keep both orbit rings fully inside the card. */
+@media (max-width: 640px) {
+  .home-visual-card {
+    min-height: clamp(290px, 80vw, 330px);
+    box-sizing: border-box;
+  }
+  .home-visual-orbit {
+    width: clamp(205px, 62vw, 235px);
+    height: clamp(205px, 62vw, 235px);
+    top: 50%;
+  }
+  .home-orbit-two {
+    width: clamp(245px, 72vw, 270px);
+    height: clamp(245px, 72vw, 270px);
+  }
+}
