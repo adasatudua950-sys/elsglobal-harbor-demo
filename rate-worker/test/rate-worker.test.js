@@ -142,7 +142,7 @@ test("PPOB BI buy rate is fetched, stored separately, and returned with BUY side
   const db = fakePpobDb();
   const now = Date.parse("2026-12-23T10:00:00.000Z");
   const result = await getPpobBuyRate(db, now, async url => {
-    assert.match(String(url), /getSubKursLokal3\\?mts=USD&startdate=2026-12-16&enddate=2026-12-23/);
+    assert.match(String(url), /getSubKursLokal3\?mts=USD&startdate=2026-12-16&enddate=2026-12-23/);
     return new Response(BI_TRANSACTION_XML, { status: 200 });
   });
   assert.equal(result.rate, 18333.87);
