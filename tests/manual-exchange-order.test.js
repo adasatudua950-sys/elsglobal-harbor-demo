@@ -59,3 +59,10 @@ test("Mainnet incoming metadata stays on the Mainnet network", () => {
   assert.ok(incomingHelper.includes('flowMode: isMainnet ? "mainnet_flow" : "testnet_flow"'));
   assert.ok(incomingHelper.includes("isFaucet: !isMainnet && Boolean(txInfo.isFaucet)"));
 });
+
+test("Sell MEC orders identify the incoming hash as Mainnet", () => {
+  assert.ok(handler.includes('network: isBuy ? paymentNetwork : "MAINNET"'));
+  assert.ok(handler.includes('if (!isBuy) markTxHashAsUsed(txHash, "mainnet")'));
+  assert.ok(handler.includes("isMainnetContext: !isBuy"));
+  assert.ok(handler.includes('explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : ""'));
+});
