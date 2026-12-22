@@ -29,7 +29,7 @@
         const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
-        const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+        const PPOB_USD_IDR_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/ppob-usd-idr";
 
         const daftarKategoriEwallet = [
             { "nama": "E-WALLET BEBAS JUMLAH", "id_kategori": "623267", "img": "https://i.ibb.co.com/ZRChbXyx/Rp-33-000.jpg", "desc": "Topup saldo e-wallet bebas nominal, proses instan otomatis masuk ke akun Anda detik ini juga!" },
@@ -624,13 +624,13 @@
             };
         }
 
-        // Gunakan sumber kurs pusat yang sama dengan halaman utama ElsGlobal.
+        // Gunakan Kurs Transaksi BI sisi Beli khusus untuk perhitungan MEC pada PPOB.
 
         async function sinkronKursUsdIdrPpob() {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 8000);
             try {
-                const res = await fetch(USD_IDR_SHARED_API_URL, {
+                const res = await fetch(PPOB_USD_IDR_API_URL, {
                     cache: "no-store",
                     signal: controller.signal
                 });
@@ -638,12 +638,12 @@
                 const payload = await res.json();
                 const rate = Number(payload?.rate);
                 const updatedAt = Number(payload?.updatedAt);
-                if (payload?.ok !== true || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
+                if (payload?.ok !== true || payload?.side !== "BUY" || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
                     !Number.isFinite(updatedAt) || updatedAt <= 0) {
                     throw new Error("shared_usd_idr_rate_invalid");
                 }
                 // Respons stale dari Worker tetap sah; Worker pusat yang menentukan cache/fallback-nya.
-                kursUsdIdrSaatIni = Math.round(rate);
+                kursUsdIdrSaatIni = rate;
             } catch (error) {
                 // Samakan fallback dengan halaman utama; jangan gunakan cache lama per perangkat.
                 kursUsdIdrSaatIni = FALLBACK_USD_IDR;
