@@ -90,3 +90,46 @@ test("does not reuse a legacy non-JISDOR provider cache", async () => {
     /jisdor_rate_unavailable/
   );
 });
+
+
+test("keeps a valid JISDOR cache for up to 12 hours without calling BI", async () => {
+  const fetchedAt = Date.parse("2026-12-22T05:00:00.000Z");
+  const db = fakeDb({
+    rate_idr: 18440,
+    source: "Bank Indonesia JISDOR",
+    fetched_at_ms: fetchedAt,
+    publication_date: "2026-12-22"
+  });
+  let calls = 0;
+  const now = fetchedAt + 11 * 60 * 60 * 1000;
+  const result = await getRate(db, now, async () => {
+    calls += 1;
+    throw new Error("BI should not be called while cache is valid");
+  });
+
+  assert.equal(result.rate, 18440);
+  assert.equal(result.stale, false);
+  assert.equal(calls, 0);
+  assert.equal(db.state.writes, 0);
+});
+
+test("scheduled refresh bypasses the 12-hour cache after BI publication", async () => {
+  const fetchedAt = Date.parse("2026-12-22T05:00:00.000Z");
+  const db = fakeDb({
+    rate_idr: 18426,
+    source: "Bank Indonesia JISDOR",
+    fetched_at_ms: fetchedAt,
+    publication_date: "2026-12-21"
+  });
+  let calls = 0;
+  const now = Date.parse("2026-12-22T08:20:00.000Z");
+  const result = await getRate(db, now, async () => {
+    calls += 1;
+    return new Response(xml, { status: 200 });
+  }, true);
+
+  assert.equal(result.rate, 18440);
+  assert.equal(result.publicationDate, "2026-12-22");
+  assert.equal(calls, 1);
+  assert.equal(db.state.writes, 1);
+});
