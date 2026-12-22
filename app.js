@@ -3507,11 +3507,8 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
   let statusText;
   let sourceText;
 
-  if (source === "BI_STALE") {
-    statusText = isEnglish ? "Last available rate" : "Kurs terakhir yang tersedia";
-    sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
-  } else if (source === "BI_CURRENT") {
-    statusText = isEnglish ? "Current applicable rate" : "Kurs berlaku saat ini";
+  if (source === "BI_STALE" || source === "BI_CURRENT") {
+    statusText = isEnglish ? "Currently applicable rate" : "Kurs berlaku saat ini";
     sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
   } else {
     statusText = isEnglish ? "Temporary common fallback" : "Kurs cadangan sementara";
