@@ -14,6 +14,7 @@ function readBinanceP2pMedian(payload) {
     ? payload.data
     : Array.isArray(payload?.data?.list) ? payload.data.list
     : Array.isArray(payload?.data?.data) ? payload.data.data
+    : Array.isArray(payload?.data?.items) ? payload.data.items
     : [];
   const prices = ads
     .map(item => validRate(item?.adv?.price ?? item?.price))
