@@ -53,6 +53,7 @@
           <div class="quote-row"><span>Harga dasar 1 MEC</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
           <div class="quote-row"><span>Harga jual 1 MEC (termasuk margin 4%)</span><strong id="mecPriceIdr">Memuat...</strong></div>
           <div class="quote-row"><span>Harga dasar MEC (USD)</span><strong id="mecPriceUsd">Memuat...</strong></div>
+          <div class="quote-row"><span>Harga jual 1 MEC (USD)</span><strong id="mecSalePriceUsd">Memuat...</strong></div>
           <div class="quote-row"><span>Kurs USD–IDR JISDOR</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Estimasi MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
@@ -101,6 +102,7 @@
       const amount = Math.max(0, Number(document.getElementById("idrAmount").value) || 0);
       document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
       document.getElementById("mecPriceUsd").textContent = "USD " + mecUsd.toFixed(2);
+      document.getElementById("mecSalePriceUsd").textContent = "USD " + mecSaleUsd.toFixed(4);
       document.getElementById("mecPriceIdr").textContent = formatIdr(mecSaleIdr);
       document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
       document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
