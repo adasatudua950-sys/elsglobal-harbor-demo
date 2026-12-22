@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <title>Beli MEC dengan Rupiah - ElsGlobal</title>
+  <link href="https://fastly.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#070b14;--panel:#11192b;--panel2:#151f34;--text:#f8fafc;--muted:#94a3b8;--line:rgba(56,189,248,.22);--accent:#38bdf8;--green:#6ee7b7;--amber:#fbbf24}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#132347 0%,#091122 48%,#060a13 100%);color:var(--text);font-family:Poppins,sans-serif}
+    .topbar{position:sticky;top:0;z-index:5;background:rgba(7,11,20,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.15);padding:13px 20px;display:flex;align-items:center;justify-content:space-between}
+    .topbar a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600}.brand{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em}
+    .wrap{width:min(960px,calc(100% - 28px));margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}
+    h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin:0 0 8px}.hero p{color:var(--muted);max-width:650px;margin:auto;font-size:13px;line-height:1.8}
+    .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:18px}.panel{background:rgba(17,25,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+    .panel h2{font-size:16px;font-weight:700;margin:0 0 18px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:8px}
+    input,select{width:100%;border:1px solid rgba(148,163,184,.25);border-radius:11px;background:#080f1e;color:var(--text);padding:12px 13px;font:500 14px Poppins,sans-serif;outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.1)}.hint{font-size:11px;color:var(--muted);line-height:1.65;margin-top:7px}
+    .quote{background:rgba(8,15,30,.78);border:1px solid rgba(56,189,248,.18);border-radius:14px;padding:15px;margin-top:4px}.quote-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;font-size:12px;color:#cbd5e1;border-bottom:1px solid rgba(148,163,184,.1)}.quote-row:last-child{border:0}.quote-row strong{color:var(--text);text-align:right}.quote-row.total strong{color:var(--green);font-size:18px}
+    .rate-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}.dot.live{background:var(--green)}
+    .method{display:flex;gap:10px;align-items:flex-start;background:#0a1222;border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:13px;margin-bottom:10px}.method input{width:auto;margin-top:4px;accent-color:var(--accent)}.method strong{display:block;font-size:13px}.method small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .notice{border:1px solid rgba(251,191,36,.28);background:rgba(120,80,10,.13);border-radius:12px;padding:13px;color:#fde68a;font-size:11px;line-height:1.7;margin-top:15px}
+    .disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
+    .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./index.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
+    <span class="brand">ELSGLOBAL × META EARTH</span>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-icon"><i class="fa-solid fa-coins"></i></div>
+      <h1>Beli MEC dengan Rupiah</h1>
+      <p>Halaman khusus pembelian MEC menggunakan Rupiah. Acuan konversi menggunakan harga MEC harian ElsGlobal dan kurs USD–IDR JISDOR Bank Indonesia.</p>
+    </section>
+    <div class="layout">
+      <section class="panel">
+        <h2><i class="fa-solid fa-calculator" style="color:var(--accent)"></i> Hitung Estimasi Pembelian</h2>
+        <div class="field">
+          <label for="idrAmount">Nominal pembayaran (Rupiah)</label>
+          <input id="idrAmount" type="number" min="10000" step="1000" value="100000" inputmode="numeric">
+          <div class="hint">Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
+        </div>
+        <div class="quote" aria-live="polite">
+          <div class="quote-row"><span>Harga acuan 1 MEC</span><strong id="mecPriceIdr">Memuat...</strong></div>
+          <div class="quote-row"><span>Harga MEC (USD)</span><strong id="mecPriceUsd">Memuat...</strong></div>
+          <div class="quote-row"><span>Kurs USD–IDR JISDOR</span><strong id="usdIdr">Memuat...</strong></div>
+          <div class="quote-row total"><span>Estimasi MEC diterima</span><strong id="mecEstimate">-</strong></div>
+        </div>
+        <div class="rate-status"><span id="rateDot" class="dot"></span><span id="rateStatus">Mengambil kurs acuan...</span></div>
+        <div class="hint">Perhitungan estimasi menggunakan nominal Rupiah ÷ harga acuan MEC dalam Rupiah. Nilai akhir dapat mengikuti konfirmasi pesanan.</div>
+      </section>
+      <section class="panel">
+        <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--accent)"></i> Metode Pembayaran</h2>
+        <label class="method"><input type="radio" name="paymentMethod" value="bank" checked><span><strong>Transfer Bank</strong><small>Pembayaran melalui rekening bank.</small></span></label>
+        <label class="method"><input type="radio" name="paymentMethod" value="ewallet"><span><strong>E-Wallet</strong><small>Pembayaran melalui dompet digital.</small></span></label>
+        <div class="field">
+          <label for="recipientAddress">Alamat wallet ME Network penerima MEC</label>
+          <input id="recipientAddress" type="text" placeholder="Alamat publik ME Network (me1...)">
+          <div class="hint">Masukkan alamat publik ME Network milik Anda. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
+        </div>
+        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Tahap persiapan</strong><br>Halaman ini masih berupa rancangan awal. Tujuan transfer bank/e-wallet, pembuatan pesanan, verifikasi pembayaran, dan pengiriman MEC belum diaktifkan. Jangan melakukan pembayaran melalui halaman ini.</div>
+        <button class="disabled-btn" type="button" disabled>Fitur pembelian belum diaktifkan</button>
+      </section>
+    </div>
+    <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
+  </main>
+  <script>
+    const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+    const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
+    const MEC_BASE_USD = 9.98;
+    const MEC_DAILY_STEP_USD = 0.01;
+    const FALLBACK_USD_IDR = 18292;
+    let usdIdrRate = null;
+    let rateIsLive = false;
+
+    function getMecUsdPrice() {
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const dayDiff = Math.max(0, Math.floor((todayUtc - BASE_UTC_MIDNIGHT) / 86400000));
+      return Number((MEC_BASE_USD + dayDiff * MEC_DAILY_STEP_USD).toFixed(4));
+    }
+    function formatIdr(value) {
+      return "Rp" + Math.round(value).toLocaleString("id-ID");
+    }
+    function renderQuote() {
+      const mecUsd = getMecUsdPrice();
+      const mecIdr = mecUsd * (usdIdrRate || FALLBACK_USD_IDR);
+      const amount = Math.max(0, Number(document.getElementById("idrAmount").value) || 0);
+      document.getElementById("mecPriceUsd").textContent = "USD " + mecUsd.toFixed(2);
+      document.getElementById("mecPriceIdr").textContent = formatIdr(mecIdr);
+      document.getElementById("usdIdr").textContent = (usdIdrRate || FALLBACK_USD_IDR).toLocaleString("id-ID");
+      document.getElementById("mecEstimate").textContent = amount > 0 ? (amount / mecIdr).toFixed(4) + " MEC" : "-";
+    }
+    async function loadUsdIdr() {
+      const status = document.getElementById("rateStatus");
+      const dot = document.getElementById("rateDot");
+      try {
+        const response = await fetch(USD_IDR_SHARED_API_URL, {cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        const rate = Number(data?.rate);
+        const updatedAt = Number(data?.updatedAt);
+        if (!data?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 || !Number.isFinite(updatedAt) || updatedAt <= 0) {
+          throw new Error("JISDOR response invalid");
+        }
+        usdIdrRate = rate;
+        rateIsLive = !data.stale;
+        status.textContent = data.stale ? "Kurs JISDOR terakhir tersedia (data tertunda)." : "Kurs JISDOR berhasil diperbarui.";
+        dot.classList.toggle("live", rateIsLive);
+      } catch (error) {
+        usdIdrRate = FALLBACK_USD_IDR;
+        rateIsLive = false;
+        status.textContent = "Kurs JISDOR tidak dapat dimuat. Menampilkan nilai cadangan yang sama dengan acuan sistem.";
+        dot.classList.remove("live");
+      }
+      renderQuote();
+    }
+    document.getElementById("idrAmount").addEventListener("input", renderQuote);
+    renderQuote();
+    loadUsdIdr();
+  </script>
+</body>
+</html>
