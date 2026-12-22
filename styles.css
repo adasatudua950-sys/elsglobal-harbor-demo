@@ -3934,16 +3934,17 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
   body[data-app-view="services"] .mobile-price-usd { display: none; }
 }
 
-/* Final desktop override: both currencies stay visible in their own cards. */
+/* Final desktop override: both currencies stay visible and align to the surrounding content cards. */
 @media (min-width: 641px) {
   body[data-app-view="swap"] .mobile-market-price,
   body[data-app-view="services"] .mobile-market-price {
     display: grid;
+    width: 100%;
+    max-width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: stretch;
-    max-width: 1060px;
-    margin: 18px auto 22px;
+    margin: 18px 0 22px;
     padding: 18px 22px;
   }
   body[data-app-view="swap"] .mobile-market-price-heading,
