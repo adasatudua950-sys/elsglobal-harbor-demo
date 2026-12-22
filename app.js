@@ -49,7 +49,7 @@ const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
-const CACHE_KEY = "elsglobal_usd_idr_cache_v4";
+const CACHE_KEY = "elsglobal_usd_idr_cache_v5";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
@@ -3319,7 +3319,8 @@ function updateSummary() {
     if (el) el.value = val;
   };
 
-  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${source}`);
+  const rateSourceDisplay = ["BI_CURRENT", "BI_STALE"].includes(usdIdrSourceLabel) ? "Kurs Pusat Bank Indonesia" : (currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${rateSourceDisplay}`);
   safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
@@ -3327,7 +3328,7 @@ function updateSummary() {
   safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
-  const rateDisplayText = `${formatIdr(usdIdr)} · Auto Multi-API`;
+  const rateDisplayText = `${formatIdr(usdIdr)} · ${rateSourceDisplay}`;
   if (desktopRateEl) desktopRateEl.textContent = rateDisplayText;
   if (mobileRateEl) mobileRateEl.textContent = rateDisplayText;
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
