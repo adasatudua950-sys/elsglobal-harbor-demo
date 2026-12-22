@@ -20,3 +20,21 @@ test("manual exchange declares the payment hash before deriving sender details",
     "txHash must be initialized before senderAddress reads it"
   );
 });
+
+test("homepage incoming baseline seeds Mainnet only", () => {
+  const seedStart = normalizedSource.indexOf("async function seedExistingIncomingHashes()");
+  const seedEnd = normalizedSource.indexOf("\n}\n", seedStart);
+  assert.notEqual(seedStart, -1, "incoming baseline function must exist");
+  assert.notEqual(seedEnd, -1, "incoming baseline function must be closed");
+  const seedHandler = normalizedSource.slice(seedStart, seedEnd);
+
+  assert.ok(seedHandler.includes("fetchRecentTransfersUnified(true, 20)"));
+  assert.ok(!seedHandler.includes("fetchRecentTransfersUnified(false, 20)"));
+  assert.ok(seedHandler.includes("isBaselineSeededByNet.mainnet = true"));
+  assert.ok(seedHandler.includes("isMainnetBaselineSeeded = true"));
+  assert.ok(!seedHandler.includes("isBaselineSeededByNet.testnet = true"));
+  assert.ok(
+    normalizedSource.includes("\nseedExistingIncomingHashes();\n"),
+    "homepage startup must initialize the Mainnet watcher baseline"
+  );
+});
