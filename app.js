@@ -3724,10 +3724,19 @@ async function fetchOrderStatusFromSheets(orderId) {
       row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || ""
     ).trim();
 
+    const actualSentRaw = row.actualSentMec !== undefined && row.actualSentMec !== null
+      ? String(row.actualSentMec).trim()
+      : "";
+    const actualSentMatch = actualSentRaw.match(/^\\d+(?:\\.\\d+)?$/);
+    const actualSentMec = actualSentMatch && Number(actualSentRaw) > 0
+      ? Number(Number(actualSentRaw).toFixed(8)).toString()
+      : "";
+
     return {
       found: Boolean(statusVal || tokenVal || row.orderId),
       status: statusVal,
-      token: tokenVal
+      token: tokenVal,
+      actualSentMec
     };
   } catch (e) {
     return null;
@@ -3750,9 +3759,13 @@ function startOrderStatusPolling(orderId) {
 
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+      const actualSentPatch = result.actualSentMec
+        ? { actualSentMec: result.actualSentMec, actualSentMecVerified: true }
+        : {};
       const updatedItem = updateOrderInHistory(orderId, {
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
+        ...actualSentPatch,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
@@ -3762,6 +3775,7 @@ function startOrderStatusPolling(orderId) {
           ...(updatedItem || {}),
           orderStatus: isDone ? "SELESAI" : (result.status || currentOrderContext.orderStatus),
           voucherToken: cleanToken || currentOrderContext.voucherToken,
+          ...(result.actualSentMec ? { actualSentMec: result.actualSentMec, actualSentMecVerified: true } : {}),
           syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
         };
         showReceipt(currentOrderContext);
@@ -3933,9 +3947,13 @@ function showReceipt(data) {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const isManualSellMec = data.flowMode === "manual_exchange" &&
+    String(data.swapDirection || "").toUpperCase() === "SELL_MEC";
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
-    : "";
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Benar-Benar Diterima (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+    : (isManualSellMec
+      ? `<div style="color:#fcd34d;"><strong>${currentLang === "en" ? "Actual MEC Received:" : "MEC Aktual Diterima:"}</strong> ${currentLang === "en" ? "Waiting for on-chain verification; the amount will appear here after confirmation." : "Menunggu verifikasi on-chain; jumlah aktual akan tampil di sini setelah terkonfirmasi."}</div>`
+      : "");
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
@@ -4276,6 +4294,10 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: isBuy ? paymentNetwork : "MAINNET",
       flowMode: "manual_exchange",
+      swapDirection: directionLabel,
+      swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
+      actualSentMec: "",
+      actualSentMecVerified: false,
       isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
