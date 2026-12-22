@@ -3866,7 +3866,7 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptTarget")} ${item.customerId}`,
     `${t("receiptProduct")} ${item.productName}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
-    `${t("receiptRefTx")} ${item.txHash || "-"}`,
+    `${t("receiptRefTx")} ${item.txHash || item.paymentReference || item.binanceTransactionId || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : (item.orderStatus || t("statusPending"))}`
   ];
   if (item.voucherToken) {
@@ -3961,7 +3961,7 @@ function showReceipt(data) {
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
-    <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
+    <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || data.paymentReference || data.binanceTransactionId || "-")}</div>
     ${tokenBlockHtml}
     <div class="receipt-actions-row">
       <button type="button" id="btnCopySummary" class="btn-copy" onclick="copyReceiptSummary('${escapeHtml(data.orderId)}')">${escapeHtml(t("copySummaryBtn"))}</button>
