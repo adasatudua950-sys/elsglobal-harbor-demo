@@ -70,3 +70,23 @@ test("Sell MEC orders identify the incoming hash as Mainnet", () => {
   assert.ok(handler.includes("isMainnetContext: !isBuy"));
   assert.ok(handler.includes('explorerUrl: !isBuy ? getMainnetExplorerTxUrl(txHash) : ""'));
 });
+
+test("Binance UID Buy stores a payment reference, not an on-chain Tx Hash", () => {
+  assert.ok(handler.includes("const isBinanceUidBuy = isBuy && selectedBuyPaymentRoute === \"BINANCE_UID\""));
+  assert.ok(handler.includes("const txHash = isBinanceUidBuy ? \"\" : extractHex64Hash(getResolvedTxHash())"));
+  assert.ok(handler.includes('paymentMethod: isBinanceUidBuy ? "BINANCE_UID_INTERNAL_TRANSFER" : methodLabel'));
+  assert.ok(handler.includes('paymentMode: isBinanceUidBuy ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : ""'));
+  assert.ok(handler.includes('paymentReferenceType: isBinanceUidBuy ? "BINANCE_TRANSACTION_ID" : ""'));
+  assert.ok(handler.includes("binanceTransactionId: isBinanceUidBuy ? paymentReference : \"\""));
+  assert.ok(handler.includes("paymentReference: isBinanceUidBuy ? paymentReference : \"\""));
+
+  const receiptStart = normalizedSource.indexOf("function showReceipt(data)");
+  const receiptEnd = normalizedSource.indexOf("\n}\n", receiptStart);
+  const receipt = normalizedSource.slice(receiptStart, receiptEnd);
+  assert.ok(receipt.includes("data.txHash || data.paymentReference || data.binanceTransactionId"));
+
+  const summaryStart = normalizedSource.indexOf("async function copyReceiptSummary(orderId)");
+  const summaryEnd = normalizedSource.indexOf("\n}\n", summaryStart);
+  const summary = normalizedSource.slice(summaryStart, summaryEnd);
+  assert.ok(summary.includes("item.txHash || item.paymentReference || item.binanceTransactionId"));
+});
