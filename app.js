@@ -4861,7 +4861,7 @@ renderOrderHistory();
 fetchLiveUsdToIdr(true);
 enforceActiveSwapNetwork();
 syncConnectedBep20AddressToDestInput();
-seedExistingIncomingHashes();
+// Baseline transaksi tidak dipindai otomatis saat homepage dibuka.
 startIncomingMecWatcher();
 hideElsSplashScreen();
 
