@@ -3985,3 +3985,46 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     letter-spacing: .1em;
   }
 }
+
+
+/* Subtle orbiting light accents for the ElsGlobal ecosystem visual. */
+.home-visual-orbit {
+  transform-origin: center;
+}
+.home-visual-orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7ee8ff;
+  box-shadow: 0 0 7px 2px rgba(29, 211, 248, .78), 0 0 18px 5px rgba(29, 211, 248, .38);
+  pointer-events: none;
+}
+.home-orbit-two::after {
+  width: 6px;
+  height: 6px;
+  top: -3px;
+  background: #a5b4fc;
+  box-shadow: 0 0 7px 2px rgba(129, 140, 248, .78), 0 0 16px 4px rgba(108, 124, 255, .34);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-visual-orbit {
+    animation: homeOrbitLight 13s linear infinite;
+  }
+  .home-orbit-two {
+    animation-duration: 19s;
+    animation-direction: reverse;
+  }
+  @keyframes homeOrbitLight {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-visual-orbit::after {
+    display: none;
+  }
+}
