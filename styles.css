@@ -4030,19 +4030,11 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 }
 
 
-/* Mobile ecosystem visual: keep both orbit rings fully inside the card. */
+/* Mobile only: make the ecosystem card square so the existing outer orbit fits. */
 @media (max-width: 640px) {
   .home-visual-card {
-    min-height: clamp(290px, 80vw, 330px);
+    aspect-ratio: 1 / 1;
+    min-height: 0;
     box-sizing: border-box;
-  }
-  .home-visual-orbit {
-    width: clamp(205px, 62vw, 235px);
-    height: clamp(205px, 62vw, 235px);
-    top: 50%;
-  }
-  .home-orbit-two {
-    width: clamp(245px, 72vw, 270px);
-    height: clamp(245px, 72vw, 270px);
   }
 }
