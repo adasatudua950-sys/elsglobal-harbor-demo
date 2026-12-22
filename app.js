@@ -96,7 +96,7 @@ const I18N = {
     titlePln: "Token Listrik",
     subPln: "Tukar MEC menjadi token listrik",
     badgeEwallet: "Jual MEC",
-    titleEwallet: "Jual MEC Rupiah",
+    titleEwallet: "Jual MEC (Rupiah)",
     subEwallet: "Jual MEC dan terima Rupiah melalui e-wallet",
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BELI / JUAL MEC",
@@ -4679,7 +4679,7 @@ function applyLanguageUi() {
   setTxt("titlePulsa", compactServiceTitles ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : t("titlePulsa"));
   setTxt("titleData", compactServiceTitles ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : t("titleData"));
   setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token Listrik") : t("titlePln"));
-  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC Rupiah") : t("titleEwallet"));
+  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC (Rupiah)") : t("titleEwallet"));
 
   setTxt("subPulsa", t("subPulsa"));
   setTxt("badgeData", t("badgeData"));
@@ -4835,7 +4835,7 @@ function setLanguage(lang) {
 window.addEventListener("resize", () => {
   const compact = window.matchMedia("(max-width: 640px)").matches;
   const titles = {
-    titleEwallet: compact ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC Rupiah") : (currentLang === "en" ? "Sell MEC for IDR" : "Jual MEC Rupiah"),
+    titleEwallet: compact ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC (Rupiah)") : (currentLang === "en" ? "Sell MEC for IDR" : "Jual MEC (Rupiah)"),
     titlePulsa: compact ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : (currentLang === "en" ? "Regular Mobile Credit" : "Pulsa Reguler"),
     titleData: compact ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : (currentLang === "en" ? "Data Packages" : "Paket Data"),
     titlePln: compact ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : (currentLang === "en" ? "Electricity Token" : "Token Listrik")
