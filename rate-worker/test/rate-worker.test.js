@@ -55,7 +55,7 @@ test("refreshes from Indodax USDTIDR best bid and persists bid rather than ask",
   assert.equal(requestedInit.headers.accept, "application/json");
   assert.equal(requestedInit.headers.origin, "https://elsglobal.my.id");
   assert.equal(requestedInit.headers.referer, "https://elsglobal.my.id/");
-  assert.match(requestedInit.headers["user-agent"], /^ElsGlobalRateWorker\\/1\\.0/);
+  assert.ok(requestedInit.headers["user-agent"].startsWith("ElsGlobalRateWorker/1.0"));
   assert.equal(result.rate, 18463);
   assert.equal(result.source, "Indodax");
   assert.equal(result.updatedAt, 1400000);
