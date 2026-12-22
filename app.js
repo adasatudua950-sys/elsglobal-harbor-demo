@@ -3727,7 +3727,7 @@ async function fetchOrderStatusFromSheets(orderId) {
     const actualSentRaw = row.actualSentMec !== undefined && row.actualSentMec !== null
       ? String(row.actualSentMec).trim()
       : "";
-    const actualSentMatch = actualSentRaw.match(/^\\d+(?:\\.\\d+)?$/);
+    const actualSentMatch = actualSentRaw.match(/^\d+(?:\.\d+)?$/);
     const actualSentMec = actualSentMatch && Number(actualSentRaw) > 0
       ? Number(Number(actualSentRaw).toFixed(8)).toString()
       : "";
