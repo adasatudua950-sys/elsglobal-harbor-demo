@@ -4,7 +4,7 @@ import { scanBscBuyPayments } from "../src/bsc-buy-block-scanner.js";
 
 const TOKEN = "0x55d398326f99059ff775485246999027b3197955";
 const SENDER = "0x1111111111111111111111111111111111111111";
-const TREASURY = "0x29a6463b7b5c2865568714efa0ab394cce49c3f4";
+const TREASURY = "0xa5fc9ea5cc40d5c1f728a622a61166701b143aae";
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const TX = "0x" + "a".repeat(64);
 const topic = (address) => "0x" + address.slice(2).toLowerCase().padStart(64, "0");
