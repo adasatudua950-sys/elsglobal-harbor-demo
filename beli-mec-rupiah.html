@@ -25,6 +25,7 @@
     .rate-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}.dot.live{background:var(--green)}
     .method{display:flex;gap:10px;align-items:flex-start;background:#0a1222;border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:13px;margin-bottom:10px}.method input{width:auto;margin-top:4px;accent-color:var(--accent)}.method strong{display:block;font-size:13px}.method small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
     .notice{border:1px solid rgba(251,191,36,.28);background:rgba(120,80,10,.13);border-radius:12px;padding:13px;color:#fde68a;font-size:11px;line-height:1.7;margin-top:15px}
+    .payment-destinations{background:#0a1222;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:14px;margin:14px 0}.payment-destinations h3{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--accent)}.payment-group{margin-top:10px}.payment-group strong{display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px}.payment-account{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12px}.payment-account:last-child{border:0}.payment-account span{color:var(--muted)}.payment-account b{color:var(--text);text-align:right;overflow-wrap:anywhere}
     .disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
     @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}
@@ -61,6 +62,20 @@
         <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--accent)"></i> Metode Pembayaran</h2>
         <label class="method"><input type="radio" name="paymentMethod" value="bank" checked><span><strong>Transfer Bank</strong><small>Pembayaran melalui rekening bank.</small></span></label>
         <label class="method"><input type="radio" name="paymentMethod" value="ewallet"><span><strong>E-Wallet</strong><small>Pembayaran melalui dompet digital.</small></span></label>
+        <div class="payment-destinations">
+          <h3><i class="fa-solid fa-wallet"></i> Tujuan Pembayaran ElsGlobal</h3>
+          <div class="payment-group">
+            <strong>Transfer Bank</strong>
+            <div class="payment-account"><span>BRI · FIONNY</span><b>513501018394530</b></div>
+            <div class="payment-account"><span>BNI · FIONNY</span><b>1883323676</b></div>
+          </div>
+          <div class="payment-group">
+            <strong>E-Wallet</strong>
+            <div class="payment-account"><span>DANA · FIONNY</span><b>082195041346</b></div>
+            <div class="payment-account"><span>GoPay · FIONNY</span><b>085298832585</b></div>
+          </div>
+          <div class="hint">Gunakan rekening atau e-wallet sesuai metode pembayaran yang dipilih. Pastikan nama penerima FIONNY sebelum melakukan transfer.</div>
+        </div>
         <div class="field">
           <label for="payerName">Nama pengirim sesuai rekening atau e-wallet</label>
           <input id="payerName" type="text" autocomplete="name" placeholder="Nama pemilik rekening/e-wallet">
