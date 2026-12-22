@@ -95,9 +95,9 @@ const I18N = {
     badgePln: "PLN",
     titlePln: "Token Listrik",
     subPln: "Tukar MEC menjadi token listrik",
-    badgeEwallet: "E-Wallet",
-    titleEwallet: "Dompet Digital",
-    subEwallet: "Tukar MEC menjadi saldo e-wallet",
+    badgeEwallet: "Jual MEC",
+    titleEwallet: "Jual MEC Rupiah",
+    subEwallet: "Jual MEC dan terima Rupiah melalui e-wallet",
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BELI / JUAL MEC",
     subStablecoin: "Beli MEC dengan USDT • Jual MEC untuk USDT / USDC",
@@ -363,9 +363,9 @@ const I18N = {
     badgePln: "PLN",
     titlePln: "Electricity Token",
     subPln: "Redeem MEC for PLN power token",
-    badgeEwallet: "E-Wallet",
-    titleEwallet: "Digital Wallet",
-    subEwallet: "Redeem MEC for e-wallet balance",
+    badgeEwallet: "Sell MEC",
+    titleEwallet: "Sell MEC for IDR",
+    subEwallet: "Sell MEC and receive Indonesian Rupiah via e-wallet",
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BUY / SELL MEC",
     subStablecoin: "Buy MEC with USDT • Sell MEC for USDT / USDC",
@@ -4679,7 +4679,7 @@ function applyLanguageUi() {
   setTxt("titlePulsa", compactServiceTitles ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : t("titlePulsa"));
   setTxt("titleData", compactServiceTitles ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : t("titleData"));
   setTxt("titlePln", compactServiceTitles ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token Listrik") : t("titlePln"));
-  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : t("titleEwallet"));
+  setTxt("titleEwallet", compactServiceTitles ? (currentLang === "en" ? "SELL MEC (IDR)" : "Jual MEC Rupiah") : t("titleEwallet"));
 
   setTxt("subPulsa", t("subPulsa"));
   setTxt("badgeData", t("badgeData"));
@@ -4835,7 +4835,7 @@ function setLanguage(lang) {
 window.addEventListener("resize", () => {
   const compact = window.matchMedia("(max-width: 640px)").matches;
   const titles = {
-    titleEwallet: compact ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : (currentLang === "en" ? "Digital Wallet" : "Dompet Digital"),
+    titleEwallet: compact ? (currentLang === "en" ? "SWAP BALANCE" : "Tukar Saldo") : (currentLang === "en" ? "Sell MEC for IDR" : "Jual MEC Rupiah"),
     titlePulsa: compact ? (currentLang === "en" ? "SWAP MOBILE CREDIT" : "Tukar Pulsa") : (currentLang === "en" ? "Regular Mobile Credit" : "Pulsa Reguler"),
     titleData: compact ? (currentLang === "en" ? "SWAP DATA" : "Tukar Data") : (currentLang === "en" ? "Data Packages" : "Paket Data"),
     titlePln: compact ? (currentLang === "en" ? "SWAP ELECTRICITY TOKEN" : "Tukar Token") : (currentLang === "en" ? "Electricity Token" : "Token Listrik")
