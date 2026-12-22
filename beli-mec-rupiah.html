@@ -17,7 +17,7 @@
     .topbar a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600}.brand{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em}
     .wrap{width:min(960px,calc(100% - 28px));margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}
     h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin:0 0 8px}.hero p{color:var(--muted);max-width:650px;margin:auto;font-size:13px;line-height:1.8}
-    .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:18px}.panel{background:rgba(17,25,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.estimate-panel{grid-column:1/-1}.payment-destinations{margin:0}.payment-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px}.payment-group{margin-top:0}.payment-account{align-items:center;gap:8px}.account-value{display:flex;align-items:center;gap:8px}.account-value b{color:var(--green);font-size:12px}.copy-btn{flex:0 0 auto;border:1px solid rgba(56,189,248,.35);border-radius:8px;background:rgba(56,189,248,.1);color:#67e8f9;padding:5px 8px;font:600 10px Poppins,sans-serif;cursor:pointer}.copy-btn:hover{background:rgba(56,189,248,.2);border-color:var(--accent)}.copy-status{min-height:16px;margin-top:8px;color:var(--green);font-size:10px}.form-panel h2{margin-bottom:16px}.panel{background:rgba(17,25,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
     .panel h2{font-size:16px;font-weight:700;margin:0 0 18px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:8px}
     input,select{width:100%;border:1px solid rgba(148,163,184,.25);border-radius:11px;background:#080f1e;color:var(--text);padding:12px 13px;font:500 14px Poppins,sans-serif;outline:none}
     input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.1)}.hint{font-size:11px;color:var(--muted);line-height:1.65;margin-top:7px}
@@ -28,7 +28,7 @@
     .payment-destinations{background:#0a1222;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:14px;margin:14px 0}.payment-destinations h3{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--accent)}.payment-group{margin-top:10px}.payment-group strong{display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px}.payment-account{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12px}.payment-account:last-child{border:0}.payment-account span{color:var(--muted)}.payment-account b{color:var(--text);text-align:right;overflow-wrap:anywhere}
     .disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
-    @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}
   </style>
 </head>
 <body>
@@ -43,7 +43,7 @@
       <p>Halaman khusus pembelian MEC menggunakan Rupiah. Harga ditampilkan dalam Rupiah agar pelanggan dapat langsung melihat perkiraan nilai pembelian.</p>
     </section>
     <div class="layout">
-      <section class="panel">
+      <section class="panel estimate-panel">
         <h2><i class="fa-solid fa-calculator" style="color:var(--accent)"></i> Hitung Estimasi Pembelian</h2>
         <div class="field">
           <label for="idrAmount">Nominal pembayaran (Rupiah)</label>
@@ -56,26 +56,31 @@
           <div class="quote-row"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Jumlah MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
-        <div class="hint">Jumlah MEC yang diterima ditampilkan sebagai estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, sehingga tidak ada biaya tambahan yang dibebankan kepada pelanggan.</div>
+        <div class="hint">Jumlah MEC yang diterima merupakan estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, tanpa biaya tambahan bagi pelanggan.</div>
       </section>
+
       <section class="panel">
-        <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--accent)"></i> Metode Pembayaran</h2>
-        <label class="method"><input type="radio" name="paymentMethod" value="bank" checked><span><strong>Transfer Bank</strong><small>Pembayaran melalui rekening bank.</small></span></label>
-        <label class="method"><input type="radio" name="paymentMethod" value="ewallet"><span><strong>E-Wallet</strong><small>Pembayaran melalui dompet digital.</small></span></label>
+        <h2><i class="fa-solid fa-wallet" style="color:var(--accent)"></i> Tujuan Pembayaran ElsGlobal</h2>
         <div class="payment-destinations">
-          <h3><i class="fa-solid fa-wallet"></i> Tujuan Pembayaran ElsGlobal</h3>
-          <div class="payment-group">
-            <strong>Transfer Bank</strong>
-            <div class="payment-account"><span>BRI · FIONNY</span><b>513501018394530</b></div>
-            <div class="payment-account"><span>BNI · FIONNY</span><b>1883323676</b></div>
+          <div class="payment-groups">
+            <div class="payment-group">
+              <strong><i class="fa-solid fa-building-columns" style="color:var(--accent)"></i> Transfer Bank</strong>
+              <div class="payment-account"><span>BRI · FIONNY</span><div class="account-value"><b>513501018394530</b><button class="copy-btn" type="button" data-copy="513501018394530" aria-label="Salin nomor rekening BRI"><i class="fa-regular fa-copy"></i> Salin</button></div></div>
+              <div class="payment-account"><span>BNI · FIONNY</span><div class="account-value"><b>1883323676</b><button class="copy-btn" type="button" data-copy="1883323676" aria-label="Salin nomor rekening BNI"><i class="fa-regular fa-copy"></i> Salin</button></div></div>
+            </div>
+            <div class="payment-group">
+              <strong><i class="fa-solid fa-mobile-screen-button" style="color:var(--accent)"></i> E-Wallet</strong>
+              <div class="payment-account"><span>DANA · FIONNY</span><div class="account-value"><b>082195041346</b><button class="copy-btn" type="button" data-copy="082195041346" aria-label="Salin nomor DANA"><i class="fa-regular fa-copy"></i> Salin</button></div></div>
+              <div class="payment-account"><span>GoPay · FIONNY</span><div class="account-value"><b>085298832585</b><button class="copy-btn" type="button" data-copy="085298832585" aria-label="Salin nomor GoPay"><i class="fa-regular fa-copy"></i> Salin</button></div></div>
+            </div>
           </div>
-          <div class="payment-group">
-            <strong>E-Wallet</strong>
-            <div class="payment-account"><span>DANA · FIONNY</span><b>082195041346</b></div>
-            <div class="payment-account"><span>GoPay · FIONNY</span><b>085298832585</b></div>
-          </div>
-          <div class="hint">Gunakan rekening atau e-wallet sesuai metode pembayaran yang dipilih. Pastikan nama penerima FIONNY sebelum melakukan transfer.</div>
+          <div class="hint">Pilih salah satu rekening bank atau e-wallet di atas. Pastikan nama penerima FIONNY sebelum melakukan transfer.</div>
+          <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
         </div>
+      </section>
+
+      <section class="panel form-panel">
+        <h2><i class="fa-solid fa-user-check" style="color:var(--accent)"></i> Data Pembeli</h2>
         <div class="field">
           <label for="payerName">Nama pengirim sesuai rekening atau e-wallet</label>
           <input id="payerName" type="text" autocomplete="name" placeholder="Nama pemilik rekening/e-wallet">
@@ -83,14 +88,14 @@
         <div class="field">
           <label for="payerAccount">Nomor rekening atau nomor HP e-wallet pengirim</label>
           <input id="payerAccount" type="text" inputmode="text" autocomplete="off" placeholder="Nomor rekening atau nomor HP e-wallet">
-          <div class="hint">Data pengirim diperlukan agar admin dapat mencocokkan pembayaran yang masuk dengan pesanan dan memastikan MEC dikirim kepada penerima yang benar.</div>
+          <div class="hint">Data ini membantu admin mencocokkan pembayaran yang masuk dengan pembeli.</div>
         </div>
         <div class="field">
           <label for="recipientAddress">Alamat wallet ME Network penerima MEC</label>
           <input id="recipientAddress" type="text" placeholder="Alamat publik ME Network (me1...)">
           <div class="hint">Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
         </div>
-        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Proses Pembelian</strong><br>Pilih metode pembayaran dan isi data pengirim serta alamat wallet penerima. Setelah pembayaran masuk dan diverifikasi oleh admin ElsGlobal, MEC dikirim ke alamat ME Network yang tercantum pada pesanan.</div>
+        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Proses Pembelian</strong><br>Setelah pembayaran masuk dan diverifikasi oleh admin ElsGlobal, MEC dikirim secara manual ke alamat ME Network yang dicantumkan pembeli.</div>
         <button class="disabled-btn" type="button" disabled>Pemesanan segera tersedia</button>
       </section>
     </div>
@@ -144,6 +149,31 @@
       }
       renderQuote();
     }
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const value = button.getAttribute("data-copy");
+        const status = document.getElementById("copyStatus");
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            const temporary = document.createElement("textarea");
+            temporary.value = value;
+            temporary.setAttribute("readonly", "");
+            temporary.style.position = "absolute";
+            temporary.style.left = "-9999px";
+            document.body.appendChild(temporary);
+            temporary.select();
+            const copied = document.execCommand("copy");
+            temporary.remove();
+            if (!copied) throw new Error("Clipboard unavailable");
+          }
+          status.textContent = "Nomor berhasil disalin: " + value;
+        } catch (error) {
+          status.textContent = "Gagal menyalin. Silakan salin nomor secara manual.";
+        }
+      });
+    });
     document.getElementById("idrAmount").addEventListener("input", renderQuote);
     renderQuote();
     loadUsdIdr();
