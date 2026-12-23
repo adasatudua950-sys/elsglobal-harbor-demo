@@ -3673,6 +3673,15 @@ function translateOrderStatus(status) {
  const labels={MENUNGGU_PEMBAYARAN:"AWAITING_PAYMENT",MENUNGGU_VERIFIKASI:"AWAITING_VERIFICATION",JUMLAH_KURANG:"INSUFFICIENT_AMOUNT",KURANG_BAYAR:"UNDERPAID",PERLU_PENINJAUAN:"REQUIRES_REVIEW",TERVERIFIKASI:"VERIFIED",PAYOUT_DIPROSES:"PAYOUT_PROCESSING",SELESAI:"COMPLETED",PAYOUT_GAGAL:"PAYOUT_FAILED"};
  return labels[raw.toUpperCase()]||raw||t("statusPending");
 }
+function translateHistoryProductName(value) {
+  const raw = String(value || "").trim();
+  if (currentLang !== "en") return raw;
+  const labels = {
+    "Pembelian MEC dengan Rupiah": "MEC Purchase (IDR)",
+    "Pembelian MEC Rupiah": "MEC Purchase (IDR)"
+  };
+  return labels[raw] || raw;
+}
 function translateHistorySyncText(value) {
  const raw=String(value||"").trim(); if(!raw||currentLang!=="en") return raw;
  const labels={"Terverifikasi & Terkirim":"Verified & Sent","Terverifikasi":"Verified","Terkirim ke Antrean Proses":"Sent to Processing Queue","Mode Lokal":"Local Mode","Riwayat Tersimpan":"Saved History","Status diperbarui dari laporan admin":"Status updated from admin report","Status diperoleh dari laporan pesanan ElsGlobal":"Status retrieved from ElsGlobal order report","Pesanan dicatat; menunggu pemeriksaan admin":"Order recorded; awaiting admin review","Menunggu pemeriksaan admin":"Awaiting admin review","Menunggu data admin":"Awaiting admin data","Belum dikirim":"Not sent yet"};
@@ -3701,7 +3710,7 @@ function renderOrderHistory() {
 
     return `
       <div class="history-item" data-history-order="${escapeHtml(item.orderId)}" tabindex="0" role="group" aria-label="${escapeHtml(t("historyViewReceipt"))}: ${escapeHtml(item.orderId)}">
-        <div><strong>${escapeHtml(item.orderId)}</strong> • ${escapeHtml(item.productName)} (${escapeHtml(item.tokenAmount)} ${escapeHtml(item.symbol)})</div>
+        <div><strong>${escapeHtml(item.orderId)}</strong> • ${escapeHtml(translateHistoryProductName(item.productName))} (${escapeHtml(item.tokenAmount)} ${escapeHtml(item.symbol)})</div>
         <div>${escapeHtml(t("receiptTarget"))} ${escapeHtml(item.customerId)} • ${escapeHtml(t("historyStatusLabel"))}: <strong style="color:${badgeColor};">${escapeHtml(badgeText)}</strong> • ${escapeHtml(syncShort)}</div>
         ${tokenLine}
         <div class="history-foot">
@@ -3915,7 +3924,7 @@ async function copyReceiptSummary(orderId) {
     `ElsGlobal × Meta Earth`,
     `${t("receiptOrderId")} ${item.orderId}`,
     `${t("receiptTarget")} ${item.customerId}`,
-    `${t("receiptProduct")} ${item.productName}`,
+    `${t("receiptProduct")} ${translateHistoryProductName(item.productName)}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
     `${t("receiptRefTx")} ${item.txHash || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : translateOrderStatus(item.orderStatus)}`
@@ -4008,7 +4017,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ${senderRowHtml}
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
-    <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
+    <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
