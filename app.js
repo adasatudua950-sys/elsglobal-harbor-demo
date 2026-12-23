@@ -4348,6 +4348,22 @@ async function processPayment() {
 }
 
 // Language switcher implementation
+function updateStablecoinSwapLanguageUi({ setTxt, setHtml }) {
+  setTxt("swapBoxTitle", t("swapBoxTitle"));
+  setTxt("btnCloseSwap", t("btnCloseSwap"));
+  setTxt("lblSelectStablecoin", t("lblSelectStablecoin"));
+  setTxt("lblSwapNetwork", t("lblSwapNetwork"));
+  setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
+  syncCustomWalletNetUi();
+  setTxt("lblSwapMecInput", t("lblSwapMecInput"));
+  setTxt("lblDestAddrPrefix", t("lblDestAddrPrefix"));
+  setTxt("lblDestCoinTag", selectedStablecoinAsset);
+  setTxt("lblDestAddrSuffix", t("lblDestAddrSuffix"));
+  updateStablecoinDestHint();
+  updateManualExchangeUi();
+  setTxt("swapFeeCaption", t("swapFeeCaption"));
+}
+
 function applyLanguageUi() {
   document.documentElement.lang = t("htmlLang");
   document.body.classList.toggle("lang-en", currentLang === "en");
@@ -4421,19 +4437,9 @@ function applyLanguageUi() {
   setTxt("titleComingSoon", t("titleComingSoon"));
   setTxt("subComingSoon", t("subComingSoon"));
   setTxt("readyComingSoon", t("readyComingSoon"));
-  setTxt("swapBoxTitle", t("swapBoxTitle"));
-  setTxt("btnCloseSwap", t("btnCloseSwap"));
-  setTxt("lblSelectStablecoin", t("lblSelectStablecoin"));
-  setTxt("lblSwapNetwork", t("lblSwapNetwork"));
-  setHtml("stablecoinNetNotice", t("swapBep20OnlyNotice"));
-  syncCustomWalletNetUi();
-  setTxt("lblSwapMecInput", t("lblSwapMecInput"));
-  setTxt("lblDestAddrPrefix", t("lblDestAddrPrefix"));
-  setTxt("lblDestCoinTag", selectedStablecoinAsset);
-  setTxt("lblDestAddrSuffix", t("lblDestAddrSuffix"));
-  updateStablecoinDestHint();
-  updateManualExchangeUi();
-  setTxt("swapFeeCaption", t("swapFeeCaption"));
+  if (document.getElementById("stablecoinSwapBox")) {
+    updateStablecoinSwapLanguageUi({ setTxt, setHtml });
+  }
 
   document.querySelectorAll(".go-label").forEach((el) => {
     el.textContent = t("goLabel");
