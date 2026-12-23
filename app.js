@@ -1977,6 +1977,25 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
+function getMainnetExplorerTxUrl(rawHash) {
+  const hex64 = extractHex64Hash(rawHash);
+  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
+  return `${LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "")}/en-US/transactions/${hex64}`;
+}
+
+function getActiveTxNetworkContextFor_() {
+  return {
+    isMainnet: true,
+    useTestnetFlow: false,
+    scope: "mainnet",
+    chainId: LOCKED_MAINNET_CHAIN_ID,
+    restBase: LOCKED_MAINNET_REST_URL,
+    explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
+    rpcUrls: [],
+    targetAddresses: [LOCKED_MERCHANT_ADDRESS]
+  };
+}
+
 function getActiveTxNetworkContext() {
   return getActiveTxNetworkContextFor_();
 }
