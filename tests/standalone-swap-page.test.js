@@ -247,3 +247,11 @@ test("PPOB-only runtime helpers are not duplicated in the shared application", (
   assert.doesNotMatch(app, /function isEwalletProduct\(/);
   assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
 });
+
+test("standalone swap page keeps only the hidden checkout placement anchor, not PPOB menu cards", () => {
+  assert.match(swapPage, /<div id="serviceMenuSection" class="field" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(swapPage, /class="menu-card(?:\s|")/);
+  assert.doesNotMatch(swapPage, /(?:pulsa\.html|paket-data\.html|token-listrik\.html|dompet-digital\.html|beli-mec-rupiah\.html)/);
+  assert.match(app, /const serviceSection = document\.getElementById\(["']serviceMenuSection["']\)/);
+  assert.match(app, /if \(!serviceSection \|\| !activeArea\) return/);
+});
