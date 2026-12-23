@@ -5,7 +5,7 @@
   function isValidDestinationAddress(addr, netName) {
     const raw = String(addr || "").trim();
     if (!raw) return false;
-    if (netName === "Binance UID (Internal Transfer)") return /^\\d{6,12}$/.test(raw);
+    if (netName === "Binance UID (Internal Transfer)") return /^\d{6,12}$/.test(raw);
     if (netName === "ME Network (MEC)") return /^me1[a-z0-9]{25,85}$/.test(raw);
     if (netName === "BEP-20 (BSC)") return /^0x[a-fA-F0-9]{40}$/.test(raw);
     return false;
