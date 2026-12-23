@@ -612,7 +612,7 @@ let statusPollCheck = null;
 let incomingWatcherTimer = null;
 let currentOrderContext = null;
 let lastRenderedMecUsd = null;
-let isStablecoinMode = false;
+let isStablecoinMode = Boolean(document.getElementById("stablecoinSwapBox"));
 let selectedStablecoinAsset = "USDT";
 let selectedStablecoinDirection = "sell";
 let currentExpectedMecAmount = 0;
@@ -3680,7 +3680,7 @@ renderOrderHistory();
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
 seedExistingIncomingHashes();
-startIncomingMecWatcher();
+if (!hasStablecoinSwapPage) startIncomingMecWatcher();
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
