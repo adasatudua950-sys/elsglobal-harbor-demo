@@ -60,6 +60,11 @@ test("swap-only initialization is guarded when the swap form is absent", () => {
 });
 
 
+test("PPOB catalog deep links are ignored on the standalone swap page", () => {
+  assert.match(app, /const hasCatalogCheckout = !hasStablecoinSwapPage && applyUrlCatalogParams\\(\\)/);
+  assert.match(app, /if \\(hasCatalogCheckout\\) \\{/);
+});
+
 test("swap-only runtime is loaded only on the standalone swap page", () => {
   assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=4/);
   assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
