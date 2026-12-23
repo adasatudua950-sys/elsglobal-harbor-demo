@@ -60,6 +60,12 @@ test("swap-only initialization is guarded when the swap form is absent", () => {
 });
 
 
+test("PPOB startup work is isolated from standalone swap initialization", () => {
+  assert.match(app, /function initializePPOBPage\(\)[\s\S]*?applyUrlCatalogParams\(\)[\s\S]*?seedExistingIncomingHashes\(\)/);
+  assert.match(app, /if \(!hasStablecoinSwapPage\) initializePPOBPage\(\)/);
+  assert.doesNotMatch(app, /if \(!hasStablecoinSwapPage\) seedExistingIncomingHashes\(\)/);
+});
+
 test("PPOB catalog deep links are ignored on the standalone swap page", () => {
   assert.match(app, /const hasCatalogCheckout = !hasStablecoinSwapPage && applyUrlCatalogParams\(\)/);
   assert.match(app, /if \(hasCatalogCheckout\) \{/);
@@ -190,5 +196,5 @@ test("closing or leaving the standalone swap page returns to the homepage PPOB o
 
 test("standalone swap page starts in swap mode without starting the PPOB incoming watcher", () => {
   assert.match(app, /let isStablecoinMode = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
-  assert.match(app, /if \(!hasStablecoinSwapPage\) startIncomingMecWatcher\(\)/);
+  assert.match(app, /function setPaymentMethod\(\)[\s\S]*?if \(isStablecoinMode\)[\s\S]*?startIncomingMecWatcher\(\)/);
 });
