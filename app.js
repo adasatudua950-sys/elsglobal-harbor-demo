@@ -2775,43 +2775,42 @@ async function scanIncomingMecNow(forceUnlock = false) {
     const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
 
     if (forceUnlock) {
-    isIncomingTxLocked = false;
-    seenTxSetByNet[scope].clear();
+      isIncomingTxLocked = false;
+      seenTxSetByNet[scope].clear();
     }
 
     const usedSet = getUsedTxHashSet(scope);
     const transfers = await fetchRecentTransfersUnified(isMainnet, 10);
     const candidate = transfers.find((it) => {
-    if (!it.txHash) return false;
-    seenTxSetByNet[scope].add(it.txHash);
-    return !usedSet.has(it.txHash) || forceUnlock;
+      if (!it.txHash) return false;
+      seenTxSetByNet[scope].add(it.txHash);
+      return !usedSet.has(it.txHash) || forceUnlock;
     });
 
     if (candidate) {
-    applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
-    stopIncomingMecWatcher();
-    renderWatcherState(true);
-    return;
+      applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
+      stopIncomingMecWatcher();
+      renderWatcherState(true);
+      return;
     }
 
     if (currentInputVal) {
-    setUnifiedTxState({
-      network: scope,
-      raw: currentInputVal,
-      source: "manual"
-    });
-    syncTxStateToInputs(currentInputVal, false);
-    await syncActualSentMecFromInput(currentInputVal);
-    renderWatcherState(true);
+      setUnifiedTxState({
+        network: scope,
+        raw: currentInputVal,
+        source: "manual"
+      });
+      syncTxStateToInputs(currentInputVal, false);
+      await syncActualSentMecFromInput(currentInputVal);
+      renderWatcherState(true);
     } else {
-    renderWatcherState(false);
+      renderWatcherState(false);
     }
     return true;
-    } finally {
+  } finally {
     incomingTxScanInFlight = false;
-    }
+  }
 }
-
 function startIncomingMecWatcher() {
   stopIncomingMecWatcher();
   if (isStablecoinMode) {
