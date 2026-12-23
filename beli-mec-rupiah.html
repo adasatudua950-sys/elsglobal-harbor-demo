@@ -31,6 +31,12 @@
     @media(max-width:1100px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.payment-account{align-items:center;flex-wrap:wrap}.account-value{margin-left:auto}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}@media(max-width:420px){.payment-account{align-items:flex-start;flex-direction:column}.payment-account>span{min-width:0}.account-value{width:100%;justify-content:space-between}.account-value b{font-size:13px}}
     .payment-method-dropdown{position:relative;isolation:isolate}
+    .payment-method-dropdown .els-dd-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;font:500 13px Poppins,sans-serif;cursor:pointer;position:relative;z-index:1}
+    .payment-method-dropdown .els-dd-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);width:100%;padding:7px;grid-template-columns:1fr;gap:5px;pointer-events:auto}
+    .payment-method-dropdown.is-open .els-dd-menu{display:grid}
+    .payment-method-dropdown .els-dd-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid transparent;background:transparent;font-family:Poppins,sans-serif;cursor:pointer;position:relative;z-index:1}
+    .payment-method-dropdown .els-dd-option:hover{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.3)}
+    .payment-method-dropdown .els-dd-route-check{flex:0 0 auto}
     .payment-method-dropdown.is-open{z-index:320}
     .payment-method-dropdown .els-dd-trigger{min-height:46px;border-radius:13px;border:1px solid rgba(29,211,248,.48);background:linear-gradient(145deg,rgba(22,34,57,.98),rgba(8,15,29,.99));color:#f8fafc;appearance:none;touch-action:manipulation}
     .payment-method-dropdown .els-dd-trigger:focus-visible,.payment-method-dropdown .els-dd-option:focus-visible{outline:2px solid #1dd3f8;outline-offset:2px}
@@ -164,6 +170,14 @@
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
+  <div class="els-alert-backdrop" id="elsValidationPopup" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
+    <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
+      <div class="els-alert-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+      <h3 id="elsValidationTitle">Data belum lengkap</h3>
+      <p id="elsValidationMessage">Mohon periksa kembali data yang dimasukkan.</p>
+      <button type="button" id="elsValidationConfirm" onclick="closeElsValidationPopup()">Mengerti</button>
+    </section>
+  </div>
   <script>
     function closePaymentMethodDropdown() {
       const dropdown = document.getElementById("paymentMethodDropdown");
@@ -201,14 +215,7 @@
     });
 
 
-  <div class="els-alert-backdrop" id="elsValidationPopup" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
-    <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
-      <div class="els-alert-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
-      <h3 id="elsValidationTitle">Data belum lengkap</h3>
-      <p id="elsValidationMessage">Mohon periksa kembali data yang dimasukkan.</p>
-      <button type="button" id="elsValidationConfirm" onclick="closeElsValidationPopup()">Mengerti</button>
-    </section>
-  </div>
+
 \n    const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
     const GOOGLE_SHEETS_ORDER_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
