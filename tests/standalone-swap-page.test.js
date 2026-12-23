@@ -48,7 +48,7 @@ test("swap-only initialization is guarded when the swap form is absent", () => {
 
 
 test("swap-only runtime is loaded only on the standalone swap page", () => {
-  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=2/);
+  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=3/);
   assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
   assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
   assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
@@ -69,4 +69,14 @@ test("swap language refresh remains delegated to the swap runtime without a dupl
   assert.match(runtime, /function updateStablecoinSwapLanguageUi\(/);
   assert.match(app, /updateStablecoinSwapLanguageUi\(\{ setTxt, setHtml \}\)/);
   assert.doesNotMatch(app, /if \(isStablecoinMode\) updateManualExchangeUi\(\);/);
+});
+
+test("swap startup initialization is owned by the standalone swap runtime", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /function initializeStablecoinSwapDefaults\(/);
+  assert.match(runtime, /function finalizeStablecoinSwapInitialization\(/);
+  assert.match(app, /if \(hasStablecoinSwapPage\) initializeStablecoinSwapDefaults\(\)/);
+  assert.match(app, /if \(hasStablecoinSwapPage\) finalizeStablecoinSwapInitialization\(\)/);
+  assert.doesNotMatch(app, /syncSavedMecRecipientAddress\(\);/);
+  assert.doesNotMatch(app, /syncSavedMecSenderAddress\(\);/);
 });
