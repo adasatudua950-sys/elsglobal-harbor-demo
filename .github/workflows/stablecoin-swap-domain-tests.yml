@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "stablecoin-swap-orders.js"
+      - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -12,6 +13,7 @@ on:
     paths:
       - "app.js"
       - "stablecoin-swap-orders.js"
+      - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -30,5 +32,7 @@ jobs:
         run: node --check app.js
       - name: Check lazy-loaded swap handler syntax
         run: node --check stablecoin-swap-orders.js
+      - name: Check swap navigation controller syntax
+        run: node --check stablecoin-swap-navigation.js
       - name: Run domain tests
         run: node --test tests/stablecoin-swap-domain.test.js
