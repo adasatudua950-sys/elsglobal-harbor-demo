@@ -10,7 +10,7 @@
   function currentView() {
     const requested = new URLSearchParams(window.location.search).get("view");
     if (NAV_ITEMS.some(item => item.id === requested)) return requested;
-    if (/\\/swap\\.html$/i.test(window.location.pathname)) return "swap";
+    if (window.location.pathname.toLowerCase().endsWith("/swap.html")) return "swap";
     return /beli-mec-rupiah\.html$/i.test(window.location.pathname) ? "services" : "explore";
   }
   function render() {
