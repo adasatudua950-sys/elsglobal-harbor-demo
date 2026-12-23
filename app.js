@@ -3654,7 +3654,7 @@ function applyLanguageUi() {
   if (manualTx) manualTx.placeholder = t("manualTxPlaceholder");
 
   setTxt("payBtn", t("payBtnDefault"));
-  if (isStablecoinMode) updateManualExchangeUi();
+  // Swap language refresh already updates the manual-exchange UI in its runtime.
 
   setTxt("historyHeadingText", t("historyHeading"));
   setTxt("historyClearBtn", t("historyClear"));
