@@ -332,7 +332,7 @@ const I18N = {
     eveningSub: "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.",
     nightTitle: "Good Night",
     nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
-    brandSubtitle: "Digital Services, PPOB & MEC Redemption",
+    brandSubtitle: "Digital Services, PPOB & MEC Exchange",
     communityDisclaimer: "ElsGlobal is a community service designed to help members increase their MEC supply and exchange or redeem digital assets through available services. ElsGlobal is not a cryptocurrency exchange, broker, financial institution, investment company, or financial adviser. ElsGlobal does not promise investment profits or returns and does not manage funds for investment purposes. Digital asset transactions involve risks, including price fluctuations, network disruptions, delays, and incorrect destination addresses. Users are responsible for checking transaction details and wallet addresses before confirmation. All services are subject to applicable terms.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
     refreshPageBtn: "Refresh",
@@ -3393,6 +3393,44 @@ async function processPayment() {
 }
 
 // Language switcher implementation
+function updateTimeGreeting() {
+  const headerEl = document.querySelector(".top-status-header");
+  const titleEl = document.getElementById("timeGreetingTitle");
+  const subEl = document.getElementById("timeGreetingSub");
+  if (!titleEl || !subEl) return;
+
+  const now = new Date();
+  const hour = now.getHours();
+
+  let greeting = t("morningTitle");
+  let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
+  let quote = t("morningSub");
+  let isMalam = false;
+
+  if (hour >= 11 && hour < 15) {
+    greeting = t("afternoonTitle");
+    iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
+    quote = t("afternoonSub");
+  } else if (hour >= 15 && hour < 18) {
+    greeting = t("eveningTitle");
+    iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
+    quote = t("eveningSub");
+  } else if (hour >= 18 || hour < 4) {
+    greeting = t("nightTitle");
+    isMalam = true;
+    iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;"></i>';
+    quote = t("nightSub");
+  }
+
+  if (headerEl) {
+    headerEl.classList.toggle("is-malam", isMalam);
+  }
+  titleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
+  subEl.textContent = quote;
+
+}
+
+
 function applyLanguageUi() {
   document.documentElement.lang = t("htmlLang");
   document.body.classList.toggle("lang-en", currentLang === "en");
