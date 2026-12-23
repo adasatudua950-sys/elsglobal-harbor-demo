@@ -41,7 +41,6 @@ function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
   if (sellRoute) sellRoute.value = nextSellRoute;
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
-    syncSavedMecSenderAddress();
     const proofInput = document.getElementById("manualTxHash");
     if (proofInput) proofInput.value = "";
     resetUnifiedTxState(false);
@@ -307,7 +306,6 @@ function initializeStablecoinSwapDefaults() {
 function finalizeStablecoinSwapInitialization() {
   enforceActiveSwapNetwork();
   syncSavedMecRecipientAddress();
-  syncSavedMecSenderAddress();
   syncBuyMecPresetButtons(0.5);
 }
 
