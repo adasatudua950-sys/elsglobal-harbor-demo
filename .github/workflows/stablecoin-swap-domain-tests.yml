@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
+      - "stablecoin-swap-ui.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -14,6 +15,7 @@ on:
       - "app.js"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
+      - "stablecoin-swap-ui.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -34,5 +36,7 @@ jobs:
         run: node --check stablecoin-swap-orders.js
       - name: Check swap navigation controller syntax
         run: node --check stablecoin-swap-navigation.js
+      - name: Check swap UI controller syntax
+        run: node --check stablecoin-swap-ui.js
       - name: Run domain tests
         run: node --test tests/stablecoin-swap-domain.test.js
