@@ -3668,6 +3668,16 @@ window.addEventListener("resize", () => {
   });
 });
 
+// PPOB-only startup work stays out of the standalone swap page.
+function initializePPOBPage() {
+  const hasCatalogCheckout = applyUrlCatalogParams();
+  if (hasCatalogCheckout) {
+    document.body.dataset.appView = "services";
+    document.body.classList.add("catalog-checkout-active");
+  }
+  seedExistingIncomingHashes();
+}
+
 // Initialization on page load
 document.body.dataset.appView = "explore";
 enforceLockedInputs();
@@ -3676,18 +3686,11 @@ if (hasStablecoinSwapPage) initializeStablecoinSwapDefaults();
 applyLanguageUi();
 if (hasStablecoinSwapPage) finalizeStablecoinSwapInitialization();
 setPaymentMethod("mepass");
-// Catalog deep links belong to the PPOB homepage, never the standalone swap page.
-const hasCatalogCheckout = !hasStablecoinSwapPage && applyUrlCatalogParams();
-if (hasCatalogCheckout) {
-  document.body.dataset.appView = "services";
-  document.body.classList.add("catalog-checkout-active");
-}
+if (!hasStablecoinSwapPage) initializePPOBPage();
 updateSummary();
 renderOrderHistory();
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
-seedExistingIncomingHashes();
-if (!hasStablecoinSwapPage) startIncomingMecWatcher();
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
