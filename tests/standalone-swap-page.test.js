@@ -109,3 +109,7 @@ test("retired Testnet faucet verifier is not retained in the shared application"
   assert.ok(!app.includes("TESTNET_FAUCET_ADDRESS"));
 });
 
+test("standalone swap page starts in swap mode without starting the PPOB incoming watcher", () => {
+  assert.match(app, /let isStablecoinMode = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
+  assert.match(app, /if \(!hasStablecoinSwapPage\) startIncomingMecWatcher\(\)/);
+});
