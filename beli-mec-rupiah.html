@@ -170,7 +170,7 @@
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
-  <div class="els-alert-backdrop" id="elsValidationPopup" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
+  <div class="els-alert-backdrop" id="elsValidationPopup" aria-hidden="true" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
     <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
       <div class="els-alert-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
       <h3 id="elsValidationTitle">Data belum lengkap</h3>
@@ -179,6 +179,33 @@
     </section>
   </div>
   <script>
+    let elsPopupReturnFocus = null;
+    function showElsValidationPopup(message, focusTarget) {
+      const backdrop = document.getElementById("elsValidationPopup");
+      const messageNode = document.getElementById("elsValidationMessage");
+      const confirmButton = document.getElementById("elsValidationConfirm");
+      if (!backdrop || !messageNode || !confirmButton) {
+        window.alert(message);
+        if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
+        return;
+      }
+      elsPopupReturnFocus = focusTarget || document.activeElement;
+      messageNode.textContent = message;
+      backdrop.classList.add("is-visible");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      window.requestAnimationFrame(() => confirmButton.focus());
+    }
+    function closeElsValidationPopup() {
+      const backdrop = document.getElementById("elsValidationPopup");
+      if (!backdrop) return;
+      backdrop.classList.remove("is-visible");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (elsPopupReturnFocus && typeof elsPopupReturnFocus.focus === "function") elsPopupReturnFocus.focus();
+      elsPopupReturnFocus = null;
+    }
+
     function closePaymentMethodDropdown() {
       const dropdown = document.getElementById("paymentMethodDropdown");
       const trigger = document.getElementById("paymentMethodTrigger");
@@ -249,7 +276,7 @@
     }
     async function loadUsdIdr() {
       try {
-        const response = await fetch(USD_IDR_SHARED_API_URL, {cache:"no-store"});
+        const response = await fetch(USD_IDR_SHARED_API_URL, {cache:"no-store", signal:AbortSignal.timeout(7000)});
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         const rate = Number(data?.rate);
@@ -420,8 +447,13 @@
         submitOrderButton.textContent = "Coba kirim ulang";
       }
     });
+    // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
-    loadUsdIdr();
+    loadUsdIdr().catch(() => {
+      usdIdrRate = FALLBACK_USD_IDR;
+      rateIsLive = false;
+      renderQuote();
+    });
   </script>
 </body>
 </html>
