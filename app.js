@@ -2398,13 +2398,7 @@ function isEwalletProduct(productObj, productNameStr = "") {
 }
 
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
-  if (isStablecoinMode) {
-    return {
-      selectedLabel: t("lblSelectedAsset"),
-      receivedLabel: t("lblSumNetStablecoin"),
-      receivedHero: currentLang === "en" ? "Net received without deductions" : "Terima bersih tanpa potongan"
-    };
-  }
+  if (isStablecoinMode) return getStablecoinDynamicCategoryLabels();
   if (isEwalletProduct(productObj, productNameStr)) {
     return {
       selectedLabel: t("lblSelectedEwallet"),
@@ -2537,16 +2531,13 @@ function updateSummary() {
           : `${finalMecToSend} ${sym}`)
   );
 
-  // Exchange manual menampilkan alamat pembayaran sesuai arah transaksi.
-  const isBuyStablecoin = isStablecoinMode && selectedStablecoinDirection === "buy";
-  const buyUsesBinanceUid = isBuyStablecoin && selectedBuyPaymentRoute === "BINANCE_UID";
-  const addr = isStablecoinMode
-    ? (isBuyStablecoin ? (buyUsesBinanceUid ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS)
-    : getMerchantAddress();
+  // Shared checkout delegates swap-specific address and QR rules to the swap runtime.
+  const swapPayment = isStablecoinMode ? getStablecoinCheckoutPaymentDetails() : null;
+  const addr = swapPayment ? swapPayment.address : getMerchantAddress();
   safeSetText("merchantAddrDisplay", addr);
   const qrBox = document.querySelector("#merchantQrImg")?.closest(".qr-box");
-  if (qrBox) qrBox.classList.toggle("hidden-ui", buyUsesBinanceUid);
-  updateMerchantQrImage(buyUsesBinanceUid ? "" : addr);
+  if (qrBox) qrBox.classList.toggle("hidden-ui", Boolean(swapPayment?.hideQr));
+  updateMerchantQrImage(swapPayment ? swapPayment.qrAddress : addr);
   renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked || txHashState.raw));
 }
 
