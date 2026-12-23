@@ -3803,6 +3803,7 @@ async function fetchOrderStatusFromSheets(orderId) {
     };
     const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
     const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
+    const flowModeVal = String(first(row.flowMode, row.flow_mode, row.flowType)).trim();
     const details = {
       orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
       timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
@@ -3812,7 +3813,9 @@ async function fetchOrderStatusFromSheets(orderId) {
       effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
       mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
-      tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
+      ...(flowModeVal === "manual_exchange" ? {} : {
+        tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount)
+      }),
       actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
       requestedMec: first(row.requestedMec, row.nominalMec, row.nominal_mec),
       payAsset: first(row.payAsset, row.pay_asset),
@@ -3824,7 +3827,7 @@ async function fetchOrderStatusFromSheets(orderId) {
       txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
       payerName: first(row.payerName, row.payer_name, row.namaPengirim),
       payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
-      flowMode: first(row.flowMode, row.flow_mode, row.flowType),
+      flowMode: flowModeVal,
       voucherToken: tokenVal
     };
     const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
@@ -4049,8 +4052,11 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const actualSentLabel = isMecPurchase
+    ? (currentLang === "en" ? "Actual MEC Sent to Customer (On-Chain):" : "MEC Dikirim ke Pengguna (On-Chain):")
+    : (currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Diterima Aktual (On-Chain):");
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Diterima Aktual (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+    ? `<div><strong>${actualSentLabel}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
     : "";
   const requestedMecValue = String(
     data.requestedMec ||
