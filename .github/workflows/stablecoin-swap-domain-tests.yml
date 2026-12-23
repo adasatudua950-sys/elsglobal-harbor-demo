@@ -9,6 +9,7 @@ on:
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
   pull_request:
     paths:
+      - "app.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
