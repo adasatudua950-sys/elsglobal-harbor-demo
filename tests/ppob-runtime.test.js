@@ -24,14 +24,6 @@ test("uses an explicit product name before the catalog name", () => {
   assert.equal(sandbox.isEwalletProduct({ id: "data-001", name: "GoPay" }, "GoPay"), false);
 });
 
-test("PPOB greeting safely does nothing when its homepage elements are absent", () => {
-  sandbox.document = {
-    querySelector: () => null,
-    getElementById: () => null
-  };
-  assert.doesNotThrow(() => sandbox.updateTimeGreeting());
-});
-
 test("catalog URL cleanup removes only catalog parameters and preserves unrelated parameters", () => {
   let replacedUrl = "";
   sandbox.URLSearchParams = URLSearchParams;
