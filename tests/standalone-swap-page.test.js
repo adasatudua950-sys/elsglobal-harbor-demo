@@ -67,8 +67,8 @@ test("PPOB startup work is isolated from standalone swap initialization", () => 
 });
 
 test("PPOB catalog deep links are ignored on the standalone swap page", () => {
-  assert.match(app, /const hasCatalogCheckout = !hasStablecoinSwapPage && applyUrlCatalogParams\(\)/);
-  assert.match(app, /if \(hasCatalogCheckout\) \{/);
+  assert.match(app, /function initializePPOBPage\(\)[\s\S]*?applyUrlCatalogParams\(\)/);
+  assert.match(app, /if \(!hasStablecoinSwapPage\) initializePPOBPage\(\)/);
 });
 
 test("swap-only runtime is loaded only on the standalone swap page", () => {
