@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "stablecoin-swap-orders.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -27,5 +28,7 @@ jobs:
           node-version: 22
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Check lazy-loaded swap handler syntax
+        run: node --check stablecoin-swap-orders.js
       - name: Run domain tests
         run: node --test tests/stablecoin-swap-domain.test.js
