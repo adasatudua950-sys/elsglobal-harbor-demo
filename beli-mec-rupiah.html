@@ -368,6 +368,8 @@
       const host = document.getElementById("buyMecHistoryList");
       if (!host) return;
       const list = getBuyMecHistory();
+      const reportPanel = document.getElementById("buyMecReportPanel");
+      if (reportPanel && list.length) reportPanel.classList.add("is-visible");
       host.innerHTML = list.length ? list.map(item => {
         const done = String(item.orderStatus || "").toUpperCase() === "SELESAI";
         return '<div class="report-history-item"><strong>'+escapeReportText(item.orderId)+'</strong> · '+escapeReportText(formatIdr(item.displayPriceIdr || 0))+'<br>Status: <strong style="color:'+(done?'#6ee7b7':'#fcd34d')+'">'+escapeReportText(item.orderStatus || "MENUNGGU_VERIFIKASI")+'</strong><br>'+escapeReportText(item.timeLabel || "")+'<br><button type="button" data-buy-order="'+escapeReportText(item.orderId)+'">Lihat laporan</button></div>';
