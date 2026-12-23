@@ -375,7 +375,7 @@
       host.querySelectorAll("[data-buy-order]").forEach(button => button.addEventListener("click", () => showBuyMecReport(button.getAttribute("data-buy-order"))));
     }
     function getBuyMecRecord(orderId) { return getBuyMecHistory().find(x => x.orderId === orderId) || null; }
-    function showBuyMecReport(orderId) {
+    function showBuyMecReport(orderId, skipPolling = false) {
       const item = getBuyMecRecord(orderId);
       if (!item) return;
       activeBuyMecOrderId = orderId;
@@ -391,7 +391,7 @@
         try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent="Laporan disalin"; } catch (_) { copy.textContent="Tidak dapat menyalin"; }
       });
       panel.scrollIntoView({behavior:"smooth",block:"start"});
-      if (!done) startBuyMecStatusPolling(orderId);
+      if (!done && !skipPolling) startBuyMecStatusPolling(orderId);
     }
     async function fetchBuyMecRemoteStatus(orderId) {
       try {
@@ -430,7 +430,7 @@
     function showBuyMecReportWithoutPolling(item) {
       const previous=activeBuyMecOrderId;
       activeBuyMecOrderId="";
-      showBuyMecReport(item.orderId);
+      showBuyMecReport(item.orderId, true);
       activeBuyMecOrderId=previous;
     }
     document.getElementById("buyMecLookupButton").addEventListener("click", async()=>{
