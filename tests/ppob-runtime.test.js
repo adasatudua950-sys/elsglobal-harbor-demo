@@ -31,3 +31,39 @@ test("PPOB greeting safely does nothing when its homepage elements are absent", 
   };
   assert.doesNotThrow(() => sandbox.updateTimeGreeting());
 });
+
+test("catalog URL cleanup removes only catalog parameters and preserves unrelated parameters", () => {
+  let replacedUrl = "";
+  sandbox.URLSearchParams = URLSearchParams;
+  sandbox.document = { title: "ElsGlobal" };
+  sandbox.window = {
+    location: {
+      search: "?id_produk=wallet-1&produk=GoPay&harga=50000&tujuan=08123456789&view=services&webhook=https%3A%2F%2Fexample.com%2Fhook",
+      protocol: "https:",
+      host: "elsglobal.my.id",
+      pathname: "/index.html"
+    },
+    history: {
+      replaceState: (_state, _title, url) => { replacedUrl = url; }
+    }
+  };
+
+  sandbox.cleanUrlQueryParams();
+
+  assert.equal(
+    replacedUrl,
+    "https://elsglobal.my.id/index.html?view=services&webhook=https%3A%2F%2Fexample.com%2Fhook"
+  );
+});
+
+test("catalog URL cleanup leaves the URL untouched when there is no query string", () => {
+  let replaceCalled = false;
+  sandbox.window = {
+    location: { search: "", protocol: "https:", host: "elsglobal.my.id", pathname: "/index.html" },
+    history: { replaceState: () => { replaceCalled = true; } }
+  };
+
+  sandbox.cleanUrlQueryParams();
+
+  assert.equal(replaceCalled, false);
+});
