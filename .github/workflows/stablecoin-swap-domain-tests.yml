@@ -12,6 +12,7 @@ on:
       - "stablecoin-swap-ui.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
+      - "tests/standalone-swap-page.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
   pull_request:
     paths:
@@ -46,5 +47,5 @@ jobs:
         run: node --check stablecoin-swap-navigation.js
       - name: Check swap UI controller syntax
         run: node --check stablecoin-swap-ui.js
-      - name: Run domain tests
-        run: node --test tests/stablecoin-swap-domain.test.js
+      - name: Run domain and standalone page tests
+        run: node --test tests/stablecoin-swap-domain.test.js tests/standalone-swap-page.test.js
