@@ -1,0 +1,66 @@
+name: Stablecoin swap domain tests
+
+on:
+  push:
+    paths:
+      - "app.js"
+      - "ppob-runtime.js"
+      - "swap.html"
+      - "index.html"
+      - "styles.css"
+      - "navigation.js"
+      - "stablecoin-swap-orders.js"
+      - "stablecoin-swap-navigation.js"
+      - "stablecoin-swap-ui.js"
+      - "stablecoin-swap-runtime.js"
+      - "stablecoin-swap-domain.js"
+      - "tests/stablecoin-swap-domain.test.js"
+      - "tests/standalone-swap-page.test.js"
+      - "tests/manual-exchange-order.test.js"
+      - "tests/ppob-runtime.test.js"
+      - ".github/workflows/stablecoin-swap-domain-tests.yml"
+  pull_request:
+    paths:
+      - "app.js"
+      - "ppob-runtime.js"
+      - "index.html"
+      - "styles.css"
+      - "swap.html"
+      - "navigation.js"
+      - "stablecoin-swap-orders.js"
+      - "stablecoin-swap-navigation.js"
+      - "stablecoin-swap-ui.js"
+      - "stablecoin-swap-runtime.js"
+      - "stablecoin-swap-domain.js"
+      - "tests/stablecoin-swap-domain.test.js"
+      - "tests/standalone-swap-page.test.js"
+      - "tests/manual-exchange-order.test.js"
+      - "tests/ppob-runtime.test.js"
+      - ".github/workflows/stablecoin-swap-domain-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check application JavaScript syntax
+        run: node --check app.js
+      - name: Check PPOB runtime syntax
+        run: node --check ppob-runtime.js
+      - name: Check lazy-loaded swap handler syntax
+        run: node --check stablecoin-swap-orders.js
+      - name: Check shared navigation syntax
+        run: node --check navigation.js
+      - name: Check swap navigation controller syntax
+        run: node --check stablecoin-swap-navigation.js
+      - name: Check swap UI controller syntax
+        run: node --check stablecoin-swap-ui.js
+      - name: Check swap runtime syntax
+        run: node --check stablecoin-swap-runtime.js
+      - name: Run all regression tests
+        run: node --test tests/*.test.js
