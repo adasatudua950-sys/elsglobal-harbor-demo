@@ -43,7 +43,7 @@ test("both pages request the refreshed shared application and navigation assets"
 
 test("swap-only initialization is guarded when the swap form is absent", () => {
   assert.match(app, /const hasStablecoinSwapPage = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
-  assert.match(app, /if \(hasStablecoinSwapPage\) \{/);
+  assert.match(app, /if \(hasStablecoinSwapPage\) (?:\{|initializeStablecoinSwapDefaults\(\))/);
 });
 
 
