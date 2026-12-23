@@ -1655,6 +1655,11 @@ function doGet(e) {
             payerAccount: String(values[i][COL_PAYER_ACCOUNT - 1] || ""),
             flowMode: String(values[i][COL_FLOW_MODE - 1] || ""),
             timestamp: String(values[i][COL_WAKTU - 1] || ""),
+            displayPriceIdr: String(values[i][COL_HARGA_IDR - 1] || ""),
+            hargaTagihanIdr: String(values[i][COL_HARGA_IDR - 1] || ""),
+            totalEfektifIdr: String(values[i][COL_TOTAL_IDR - 1] || ""),
+            payAmount: String(values[i][COL_HARGA_IDR - 1] || ""),
+            verificationStatus: rawStatus === "SELESAI" ? "VERIFIED_BY_ADMIN" : "PENDING_ADMIN_REVIEW",
 
             status: rawStatus,
             token: cleanToken,
