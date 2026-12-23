@@ -3716,7 +3716,7 @@ function renderOrderHistory() {
       (isMecPayment ? item.tokenAmount : "")
     ).trim();
     const tokenLine = isMecPurchase
-      ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim"))}</strong></div>`
+      ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim")))}</strong></div>`
       : (isMecPayment
         ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "MEC required:" : "Tagihan MEC:")} <strong>${escapeHtml(requestedMecValue || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual received:" : "Diterima aktual:")} <strong>${escapeHtml(item.actualSentMec || (currentLang === "en" ? "Awaiting verification" : "Menunggu verifikasi"))}</strong></div>`
         : (item.voucherToken
