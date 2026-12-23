@@ -25,6 +25,7 @@ on:
       - "stablecoin-swap-ui.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
+      - "tests/standalone-swap-page.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
 
 jobs:
