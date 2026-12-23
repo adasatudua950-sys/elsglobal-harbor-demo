@@ -372,3 +372,27 @@ function updateStablecoinSwapLanguageUi({ setTxt, setHtml }) {
   setTxt("swapFeeCaption", t("swapFeeCaption"));
 }
 
+
+
+// Swap-specific summary labels and checkout destination rules. The shared app
+// calls these only while the standalone swap page is active.
+function getStablecoinDynamicCategoryLabels() {
+  return {
+    selectedLabel: t("lblSelectedAsset"),
+    receivedLabel: t("lblSumNetStablecoin"),
+    receivedHero: currentLang === "en" ? "Net received without deductions" : "Terima bersih tanpa potongan"
+  };
+}
+
+function getStablecoinCheckoutPaymentDetails() {
+  const isBuy = selectedStablecoinDirection === "buy";
+  const usesBinanceUid = isBuy && selectedBuyPaymentRoute === "BINANCE_UID";
+  const address = isBuy
+    ? (usesBinanceUid ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS)
+    : LOCKED_MERCHANT_ADDRESS;
+  return {
+    address,
+    hideQr: usesBinanceUid,
+    qrAddress: usesBinanceUid ? "" : address
+  };
+}
