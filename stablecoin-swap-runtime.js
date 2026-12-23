@@ -421,3 +421,48 @@ function getStablecoinCheckoutPaymentDetails() {
     qrAddress: usesBinanceUid ? "" : address
   };
 }
+
+
+let stablecoinSwapOrdersLoadPromise = null;
+
+function loadStablecoinSwapOrders() {
+  if (typeof processManualExchangeOrder === "function") return Promise.resolve();
+  if (stablecoinSwapOrdersLoadPromise) return stablecoinSwapOrdersLoadPromise;
+
+  stablecoinSwapOrdersLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = new URL("./stablecoin-swap-orders.js?v=1", document.baseURI).href;
+    script.async = true;
+    script.onload = () => {
+      if (typeof processManualExchangeOrder === "function") {
+        resolve();
+      } else {
+        stablecoinSwapOrdersLoadPromise = null;
+        reject(new Error("Stablecoin order handler did not initialize."));
+      }
+    };
+    script.onerror = () => {
+      stablecoinSwapOrdersLoadPromise = null;
+      reject(new Error("Stablecoin order handler failed to load."));
+    };
+    document.head.appendChild(script);
+  });
+
+  return stablecoinSwapOrdersLoadPromise;
+}
+
+async function processStablecoinSwapPayment() {
+  try {
+    await loadStablecoinSwapOrders();
+  } catch (error) {
+    showElsAlert(
+      currentLang === "en" ? "Exchange service unavailable" : "Layanan exchange belum tersedia",
+      currentLang === "en"
+        ? "Please refresh the page and try again."
+        : "Silakan muat ulang halaman lalu coba kembali.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
+  }
+  await processManualExchangeOrder();
+}
