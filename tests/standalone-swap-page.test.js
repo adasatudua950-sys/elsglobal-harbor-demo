@@ -221,3 +221,12 @@ test("PPOB e-wallet classification is isolated from the standalone swap page", (
   assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
 });
+
+
+test("PPOB catalog URL cleanup helper is isolated from the standalone swap page", () => {
+  assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
+  assert.match(app, /function applyUrlCatalogParams\([\s\S]*?cleanUrlQueryParams\(\);/);
+  assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function cleanUrlQueryParams\(/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
+});
