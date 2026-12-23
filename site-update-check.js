@@ -116,9 +116,7 @@
     }
   }
 
-  // Avoid adding several no-cache requests to the critical first-page load.
-  // The update check still runs on the existing 10-minute cadence.
-  window.setTimeout(checkForUpdate, CHECK_INTERVAL_MS);
+  // Start checking only after the first 10 minutes, not during initial page load.
   window.setInterval(checkForUpdate, CHECK_INTERVAL_MS);
   document.addEventListener("visibilitychange", applyWhenSafe);
   window.addEventListener("focus", applyWhenSafe);
