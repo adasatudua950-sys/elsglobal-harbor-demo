@@ -22,6 +22,12 @@ test("homepage does not load swap-only JavaScript or render the swap form", () =
   assert.doesNotMatch(homepage, /id=["']stablecoinSwapBox["']/);
 });
 
+test("standalone swap page has a splash failsafe independent of app.js startup", () => {
+  assert.match(swapPage, /window\.addEventListener\(["']load["']/);
+  assert.match(swapPage, /window\.setTimeout\(dismissSplash, 6000\)/);
+  assert.match(swapPage, /splash\.classList\.add\(["']is-hidden["']\)/);
+});
+
 test("standalone swap page owns the swap form and its required scripts", () => {
   assert.match(swapPage, /id=["']stablecoinSwapBox["']/);
   for (const file of swapOnlyScripts) {

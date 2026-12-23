@@ -27,6 +27,17 @@
     <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
     <div class="els-splash-progress"></div>
   </div>
+  <script>
+    // Keep a startup failure from trapping visitors behind the splash screen.
+    (() => {
+      const dismissSplash = () => {
+        const splash = document.getElementById("elsSplashScreen");
+        if (splash) splash.classList.add("is-hidden");
+      };
+      window.addEventListener("load", () => window.setTimeout(dismissSplash, 700), { once: true });
+      window.setTimeout(dismissSplash, 6000);
+    })();
+  </script>
 
   <!-- Local time greeting & language selector -->
   <header class="top-status-header" aria-label="Salam waktu lokal">
