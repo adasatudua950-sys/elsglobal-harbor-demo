@@ -757,6 +757,19 @@
   </nav>
 
 <script src="./app.js?v=1.39"></script>
+<script>
+  (() => {
+    const requestedView = new URLSearchParams(window.location.search).get("view");
+    const allowedViews = ["explore", "swap", "services", "history", "account"];
+    if (allowedViews.includes(requestedView)) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => selectAppView(requestedView));
+      } else {
+        selectAppView(requestedView);
+      }
+    }
+  })();
+</script>
 <script src="./site-update-check.js?v=4"></script>
 
 
