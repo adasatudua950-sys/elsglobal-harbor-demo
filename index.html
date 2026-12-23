@@ -142,7 +142,7 @@
         <div id="serviceMenuSection" class="field">
           <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
           <div class="service-grid">
-            <a href="#stablecoinSwapBox" id="cardStablecoin" class="menu-card menu-card-compact" onclick="activateStablecoinMode(event)">
+            <a href="./swap.html" id="cardStablecoin" class="menu-card menu-card-compact">
               <div>
                 <div class="menu-top">
                   <div class="menu-icon" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;"><i class="fa-solid fa-arrows-rotate"></i></div>
@@ -271,162 +271,7 @@
           <button type="button" id="btnBackToPPOBMenu" class="btn-back-ppob" onclick="returnToPPOBMenu()">‹ Kembali ke Pilihan PPOB</button>
 
           <!-- Swap box for MEC -> USDT / USDC -->
-          <div id="stablecoinSwapBox" class="stablecoin-box">
-            <div class="stablecoin-head">
-              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> BELI / JUAL MEC — USDT / USDC</span>
-              <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup</button>
-            </div>
-
-            <div class="coin-toggle-row" role="group" aria-label="Pilih arah transaksi MEC" style="margin: 12px 0;">
-              <button type="button" id="btnExchangeSell" class="coin-toggle-btn active" onclick="setExchangeDirection('sell')">Jual MEC</button>
-              <button type="button" id="btnExchangeBuy" class="coin-toggle-btn" onclick="setExchangeDirection('buy')">Beli MEC</button>
-            </div>
-
-            <label id="lblSelectStablecoin">Pilih Aset Penerima (USDT / USDC)</label>
-            <div class="coin-toggle-row">
-              <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">
-                <i class="fa-solid fa-dollar-sign"></i> USDT (Tether)
-              </button>
-              <button type="button" id="btnCoinUsdc" class="coin-toggle-btn" onclick="setStablecoinAsset('USDC')">
-                <i class="fa-solid fa-circle-dollar-to-slot"></i> USDC (USD Coin)
-              </button>
-            </div>
-
-            <div class="swap-grid-2">
-              <div id="walletNetworkField" class="field" style="margin-bottom: 8px;">
-                <label id="lblSwapNetwork" for="walletNetDropdownBtn">Pilih Jaringan (Alamat Wallet)</label>
-                <input type="hidden" id="stablecoinNetwork" value="BEP-20 (BSC)" />
-                <div id="walletNetworkDropdown" class="els-custom-dropdown">
-                  <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
-                    <span class="els-dd-trigger-left">
-                      <span class="els-dd-chain-dot"></span>
-                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">BEP-20 (BSC)</span>
-                    </span>
-                    <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                      <span id="walletNetSelectedBadge" class="els-dd-tag-active">AKTIF</span>
-                      <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
-                    </span>
-                  </button>
-                  <div id="walletNetDropdownMenu" class="els-dd-menu" role="listbox" aria-labelledby="lblSwapNetwork">
-                    <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" data-net-active="1" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
-                        <span class="els-dd-opt-name">BEP-20 (BSC)</span>
-                      </span>
-                      <span class="els-dd-pill-on">AKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="ME Network (MEC)" data-net-active="0" onclick="selectCustomWalletNet('ME Network (MEC)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">ME Network (MEC)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="TRC-20 (TRON)" data-net-active="0" onclick="selectCustomWalletNet('TRC-20 (TRON)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">TRC-20 (TRON)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Polygon (POS)" data-net-active="0" onclick="selectCustomWalletNet('Polygon (POS)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Polygon (POS)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Arbitrum One" data-net-active="0" onclick="selectCustomWalletNet('Arbitrum One', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Arbitrum One</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Solana (SPL)" data-net-active="0" onclick="selectCustomWalletNet('Solana (SPL)', false, event)">
-                      <span class="els-dd-opt-left">
-                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
-                        <span class="els-dd-opt-name">Solana (SPL)</span>
-                      </span>
-                      <span class="els-dd-pill-off">NONAKTIF</span>
-                    </button>
-                  </div>
-                </div>
-                <div id="stablecoinNetNotice" class="net-notice-caption">Alamat penerima USDT/USDC hanya melalui <strong>BEP-20 (BSC)</strong>.</div>
-              </div>
-
-              <div id="swapMecAmountField" class="field" style="margin-bottom: 8px;">
-                <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC yang ingin dijual (minimal 0.1 MEC)</label>
-                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.5" oninput="updateSummary(); updateManualExchangeUi()" />
-                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
-                  <button type="button" class="btn-quick-mec" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
-                </div>
-              </div>
-
-              <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
-                <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)</label>
-                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.5" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
-                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat jumlah MEC yang dibeli">
-                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
-                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="1" onclick="setBuyMecPreset(1)">1 MEC</button>
-                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="5" onclick="setBuyMecPreset(5)">5 MEC</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="field" style="margin-bottom: 4px;">
-  <div id="sellPayoutMethodField" class="hidden-ui" style="margin-bottom:8px;">
-    <label for="sellPayoutMethod">Metode penerimaan USDT</label>
-    <select id="sellPayoutMethod" class="hidden-ui" onchange="handleSellPayoutMethodChange()" aria-hidden="true" tabindex="-1">
-      <option value="BEP-20">Wallet BEP-20 (On-chain)</option>
-      <option value="BINANCE_UID">Binance UID (Transfer internal)</option>
-    </select>
-    <div id="sellPayoutDropdown" class="els-custom-dropdown route-method-dropdown">
-      <button type="button" id="sellPayoutDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('sellPayoutDropdown', event)">
-        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="sellPayoutDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
-        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
-      </button>
-      <div id="sellPayoutDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode penerimaan USDT">
-        <button type="button" class="els-dd-option is-selected" data-route-value="BEP-20" role="option" aria-selected="true" onclick="chooseSellPayoutRoute('BEP-20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-      </div>
-    </div>
-    <div class="addr-live-hint" data-id="Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain." data-en="Binance UID is for internal Binance transfers and is processed manually by an admin. It is not an on-chain wallet address.">Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain.</div>
-  </div>
-  <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
-  <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" autocomplete="off" autocapitalize="off" spellcheck="false" />
-  <button type="button" id="btnSaveMecRecipientAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecRecipientAddress()">Simpan alamat ini</button>
-  <div class="addr-live-hint" style="margin-top:5px;" data-id="Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet." data-en="Address is saved only in this browser/device. No login or wallet connection is needed.">Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet.</div>
-  <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
-  <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
-    <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
-    <select id="buyPaymentRoute" class="hidden-ui" onchange="handleBuyPaymentRouteChange(this.value)" aria-hidden="true" tabindex="-1">
-      <option value="BEP20">Wallet BEP-20 (USDT)</option>
-      <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
-    </select>
-    <div id="buyPaymentDropdown" class="els-custom-dropdown route-method-dropdown">
-      <button type="button" id="buyPaymentDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('buyPaymentDropdown', event)">
-        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (USDT)</span></span>
-        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
-      </button>
-      <div id="buyPaymentDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode pembayaran USDT ke ElsGlobal">
-        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (USDT)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer Internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-      </div>
-    </div>
-    <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
-  </div>
-</div>
-
-            <div class="swap-calc-pill">
-              <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
-              <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
-            </div>
-          </div>
+          
 
           <!-- Calculation summary box -->
           <div id="checkoutSummary" class="summary-box hidden-ui">
@@ -760,7 +605,8 @@
 <script>
   (() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
-    const allowedViews = ["explore", "swap", "services", "history", "account"];
+    if (requestedView === "swap") { window.location.replace("./swap.html"); return; }
+    const allowedViews = ["explore", "services", "history", "account"];
     if (allowedViews.includes(requestedView)) {
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => selectAppView(requestedView));
