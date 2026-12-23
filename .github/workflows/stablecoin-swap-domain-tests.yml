@@ -16,6 +16,9 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "index.html"
+      - "swap.html"
+      - "navigation.js"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-ui.js"
