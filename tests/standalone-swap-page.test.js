@@ -100,7 +100,7 @@ test("PPOB checkout and incoming MEC watcher remain in the shared application", 
 });
 
 test("PPOB product selection remains present on the homepage after swap extraction", () => {
-  for (const id of ["serviceMenu", "cardPulsa", "cardData", "cardPln", "cardEwallet", "checkoutSummary"]) {
+  for (const id of ["serviceMenuSection", "badgePulsa", "titlePulsa", "badgeData", "titleData", "badgePln", "titlePln", "badgeEwallet", "titleEwallet", "checkoutSummary"]) {
     assert.ok(homepage.includes('id="' + id + '"'), "Missing homepage element: " + id);
   }
 });
