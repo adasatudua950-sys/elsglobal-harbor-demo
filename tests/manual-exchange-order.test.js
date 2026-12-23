@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../stablecoin-swap-orders.js", import.meta.url), "utf8");
 const start = source.indexOf("async function processManualExchangeOrder()");
 const end = source.indexOf("\n}\n", start);
 assert.notEqual(start, -1, "manual exchange handler must exist");
