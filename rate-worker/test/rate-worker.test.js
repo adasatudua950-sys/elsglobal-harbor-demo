@@ -2,16 +2,34 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker, { getRate } from "../src/index.js";
 
+const NOW = Date.UTC(2026, 11, 24, 6, 0, 0);
+const JISDOR_SOURCE = "Bank Indonesia JISDOR";
+const JISDOR_XML = `<?xml version="1.0"?>
+<NewDataSet>
+  <Table>
+    <mts_subkursasing>USD</mts_subkursasing>
+    <tgl_subkursasing>2026-12-23T00:00:00</tgl_subkursasing>
+    <beli_subkursasing>16650</beli_subkursasing>
+    <jual_subkursasing>16650</jual_subkursasing>
+    <nil_subkursasing>1</nil_subkursasing>
+  </Table>
+</NewDataSet>`;
+
 function fakeDb(initial = null) {
   let row = initial;
   return {
-    prepare(sql) {
+    prepare() {
       return {
         bind(...values) {
           return {
             async first() { return row; },
             async run() {
-              row = { rate_idr: values[0], source: values[1], fetched_at_ms: values[2] };
+              row = {
+                rate_idr: values[0],
+                source: values[1],
+                fetched_at_ms: values[2],
+                publication_date: values[3]
+              };
               return { success: true };
             }
           };
@@ -23,27 +41,54 @@ function fakeDb(initial = null) {
   };
 }
 
-test("returns the same unexpired central D1 value without provider calls", async () => {
-  const db = fakeDb({ rate_idr: 18400, source: "Frankfurter", fetched_at_ms: 1000000 });
+test("returns an unexpired JISDOR cache value without provider calls", async () => {
+  const db = fakeDb({
+    rate_idr: 16650,
+    source: JISDOR_SOURCE,
+    fetched_at_ms: NOW - 1000,
+    publication_date: "2026-12-23"
+  });
   let calls = 0;
-  const result = await getRate(db, 1001000, async () => { calls++; throw new Error("should not fetch"); });
-  assert.equal(result.rate, 18400);
-  assert.equal(result.stale, false);
+  const result = await getRate(db, NOW, async () => {
+    calls++;
+    throw new Error("should not fetch");
+  });
+  assert.equal(result.rate, 16650);
+  assert.equal(result.source, JISDOR_SOURCE);
+  assert.equal(result.stale, true);
   assert.equal(calls, 0);
 });
 
-test("refreshes an expired shared value and persists the new central quote", async () => {
-  const db = fakeDb({ rate_idr: 18340, source: "Old", fetched_at_ms: 1000000 });
-  const result = await getRate(db, 1400000, async () => new Response(JSON.stringify({ rates: { IDR: 18400.4 } }), { status: 200 }));
-  assert.equal(result.rate, 18400);
-  assert.equal(result.updatedAt, 1400000);
-  assert.equal(db.current().rate_idr, 18400);
+test("refreshes an expired cache from the latest eligible JISDOR record", async () => {
+  const db = fakeDb({
+    rate_idr: 16500,
+    source: JISDOR_SOURCE,
+    fetched_at_ms: NOW - 13 * 60 * 60 * 1000,
+    publication_date: "2026-12-22"
+  });
+  const result = await getRate(db, NOW, async () =>
+    new Response(JISDOR_XML, { status: 200, headers: { "content-type": "application/xml" } })
+  );
+  assert.equal(result.rate, 16650);
+  assert.equal(result.source, JISDOR_SOURCE);
+  assert.equal(result.updatedAt, NOW);
+  assert.equal(result.publicationDate, "2026-12-23");
+  assert.equal(db.current().rate_idr, 16650);
+  assert.equal(db.current().publication_date, "2026-12-23");
 });
 
-test("returns stale shared D1 value if every provider fails", async () => {
-  const db = fakeDb({ rate_idr: 18380, source: "Central previous quote", fetched_at_ms: 1000000 });
-  const result = await getRate(db, 1400000, async () => { throw new Error("offline"); });
-  assert.equal(result.rate, 18380);
+test("returns a stale valid JISDOR cache value if Bank Indonesia is unavailable", async () => {
+  const db = fakeDb({
+    rate_idr: 16580,
+    source: JISDOR_SOURCE,
+    fetched_at_ms: NOW - 13 * 60 * 60 * 1000,
+    publication_date: "2026-12-23"
+  });
+  const result = await getRate(db, NOW, async () => {
+    throw new Error("offline");
+  });
+  assert.equal(result.rate, 16580);
+  assert.equal(result.source, JISDOR_SOURCE);
   assert.equal(result.stale, true);
 });
 
