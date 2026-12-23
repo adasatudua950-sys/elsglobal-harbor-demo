@@ -14,8 +14,6 @@ const GOOGLE_SHEETS_WEBHOOK_URL = (function() {
   return DEFAULT_SHEETS_WEBHOOK_URL;
 })();
 
-const JALUR2_NET_KEY = "elsglobal_jalur2_net_v1";
-
 function generateUniqueOrderId() {
   const timePart = Date.now().toString().slice(-6);
   const randPart = Math.floor(100 + Math.random() * 900);
@@ -29,9 +27,6 @@ let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
 let wasSellPayoutRouteChoiceAvailable = false;
 const TESTNET_FAUCET_ADDRESS = LOCKED_MERCHANT_ADDRESS; // Legacy alias; retired Testnet faucet is no longer used.
-const LOCKED_RPC_URL = "";
-const LOCKED_CHAIN_ID = "me-chain";
-const LOCKED_EXPLORER_URL = "https://explorer.mec.me/";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -613,7 +608,6 @@ let usdIdrLastUpdatedAt = null;
 let usdIdrDateKey = "";
 let isFetchingUsdIdr = false;
 let activePaymentMethod = "mepass";
-let activeJalur2Network = "testnet";
 let statusPollTimer = null;
 let statusPollCheck = null;
 let incomingWatcherTimer = null;
@@ -902,8 +896,6 @@ function enforceLockedInputs() {
 
   const lockedMap = {
     merchantAddress: LOCKED_MERCHANT_ADDRESS,
-    rpcUrl: LOCKED_RPC_URL,
-    chainId: LOCKED_CHAIN_ID,
     mainnetChainId: LOCKED_MAINNET_CHAIN_ID,
     symbol: LOCKED_SYMBOL,
     bufferPercent: "8%",
@@ -923,10 +915,10 @@ function enforceLockedInputs() {
   const explorerEl = document.getElementById("explorerUrl");
   const explorerTextEl = document.getElementById("explorerUrlText");
   if (explorerEl) {
-    explorerEl.href = LOCKED_EXPLORER_URL;
+    explorerEl.href = LOCKED_MAINNET_EXPLORER_URL;
   }
   if (explorerTextEl) {
-    explorerTextEl.textContent = LOCKED_EXPLORER_URL.replace(/\/+$/, "");
+    explorerTextEl.textContent = LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "");
   }
 
   const mainnetExplorerEl = document.getElementById("mainnetExplorerUrl");
@@ -1985,139 +1977,8 @@ let seenTestnetTxSet = seenTxSetByNet.testnet;
 let isMainnetBaselineSeeded = false;
 let isTestnetBaselineSeeded = false;
 
-// Mainnet menggunakan endpoint REST dan Explorer Mainnet; Testnet tetap menggunakan jalur Testnet.
-function usesTestnetFlowForContext_(isMainnetCtx) {
-  return !Boolean(isMainnetCtx);
-}
-
-function getMainnetExplorerTxUrl(rawHash) {
-  const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
-  return `${LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "")}/en-US/transactions/${hex64}`;
-}
-
-function getActiveTxNetworkContextFor_() {
-  return {
-    isMainnet: true,
-    useTestnetFlow: false,
-    scope: "mainnet",
-    chainId: LOCKED_MAINNET_CHAIN_ID,
-    restBase: LOCKED_MAINNET_REST_URL,
-    explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
-    rpcUrls: [],
-    targetAddresses: [LOCKED_MERCHANT_ADDRESS]
-  };
-}
-
 function getActiveTxNetworkContext() {
-  const isMainnet = activePaymentMethod === "mepass" ? true : isMainnetModeGlobal();
-  return getActiveTxNetworkContextFor_(isMainnet);
-}
-
-// Jalur 2 Testnet / Mainnet switcher and helpers
-function setJalur2Network(netMode) {
-  const requested = netMode || activeJalur2Network || safeStorageGet(window.sessionStorage, JALUR2_NET_KEY) || "testnet";
-  activeJalur2Network = requested === "mainnet" ? "mainnet" : "testnet";
-  safeStorageSet(window.sessionStorage, JALUR2_NET_KEY, activeJalur2Network);
-  const isMainnet = activeJalur2Network === "mainnet";
-
-  const btnTest = document.getElementById("btnJalur2Testnet");
-  const btnMain = document.getElementById("btnJalur2Mainnet");
-  if (btnTest) btnTest.classList.toggle("active", !isMainnet);
-  if (btnMain) {
-    btnMain.classList.toggle("active", isMainnet);
-    btnMain.classList.toggle("is-mainnet", isMainnet);
-  }
-  const titleEl = document.getElementById("jalur2Title");
-  const descEl = document.getElementById("jalur2Desc");
-  const metaGridEl = document.getElementById("jalur2MetaGrid");
-  const simBtnEl = document.getElementById("btnTestnetSim");
-  const linksEl = document.getElementById("jalur2Links");
-  const hashInputEl = document.getElementById("jalur2TxHash");
-
-  if (isMainnet) {
-    if (titleEl) titleEl.textContent = t("jalur2MainnetTitle");
-    if (descEl) {
-      descEl.innerHTML = `${t("jalur2MainnetDescPrefix")}${escapeHtml(LOCKED_CHAIN_ID)}${t("jalur2MainnetDescSuffix")}<div class="jalur2-merchant-box"><span class="jalur2-merchant-label">${escapeHtml(t("jalur2MerchantLabel"))}</span><div class="jalur2-merchant-row"><code class="jalur2-merchant-code">${escapeHtml(getMerchantAddressForContext(true))}</code><button type="button" class="btn-copy" onclick="copyTextValue('${escapeHtml(getMerchantAddressForContext(true))}', this)">${escapeHtml(t("copyBtn"))}</button></div></div>`;
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = "";
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://api.mec.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  } else {
-    if (titleEl) titleEl.textContent = t("jalur2TestnetTitle");
-    if (descEl) {
-      descEl.innerHTML = t("jalur2TestnetDesc");
-    }
-    const faucetSlotEl = document.getElementById("jalur2FaucetSlot");
-    if (faucetSlotEl) {
-      faucetSlotEl.innerHTML = `<div id="jalur2FaucetBox" class="jalur2-merchant-box"><span id="jalur2FaucetLabel" class="jalur2-merchant-label">${escapeHtml(t("jalur2FaucetLabel"))}</span><div class="jalur2-merchant-row"><code id="jalur2FaucetCode" class="jalur2-merchant-code">${escapeHtml(TESTNET_FAUCET_ADDRESS)}</code><button type="button" id="copyFaucetAddrBtn" class="btn-copy" onclick="copyTextValue('${escapeHtml(TESTNET_FAUCET_ADDRESS)}', this)">${escapeHtml(t("copyBtn"))}</button></div><div id="jalur2FaucetHint" class="addr-live-hint" style="margin-top: 5px;">${escapeHtml(t("jalur2FaucetHint"))}</div></div>`;
-    }
-    if (metaGridEl) {
-      metaGridEl.innerHTML = `
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaChainId"))}</span>
-          <code>${escapeHtml(LOCKED_CHAIN_ID)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRpc"))}</span>
-          <code>${escapeHtml(LOCKED_RPC_URL)}</code>
-        </div>
-        <div class="testnet-meta-item">
-          <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://api.mec.me</code>
-        </div>
-      `;
-    }
-    if (simBtnEl) simBtnEl.style.display = "inline-flex";
-    if (linksEl) {
-      linksEl.style.marginLeft = "auto";
-      linksEl.innerHTML = `
-        <a href="https://www.mec.me/en-US/faucet" target="_blank" rel="noopener noreferrer">${escapeHtml(t("faucetLink"))}</a>
-        <a href="${LOCKED_EXPLORER_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("explorerTestnetLink"))}</a>
-      `;
-    }
-    if (hashInputEl) {
-      hashInputEl.placeholder = t("jalur2TestnetHashPlaceholder");
-    }
-  }
-
-  if (activePaymentMethod === "web3") {
-    document.getElementById("payBtn").textContent = isMainnet
-      ? t("payBtnMainnet")
-      : t("payBtnTestnet");
-  }
-  if (typeof updateSummary === "function") {
-    updateSummary();
-  }
-  renderWatcherState(Boolean(detectedIncomingTxHash || detectedSenderAddress || isIncomingTxLocked));
+  return getActiveTxNetworkContextFor_();
 }
 
 function setPaymentMethod() {
@@ -2194,7 +2055,7 @@ function encodeHexToBase64TxHash(hex64) {
 
 function syncTxStateToInputs(value, isAuto = false) {
   const cleanVal = normalizeTxHashInput(value);
-  const ids = ["manualTxHash", "jalur2TxHash"];
+  const ids = ["manualTxHash"];
   ids.forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -2263,17 +2124,12 @@ function resetUnifiedTxState(clearInputs = false) {
 
 function getResolvedTxHash() {
   const mainInput = document.getElementById("manualTxHash");
-  const jalur2Input = document.getElementById("jalur2TxHash");
   const mainVal = normalizeTxHashInput(mainInput?.value || "");
-  const jalur2Val = normalizeTxHashInput(jalur2Input?.value || "");
 
   // The visible input fields are the source of truth for payment confirmation.
   // Do not revive a previously detected hash from memory after the user clears
   // the field; watcher-driven hashes are synchronized into these inputs.
-  if (activePaymentMethod === "web3") {
-    return jalur2Val || mainVal;
-  }
-  return mainVal || jalur2Val;
+  return mainVal;
 }
 
 function getLatestUserSubmittedHash() {
@@ -2735,7 +2591,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       txHash: hex64,
       explorerUrl: isMainnetCtx
         ? getMainnetExplorerTxUrl(hex64)
-        : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`,
+        : getMainnetExplorerTxUrl(hex64),
       sender: parsed?.sender || "",
       recipient: parsed?.recipient || "",
       amountMec: parsed?.amountMec || ""
@@ -2860,10 +2716,7 @@ async function pollIncomingTxInBackground() {
   }
 
   const mainInput = document.getElementById("manualTxHash");
-  const jalur2Input = document.getElementById("jalur2TxHash");
-  const userTypedManual =
-    (mainInput && mainInput.value.trim() && mainInput.dataset.autoDetected !== "1") ||
-    (jalur2Input && jalur2Input.value.trim() && jalur2Input.dataset.autoDetected !== "1");
+  const userTypedManual = mainInput && mainInput.value.trim() && mainInput.dataset.autoDetected !== "1";
   if (userTypedManual) return;
 
   const usedSet = getUsedTxHashSet(scope);
@@ -3006,7 +2859,7 @@ function handleUnifiedTxHashInput(rawVal, sourceElId) {
   const clean = normalizeTxHashInput(rawVal);
   const { scope } = getActiveTxNetworkContext();
 
-  ["manualTxHash", "jalur2TxHash"].forEach((id) => {
+  ["manualTxHash"].forEach((id) => {
     if (id === sourceElId) return;
     const peer = document.getElementById(id);
     if (peer && peer.value.trim() !== clean) {
@@ -3104,7 +2957,7 @@ function generateTestnetDemoHash() {
 
   showElsAlert(
     t("simHashTitle"),
-    `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
+    `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
     { type: "info", okLabel: t("modalReadyBtn") }
   );
 }
@@ -3209,7 +3062,6 @@ async function copyTokenValue(tokenText, btnEl) {
 async function refreshFullPage(btnEl) {
   const savedScrollY = window.scrollY;
   const keepMethod = activePaymentMethod;
-  const keepJalur2Net = activeJalur2Network;
   const keepStablecoin = isStablecoinMode;
 
   if (btnEl) btnEl.disabled = true;
@@ -3219,9 +3071,6 @@ async function refreshFullPage(btnEl) {
     await fetchLiveUsdToIdr(true);
 
     if (keepMethod === "mepass") {
-      await scanIncomingMecNow(true);
-    } else if (keepMethod === "web3") {
-      setJalur2Network(keepJalur2Net);
       await scanIncomingMecNow(true);
     }
 
@@ -4028,7 +3877,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
-    : LOCKED_EXPLORER_URL;
+    : LOCKED_MAINNET_EXPLORER_URL;
   const explorerBtnHtml = data.flowMode !== "manual_exchange" && data.txHash && !String(data.txHash).startsWith("TESTNET_TX_")
     ? `<a href="${escapeHtml(explorerHref)}" target="_blank" rel="noopener noreferrer" class="btn-reset" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(t("receiptCheckExplorer"))}</a>`
     : "";
@@ -4626,7 +4475,7 @@ async function processPayment() {
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
     ? getMainnetExplorerTxUrl(normalizedTxHash)
-    : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normalizedTxHash}`;
+    : getMainnetExplorerTxUrl(normalizedTxHash);
 
   const sheetsPayload = {
     orderId,
@@ -4650,7 +4499,7 @@ async function processPayment() {
     method: methodLabel,
     network: networkScope,
     flowMode: isMainnetTx ? "mainnet_flow" : "testnet_flow",
-    chainId: isMainnetTx ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
@@ -4832,11 +4681,7 @@ function applyLanguageUi() {
   const manualTx = document.getElementById("manualTxHash");
   if (manualTx) manualTx.placeholder = t("manualTxPlaceholder");
 
-  if (activePaymentMethod === "mepass") {
-    setTxt("payBtn", t("payBtnDefault"));
-  } else {
-    setJalur2Network(activeJalur2Network);
-  }
+  setTxt("payBtn", t("payBtnDefault"));
   if (isStablecoinMode) updateManualExchangeUi();
 
   setTxt("historyHeadingText", t("historyHeading"));
