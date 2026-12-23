@@ -17,10 +17,12 @@ on:
       - "tests/stablecoin-swap-domain.test.js"
       - "tests/standalone-swap-page.test.js"
       - "tests/manual-exchange-order.test.js"
+      - "tests/ppob-runtime.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
   pull_request:
     paths:
       - "app.js"
+      - "ppob-runtime.js"
       - "index.html"
       - "styles.css"
       - "swap.html"
