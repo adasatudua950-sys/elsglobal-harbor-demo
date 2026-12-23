@@ -26,7 +26,6 @@ const ELSGLOBAL_BINANCE_UID = "1129610623";
 let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
 let wasSellPayoutRouteChoiceAvailable = false;
-const TESTNET_FAUCET_ADDRESS = LOCKED_MERCHANT_ADDRESS; // Legacy alias; retired Testnet faucet is no longer used.
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -3194,54 +3193,6 @@ async function sendOrderToGoogleSheets(payload) {
   } catch (err) {
     return { sent: false, reason: t("syncLocal") };
   }
-}
-
-async function verifyMecFaucetSwapOnTestnet(rawHash) {
-  const clean = normalizeTxHashInput(rawHash);
-  if (!clean) {
-    return { ok: false, reason: t("missingHashTestnet") };
-  }
-
-  // Mendukung Tx Hash simulasi maupun Tx Hash 64-hex asli di Testnet
-  if (isValidSimulatedTestnetHash(clean)) {
-    return {
-      ok: true,
-      simulated: true,
-      txHash: clean.toUpperCase(),
-      sender: "",
-      recipient: TESTNET_FAUCET_ADDRESS,
-      actualMec: ""
-    };
-  }
-
-  const hex64 = extractHex64Hash(clean);
-  if (!hex64) {
-    return { ok: false, reason: t("verifyErrFormat") };
-  }
-
-  const chainRes = await querySingleTxUnified(hex64, false);
-  if (!chainRes || !chainRes.found) {
-    return { ok: false, reason: t("verifyErrNotFound") };
-  }
-  if (!chainRes.success) {
-    return { ok: false, reason: t("verifyErrChainError") };
-  }
-
-  const parsed = parseTransferFromTxPayload(
-    chainRes.tx,
-    chainRes.txResponse,
-    [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
-  );
-
-  return {
-    ok: true,
-    simulated: false,
-    txHash: hex64,
-    explorerUrl: getMainnetExplorerTxUrl(hex64),
-    sender: parsed?.sender || "",
-    recipient: parsed?.recipient || TESTNET_FAUCET_ADDRESS,
-    actualMec: parsed?.amountMec || ""
-  };
 }
 
 // Main payment confirmation & submission workflow (Mainnet address/QR + Testnet flow)
