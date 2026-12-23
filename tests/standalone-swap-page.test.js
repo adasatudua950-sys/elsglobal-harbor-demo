@@ -102,16 +102,17 @@ test("swap summary keeps direction-specific networks and hides MEC fee and total
   assert.match(runtime, /const buyGross = mecUsd > 0 \? buyMecTarget \* mecUsd \/ \(1 - FIXED_STABLECOIN_MARGIN_RATE\) : 0/);
 });
 
-test("saved swap addresses are isolated by direction and payment route", () => {
+test("saved recipient addresses are isolated by direction and payment route", () => {
   const ui = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
-  assert.match(ui, /sell: "elsglobal_mec_sender_me_v1"/);
-  assert.match(ui, /buy: "elsglobal_mec_sender_bep20_v1"/);
-  assert.match(ui, /buyBinanceUid: "elsglobal_mec_sender_binance_uid_v1"/);
   assert.match(ui, /sell: "elsglobal_mec_recipient_bep20_v1"/);
   assert.match(ui, /sellBinanceUid: "elsglobal_mec_recipient_binance_uid_v1"/);
   assert.match(ui, /buy: "elsglobal_mec_recipient_me_v1"/);
-  assert.match(ui, /function getMecSenderStorageKey\(\)[\s\S]*?selectedStablecoinDirection !== "buy"[\s\S]*?selectedBuyPaymentRoute === "BINANCE_UID"/);
-  assert.match(ui, /function getMecRecipientStorageKey\(\)[\s\S]*?selectedStablecoinDirection === "buy"[\s\S]*?getSellPayoutMethod\(\) === "BINANCE_UID"/);
+  assert.match(ui, /function getMecRecipientStorageKey\\(\\)[\\s\\S]*?selectedStablecoinDirection === "buy"[\\s\\S]*?getSellPayoutMethod\\(\\) === "BINANCE_UID"/);
+  assert.match(ui, /function syncSavedMecRecipientAddress\\(\\)/);
+  assert.match(ui, /function toggleSaveMecRecipientAddress\\(\\)/);
+  assert.doesNotMatch(ui, /MEC_SENDER_STORAGE_KEYS|getMecSenderStorageKey|syncSavedMecSenderAddress|toggleSaveMecSenderAddress|stablecoinSenderAddress/);
+  assert.doesNotMatch(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /syncSavedMecSenderAddress/);
+  assert.doesNotMatch(swapPage, /stablecoinSenderAddress|btnSaveMecSenderAddress/);
 });
 
 test("standalone swap scripts load domain and UI dependencies before runtime and shared app", () => {
