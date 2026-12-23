@@ -3,6 +3,7 @@ name: Stablecoin swap domain tests
 on:
   push:
     paths:
+      - "app.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -22,5 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check application JavaScript syntax
+        run: node --check app.js
       - name: Run domain tests
         run: node --test tests/stablecoin-swap-domain.test.js
