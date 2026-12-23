@@ -122,6 +122,12 @@ test("retired Testnet faucet verifier is not retained in the shared application"
   assert.ok(!app.includes("TESTNET_FAUCET_ADDRESS"));
 });
 
+test("closing or leaving the standalone swap page returns to the homepage PPOB or Explore route", () => {
+  const swapNavigation = fs.readFileSync("stablecoin-swap-navigation.js", "utf8");
+  assert.match(swapNavigation, /endsWith\(["']\/swap\.html["']\)[\s\S]*?window\.location\.href = ["']\.\/index\.html["']/);
+  assert.match(app, /function returnToPPOBMenu\(\)[\s\S]*?endsWith\(["']\/swap\.html["']\)[\s\S]*?window\.location\.href = ["']\.\/index\.html\?view=services["']/);
+});
+
 test("standalone swap page starts in swap mode without starting the PPOB incoming watcher", () => {
   assert.match(app, /let isStablecoinMode = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
   assert.match(app, /if \(!hasStablecoinSwapPage\) startIncomingMecWatcher\(\)/);
