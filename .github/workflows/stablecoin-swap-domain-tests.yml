@@ -25,6 +25,7 @@ on:
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-ui.js"
+      - "stablecoin-swap-runtime.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - "tests/standalone-swap-page.test.js"
