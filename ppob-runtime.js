@@ -1,0 +1,36 @@
+function updateTimeGreeting() {
+  const headerEl = document.querySelector(".top-status-header");
+  const titleEl = document.getElementById("timeGreetingTitle");
+  const subEl = document.getElementById("timeGreetingSub");
+  if (!titleEl || !subEl) return;
+
+  const now = new Date();
+  const hour = now.getHours();
+
+  let greeting = t("morningTitle");
+  let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
+  let quote = t("morningSub");
+  let isMalam = false;
+
+  if (hour >= 11 && hour < 15) {
+    greeting = t("afternoonTitle");
+    iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
+    quote = t("afternoonSub");
+  } else if (hour >= 15 && hour < 18) {
+    greeting = t("eveningTitle");
+    iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
+    quote = t("eveningSub");
+  } else if (hour >= 18 || hour < 4) {
+    greeting = t("nightTitle");
+    isMalam = true;
+    iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;"></i>';
+    quote = t("nightSub");
+  }
+
+  if (headerEl) {
+    headerEl.classList.toggle("is-malam", isMalam);
+  }
+  titleEl.innerHTML = `${iconHtml}<span>${escapeHtml(greeting)}</span>`;
+  subEl.textContent = quote;
+
+}
