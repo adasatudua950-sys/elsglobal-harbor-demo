@@ -2634,14 +2634,21 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const mainItems = await fetchRecentTransfersUnified(true, 20);
-  mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
+  if (incomingTxScanInFlight) return false;
+  incomingTxScanInFlight = true;
+  try {
+    const mainItems = await fetchRecentTransfersUnified(true, 20);
+    mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
 
-  // Retired Testnet is marked seeded without making any network request.
-  isBaselineSeededByNet.mainnet = true;
-  isBaselineSeededByNet.testnet = true;
-  isMainnetBaselineSeeded = true;
-  isTestnetBaselineSeeded = true;
+    // Retired Testnet is marked seeded without making any network request.
+    isBaselineSeededByNet.mainnet = true;
+    isBaselineSeededByNet.testnet = true;
+    isMainnetBaselineSeeded = true;
+    isTestnetBaselineSeeded = true;
+    return true;
+  } finally {
+    incomingTxScanInFlight = false;
+  }
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -2764,30 +2771,30 @@ async function scanIncomingMecNow(forceUnlock = false) {
   if (incomingTxScanInFlight) return false;
   incomingTxScanInFlight = true;
   try {
-  const { isMainnet, scope } = getActiveTxNetworkContext();
-  const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
+    const { isMainnet, scope } = getActiveTxNetworkContext();
+    const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
 
-  if (forceUnlock) {
+    if (forceUnlock) {
     isIncomingTxLocked = false;
     seenTxSetByNet[scope].clear();
-  }
+    }
 
-  const usedSet = getUsedTxHashSet(scope);
-  const transfers = await fetchRecentTransfersUnified(isMainnet, 10);
-  const candidate = transfers.find((it) => {
+    const usedSet = getUsedTxHashSet(scope);
+    const transfers = await fetchRecentTransfersUnified(isMainnet, 10);
+    const candidate = transfers.find((it) => {
     if (!it.txHash) return false;
     seenTxSetByNet[scope].add(it.txHash);
     return !usedSet.has(it.txHash) || forceUnlock;
-  });
+    });
 
-  if (candidate) {
+    if (candidate) {
     applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
     stopIncomingMecWatcher();
     renderWatcherState(true);
     return;
-  }
+    }
 
-  if (currentInputVal) {
+    if (currentInputVal) {
     setUnifiedTxState({
       network: scope,
       raw: currentInputVal,
@@ -2796,13 +2803,13 @@ async function scanIncomingMecNow(forceUnlock = false) {
     syncTxStateToInputs(currentInputVal, false);
     await syncActualSentMecFromInput(currentInputVal);
     renderWatcherState(true);
-  } else {
+    } else {
     renderWatcherState(false);
-  }
-  return true;
-  } finally {
+    }
+    return true;
+    } finally {
     incomingTxScanInFlight = false;
-  }
+    }
 }
 
 function startIncomingMecWatcher() {
