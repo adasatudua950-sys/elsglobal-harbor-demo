@@ -212,3 +212,12 @@ test("PPOB greeting runtime is loaded only by the homepage", () => {
   assert.match(app, /if \(document\.getElementById\(["']timeGreetingTitle["']\) && document\.getElementById\(["']timeGreetingSub["']\)\)\s*\{\s*updateTimeGreeting\(\);/);
   assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
 });
+
+
+test("PPOB e-wallet classification is isolated from the standalone swap page", () => {
+  assert.doesNotMatch(app, /function isEwalletProduct\(/);
+  assert.match(app, /function getDynamicCategoryLabels\([\s\S]*?if \(isStablecoinMode\) return getStablecoinDynamicCategoryLabels\(\);[\s\S]*?isEwalletProduct\(/);
+  assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function isEwalletProduct\(/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
+});
