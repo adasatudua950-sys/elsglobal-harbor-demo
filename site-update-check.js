@@ -116,7 +116,7 @@
     }
   }
 
-  checkForUpdate();
+  // Start checking only after the first 10 minutes, not during initial page load.
   window.setInterval(checkForUpdate, CHECK_INTERVAL_MS);
   document.addEventListener("visibilitychange", applyWhenSafe);
   window.addEventListener("focus", applyWhenSafe);
