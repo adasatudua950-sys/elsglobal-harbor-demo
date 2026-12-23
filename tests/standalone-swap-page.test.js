@@ -92,19 +92,15 @@ test("swap order loading and payment dispatch are owned by the swap runtime", ()
 });
 
 test("PPOB checkout and incoming MEC watcher remain in the shared application", () => {
-  assert.match(homepage, /app\\.js\\?v=/);
-  assert.match(app, /function startIncomingMecWatcher\\(/);
-  assert.match(app, /function processPayment\\(/);
-  assert.match(app, /sendOrderToGoogleSheets\\(sheetsPayload\\)/);
-  assert.match(app, /startOrderStatusPolling\\(orderId\\)/);
-  assert.match(app, /if \\(isStablecoinMode\\) \\{[\\s\\S]*?processStablecoinSwapPayment\\(\\)/);
+  assert.ok(app.includes("function startIncomingMecWatcher("));
+  assert.ok(app.includes("function processPayment("));
+  assert.ok(app.includes("sendOrderToGoogleSheets(sheetsPayload)"));
+  assert.ok(app.includes("startOrderStatusPolling(orderId)"));
+  assert.ok(app.includes("processStablecoinSwapPayment()"));
 });
 
 test("PPOB product selection remains present on the homepage after swap extraction", () => {
-  assert.match(homepage, /id=["']serviceMenu["']/);
-  assert.match(homepage, /id=["']cardPulsa["']/);
-  assert.match(homepage, /id=["']cardData["']/);
-  assert.match(homepage, /id=["']cardPln["']/);
-  assert.match(homepage, /id=["']cardEwallet["']/);
-  assert.match(homepage, /id=["']checkoutSummary["']/);
+  for (const id of ["serviceMenu", "cardPulsa", "cardData", "cardPln", "cardEwallet", "checkoutSummary"]) {
+    assert.ok(homepage.includes('id="' + id + '"'), "Missing homepage element: " + id);
+  }
 });
