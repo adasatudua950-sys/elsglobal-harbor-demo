@@ -3701,11 +3701,13 @@ function openHistoryOrder(orderId) {
   const found = list.find(item => item.orderId === orderId);
   if (!found) return;
   currentOrderContext = found;
-  showReceipt(found);
+  // The main checkout receipt is hidden in the Activity History view.
+  // Render a dedicated receipt inside the visible history panel instead.
+  showReceipt(found, "historyReceiptBox");
   if (!isCompletedOrderStatus(found.orderStatus, found.voucherToken)) {
     startOrderStatusPolling(found.orderId);
   }
-  const box = document.getElementById("receiptBox");
+  const box = document.getElementById("historyReceiptBox");
   if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -3913,8 +3915,9 @@ async function copyReceiptSummary(orderId) {
   }
 }
 
-function showReceipt(data) {
-  const box = document.getElementById("receiptBox");
+function showReceipt(data, targetBoxId = "receiptBox") {
+  const box = document.getElementById(targetBoxId);
+  if (!box) return;
   const isDone = isCompletedOrderStatus(data.orderStatus, data.voucherToken);
   const isSim = Boolean(data.isSimulated);
 
