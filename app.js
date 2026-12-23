@@ -3676,6 +3676,7 @@ function initializePPOBPage() {
     document.body.classList.add("catalog-checkout-active");
   }
   seedExistingIncomingHashes();
+  setInterval(updateTimeGreeting, 60 * 1000);
 }
 
 // Initialization on page load
@@ -3694,7 +3695,6 @@ if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
-setInterval(updateTimeGreeting, 60 * 1000);
 setInterval(() => {
   fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
