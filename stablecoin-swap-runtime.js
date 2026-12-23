@@ -286,6 +286,31 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 }
 
 
+
+function initializeStablecoinSwapDefaults() {
+  // Fresh visits start at 0.5 MEC for both directions; minimum remains 0.1 MEC.
+  const sellMecDefaultInput = document.getElementById("swapMecAmountInput");
+  if (sellMecDefaultInput) {
+    sellMecDefaultInput.min = "0.1";
+    sellMecDefaultInput.value = "0.5";
+    syncMecPresetButtons(0.5);
+  }
+  const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
+  if (buyUsdtDefaultInput) {
+    buyUsdtDefaultInput.min = "0.1";
+    buyUsdtDefaultInput.step = "0.1";
+    buyUsdtDefaultInput.value = "0.5";
+    syncBuyMecPresetButtons(0.5);
+  }
+}
+
+function finalizeStablecoinSwapInitialization() {
+  enforceActiveSwapNetwork();
+  syncSavedMecRecipientAddress();
+  syncSavedMecSenderAddress();
+  syncBuyMecPresetButtons(0.5);
+}
+
 function updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym }) {
       const isBuy = selectedStablecoinDirection === "buy";
       const netName = enforceActiveSwapNetwork();
