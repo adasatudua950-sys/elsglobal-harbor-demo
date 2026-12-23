@@ -54,6 +54,10 @@
     .payment-method-dropdown .els-dd-option.is-selected .els-dd-route-check{opacity:1}
     @media(max-width:760px){.payment-method-dropdown .els-dd-menu{max-height:min(48vh,320px)}}
 
+    /* Keep the live rate fields in the DOM for the calculator, but hide them from customers. */
+    .internal-rate-row{display:none!important}
+    /* Desktop keeps the two primary panels side by side; narrow screens stack them for readability. */
+    @media(min-width:761px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .buy-mec-report{grid-column:1/-1;display:none}.buy-mec-report.is-visible{display:block}.buy-mec-report .report-status{padding:12px 14px;border:1px solid rgba(251,191,36,.35);background:rgba(120,80,10,.13);border-radius:12px;color:#fde68a;font-size:12px;line-height:1.65;margin:12px 0}.buy-mec-report .report-status.is-done{border-color:rgba(52,211,153,.35);background:rgba(16,185,129,.1);color:#a7f3d0}.buy-mec-report .report-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.buy-mec-report .report-stage{padding:10px 8px;border:1px solid rgba(148,163,184,.18);border-radius:11px;text-align:center;color:#94a3b8;font-size:10px}.buy-mec-report .report-stage.is-done{border-color:rgba(52,211,153,.4);color:#6ee7b7;background:rgba(16,185,129,.08)}.buy-mec-report .report-stage.is-active{border-color:rgba(251,191,36,.4);color:#fde68a;background:rgba(251,191,36,.07)}.buy-mec-report .report-details{display:grid;gap:9px;font-size:12px;color:#cbd5e1}.buy-mec-report .report-details strong{color:#f8fafc}.buy-mec-report .report-history-item{position:relative;z-index:1;padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:12px;margin-top:10px;background:rgba(8,15,30,.55);font-size:11px;line-height:1.7}.buy-mec-report .report-history-item button{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;margin-top:8px;border:1px solid rgba(56,189,248,.35);border-radius:9px;background:rgba(56,189,248,.1);color:#7dd3fc;padding:7px 10px;cursor:pointer;font:600 11px Poppins,sans-serif}.buy-mec-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.clear-buy-mec-history{border:1px solid rgba(248,113,113,.4);border-radius:9px;background:rgba(248,113,113,.1);color:#fca5a5;padding:7px 11px;font:600 10px Poppins,sans-serif;cursor:pointer}.clear-buy-mec-history:hover{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.7)}.clear-buy-mec-history:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}.buy-mec-report .report-lookup{display:flex;gap:8px;margin-top:12px}.buy-mec-report .report-lookup input{min-width:0}.buy-mec-report .report-lookup button{flex:0 0 auto;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:rgba(56,189,248,.14);color:#7dd3fc;padding:8px 12px;font:600 11px Poppins,sans-serif;cursor:pointer}@media(max-width:520px){.buy-mec-report .report-timeline{grid-template-columns:1fr}.buy-mec-report .report-lookup{flex-direction:column}}
     .els-alert-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,18,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
     .els-alert-backdrop.is-visible{display:flex;animation:elsAlertFade .16s ease-out}
@@ -89,9 +93,9 @@
           <div class="hint" id="idrAmountHint">Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.</div>
         </div>
         <div class="quote" aria-live="polite">
-          <div class="quote-row"><span>Harga 1 MEC hari ini</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
-          <div class="quote-row"><span>Harga jual 1 MEC hari ini</span><strong id="mecPriceIdr">Memuat...</strong></div>
-          <div class="quote-row"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
+          <div class="quote-row internal-rate-row" aria-hidden="true"><span>Harga 1 MEC hari ini</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
+          <div class="quote-row internal-rate-row" aria-hidden="true"><span>Harga jual 1 MEC hari ini</span><strong id="mecPriceIdr">Memuat...</strong></div>
+          <div class="quote-row internal-rate-row" aria-hidden="true"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
           <div class="quote-row total"><span>Jumlah MEC diterima</span><strong id="mecEstimate">-</strong></div>
         </div>
         <div class="hint">Jumlah MEC yang diterima merupakan estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, tanpa biaya tambahan bagi pelanggan.</div>
