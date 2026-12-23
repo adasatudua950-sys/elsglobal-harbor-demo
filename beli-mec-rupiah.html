@@ -30,6 +30,16 @@
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
     @media(max-width:1100px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.payment-account{align-items:center;flex-wrap:wrap}.account-value{margin-left:auto}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}@media(max-width:420px){.payment-account{align-items:flex-start;flex-direction:column}.payment-account>span{min-width:0}.account-value{width:100%;justify-content:space-between}.account-value b{font-size:13px}}
+    .payment-method-dropdown{position:relative;isolation:isolate}
+    .payment-method-dropdown.is-open{z-index:320}
+    .payment-method-dropdown .els-dd-trigger{min-height:46px;border-radius:13px;border:1px solid rgba(29,211,248,.48);background:linear-gradient(145deg,rgba(22,34,57,.98),rgba(8,15,29,.99));color:#f8fafc;appearance:none;touch-action:manipulation}
+    .payment-method-dropdown .els-dd-trigger:focus-visible,.payment-method-dropdown .els-dd-option:focus-visible{outline:2px solid #1dd3f8;outline-offset:2px}
+    .payment-method-dropdown .els-dd-menu{z-index:330;max-height:min(52vh,360px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:15px;border:1px solid rgba(29,211,248,.55);background:linear-gradient(160deg,rgba(19,30,51,.995),rgba(6,12,24,.995));box-shadow:0 18px 42px rgba(0,0,0,.62),0 0 0 1px rgba(29,211,248,.08),0 0 20px rgba(29,211,248,.12);scrollbar-width:thin}
+    .payment-method-dropdown .els-dd-option{min-height:46px;padding:10px 12px;border-radius:11px;color:#e2e8f0;font-size:12px;appearance:none;touch-action:manipulation}
+    .payment-method-dropdown .els-dd-option.is-selected,.payment-method-dropdown .els-dd-option[aria-selected="true"]{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.42);color:#ecfdf5}
+    .payment-method-dropdown .els-dd-route-check{color:#6ee7b7;opacity:0}
+    .payment-method-dropdown .els-dd-option.is-selected .els-dd-route-check{opacity:1}
+    @media(max-width:760px){.payment-method-dropdown .els-dd-menu{max-height:min(48vh,320px)}}
   </style>
 </head>
 <body>
@@ -110,14 +120,20 @@
         </div>
         
         <div class="field">
-          <label for="paymentMethod">Metode pembayaran yang digunakan</label>
-          <select id="paymentMethod">
-            <option value="">Pilih bank atau e-wallet</option>
-            <option value="BRI">Transfer Bank BRI</option>
-            <option value="BNI">Transfer Bank BNI</option>
-            <option value="DANA">DANA</option>
-            <option value="GoPay">GoPay</option>
-          </select>
+          <label id="paymentMethodLabel">Metode pembayaran yang digunakan</label>
+          <input type="hidden" id="paymentMethod" value="">
+          <div id="paymentMethodDropdown" class="els-custom-dropdown payment-method-dropdown">
+            <button type="button" class="els-dd-trigger" id="paymentMethodTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="togglePaymentMethodDropdown(event)">
+              <span class="els-dd-trigger-left"><span class="els-dd-trigger-label" id="paymentMethodText">Pilih bank atau e-wallet</span></span>
+              <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="els-dd-menu" role="listbox" aria-labelledby="paymentMethodLabel">
+              <button type="button" class="els-dd-option" role="option" aria-selected="false" data-payment-value="BRI" onclick="choosePaymentMethod('BRI', 'Transfer Bank BRI', event)"><span class="els-dd-opt-name">Transfer Bank BRI</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+              <button type="button" class="els-dd-option" role="option" aria-selected="false" data-payment-value="BNI" onclick="choosePaymentMethod('BNI', 'Transfer Bank BNI', event)"><span class="els-dd-opt-name">Transfer Bank BNI</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+              <button type="button" class="els-dd-option" role="option" aria-selected="false" data-payment-value="DANA" onclick="choosePaymentMethod('DANA', 'DANA', event)"><span class="els-dd-opt-name">DANA</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+              <button type="button" class="els-dd-option" role="option" aria-selected="false" data-payment-value="GoPay" onclick="choosePaymentMethod('GoPay', 'GoPay', event)"><span class="els-dd-opt-name">GoPay</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+            </div>
+          </div>
         </div>
         <button class="disabled-btn" id="submitBuyOrder" type="button" style="cursor:pointer;background:linear-gradient(120deg,#0284c7,#0369a1);color:#fff">Kirim Pemesanan MEC</button>
         <div class="hint" id="orderSubmitStatus" role="status" aria-live="polite"></div>
@@ -137,6 +153,41 @@
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
   <script>
+    function closePaymentMethodDropdown() {
+      const dropdown = document.getElementById("paymentMethodDropdown");
+      const trigger = document.getElementById("paymentMethodTrigger");
+      if (dropdown) dropdown.classList.remove("is-open");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+    function togglePaymentMethodDropdown(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const dropdown = document.getElementById("paymentMethodDropdown");
+      const trigger = document.getElementById("paymentMethodTrigger");
+      if (!dropdown) return;
+      const open = !dropdown.classList.contains("is-open");
+      dropdown.classList.toggle("is-open", open);
+      if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function choosePaymentMethod(value, label, event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const input = document.getElementById("paymentMethod");
+      const text = document.getElementById("paymentMethodText");
+      if (input) input.value = value;
+      if (text) text.textContent = label;
+      document.querySelectorAll("#paymentMethodDropdown .els-dd-option").forEach((option) => {
+        const selected = option.dataset.paymentValue === value;
+        option.classList.toggle("is-selected", selected);
+        option.setAttribute("aria-selected", selected ? "true" : "false");
+      });
+      closePaymentMethodDropdown();
+    }
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("#paymentMethodDropdown")) closePaymentMethodDropdown();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePaymentMethodDropdown();
+    });
+
     const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
     const GOOGLE_SHEETS_ORDER_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
