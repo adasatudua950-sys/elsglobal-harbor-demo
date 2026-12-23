@@ -53,3 +53,13 @@ test("swap-only runtime is loaded only on the standalone swap page", () => {
   assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
   assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
 });
+
+
+test("shared checkout delegates swap-only labels and payment destination to swap runtime", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /function getStablecoinDynamicCategoryLabels\(/);
+  assert.match(runtime, /function getStablecoinCheckoutPaymentDetails\(/);
+  assert.match(app, /getStablecoinDynamicCategoryLabels\(\)/);
+  assert.match(app, /getStablecoinCheckoutPaymentDetails\(\)/);
+  assert.doesNotMatch(app, /const buyUsesBinanceUid = isBuyStablecoin/);
+});
