@@ -5,7 +5,7 @@
 (() => {
   "use strict";
 
-  const CHECK_INTERVAL_MS = 60 * 1000;
+  const CHECK_INTERVAL_MS = 10 * 60 * 1000;
   const FILES = ["./index.html", "./app.js", "./styles.css"];
   let baseline = null;
   let pendingUpdate = false;
