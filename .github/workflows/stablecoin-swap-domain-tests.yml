@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - "app.js"
+      - "swap.html"
+      - "index.html"
+      - "navigation.js"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-ui.js"
@@ -34,6 +37,8 @@ jobs:
         run: node --check app.js
       - name: Check lazy-loaded swap handler syntax
         run: node --check stablecoin-swap-orders.js
+      - name: Check shared navigation syntax
+        run: node --check navigation.js
       - name: Check swap navigation controller syntax
         run: node --check stablecoin-swap-navigation.js
       - name: Check swap UI controller syntax
