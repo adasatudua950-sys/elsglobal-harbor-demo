@@ -33,6 +33,13 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
   assert.match(navigation, /endsWith\(["']\/swap\.html["']\)/);
 });
 
+test("both pages request the refreshed shared application and navigation assets", () => {
+  for (const page of [homepage, swapPage]) {
+    assert.match(page, /app\\.js\\?v=1\\.40/);
+    assert.match(page, /navigation\\.js\\?v=2/);
+  }
+});
+
 test("swap-only initialization is guarded when the swap form is absent", () => {
   assert.match(app, /const hasStablecoinSwapPage = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
   assert.match(app, /if \(hasStablecoinSwapPage\) \{/);
