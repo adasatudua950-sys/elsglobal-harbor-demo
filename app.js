@@ -3144,6 +3144,11 @@ function clearPPOBCheckoutSelection() {
 }
 
 function returnToPPOBMenu() {
+  // PPOB options belong to the homepage, not the standalone swap page.
+  if (window.location.pathname.toLowerCase().endsWith("/swap.html")) {
+    window.location.href = "./index.html?view=services";
+    return;
+  }
   clearPPOBCheckoutSelection();
   document.body.dataset.appView = "services";
   setMobileNavActive(document.querySelector('.mobile-nav-item[data-nav="services"]'));
