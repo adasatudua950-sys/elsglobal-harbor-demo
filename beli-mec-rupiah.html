@@ -109,7 +109,18 @@
           <div class="hint">Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
         </div>
         
-        <button class="disabled-btn" type="button" disabled>Pemesanan segera tersedia</button>
+        <div class="field">
+          <label for="paymentMethod">Metode pembayaran yang digunakan</label>
+          <select id="paymentMethod">
+            <option value="">Pilih bank atau e-wallet</option>
+            <option value="BRI">Transfer Bank BRI</option>
+            <option value="BNI">Transfer Bank BNI</option>
+            <option value="DANA">DANA</option>
+            <option value="GoPay">GoPay</option>
+          </select>
+        </div>
+        <button class="disabled-btn" id="submitBuyOrder" type="button" style="cursor:pointer;background:linear-gradient(120deg,#0284c7,#0369a1);color:#fff">Kirim Pemesanan MEC</button>
+        <div class="hint" id="orderSubmitStatus" role="status" aria-live="polite"></div>
       </section>
 
       <section class="panel guide-panel">
@@ -120,13 +131,14 @@
           <li><strong>Siapkan data pembeli.</strong><span>Catat nama pengirim, nomor rekening/e-wallet pengirim, dan alamat wallet ME Network penerima.</span></li>
           <li><strong>Tunggu verifikasi admin.</strong><span>Admin mencocokkan pembayaran yang masuk sebelum MEC dikirim secara manual ke alamat ME Network Anda.</span></li>
         </ol>
-        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Informasi</strong><br>Pemesanan melalui halaman ini belum diaktifkan. Jangan menganggap pembayaran atau pengiriman MEC sudah tercatat sebelum ada konfirmasi langsung dari admin ElsGlobal.</div>
+        <div class="notice"><strong><i class="fa-solid fa-circle-info"></i> Proses verifikasi</strong><br>Setelah formulir dikirim, pesanan dicatat untuk pemeriksaan admin. Lakukan pembayaran sesuai nominal dan metode yang dipilih. Admin akan mencocokkan pembayaran sebelum MEC dikirim secara manual. Simpan Order ID sebagai referensi.</div>
       </section>
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
   <script>
     const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+    const GOOGLE_SHEETS_ORDER_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
     const MEC_BASE_USD = 9.98;
     const MEC_DAILY_STEP_USD = 0.01;
@@ -212,6 +224,111 @@
       }
       idrAmountInput.setSelectionRange(caret, caret);
       renderQuote();
+    });
+
+    const submitOrderButton = document.getElementById("submitBuyOrder");
+    const orderSubmitStatus = document.getElementById("orderSubmitStatus");
+    submitOrderButton.addEventListener("click", async () => {
+      const amountIdr = Number(idrAmountInput.value.replace(/\\D/g, "")) || 0;
+      const payerName = document.getElementById("payerName").value.trim();
+      const payerAccount = document.getElementById("payerAccount").value.trim();
+      const recipientAddress = document.getElementById("recipientAddress").value.trim();
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      if (amountIdr < 20000) {
+        orderSubmitStatus.textContent = "Nominal pembelian minimum adalah Rp20.000.";
+        idrAmountInput.focus();
+        return;
+      }
+      if (!payerName || !payerAccount || !recipientAddress || !paymentMethod) {
+        orderSubmitStatus.textContent = "Lengkapi nama pengirim, nomor rekening/HP pengirim, alamat wallet ME Network, dan metode pembayaran.";
+        return;
+      }
+      if (!/^me1[0-9a-z]{20,}$/i.test(recipientAddress)) {
+        orderSubmitStatus.textContent = "Periksa kembali alamat publik ME Network. Alamat harus diawali me1.";
+        document.getElementById("recipientAddress").focus();
+        return;
+      }
+      const rate = usdIdrRate || FALLBACK_USD_IDR;
+      const mecUsd = getMecUsdPrice();
+      const saleUsd = mecUsd / 0.96;
+      const saleIdr = saleUsd * rate;
+      const estimatedMec = amountIdr / saleIdr;
+      const orderId = "ORD-" + Date.now().toString().slice(-8) + Math.floor(100 + Math.random() * 900);
+      const orderReference = "REF-" + orderId;
+      const payload = {
+        action: "create_order",
+        eventType: "order",
+        sheet: "Orders",
+        orderId,
+        timestamp: new Date().toISOString(),
+        customerId: recipientAddress,
+        nomorTujuan: recipientAddress,
+        productId: "beli-mec-rupiah",
+        productName: "Pembelian MEC dengan Rupiah",
+        baseIdr: amountIdr,
+        basePriceIdr: amountIdr,
+        hargaTagihanIdr: amountIdr,
+        effectivePriceIdr: amountIdr,
+        totalEfektifIdr: amountIdr,
+        displayPriceIdr: amountIdr,
+        mecUsdPrice: Number(saleUsd.toFixed(4)),
+        hargaMecUsd: Number(saleUsd.toFixed(4)),
+        usdIdrRate: rate,
+        kursUsdIdr: rate,
+        mecIdrRate: Math.round(saleIdr),
+        tokenAmount: estimatedMec.toFixed(4),
+        nominalMec: estimatedMec.toFixed(4),
+        actualSentMec: "",
+        unit: "MEC",
+        symbol: "MEC",
+        method: paymentMethod,
+        paymentMethod,
+        metodePembayaran: paymentMethod,
+        payerName,
+        payerAccount,
+        senderAddress: payerAccount,
+        payAsset: "IDR",
+        payNetwork: paymentMethod,
+        payAmount: amountIdr,
+        receiveAsset: "MEC",
+        receiveNetwork: "ME Network",
+        receiveAmount: estimatedMec.toFixed(4),
+        destinationWallet: recipientAddress,
+        walletAddress: recipientAddress,
+        network: "IDR",
+        flowMode: "manual_fiat_purchase",
+        verificationStatus: "PENDING_ADMIN_REVIEW",
+        isVerifiedOnChain: false,
+        status: "MENUNGGU_VERIFIKASI",
+        orderStatus: "MENUNGGU_VERIFIKASI",
+        txHash: orderReference,
+        explorerUrl: "",
+        kodeToken: ""
+      };
+      submitOrderButton.disabled = true;
+      submitOrderButton.textContent = "Mengirim pesanan...";
+      orderSubmitStatus.textContent = "Sedang mengirim data pesanan. Mohon jangan tutup halaman.";
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          await fetch(GOOGLE_SHEETS_ORDER_WEBHOOK, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeout);
+        }
+        orderSubmitStatus.textContent = "Permintaan pesanan telah dikirim. Simpan Order ID " + orderId + ". Status awal: MENUNGGU VERIFIKASI ADMIN. Admin akan mencocokkan pembayaran sebelum MEC dikirim.";
+        submitOrderButton.textContent = "Pesanan terkirim";
+      } catch (error) {
+        orderSubmitStatus.textContent = "Pengiriman belum dapat dipastikan. Jangan mengulang pembayaran. Catat Order ID " + orderId + " dan hubungi admin ElsGlobal.";
+        submitOrderButton.disabled = false;
+        submitOrderButton.textContent = "Coba kirim ulang";
+      }
     });
     renderQuote();
     loadUsdIdr();
