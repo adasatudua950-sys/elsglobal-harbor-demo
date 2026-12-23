@@ -63,3 +63,10 @@ test("shared checkout delegates swap-only labels and payment destination to swap
   assert.match(app, /getStablecoinCheckoutPaymentDetails\(\)/);
   assert.doesNotMatch(app, /const buyUsesBinanceUid = isBuyStablecoin/);
 });
+
+test("swap language refresh remains delegated to the swap runtime without a duplicate shared refresh", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /function updateStablecoinSwapLanguageUi\(/);
+  assert.match(app, /updateStablecoinSwapLanguageUi\(\{ setTxt, setHtml \}\)/);
+  assert.doesNotMatch(app, /if \(isStablecoinMode\) updateManualExchangeUi\(\);/);
+});
