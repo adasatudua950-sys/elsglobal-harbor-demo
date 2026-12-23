@@ -3683,13 +3683,13 @@ function renderOrderHistory() {
     const syncShort = item.syncText || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
-      <div class="history-item">
+      <div class="history-item" data-history-order="${escapeHtml(item.orderId)}" tabindex="0" role="group" aria-label="${escapeHtml(t("historyViewReceipt"))}: ${escapeHtml(item.orderId)}">
         <div><strong>${escapeHtml(item.orderId)}</strong> • ${escapeHtml(item.productName)} (${escapeHtml(item.tokenAmount)} ${escapeHtml(item.symbol)})</div>
         <div>${escapeHtml(t("receiptTarget"))} ${escapeHtml(item.customerId)} • ${escapeHtml(t("historyStatusLabel"))}: <strong style="color:${badgeColor};">${escapeHtml(badgeText)}</strong> • ${escapeHtml(syncShort)}</div>
         ${tokenLine}
         <div class="history-foot">
           <span style="color:var(--muted);font-size:10.5px;">${escapeHtml(item.timeLabel || "")}</span>
-          <button type="button" class="btn-history-view" onclick="openHistoryOrder('${escapeHtml(item.orderId)}')">${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}</button>
+          <button type="button" class="btn-history-view">${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}</button>
         </div>
       </div>
     `;
@@ -3707,6 +3707,24 @@ function openHistoryOrder(orderId) {
   }
   const box = document.getElementById("receiptBox");
   if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Make the complete transaction card open its receipt on desktop and mobile.
+const historyListHost = document.getElementById("historyList");
+if (historyListHost && !historyListHost.dataset.clickHandlerReady) {
+  historyListHost.dataset.clickHandlerReady = "true";
+  historyListHost.addEventListener("click", (event) => {
+    const card = event.target.closest(".history-item[data-history-order]");
+    if (!card || !historyListHost.contains(card)) return;
+    event.preventDefault();
+    openHistoryOrder(card.getAttribute("data-history-order"));
+  });
+  historyListHost.addEventListener("keydown", (event) => {
+    const card = event.target.closest(".history-item[data-history-order]");
+    if (!card || event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    openHistoryOrder(card.getAttribute("data-history-order"));
+  });
 }
 
 function stopOrderStatusPolling() {
