@@ -203,3 +203,12 @@ test("standalone swap page starts in swap mode without starting the PPOB incomin
   assert.match(app, /let isStablecoinMode = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
   assert.match(app, /function setPaymentMethod\(\)[\s\S]*?if \(isStablecoinMode\)[\s\S]*?startIncomingMecWatcher\(\)/);
 });
+
+
+test("PPOB greeting runtime is loaded only by the homepage", () => {
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
+  assert.doesNotMatch(app, /function updateTimeGreeting\(/);
+  assert.match(app, /if \(document\.getElementById\(["']timeGreetingTitle["']\) && document\.getElementById\(["']timeGreetingSub["']\)\)\s*\{\s*updateTimeGreeting\(\);/);
+  assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
+});
