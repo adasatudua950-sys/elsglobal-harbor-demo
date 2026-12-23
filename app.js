@@ -3793,7 +3793,18 @@ async function fetchOrderStatusFromSheets(orderId) {
       timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
       customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
       productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
-      displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
+      displayPriceIdr: (() => {
+        const candidates = [
+          row.displayPriceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr,
+          row["Harga Tagihan (IDR)"], row.priceIdr, row.productPriceIdr,
+          row.basePriceIdr, row.baseIdr, row.payAmount
+        ];
+        for (const candidate of candidates) {
+          const parsed = parseReceiptIdrAmount(candidate);
+          if (parsed !== null) return parsed;
+        }
+        return "";
+      })(),
       effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
       mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
@@ -3978,6 +3989,25 @@ async function copyReceiptSummary(orderId) {
   }
 }
 
+function parseReceiptIdrAmount(value) {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+  }
+  const text = String(value ?? "").trim();
+  if (!text || /nan|undefined|null/i.test(text)) return null;
+  const digits = text.replace(/[^0-9]/g, "");
+  if (!digits) return null;
+  const amount = Number(digits);
+  return Number.isSafeInteger(amount) ? amount : null;
+}
+
+function formatReceiptProductPriceIdr(value) {
+  const amount = parseReceiptIdrAmount(value);
+  return amount === null
+    ? "-"
+    : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
+}
+
 function showReceipt(data, targetBoxId = "receiptBox") {
   const box = document.getElementById(targetBoxId);
   if (!box) return;
@@ -4055,7 +4085,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
-    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
+    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(formatReceiptProductPriceIdr(data.displayPriceIdr)) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>

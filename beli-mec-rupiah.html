@@ -332,6 +332,15 @@
       const dayDiff = Math.max(0, Math.floor((todayUtc - BASE_UTC_MIDNIGHT) / 86400000));
       return Number((MEC_BASE_USD + dayDiff * MEC_DAILY_STEP_USD).toFixed(4));
     }
+    function parseBuyMecIdrAmount(value) {
+      if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+      const text = String(value ?? "").trim();
+      if (!text || /nan|undefined|null/i.test(text)) return null;
+      const digits = text.replace(/[^0-9]/g, "");
+      if (!digits) return null;
+      const amount = Number(digits);
+      return Number.isSafeInteger(amount) ? amount : null;
+    }
     function formatIdr(value) {
       return "Rp" + Math.round(value).toLocaleString("id-ID");
     }
@@ -535,7 +544,11 @@ function renderBuyMecHistory() {
       const recovered={
         orderId:id, customerId:String(row.customerId||row.nomorTujuan||row.destinationWallet||row.walletAddress||"-"),
         productName:"Pembelian MEC dengan Rupiah",
-        displayPriceIdr:Number(row.displayPriceIdr||row.hargaTagihanIdr||row.baseIdr||row.payAmount||0),
+        displayPriceIdr:(()=>{
+           const candidates=[row.displayPriceIdr,row.hargaTagihanIdr,row.harga_tagihan_idr,row["Harga Tagihan (IDR)"],row.basePriceIdr,row.baseIdr,row.payAmount];
+           for(const candidate of candidates){const parsed=parseBuyMecIdrAmount(candidate);if(parsed!==null)return parsed;}
+           return 0;
+         })(),
         tokenAmount:String(row.tokenAmount||row.nominalMec||row.receiveAmount||"-"),
         symbol:"MEC", methodLabel:String(row.paymentMethod||row.metodePembayaran||row.method||"-"),
         payerName:String(row.payerName||"-"),payerAccount:String(row.payerAccount||row.senderAddress||"-"),
