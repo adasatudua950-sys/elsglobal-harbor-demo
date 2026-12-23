@@ -28,6 +28,15 @@ test("standalone swap page has a splash failsafe independent of app.js startup",
   assert.match(swapPage, /splash\.classList\.add\(["']is-hidden["']\)/);
 });
 
+test("shared application provides the local-time greeting to both pages", () => {
+  assert.match(app, /function updateTimeGreeting\(\)/);
+  assert.match(app, /const hour = now\.getHours\(\)/);
+  assert.match(app, /if \(hour >= 11 && hour < 15\)/);
+  assert.match(app, /hour >= 15 && hour < 18/);
+  assert.match(app, /hour >= 18 \|\| hour < 4/);
+  assert.doesNotMatch(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
+});
+
 test("standalone swap page owns the swap form and its required scripts", () => {
   assert.match(swapPage, /id=["']stablecoinSwapBox["']/);
   for (const file of swapOnlyScripts) {
