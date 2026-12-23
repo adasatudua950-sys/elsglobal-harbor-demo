@@ -3978,6 +3978,30 @@ async function copyReceiptSummary(orderId) {
   }
 }
 
+function formatReceiptProductPriceIdr(value) {
+  if (value === undefined || value === null) return "-";
+  const raw = String(value).trim();
+  if (!raw || raw === "-" || /nan|infinity/i.test(raw)) return "-";
+
+  // Preserve the already formatted Rupiah string saved with the original order.
+  if (/^rp\\s*/i.test(raw)) {
+    const digits = raw.replace(/[^0-9]/g, "");
+    return digits ? raw : "-";
+  }
+
+  // Historical records may contain either a number or an Indonesian-formatted
+  // integer string (for example, "123.456").
+  const normalized = raw.replace(/[^0-9-]/g, "");
+  if (!normalized || normalized === "-") return "-";
+  const amount = Number(normalized);
+  if (!Number.isFinite(amount)) return "-";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(amount);
+}
+
 function showReceipt(data, targetBoxId = "receiptBox") {
   const box = document.getElementById(targetBoxId);
   if (!box) return;
@@ -4055,7 +4079,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
-    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
+    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(formatReceiptProductPriceIdr(data.displayPriceIdr)) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
