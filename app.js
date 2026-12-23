@@ -3702,11 +3702,26 @@ function renderOrderHistory() {
     const badgeText = isDone ? t("statusDone") : translateOrderStatus(item.orderStatus);
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
     const isMecPurchase = item.flowMode === "manual_fiat_purchase";
+    const isMecPayment = !isMecPurchase && (
+      item.flowMode === "mainnet_flow" ||
+      item.flowMode === "testnet_flow" ||
+      (item.flowMode === "manual_exchange" && (
+        String(item.payAsset || "").toUpperCase() === "MEC" ||
+        /(?:jual|sell)\s+[0-9.,]+\s*MEC/i.test(String(item.productName || ""))
+      ))
+    );
+    const requestedMecValue = String(
+      item.requestedMec ||
+      (item.flowMode === "manual_exchange" ? item.payAmount : "") ||
+      (isMecPayment ? item.tokenAmount : "")
+    ).trim();
     const tokenLine = isMecPurchase
       ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim")))}</strong></div>`
-      : (item.voucherToken
-        ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
-        : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`);
+      : (isMecPayment
+        ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "MEC required:" : "Tagihan MEC:")} <strong>${escapeHtml(requestedMecValue || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual received:" : "Diterima aktual:")} <strong>${escapeHtml(item.actualSentMec || (currentLang === "en" ? "Awaiting verification" : "Menunggu verifikasi"))}</strong></div>`
+        : (item.voucherToken
+          ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
+          : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`));
     const syncShort = translateHistorySyncText(item.syncText) || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
@@ -3788,6 +3803,7 @@ async function fetchOrderStatusFromSheets(orderId) {
     };
     const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
     const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
+    const flowModeVal = String(first(row.flowMode, row.flow_mode, row.flowType)).trim();
     const details = {
       orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
       timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
@@ -3797,8 +3813,13 @@ async function fetchOrderStatusFromSheets(orderId) {
       effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
       mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
-      tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
+      ...(flowModeVal === "manual_exchange" ? {} : {
+        tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount)
+      }),
       actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
+      requestedMec: first(row.requestedMec, row.nominalMec, row.nominal_mec),
+      payAsset: first(row.payAsset, row.pay_asset),
+      payAmount: first(row.payAmount, row.pay_amount),
       symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
       methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
       merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
@@ -3806,7 +3827,7 @@ async function fetchOrderStatusFromSheets(orderId) {
       txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
       payerName: first(row.payerName, row.payer_name, row.namaPengirim),
       payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
-      flowMode: first(row.flowMode, row.flow_mode, row.flowType),
+      flowMode: flowModeVal,
       voucherToken: tokenVal
     };
     const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
@@ -4031,8 +4052,19 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const actualSentLabel = isMecPurchase
+    ? (currentLang === "en" ? "Actual MEC Sent to Customer (On-Chain):" : "MEC Dikirim ke Pengguna (On-Chain):")
+    : (currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Diterima Aktual (On-Chain):");
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
+    ? `<div><strong>${actualSentLabel}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+    : "";
+  const requestedMecValue = String(
+    data.requestedMec ||
+    (data.flowMode === "manual_exchange" && String(data.payAsset || "").toUpperCase() === "MEC" ? data.payAmount : "") ||
+    (data.flowMode === "mainnet_flow" || data.flowMode === "testnet_flow" ? data.tokenAmount : "")
+  ).trim();
+  const requestedMecRowHtml = requestedMecValue
+    ? `<div><strong>${currentLang === "en" ? "MEC Required:" : "Tagihan MEC:"}</strong> ${escapeHtml(requestedMecValue)} MEC</div>`
     : "";
 
   const explorerHref = extractHex64Hash(data.txHash)
@@ -4057,6 +4089,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
+    ${requestedMecRowHtml}
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
@@ -4278,6 +4311,34 @@ async function processManualExchangeOrder() {
     return;
   }
 
+  // Jual MEC: periksa hash Mainnet, penerima, dan nominal aktual sebelum mencatat.
+  // Jika endpoint belum menemukan hash, pesanan tetap masuk antrean pemeriksaan admin.
+  let verifiedIncomingMec = "";
+  let mecIncomingVerified = false;
+  if (!isBuy) {
+    const mecVerification = await verifyTransactionHashUnified(txHash, true);
+    if (mecVerification && mecVerification.ok) {
+      verifiedIncomingMec = String(mecVerification.amountMec || "").trim();
+      mecIncomingVerified = Boolean(verifiedIncomingMec);
+    } else {
+      const reason = String(mecVerification?.reason || "");
+      if (
+        reason === "MAINNET_TRANSFER_MISMATCH" ||
+        reason === "TESTNET_TRANSFER_MISMATCH" ||
+        reason === t("verifyErrChainError")
+      ) {
+        showElsAlert(
+          currentLang === "en" ? "MEC transfer could not be verified" : "Transfer MEC tidak dapat diverifikasi",
+          currentLang === "en"
+            ? "This hash is failed, is not a MEC transfer to the ElsGlobal receiving address, or belongs to another network. Check the transaction and try again."
+            : "Hash ini gagal, bukan transfer MEC ke alamat penerimaan ElsGlobal, atau berasal dari jaringan lain. Periksa transaksi lalu coba kembali.",
+          { type: "warning", okLabel: t("modalFixBtn") }
+        );
+        return;
+      }
+    }
+  }
+
   const payBtn = document.getElementById("payBtn");
   if (payBtn) {
     payBtn.disabled = true;
@@ -4303,6 +4364,9 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
+      nominalMec: isBuy ? "" : payAmountText,
+      actualSentMec: isBuy ? "" : verifiedIncomingMec,
+      sentMec: isBuy ? "" : verifiedIncomingMec,
       paymentAddress,
       receiveAsset,
       receiveNetwork: destNetwork,
@@ -4322,9 +4386,13 @@ async function processManualExchangeOrder() {
       method: methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      verificationStatus: "PENDING_ADMIN_REVIEW",
-      isVerifiedOnChain: false,
-      orderStatus: "MENUNGGU_VERIFIKASI",
+      verificationStatus: isBuy
+        ? "PENDING_ADMIN_REVIEW"
+        : (mecIncomingVerified ? "VERIFIED_ON_CHAIN" : "PENDING_ADMIN_REVIEW"),
+      isVerifiedOnChain: !isBuy && mecIncomingVerified,
+      orderStatus: !isBuy && !mecIncomingVerified
+        ? "PERLU_PENINJAUAN"
+        : "MENUNGGU_VERIFIKASI",
       txHash,
       explorerUrl: "",
       walletAddress: "",
@@ -4350,13 +4418,21 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
       explorerUrl: "",
-      orderStatus: "MENUNGGU_VERIFIKASI",
-      verificationStatus: "PENDING_ADMIN_REVIEW",
-      isVerifiedOnChain: false,
+      requestedMec: isBuy ? "" : payAmountText,
+      payAsset,
+      payAmount: payAmountText,
+      actualSentMec: verifiedIncomingMec,
+      orderStatus: !isBuy && !mecIncomingVerified
+        ? "PERLU_PENINJAUAN"
+        : "MENUNGGU_VERIFIKASI",
+      verificationStatus: isBuy
+        ? "PENDING_ADMIN_REVIEW"
+        : (mecIncomingVerified ? "VERIFIED_ON_CHAIN" : "PENDING_ADMIN_REVIEW"),
+      isVerifiedOnChain: !isBuy && mecIncomingVerified,
       voucherToken: "",
       sentToSheets: sheetResult.sent,
       syncText: sheetResult.sent
@@ -4697,6 +4773,8 @@ async function processPayment() {
     orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI",
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
+    requestedMec: tokenAmountStr,
+    actualSentMec: cleanActualSentMec,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
     syncText: pendingMainnetVerification
