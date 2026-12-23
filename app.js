@@ -1,5 +1,9 @@
 // Configuration constants and network endpoints
 const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
+const MAINNET_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwj_pFqk-jxuBMyJl6NpDfizkhttJ_pptB61dpZZqx4gDnHpVWPd5vCtTeWYYaOthU/exec";
+function getSheetsWebhookUrlForNetwork(network) {
+  return String(network || "").toLowerCase().includes("testnet") ? GOOGLE_SHEETS_WEBHOOK_URL : MAINNET_SHEETS_WEBHOOK_URL;
+}
 const ALLOWED_WEBHOOK_PREFIXES = [
   "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/"
 ];
@@ -2347,7 +2351,7 @@ async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
 
   if (isSheetsConfigured()) {
     try {
-      const checkUrl = `${GOOGLE_SHEETS_WEBHOOK_URL}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
+      const checkUrl = `${getSheetsWebhookUrlForNetwork(targetNet)}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 3500);
       try {
@@ -2661,7 +2665,7 @@ async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx) {
   if (!clean || !isSheetsConfigured()) return "";
   const netScope = isMainnetCtx ? "MAINNET" : "TESTNET";
   try {
-    const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?mode=recent_incoming&network=${encodeURIComponent(netScope)}&_t=${Date.now()}`;
+    const url = `${getSheetsWebhookUrlForNetwork(netScope)}?mode=recent_incoming&network=${encodeURIComponent(netScope)}&_t=${Date.now()}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
     try {
@@ -2797,16 +2801,16 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
     txHash: normHash,
-    explorerUrl: getMainnetExplorerTxUrl(normHash),
+    explorerUrl: isMainnet ? getMainnetExplorerTxUrl(normHash) : `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${normHash}`,
     senderAddress: txInfo.sender || "",
     recipientAddress: txInfo.recipient || getMerchantAddressForContext(isMainnet),
     merchantAddress: getMerchantAddressForContext(isMainnet),
     amountMec: resolvedAmount,
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
-    network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
+    network: isMainnet ? "MAINNET" : "TESTNET",
+    chainId: isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID,
+    flowMode: isMainnet ? "mainnet_flow" : "testnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
@@ -2814,7 +2818,9 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      const isTestnetOrder = String(payload.flowMode || "").toLowerCase() === "testnet_flow" || String(payload.network || "").toLowerCase().includes("testnet");
+      const endpoint = getSheetsWebhookUrlForNetwork(isTestnetOrder ? "testnet" : "mainnet");
+      await fetch(endpoint, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -3742,35 +3748,29 @@ function stopOrderStatusPolling() {
 
 async function fetchOrderStatusFromSheets(orderId) {
   if (!isSheetsConfigured() || !orderId) return null;
-  const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data) return null;
-
-    const row = Array.isArray(data.orders)
-      ? data.orders.find(r => String(r.orderId || r.Order_ID || "").trim() === orderId)
-      : (data.order || data);
-
-    if (!row) return null;
-    const statusVal = String(row.orderStatus || row.status || row.Status || "").trim();
-    const tokenVal = String(
-      row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || ""
-    ).trim();
-
-    return {
-      found: Boolean(statusVal || tokenVal || row.orderId),
-      status: statusVal,
-      token: tokenVal
-    };
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+  const endpoints = [MAINNET_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL];
+  for (const baseUrl of [...new Set(endpoints)]) {
+    const endpoint = `${baseUrl}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (!data || data.found === false) continue;
+      const row = Array.isArray(data.orders)
+        ? data.orders.find(r => String(r.orderId || r.Order_ID || "").trim() === orderId)
+        : (data.order || data);
+      if (!row || row.found === false) continue;
+      const statusVal = String(row.orderStatus || row.status || row.Status || "").trim();
+      const tokenVal = String(row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || "").trim();
+      if (statusVal || tokenVal || row.orderId) return { found: true, status: statusVal, token: tokenVal };
+    } catch (e) {
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return null;
 }
 
 function startOrderStatusPolling(orderId) {
@@ -4073,7 +4073,9 @@ async function sendOrderToGoogleSheets(payload) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      const isTestnetOrder = String(payload.flowMode || "").toLowerCase() === "testnet_flow" || String(payload.network || "").toLowerCase().includes("testnet");
+      const endpoint = getSheetsWebhookUrlForNetwork(isTestnetOrder ? "testnet" : "mainnet");
+      await fetch(endpoint, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
