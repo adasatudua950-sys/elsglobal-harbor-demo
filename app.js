@@ -4908,6 +4908,16 @@ function applyLanguageUi() {
   renderOrderHistory();
   if (currentOrderContext) {
     showReceipt(currentOrderContext);
+    // The history view owns a separate receipt container. Refresh it too
+    // when the user changes language while a restored transaction is open.
+    const historyReceiptBox = document.getElementById("historyReceiptBox");
+    if (
+      historyReceiptBox &&
+      historyReceiptBox.classList.contains("show") &&
+      document.body.dataset.appView === "history"
+    ) {
+      showReceipt(currentOrderContext, "historyReceiptBox");
+    }
   }
 }
 
