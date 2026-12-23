@@ -321,6 +321,7 @@
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
     const MEC_BASE_USD = 9.98;
     const MEC_DAILY_STEP_USD = 0.01;
+    const BUY_MEC_BUFFER_RATE = 0.08;
     const FALLBACK_USD_IDR = 18292;
     let usdIdrRate = null;
     let rateIsLive = false;
@@ -338,7 +339,7 @@
       const mecUsd = getMecUsdPrice();
       const rate = usdIdrRate || FALLBACK_USD_IDR;
       const mecBaseIdr = mecUsd * rate;
-      const mecSaleUsd = mecUsd / 0.96;
+      const mecSaleUsd = mecUsd * (1 + BUY_MEC_BUFFER_RATE);
       const mecSaleIdr = mecSaleUsd * rate;
       const amount = Math.max(0, Number(document.getElementById("idrAmount").value.replace(/\D/g, "")) || 0);
       document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
@@ -566,7 +567,7 @@
       }
       const rate = usdIdrRate || FALLBACK_USD_IDR;
       const mecUsd = getMecUsdPrice();
-      const saleUsd = mecUsd / 0.96;
+      const saleUsd = mecUsd * (1 + BUY_MEC_BUFFER_RATE);
       const saleIdr = saleUsd * rate;
       const estimatedMec = amountIdr / saleIdr;
       const orderId = "ORD-" + Date.now().toString().slice(-8) + Math.floor(100 + Math.random() * 900);
