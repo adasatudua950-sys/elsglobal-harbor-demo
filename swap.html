@@ -760,7 +760,7 @@
 <script>
   (() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
-    const isStandaloneSwapPage = /\\/swap\\.html$/i.test(window.location.pathname);
+    const isStandaloneSwapPage = window.location.pathname.toLowerCase().endsWith("/swap.html");
     const allowedViews = ["explore", "swap", "services", "history", "account"];
     if (isStandaloneSwapPage || allowedViews.includes(requestedView)) {
       if (document.readyState === "loading") {
