@@ -3702,11 +3702,26 @@ function renderOrderHistory() {
     const badgeText = isDone ? t("statusDone") : translateOrderStatus(item.orderStatus);
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
     const isMecPurchase = item.flowMode === "manual_fiat_purchase";
+    const isMecPayment = !isMecPurchase && (
+      item.flowMode === "mainnet_flow" ||
+      item.flowMode === "testnet_flow" ||
+      (item.flowMode === "manual_exchange" && (
+        String(item.payAsset || "").toUpperCase() === "MEC" ||
+        /(?:jual|sell)\\s+[0-9.,]+\\s*MEC/i.test(String(item.productName || ""))
+      ))
+    );
+    const requestedMecValue = String(
+      item.requestedMec ||
+      (item.flowMode === "manual_exchange" ? item.payAmount : "") ||
+      (isMecPayment ? item.tokenAmount : "")
+    ).trim();
     const tokenLine = isMecPurchase
-      ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim")))}</strong></div>`
-      : (item.voucherToken
-        ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
-        : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`);
+      ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim"))}</strong></div>`
+      : (isMecPayment
+        ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "MEC required:" : "Tagihan MEC:")} <strong>${escapeHtml(requestedMecValue || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual received:" : "Diterima aktual:")} <strong>${escapeHtml(item.actualSentMec || (currentLang === "en" ? "Awaiting verification" : "Menunggu verifikasi"))}</strong></div>`
+        : (item.voucherToken
+          ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
+          : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`));
     const syncShort = translateHistorySyncText(item.syncText) || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
@@ -4752,6 +4767,8 @@ async function processPayment() {
     orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI",
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
+    requestedMec: tokenAmountStr,
+    actualSentMec: cleanActualSentMec,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
     syncText: pendingMainnetVerification
