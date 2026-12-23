@@ -104,3 +104,8 @@ test("PPOB product selection remains present on the homepage after swap extracti
     assert.ok(homepage.includes('id="' + id + '"'), "Missing homepage element: " + id);
   }
 });
+test("retired Testnet faucet verifier is not retained in the shared application", () => {
+  assert.ok(!app.includes("verifyMecFaucetSwapOnTestnet"));
+  assert.ok(!app.includes("TESTNET_FAUCET_ADDRESS"));
+});
+
