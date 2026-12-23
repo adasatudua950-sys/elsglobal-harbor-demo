@@ -3668,6 +3668,16 @@ function clearOrderHistory() {
   updateSavedTargetCaption();
 }
 
+function translateOrderStatus(status) {
+ const raw=String(status||"").trim(); if(currentLang!=="en") return raw||t("statusPending");
+ const labels={MENUNGGU_PEMBAYARAN:"AWAITING_PAYMENT",MENUNGGU_VERIFIKASI:"AWAITING_VERIFICATION",JUMLAH_KURANG:"INSUFFICIENT_AMOUNT",KURANG_BAYAR:"UNDERPAID",PERLU_PENINJAUAN:"REQUIRES_REVIEW",TERVERIFIKASI:"VERIFIED",PAYOUT_DIPROSES:"PAYOUT_PROCESSING",SELESAI:"COMPLETED",PAYOUT_GAGAL:"PAYOUT_FAILED"};
+ return labels[raw.toUpperCase()]||raw||t("statusPending");
+}
+function translateHistorySyncText(value) {
+ const raw=String(value||"").trim(); if(!raw||currentLang!=="en") return raw;
+ const labels={"Terverifikasi & Terkirim":"Verified & Sent","Terverifikasi":"Verified","Terkirim ke Antrean Proses":"Sent to Processing Queue","Mode Lokal":"Local Mode","Riwayat Tersimpan":"Saved History","Status diperbarui dari laporan admin":"Status updated from admin report","Status diperoleh dari laporan pesanan ElsGlobal":"Status retrieved from ElsGlobal order report","Pesanan dicatat; menunggu pemeriksaan admin":"Order recorded; awaiting admin review","Menunggu pemeriksaan admin":"Awaiting admin review","Menunggu data admin":"Awaiting admin data","Belum dikirim":"Not sent yet"};
+ return labels[raw]||raw;
+}
 function renderOrderHistory() {
   const listEl = document.getElementById("historyList");
   if (!listEl) return;
@@ -3679,15 +3689,15 @@ function renderOrderHistory() {
 
   listEl.innerHTML = list.map((item) => {
     const isDone = isCompletedOrderStatus(item.orderStatus, item.voucherToken);
-    const badgeText = isDone ? t("statusDone") : (item.orderStatus || t("statusPending"));
+    const badgeText = isDone ? t("statusDone") : translateOrderStatus(item.orderStatus);
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
     const isMecPurchase = item.flowMode === "manual_fiat_purchase";
     const tokenLine = isMecPurchase
-      ? `<div class="history-token-preview">Estimasi: <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · MEC dikirim aktual: <strong>${escapeHtml(item.actualSentMec || (isDone ? "Menunggu data admin" : "Belum dikirim"))}</strong></div>`
+      ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim")))}</strong></div>`
       : (item.voucherToken
         ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
         : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`);
-    const syncShort = item.syncText || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
+    const syncShort = translateHistorySyncText(item.syncText) || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
       <div class="history-item" data-history-order="${escapeHtml(item.orderId)}" tabindex="0" role="group" aria-label="${escapeHtml(t("historyViewReceipt"))}: ${escapeHtml(item.orderId)}">
@@ -3908,7 +3918,7 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptProduct")} ${item.productName}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
     `${t("receiptRefTx")} ${item.txHash || "-"}`,
-    `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : (item.orderStatus || t("statusPending"))}`
+    `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : translateOrderStatus(item.orderStatus)}`
   ];
   if (item.voucherToken) {
     lines.push(`${t("receiptTokenLabel")} ${item.voucherToken}`);
@@ -3929,10 +3939,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
   const isSim = Boolean(data.isSimulated);
 
   const rawSync = String(data.syncText || "").trim();
-  const displaySyncText =
-    currentLang === "en" && rawSync === "Terverifikasi & Terkirim"
-      ? t("syncVerifiedSent")
-      : (rawSync || t("syncLocal"));
+  const displaySyncText = translateHistorySyncText(rawSync) || t("syncLocal");
 
   const rawToken = String(data.voucherToken || "").trim();
   const displayTokenText =
@@ -3952,11 +3959,11 @@ function showReceipt(data, targetBoxId = "receiptBox") {
   const isInsufficient = rawStatus === "JUMLAH_KURANG" || rawStatus === "KURANG_BAYAR";
   const displayStatusText = isDone
     ? t("statusDone")
-    : (isInsufficient ? t("statusInsufficientAmount") : (data.orderStatus || t("statusPending")));
+    : (isInsufficient ? t("statusInsufficientAmount") : translateOrderStatus(data.orderStatus));
 
   const isMecPurchase = data.flowMode === "manual_fiat_purchase";
   const tokenBlockHtml = isMecPurchase
-    ? `<div class="token-highlight"><strong>Pembelian MEC Rupiah</strong><br><span style="font-size:13px;color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec || (isDone ? "Menunggu jumlah aktual dari admin" : "Belum dikirim"))}${data.actualSentMec ? " MEC" : ""}</span><br><span style="font-size:11px;color:#cbd5e1;">Estimasi pesanan: ${escapeHtml(data.tokenAmount || "-")} MEC</span></div>`
+    ? `<div class="token-highlight"><strong>${escapeHtml(currentLang === "en" ? "MEC Purchase (IDR)" : "Pembelian MEC Rupiah")}</strong><br><span style="font-size:13px;color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec || (isDone ? (currentLang === "en" ? "Waiting for actual amount from admin" : "Menunggu jumlah aktual dari admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim"))) }${data.actualSentMec ? " MEC" : ""}</span><br><span style="font-size:11px;color:#cbd5e1;">${escapeHtml(currentLang === "en" ? "Order estimate:" : "Estimasi pesanan:")} ${escapeHtml(data.tokenAmount || "-")} MEC</span></div>`
     : (isDone
     ? `
       <div class="token-highlight">

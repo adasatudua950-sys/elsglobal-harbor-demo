@@ -247,7 +247,7 @@
       const foot=document.querySelector(".foot");foot.childNodes[0].nodeValue=bt("foot")+" ";foot.querySelector("a").textContent=bt("footBack");
       document.getElementById("elsValidationTitle").textContent=bt("incomplete");document.getElementById("elsValidationConfirm").textContent=bt("understood");
       if(!document.getElementById("elsValidationPopup").classList.contains("is-visible"))document.getElementById("elsValidationMessage").textContent=en?"Please review the information you entered.":"Mohon periksa kembali data yang dimasukkan.";
-      renderQuote();if(activeBuyMecOrderId){const r=getBuyMecRecord(activeBuyMecOrderId);if(r)showBuyMecReportWithoutPolling(r)}
+      renderQuote();renderBuyMecHistory();if(activeBuyMecOrderId){const r=getBuyMecRecord(activeBuyMecOrderId);if(r)showBuyMecReportWithoutPolling(r)}
     }
     try{buyMecLang=localStorage.getItem(BUY_MEC_LANG_KEY)==="en"?"en":"id"}catch(_){}
     window.addEventListener("storage",e=>{if(e.key===BUY_MEC_LANG_KEY)setBuyMecLanguage(e.newValue,false)});
@@ -425,7 +425,17 @@
       } catch (_) {}
       renderBuyMecHistory();
     }
-    function renderBuyMecHistory() {
+    function buyMecDisplayStatus(status) {
+ const raw=String(status||"MENUNGGU_VERIFIKASI").trim(); if(buyMecLang!=="en") return raw;
+ const labels={MENUNGGU_PEMBAYARAN:"AWAITING_PAYMENT",MENUNGGU_VERIFIKASI:"AWAITING_VERIFICATION",JUMLAH_KURANG:"INSUFFICIENT_AMOUNT",PERLU_PENINJAUAN:"REQUIRES_REVIEW",TERVERIFIKASI:"VERIFIED",PAYOUT_DIPROSES:"PAYOUT_PROCESSING",SELESAI:"COMPLETED",PAYOUT_GAGAL:"PAYOUT_FAILED"};
+ return labels[raw.toUpperCase()]||raw;
+}
+function buyMecDisplaySync(value) {
+ const raw=String(value||"").trim(); if(buyMecLang!=="en") return raw;
+ const labels={"Menunggu pemeriksaan admin":"Awaiting admin review","Status diperbarui dari laporan admin":"Status updated from admin report","Status diperoleh dari laporan pesanan ElsGlobal":"Status retrieved from ElsGlobal order report","Pesanan dicatat; menunggu pemeriksaan admin":"Order recorded; awaiting admin review"};
+ return labels[raw]||raw;
+}
+function renderBuyMecHistory() {
       const host = document.getElementById("buyMecHistoryList");
       if (!host) return;
       const list = getBuyMecHistory();
@@ -433,8 +443,8 @@
       if (reportPanel && list.length) reportPanel.classList.add("is-visible");
       host.innerHTML = list.length ? list.map(item => {
         const done = String(item.orderStatus || "").toUpperCase() === "SELESAI";
-        return '<div class="report-history-item"><strong>'+escapeReportText(item.orderId)+'</strong> · '+escapeReportText(formatIdr(item.displayPriceIdr || 0))+'<br>Status: <strong style="color:'+(done?'#6ee7b7':'#fcd34d')+'">'+escapeReportText(item.orderStatus || "MENUNGGU_VERIFIKASI")+'</strong><br>'+escapeReportText(item.timeLabel || "")+'<br><button type="button" data-buy-order="'+escapeReportText(item.orderId)+'">Lihat laporan</button></div>';
-      }).join("") : '<div class="hint">Belum ada pesanan MEC Rupiah tersimpan pada perangkat ini.</div>';
+        return '<div class="report-history-item"><strong>'+escapeReportText(item.orderId)+'</strong> · '+escapeReportText(formatIdr(item.displayPriceIdr || 0))+'<br>Status: <strong style="color:'+(done?'#6ee7b7':'#fcd34d')+'">'+escapeReportText(buyMecDisplayStatus(item.orderStatus))+'</strong><br>'+escapeReportText(item.timeLabel || "")+'<br><button type="button" data-buy-order="'+escapeReportText(item.orderId)+'">'+(buyMecLang === "en" ? "View report" : "Lihat laporan")+'</button></div>';
+      }).join("") : '<div class="hint">'+(buyMecLang === "en" ? "No IDR MEC purchases are saved on this device yet." : "Belum ada pesanan MEC Rupiah tersimpan pada perangkat ini.")+'</div>';
       if (!host.dataset.buyMecClickBound) { host.addEventListener("click", event => { const button = event.target.closest("[data-buy-order]"); if (!button || !host.contains(button)) return; event.preventDefault(); event.stopPropagation(); showBuyMecReport(button.getAttribute("data-buy-order")); }); host.dataset.buyMecClickBound = "1"; }
     }
     function getBuyMecRecord(orderId) { return getBuyMecHistory().find(x => x.orderId === orderId) || null; }
@@ -447,7 +457,7 @@
       panel.classList.add("is-visible");
       const done = String(item.orderStatus || "").toUpperCase() === "SELESAI";
       const stages = [bt("received"),bt("verification"),bt("sentMec")];
-      host.innerHTML = '<div class="report-status '+(done?'is-done':'')+'"><strong>'+(done?bt("orderDone"):bt("processing"))+'</strong><br>Status: '+escapeReportText(item.orderStatus || "MENUNGGU_VERIFIKASI")+'<br>'+escapeReportText(item.syncText || "Menunggu pemeriksaan admin")+'</div><div class="report-timeline">'+stages.map((stage,i)=>'<div class="report-stage '+(i===0 || (done && i<3) ? 'is-done' : (!done && i===1 ? 'is-active' : ''))+'">'+(i===0?'✓':(done?'✓':(i===1?'◷':'○')))+'<br>'+stage+'</div>').join("")+'</div><div class="report-details"><div><strong>Order ID:</strong> '+escapeReportText(item.orderId)+'</div><div><strong>Waktu:</strong> '+escapeReportText(item.timeLabel || "-")+'</div><div><strong>Nominal pembayaran:</strong> '+escapeReportText(formatIdr(item.displayPriceIdr || 0))+'</div><div><strong>Metode pembayaran:</strong> '+escapeReportText(item.methodLabel || "-")+'</div><div><strong>Nama pengirim:</strong> '+escapeReportText(item.payerName || "-")+'</div><div><strong>Nomor pengirim:</strong> '+escapeReportText(item.payerAccount || "-")+'</div><div><strong>Wallet penerima:</strong> <code>'+escapeReportText(item.customerId || "-")+'</code></div><div><strong>Estimasi MEC:</strong> '+escapeReportText(item.tokenAmount || "-")+' MEC</div><div><strong>MEC dikirim aktual:</strong> '+escapeReportText(item.actualSentMec || (done ? "Menunggu jumlah aktual diisi admin" : "Belum dikirim"))+'</div><div><strong>Referensi pesanan:</strong> '+escapeReportText(item.txHash || "-")+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px"><button type="button" class="copy-btn" id="copyBuyMecReport">Salin laporan</button></div>';
+      host.innerHTML = '<div class="report-status '+(done?'is-done':'')+'"><strong>'+(done?bt("orderDone"):bt("processing"))+'</strong><br>Status: '+escapeReportText(buyMecDisplayStatus(item.orderStatus))+'<br>'+escapeReportText(buyMecDisplaySync(item.syncText) || (buyMecLang === "en" ? "Awaiting admin review" : "Menunggu pemeriksaan admin"))+'</div><div class="report-timeline">'+stages.map((stage,i)=>'<div class="report-stage '+(i===0 || (done && i<3) ? 'is-done' : (!done && i===1 ? 'is-active' : ''))+'">'+(i===0?'✓':(done?'✓':(i===1?'◷':'○')))+'<br>'+stage+'</div>').join("")+'</div><div class="report-details"><div><strong>Order ID:</strong> '+escapeReportText(item.orderId)+'</div><div><strong>Waktu:</strong> '+escapeReportText(item.timeLabel || "-")+'</div><div><strong>Nominal pembayaran:</strong> '+escapeReportText(formatIdr(item.displayPriceIdr || 0))+'</div><div><strong>Metode pembayaran:</strong> '+escapeReportText(item.methodLabel || "-")+'</div><div><strong>Nama pengirim:</strong> '+escapeReportText(item.payerName || "-")+'</div><div><strong>Nomor pengirim:</strong> '+escapeReportText(item.payerAccount || "-")+'</div><div><strong>Wallet penerima:</strong> <code>'+escapeReportText(item.customerId || "-")+'</code></div><div><strong>Estimasi MEC:</strong> '+escapeReportText(item.tokenAmount || "-")+' MEC</div><div><strong>MEC dikirim aktual:</strong> '+escapeReportText(item.actualSentMec || (done ? "Menunggu jumlah aktual diisi admin" : "Belum dikirim"))+'</div><div><strong>Referensi pesanan:</strong> '+escapeReportText(item.txHash || "-")+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px"><button type="button" class="copy-btn" id="copyBuyMecReport">Salin laporan</button></div>';
       if (buyMecLang === "en") {
         const labels = [["Waktu:","Time:"],["Nominal pembayaran:","Payment amount:"],["Metode pembayaran:","Payment method:"],["Nama pengirim:","Sender name:"],["Nomor pengirim:","Sender number:"],["Wallet penerima:","Recipient wallet:"],["Estimasi MEC:","Estimated MEC:"],["MEC dikirim aktual:","Actual MEC sent:"],["Referensi pesanan:","Order reference:"],["Menunggu jumlah aktual diisi admin","Waiting for the admin to enter the actual amount"],["Belum dikirim","Not sent yet"],["Salin laporan","Copy report"]];
         labels.forEach(([from,to]) => { host.innerHTML = host.innerHTML.replaceAll(from,to); });
@@ -455,7 +465,7 @@
       }
       const copy = document.getElementById("copyBuyMecReport");
       copy.addEventListener("click", async () => {
-        const lines = ["ElsGlobal - Pembelian MEC Rupiah","Order ID: "+item.orderId,"Status: "+item.orderStatus,"Nominal: "+formatIdr(item.displayPriceIdr || 0),"Metode: "+(item.methodLabel || "-"),"Wallet ME: "+(item.customerId || "-"),"Estimasi MEC: "+(item.tokenAmount || "-"),"MEC aktual dikirim: "+(item.actualSentMec || (done ? "Menunggu jumlah aktual diisi admin" : "Belum dikirim"))];
+        const lines = [buyMecLang === "en" ? "ElsGlobal - MEC Purchase (IDR)" : "ElsGlobal - Pembelian MEC Rupiah","Order ID: "+item.orderId,"Status: "+buyMecDisplayStatus(item.orderStatus),(buyMecLang === "en" ? "Payment amount: " : "Nominal: ")+formatIdr(item.displayPriceIdr || 0),(buyMecLang === "en" ? "Payment method: " : "Metode: ")+(item.methodLabel || "-"),(buyMecLang === "en" ? "ME wallet: " : "Wallet ME: ")+(item.customerId || "-"),(buyMecLang === "en" ? "Estimated MEC: " : "Estimasi MEC: ")+(item.tokenAmount || "-"),(buyMecLang === "en" ? "Actual MEC sent: " : "MEC aktual dikirim: ")+(item.actualSentMec || (done ? (buyMecLang === "en" ? "Waiting for admin to enter the actual amount" : "Menunggu jumlah aktual diisi admin") : (buyMecLang === "en" ? "Not sent yet" : "Belum dikirim")))];
         try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent=bt("reportCopied"); } catch (_) { copy.textContent=bt("copyUnavailable"); }
       });
       panel.scrollIntoView({behavior:"smooth",block:"start"});
