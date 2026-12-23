@@ -1,0 +1,51 @@
+(function () {
+  "use strict";
+  const NAV_ITEMS = [
+    { id: "explore", icon: "fa-compass", labelId: "Explore", labelEn: "Explore", href: "./index.html" },
+    { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./index.html?view=swap" },
+    { id: "services", icon: "fa-grid-2", labelId: "PPOB (IDR)", labelEn: "PPOB (IDR)", href: "./index.html?view=services" },
+    { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./index.html?view=history" },
+    { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./index.html?view=account" }
+  ];
+  function currentView() {
+    const requested = new URLSearchParams(window.location.search).get("view");
+    if (NAV_ITEMS.some(item => item.id === requested)) return requested;
+    return /beli-mec-rupiah\.html$/i.test(window.location.pathname) ? "services" : "explore";
+  }
+  function render() {
+    const mount = document.getElementById("sharedNavigationMount");
+    if (!mount) return;
+    const active = currentView();
+    mount.innerHTML = '<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigasi utama">' +
+      NAV_ITEMS.map(item => {
+        const selected = item.id === active;
+        return '<button type="button" class="mobile-nav-item' + (selected ? ' is-active' : '') +
+          '" data-nav="' + item.id + '" aria-label="' + item.labelId + '"' +
+          (selected ? ' aria-current="page"' : '') + '>' +
+          '<i class="fa-solid ' + item.icon + '" aria-hidden="true"></i>' +
+          '<span data-id="' + item.labelId + '" data-en="' + item.labelEn + '">' + item.labelId + '</span>' +
+          '</button>';
+      }).join("") + '</nav>';
+    const nav = mount.querySelector("#mobileBottomNav");
+    nav.addEventListener("click", function (event) {
+      const button = event.target.closest(".mobile-nav-item");
+      if (!button) return;
+      const item = NAV_ITEMS.find(entry => entry.id === button.dataset.nav);
+      if (!item) return;
+      if (typeof window.selectAppView === "function") {
+        window.selectAppView(item.id, button);
+        nav.querySelectorAll(".mobile-nav-item").forEach(node => {
+          const selected = node === button;
+          node.classList.toggle("is-active", selected);
+          if (selected) node.setAttribute("aria-current", "page");
+          else node.removeAttribute("aria-current");
+        });
+      } else {
+        window.location.href = item.href;
+      }
+    });
+    if (typeof window.applyLanguageUi === "function") window.applyLanguageUi();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render, { once: true });
+  else render();
+})();
