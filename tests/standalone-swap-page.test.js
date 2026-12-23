@@ -28,6 +28,12 @@ test("standalone swap page owns the swap form and its required scripts", () => {
   }
 });
 
+test("homepage swap calls navigate to the standalone page instead of activating a missing in-page form", () => {
+  assert.doesNotMatch(homepage, /selectAppView\\(["']swap["']\\)/);
+  assert.match(homepage, /class=["']explore-primary["'][^>]*href=["']\\.\\/swap\\.html["']/);
+  assert.match(homepage, /href=["']\\.\\/swap\\.html["'][^>]*class=["']home-feature-link["']/);
+});
+
 test("homepage and bottom navigation link to the standalone swap page", () => {
   assert.match(homepage, /href=["']\.\/swap\.html["'][^>]*id=["']cardStablecoin["']/);
   assert.match(navigation, /href: ["']\.\/swap\.html["']/);
