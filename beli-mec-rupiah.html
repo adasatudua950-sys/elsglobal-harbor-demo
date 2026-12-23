@@ -229,7 +229,7 @@
     const submitOrderButton = document.getElementById("submitBuyOrder");
     const orderSubmitStatus = document.getElementById("orderSubmitStatus");
     submitOrderButton.addEventListener("click", async () => {
-      const amountIdr = Number(idrAmountInput.value.replace(/\\D/g, "")) || 0;
+      const amountIdr = Number(idrAmountInput.value.replace(/\D/g, "")) || 0;
       const payerName = document.getElementById("payerName").value.trim();
       const payerAccount = document.getElementById("payerAccount").value.trim();
       const recipientAddress = document.getElementById("recipientAddress").value.trim();
