@@ -49,7 +49,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 
 test("both pages request the refreshed shared application and navigation assets", () => {
   for (const page of [homepage, swapPage]) {
-    assert.match(page, /app\.js\?v=1\.44/);
+    assert.match(page, /app\.js\?v=1\.45/);
     assert.match(page, /navigation\.js\?v=2/);
   }
 });
@@ -120,6 +120,11 @@ test("PPOB product selection remains present on the homepage after swap extracti
 test("retired Testnet faucet verifier is not retained in the shared application", () => {
   assert.ok(!app.includes("verifyMecFaucetSwapOnTestnet"));
   assert.ok(!app.includes("TESTNET_FAUCET_ADDRESS"));
+});
+
+test("resetting an order preserves standalone swap mode and does not start the PPOB watcher", () => {
+  assert.match(app, /function resetOrderForm\(\)[\s\S]*?const isStandaloneSwapPage = Boolean\(swapBox\)[\s\S]*?isStablecoinMode = isStandaloneSwapPage[\s\S]*?setCheckoutPlacement\(isStandaloneSwapPage\)[\s\S]*?if \(!isStandaloneSwapPage\) startIncomingMecWatcher\(\)/);
+  assert.match(app, /if \(!isStandaloneSwapPage\) resetIncomingWatcherBaseline\(\)/);
 });
 
 test("closing or leaving the standalone swap page returns to the homepage PPOB or Explore route", () => {
