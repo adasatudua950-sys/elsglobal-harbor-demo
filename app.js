@@ -3799,6 +3799,9 @@ async function fetchOrderStatusFromSheets(orderId) {
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
       tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
       actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
+      requestedMec: first(row.requestedMec, row.nominalMec, row.nominal_mec),
+      payAsset: first(row.payAsset, row.pay_asset),
+      payAmount: first(row.payAmount, row.pay_amount),
       symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
       methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
       merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
@@ -4032,7 +4035,15 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     : "";
 
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Received (On-Chain):" : "MEC Diterima Aktual (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+    : "";
+  const requestedMecValue = String(
+    data.requestedMec ||
+    (data.flowMode === "manual_exchange" && String(data.payAsset || "").toUpperCase() === "MEC" ? data.payAmount : "") ||
+    (data.flowMode === "mainnet_flow" || data.flowMode === "testnet_flow" ? data.tokenAmount : "")
+  ).trim();
+  const requestedMecRowHtml = requestedMecValue
+    ? `<div><strong>${currentLang === "en" ? "MEC Required:" : "Tagihan MEC:"}</strong> ${escapeHtml(requestedMecValue)} MEC</div>`
     : "";
 
   const explorerHref = extractHex64Hash(data.txHash)
@@ -4057,6 +4068,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
+    ${requestedMecRowHtml}
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
@@ -4278,6 +4290,34 @@ async function processManualExchangeOrder() {
     return;
   }
 
+  // Jual MEC: periksa hash Mainnet, penerima, dan nominal aktual sebelum mencatat.
+  // Jika endpoint belum menemukan hash, pesanan tetap masuk antrean pemeriksaan admin.
+  let verifiedIncomingMec = "";
+  let mecIncomingVerified = false;
+  if (!isBuy) {
+    const mecVerification = await verifyTransactionHashUnified(txHash, true);
+    if (mecVerification && mecVerification.ok) {
+      verifiedIncomingMec = String(mecVerification.amountMec || "").trim();
+      mecIncomingVerified = Boolean(verifiedIncomingMec);
+    } else {
+      const reason = String(mecVerification?.reason || "");
+      if (
+        reason === "MAINNET_TRANSFER_MISMATCH" ||
+        reason === "TESTNET_TRANSFER_MISMATCH" ||
+        reason === t("verifyErrChainError")
+      ) {
+        showElsAlert(
+          currentLang === "en" ? "MEC transfer could not be verified" : "Transfer MEC tidak dapat diverifikasi",
+          currentLang === "en"
+            ? "This hash is failed, is not a MEC transfer to the ElsGlobal receiving address, or belongs to another network. Check the transaction and try again."
+            : "Hash ini gagal, bukan transfer MEC ke alamat penerimaan ElsGlobal, atau berasal dari jaringan lain. Periksa transaksi lalu coba kembali.",
+          { type: "warning", okLabel: t("modalFixBtn") }
+        );
+        return;
+      }
+    }
+  }
+
   const payBtn = document.getElementById("payBtn");
   if (payBtn) {
     payBtn.disabled = true;
@@ -4303,6 +4343,9 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
+      nominalMec: isBuy ? "" : payAmountText,
+      actualSentMec: isBuy ? "" : verifiedIncomingMec,
+      sentMec: isBuy ? "" : verifiedIncomingMec,
       paymentAddress,
       receiveAsset,
       receiveNetwork: destNetwork,
@@ -4322,9 +4365,13 @@ async function processManualExchangeOrder() {
       method: methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      verificationStatus: "PENDING_ADMIN_REVIEW",
-      isVerifiedOnChain: false,
-      orderStatus: "MENUNGGU_VERIFIKASI",
+      verificationStatus: isBuy
+        ? "PENDING_ADMIN_REVIEW"
+        : (mecIncomingVerified ? "VERIFIED_ON_CHAIN" : "PENDING_ADMIN_REVIEW"),
+      isVerifiedOnChain: !isBuy && mecIncomingVerified,
+      orderStatus: !isBuy && !mecIncomingVerified
+        ? "PERLU_PENINJAUAN"
+        : "MENUNGGU_VERIFIKASI",
       txHash,
       explorerUrl: "",
       walletAddress: "",
@@ -4350,13 +4397,21 @@ async function processManualExchangeOrder() {
       methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      isMainnetContext: false,
+      isMainnetContext: !isBuy,
       isSimulated: false,
       txHash,
       explorerUrl: "",
-      orderStatus: "MENUNGGU_VERIFIKASI",
-      verificationStatus: "PENDING_ADMIN_REVIEW",
-      isVerifiedOnChain: false,
+      requestedMec: isBuy ? "" : payAmountText,
+      payAsset,
+      payAmount: payAmountText,
+      actualSentMec: verifiedIncomingMec,
+      orderStatus: !isBuy && !mecIncomingVerified
+        ? "PERLU_PENINJAUAN"
+        : "MENUNGGU_VERIFIKASI",
+      verificationStatus: isBuy
+        ? "PENDING_ADMIN_REVIEW"
+        : (mecIncomingVerified ? "VERIFIED_ON_CHAIN" : "PENDING_ADMIN_REVIEW"),
+      isVerifiedOnChain: !isBuy && mecIncomingVerified,
       voucherToken: "",
       sentToSheets: sheetResult.sent,
       syncText: sheetResult.sent
