@@ -3968,7 +3968,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
         <strong>${escapeHtml(t("receiptTokenLabel"))}</strong> ${escapeHtml(t("statusProcessingShort"))}...<br/>
         <span style="font-size:11.5px;color:#cbd5e1;">${escapeHtml(t("receiptPendingNote"))}</span>
       </div>
-    `;
+    `);
 
   const senderRowHtml = data.senderAddress
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
