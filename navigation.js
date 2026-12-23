@@ -33,6 +33,11 @@
       if (!button) return;
       const item = NAV_ITEMS.find(entry => entry.id === button.dataset.nav);
       if (!item) return;
+      const isStandaloneSwapPage = window.location.pathname.toLowerCase().endsWith("/swap.html");
+      if (item.id === "swap" || isStandaloneSwapPage) {
+        window.location.href = item.href;
+        return;
+      }
       if (typeof window.selectAppView === "function") {
         window.selectAppView(item.id, button);
         nav.querySelectorAll(".mobile-nav-item").forEach(node => {
