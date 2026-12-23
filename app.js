@@ -3689,7 +3689,7 @@ function renderOrderHistory() {
         ${tokenLine}
         <div class="history-foot">
           <span style="color:var(--muted);font-size:10.5px;">${escapeHtml(item.timeLabel || "")}</span>
-          <button type="button" class="btn-history-view">${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}</button>
+          <button type="button" class="btn-history-view" onclick="event.stopPropagation(); openHistoryOrder('${escapeHtml(item.orderId)}')">${escapeHtml(t("historyViewReceipt"))} ${escapeHtml(t("historyViewToken"))}</button>
         </div>
       </div>
     `;
