@@ -10,6 +10,7 @@ on:
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-ui.js"
+      - "stablecoin-swap-runtime.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - "tests/standalone-swap-page.test.js"
@@ -50,5 +51,7 @@ jobs:
         run: node --check stablecoin-swap-navigation.js
       - name: Check swap UI controller syntax
         run: node --check stablecoin-swap-ui.js
+      - name: Check swap runtime syntax
+        run: node --check stablecoin-swap-runtime.js
       - name: Run all regression tests
         run: node --test tests/*.test.js
