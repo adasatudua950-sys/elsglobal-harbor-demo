@@ -6,6 +6,7 @@ const homepage = fs.readFileSync("index.html", "utf8");
 const swapPage = fs.readFileSync("swap.html", "utf8");
 const navigation = fs.readFileSync("navigation.js", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
+const styles = fs.readFileSync("styles.css", "utf8");
 
 const swapOnlyScripts = [
   "stablecoin-swap-domain.js",
@@ -34,6 +35,12 @@ test("homepage swap calls navigate to the standalone page instead of activating 
   assert.match(homepage, /href=["']\.\/swap\.html["'][^>]*class=["']home-feature-link["']/);
 });
 
+test("homepage swap links retain button styling on desktop and mobile", () => {
+  assert.ok(styles.includes(".explore-actions .explore-primary{"));
+  assert.ok(styles.includes(".home-hero-shell .explore-actions button,.home-hero-shell .explore-actions .explore-primary{"));
+  assert.ok(styles.includes(".home-hero-shell .explore-actions .explore-primary{justify-content:center;width:100%;min-height:46px;"));
+  assert.ok(styles.includes(".home-feature-link{display:inline-flex"));
+});
 test("homepage and bottom navigation link to the standalone swap page", () => {
   assert.match(homepage, /href=["']\.\/swap\.html["'][^>]*id=["']cardStablecoin["']/);
   assert.match(navigation, /href: ["']\.\/swap\.html["']/);
