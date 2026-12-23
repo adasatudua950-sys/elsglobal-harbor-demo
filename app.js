@@ -3240,6 +3240,7 @@ async function refreshFullPage(btnEl) {
         const isDone = isCompletedOrderStatus(remote.status, remote.token);
         const tokenText = String(remote.token || "").trim();
         const patched = updateOrderInHistory(currentOrderContext.orderId, {
+          ...(remote.details || {}),
           orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
           voucherToken: tokenText || currentOrderContext.voucherToken || "",
           syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
@@ -3767,27 +3768,53 @@ async function fetchOrderStatusFromSheets(orderId) {
   if (!isSheetsConfigured() || !orderId) return null;
   const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
     if (!res.ok) return null;
     const data = await res.json();
-    if (!data) return null;
+    if (!data || data.ok === false || data.found === false) return null;
 
     const row = Array.isArray(data.orders)
-      ? data.orders.find(r => String(r.orderId || r.Order_ID || "").trim() === orderId)
-      : (data.order || data);
+      ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
+      : (data.order || data.record || data);
+    if (!row || typeof row !== "object") return null;
 
-    if (!row) return null;
-    const statusVal = String(row.orderStatus || row.status || row.Status || "").trim();
-    const tokenVal = String(
-      row.voucherToken || row.token || row.sn || row.Token || row.SN || row.Kode_Token || ""
-    ).trim();
-
+    const first = (...values) => {
+      for (const value of values) {
+        if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+      }
+      return "";
+    };
+    const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
+    const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
+    const details = {
+      orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
+      timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
+      customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
+      productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
+      displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
+      effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
+      mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
+      usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
+      tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
+      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
+      symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
+      methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
+      merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
+      senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
+      txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
+      payerName: first(row.payerName, row.payer_name, row.namaPengirim),
+      payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
+      flowMode: first(row.flowMode, row.flow_mode, row.flowType),
+      voucherToken: tokenVal
+    };
+    const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
     return {
-      found: Boolean(statusVal || tokenVal || row.orderId),
+      found: Boolean(data.found || statusVal || tokenVal || details.orderId),
       status: statusVal,
-      token: tokenVal
+      token: tokenVal,
+      details: hasDetails ? details : {}
     };
   } catch (e) {
     return null;
@@ -3811,6 +3838,7 @@ function startOrderStatusPolling(orderId) {
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
       const updatedItem = updateOrderInHistory(orderId, {
+        ...(result.details || {}),
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
@@ -3867,22 +3895,31 @@ async function lookupOrderById() {
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
   const remote = await fetchOrderStatusFromSheets(orderId);
   if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
+    const details = remote.details || {};
+    const keepValue = (remoteValue, localValue, fallback = "") => {
+      const value = remoteValue === undefined || remoteValue === null ? "" : String(remoteValue).trim();
+      return value && value !== "-" ? remoteValue : (localValue || fallback);
+    };
     const recoveredOrder = {
-      ...(localMatch || {
-        orderId,
-        customerId: "-",
-        productName: t("defaultProductCategory"),
-        displayPriceIdr: "-",
-        tokenAmount: "-",
-        symbol: getTokenSymbol(),
-        merchantAddress: getMerchantAddress(),
-        methodLabel: "ME Pass / Web3",
-        txHash: "-",
-        timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })
-      }),
+      ...(localMatch || {}),
       orderId,
+      customerId: keepValue(details.customerId, localMatch?.customerId, "-"),
+      productName: keepValue(details.productName, localMatch?.productName, t("defaultProductCategory")),
+      displayPriceIdr: keepValue(details.displayPriceIdr, localMatch?.displayPriceIdr, "-"),
+      effectiveTotalIdr: keepValue(details.effectiveTotalIdr, localMatch?.effectiveTotalIdr, ""),
+      mecUsdPrice: keepValue(details.mecUsdPrice, localMatch?.mecUsdPrice, ""),
+      usdIdrRate: keepValue(details.usdIdrRate, localMatch?.usdIdrRate, ""),
+      tokenAmount: keepValue(details.tokenAmount, localMatch?.tokenAmount, "-"),
+      actualSentMec: keepValue(details.actualSentMec, localMatch?.actualSentMec, ""),
+      symbol: keepValue(details.symbol, localMatch?.symbol, getTokenSymbol()),
+      merchantAddress: keepValue(details.merchantAddress, localMatch?.merchantAddress, getMerchantAddress()),
+      methodLabel: keepValue(details.methodLabel, localMatch?.methodLabel, "ME Pass / Web3"),
+      senderAddress: keepValue(details.senderAddress, localMatch?.senderAddress, ""),
+      txHash: keepValue(details.txHash, localMatch?.txHash, "-"),
+      timeLabel: keepValue(details.timeLabel, localMatch?.timeLabel, new Date().toLocaleString(getDateLocale())),
+      flowMode: keepValue(details.flowMode, localMatch?.flowMode, ""),
       orderStatus: "SELESAI",
-      voucherToken: remote.token || t("receiptTokenFallback"),
+      voucherToken: remote.token || details.voucherToken || localMatch?.voucherToken || t("receiptTokenFallback"),
       syncText: t("syncVerifiedSent")
     };
     saveOrderToHistory(recoveredOrder);
