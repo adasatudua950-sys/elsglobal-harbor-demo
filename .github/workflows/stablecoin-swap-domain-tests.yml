@@ -1,0 +1,26 @@
+name: Stablecoin swap domain tests
+
+on:
+  push:
+    paths:
+      - "stablecoin-swap-domain.js"
+      - "tests/stablecoin-swap-domain.test.js"
+      - ".github/workflows/stablecoin-swap-domain-tests.yml"
+  pull_request:
+    paths:
+      - "stablecoin-swap-domain.js"
+      - "tests/stablecoin-swap-domain.test.js"
+      - ".github/workflows/stablecoin-swap-domain-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run domain tests
+        run: node --test tests/stablecoin-swap-domain.test.js
