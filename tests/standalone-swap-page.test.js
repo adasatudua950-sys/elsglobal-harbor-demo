@@ -10,7 +10,8 @@ const app = fs.readFileSync("app.js", "utf8");
 const swapOnlyScripts = [
   "stablecoin-swap-domain.js",
   "stablecoin-swap-navigation.js",
-  "stablecoin-swap-ui.js"
+  "stablecoin-swap-ui.js",
+  "stablecoin-swap-runtime.js"
 ];
 
 test("homepage does not load swap-only JavaScript or render the swap form", () => {
@@ -35,7 +36,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 
 test("both pages request the refreshed shared application and navigation assets", () => {
   for (const page of [homepage, swapPage]) {
-    assert.match(page, /app\.js\?v=1\.40/);
+    assert.match(page, /app\.js\?v=1\.41/);
     assert.match(page, /navigation\.js\?v=2/);
   }
 });
@@ -43,4 +44,12 @@ test("both pages request the refreshed shared application and navigation assets"
 test("swap-only initialization is guarded when the swap form is absent", () => {
   assert.match(app, /const hasStablecoinSwapPage = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
   assert.match(app, /if \(hasStablecoinSwapPage\) \{/);
+});
+
+
+test("swap-only runtime is loaded only on the standalone swap page", () => {
+  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=1/);
+  assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
+  assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
+  assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
 });
