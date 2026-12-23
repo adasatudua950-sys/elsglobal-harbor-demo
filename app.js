@@ -3677,9 +3677,12 @@ function renderOrderHistory() {
     const isDone = isCompletedOrderStatus(item.orderStatus, item.voucherToken);
     const badgeText = isDone ? t("statusDone") : (item.orderStatus || t("statusPending"));
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
-    const tokenLine = item.voucherToken
-      ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
-      : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`;
+    const isMecPurchase = item.flowMode === "manual_fiat_purchase";
+    const tokenLine = isMecPurchase
+      ? `<div class="history-token-preview">Estimasi: <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · MEC dikirim aktual: <strong>${escapeHtml(item.actualSentMec || (isDone ? "Menunggu data admin" : "Belum dikirim"))}</strong></div>`
+      : (item.voucherToken
+        ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
+        : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`);
     const syncShort = item.syncText || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
@@ -3947,7 +3950,10 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ? t("statusDone")
     : (isInsufficient ? t("statusInsufficientAmount") : (data.orderStatus || t("statusPending")));
 
-  const tokenBlockHtml = isDone
+  const isMecPurchase = data.flowMode === "manual_fiat_purchase";
+  const tokenBlockHtml = isMecPurchase
+    ? `<div class="token-highlight"><strong>Pembelian MEC Rupiah</strong><br><span style="font-size:13px;color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec || (isDone ? "Menunggu jumlah aktual dari admin" : "Belum dikirim"))}${data.actualSentMec ? " MEC" : ""}</span><br><span style="font-size:11px;color:#cbd5e1;">Estimasi pesanan: ${escapeHtml(data.tokenAmount || "-")} MEC</span></div>`
+    : (isDone
     ? `
       <div class="token-highlight">
         <div class="token-header">
@@ -3992,7 +3998,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptMethod"))}</strong> ${escapeHtml(data.methodLabel)}</div>
     <div><strong>${escapeHtml(t("receiptTarget"))}</strong> ${escapeHtml(data.customerId)}</div>
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(data.productName)}</div>
-    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${escapeHtml(data.displayPriceIdr)}</div>
+    <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
     ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
