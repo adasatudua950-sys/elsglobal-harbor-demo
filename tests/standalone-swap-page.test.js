@@ -28,6 +28,14 @@ test("standalone swap page has a splash failsafe independent of app.js startup",
   assert.match(swapPage, /splash\.classList\.add\(["']is-hidden["']\)/);
 });
 
+test("homepage and standalone swap share the same local-time greeting runtime", () => {
+  assert.match(homepage, /id=["\x27]timeGreetingTitle["\x27]/);
+  assert.match(swapPage, /id=["\x27]timeGreetingTitle["\x27]/);
+  assert.match(app, /function updateTimeGreeting\(\)/);
+  assert.match(app, /setInterval\(updateTimeGreeting, 60 \* 1000\)/);
+  assert.doesNotMatch(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
+});
+
 test("standalone swap page owns the swap form and its required scripts", () => {
   assert.match(swapPage, /id=["']stablecoinSwapBox["']/);
   for (const file of swapOnlyScripts) {
@@ -54,7 +62,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 });
 
 test("both pages request the refreshed shared application and navigation assets", () => {
-  assert.match(homepage, /app\.js\?v=1\.45/);
+  assert.match(homepage, /app\.js\?v=1\.47/);
   assert.match(swapPage, /app\.js\?v=1\.46/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
