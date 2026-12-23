@@ -4188,3 +4188,16 @@ body[data-app-view="history"] #orderHistory {
     color: #fcd34d !important;
   }
 }
+
+
+/* Keep the USD-IDR source on one balanced line on phone-sized PPOB summaries. */
+@media (max-width: 640px) {
+  #rowSumUsdIdr {
+    gap: 4px;
+  }
+  #rowSumUsdIdr #sumUsdIdr {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: 10.5px;
+  }
+}
