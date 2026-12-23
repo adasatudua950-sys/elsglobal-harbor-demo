@@ -230,3 +230,20 @@ test("PPOB catalog URL cleanup helper is isolated from the standalone swap page"
   assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
 });
+
+
+test("PPOB runtime is loaded only on the homepage and before the shared application", () => {
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
+  assert.ok(homepage.indexOf("ppob-runtime.js?v=") < homepage.indexOf("app.js?v="));
+});
+
+test("PPOB-only runtime helpers are not duplicated in the shared application", () => {
+  const ppobRuntime = fs.readFileSync("ppob-runtime.js", "utf8");
+  assert.match(ppobRuntime, /function updateTimeGreeting\(/);
+  assert.match(ppobRuntime, /function isEwalletProduct\(/);
+  assert.match(ppobRuntime, /function cleanUrlQueryParams\(/);
+  assert.doesNotMatch(app, /function updateTimeGreeting\(/);
+  assert.doesNotMatch(app, /function isEwalletProduct\(/);
+  assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
+});
