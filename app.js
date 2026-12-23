@@ -2634,14 +2634,21 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const mainItems = await fetchRecentTransfersUnified(true, 20);
-  mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
+  if (incomingTxScanInFlight) return false;
+  incomingTxScanInFlight = true;
+  try {
+    const mainItems = await fetchRecentTransfersUnified(true, 20);
+    mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
 
-  // Retired Testnet is marked seeded without making any network request.
-  isBaselineSeededByNet.mainnet = true;
-  isBaselineSeededByNet.testnet = true;
-  isMainnetBaselineSeeded = true;
-  isTestnetBaselineSeeded = true;
+    // Retired Testnet is marked seeded without making any network request.
+    isBaselineSeededByNet.mainnet = true;
+    isBaselineSeededByNet.testnet = true;
+    isMainnetBaselineSeeded = true;
+    isTestnetBaselineSeeded = true;
+    return true;
+  } finally {
+    incomingTxScanInFlight = false;
+  }
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
@@ -2725,8 +2732,10 @@ function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto 
   });
 }
 
+let incomingTxScanInFlight = false;
+
 async function pollIncomingTxInBackground() {
-  if (document.hidden) return;
+  if (document.hidden || incomingTxScanInFlight) return;
   const { isMainnet, scope } = getActiveTxNetworkContext();
   if (!isBaselineSeededByNet[scope]) return;
   if (isIncomingTxLocked && txHashState.raw) {
@@ -2738,59 +2747,70 @@ async function pollIncomingTxInBackground() {
   const userTypedManual = mainInput && mainInput.value.trim() && mainInput.dataset.autoDetected !== "1";
   if (userTypedManual) return;
 
-  const usedSet = getUsedTxHashSet(scope);
-  const seenSet = seenTxSetByNet[scope];
-  const transfers = await fetchRecentTransfersUnified(isMainnet, 15);
+  incomingTxScanInFlight = true;
+  try {
+    const usedSet = getUsedTxHashSet(scope);
+    const seenSet = seenTxSetByNet[scope];
+    const transfers = await fetchRecentTransfersUnified(isMainnet, 10);
 
-  const freshItem = transfers.find(
-    (it) => it.txHash && !seenSet.has(it.txHash) && !usedSet.has(it.txHash)
-  );
-  if (!freshItem) return;
+    const freshItem = transfers.find(
+      (it) => it.txHash && !seenSet.has(it.txHash) && !usedSet.has(it.txHash)
+    );
+    if (!freshItem) return;
 
-  seenSet.add(freshItem.txHash);
-  applyDetectedTransferToUnifiedState(freshItem, isMainnet, true);
-  renderWatcherState(true);
-  stopIncomingMecWatcher();
+    seenSet.add(freshItem.txHash);
+    applyDetectedTransferToUnifiedState(freshItem, isMainnet, true);
+    renderWatcherState(true);
+    stopIncomingMecWatcher();
+  } finally {
+    incomingTxScanInFlight = false;
+  }
 }
 
 async function scanIncomingMecNow(forceUnlock = false) {
-  const { isMainnet, scope } = getActiveTxNetworkContext();
-  const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
+  if (incomingTxScanInFlight) return false;
+  incomingTxScanInFlight = true;
+  try {
+    const { isMainnet, scope } = getActiveTxNetworkContext();
+    const currentInputVal = normalizeTxHashInput(getResolvedTxHash());
 
-  if (forceUnlock) {
-    isIncomingTxLocked = false;
-    seenTxSetByNet[scope].clear();
-  }
+    if (forceUnlock) {
+      isIncomingTxLocked = false;
+      seenTxSetByNet[scope].clear();
+    }
 
-  const usedSet = getUsedTxHashSet(scope);
-  const transfers = await fetchRecentTransfersUnified(isMainnet, 15);
-  const candidate = transfers.find((it) => {
-    if (!it.txHash) return false;
-    seenTxSetByNet[scope].add(it.txHash);
-    return !usedSet.has(it.txHash) || forceUnlock;
-  });
-
-  if (candidate) {
-    applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
-    stopIncomingMecWatcher();
-    renderWatcherState(true);
-    return;
-  }
-
-  if (currentInputVal) {
-    setUnifiedTxState({
-      network: scope,
-      raw: currentInputVal,
-      source: "manual"
+    const usedSet = getUsedTxHashSet(scope);
+    const transfers = await fetchRecentTransfersUnified(isMainnet, 10);
+    const candidate = transfers.find((it) => {
+      if (!it.txHash) return false;
+      seenTxSetByNet[scope].add(it.txHash);
+      return !usedSet.has(it.txHash) || forceUnlock;
     });
-    syncTxStateToInputs(currentInputVal, false);
-    await syncActualSentMecFromInput(currentInputVal);
-    renderWatcherState(true);
-  } else {
-    renderWatcherState(false);
+
+    if (candidate) {
+      applyDetectedTransferToUnifiedState(candidate, isMainnet, true);
+      stopIncomingMecWatcher();
+      renderWatcherState(true);
+      return;
+    }
+
+    if (currentInputVal) {
+      setUnifiedTxState({
+        network: scope,
+        raw: currentInputVal,
+        source: "manual"
+      });
+      syncTxStateToInputs(currentInputVal, false);
+      await syncActualSentMecFromInput(currentInputVal);
+      renderWatcherState(true);
+    } else {
+      renderWatcherState(false);
+    }
+    return true;
+  } finally {
+    incomingTxScanInFlight = false;
   }
 }
-
 function startIncomingMecWatcher() {
   stopIncomingMecWatcher();
   if (isStablecoinMode) {
@@ -2805,7 +2825,7 @@ function startIncomingMecWatcher() {
   renderWatcherState(false);
   incomingWatcherTimer = setInterval(() => {
     pollIncomingTxInBackground();
-  }, 4000);
+  }, 10000);
 }
 
 function stopIncomingMecWatcher() {
