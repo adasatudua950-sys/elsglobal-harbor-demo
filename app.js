@@ -4087,8 +4087,10 @@ function applyLanguageUi() {
     }
   }
 
-  refreshMecRecipientSaveButtonLabel();
-  refreshMecSenderSaveButtonLabel();
+  if (document.getElementById("stablecoinSwapBox")) {
+    refreshMecRecipientSaveButtonLabel();
+    refreshMecSenderSaveButtonLabel();
+  }
   updateSummary();
   renderOrderHistory();
   if (currentOrderContext) {
@@ -4129,25 +4131,31 @@ window.addEventListener("resize", () => {
 // Initialization on page load
 document.body.dataset.appView = "explore";
 enforceLockedInputs();
-// Fresh visits start at 0.5 MEC for both directions; the enforced minimum remains 0.1 MEC.
-const sellMecDefaultInput = document.getElementById("swapMecAmountInput");
-if (sellMecDefaultInput) {
-  sellMecDefaultInput.min = "0.1";
-  sellMecDefaultInput.value = "0.5";
-  syncMecPresetButtons(0.5);
-}
-const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
-if (buyUsdtDefaultInput) {
-  buyUsdtDefaultInput.min = "0.1";
-  buyUsdtDefaultInput.step = "0.1";
-  buyUsdtDefaultInput.value = "0.5";
-  syncBuyMecPresetButtons(0.5);
+const hasStablecoinSwapPage = Boolean(document.getElementById("stablecoinSwapBox"));
+if (hasStablecoinSwapPage) {
+  // Fresh visits start at 0.5 MEC for both directions; minimum remains 0.1 MEC.
+  const sellMecDefaultInput = document.getElementById("swapMecAmountInput");
+  if (sellMecDefaultInput) {
+    sellMecDefaultInput.min = "0.1";
+    sellMecDefaultInput.value = "0.5";
+    syncMecPresetButtons(0.5);
+  }
+  const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
+  if (buyUsdtDefaultInput) {
+    buyUsdtDefaultInput.min = "0.1";
+    buyUsdtDefaultInput.step = "0.1";
+    buyUsdtDefaultInput.value = "0.5";
+    syncBuyMecPresetButtons(0.5);
+  }
 }
 applyLanguageUi();
-enforceActiveSwapNetwork();
-syncSavedMecRecipientAddress();
-syncSavedMecSenderAddress();
-syncBuyMecPresetButtons(0.5); applyLanguageUi(); enforceActiveSwapNetwork(); syncSavedMecRecipientAddress(); syncSavedMecSenderAddress(); setPaymentMethod("mepass");
+if (hasStablecoinSwapPage) {
+  enforceActiveSwapNetwork();
+  syncSavedMecRecipientAddress();
+  syncSavedMecSenderAddress();
+  syncBuyMecPresetButtons(0.5);
+}
+setPaymentMethod("mepass");
 const hasCatalogCheckout = applyUrlCatalogParams();
 if (hasCatalogCheckout) {
   document.body.dataset.appView = "services";
@@ -4156,8 +4164,7 @@ if (hasCatalogCheckout) {
 updateSummary();
 renderOrderHistory();
 fetchLiveUsdToIdr(true);
-enforceActiveSwapNetwork();
-syncConnectedBep20AddressToDestInput();
+if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
 seedExistingIncomingHashes();
 startIncomingMecWatcher();
 hideElsSplashScreen();
