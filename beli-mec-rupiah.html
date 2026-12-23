@@ -40,6 +40,18 @@
     .payment-method-dropdown .els-dd-route-check{color:#6ee7b7;opacity:0}
     .payment-method-dropdown .els-dd-option.is-selected .els-dd-route-check{opacity:1}
     @media(max-width:760px){.payment-method-dropdown .els-dd-menu{max-height:min(48vh,320px)}}
+
+    .els-alert-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,18,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+    .els-alert-backdrop.is-visible{display:flex;animation:elsAlertFade .16s ease-out}
+    .els-alert-popup{width:min(100%,390px);padding:25px 22px 20px;border:1px solid rgba(29,211,248,.42);border-radius:20px;background:linear-gradient(155deg,#17243d 0%,#0b1427 58%,#080f1e 100%);box-shadow:0 24px 70px rgba(0,0,0,.62),0 0 28px rgba(29,211,248,.13);text-align:center;animation:elsAlertPop .2s ease-out}
+    .els-alert-icon{width:54px;height:54px;margin:0 auto 14px;border-radius:17px;display:grid;place-items:center;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);font-size:22px}
+    .els-alert-popup h3{margin:0 0 9px;color:#f8fafc;font-size:17px;font-weight:700}
+    .els-alert-popup p{margin:0;color:#cbd5e1;font-size:12px;line-height:1.75}
+    .els-alert-popup button{width:100%;margin-top:20px;padding:12px 16px;border:1px solid rgba(29,211,248,.5);border-radius:12px;background:linear-gradient(120deg,#0284c7,#0369a1);color:#fff;font:700 12px Poppins,sans-serif;cursor:pointer;box-shadow:0 7px 18px rgba(2,132,199,.2)}
+    .els-alert-popup button:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+    @keyframes elsAlertFade{from{opacity:0}to{opacity:1}}
+    @keyframes elsAlertPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){.els-alert-backdrop.is-visible,.els-alert-popup{animation:none}}
   </style>
 </head>
 <body>
@@ -188,7 +200,16 @@
       if (event.key === "Escape") closePaymentMethodDropdown();
     });
 
-    const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+
+  <div class="els-alert-backdrop" id="elsValidationPopup" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
+    <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
+      <div class="els-alert-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+      <h3 id="elsValidationTitle">Data belum lengkap</h3>
+      <p id="elsValidationMessage">Mohon periksa kembali data yang dimasukkan.</p>
+      <button type="button" id="elsValidationConfirm" onclick="closeElsValidationPopup()">Mengerti</button>
+    </section>
+  </div>
+\n    const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
     const GOOGLE_SHEETS_ORDER_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
     const MEC_BASE_USD = 9.98;
@@ -286,17 +307,27 @@
       const recipientAddress = document.getElementById("recipientAddress").value.trim();
       const paymentMethod = document.getElementById("paymentMethod").value;
       if (amountIdr < 20000) {
-        orderSubmitStatus.textContent = "Nominal pembelian minimum adalah Rp20.000.";
-        idrAmountInput.focus();
+        showElsValidationPopup("Masukkan nominal pembelian minimal Rp20.000 agar pesanan dapat diproses.", idrAmountInput);
         return;
       }
-      if (!payerName || !payerAccount || !recipientAddress || !paymentMethod) {
-        orderSubmitStatus.textContent = "Lengkapi nama pengirim, nomor rekening/HP pengirim, alamat wallet ME Network, dan metode pembayaran.";
+      if (!payerName) {
+        showElsValidationPopup("Kolom nama pengirim belum diisi. Masukkan nama sesuai rekening bank atau e-wallet yang digunakan.", document.getElementById("payerName"));
+        return;
+      }
+      if (!payerAccount) {
+        showElsValidationPopup("Kolom nomor rekening atau nomor HP e-wallet pengirim belum diisi.", document.getElementById("payerAccount"));
+        return;
+      }
+      if (!recipientAddress) {
+        showElsValidationPopup("Kolom alamat wallet ME Network penerima MEC belum diisi.", document.getElementById("recipientAddress"));
+        return;
+      }
+      if (!paymentMethod) {
+        showElsValidationPopup("Silakan pilih salah satu metode pembayaran: BRI, BNI, DANA, atau GoPay.", document.getElementById("paymentMethodTrigger"));
         return;
       }
       if (!/^me1[0-9a-z]{20,}$/i.test(recipientAddress)) {
-        orderSubmitStatus.textContent = "Periksa kembali alamat publik ME Network. Alamat harus diawali me1.";
-        document.getElementById("recipientAddress").focus();
+        showElsValidationPopup("Alamat wallet ME Network belum sesuai. Periksa kembali alamat publik yang harus diawali dengan me1.", document.getElementById("recipientAddress"));
         return;
       }
       const rate = usdIdrRate || FALLBACK_USD_IDR;
