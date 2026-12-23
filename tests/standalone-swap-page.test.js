@@ -107,7 +107,7 @@ test("saved recipient addresses are isolated by direction and payment route", ()
   assert.match(ui, /sell: "elsglobal_mec_recipient_bep20_v1"/);
   assert.match(ui, /sellBinanceUid: "elsglobal_mec_recipient_binance_uid_v1"/);
   assert.match(ui, /buy: "elsglobal_mec_recipient_me_v1"/);
-  assert.match(ui, /function getMecRecipientStorageKey\\(\\)[\\s\\S]*?selectedStablecoinDirection === "buy"[\\s\\S]*?getSellPayoutMethod\\(\\) === "BINANCE_UID"/);
+  assert.match(ui, /function getMecRecipientNetwork\\(\\)[\\s\\S]*?selectedStablecoinDirection === "buy"[\\s\\S]*?getSellPayoutMethod\\(\\) === "BINANCE_UID"/);\n  assert.match(ui, /function getMecRecipientStorageKey\\(\\)[\\s\\S]*?selectedStablecoinDirection === "buy"[\\s\\S]*?getSellPayoutMethod\\(\\) === "BINANCE_UID"/);
   assert.match(ui, /function syncSavedMecRecipientAddress\\(\\)/);
   assert.match(ui, /function toggleSaveMecRecipientAddress\\(\\)/);
   assert.doesNotMatch(ui, /MEC_SENDER_STORAGE_KEYS|getMecSenderStorageKey|syncSavedMecSenderAddress|toggleSaveMecSenderAddress|stablecoinSenderAddress/);
