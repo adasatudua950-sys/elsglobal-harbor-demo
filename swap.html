@@ -29,9 +29,13 @@
   </div>
 
   <!-- Local time greeting & language selector -->
-  <header class="top-status-header" aria-label="Pilihan bahasa">
+  <header class="top-status-header" aria-label="Salam waktu lokal">
     <div class="top-status-inner">
-        <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
         <button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button>
         <button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
       </div>
@@ -50,6 +54,18 @@
           <p>MEC Exchange</p>
           
           <span id="earlyBadgeText" class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+        </div>
+      </div>
+      <div class="desktop-brand-highlights" id="desktopBrandHighlights" aria-label="ElsGlobal highlights">
+        <div class="desktop-highlight-intro">
+          <span class="desktop-highlight-eyebrow" data-id="SATU EKOSISTEM DIGITAL" data-en="ONE DIGITAL ECOSYSTEM">SATU EKOSISTEM DIGITAL</span>
+          <strong data-id="Lebih mudah, dalam satu tempat." data-en="Everyday services, made simpler.">Lebih mudah, dalam satu tempat.</strong>
+          <span data-id="Layanan komunitas untuk kebutuhan digital Anda." data-en="Community-powered services for your digital needs.">Layanan komunitas untuk kebutuhan digital Anda.</span>
+        </div>
+        <div class="desktop-highlight-points">
+          <div><i class="fa-solid fa-coins" aria-hidden="true"></i><span><b>MEC</b><small data-id="Beli & jual" data-en="Buy & sell">Beli &amp; jual</small></span></div>
+          <div><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><b>PPOB</b><small data-id="Layanan digital" data-en="Digital services">Layanan digital</small></span></div>
+          <div><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span><b data-id="Praktis" data-en="Convenient">Praktis</b><small data-id="Akses riwayat" data-en="Activity history">Akses riwayat</small></span></div>
         </div>
       </div>
     </div>
