@@ -48,6 +48,8 @@
     }
     @media(min-width:721px) and (max-width:1099px){.wrap{width:min(100% - 32px,1240px);max-width:1240px}}
     @media(min-width:1100px){.wrap{width:min(100% - 48px,1320px);max-width:1320px}.mobile-bottom-nav{width:min(1320px,calc(100% - 48px));max-width:1320px;}}
+    /* Desktop only: make the four main content cards about 2 mm narrower each while keeping the grid centered. */
+    @media(min-width:761px){.layout{width:calc(100% - 4mm);margin-inline:auto}}
     /* On desktop keep instructions ahead of the long order report. */
     @media(min-width:761px){.guide-panel{order:1}.buy-mec-report{order:2}}
 
