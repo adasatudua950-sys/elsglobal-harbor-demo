@@ -36,7 +36,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 
 test("both pages request the refreshed shared application and navigation assets", () => {
   for (const page of [homepage, swapPage]) {
-    assert.match(page, /app\.js\?v=1\.41/);
+    assert.match(page, /app\.js\?v=1\.42/);
     assert.match(page, /navigation\.js\?v=2/);
   }
 });
@@ -48,7 +48,7 @@ test("swap-only initialization is guarded when the swap form is absent", () => {
 
 
 test("swap-only runtime is loaded only on the standalone swap page", () => {
-  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=1/);
+  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=2/);
   assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
   assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
   assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
