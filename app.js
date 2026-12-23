@@ -3160,18 +3160,19 @@ function resetOrderForm() {
   currentOrderContext = null;
   syncFlowStepUi(1);
   clearCatalogSelectionState();
-  isStablecoinMode = false;
   const swapBox = document.getElementById("stablecoinSwapBox");
-  if (swapBox) swapBox.classList.remove("show");
-  setCheckoutPlacement(false);
-  resetIncomingWatcherBaseline();
+  const isStandaloneSwapPage = Boolean(swapBox);
+  isStablecoinMode = isStandaloneSwapPage;
+  if (swapBox) swapBox.classList.toggle("show", isStandaloneSwapPage);
+  setCheckoutPlacement(isStandaloneSwapPage);
+  if (!isStandaloneSwapPage) resetIncomingWatcherBaseline();
   const box = document.getElementById("receiptBox");
   if (box) {
     box.className = "receipt";
     box.innerHTML = "";
   }
   updateSummary();
-  startIncomingMecWatcher();
+  if (!isStandaloneSwapPage) startIncomingMecWatcher();
 }
 
 // Webhook order submission
