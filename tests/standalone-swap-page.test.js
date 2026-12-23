@@ -255,3 +255,18 @@ test("standalone swap page keeps only the hidden checkout placement anchor, not 
   assert.match(app, /const serviceSection = document\.getElementById\(["']serviceMenuSection["']\)/);
   assert.match(app, /if \(!serviceSection \|\| !activeArea\) return/);
 });
+
+
+test("standalone swap page excludes homepage Explore, PPOB disclaimer, and greeting content", () => {
+  assert.doesNotMatch(swapPage, /id=["']exploreHomePanel["']/);
+  assert.doesNotMatch(swapPage, /id=["']communityDisclaimer["']/);
+  assert.doesNotMatch(swapPage, /class=["']greeting-block["']/);
+  assert.doesNotMatch(swapPage, /id=["']desktopBrandHighlights["']/);
+  assert.match(swapPage, /<p>MEC Exchange<\/p>/);
+  assert.match(swapPage, /class=["']top-status-header["'][^>]*aria-label=["']Pilihan bahasa["']/);
+});
+
+test("standalone swap back button navigates directly to the homepage", () => {
+  assert.match(swapPage, /id=["']workspaceBackButton["'][^>]*onclick=["']window\.location\.href=['"]\.\/index\.html['"]/);
+  assert.doesNotMatch(swapPage, /id=["']workspaceBackButton["'][^>]*selectAppView\(['"]explore['"]\)/);
+});
