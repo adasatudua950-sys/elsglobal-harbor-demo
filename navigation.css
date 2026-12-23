@@ -1,0 +1,51 @@
+/* One canonical ElsGlobal navigation style shared by all pages. */
+.mobile-bottom-nav {
+  display: flex;
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(100%, 760px);
+  gap: 3px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  border: 1px solid rgba(125, 211, 252, .16);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: rgba(7, 13, 23, .96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -12px 35px rgba(0, 0, 0, .28);
+}
+.mobile-bottom-nav .mobile-nav-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #94a3b8;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-bottom-nav .mobile-nav-item i { display:block; flex:0 0 auto; margin:0; font-size:17px; line-height:1; }
+.mobile-bottom-nav .mobile-nav-item span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.mobile-bottom-nav .mobile-nav-item.is-active { background:rgba(56,189,248,.12); color:#7dd3fc; }
+.mobile-bottom-nav .mobile-nav-item:focus-visible { outline:2px solid #38bdf8; outline-offset:-2px; }
+body { padding-bottom:calc(78px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width:641px) { body { padding-bottom:90px; } }
