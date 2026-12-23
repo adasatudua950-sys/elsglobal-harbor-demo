@@ -2,7 +2,7 @@
   "use strict";
   const NAV_ITEMS = [
     { id: "explore", icon: "fa-compass", labelId: "Explore", labelEn: "Explore", href: "./index.html" },
-    { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./index.html?view=swap" },
+    { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./swap.html" },
     { id: "services", icon: "fa-grid-2", labelId: "PPOB (IDR)", labelEn: "PPOB (IDR)", href: "./index.html?view=services" },
     { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./index.html?view=history" },
     { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./index.html?view=account" }
@@ -10,6 +10,7 @@
   function currentView() {
     const requested = new URLSearchParams(window.location.search).get("view");
     if (NAV_ITEMS.some(item => item.id === requested)) return requested;
+    if (/\\/swap\\.html$/i.test(window.location.pathname)) return "swap";
     return /beli-mec-rupiah\.html$/i.test(window.location.pathname) ? "services" : "explore";
   }
   function render() {
