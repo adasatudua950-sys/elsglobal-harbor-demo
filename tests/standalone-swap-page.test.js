@@ -84,6 +84,31 @@ test("swap language refresh remains delegated to the swap runtime without a dupl
   assert.doesNotMatch(app, /if \(isStablecoinMode\) updateManualExchangeUi\(\);/);
 });
 
+test("swap language switching refreshes all standalone swap labels and guidance", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(app, /function setLanguage\(lang\)[\s\S]*?applyLanguageUi\(\)/);
+  assert.match(app, /if \(document\.getElementById\(["']stablecoinSwapBox["']\)\)\s*\{\s*updateStablecoinSwapLanguageUi\(\{ setTxt, setHtml \}\);\s*\}/);
+  for (const id of ["swapBoxTitle", "lblSelectStablecoin", "lblSwapNetwork", "lblSwapMecInput", "lblDestAddrPrefix", "swapFeeCaption"]) {
+    assert.ok(runtime.includes('setTxt("' + id + '"') || runtime.includes('setHtml("' + id + '"'), "Missing translated swap label: " + id);
+  }
+});
+
+test("swap summary keeps direction-specific networks and hides MEC fee and total rows", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /isBuy\s*\?\s*\x60BEP-20 \(BSC\)\\nME Network\x60\s*:\s*\x60ME Network\\nBEP-20 \(BSC\)\x60/);
+  assert.match(runtime, /toggleRow\("rowSumNetworkFee", false\)/);
+  assert.match(runtime, /toggleRow\("rowSumTotalMec", false\)/);
+  assert.match(runtime, /calculateStablecoinPayout\(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE\)/);
+  assert.match(runtime, /const buyGross = mecUsd > 0 \? buyMecTarget \* mecUsd \/ \(1 - FIXED_STABLECOIN_MARGIN_RATE\) : 0/);
+});
+
+test("swap direction locks the sender and recipient network to the correct chain", () => {
+  const ui = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
+  assert.match(ui, /function setExchangeDirection\(direction\)[\s\S]*?selectedStablecoinDirection === "buy"[\s\S]*?netInput\.value = "ME Network \(MEC\)"[\s\S]*?netInput\.value = "BEP-20 \(BSC\)"/);
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /function enforceActiveSwapNetwork\(\)[\s\S]*?if \(selectedStablecoinDirection === "buy"\) return "ME Network \(MEC\)"[\s\S]*?const currentNet = DEFAULT_STABLECOIN_NETWORK/);
+});
+
 test("swap startup initialization is owned by the standalone swap runtime", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(runtime, /function initializeStablecoinSwapDefaults\(/);
