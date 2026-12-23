@@ -4061,3 +4061,17 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 @media (min-width: 1100px) {
   .mobile-bottom-nav { width:min(1320px,calc(100% - 48px)); max-width:1320px; }
 }
+
+/* History workspace: use the full homepage content width instead of the two-column dashboard layout. */
+body[data-app-view="history"] .grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+}
+body[data-app-view="history"] #kasirCard,
+body[data-app-view="history"] #orderHistory {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
