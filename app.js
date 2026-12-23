@@ -3152,6 +3152,75 @@ function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
   };
 }
 
+function updateStablecoinSwapSummary({ safeSetText, toggleRow }) {
+      const isBuy = selectedStablecoinDirection === "buy";
+      const netName = enforceActiveSwapNetwork();
+      const mecInputEl = document.getElementById("swapMecAmountInput");
+      const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
+      const buyInputEl = document.getElementById("buyUsdtAmountInput");
+      // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).
+      const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
+      if (!isBuy) syncMecPresetButtons(rawMecVal);
+      updateStablecoinDestHint();
+  
+      const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
+      const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
+      const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
+      const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
+      const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
+      const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
+      syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
+      updateStablecoinDestHint();
+      if (isStablecoinMode) updateManualExchangeUi();
+  
+      toggleRow("rowSumPriceIdr", false);
+      toggleRow("rowSumUsdIdr", false);
+      toggleRow("rowSumMecIdr", false);
+      toggleRow("rowSumSwapNetwork", true);
+      toggleRow("rowSumToken", true);
+      toggleRow("rowSumNetworkFee", false);
+      toggleRow("rowSumTotalMec", false);
+      toggleRow("rowSumNetStablecoin", true);
+  
+      safeSetText("lblSumProduct", currentLang === "en" ? "Transaction:" : "Transaksi:");
+      safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Sender network:\nRecipient network:" : "Jaringan pengirim:\nJaringan penerima:");
+      safeSetText("sumProduct", isBuy
+        ? (currentLang === "en" ? `Buy ${buyMecTarget.toFixed(4)} MEC` : `Beli ${buyMecTarget.toFixed(4)} MEC`)
+        : (currentLang === "en" ? `Sell ${sellCalc.swapMecQty} MEC` : `Jual ${sellCalc.swapMecQty} MEC`));
+      safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
+      safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
+      safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
+      safeSetText("sumSwapNetwork", isBuy
+        ? `BEP-20 (BSC)\nME Network`
+        : `ME Network\nBEP-20 (BSC)`);
+      const networkLabelEl = document.getElementById("lblSumSwapNetwork");
+      if (networkLabelEl) networkLabelEl.style.whiteSpace = "pre-line";
+      const networkSummaryEl = document.getElementById("sumSwapNetwork");
+      if (networkSummaryEl) {
+        networkSummaryEl.style.whiteSpace = "pre-line";
+        networkSummaryEl.style.display = "block";
+      }
+      safeSetText("lblSumToken", isBuy
+        ? (currentLang === "en" ? `${selectedStablecoinAsset} to send:` : `${selectedStablecoinAsset} yang dikirim:`)
+        : (currentLang === "en" ? "MEC to send:" : "MEC yang dikirim:"));
+      safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} ${selectedStablecoinAsset}` : `${sellCalc.mecQty} ${sym}`);
+      safeSetText("sumNetworkFee", `${sellCalc.networkFeeMec} ${sym}`);
+      safeSetText("sumTotalMec", `${sellCalc.mecQty} ${sym}`);
+      safeSetText("lblSumNetStablecoin", isBuy
+        ? (currentLang === "en" ? "MEC received:" : "MEC diterima:")
+        : (currentLang === "en" ? "Asset received:" : "Aset diterima:"));
+      safeSetText("sumNetStablecoin", `${receiveAmount} ${receiveAsset}`);
+  
+      const destAddrVal = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
+      safeSetText("heroTargetValue", destAddrVal ? shortenMiddle(destAddrVal, 10, 6) : "-");
+      safeSetText("heroReceivedValue", `${receiveAmount} ${receiveAsset}`);
+      safeSetText("heroSendValue", isBuy ? `${payAmount} ${selectedStablecoinAsset}` : `${payAmount} ${sym}`);
+  
+      const previewEl = document.getElementById("swapNetReceivePreview");
+      if (previewEl) previewEl.textContent = `${t("swapReceivePrefix")}: ${receiveAmount} ${receiveAsset}`;
+      return isBuy ? "0" : sellCalc.mecQty;
+}
+
 function updateSummary() {
   syncDefaultProductLanguage();
   enforceLockedInputs();
@@ -3236,73 +3305,7 @@ function updateSummary() {
   let finalMecToSend = "0";
 
   if (isStablecoinMode) {
-    const isBuy = selectedStablecoinDirection === "buy";
-    const netName = enforceActiveSwapNetwork();
-    const mecInputEl = document.getElementById("swapMecAmountInput");
-    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0.1;
-    const buyInputEl = document.getElementById("buyUsdtAmountInput");
-    // Saat Beli MEC, input ini berisi target MEC yang ingin diterima pengguna (bukan nominal USDT).
-    const rawBuyMecVal = buyInputEl ? Number(buyInputEl.value) : 1;
-    if (!isBuy) syncMecPresetButtons(rawMecVal);
-    updateStablecoinDestHint();
-
-    const sellCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    const buyMecTarget = Math.max(0, Number(rawBuyMecVal) || 0);
-    const buyGross = mecUsd > 0 ? buyMecTarget * mecUsd / (1 - FIXED_STABLECOIN_MARGIN_RATE) : 0;
-    const receiveAmount = isBuy ? buyMecTarget.toFixed(4) : sellCalc.netStablecoin;
-    const payAmount = isBuy ? buyGross.toFixed(4) : sellCalc.mecQty;
-    const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
-    syncAutomaticStablecoinRoutes(buyGross, sellCalc.netStablecoin);
-    updateStablecoinDestHint();
-    if (isStablecoinMode) updateManualExchangeUi();
-
-    toggleRow("rowSumPriceIdr", false);
-    toggleRow("rowSumUsdIdr", false);
-    toggleRow("rowSumMecIdr", false);
-    toggleRow("rowSumSwapNetwork", true);
-    toggleRow("rowSumToken", true);
-    toggleRow("rowSumNetworkFee", false);
-    toggleRow("rowSumTotalMec", false);
-    toggleRow("rowSumNetStablecoin", true);
-
-    safeSetText("lblSumProduct", currentLang === "en" ? "Transaction:" : "Transaksi:");
-    safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Sender network:\nRecipient network:" : "Jaringan pengirim:\nJaringan penerima:");
-    safeSetText("sumProduct", isBuy
-      ? (currentLang === "en" ? `Buy ${buyMecTarget.toFixed(4)} MEC` : `Beli ${buyMecTarget.toFixed(4)} MEC`)
-      : (currentLang === "en" ? `Sell ${sellCalc.swapMecQty} MEC` : `Jual ${sellCalc.swapMecQty} MEC`));
-    safeSetText("flowStep2Text", isBuy ? (currentLang === "en" ? `Send ${selectedStablecoinAsset}` : `Kirim ${selectedStablecoinAsset}`) : (currentLang === "en" ? "Send MEC" : "Kirim MEC"));
-    safeSetText("flowStep3Text", isBuy ? (currentLang === "en" ? "Receive MEC" : "Terima MEC") : (currentLang === "en" ? `Receive ${selectedStablecoinAsset}` : `Terima ${selectedStablecoinAsset}`));
-    safeSetText("heroReceivedLabel", isBuy ? (currentLang === "en" ? "MEC received" : "MEC diterima") : (currentLang === "en" ? `${selectedStablecoinAsset} received` : `${selectedStablecoinAsset} diterima`));
-    safeSetText("sumSwapNetwork", isBuy
-      ? `BEP-20 (BSC)\nME Network`
-      : `ME Network\nBEP-20 (BSC)`);
-    const networkLabelEl = document.getElementById("lblSumSwapNetwork");
-    if (networkLabelEl) networkLabelEl.style.whiteSpace = "pre-line";
-    const networkSummaryEl = document.getElementById("sumSwapNetwork");
-    if (networkSummaryEl) {
-      networkSummaryEl.style.whiteSpace = "pre-line";
-      networkSummaryEl.style.display = "block";
-    }
-    safeSetText("lblSumToken", isBuy
-      ? (currentLang === "en" ? `${selectedStablecoinAsset} to send:` : `${selectedStablecoinAsset} yang dikirim:`)
-      : (currentLang === "en" ? "MEC to send:" : "MEC yang dikirim:"));
-    safeSetText("sumToken", isBuy ? `${buyGross.toFixed(4)} ${selectedStablecoinAsset}` : `${sellCalc.mecQty} ${sym}`);
-    safeSetText("sumNetworkFee", `${sellCalc.networkFeeMec} ${sym}`);
-    safeSetText("sumTotalMec", `${sellCalc.mecQty} ${sym}`);
-    safeSetText("lblSumNetStablecoin", isBuy
-      ? (currentLang === "en" ? "MEC received:" : "MEC diterima:")
-      : (currentLang === "en" ? "Asset received:" : "Aset diterima:"));
-    safeSetText("sumNetStablecoin", `${receiveAmount} ${receiveAsset}`);
-
-    const destAddrVal = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
-    safeSetText("heroTargetValue", destAddrVal ? shortenMiddle(destAddrVal, 10, 6) : "-");
-    safeSetText("heroReceivedValue", `${receiveAmount} ${receiveAsset}`);
-    safeSetText("heroSendValue", isBuy ? `${payAmount} ${selectedStablecoinAsset}` : `${payAmount} ${sym}`);
-
-    const previewEl = document.getElementById("swapNetReceivePreview");
-    if (previewEl) previewEl.textContent = `${t("swapReceivePrefix")}: ${receiveAmount} ${receiveAsset}`;
-    finalMecToSend = isBuy ? "0" : sellCalc.mecQty;
-  }else {
+    finalMecToSend = updateStablecoinSwapSummary({ safeSetText, toggleRow });else {
     toggleRow("rowSumSwapNetwork", false);
     toggleRow("rowSumPriceIdr", true);
     toggleRow("rowSumUsdIdr", true);
