@@ -3707,7 +3707,7 @@ function renderOrderHistory() {
       item.flowMode === "testnet_flow" ||
       (item.flowMode === "manual_exchange" && (
         String(item.payAsset || "").toUpperCase() === "MEC" ||
-        /(?:jual|sell)\\s+[0-9.,]+\\s*MEC/i.test(String(item.productName || ""))
+        /(?:jual|sell)\s+[0-9.,]+\s*MEC/i.test(String(item.productName || ""))
       ))
     );
     const requestedMecValue = String(
