@@ -257,13 +257,19 @@ test("standalone swap page keeps only the hidden checkout placement anchor, not 
 });
 
 
-test("standalone swap page excludes homepage Explore, PPOB disclaimer, and greeting content", () => {
+test("standalone swap page excludes homepage Explore and PPOB disclaimer but retains shared greeting and ecosystem identity", () => {
   assert.doesNotMatch(swapPage, /id=["']exploreHomePanel["']/);
   assert.doesNotMatch(swapPage, /id=["']communityDisclaimer["']/);
-  assert.doesNotMatch(swapPage, /class=["']greeting-block["']/);
-  assert.doesNotMatch(swapPage, /id=["']desktopBrandHighlights["']/);
+  assert.match(swapPage, /class=["']greeting-block["']/);
+  assert.match(swapPage, /id=["']timeGreetingTitle["']/);
+  assert.match(swapPage, /id=["']desktopBrandHighlights["']/);
+  assert.match(swapPage, /SATU EKOSISTEM DIGITAL/);
+  assert.match(swapPage, /Lebih mudah, dalam satu tempat\./);
+  assert.match(swapPage, /<b>MEC<\/b>/);
+  assert.match(swapPage, /<b>PPOB<\/b>/);
+  assert.match(swapPage, /data-id=["']Praktis["']/);
   assert.match(swapPage, /<p>MEC Exchange<\/p>/);
-  assert.match(swapPage, /class=["']top-status-header["'][^>]*aria-label=["']Pilihan bahasa["']/);
+  assert.match(swapPage, /class=["']top-status-header["'][^>]*aria-label=["']Salam waktu lokal["']/);
 });
 
 test("standalone swap back button navigates directly to the homepage", () => {
