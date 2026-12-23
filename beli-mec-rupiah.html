@@ -28,6 +28,16 @@
     .payment-destinations{background:#0a1222;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:14px;margin:14px 0}.payment-destinations h3{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--accent)}.payment-group{margin-top:10px}.payment-group strong{display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px}.payment-account{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12px}.payment-account:last-child{border:0}.payment-account span{color:var(--muted)}.payment-account b{color:var(--text);text-align:right;overflow-wrap:anywhere}.payment-destinations .payment-group{margin-top:0}.payment-destinations .payment-instruction{margin:0 0 13px;padding:10px 11px;border:1px solid rgba(56,189,248,.2);border-radius:9px;background:rgba(56,189,248,.07);color:#cbd5e1;font-size:10px;line-height:1.6}.payment-destinations .payment-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 0 9px;border:1px solid rgba(56,189,248,.25);border-radius:12px;background:linear-gradient(120deg,rgba(0,102,255,.2),rgba(14,165,233,.08) 55%,rgba(15,25,48,.94));box-shadow:0 5px 14px rgba(0,0,0,.18);font-size:12px}.payment-destinations .payment-account:last-child{margin-bottom:0;border:1px solid rgba(56,189,248,.25)}.payment-destinations .payment-account>span{color:#e2e8f0}.payment-destinations .account-meta small{color:#94a3b8}.payment-destinations .account-value b{color:#6ee7b7;text-align:right;overflow-wrap:normal}
     .guide-steps{padding-left:20px;margin:0}.guide-steps li{padding-left:3px;margin:0 0 15px;color:var(--accent);font-size:12px}.guide-steps li:last-child{margin-bottom:0}.guide-steps strong{display:block;color:var(--text);font-size:12px}.guide-steps span{display:block;color:var(--muted);font-size:11px;line-height:1.65;margin-top:4px}.disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
+    /* Keep the purchase page inside the same bottom-navigation experience as ElsGlobal. */
+    body{padding-bottom:100px}
+    .buy-mec-bottom-nav{position:fixed;z-index:1000;left:50%;bottom:12px;transform:translateX(-50%);width:min(calc(100% - 24px),760px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 10px;border:1px solid rgba(125,211,252,.18);border-radius:16px;background:rgba(7,11,20,.96);box-shadow:0 12px 32px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
+    .buy-mec-bottom-nav a{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;color:#94a3b8;text-decoration:none;font-size:10px;font-weight:700;text-align:center}
+    .buy-mec-bottom-nav a i{font-size:17px}
+    .buy-mec-bottom-nav a.is-active{background:rgba(56,189,248,.13);color:#7dd3fc}
+    @media(max-width:640px){body{padding-bottom:88px}.buy-mec-bottom-nav{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:16px 16px 0 0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));}.buy-mec-bottom-nav a{font-size:9px}}
+    /* On desktop keep instructions ahead of the long order report. */
+    @media(min-width:761px){.guide-panel{order:1}.buy-mec-report{order:2}}
+
     @media(max-width:1100px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.payment-account{align-items:center;flex-wrap:wrap}.account-value{margin-left:auto}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}@media(max-width:420px){.payment-account{align-items:flex-start;flex-direction:column}.payment-account>span{min-width:0}.account-value{width:100%;justify-content:space-between}.account-value b{font-size:13px}}
     .payment-method-dropdown{position:relative;isolation:isolate}
@@ -182,6 +192,13 @@
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
+  <nav class="buy-mec-bottom-nav" aria-label="Navigasi utama ElsGlobal">
+    <a href="./index.html" aria-label="Explore"><i class="fa-solid fa-compass"></i><span>Explore</span></a>
+    <a href="./index.html#stablecoinSwapBox" aria-label="MEC ke USDT"><i class="fa-solid fa-arrows-rotate"></i><span>MEC ↔ USDT</span></a>
+    <a href="./index.html#serviceMenuSection" aria-label="PPOB"><i class="fa-solid fa-grid-2"></i><span>PPOB</span></a>
+    <a href="./index.html#orderHistory" aria-label="Riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
+    <a href="./index.html#accountArea" aria-label="Informasi"><i class="fa-solid fa-user"></i><span>Informasi</span></a>
+  </nav>
   <div class="els-alert-backdrop" id="elsValidationPopup" aria-hidden="true" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
     <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
       <div class="els-alert-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
