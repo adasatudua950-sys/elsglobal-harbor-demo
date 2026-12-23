@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "app.js"
+      - "stablecoin-swap-orders.js"
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
