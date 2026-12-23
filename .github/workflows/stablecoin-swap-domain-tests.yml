@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "swap.html"
       - "index.html"
+      - "styles.css"
       - "navigation.js"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
@@ -20,6 +21,7 @@ on:
     paths:
       - "app.js"
       - "index.html"
+      - "styles.css"
       - "swap.html"
       - "navigation.js"
       - "stablecoin-swap-orders.js"
