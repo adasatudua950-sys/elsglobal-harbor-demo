@@ -49,4 +49,4 @@ jobs:
       - name: Check swap UI controller syntax
         run: node --check stablecoin-swap-ui.js
       - name: Run domain and standalone page tests
-        run: node --test tests/stablecoin-swap-domain.test.js tests/standalone-swap-page.test.js
+        run: node --test tests/*.test.js
