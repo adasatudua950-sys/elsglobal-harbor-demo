@@ -3329,8 +3329,11 @@ function updateSummary() {
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
   const rateDisplayText = `${formatIdr(usdIdr)} · ${rateSourceDisplay}`;
+  const mobileRateSourceDisplay = ["BI_CURRENT", "BI_STALE"].includes(usdIdrSourceLabel)
+    ? "Kurs Pusat"
+    : (currentLang === "en" ? "Reference rate" : "Kurs acuan");
   if (desktopRateEl) desktopRateEl.textContent = rateDisplayText;
-  if (mobileRateEl) mobileRateEl.textContent = rateDisplayText;
+  if (mobileRateEl) mobileRateEl.textContent = `${formatIdr(usdIdr)} · ${mobileRateSourceDisplay}`;
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
   const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
