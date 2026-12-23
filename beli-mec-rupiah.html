@@ -402,7 +402,10 @@
         const data = await response.json();
         const row = Array.isArray(data.orders) ? data.orders.find(r=>String(r.orderId||r.Order_ID||"").trim()===orderId) : (data.order||data);
         if (!row) return null;
-        return {status:String(row.orderStatus||row.status||row.Status||"").trim(),actualSentMec:String(row.actualSentMec||row.mecDikirimAktual||row["MEC Dikirim (Aktual On-chain)"]||"").trim(),txHash:String(row.txHash||row.txHashRef||row["Tx Hash / Ref"]||"").trim()};
+        const status=String(row.orderStatus||row.status||row.Status||"").trim();
+        const actualSentMec=String(row.actualSentMec||row.mecDikirimAktual||row["MEC Dikirim (Aktual On-chain)"]||"").trim();
+        const txHash=String(row.txHash||row.txHashRef||row["Tx Hash / Ref"]||"").trim();
+        return {found:Boolean(status||actualSentMec||row.orderId||row.Order_ID),status,actualSentMec,txHash,row};
       } catch (_) { return null; }
     }
     function startBuyMecStatusPolling(orderId) {
@@ -416,7 +419,8 @@
           if (!remote) return;
           const item=getBuyMecRecord(orderId);
           if (!item) return;
-          const updated={...item,orderStatus:remote.status||item.orderStatus,actualSentMec:remote.actualSentMec||item.actualSentMec,txHash:remote.txHash||item.txHash,syncText:"Status diperbarui dari laporan admin"};
+          const row=remote.row||{};
+          const updated={...item,orderStatus:remote.status||item.orderStatus,actualSentMec:remote.actualSentMec||item.actualSentMec,txHash:remote.txHash||item.txHash,tokenAmount:String(row.tokenAmount||row.nominalMec||item.tokenAmount),syncText:"Status diperbarui dari laporan admin"};
           const all=JSON.parse(localStorage.getItem(BUY_MEC_HISTORY_KEY)||"[]");
           const full=Array.isArray(all)?all:[];
           const merged=[updated,...full.filter(x=>x.orderId!==orderId)].slice(0,15);
@@ -444,8 +448,24 @@
       if(local){showBuyMecReport(id);message.textContent="Laporan pesanan ditemukan pada perangkat ini.";return;}
       message.textContent="Memeriksa laporan pesanan...";
       const remote=await fetchBuyMecRemoteStatus(id);
-      if(!remote){message.textContent="Laporan belum ditemukan atau server belum dapat dihubungi. Periksa kembali Order ID.";return;}
-      message.textContent="Status server: "+(remote.status||"Belum tersedia")+". Detail pesanan hanya dapat ditampilkan jika tersimpan pada perangkat ini.";
+      if(!remote || !remote.found){message.textContent="Laporan belum ditemukan atau server belum dapat dihubungi. Periksa kembali Order ID.";return;}
+      const row=remote.row||{};
+      const recovered={
+        orderId:id, customerId:String(row.customerId||row.nomorTujuan||row.destinationWallet||row.walletAddress||"-"),
+        productName:"Pembelian MEC dengan Rupiah",
+        displayPriceIdr:Number(row.displayPriceIdr||row.hargaTagihanIdr||row.baseIdr||row.payAmount||0),
+        tokenAmount:String(row.tokenAmount||row.nominalMec||row.receiveAmount||"-"),
+        symbol:"MEC", methodLabel:String(row.paymentMethod||row.metodePembayaran||row.method||"-"),
+        payerName:String(row.payerName||"-"),payerAccount:String(row.payerAccount||row.senderAddress||"-"),
+        txHash:remote.txHash||"-",actualSentMec:remote.actualSentMec||"",
+        orderStatus:remote.status||"MENUNGGU_VERIFIKASI",
+        flowMode:"manual_fiat_purchase",verificationStatus:String(row.verificationStatus||"PENDING_ADMIN_REVIEW"),
+        timeLabel:String(row.timestamp||row.waktu||"-"),
+        syncText:"Status diperoleh dari laporan pesanan ElsGlobal"
+      };
+      saveBuyMecOrder(recovered);
+      showBuyMecReport(id);
+      message.textContent="Laporan pesanan ditemukan dari server ElsGlobal.";
     });
     const submitOrderButton = document.getElementById("submitBuyOrder");
     const orderSubmitStatus = document.getElementById("orderSubmitStatus");
@@ -563,7 +583,7 @@
         };
         saveBuyMecOrder(reportRecord);
         showBuyMecReport(orderId);
-        orderSubmitStatus.textContent = "Pesanan tercatat. Laporan pesanan ditampilkan di bawah. Simpan Order ID " + orderId + ". Admin akan memeriksa pembayaran sebelum MEC dikirim.";
+        orderSubmitStatus.textContent = "Permintaan pesanan telah dikirim dan laporan awal ditampilkan. Simpan Order ID " + orderId + ". Status pencatatan di Google Sheets perlu dikonfirmasi melalui laporan server. Admin akan memeriksa pembayaran sebelum MEC dikirim.";
 
         submitOrderButton.textContent = "Pesanan terkirim";
       } catch (error) {
