@@ -80,3 +80,13 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
   assert.doesNotMatch(app, /syncSavedMecRecipientAddress\(\);/);
   assert.doesNotMatch(app, /syncSavedMecSenderAddress\(\);/);
 });
+
+
+test("swap order loading and payment dispatch are owned by the swap runtime", () => {
+  const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
+  assert.match(runtime, /function loadStablecoinSwapOrders\(/);
+  assert.match(runtime, /async function processStablecoinSwapPayment\(/);
+  assert.match(app, /await processStablecoinSwapPayment\(\)/);
+  assert.doesNotMatch(app, /function loadStablecoinSwapOrders\(/);
+  assert.doesNotMatch(app, /await processManualExchangeOrder\(\)/);
+});
