@@ -34,3 +34,12 @@ function updateTimeGreeting() {
   subEl.textContent = quote;
 
 }
+
+function isEwalletProduct(productObj, productNameStr = "") {
+  const idVal = String(productObj?.id || "").toLowerCase();
+  const nameVal = String(productNameStr || productObj?.name || "").toLowerCase();
+  if (/\b(pulsa|paket\s*data|kuota|data|pln|token\s*listrik|listrik|ppob)\b/.test(idVal + " " + nameVal)) {
+    return false;
+  }
+  return /\b(e-?wallet|dompet\s*digital|dana|gopay|ovo|linkaja|shopeepay|topup\s*dana|topup\s*gopay|topup\s*ovo|topup\s*shopeepay)\b/.test(idVal + " " + nameVal);
+}
