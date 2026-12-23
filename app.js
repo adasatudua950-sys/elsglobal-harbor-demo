@@ -4268,10 +4268,7 @@ async function processPayment() {
   let productNameForOrder = selectedProduct.name;
   let displayPriceIdrText = "";
   let tokenAmountStr = "0";
-  let swapMeta = null;
-
-  {
-    const hasSelectedProduct = Boolean(
+  const hasSelectedProduct = Boolean(
       selectedProduct &&
       String(selectedProduct.id || "").trim() &&
       Number(selectedProduct.baseIdr) > 0
@@ -4304,8 +4301,7 @@ async function processPayment() {
     }
     const calc = calculateMecFromIdr(selectedProduct.baseIdr, mecIdrRate, bufferRate);
     displayPriceIdrText = formatIdr(calc.displayPriceIdr);
-    tokenAmountStr = calc.mecAmount;
-  }
+  tokenAmountStr = calc.mecAmount;
 
   // ME Pass selalu menggunakan Mainnet. PPOB melalui Web3 mengikuti jaringan
   // yang dipilih pengguna (Testnet atau Mainnet), agar kedua jalur dapat diuji.
@@ -4457,12 +4453,12 @@ async function processPayment() {
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
     walletAddress: "",
-    swapAsset: swapMeta ? swapMeta.asset : "",
-    swapNetwork: swapMeta ? swapMeta.network : "",
-    swapDestAddress: swapMeta ? swapMeta.destAddress : "",
-    swapMecQty: swapMeta ? swapMeta.swapMecQty : "",
-    swapNetworkFeeMec: swapMeta ? swapMeta.networkFeeMec : "",
-    swapNetStablecoin: swapMeta ? swapMeta.netStablecoin : ""
+    swapAsset: "",
+    swapNetwork: "",
+    swapDestAddress: "",
+    swapMecQty: "",
+    swapNetworkFeeMec: "",
+    swapNetStablecoin: ""
   };
 
   const sheetResult = await sendOrderToGoogleSheets(sheetsPayload);
