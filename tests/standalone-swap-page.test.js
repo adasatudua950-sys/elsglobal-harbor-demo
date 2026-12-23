@@ -1,0 +1,39 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const homepage = fs.readFileSync("index.html", "utf8");
+const swapPage = fs.readFileSync("swap.html", "utf8");
+const navigation = fs.readFileSync("navigation.js", "utf8");
+const app = fs.readFileSync("app.js", "utf8");
+
+const swapOnlyScripts = [
+  "stablecoin-swap-domain.js",
+  "stablecoin-swap-navigation.js",
+  "stablecoin-swap-ui.js"
+];
+
+test("homepage does not load swap-only JavaScript or render the swap form", () => {
+  for (const file of swapOnlyScripts) {
+    assert.doesNotMatch(homepage, new RegExp(file.replaceAll(".", "\\.") + "\\?v="));
+  }
+  assert.doesNotMatch(homepage, /id=["']stablecoinSwapBox["']/);
+});
+
+test("standalone swap page owns the swap form and its required scripts", () => {
+  assert.match(swapPage, /id=["']stablecoinSwapBox["']/);
+  for (const file of swapOnlyScripts) {
+    assert.match(swapPage, new RegExp(file.replaceAll(".", "\\.") + "\\?v="));
+  }
+});
+
+test("homepage and bottom navigation link to the standalone swap page", () => {
+  assert.match(homepage, /href=["']\.\/swap\.html["'][^>]*id=["']cardStablecoin["']/);
+  assert.match(navigation, /href: ["']\.\/swap\.html["']/);
+  assert.match(navigation, /endsWith\(["']\/swap\.html["']\)/);
+});
+
+test("swap-only initialization is guarded when the swap form is absent", () => {
+  assert.match(app, /const hasStablecoinSwapPage = Boolean\(document\.getElementById\(["']stablecoinSwapBox["']\)\)/);
+  assert.match(app, /if \(hasStablecoinSwapPage\) \{/);
+});
