@@ -985,21 +985,6 @@ function resetCustomerInputState() {
   syncCustomerFieldVisibility();
 }
 
-function cleanUrlQueryParams() {
-  if (window.location.search) {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      params.delete("id_produk");
-      params.delete("produk");
-      params.delete("harga");
-      params.delete("tujuan");
-      const qs = params.toString();
-      const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + (qs ? "?" + qs : "");
-      window.history.replaceState({}, document.title, cleanUrl);
-    } catch (e) {}
-  }
-}
-
 function readSavedSelection() {
   try {
     const raw = safeStorageGet(window.sessionStorage, ACTIVE_SELECTION_KEY);
