@@ -3570,7 +3570,6 @@ function applyLanguageUi() {
 
   if (document.getElementById("stablecoinSwapBox")) {
     refreshMecRecipientSaveButtonLabel();
-    refreshMecSenderSaveButtonLabel();
   }
   updateSummary();
   renderOrderHistory();
