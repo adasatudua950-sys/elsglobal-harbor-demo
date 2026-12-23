@@ -4,8 +4,11 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const source = fs.readFileSync("ppob-runtime.js", "utf8");
+const appSource = fs.readFileSync("app.js", "utf8");
+const greetingFunction = appSource.match(/function updateTimeGreeting\(\) \{[\\s\\S]*?^\}/m)?.[0];
 const sandbox = {};
 vm.runInNewContext(source, sandbox);
+if (greetingFunction) vm.runInNewContext(greetingFunction, sandbox);
 
 test("recognizes supported e-wallet products", () => {
   for (const name of ["DANA", "GoPay", "OVO", "LinkAja", "ShopeePay", "E-Wallet"]) {
@@ -24,7 +27,7 @@ test("uses an explicit product name before the catalog name", () => {
   assert.equal(sandbox.isEwalletProduct({ id: "data-001", name: "GoPay" }, "GoPay"), false);
 });
 
-test("PPOB greeting safely does nothing when its homepage elements are absent", () => {
+test("shared local-time greeting safely does nothing when greeting elements are absent", () => {
   sandbox.document = {
     querySelector: () => null,
     getElementById: () => null
