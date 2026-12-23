@@ -176,7 +176,7 @@
           <div class="report-lookup"><input id="buyMecLookupInput" type="text" placeholder="Contoh: ORD-123456789"><button type="button" id="buyMecLookupButton">Periksa Status</button></div>
           <div class="hint" id="buyMecLookupMessage" role="status" aria-live="polite"></div>
         </div>
-        <div style="margin-top:18px"><div class="buy-mec-history-heading"><strong style="font-size:13px">Riwayat pesanan di perangkat ini</strong><button type="button" id="clearBuyMecHistory" class="clear-buy-mec-history" onclick="clearBuyMecHistory()">Bersihkan riwayat</button></div><div id="buyMecHistoryList"></div></div>
+        
       </section>
 
       <section class="panel guide-panel">
@@ -380,25 +380,6 @@
         localStorage.setItem(BUY_MEC_HISTORY_KEY, JSON.stringify(next));
       } catch (_) {}
       renderBuyMecHistory();
-    }
-    function clearBuyMecHistory() {
-      const list = getBuyMecHistory();
-      if (!list.length) { renderBuyMecHistory(); return; }
-      if (!window.confirm("Bersihkan riwayat pembelian MEC yang tersimpan di perangkat ini? Data pesanan di catatan admin tidak akan dihapus.")) return;
-      try {
-        const all = JSON.parse(localStorage.getItem(BUY_MEC_HISTORY_KEY) || "[]");
-        const preserved = Array.isArray(all) ? all.filter(item => !item || item.flowMode !== "manual_fiat_purchase") : [];
-        localStorage.setItem(BUY_MEC_HISTORY_KEY, JSON.stringify(preserved));
-      } catch (_) {
-        alert("Riwayat tidak dapat dibersihkan dari perangkat ini.");
-        return;
-      }
-      activeBuyMecOrderId = "";
-      const receipt = document.getElementById("buyMecReceipt");
-      if (receipt) receipt.innerHTML = "";
-      renderBuyMecHistory();
-      const message = document.getElementById("buyMecLookupMessage");
-      if (message) message.textContent = "Riwayat pada perangkat ini sudah dibersihkan. Data pesanan admin tetap tersimpan.";
     }
     function renderBuyMecHistory() {
       const host = document.getElementById("buyMecHistoryList");
