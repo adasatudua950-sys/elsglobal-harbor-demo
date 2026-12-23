@@ -28,13 +28,25 @@
     .payment-destinations{background:#0a1222;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:14px;margin:14px 0}.payment-destinations h3{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--accent)}.payment-group{margin-top:10px}.payment-group strong{display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px}.payment-account{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12px}.payment-account:last-child{border:0}.payment-account span{color:var(--muted)}.payment-account b{color:var(--text);text-align:right;overflow-wrap:anywhere}.payment-destinations .payment-group{margin-top:0}.payment-destinations .payment-instruction{margin:0 0 13px;padding:10px 11px;border:1px solid rgba(56,189,248,.2);border-radius:9px;background:rgba(56,189,248,.07);color:#cbd5e1;font-size:10px;line-height:1.6}.payment-destinations .payment-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 0 9px;border:1px solid rgba(56,189,248,.25);border-radius:12px;background:linear-gradient(120deg,rgba(0,102,255,.2),rgba(14,165,233,.08) 55%,rgba(15,25,48,.94));box-shadow:0 5px 14px rgba(0,0,0,.18);font-size:12px}.payment-destinations .payment-account:last-child{margin-bottom:0;border:1px solid rgba(56,189,248,.25)}.payment-destinations .payment-account>span{color:#e2e8f0}.payment-destinations .account-meta small{color:#94a3b8}.payment-destinations .account-value b{color:#6ee7b7;text-align:right;overflow-wrap:normal}
     .guide-steps{padding-left:20px;margin:0}.guide-steps li{padding-left:3px;margin:0 0 15px;color:var(--accent);font-size:12px}.guide-steps li:last-child{margin-bottom:0}.guide-steps strong{display:block;color:var(--text);font-size:12px}.guide-steps span{display:block;color:var(--muted);font-size:11px;line-height:1.65;margin-top:4px}.disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
-    /* Keep the purchase page inside the same bottom-navigation experience as ElsGlobal. */
-    body{padding-bottom:100px}
-    .buy-mec-bottom-nav{position:fixed;z-index:1000;left:50%;bottom:12px;transform:translateX(-50%);width:min(calc(100% - 24px),760px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 10px;border:1px solid rgba(125,211,252,.18);border-radius:16px;background:rgba(7,11,20,.96);box-shadow:0 12px 32px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
-    .buy-mec-bottom-nav a{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;color:#94a3b8;text-decoration:none;font-size:10px;font-weight:700;text-align:center}
-    .buy-mec-bottom-nav a i{font-size:17px}
-    .buy-mec-bottom-nav a.is-active{background:rgba(56,189,248,.13);color:#7dd3fc}
-    @media(max-width:640px){body{padding-bottom:88px}.buy-mec-bottom-nav{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:16px 16px 0 0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));}.buy-mec-bottom-nav a{font-size:9px}}
+    /* Shared ElsGlobal primary navigation: same layout and breakpoints as index.html. */
+    .mobile-bottom-nav{display:none!important;}
+    body{padding-bottom:0!important;}
+    @media(max-width:640px){
+      .mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;justify-items:stretch;gap:2px;position:fixed;left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;min-height:64px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));margin:0;border:0;border-top:1px solid rgba(125,211,252,.18);border-radius:15px 15px 0 0;background:rgba(7,13,23,.97);box-shadow:0 -8px 24px rgba(0,0,0,.24);backdrop-filter:blur(16px);}
+      .mobile-bottom-nav .mobile-nav-item{display:flex!important;flex:initial;width:100%;min-width:0;min-height:48px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;margin:0;border:0;border-radius:9px;background:transparent;color:#94a3b8;text-align:center;white-space:nowrap;overflow:hidden;font-family:inherit;font-size:clamp(9px,2.5vw,11px);font-weight:700;line-height:1.15;}
+      .mobile-bottom-nav .mobile-nav-item i{display:block;flex:0 0 auto;margin:0;font-size:17px;line-height:1;}
+      .mobile-bottom-nav .mobile-nav-item span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+      .mobile-bottom-nav .mobile-nav-item.is-active{background:rgba(56,189,248,.13);color:#7dd3fc;}
+      body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;}
+    }
+    @media(min-width:641px){
+      .mobile-bottom-nav{display:grid!important;position:fixed;z-index:1000;left:50%;right:auto;bottom:14px;top:auto;transform:translateX(-50%);width:min(1240px,calc(100% - 32px));max-width:1240px;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:9px 12px;margin:0;border:1px solid rgba(125,211,252,.18);border-radius:16px;background:rgba(7,13,23,.97);box-shadow:0 -8px 28px rgba(0,0,0,.28);backdrop-filter:blur(16px);}
+      .mobile-bottom-nav .mobile-nav-item{display:flex!important;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font:700 11px inherit;cursor:pointer;}
+      .mobile-bottom-nav .mobile-nav-item i{font-size:17px;}
+      .mobile-bottom-nav .mobile-nav-item.is-active{background:rgba(56,189,248,.13);color:#7dd3fc;}
+      body{padding-bottom:100px!important;}
+    }
+    @media(min-width:1100px){.mobile-bottom-nav{width:min(1320px,calc(100% - 48px));max-width:1320px;}}
     /* On desktop keep instructions ahead of the long order report. */
     @media(min-width:761px){.guide-panel{order:1}.buy-mec-report{order:2}}
 
@@ -192,12 +204,12 @@
     </div>
     <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
-  <nav class="buy-mec-bottom-nav" aria-label="Navigasi utama ElsGlobal">
-    <a href="./index.html" aria-label="Explore"><i class="fa-solid fa-compass"></i><span>Explore</span></a>
-    <a href="./index.html?view=swap" aria-label="MEC ke USDT"><i class="fa-solid fa-arrows-rotate"></i><span>MEC ↔ USDT</span></a>
-    <a href="./index.html?view=services" aria-label="PPOB"><i class="fa-solid fa-grid-2"></i><span>PPOB</span></a>
-    <a href="./index.html?view=history" aria-label="Riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
-    <a href="./index.html?view=account" aria-label="Informasi"><i class="fa-solid fa-user"></i><span>Informasi</span></a>
+  <nav class="mobile-bottom-nav" aria-label="Navigasi utama" id="mobileBottomNav">
+    <a href="./index.html" class="mobile-nav-item" data-nav="explore" aria-label="Explore"><i class="fa-solid fa-compass" aria-hidden="true"></i><span data-id="Explore" data-en="Explore">Explore</span></a>
+    <a href="./index.html?view=swap" class="mobile-nav-item" data-nav="swap" aria-label="MEC ↔ USDT/USDC"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span data-id="MEC ↔ USDT/USDC" data-en="MEC ↔ USDT/USDC">MEC ↔ USDT/USDC</span></a>
+    <a href="./index.html?view=services" class="mobile-nav-item is-active" data-nav="services" aria-label="PPOB (IDR)"><i class="fa-solid fa-grid-2" aria-hidden="true"></i><span data-id="PPOB (IDR)" data-en="PPOB (IDR)">PPOB (IDR)</span></a>
+    <a href="./index.html?view=history" class="mobile-nav-item" data-nav="history" aria-label="Riwayat"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-id="Riwayat" data-en="History">Riwayat</span></a>
+    <a href="./index.html?view=account" class="mobile-nav-item" data-nav="account" aria-label="Informasi"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-id="Informasi" data-en="Information">Informasi</span></a>
   </nav>
   <div class="els-alert-backdrop" id="elsValidationPopup" aria-hidden="true" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
     <section class="els-alert-popup" role="alertdialog" aria-modal="true" aria-labelledby="elsValidationTitle" aria-describedby="elsValidationMessage">
