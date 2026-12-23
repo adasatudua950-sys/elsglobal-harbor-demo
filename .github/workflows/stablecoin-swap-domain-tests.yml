@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "app.js"
+      - "ppob-runtime.js"
       - "swap.html"
       - "index.html"
       - "styles.css"
@@ -46,6 +47,8 @@ jobs:
           node-version: 22
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Check PPOB runtime syntax
+        run: node --check ppob-runtime.js
       - name: Check lazy-loaded swap handler syntax
         run: node --check stablecoin-swap-orders.js
       - name: Check shared navigation syntax
