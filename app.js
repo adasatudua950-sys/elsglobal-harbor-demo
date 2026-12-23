@@ -3152,7 +3152,7 @@ function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
   };
 }
 
-function updateStablecoinSwapSummary({ safeSetText, toggleRow }) {
+function updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym }) {
       const isBuy = selectedStablecoinDirection === "buy";
       const netName = enforceActiveSwapNetwork();
       const mecInputEl = document.getElementById("swapMecAmountInput");
@@ -3305,7 +3305,8 @@ function updateSummary() {
   let finalMecToSend = "0";
 
   if (isStablecoinMode) {
-    finalMecToSend = updateStablecoinSwapSummary({ safeSetText, toggleRow });else {
+    finalMecToSend = updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym });
+  } else {
     toggleRow("rowSumSwapNetwork", false);
     toggleRow("rowSumPriceIdr", true);
     toggleRow("rowSumUsdIdr", true);
