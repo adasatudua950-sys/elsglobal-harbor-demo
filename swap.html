@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ElsGlobal — Beli / Jual MEC USDT / USDC</title>
+  <meta name="theme-color" content="#0b111e" />
+  <meta name="elsglobal-build" content="2026-12-22-frontend-cache-bust-1" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="stylesheet" href="./styles.css?v=1.65" />
+  <link rel="stylesheet" href="./navigation.css?v=1" />
+</head>
+<body>
+  <!-- Splash screen shown on initial load -->
+  <div id="elsSplashScreen" class="els-splash-screen" aria-hidden="true">
+    <div class="els-splash-logo-frame">
+      <img src="./icon-192.png" alt="Logo ElsGlobal" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
+    </div>
+    <div class="els-splash-title">ELSGLOBAL × META EARTH</div>
+    <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
+    <div class="els-splash-progress"></div>
+  </div>
+
+  <!-- Local time greeting & language selector -->
+  <header class="top-status-header" aria-label="Salam waktu lokal">
+    <div class="top-status-inner">
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+        <button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Top bar with brand info and Web3 wallet connection -->
+    <div class="topbar" id="homeTop">
+      <div class="brand">
+        <div class="logo-card">
+          <img src="./icon-192.png" alt="Logo ELS" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
+        </div>
+        <div class="brand-text">
+          <h1>ElsGlobal × Meta Earth</h1>
+          <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
+          
+          <span id="earlyBadgeText" class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+        </div>
+      </div>
+      <div class="desktop-brand-highlights" id="desktopBrandHighlights" aria-label="ElsGlobal highlights">
+        <div class="desktop-highlight-intro">
+          <span class="desktop-highlight-eyebrow" data-id="SATU EKOSISTEM DIGITAL" data-en="ONE DIGITAL ECOSYSTEM">SATU EKOSISTEM DIGITAL</span>
+          <strong data-id="Lebih mudah, dalam satu tempat." data-en="Everyday services, made simpler.">Lebih mudah, dalam satu tempat.</strong>
+          <span data-id="Layanan komunitas untuk kebutuhan digital Anda." data-en="Community-powered services for your digital needs.">Layanan komunitas untuk kebutuhan digital Anda.</span>
+        </div>
+        <div class="desktop-highlight-points">
+          <div><i class="fa-solid fa-coins" aria-hidden="true"></i><span><b>MEC</b><small data-id="Beli & jual" data-en="Buy & sell">Beli &amp; jual</small></span></div>
+          <div><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><b>PPOB</b><small data-id="Layanan digital" data-en="Digital services">Layanan digital</small></span></div>
+          <div><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span><b data-id="Praktis" data-en="Convenient">Praktis</b><small data-id="Akses riwayat" data-en="Activity history">Akses riwayat</small></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="communityDisclaimer" class="community-disclaimer" role="note">
+      <div class="disclaimer-mobile-heading"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span data-id="Tentang & Ketentuan Layanan" data-en="About & Service Notice">Tentang &amp; Ketentuan Layanan</span></div>
+      <div class="disclaimer-point disclaimer-purpose"><span class="disclaimer-label" data-id="Tujuan komunitas" data-en="Community purpose">Tujuan komunitas</span><span class="disclaimer-copy">ElsGlobal merupakan layanan komunitas yang bertujuan membantu anggota menambah pasokan MEC serta melakukan penukaran atau pencairan aset digital melalui layanan yang tersedia.</span></div>
+      <div class="disclaimer-point disclaimer-scope"><span class="disclaimer-label" data-id="Batas layanan" data-en="Service scope">Batas layanan</span><span class="disclaimer-copy">ElsGlobal bukan bursa kripto, broker, lembaga keuangan, perusahaan investasi, maupun penasihat keuangan.</span></div>
+      <div class="disclaimer-point disclaimer-investment"><span class="disclaimer-label" data-id="Tidak menjanjikan imbal hasil" data-en="No promised returns">Tidak menjanjikan imbal hasil</span><span class="disclaimer-copy">ElsGlobal tidak menjanjikan keuntungan atau imbal hasil investasi dan tidak mengelola dana untuk tujuan investasi.</span></div>
+      <div class="disclaimer-point disclaimer-risk"><span class="disclaimer-label" data-id="Risiko transaksi" data-en="Transaction risks">Risiko transaksi</span><span class="disclaimer-copy">Transaksi aset digital memiliki risiko, termasuk perubahan nilai, gangguan jaringan, keterlambatan, serta kesalahan alamat tujuan.</span></div>
+      <div class="disclaimer-point disclaimer-responsibility"><span class="disclaimer-label" data-id="Tanggung jawab pengguna" data-en="User responsibility">Tanggung jawab pengguna</span><span class="disclaimer-copy">Pengguna bertanggung jawab memastikan detail transaksi dan alamat wallet sebelum melakukan konfirmasi. Seluruh layanan tunduk pada ketentuan yang berlaku.</span></div>
+    </div>
+
+
+    <section id="exploreHomePanel" class="explore-home-panel" aria-label="Explore ElsGlobal">
+      <div class="home-hero-shell">
+        <div class="explore-hero">
+          <div class="explore-kicker"><i class="fa-solid fa-compass"></i> <span data-id="EKOSISTEM LAYANAN DIGITAL" data-en="DIGITAL SERVICES ECOSYSTEM">EKOSISTEM LAYANAN DIGITAL</span></div>
+          <h2 data-id="Semua kebutuhan digital, dalam satu pengalaman." data-en="Your digital essentials, in one seamless experience.">Semua kebutuhan digital, dalam satu pengalaman.</h2>
+          <p data-id="Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas." data-en="Explore ElsGlobal services for MEC transactions and everyday digital needs. Choose what you need through a simple flow with clear information.">Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas.</p>
+          <div class="explore-actions">
+            <button type="button" onclick="selectAppView('swap')"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</span></button>
+            <button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Layanan Rupiah (IDR)" data-en="Rupiah Services (IDR)">Layanan Rupiah (IDR)</span></button>
+          </div>
+          <div class="home-hero-foot">
+            <span><i class="fa-solid fa-shield-halved"></i> <span data-id="Kendali wallet tetap pada Anda" data-en="You remain in control of your wallet">Kendali wallet tetap pada Anda</span></span>
+            <span><i class="fa-solid fa-mobile-screen-button"></i> <span data-id="Nyaman di HP dan desktop" data-en="Designed for mobile and desktop">Nyaman di HP dan desktop</span></span>
+          </div>
+        </div>
+        <aside class="home-visual-card" aria-label="ElsGlobal services overview">
+          <div class="home-visual-orbit home-orbit-one"></div>
+          <div class="home-visual-orbit home-orbit-two"></div>
+          <div class="home-visual-top"><span class="home-live-dot"></span><span data-id="SATU EKOSISTEM" data-en="ONE ECOSYSTEM">SATU EKOSISTEM</span></div>
+          <div class="home-visual-mark"><img src="./icon-192.png" alt="ElsGlobal" onerror="this.style.display='none'"></div>
+          <div class="home-visual-title">ElsGlobal</div>
+          <div class="home-visual-sub" data-id="Digital Services & MEC Utility" data-en="Digital Services & MEC Utility">Digital Services &amp; MEC Utility</div>
+          <div class="home-visual-links">
+            <span><i class="fa-solid fa-coins"></i> MEC</span>
+            <span><i class="fa-solid fa-bolt"></i> PPOB</span>
+            <span><i class="fa-solid fa-wallet"></i> E-Wallet</span>
+          </div>
+          <div class="home-visual-glow"></div>
+        </aside>
+      </div>
+
+      <div class="home-section-heading">
+        <div><span data-id="LAYANAN ELSGLOBAL" data-en="ELSGLOBAL SERVICES">LAYANAN ELSGLOBAL</span><h3 data-id="Pilih layanan yang Anda butuhkan" data-en="Choose the service you need">Pilih layanan yang Anda butuhkan</h3></div>
+        <p data-id="Akses langsung ke layanan utama." data-en="Quick access to our main services.">Akses langsung ke layanan utama.</p>
+      </div>
+      <div class="explore-feature-grid">
+            <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</strong><p data-id="Lihat layanan penukaran MEC dengan USDT atau USDC." data-en="Explore MEC swaps with USDT or USDC.">Lihat layanan penukaran MEC dengan USDT atau USDC.</p><button type="button" class="home-feature-link" onclick="selectAppView('swap')"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="selectAppView('services')"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="selectAppView('history')"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+      </div>
+      <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
+    </section>
+
+    <button type="button" id="workspaceBackButton" class="workspace-back-button" onclick="selectAppView('explore')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-id="Kembali ke Beranda" data-en="Back to Home">Kembali ke Beranda</span></button>
+
+    <div class="grid">
+      <!-- Left column: Digital cashier, product menu, summary, and payment panel -->
+      <div class="card" id="kasirCard">
+        <h2>
+          <span id="kasirHeadingText">Kasir Digital ElsGlobal</span>
+          <span class="live-badge" id="rateSourceBadge">USD-IDR: Memuat...</span>
+        </h2>
+
+        <div id="customerIdField" class="field">
+          <label id="customerIdLabel" for="customerId">Nomor HP / ID Pelanggan PLN / Nomor E-Wallet Tujuan</label>
+          <input id="customerId" name="els_target_no_autofill" type="text" value="" placeholder="Terisi otomatis dari kategori produk" autocomplete="off" data-lpignore="true" readonly aria-readonly="true" />
+          <div id="savedTargetCaption" class="saved-target-caption"></div>
+        </div>
+
+        <div id="serviceMenuSection" class="field">
+          <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
+          <div class="service-grid">
+            <a href="#stablecoinSwapBox" id="cardStablecoin" class="menu-card menu-card-compact" onclick="activateStablecoinMode(event)">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;"><i class="fa-solid fa-arrows-rotate"></i></div>
+                  <span id="badgeStablecoin" class="menu-badge">USDT / USDC</span>
+                </div>
+                <div id="titleStablecoin" class="menu-title">BELI / JUAL MEC</div>
+                <div id="subStablecoin" class="menu-sub">Terima USDT/USDC</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyStablecoin" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+
+            <a href="beli-mec-rupiah.html" id="cardBuyMecIdr" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.42); color: #7dd3fc;"><i class="fa-solid fa-coins"></i></div>
+                  <span class="menu-badge" data-id="Beli MEC" data-en="BUY MEC">Beli MEC</span>
+                </div>
+                <div class="menu-title" data-id="Beli MEC (Rupiah)" data-en="BUY MEC (IDR)">Beli MEC (Rupiah)</div>
+                <div class="menu-sub" data-id="Pembelian MEC menggunakan Rupiah" data-en="Buy MEC using Indonesian Rupiah">Pembelian MEC menggunakan Rupiah</div>
+              </div>
+              <div class="menu-foot">
+                <span class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+            <a href="dompet-digital.html" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-wallet"></i></div>
+                  <span id="badgeEwallet" class="menu-badge">E-Wallet</span>
+                </div>
+                <div id="titleEwallet" class="menu-title">Jual MEC (Rupiah)</div>
+                <div id="subEwallet" class="menu-sub">Jual MEC dan terima Rupiah melalui e-wallet</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyEwallet" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="pulsa.html" class="menu-card featured">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
+                  <span id="badgePulsa" class="menu-badge">Pulsa</span>
+                </div>
+                <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
+                <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyPulsa" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="paket-data.html" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
+                  <span id="badgeData" class="menu-badge">Data</span>
+                </div>
+                <div id="titleData" class="menu-title">Paket Data</div>
+                <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyData" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+            <a href="token-listrik.html" class="menu-card">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                  <span id="badgePln" class="menu-badge">PLN</span>
+                </div>
+                <div id="titlePln" class="menu-title">Token Listrik</div>
+                <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyPln" class="menu-ready">● Ready</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+
+
+            <a href="#comingSoonProduct" id="cardComingSoon" class="menu-card is-coming-soon" onclick="handleComingSoonClick(event)">
+              <div>
+                <div class="menu-top">
+                  <div class="menu-icon" style="background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;"><i class="fa-solid fa-hourglass-half"></i></div>
+                  <span id="badgeComingSoon" class="menu-badge coming-soon">Coming Soon</span>
+                </div>
+                <div id="titleComingSoon" class="menu-title">Layanan Berikutnya</div>
+                <div id="subComingSoon" class="menu-sub">Segera hadir di ekosistem MEC</div>
+              </div>
+              <div class="menu-foot">
+                <span id="readyComingSoon" class="menu-ready coming-soon">◐ Coming Soon</span>
+                <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+              </div>
+            </a>
+          </div>
+
+        </div>
+
+        <div id="checkoutActiveArea">
+          <nav id="flowStepper" class="flow-stepper" aria-label="Tahapan transaksi">
+            <div id="flowStep1" class="flow-step-item is-active">
+              <span class="flow-step-num">1</span>
+              <span id="flowStep1Text">Pilih &amp; Cek</span>
+            </div>
+            <div id="flowStep2" class="flow-step-item">
+              <span class="flow-step-num">2</span>
+              <span id="flowStep2Text">Kirim MEC</span>
+            </div>
+            <div id="flowStep3" class="flow-step-item">
+              <span class="flow-step-num">3</span>
+              <span id="flowStep3Text">Item diterima</span>
+            </div>
+          </nav>
+
+          <div id="selectedFromCatalogBanner" class="selected-banner"></div>
+          <button type="button" id="btnBackToPPOBMenu" class="btn-back-ppob" onclick="returnToPPOBMenu()">‹ Kembali ke Pilihan PPOB</button>
+
+          <!-- Swap box for MEC -> USDT / USDC -->
+          <div id="stablecoinSwapBox" class="stablecoin-box">
+            <div class="stablecoin-head">
+              <span id="swapBoxTitle" class="stablecoin-head-title"><i class="fa-solid fa-coins"></i> BELI / JUAL MEC — USDT / USDC</span>
+              <button type="button" id="btnCloseSwap" class="btn-close-swap" onclick="exitStablecoinMode()">Tutup</button>
+            </div>
+
+            <div class="coin-toggle-row" role="group" aria-label="Pilih arah transaksi MEC" style="margin: 12px 0;">
+              <button type="button" id="btnExchangeSell" class="coin-toggle-btn active" onclick="setExchangeDirection('sell')">Jual MEC</button>
+              <button type="button" id="btnExchangeBuy" class="coin-toggle-btn" onclick="setExchangeDirection('buy')">Beli MEC</button>
+            </div>
+
+            <label id="lblSelectStablecoin">Pilih Aset Penerima (USDT / USDC)</label>
+            <div class="coin-toggle-row">
+              <button type="button" id="btnCoinUsdt" class="coin-toggle-btn active" onclick="setStablecoinAsset('USDT')">
+                <i class="fa-solid fa-dollar-sign"></i> USDT (Tether)
+              </button>
+              <button type="button" id="btnCoinUsdc" class="coin-toggle-btn" onclick="setStablecoinAsset('USDC')">
+                <i class="fa-solid fa-circle-dollar-to-slot"></i> USDC (USD Coin)
+              </button>
+            </div>
+
+            <div class="swap-grid-2">
+              <div id="walletNetworkField" class="field" style="margin-bottom: 8px;">
+                <label id="lblSwapNetwork" for="walletNetDropdownBtn">Pilih Jaringan (Alamat Wallet)</label>
+                <input type="hidden" id="stablecoinNetwork" value="BEP-20 (BSC)" />
+                <div id="walletNetworkDropdown" class="els-custom-dropdown">
+                  <button type="button" id="walletNetDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleWalletNetDropdown(event)">
+                    <span class="els-dd-trigger-left">
+                      <span class="els-dd-chain-dot"></span>
+                      <span id="walletNetSelectedLabel" class="els-dd-trigger-label">BEP-20 (BSC)</span>
+                    </span>
+                    <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      <span id="walletNetSelectedBadge" class="els-dd-tag-active">AKTIF</span>
+                      <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+                    </span>
+                  </button>
+                  <div id="walletNetDropdownMenu" class="els-dd-menu" role="listbox" aria-labelledby="lblSwapNetwork">
+                    <button type="button" class="els-dd-option is-active" data-net-value="BEP-20 (BSC)" data-net-active="1" onclick="selectCustomWalletNet('BEP-20 (BSC)', true, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-circle-check" style="color:#6ee7b7;font-size:12px;"></i>
+                        <span class="els-dd-opt-name">BEP-20 (BSC)</span>
+                      </span>
+                      <span class="els-dd-pill-on">AKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="ME Network (MEC)" data-net-active="0" onclick="selectCustomWalletNet('ME Network (MEC)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">ME Network (MEC)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="TRC-20 (TRON)" data-net-active="0" onclick="selectCustomWalletNet('TRC-20 (TRON)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">TRC-20 (TRON)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Polygon (POS)" data-net-active="0" onclick="selectCustomWalletNet('Polygon (POS)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Polygon (POS)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Arbitrum One" data-net-active="0" onclick="selectCustomWalletNet('Arbitrum One', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Arbitrum One</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                    <button type="button" class="els-dd-option is-disabled" aria-disabled="true" data-net-value="Solana (SPL)" data-net-active="0" onclick="selectCustomWalletNet('Solana (SPL)', false, event)">
+                      <span class="els-dd-opt-left">
+                        <i class="fa-solid fa-lock" style="font-size:11px;"></i>
+                        <span class="els-dd-opt-name">Solana (SPL)</span>
+                      </span>
+                      <span class="els-dd-pill-off">NONAKTIF</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="stablecoinNetNotice" class="net-notice-caption">Alamat penerima USDT/USDC hanya melalui <strong>BEP-20 (BSC)</strong>.</div>
+              </div>
+
+              <div id="swapMecAmountField" class="field" style="margin-bottom: 8px;">
+                <label id="lblSwapMecInput" for="swapMecAmountInput">Jumlah MEC yang ingin dijual (minimal 0.1 MEC)</label>
+                <input id="swapMecAmountInput" type="number" step="0.01" min="0.1" value="0.5" oninput="updateSummary(); updateManualExchangeUi()" />
+                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat nominal MEC">
+                  <button type="button" class="btn-quick-mec" data-mec-preset="0.1" onclick="setSwapMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-mec-preset="0.5" onclick="setSwapMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="1" onclick="setSwapMecPreset(1)">1 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-mec-preset="5" onclick="setSwapMecPreset(5)">5 MEC</button>
+                </div>
+              </div>
+
+              <div id="buyUsdtAmountField" class="field hidden-ui" style="margin-bottom: 8px;">
+                <label id="lblBuyUsdtAmount" for="buyUsdtAmountInput">Jumlah MEC yang ingin dibeli (minimal 0.1 MEC)</label>
+                <input id="buyUsdtAmountInput" type="number" step="0.1" min="0.1" value="0.5" oninput="syncBuyMecPresetButtons(this.value); updateSummary(); updateManualExchangeUi()" />
+                <div class="quick-mec-row" role="group" aria-label="Pilihan cepat jumlah MEC yang dibeli">
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="0.1" onclick="setBuyMecPreset(0.1)">0.1 MEC</button>
+                  <button type="button" class="btn-quick-mec is-active" data-buy-mec-preset="0.5" onclick="setBuyMecPreset(0.5)">0.5 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="1" onclick="setBuyMecPreset(1)">1 MEC</button>
+                  <button type="button" class="btn-quick-mec" data-buy-mec-preset="5" onclick="setBuyMecPreset(5)">5 MEC</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 4px;">
+  <div id="sellPayoutMethodField" class="hidden-ui" style="margin-bottom:8px;">
+    <label for="sellPayoutMethod">Metode penerimaan USDT</label>
+    <select id="sellPayoutMethod" class="hidden-ui" onchange="handleSellPayoutMethodChange()" aria-hidden="true" tabindex="-1">
+      <option value="BEP-20">Wallet BEP-20 (On-chain)</option>
+      <option value="BINANCE_UID">Binance UID (Transfer internal)</option>
+    </select>
+    <div id="sellPayoutDropdown" class="els-custom-dropdown route-method-dropdown">
+      <button type="button" id="sellPayoutDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('sellPayoutDropdown', event)">
+        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="sellPayoutDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
+        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="sellPayoutDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode penerimaan USDT">
+        <button type="button" class="els-dd-option is-selected" data-route-value="BEP-20" role="option" aria-selected="true" onclick="chooseSellPayoutRoute('BEP-20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="addr-live-hint" data-id="Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain." data-en="Binance UID is for internal Binance transfers and is processed manually by an admin. It is not an on-chain wallet address.">Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain.</div>
+  </div>
+  <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
+  <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  <button type="button" id="btnSaveMecRecipientAddress" class="btn-secondary" style="margin-top:8px;width:100%;" onclick="toggleSaveMecRecipientAddress()">Simpan alamat ini</button>
+  <div class="addr-live-hint" style="margin-top:5px;" data-id="Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet." data-en="Address is saved only in this browser/device. No login or wallet connection is needed.">Alamat disimpan hanya di browser/perangkat ini. Tidak perlu login atau menghubungkan wallet.</div>
+  <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
+  <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
+    <label for="buyPaymentRoute">Metode pembayaran USDT ke ElsGlobal</label>
+    <select id="buyPaymentRoute" class="hidden-ui" onchange="handleBuyPaymentRouteChange(this.value)" aria-hidden="true" tabindex="-1">
+      <option value="BEP20">Wallet BEP-20 (USDT)</option>
+      <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
+    </select>
+    <div id="buyPaymentDropdown" class="els-custom-dropdown route-method-dropdown">
+      <button type="button" id="buyPaymentDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('buyPaymentDropdown', event)">
+        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (USDT)</span></span>
+        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="buyPaymentDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode pembayaran USDT ke ElsGlobal">
+        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (USDT)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer Internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
+  </div>
+</div>
+
+            <div class="swap-calc-pill">
+              <span id="swapFeeCaption" class="hidden-ui">Konversi otomatis berbasis harga MEC harian</span>
+              <strong id="swapNetReceivePreview" style="color: #6ee7b7; font-size: 13px;">Terima Bersih: 9.3624 USDT</strong>
+            </div>
+          </div>
+
+          <!-- Calculation summary box -->
+          <div id="checkoutSummary" class="summary-box hidden-ui">
+            <div class="summary-row">
+              <span id="lblSumProduct">Item dipilih:</span>
+              <strong id="sumProduct">Contoh produk</strong>
+            </div>
+            <div id="rowSumSwapNetwork" class="summary-row hidden-ui">
+              <span id="lblSumSwapNetwork">Selected Network:</span>
+              <strong id="sumSwapNetwork" style="color: #7ee8ff;">ME Network (MEC)</strong>
+            </div>
+
+            <div class="summary-row hidden-ui">
+              <span>Harga Produk:</span>
+              <span id="sumBaseIdr">Rp45.500</span>
+            </div>
+            <div class="summary-row hidden-ui">
+              <span>Buffer Pengaman (<span id="sumBufferLabel">8%</span>):</span>
+              <span id="sumBufferIdr">Rp2.730</span>
+            </div>
+            <div class="summary-row hidden-ui">
+              <span>Total Tagihan Efektif (Buffer 8%):</span>
+              <span id="sumEffectiveIdr">Rp48.230</span>
+            </div>
+
+            <div id="rowSumPriceIdr" class="summary-row">
+              <span id="lblSumPriceIdr">Harga Produk (IDR):</span>
+              <strong id="sumDisplayPriceIdr">Rp50.000</strong>
+            </div>
+
+            <div class="summary-row">
+              <span><span id="lblSumMecPrice">Harga Pasar MEC</span> (<span id="sumMecDate">-</span>):</span>
+              <strong id="sumMecUsd">USD 9.95</strong>
+            </div>
+
+            <div id="rowSumUsdIdr" class="summary-row">
+              <span id="lblSumUsdIdr" style="white-space: nowrap;">Kurs USD–IDR Acuan:</span>
+              <span id="sumUsdIdr" class="usd-idr-summary"><span id="sumUsdIdrDesktop" class="usd-idr-desktop">Memuat...</span><span id="sumUsdIdrMobile" class="usd-idr-mobile">Memuat...</span></span>
+            </div>
+            <div id="rowSumMecIdr" class="summary-row">
+              <span id="lblSumMecIdr">Konversi 1 MEC (IDR):</span>
+              <span id="sumMecIdr">-</span>
+            </div>
+            <div id="rowSumToken" class="summary-row">
+              <span id="lblSumToken">Jumlah Penukaran MEC:</span>
+              <strong id="sumToken" style="color: var(--accent);">-</strong>
+            </div>
+            <div id="rowSumNetworkFee" class="summary-row hidden-ui">
+              <span id="lblSumNetworkFee">Biaya Layanan Jaringan:</span>
+              <strong id="sumNetworkFee" style="color: #fcd34d;">-</strong>
+            </div>
+            <div id="rowSumTotalMec" class="summary-row hidden-ui">
+              <span id="lblSumTotalMec">Total MEC Dikirim:</span>
+              <strong id="sumTotalMec" style="color: var(--accent);">-</strong>
+            </div>
+            <div id="rowSumNetStablecoin" class="summary-row hidden-ui">
+  <span id="lblSumNetStablecoin">Terima penuh tanpa potongan</span>
+  <strong id="sumNetStablecoin" style="color: #6ee7b7;">Rp50.000</strong>
+</div>
+            <div id="utilityNoteText" class="utility-note">
+              ✓ Harga mengikuti pembaruan harian 00:00 UTC &amp; real-time pasar serta pergerakan kurs yang berlaku.
+            </div>
+          </div>
+
+          <!-- Payment method tabs & panels -->
+          <div id="paymentMethodSection" class="field" style="margin-bottom: 10px;">
+            <label id="paymentMethodLabel">Metode Penukaran MEC (ME Pass QR / Internal)</label>
+            <div class="method-tabs">
+              <button type="button" id="tabMepass" class="method-btn active" onclick="setPaymentMethod('mepass')">
+                ME Pass QR / Internal
+              </button>
+            </div>
+
+            <div id="mepassQrPanel" class="qr-panel">
+              <div class="qr-flex">
+                <div class="qr-box">
+                  <img id="merchantQrImg" alt="MEC payment address QR" style="width:100%; height:100%; display:block; object-fit:contain;" />
+                </div>
+                <div class="qr-info">
+                  <strong id="qrTitleText" style="color: var(--text); display: block; margin-bottom: 2px;">MEC payment address (ME Pass)</strong>
+                  <span><span id="qrSendPrefix">Kirim tepat</span> <strong id="qrAmountLabel" style="color: var(--accent);">sesuai nominal</strong> <span id="qrSendSuffix">ke alamat merchant ElsGlobal — scan QR atau salin alamat.</span></span>
+                  <div id="buyUsdtDestinationLabel" class="addr-live-hint hidden-ui" style="font-weight:700;margin-top:10px;">Tujuan penerimaan USDT ElsGlobal</div>
+                <div class="addr-row">
+                    <code id="merchantAddrDisplay" class="addr-code">me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc</code>
+                    <button type="button" id="copyAddrBtn" class="btn-copy" onclick="copyMerchantAddress()">Salin</button>
+                  </div>
+                  <div class="hash-row">
+                    <input id="manualTxHash" type="text" required placeholder="Tempel Tx Hash / ID Transfer ME Pass (atau terdeteksi otomatis)" oninput="handleManualTxHashInput(this)" />
+                    <button type="button" id="pasteHashBtn" class="btn-copy" onclick="pasteTxHash()">Tempel</button>
+                    <button id="refreshPageBtn" class="btn-copy" type="button" onclick="refreshFullPage(this)" title="Refresh Halaman" aria-label="Refresh Halaman"><i class="fa-solid fa-rotate-right"></i> <span id="refreshPageBtnText">Refresh</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="onchainWatcherBox" class="onchain-watcher-box" aria-live="polite">
+                <div class="onchain-watcher-head">
+                  <span><i class="fa-solid fa-satellite-dish"></i> <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span></span>
+                </div>
+                <div id="watcherStatusDetail">Memantau transaksi masuk ke alamat merchant di jaringan Meta Earth...</div>
+                <div id="watcherSenderRow" class="onchain-kv hidden-ui">
+                  <span id="watcherSenderLabel">Alamat Pengirim:</span>
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <code id="watcherSenderAddr">-</code>
+                    <button type="button" class="btn-mini-action" onclick="copyDetectedSender()">Salin</button>
+                  </div>
+                </div>
+                <div id="watcherHashRow" class="onchain-kv hidden-ui">
+                  <span id="watcherHashLabel">Tx Hash Terdeteksi:</span>
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <code id="watcherDetectedHash">-</code>
+                    <button type="button" class="btn-mini-action" onclick="copyDetectedHash()">Salin</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="payBtn" class="btn-primary" type="button" onclick="processPayment()">
+            Konfirmasi &amp; Proses Transaksi
+          </button>
+
+          <div id="receiptBox" class="receipt"></div>
+        </div>
+
+        <!-- Recent orders & lookup -->
+        <div class="history-box" id="orderHistory">
+          <div class="history-header">
+            <span id="historyHeadingText">Riwayat Pesanan Terbaru</span>
+            <button type="button" id="historyClearBtn" class="history-clear" onclick="clearOrderHistory()">Bersihkan</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <div id="historyEmptyText" class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>
+          </div>
+          <div id="historyReceiptBox" class="receipt" aria-live="polite"></div>
+
+          <div class="lookup-row">
+            <input id="lookupOrderInput" type="text" placeholder="Cek / Pulihkan Order ID (contoh: ORD-65894260)" />
+            <button type="button" id="lookupOrderBtn" class="btn-copy" onclick="lookupOrderById()">Cek / Pulihkan</button>
+          </div>
+          <div id="lookupStatusMsg" class="lookup-msg"></div>
+        </div>
+      </div>
+
+      <!-- Right column: Network parameters, exchange rates, security, and ecosystem notes -->
+      <div class="card" id="accountInfoCard">
+        <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
+        <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
+          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
+        </p>
+
+        <div class="field">
+          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
+          <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="merchantAddress">Alamat Wallet Merchant</label>
+          <input id="merchantAddress" type="text" value="me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="mecBaseUsd">Harga Dasar MEC (USD per 1 MEC)</label>
+          <input id="mecBaseUsd" type="text" value="USD 9.95" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="mecDailyStep">Kenaikan Harian MEC (USD / hari)</label>
+          <input id="mecDailyStep" type="text" value="USD 0.01" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field">
+          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR (Auto Multi-API)</label>
+          <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
+          <div class="rate-meta-caption">
+            <span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span>
+          </div>
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="bufferPercent">Buffer Pengaman Harga (Tetap 8%)</label>
+          <input id="bufferPercent" type="text" value="8%" readonly aria-readonly="true" />
+        </div>
+
+        <div class="net-param-group is-mainnet">
+          <div class="net-param-group-head">
+            <span id="mainnetGroupTitle">Meta Earth Mainnet</span>
+            <span class="net-badge-pill is-mainnet">MAINNET</span>
+          </div>
+          <div class="field">
+            <label id="mainnetChainIdLabel" for="mainnetChainId">Chain ID Mainnet</label>
+            <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
+          </div>
+          <div class="field">
+            <label id="mainnetExplorerLabel" for="mainnetExplorerUrl">Block Explorer Mainnet</label>
+            <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
+              <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="net-links-inline">
+            <a id="linkMainnetPortal" href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <span>•</span>
+            <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <span>•</span>
+            <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="symbolLabel" for="symbol">Simbol Koin</label>
+          <input id="symbol" type="text" value="MEC" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="modeSelect">Mode Eksekusi</label>
+          <select id="modeSelect">
+            <option value="auto" selected>Otomatis</option>
+          </select>
+        </div>
+
+        <div class="right-stack">
+          <div class="security-card">
+            <span id="securityHeading" class="security-heading">Keamanan &amp; Verifikasi Transaksi</span>
+            <ul id="securityList" class="security-list">
+              <li>Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.</li>
+              <li>Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.</li>
+              <li><strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun.</li>
+            </ul>
+          </div>
+
+          <div id="communityCard" class="community-card">
+  <span id="communityHeading" class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
+  <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
+</div>
+
+<a href="./panduan-mec.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="guideLinkCard" title="Buka halaman panduan alur tukar MEC ke USDT / USDC">
+  <span id="guideCardText">Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.</span>
+  <span class="guide-card-badge"><i class="fa-solid fa-book-open"></i> <span id="guideCardBadgeLabel">Buka Panduan</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+</a>
+
+          <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
+            <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
+            <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> <span id="playstoreBadgeLabel">ELSGLOBAL di Play Store</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-banner">
+            <div class="mepass-reg-left">
+              <div class="mepass-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
+              <div class="mepass-reg-text">
+                <span id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
+                <span id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
+              </div>
+            </div>
+            <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile price information replaces social links in focused transaction views. -->
+    <section class="mobile-market-price" aria-label="Informasi harga MEC">
+      <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
+      <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
+      <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
+      <div class="mobile-market-price-note" id="mobileMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
+    </section>
+
+    <!-- Official social channels bar retained for desktop and other views. -->
+    <nav class="bottom-social-bar" aria-label="Sosial media resmi ElsGlobal">
+      <div class="social-mobile-heading"><strong id="socialHeadingTitle">Terhubung dengan ElsGlobal</strong><span id="socialHeadingSubtitle">Ikuti kanal resmi kami</span></div>
+      <div class="social-row-top">
+        <a href="https://youtube.com/@elsglobalofficial?si=aR6tmEzOcUQ2dpws" target="_blank" rel="noopener noreferrer" class="social-pill social-pill-top-wide is-yt" title="YouTube">
+          <i class="fa-brands fa-youtube"></i><span>YouTube</span>
+        </a>
+        <a href="https://www.tiktok.com/@elsglobalstore" target="_blank" rel="noopener noreferrer" class="social-pill social-pill-top-wide is-tt" title="TikTok @elsglobalstore">
+          <i class="fa-brands fa-tiktok"></i><span>TikTok</span>
+        </a>
+      </div>
+      <div class="social-row-bottom">
+        <a href="https://www.facebook.com/Elsglobal.store" target="_blank" rel="noopener noreferrer" class="social-pill is-fb" title="Facebook">
+          <i class="fa-brands fa-facebook"></i><span>Facebook</span>
+        </a>
+        <a href="https://t.me/elsglobal" target="_blank" rel="noopener noreferrer" class="social-pill is-tg" title="Telegram">
+          <i class="fa-brands fa-telegram"></i><span>Telegram</span>
+        </a>
+        <a href="https://x.com/Elsglobalstore" target="_blank" rel="noopener noreferrer" class="social-pill is-x" title="X">
+          <span class="x-mark-badge" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg></span>
+          <span>X (Twitter)</span>
+        </a>
+        <a href="https://wa.me/6282195041517" target="_blank" rel="noopener noreferrer" class="social-pill is-wa" title="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span>
+        </a>
+      </div>
+    </nav>
+
+
+  </div>
+
+  <!-- Custom alert / modal dialog -->
+  <div id="elsModalOverlay" class="els-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="elsModalTitle">
+    <div class="els-modal-card" onclick="event.stopPropagation()">
+      <div class="els-modal-head">
+        <div class="els-modal-brand">
+          <img src="./icon-192.png" alt="ElsGlobal" onerror="this.style.display='none';" />
+          <div>
+            <div class="els-modal-brand-title">ELSGLOBAL × META EARTH</div>
+            <div id="modalBrandSub" class="els-modal-brand-sub">Notifikasi Kasir Digital</div>
+          </div>
+        </div>
+        <button type="button" class="els-modal-close" aria-label="Tutup" onclick="closeElsModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="elsModalTitle" class="els-modal-title">
+        <i id="elsModalIcon" class="fa-solid fa-circle-info"></i>
+        <span id="elsModalTitleText">Informasi</span>
+      </div>
+      <div id="elsModalBody" class="els-modal-body"></div>
+      <div id="elsModalActions" class="els-modal-actions"></div>
+    </div>
+  </div>
+
+
+  <div id="sharedNavigationMount"></div>
+
+<script src="./stablecoin-swap-domain.js?v=1"></script>
+  <script src="./stablecoin-swap-navigation.js?v=1"></script>
+<script src="./stablecoin-swap-ui.js?v=1"></script>
+<script src="./app.js?v=1.39"></script>
+<script src="./navigation.js?v=1"></script>
+<script>
+  (() => {
+    const requestedView = new URLSearchParams(window.location.search).get("view");
+    const isStandaloneSwapPage = /\\/swap\\.html$/i.test(window.location.pathname);
+    const allowedViews = ["explore", "swap", "services", "history", "account"];
+    if (isStandaloneSwapPage || allowedViews.includes(requestedView)) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => selectAppView(isStandaloneSwapPage ? "swap" : requestedView));
+      } else {
+        selectAppView(isStandaloneSwapPage ? "swap" : requestedView);
+      }
+    }
+  })();
+</script>
+<script src="./site-update-check.js?v=4"></script>
+
+
+</body>
+</html>
