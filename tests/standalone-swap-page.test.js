@@ -66,6 +66,11 @@ test("PPOB startup work is isolated from standalone swap initialization", () => 
   assert.doesNotMatch(app, /if \(!hasStablecoinSwapPage\) seedExistingIncomingHashes\(\)/);
 });
 
+test("homepage-only greeting refresh is not scheduled by the standalone swap page", () => {
+  assert.match(app, /function initializePPOBPage\(\)[\s\S]*?setInterval\(updateTimeGreeting, 60 \* 1000\)/);
+  assert.doesNotMatch(app, /setInterval\(syncMecPriceByUtc, 60 \* 1000\);\s*setInterval\(updateTimeGreeting/);
+});
+
 test("PPOB catalog deep links are ignored on the standalone swap page", () => {
   assert.match(app, /function initializePPOBPage\(\)[\s\S]*?applyUrlCatalogParams\(\)/);
   assert.match(app, /if \(!hasStablecoinSwapPage\) initializePPOBPage\(\)/);
