@@ -2626,7 +2626,7 @@ async function fetchRecentTransfersUnified(isMainnetCtx, limit = 15) {
           recipient: parsed.recipient || getMerchantAddressForContext(ctx.isMainnet).toLowerCase(),
           amountMec: parsed.amountMec || "",
           explorerUrl: getMainnetExplorerTxUrl(hex64),
-          isFaucet: parsed.recipient === TESTNET_FAUCET_ADDRESS.toLowerCase(),
+          isFaucet: false,
           network: ctx.scope
         });
       }
