@@ -603,7 +603,8 @@ let currentLang = (function() {
     if (qLang === "en" || qLang === "id") return qLang;
   } catch (e) {}
   const saved = safeStorageGet(window.localStorage, LANG_KEY);
-  return saved === "en" ? "en" : "id";
+  // First-time visitors start in English; respect an explicit saved choice.
+  return saved === "id" ? "id" : "en";
 })();
 
 let liveUsdIdr = null;
