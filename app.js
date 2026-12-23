@@ -28,10 +28,10 @@ const ELSGLOBAL_BINANCE_UID = "1129610623";
 let selectedBuyPaymentRoute = "BEP20";
 let wasBuyPaymentRouteChoiceAvailable = false;
 let wasSellPayoutRouteChoiceAvailable = false;
-const TESTNET_FAUCET_ADDRESS = "me1tj4ycvkunqw4wvg2898nx8n6c6eem6fc036vn0";
-const LOCKED_RPC_URL = "https://beta-hub-26657.explorer-testnet.me";
-const LOCKED_CHAIN_ID = "mechain_400-1";
-const LOCKED_EXPLORER_URL = "https://www.explorer-testnet.me/";
+const TESTNET_FAUCET_ADDRESS = LOCKED_MERCHANT_ADDRESS; // Legacy alias; retired Testnet faucet is no longer used.
+const LOCKED_RPC_URL = "";
+const LOCKED_CHAIN_ID = "me-chain";
+const LOCKED_EXPLORER_URL = "https://explorer.mec.me/";
 
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
@@ -969,12 +969,12 @@ function getMerchantAddress() {
 }
 
 // Pertahankan alamat wallet mainnet & QR mainnet, namun alur pemrosesan dibuat seperti testnet
-function getMerchantAddressForContext(isMainnetContext) {
-  return isMainnetContext ? LOCKED_MERCHANT_ADDRESS : TESTNET_FAUCET_ADDRESS;
+function getMerchantAddressForContext() {
+  return LOCKED_MERCHANT_ADDRESS;
 }
 
 function isMainnetModeGlobal() {
-  return activePaymentMethod === "web3" && activeJalur2Network === "mainnet";
+  return true;
 }
 
 function getBufferRate() {
@@ -1992,26 +1992,20 @@ function usesTestnetFlowForContext_(isMainnetCtx) {
 
 function getMainnetExplorerTxUrl(rawHash) {
   const hex64 = extractHex64Hash(rawHash);
-  if (!hex64) return LOCKED_EXPLORER_URL;
-  return `${LOCKED_EXPLORER_URL.replace(/\/+$/, "")}/tx/${hex64}`;
+  if (!hex64) return LOCKED_MAINNET_EXPLORER_URL;
+  return `${LOCKED_MAINNET_EXPLORER_URL.replace(/\/+$/, "")}/en-US/transactions/${hex64}`;
 }
 
-function getActiveTxNetworkContextFor_(isMainnetCtx) {
-  const isMainnet = Boolean(isMainnetCtx);
-  const useTestnetFlow = usesTestnetFlowForContext_(isMainnet);
+function getActiveTxNetworkContextFor_() {
   return {
-    isMainnet,
-    useTestnetFlow,
-    scope: isMainnet ? "mainnet" : "testnet",
-    chainId: useTestnetFlow ? LOCKED_CHAIN_ID : (isMainnet ? LOCKED_MAINNET_CHAIN_ID : LOCKED_CHAIN_ID),
-    restBase: useTestnetFlow ? "https://beta-hub-1317.explorer-testnet.me" : LOCKED_MAINNET_REST_URL,
-    explorerTxBase: useTestnetFlow ? LOCKED_EXPLORER_URL : LOCKED_MAINNET_TX_EXPLORER_BASE,
-    rpcUrls: useTestnetFlow
-      ? Array.from(new Set([LOCKED_RPC_URL, "https://beta-hub-26657.explorer-testnet.me"].filter(Boolean)))
-      : [],
-    targetAddresses: isMainnet
-      ? [getMerchantAddress(), TESTNET_FAUCET_ADDRESS]
-      : [TESTNET_FAUCET_ADDRESS, getMerchantAddress()]
+    isMainnet: true,
+    useTestnetFlow: false,
+    scope: "mainnet",
+    chainId: LOCKED_MAINNET_CHAIN_ID,
+    restBase: LOCKED_MAINNET_REST_URL,
+    explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
+    rpcUrls: [],
+    targetAddresses: [LOCKED_MERCHANT_ADDRESS]
   };
 }
 
@@ -2062,7 +2056,7 @@ function setJalur2Network(netMode) {
         </div>
         <div class="testnet-meta-item">
           <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
+          <code>https://api.mec.me</code>
         </div>
       `;
     }
@@ -2098,7 +2092,7 @@ function setJalur2Network(netMode) {
         </div>
         <div class="testnet-meta-item">
           <span>${escapeHtml(t("jalur2MetaRest"))}</span>
-          <code>https://beta-hub-1317.explorer-testnet.me</code>
+          <code>https://api.mec.me</code>
         </div>
       `;
     }
@@ -2157,8 +2151,8 @@ function extractHex64Hash(rawHash) {
   return /^[0-9A-F]{64}$/.test(clean) ? clean : "";
 }
 
-function isValidSimulatedTestnetHash(hashStr) {
-  return /^TESTNET_TX_[0-9A-F]{64}$/i.test(normalizeTxHashInput(hashStr));
+function isValidSimulatedTestnetHash() {
+  return false;
 }
 
 function isValidRealBlockchainTxHash(hashStr) {
@@ -2698,8 +2692,9 @@ async function syncActualSentMecFromInput(rawHash) {
 
 // Verifikasi transaksi mengikuti alur testnet secara konsisten untuk mainnet & testnet
 async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
+  isMainnetCtx = true;
   const clean = normalizeTxHashInput(rawHash);
-  const netScope = isMainnetCtx ? "mainnet" : "testnet";
+  const netScope = "mainnet";
 
   if (!clean) {
     return { ok: false, reason: isMainnetCtx ? t("missingHashMainnet") : t("missingHashTestnet") };
@@ -2764,14 +2759,10 @@ async function verifyMainnetTxHashOnChain(rawHash) {
 }
 
 async function seedExistingIncomingHashes() {
-  const [mainItems, testItems] = await Promise.all([
-    fetchRecentTransfersUnified(true, 20),
-    fetchRecentTransfersUnified(false, 20)
-  ]);
-
+  const mainItems = await fetchRecentTransfersUnified(true, 20);
   mainItems.forEach((it) => seenTxSetByNet.mainnet.add(it.txHash));
-  testItems.forEach((it) => seenTxSetByNet.testnet.add(it.txHash));
 
+  // Retired Testnet is marked seeded without making any network request.
   isBaselineSeededByNet.mainnet = true;
   isBaselineSeededByNet.testnet = true;
   isMainnetBaselineSeeded = true;
@@ -2781,12 +2772,12 @@ async function seedExistingIncomingHashes() {
 async function sendIncomingTxToGoogleSheets(txInfo) {
   if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) return false;
   const normHash = canonicalHashForStorage(txInfo.txHash);
-  const netScope = txInfo.network === "testnet" ? "testnet" : "mainnet";
+  const netScope = "mainnet";
   const dedupKey = `${netScope}:${normHash}`;
   if (!normHash || reportedIncomingTxSet.has(dedupKey)) return false;
 
   reportedIncomingTxSet.add(dedupKey);
-  const isMainnet = netScope === "mainnet";
+  const isMainnet = true;
 
   let resolvedAmount = String(txInfo.amountMec || "").trim();
   if (!resolvedAmount && extractHex64Hash(normHash)) {
@@ -2806,8 +2797,8 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     actualSentMec: resolvedAmount,
     sentMec: resolvedAmount,
     network: netScope,
-    chainId: LOCKED_CHAIN_ID,
-    flowMode: "testnet_flow",
+    chainId: LOCKED_MAINNET_CHAIN_ID,
+    flowMode: "mainnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
