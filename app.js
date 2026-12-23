@@ -4270,59 +4270,7 @@ async function processPayment() {
   let tokenAmountStr = "0";
   let swapMeta = null;
 
-  let verifiedMecAmount = 0;
-
-  if (isStablecoinMode) {
-    const netName = enforceActiveSwapNetwork();
-    const mecInputEl = document.getElementById("swapMecAmountInput");
-    const rawMecVal = mecInputEl ? Number(mecInputEl.value) : 0;
-    const destAddr = (document.getElementById("stablecoinDestAddress")?.value || "").trim();
-
-    if (!Number.isFinite(rawMecVal) || rawMecVal < 0.1) {
-      showElsAlert(
-        t("swapMissingMecTitle"),
-        t("swapMissingMecBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!destAddr) {
-      showElsAlert(
-        t("swapMissingAddrTitle"),
-        t("swapMissingAddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    if (!isValidSwapDestinationAddress(destAddr, netName)) {
-      showElsAlert(
-        t("swapInvalidBep20AddrTitle"),
-        t("swapInvalidBep20AddrBody"),
-        { type: "warning", okLabel: t("modalFixBtn") }
-      );
-      return;
-    }
-
-    const swapCalc = calculateStablecoinPayout(rawMecVal, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    verifiedMecAmount = Number(swapCalc.swapMecQty) || rawMecVal;
-    customerId = `${destAddr} [${netName}]`;
-    productIdForOrder = `faucet-swap-mec-${selectedStablecoinAsset.toLowerCase()}`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${swapCalc.swapMecQty} ${sym} Faucet → ${swapCalc.netStablecoin} ${selectedStablecoinAsset} Faucet (${netName})`;
-    displayPriceIdrText = `${swapCalc.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    tokenAmountStr = swapCalc.mecQty;
-    swapMeta = {
-      asset: selectedStablecoinAsset,
-      network: netName,
-      destAddress: destAddr,
-      swapMecQty: swapCalc.swapMecQty,
-      networkFeeMec: swapCalc.networkFeeMec,
-      feeRatePercent: "4%",
-      netStablecoin: swapCalc.netStablecoin,
-      faucetAddress: TESTNET_FAUCET_ADDRESS
-    };
-  } else {
+  {
     const hasSelectedProduct = Boolean(
       selectedProduct &&
       String(selectedProduct.id || "").trim() &&
@@ -4474,20 +4422,6 @@ async function processPayment() {
     cleanActualSentMec = await syncActualSentMecFromInput(txHash);
   }
   cleanActualSentMec = String(cleanActualSentMec || "").trim();
-
-  if (isStablecoinMode && swapMeta) {
-    const onChainMecNum = Number(cleanActualSentMec);
-    const effectiveMec = Number.isFinite(onChainMecNum) && onChainMecNum > 0
-      ? onChainMecNum
-      : verifiedMecAmount;
-    const recalcSwap = calculateStablecoinPayout(effectiveMec, mecUsd, FIXED_STABLECOIN_MARGIN_RATE);
-    swapMeta.swapMecQty = recalcSwap.swapMecQty;
-    swapMeta.networkFeeMec = recalcSwap.networkFeeMec;
-    swapMeta.netStablecoin = recalcSwap.netStablecoin;
-    tokenAmountStr = recalcSwap.mecQty;
-    displayPriceIdrText = `${recalcSwap.netStablecoin} ${selectedStablecoinAsset} (Faucet)`;
-    productNameForOrder = `${t("swapOrderPrefix")} ${recalcSwap.swapMecQty} ${sym} Faucet → ${recalcSwap.netStablecoin} ${selectedStablecoinAsset} Faucet (${swapMeta.network})`;
-  }
 
   const normalizedTxHash = verifyRes.txHash || canonicalHashForStorage(txHash);
   const explorerTxUrl = isMainnetTx
