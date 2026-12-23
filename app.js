@@ -3676,7 +3676,8 @@ if (hasStablecoinSwapPage) initializeStablecoinSwapDefaults();
 applyLanguageUi();
 if (hasStablecoinSwapPage) finalizeStablecoinSwapInitialization();
 setPaymentMethod("mepass");
-const hasCatalogCheckout = applyUrlCatalogParams();
+// Catalog deep links belong to the PPOB homepage, never the standalone swap page.
+const hasCatalogCheckout = !hasStablecoinSwapPage && applyUrlCatalogParams();
 if (hasCatalogCheckout) {
   document.body.dataset.appView = "services";
   document.body.classList.add("catalog-checkout-active");
