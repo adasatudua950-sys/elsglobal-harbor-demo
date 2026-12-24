@@ -72,24 +72,10 @@ async function processManualExchangeOrder() {
   }
 
   if (!isBuy) {
-    // Re-check on submit so the order is never accepted based only on a stale UI preview.
-    verifiedMecTx = await verifyTransactionHashUnified(txHash, true);
-    if (!verifiedMecTx || !verifiedMecTx.ok || !verifiedMecTx.amountMec) {
-      showElsAlert(
-        currentLang === "en" ? "MEC transaction not verified" : "Transaksi MEC belum terverifikasi",
-        currentLang === "en"
-          ? "The Mainnet hash must resolve to a successful MEC transfer to the ElsGlobal receiving address. No order has been submitted."
-          : "Hash Mainnet harus terbaca sebagai transfer MEC berhasil ke alamat penerimaan ElsGlobal. Pesanan belum dikirim.",
-        { type: "warning", okLabel: t("modalOkLabel") }
-      );
-      return;
-    }
-    senderAddress = String(verifiedMecTx.sender || "").trim();
-    setUnifiedTxState({
-      sender: senderAddress,
-      recipient: verifiedMecTx.recipient || "",
-      actualMecAmount: verifiedMecTx.amountMec
-    });
+    // SELL MEC orders are submitted for admin review. The hash is recorded as
+    // customer-provided evidence; do not block submission on an online chain lookup.
+    // Actual on-chain amount remains blank until admin verification is completed.
+    verifiedMecTx = null;
   }
 
   const duplicate = getOrderHistoryList().some(item =>
