@@ -25,23 +25,43 @@
   }
 
   function updateTimeGreeting() {
+    const headerEl = document.querySelector(".top-status-header");
+    const titleEl = document.getElementById("timeGreetingTitle");
+    const subEl = document.getElementById("timeGreetingSub");
+    if (!titleEl || !subEl) return;
+
     const hour = new Date().getHours();
-    let idTitle = "Selamat Malam", enTitle = "Good Evening";
-    let idSub = "Semoga aktivitas Anda berjalan lancar.", enSub = "Wishing you a smooth and pleasant day.";
-    if (hour >= 4 && hour < 11) {
-      idTitle = "Selamat Pagi"; enTitle = "Good Morning";
-      idSub = "Semoga pagi Anda menyenangkan."; enSub = "Wishing you a pleasant morning.";
-    } else if (hour >= 11 && hour < 15) {
-      idTitle = "Selamat Siang"; enTitle = "Good Afternoon";
-      idSub = "Selamat melanjutkan aktivitas Anda."; enSub = "Have a productive afternoon.";
+    let idTitle = "Selamat Pagi";
+    let enTitle = "Good Morning";
+    let idSub = "Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.";
+    let enSub = "Start your morning light—MEC utility is ready to support your everyday digital needs.";
+    let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
+    let isMalam = false;
+
+    if (hour >= 11 && hour < 15) {
+      idTitle = "Selamat Siang";
+      enTitle = "Good Afternoon";
+      idSub = "Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.";
+      enSub = "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
     } else if (hour >= 15 && hour < 18) {
-      idTitle = "Selamat Sore"; enTitle = "Good Afternoon";
-      idSub = "Semoga sore Anda menyenangkan."; enSub = "Wishing you a pleasant afternoon.";
+      idTitle = "Selamat Sore";
+      enTitle = "Good Evening";
+      idSub = "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.";
+      enSub = "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
+    } else if (hour >= 18 || hour < 4) {
+      idTitle = "Selamat Malam";
+      enTitle = "Good Night";
+      idSub = "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.";
+      enSub = "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.";
+      iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;"></i>';
+      isMalam = true;
     }
-    const title = document.getElementById("timeGreetingTitle");
-    const sub = document.getElementById("timeGreetingSub");
-    if (title) title.textContent = currentLang === "en" ? enTitle : idTitle;
-    if (sub) sub.textContent = currentLang === "en" ? enSub : idSub;
+
+    if (headerEl) headerEl.classList.toggle("is-malam", isMalam);
+    titleEl.innerHTML = iconHtml + "<span>" + (currentLang === "en" ? enTitle : idTitle) + "</span>";
+    subEl.textContent = currentLang === "en" ? enSub : idSub;
   }
 
   const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
