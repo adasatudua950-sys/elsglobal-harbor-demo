@@ -150,7 +150,7 @@ const I18N = {
     lblSumSwapNetwork: "Jaringan Dipilih:",
     lblSumPriceIdr: "Harga Produk (IDR):",
     lblSumMecPrice: "Harga Pasar MEC",
-    lblSumUsdIdr: "Kurs USD–IDR Live API:",
+    lblSumUsdIdr: "Kurs USD–IDR Live API ElsGlobal:",
     lblSumUsdIdrMobile: "Kurs USD–IDR Live API:",
     lblSumMecIdr: "Harga 1 MEC (IDR):",
     lblSumToken: "Jumlah Penukaran MEC:",
@@ -419,7 +419,7 @@ const I18N = {
     lblSumSwapNetwork: "Selected Network:",
     lblSumPriceIdr: "Product Price (IDR):",
     lblSumMecPrice: "MEC Market Price",
-    lblSumUsdIdr: "USD–IDR Live API:"
+    lblSumUsdIdr: "USD–IDR Live API by ElsGlobal:",
     lblSumUsdIdrMobile: "USD–IDR Live API:",
     lblSumMecIdr: "MEC Price (IDR):",
     lblSumToken: "MEC Redemption Amount:",
@@ -2502,7 +2502,7 @@ function updateSummary() {
     if (el) el.value = val;
   };
 
-  const rateSourceDisplay = currentLang === "en" ? "Central Rate" : "Kurs Pusat";
+  const rateSourceDisplay = currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
   safeSetText("rateSourceBadge", currentLang === "en" ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal");
   safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
