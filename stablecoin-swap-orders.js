@@ -90,6 +90,7 @@ async function processManualExchangeOrder() {
       return;
     }
 
+    senderAddress = String(verifiedMecTx.sender || senderAddress || "").trim();
     const actualAmount = Number(verifiedMecTx.amountMec);
     const requiredAmount = Number(payAmount);
     if (!Number.isFinite(actualAmount) || actualAmount <= 0) {
