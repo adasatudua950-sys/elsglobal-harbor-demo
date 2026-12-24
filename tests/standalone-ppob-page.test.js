@@ -39,7 +39,12 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  assert.match(ppobPage, /<div class="grid">\s*<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<\/div>\s*<\/div>\s*<section id="accountInfoCard" class="card ppob-network-panel">[\s\S]*?<\/section>\s*<\/div>\s*<p class="ppob-security-note">/);
+  assert.match(ppobPage, /<div class="grid">\s*<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<section id="accountInfoCard" class="card ppob-network-panel">[\s\S]*?<p class="ppob-security-note">[\s\S]*?<\/section>\s*<\/div>/);
+  assert.match(ppobStyles, /#kasirCard \{[\s\S]*?grid-column: 1/);
+  assert.match(ppobStyles, /#accountInfoCard \{[\s\S]*?grid-column: 2/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price[\s\S]*?grid-row: 3/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.bottom-social-bar[\s\S]*?grid-row: 4/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.bottom-social-bar \{[\s\S]*?display: flex !important/);
   assert.doesNotMatch(ppobPage, /ppob-main-layout/);
   assert.match(ppobPage, /<p class="ppob-security-note">[\s\S]*?<section class="mobile-market-price"[\s\S]*?<\/section>\s*<nav class="bottom-social-bar"/);
   assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price,[\s\S]*?grid-column: 1 \/ -1/);
