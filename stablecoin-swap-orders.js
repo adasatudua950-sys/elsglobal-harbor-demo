@@ -51,7 +51,7 @@ async function processManualExchangeOrder() {
           ? (currentLang === "en" ? "Invalid Binance UID" : "Binance UID tidak valid")
           : t("swapInvalidBep20AddrTitle"),
       isBinanceUidDestination
-        ? (currentLang === "en" ? "Enter a valid Binance UID (6–12 digits)." : "Masukkan UID Binance yang valid (6–12 angka).")
+        ? (currentLang === "en" ? "Enter a valid Binance transaction ID." : "Masukkan ID Transaksi Binance yang valid.")
         : isBuy
           ? (currentLang === "en" ? "Enter a valid BEP-20 address beginning with 0x." : "Masukkan alamat BEP20 yang valid dan diawali 0x.")
           : t("swapInvalidBep20AddrBody"),
