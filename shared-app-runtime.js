@@ -1721,9 +1721,7 @@ async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx, flowMode 
 
   for (const endpointBase of endpoints) {
     if (!endpointBase) continue;
-    const modes = flowMode === "manual_exchange"
-      ? ["recent_incoming", "incoming_by_hash"]
-      : ["recent_incoming"];
+    const modes = ["recent_incoming"];
     for (const mode of modes) {
       const url = `${endpointBase}?mode=${encodeURIComponent(mode)}&network=${encodeURIComponent(netScope)}&txHash=${encodeURIComponent(clean)}&_t=${Date.now()}`;
       const controller = new AbortController();
