@@ -3400,13 +3400,19 @@ async function processPayment() {
     return;
   }
 
-  const alreadyUsed = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
-  if (alreadyUsed) {
+  const hashCheckResult = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
+  if (hashCheckResult !== false) {
     showElsAlert(
-      currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
-      currentLang === "en"
-        ? "This Tx Hash has already been recorded on a previous order. Please send a new MEC transfer and use a Tx Hash that has never been used before."
-        : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
+      hashCheckResult === true
+        ? (currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai")
+        : (currentLang === "en" ? "Transaction Check Temporarily Unavailable" : "Pemeriksaan Transaksi Tertunda"),
+      hashCheckResult === true
+        ? (currentLang === "en"
+          ? "This Tx Hash has already been recorded on a previous order. Please send a new MEC transfer and use a Tx Hash that has never been used before."
+          : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.")
+        : (currentLang === "en"
+          ? "We could not check the transaction history. Please try again in a few moments. Your order has not been submitted."
+          : "Riwayat Tx Hash belum dapat diperiksa. Silakan coba kembali beberapa saat lagi. Pesanan Anda belum dikirim."),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
