@@ -1517,7 +1517,7 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
       recipient = toAddr;
       const coins = Array.isArray(msg?.amount) ? msg.amount
         : (msg?.amount && typeof msg.amount === "object" ? [msg.amount] : []);
-      const mecCoin = coins.find(c => /^(?:u?mec|amec)$/i.test(String(c?.denom || "")));
+      const mecCoin = coins.find(c => /^(?:u?mec)$/i.test(String(c?.denom || "")));
       if (mecCoin && mecCoin.amount !== undefined) {
         amountMec = parseNormalizedMecUnit(`${mecCoin.amount}${mecCoin.denom || ""}`);
       } else if (typeof msg?.amount === "string") {
