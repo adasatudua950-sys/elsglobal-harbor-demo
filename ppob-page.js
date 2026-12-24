@@ -134,7 +134,7 @@
   function formatRateSyncStatus() {
     const en = currentLang === "en";
     const sourceText = usdIdrSource === "BI_CURRENT"
-      ? (en ? "Bank Indonesia Central Rate" : "JISDOR Bank Indonesia")
+      ? (en ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
       : usdIdrSource === "BI_STALE"
         ? (en ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
         : (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
