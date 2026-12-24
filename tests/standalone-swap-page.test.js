@@ -309,7 +309,7 @@ test("standalone swap back button navigates directly to the homepage", () => {
 
 
 test("standalone swap payment labels have complete English translations", () => {
-  assert.match(swapPage, /data-id="Metode penerimaan USDT" data-en="USDT Receiving Method"/);
+  assert.match(swapPage, /data-id="Metode penerimaan USDT" data-en="USDT Payout Method"/);
   const swapUi = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
   assert.match(swapUi, /currentLang === "en" \? "MEC payment address \(ME Network\)" : "Alamat pembayaran MEC \(ME Network\)"/);
   assert.match(swapPage, /stablecoin-swap-ui\.js\?v=2/);
