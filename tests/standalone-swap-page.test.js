@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const homepage = fs.readFileSync("index.html", "utf8");
 const swapPage = fs.readFileSync("swap.html", "utf8");
 const navigation = fs.readFileSync("navigation.js", "utf8");
-const app = fs.readFileSync("shared-app-runtime.js", "utf8");
+const app = fs.readFileSync("stablecoin-swap-standalone-core.js", "utf8");
 const styles = fs.readFileSync("styles.css", "utf8");
 
 const swapOnlyScripts = [
@@ -61,9 +61,10 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
   assert.match(navigation, /endsWith\(["']\/swap\.html["']\)/);
 });
 
-test("both pages request the refreshed shared application and navigation assets", () => {
+test("homepage keeps shared application runtime while swap loads its isolated runtime", () => {
   assert.match(homepage, /shared-app-runtime\.js\?v=20261224-standalone1/);
-  assert.match(swapPage, /shared-app-runtime\.js\?v=20261224-standalone1/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /shared-app-runtime\.js\?v=/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
   }
@@ -152,7 +153,7 @@ test("standalone swap scripts load domain and UI dependencies before runtime and
     "stablecoin-swap-domain.js",
     "stablecoin-swap-ui.js",
     "stablecoin-swap-runtime.js",
-    "shared-app-runtime.js"
+    "stablecoin-swap-standalone-core.js"
   ].map((name) => swapPage.indexOf(name + "?v="));
   assert.ok(ordered.every((position) => position >= 0));
   assert.deepEqual(ordered, [...ordered].sort((a, b) => a - b));
@@ -365,7 +366,8 @@ test("manual MEC swap orders stay in the admin-review flow without Mainnet hash 
 
 test("standalone swap does not load app.js or use the homepage view router", () => {
   assert.doesNotMatch(swapPage, /src=["']\.\/app\.js\?v=/);
-  assert.match(swapPage, /shared-app-runtime\.js\?v=/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=/);
+  assert.doesNotMatch(swapPage, /shared-app-runtime\.js\?v=/);
   assert.match(swapPage, /activateStablecoinMode\(\)/);
   assert.doesNotMatch(swapPage, /selectAppView\(/);
 });
