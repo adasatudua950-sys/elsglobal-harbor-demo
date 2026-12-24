@@ -44,7 +44,7 @@ test("PPOB displays the same network parameters and live MEC/USD-IDR rate sectio
   assert.match(ppobStyles, /grid-template-columns: minmax\(0, 1\.25fr\) minmax\(320px, 0\.75fr\)/);
   assert.match(ppobStyles, /#accountInfoCard \{[\s\S]*?grid-column: 2/);
   assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
-  assert.doesNotMatch(ppobPage, /class="card" id="accountInfoCard"/);
+  assert.match(ppobPage, /<section id="accountInfoCard" class="card ppob-network-panel">/);
   for (const id of ["netParamsHeading", "netParamsDesc", "mecDailyIdrValue", "mecDailyDateLabel", "usdIdrOverride", "rateLastSyncText", "mainnetGroupTitle", "mainnetChainId", "mainnetExplorerUrl", "linkMainnetPortal", "linkMainnetBridge", "mainnetCommunityLink", "symbol"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing network/rate field: " + id);
     assert.ok(swapPage.includes('id="' + id + '"'), "Swap reference is missing field: " + id);
