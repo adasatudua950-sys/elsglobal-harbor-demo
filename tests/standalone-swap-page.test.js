@@ -319,6 +319,9 @@ test("Indonesian swap payout route labels do not recurse during UI initializatio
   const swapUi = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
   assert.ok(swapUi.includes('return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";'));
   assert.ok(!swapUi.includes("return getSellPayoutRouteLabel(value);"));
-  assert.ok(swapPage.includes('id="payBtn" class="btn-primary" type="button" onclick="processPayment()"'));
+  assert.ok(swapPage.includes('id="payBtn" class="btn-primary" type="button"'));
+  assert.ok(!swapPage.includes('id="payBtn" class="btn-primary" type="button" onclick="processPayment()"'));
+  assert.match(app, /swapSubmitButton\.addEventListener\("click"/);
+  assert.match(app, /if \(swapSubmitButton\.disabled\) return;/);
   assert.ok(app.includes("await processStablecoinSwapPayment();"));
 });
