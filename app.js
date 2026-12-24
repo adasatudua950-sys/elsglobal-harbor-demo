@@ -2786,9 +2786,7 @@ async function fetchOrderStatusFromSheets(orderId) {
       mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
       tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
-      payAmount: first(row.payAmount, row.pay_amount, row.jumlahMecDibayar, row.jumlah_mec_dibayar, row.expectedMecPayment, row.expected_mec_payment),
-      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirimAktual, row.mec_dikirim_aktual, row.mecDikirim, row.mec_dikirim),
-      actualSentMecStatus: first(row.actualSentMecStatus, row.actual_sent_mec_status, row.statusPemeriksaanMec, row.status_pemeriksaan_mec),
+      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
       symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
       methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
       merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
@@ -3021,15 +3019,9 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
-  const isManualMecSell = data.flowMode === "manual_exchange" && String(data.payAsset || "").toUpperCase() === "MEC";
-  const hasActualMecFromChain = Number.isFinite(Number(data.actualSentMec)) && Number(data.actualSentMec) > 0;
-  const mecPaymentRowsHtml = isManualMecSell
-    ? (hasActualMecFromChain
-      ? `<div><strong>${currentLang === "en" ? "Actual MEC received (on-chain):" : "MEC benar-benar diterima (on-chain):"}</strong> <span style="color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
-      : `<div><strong>${currentLang === "en" ? "Actual MEC received:" : "MEC benar-benar diterima:"}</strong> <span style="color:#fbbf24;font-weight:700;">${currentLang === "en" ? "Waiting for automatic Tx Hash verification" : "Menunggu verifikasi otomatis dari Tx Hash"}</span></div>`)
-    : (hasActualMecFromChain
-      ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
-      : "");
+  const actualSentRowHtml = data.actualSentMec
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
+    : "";
 
   const explorerHref = extractHex64Hash(data.txHash)
     ? getMainnetExplorerTxUrl(data.txHash)
@@ -3053,7 +3045,7 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     <div><strong>${escapeHtml(t("receiptProduct"))}</strong> ${escapeHtml(translateHistoryProductName(data.productName))}</div>
     <div><strong>${escapeHtml(t("receiptProductLabel"))}</strong> ${isMecPurchase ? escapeHtml(new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(data.displayPriceIdr || 0))) : escapeHtml(data.displayPriceIdr)}</div>
     <div><strong>${escapeHtml(t("receiptAmount"))}</strong> ${escapeHtml(data.tokenAmount)} ${escapeHtml(data.symbol)}</div>
-    ${mecPaymentRowsHtml}
+    ${actualSentRowHtml}
     <div><strong>${escapeHtml(t("receiptMerchant"))}</strong> ${escapeHtml(data.merchantAddress)}</div>
     <div><strong>${escapeHtml(t("receiptRefTx"))}</strong> ${escapeHtml(data.txHash || "-")}</div>
     ${tokenBlockHtml}

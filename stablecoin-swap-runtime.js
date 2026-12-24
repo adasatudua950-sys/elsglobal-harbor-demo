@@ -429,7 +429,7 @@ function loadStablecoinSwapOrders() {
 
   stablecoinSwapOrdersLoadPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = new URL("./stablecoin-swap-orders.js?v=5", document.baseURI).href;
+    script.src = new URL("./stablecoin-swap-orders.js?v=6", document.baseURI).href;
     script.async = true;
     script.onload = () => {
       if (typeof processManualExchangeOrder === "function") {
