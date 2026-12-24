@@ -19,6 +19,7 @@
     currentLang = lang === "en" ? "en" : "id";
     try { localStorage.setItem(LANG_KEY, currentLang); } catch (error) {}
     applyLanguageUi();
+    applyNetworkParamsLanguage();
     updateTimeGreeting();
     updateMecPrice();
   }
@@ -227,7 +228,21 @@
   document.getElementById("btnLangId")?.addEventListener("click", () => setLanguage("id"));
   document.getElementById("btnLangEn")?.addEventListener("click", () => setLanguage("en"));
   applyLanguageUi();
+  applyNetworkParamsLanguage();
   updateTimeGreeting();
+  const merchantAddress = document.getElementById("merchantAddress");
+  const mecBaseUsd = document.getElementById("mecBaseUsd");
+  const mecDailyStep = document.getElementById("mecDailyStep");
+  const mainnetChainId = document.getElementById("mainnetChainId");
+  const symbol = document.getElementById("symbol");
+  const bufferPercent = document.getElementById("bufferPercent");
+  if (merchantAddress) merchantAddress.value = "me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc";
+  if (mecBaseUsd) mecBaseUsd.value = "USD " + FIXED_MEC_BASE_USD.toFixed(2);
+  if (mecDailyStep) mecDailyStep.value = "USD " + FIXED_MEC_DAILY_STEP.toFixed(2);
+  if (mainnetChainId) mainnetChainId.value = "me-chain";
+  if (symbol) symbol.value = "MEC";
+  if (bufferPercent) bufferPercent.value = "8%";
+  loadCachedUsdIdr();
   updateMecPrice();
   refreshUsdIdrRate();
   window.setInterval(updateTimeGreeting, 60000);
@@ -240,4 +255,8 @@
     }
   }, 60000);
   window.setInterval(refreshUsdIdrRate, 300000);
+  window.addEventListener("online", refreshUsdIdrRate);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshUsdIdrRate();
+  });
 })();
