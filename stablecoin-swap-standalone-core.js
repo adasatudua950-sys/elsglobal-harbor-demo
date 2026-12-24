@@ -42,7 +42,7 @@ const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-const FALLBACK_USD_IDR = 18292;
+const FALLBACK_USD_IDR = 18440;
 const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
@@ -2597,7 +2597,7 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
     statusText = isEnglish ? "Currently applicable rate" : "Kurs berlaku saat ini";
     sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
   } else {
-    statusText = isEnglish ? "Temporary common fallback" : "Kurs cadangan sementara";
+    statusText = isEnglish ? "Reference rate" : "Kurs acuan";
     sourceText = isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
   }
 
@@ -2651,7 +2651,7 @@ async function fetchWithTimeout(url, timeoutMs = 4500) {
   }
 }
 
-const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+const USD_IDR_SHARED_API_URL = "./data/usd-idr.json";
 
 async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (isFetchingUsdIdr) return;
@@ -2667,7 +2667,9 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
         !Number.isFinite(updatedAt) || updatedAt <= 0) {
       throw new Error("shared_usd_idr_rate_invalid");
     }
-    const source = response.stale ? "BI_STALE" : "BI_CURRENT";
+    const source = String(response.source || "").toLowerCase().includes("elsglobal")
+      ? "ELSGLOBAL_REFERENCE"
+      : (response.stale ? "BI_STALE" : "BI_CURRENT");
     setUsdIdrState(rate, source, updatedAt, true);
   } catch (error) {
     // A fixed fallback is identical on every device; never fall back to a device-specific quote.
