@@ -33,3 +33,33 @@
   .ppob-page-container #kasirCard,
   .ppob-page-container #accountInfoCard { grid-column: 1; }
 }
+
+
+/* Full-width sections below the two-column service/network workspace. */
+.ppob-page-container > .mobile-market-price,
+.ppob-page-container > .bottom-social-bar,
+.ppob-page-container > .ppob-security-note {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ppob-page-container > .mobile-market-price {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.ppob-page-container > .bottom-social-bar {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .ppob-page-container > .mobile-market-price,
+  .ppob-page-container > .bottom-social-bar,
+  .ppob-page-container > .ppob-security-note {
+    grid-column: 1;
+  }
+}
