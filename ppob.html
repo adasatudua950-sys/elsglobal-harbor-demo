@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111e">
+  <title>PPOB & Layanan Rupiah — ElsGlobal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="./styles.css?v=1.65">
+  <link rel="stylesheet" href="./navigation.css?v=1">
+  <link rel="stylesheet" href="./ppob-page.css?v=1">
+</head>
+<body data-app-view="services">
+  <header class="top-status-header" aria-label="Salam waktu lokal">
+    <div class="top-status-inner">
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Selamat datang di layanan ElsGlobal.</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+        <button type="button" id="btnLangId" class="lang-btn active">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container ppob-page-container">
+    <div class="topbar" id="homeTop">
+      <div class="brand">
+        <div class="logo-card"><img src="./icon-192.png" alt="Logo ELS"></div>
+        <div class="brand-text">
+          <h1>ElsGlobal × Meta Earth</h1>
+          <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
+          <span class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="ppob-intro">
+      <div class="ppob-eyebrow"><i class="fa-solid fa-bolt" aria-hidden="true"></i> <span data-id="PUSAT LAYANAN PPOB" data-en="PPOB SERVICE CENTER">PUSAT LAYANAN PPOB</span></div>
+      <h2 data-id="Pilih layanan yang Anda butuhkan" data-en="Choose the service you need">Pilih layanan yang Anda butuhkan</h2>
+      <p data-id="Akses layanan digital dan transaksi Rupiah dalam satu halaman. Pilih kategori untuk melanjutkan ke halaman layanan." data-en="Access digital services and Rupiah transactions in one place. Choose a category to continue to its service page.">Akses layanan digital dan transaksi Rupiah dalam satu halaman. Pilih kategori untuk melanjutkan ke halaman layanan.</p>
+    </section>
+
+    <section class="ppob-service-grid" aria-label="Daftar layanan PPOB">
+      <a class="ppob-service-card" href="./pulsa.html">
+        <span class="ppob-service-icon"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></span>
+        <span class="ppob-service-copy"><strong data-id="Pulsa Reguler" data-en="Mobile Credit">Pulsa Reguler</strong><small data-id="Isi pulsa semua operator" data-en="Top up all mobile operators">Isi pulsa semua operator</small></span>
+        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
+      </a>
+      <a class="ppob-service-card" href="./paket-data.html">
+        <span class="ppob-service-icon"><i class="fa-solid fa-wifi" aria-hidden="true"></i></span>
+        <span class="ppob-service-copy"><strong data-id="Paket Data" data-en="Data Packages">Paket Data</strong><small data-id="Paket internet berbagai operator" data-en="Internet packages for major operators">Paket internet berbagai operator</small></span>
+        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
+      </a>
+      <a class="ppob-service-card" href="./token-listrik.html">
+        <span class="ppob-service-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
+        <span class="ppob-service-copy"><strong data-id="Token Listrik PLN" data-en="PLN Electricity Token">Token Listrik PLN</strong><small data-id="Pembelian token listrik prabayar" data-en="Prepaid electricity token purchase">Pembelian token listrik prabayar</small></span>
+        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
+      </a>
+      <a class="ppob-service-card" href="./dompet-digital.html">
+        <span class="ppob-service-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+        <span class="ppob-service-copy"><strong data-id="Jual MEC (Rupiah)" data-en="Sell MEC for IDR">Jual MEC (Rupiah)</strong><small data-id="Jual MEC dan terima Rupiah melalui e-wallet" data-en="Sell MEC and receive Rupiah through an e-wallet">Jual MEC dan terima Rupiah melalui e-wallet</small></span>
+        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
+      </a>
+      <a class="ppob-service-card ppob-service-card-highlight" href="./beli-mec-rupiah.html">
+        <span class="ppob-service-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span>
+        <span class="ppob-service-copy"><strong data-id="Beli MEC (Rupiah)" data-en="Buy MEC (IDR)">Beli MEC (Rupiah)</strong><small data-id="Pembelian MEC menggunakan Rupiah" data-en="Buy MEC using Indonesian Rupiah">Pembelian MEC menggunakan Rupiah</small></span>
+        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <p class="ppob-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-id="Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP." data-en="Check the destination number and transaction details before confirming. Never share your seed phrase, private key, or OTP.">Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP.</span></p>
+    <div id="sharedNavigationMount"></div>
+  </main>
+  <script src="./ppob-page.js?v=1"></script>
+  <script src="./navigation.js?v=2"></script>
+</body>
+</html>
