@@ -101,7 +101,13 @@ async function processManualExchangeOrder() {
       timestamp: new Date().toISOString(),
       customerId: destAddress,
       productId: `manual-exchange-${directionLabel.toLowerCase()}`,
+      // Keep the swap-specific details, while also sending the canonical
+      // order fields consumed by the production PPOB Google Sheets endpoint.
+      // nominalMec is the MEC quantity relevant to this direction:
+      // BUY = MEC delivered; SELL = MEC the customer must pay (including 4%).
       productName,
+      produk: productName,
+      nominalMec: isBuy ? rawBuyMec.toFixed(4) : payAmountText,
       displayPriceIdr: `${receiveAmountText} ${receiveAsset}`,
       mecUsdPrice: mecUsd,
       payAsset,
