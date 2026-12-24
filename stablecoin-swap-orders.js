@@ -24,9 +24,10 @@ async function processManualExchangeOrder() {
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
   const explorerUrl = "";
-  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+  let senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
     : "";
+  let verifiedMecTx = null;
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
       currentLang === "en" ? "Invalid exchange amount" : "Nominal exchange tidak valid",
@@ -70,6 +71,27 @@ async function processManualExchangeOrder() {
     return;
   }
 
+  if (!isBuy) {
+    // Re-check on submit so the order is never accepted based only on a stale UI preview.
+    verifiedMecTx = await verifyTransactionHashUnified(txHash, true);
+    if (!verifiedMecTx || !verifiedMecTx.ok || !verifiedMecTx.amountMec) {
+      showElsAlert(
+        currentLang === "en" ? "MEC transaction not verified" : "Transaksi MEC belum terverifikasi",
+        currentLang === "en"
+          ? "The Mainnet hash must resolve to a successful MEC transfer to the ElsGlobal receiving address. No order has been submitted."
+          : "Hash Mainnet harus terbaca sebagai transfer MEC berhasil ke alamat penerimaan ElsGlobal. Pesanan belum dikirim.",
+        { type: "warning", okLabel: t("modalOkLabel") }
+      );
+      return;
+    }
+    senderAddress = String(verifiedMecTx.sender || "").trim();
+    setUnifiedTxState({
+      sender: senderAddress,
+      recipient: verifiedMecTx.recipient || "",
+      actualMecAmount: verifiedMecTx.amountMec
+    });
+  }
+
   const duplicate = getOrderHistoryList().some(item =>
     item && canonicalHashForStorage(item.txHash) === txHash
   );
@@ -92,7 +114,7 @@ async function processManualExchangeOrder() {
     // For SELL MEC, independently read the actual incoming amount from Mainnet.
     // Never substitute the requested payment amount when chain data is unavailable.
     const actualSentMec = !isBuy
-      ? await resolveActualSentMecForHash(txHash, true)
+      ? String(verifiedMecTx?.amountMec || "")
       : "";
     const payAmountText = payAmount.toFixed(4);
     const receiveAmountText = receiveAmount.toFixed(4);
