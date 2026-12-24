@@ -191,7 +191,7 @@ async function processManualExchangeOrder() {
       .then((sheetResult) => {
         const synced = Boolean(sheetResult && sheetResult.sent);
         const syncText = synced
-          ? (currentLang === "en" ? "Order submitted for review" : "Pesanan dikirim untuk pemeriksaan")
+          ? (currentLang === "en" ? "Sync request sent" : "Permintaan sinkronisasi dikirim")
           : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia");
         const updatedRecord = updateOrderInHistory(orderId, {
           sentToSheets: synced,
