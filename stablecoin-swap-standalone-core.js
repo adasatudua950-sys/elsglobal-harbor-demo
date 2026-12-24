@@ -2587,7 +2587,12 @@ function updateMerchantQrImage(address) {
 // Exchange rate multi-API fetcher with daily cache and fallback
 function formatSyncStatusText(rate, source, updatedAtMs) {
   const isEnglish = currentLang === "en";
-  const sourceText = isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
+  const isJisdor = source === "BI_CURRENT" || source === "BI_STALE";
+  const sourceText = isJisdor
+    ? (source === "BI_STALE"
+      ? (isEnglish ? "Latest available Bank Indonesia JISDOR" : "JISDOR Bank Indonesia terakhir tersedia")
+      : (isEnglish ? "Bank Indonesia JISDOR" : "JISDOR Bank Indonesia"))
+    : (isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
   return `${formatIdr(rate)} • ${sourceText}`;
 }
 
