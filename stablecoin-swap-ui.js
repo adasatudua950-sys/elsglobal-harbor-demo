@@ -112,7 +112,7 @@ function getBuyPaymentRouteLabel(value) {
 
 function getSellPayoutRouteLabel(value) {
   if (currentLang === "en") return value === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 Wallet (On-chain)";
-  return getSellPayoutRouteLabel(value);
+  return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";
 }
 
 // Custom ElsGlobal payment-route dropdowns (Beli/Jual MEC).
@@ -311,7 +311,7 @@ function updateManualExchangeUi() {
     ? (isBuy ? (selectedBuyPaymentRoute === "BINANCE_UID" ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS) : LOCKED_MERCHANT_ADDRESS)
     : getMerchantAddress();
   if (paymentTitle) paymentTitle.textContent = isStablecoinMode
-    ? (isBuy ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "ElsGlobal Binance UID (USDT)" : `${selectedStablecoinAsset} BEP-20 payment address (ElsGlobal)`) : "Alamat pembayaran MEC (ME Network)")
+    ? (isBuy ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "ElsGlobal Binance UID (USDT)" : `${selectedStablecoinAsset} BEP-20 payment address (ElsGlobal)`) : (currentLang === "en" ? "MEC payment address (ME Network)" : "Alamat pembayaran MEC (ME Network)"))
     : t("qrTitle");
   const paymentQrBox = document.querySelector("#merchantQrImg")?.closest(".qr-box");
   if (paymentQrBox) paymentQrBox.classList.toggle("hidden-ui", isBuy && selectedBuyPaymentRoute === "BINANCE_UID");

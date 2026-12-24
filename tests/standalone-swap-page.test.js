@@ -306,3 +306,19 @@ test("standalone swap back button navigates directly to the homepage", () => {
   assert.match(swapPage, /id=["']workspaceBackButton["'][^>]*onclick=["']window\.location\.href=['"]\.\/index\.html['"]/);
   assert.doesNotMatch(swapPage, /id=["']workspaceBackButton["'][^>]*selectAppView\(['"]explore['"]\)/);
 });
+
+
+test("standalone swap payment labels have complete English translations", () => {
+  assert.match(swapPage, /data-id="Metode penerimaan USDT" data-en="USDT Payout Method"/);
+  const swapUi = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
+  assert.match(swapUi, /currentLang === "en" \? "MEC payment address \(ME Network\)" : "Alamat pembayaran MEC \(ME Network\)"/);
+  assert.match(swapPage, /stablecoin-swap-ui\.js\?v=2/);
+});
+
+test("Indonesian swap payout route labels do not recurse during UI initialization", () => {
+  const swapUi = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
+  assert.ok(swapUi.includes('return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";'));
+  assert.ok(!swapUi.includes("return getSellPayoutRouteLabel(value);"));
+  assert.ok(swapPage.includes('id="payBtn" class="btn-primary" type="button" onclick="processPayment()"'));
+  assert.ok(app.includes("await processStablecoinSwapPayment();"));
+});
