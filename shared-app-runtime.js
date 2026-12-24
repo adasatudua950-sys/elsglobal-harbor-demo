@@ -3644,7 +3644,6 @@ function applyLanguageUi() {
 
   setTxt("splashSubtitle", t("splashSub"));
   setTxt("brandSubtitle", t("brandSubtitle"));
-  setTxt("communityDisclaimer", t("communityDisclaimer"));
   setTxt("mobileMecPriceHeading", currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI");
   setTxt("mobileMecPriceNote", currentLang === "en"
     ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
