@@ -195,7 +195,7 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
 
 test("standalone swap loads its order handler statically without a runtime loader", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
-  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=1[\s\S]*?stablecoin-swap-orders\.js\?v=8/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=5[\s\S]*?stablecoin-swap-orders\.js\?v=8/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
   assert.match(runtime, /typeof processManualExchangeOrder !== "function"/);
   assert.doesNotMatch(runtime, /function loadStablecoinSwapOrders\(/);
@@ -248,7 +248,7 @@ test("standalone swap page starts in swap mode without starting the PPOB incomin
 
 
 test("shared local-time greeting runs on both pages without loading PPOB runtime on swap", () => {
-  assert.match(homepage, /ppob-runtime\.js\?v=5/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
   assert.match(app, /function updateTimeGreeting\(/);
   assert.match(app, /updateTimeGreeting\(\)/);
@@ -259,7 +259,7 @@ test("PPOB e-wallet classification is isolated from the standalone swap page", (
   assert.doesNotMatch(app, /function isEwalletProduct\(/);
   assert.match(app, /function getDynamicCategoryLabels\([\s\S]*?if \(isStablecoinMode\) return getStablecoinDynamicCategoryLabels\(\);[\s\S]*?isEwalletProduct\(/);
   assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function isEwalletProduct\(/);
-  assert.match(homepage, /ppob-runtime\.js\?v=5/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
 });
 
@@ -268,13 +268,13 @@ test("PPOB catalog URL cleanup helper is isolated from the standalone swap page"
   assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
   assert.match(app, /function applyUrlCatalogParams\([\s\S]*?cleanUrlQueryParams\(\);/);
   assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function cleanUrlQueryParams\(/);
-  assert.match(homepage, /ppob-runtime\.js\?v=5/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
 });
 
 
 test("PPOB runtime is loaded only on the homepage and before the shared application", () => {
-  assert.match(homepage, /ppob-runtime\.js\?v=5/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
   assert.ok(homepage.indexOf("ppob-runtime.js?v=") < homepage.indexOf("shared-app-runtime.js?v="));
 });
