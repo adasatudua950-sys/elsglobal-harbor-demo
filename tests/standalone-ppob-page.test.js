@@ -108,6 +108,23 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
 
 });
 
+test("PPOB greeting header and time-based greeting behavior match the MEC-USDT Swap page", () => {
+  const swapPage = fs.readFileSync("swap.html", "utf8");
+  const header = source => source.match(/<!-- Local time greeting & language selector -->[\\s\\S]*?<\\/header>/)?.[0] || "";
+  assert.equal(header(ppobPage), header(swapPage), "PPOB greeting header and language buttons must match Swap exactly");
+  assert.match(ppobPage, /onclick="setLanguage\('id'\)"/);
+  assert.match(ppobPage, /onclick="setLanguage\('en'\)"/);
+  assert.match(ppobScript, /hour >= 11 && hour < 15/);
+  assert.match(ppobScript, /hour >= 15 && hour < 18/);
+  assert.match(ppobScript, /hour >= 18 \|\| hour < 4/);
+  assert.match(ppobScript, /fa-solid fa-sun/);
+  assert.match(ppobScript, /fa-solid fa-cloud-sun/);
+  assert.match(ppobScript, /fa-solid fa-moon/);
+  assert.match(ppobScript, /classList\.toggle\("is-malam", isMalam\)/);
+  assert.match(ppobScript, /Awali pagi dengan langkah ringan/);
+  assert.match(ppobScript, /Start your morning light/);
+});
+
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
   for (const id of ["timeGreetingTitle", "timeGreetingSub", "brandSubtitle", "btnLangId", "btnLangEn", "sharedNavigationMount"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing shared header element: " + id);
