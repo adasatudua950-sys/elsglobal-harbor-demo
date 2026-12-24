@@ -13,15 +13,16 @@
   <link rel="stylesheet" href="./ppob-page.css?v=14">
 </head>
 <body data-app-view="services">
+  <!-- Local time greeting & language selector -->
   <header class="top-status-header" aria-label="Salam waktu lokal">
     <div class="top-status-inner">
       <div class="greeting-block">
         <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
-        <div id="timeGreetingSub" class="greeting-sub">Selamat datang di layanan ElsGlobal.</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
       </div>
       <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
-        <button type="button" id="btnLangId" class="lang-btn active">ID</button>
-        <button type="button" id="btnLangEn" class="lang-btn">EN</button>
+        <button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
       </div>
     </div>
   </header>
@@ -299,7 +300,7 @@
 
     <div id="sharedNavigationMount"></div>
   </main>
-  <script src="./ppob-page.js?v=3"></script>
+  <script src="./ppob-page.js?v=4"></script>
   <script src="./navigation.js?v=2"></script>
 </body>
 </html>
