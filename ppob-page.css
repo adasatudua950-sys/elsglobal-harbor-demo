@@ -125,7 +125,7 @@
 .ppob-page-container > .bottom-social-bar {
   display: flex !important;
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 5;
 }
 
 
@@ -157,5 +157,5 @@
 
 /* On narrow layouts, keep the social bar after the full-width MEC price card. */
 @media (max-width: 900px) {
-  .ppob-page-container > .bottom-social-bar { grid-row: 5; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6; }
 }
