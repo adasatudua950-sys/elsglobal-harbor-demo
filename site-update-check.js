@@ -6,7 +6,7 @@
   "use strict";
 
   const CHECK_INTERVAL_MS = 10 * 60 * 1000;
-  const FILES = ["./index.html", "./app.js", "./styles.css"];
+  const FILES = ["./index.html", "./shared-app-runtime.js", "./styles.css"];
   let baseline = null;
   let pendingUpdate = false;
   let checking = false;
