@@ -95,11 +95,11 @@ const I18N = {
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BELI / JUAL MEC",
     subStablecoin: "Beli MEC dengan USDT • Jual MEC untuk USDT / USDC",
-    readyStablecoin: "● Ready",
-    readyEwallet: "● Ready",
-    readyPulsa: "● Ready",
-    readyData: "● Ready",
-    readyPln: "● Ready",
+    readyStablecoin: "● Available",
+    readyEwallet: "● Available",
+    readyPulsa: "● Available",
+    readyData: "● Available",
+    readyPln: "● Available",
     badgeComingSoon: "Coming Soon",
     titleComingSoon: "Layanan Berikutnya",
     subComingSoon: "Segera hadir di ekosistem MEC",
@@ -159,7 +159,7 @@ const I18N = {
     paymentMethodLabel: "Metode Penukaran MEC (Internal & Web3 On-Chain)",
     tabMepass: "Meta Earth Mainnet",
     tabWeb3: "Web3 / Testnet",
-    qrTitle: "MEC payment address (ME Pass)",
+    qrTitle: "MEC Payment Address (ME Pass)",
     qrSendPrefix: "Kirim tepat",
     qrSendSuffix: "ke alamat merchant ElsGlobal — scan QR atau salin alamat.",
     copyBtn: "Salin",
@@ -325,13 +325,13 @@ const I18N = {
     greetingFallbackTitle: "Welcome",
     greetingFallbackSub: "Preparing greeting based on your device time...",
     morningTitle: "Good Morning",
-    morningSub: "Start your morning light—MEC utility is ready to support your everyday digital needs.",
+    morningSub: "Start your day with ease—MEC services are here to support your everyday digital needs.",
     afternoonTitle: "Good Afternoon",
     afternoonSub: "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.",
     eveningTitle: "Good Evening",
-    eveningSub: "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.",
+    eveningSub: "Before evening begins, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.",
     nightTitle: "Good Night",
-    nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
+    nightSub: "While others rest, MEC services remain available—take care of your digital needs with ease tonight.",
     brandSubtitle: "Digital Services, PPOB & MEC Redemption",
     communityDisclaimer: "ElsGlobal is a community service designed to help members increase their MEC supply and exchange or redeem digital assets through available services. ElsGlobal is not a cryptocurrency exchange, broker, financial institution, investment company, or financial adviser. ElsGlobal does not promise investment profits or returns and does not manage funds for investment purposes. Digital asset transactions involve risks, including price fluctuations, network disruptions, delays, and incorrect destination addresses. Users are responsible for checking transaction details and wallet addresses before confirmation. All services are subject to applicable terms.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
@@ -347,7 +347,7 @@ const I18N = {
     customerIdPlaceholder: "Auto-filled from selected product category",
     savedTargetLastTx: "Last transaction target",
     savedTargetSavedHistory: "Saved History",
-    serviceMenuLabel: "ElsGlobal X Meta Earth Digital & PPOB Services",
+    serviceMenuLabel: "Digital Services, PPOB & MEC Redemption",
     badgePulsa: "Credit",
     titlePulsa: "Regular Mobile Credit",
     subPulsa: "Redeem MEC for mobile credit",
@@ -363,11 +363,11 @@ const I18N = {
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BUY / SELL MEC",
     subStablecoin: "Buy MEC with USDT • Sell MEC for USDT / USDC",
-    readyStablecoin: "● Ready",
-    readyEwallet: "● Ready",
-    readyPulsa: "● Ready",
-    readyData: "● Ready",
-    readyPln: "● Ready",
+    readyStablecoin: "● Available",
+    readyEwallet: "● Available",
+    readyPulsa: "● Available",
+    readyData: "● Available",
+    readyPln: "● Available",
     badgeComingSoon: "Coming Soon",
     titleComingSoon: "Upcoming Service",
     subComingSoon: "Coming soon to MEC ecosystem",
@@ -377,24 +377,24 @@ const I18N = {
     swapBoxTitle: "BUY / SELL MEC — USDT / USDC",
     btnCloseSwap: "Close",
     lblSelectStablecoin: "Select Receiving Asset (USDT / USDC)",
-    lblSwapNetwork: "Select Network (Wallet Address)",
+    lblSwapNetwork: "Select Recipient Network",
     walletNetActiveBadge: "ACTIVE",
-    walletNetOffBadge: "DISABLED",
+    walletNetOffBadge: "UNAVAILABLE",
     lblSwapMecInput: "Amount of MEC you want to sell (minimum 0.1 MEC)",
     lblDestAddrPrefix: "Recipient",
     lblDestAddrSuffix: "Wallet Address",
     swapFeeCaption: "Automatic conversion based on daily MEC price",
-    swapBep20OnlyNotice: "MEC is sent on <strong>ME Network</strong>; USDT/USDC recipient addresses must use <strong>BEP-20 (BSC)</strong> only.",
+    swapBep20OnlyNotice: "Send MEC through <strong>ME Network</strong>. USDT/USDC receiving addresses must use <strong>BEP-20 (BSC)</strong>.",
     swapOptBep20: "BEP-20 (BSC)",
-    swapDestPlaceholderBep20: "Paste your BEP-20 USDT/USDC recipient wallet address (0x...)",
-    swapLockedNetTitle: "Network Not Yet Active",
-    swapLockedNetBody: "USDT/USDC recipient addresses for Sell MEC must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC.",
+    swapDestPlaceholderBep20: "Enter your BEP-20 (BSC) USDT/USDC receiving address (0x...)",
+    swapLockedNetTitle: "Network Unavailable",
+    swapLockedNetBody: "When selling MEC, your USDT/USDC receiving address must use <strong>BEP-20 (BSC)</strong>. Send MEC to ElsGlobal through <strong>ME Network</strong>.",
     swapInvalidBep20AddrTitle: "Invalid Destination Address",
-    swapInvalidBep20AddrBody: "Enter a valid BEP-20 USDT/USDC recipient address beginning with <strong>0x</strong> and containing 42 characters.",
-    swapDestHintIdle: "Paste your USDT/USDC recipient wallet address (BEP-20, 0x...)",
-    swapDestHintValid: "✓ Valid destination wallet address",
-    swapDestHintInvalid: "⚠ Enter a BEP-20 address beginning with 0x and containing 42 characters",
-    swapReceivePrefix: "Net Receive",
+    swapInvalidBep20AddrBody: "Enter a valid <strong>BEP-20 (BSC)</strong> USDT/USDC receiving address. It must start with <strong>0x</strong> and contain 42 characters.",
+    swapDestHintIdle: "Enter your USDT/USDC receiving address (BEP-20, 0x...)",
+    swapDestHintValid: "✓ Valid receiving address",
+    swapDestHintInvalid: "⚠ Enter a BEP-20 address that starts with 0x and contains 42 characters.",
+    swapReceivePrefix: "Net Amount Received",
     lblSumNetEwallet: "Received e-wallet:",
     lblSumNetStablecoin: "Net received without deductions:",
     lblSumProductReceived: "Received item:",
@@ -404,10 +404,10 @@ const I18N = {
     lblReceivedEwallet: "Received e-wallet:",
     lblReceivedItem: "Received item:",
     swapOrderPrefix: "Sell",
-    swapMissingMecTitle: "Minimum Swap 0.1 MEC",
+    swapMissingMecTitle: "Minimum Swap Amount: 0.1 MEC",
     swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
     swapMissingAddrTitle: "Recipient Wallet Address Required",
-    swapMissingAddrBody: "Please enter your destination <strong>USDT / USDC</strong> wallet address on the selected network. Enter the recipient address manually.",
+    swapMissingAddrBody: "Enter your <strong>USDT / USDC</strong> receiving address for the selected network. The address must be entered manually.",
     goLabel: "Select",
     mepassRegTitle: "Register Meta Earth ME Pass",
     mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
@@ -437,7 +437,7 @@ const I18N = {
     manualTxPlaceholder: "Paste ME Pass Tx Hash / Transfer ID (or auto-detected)",
     watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
     watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain (Locked)",
-    watcherScanningDetail: "Watching incoming transfers to merchant & active network addresses...",
+    watcherScanningDetail: "Monitoring incoming transfers to the merchant address on the active network...",
     watcherMatchedDetail: "Latest/last Tx Hash auto-locked so it does not keep changing.",
     watcherSenderLabel: "Sender Address:",
     watcherHashLabel: "Detected Tx Hash:",
@@ -547,11 +547,11 @@ const I18N = {
       "<strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances."
     ],
     communityHeading: "Long-Term Ecosystem Commitment",
-    communityBody: "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows.",
+    communityBody: "Built on ElsGlobal’s real-world digital and PPOB services, this community initiative brings together <strong>ME Pass</strong> users and <strong>MEC</strong> holders to support everyday use on <strong>Meta Earth</strong>. We aim to make digital transactions easier and more accessible while steadily improving service flows and supporting practical adoption.",
     guideCardText: "Read the complete step-by-step guide for swapping <strong>MEC → USDT / USDC</strong> on <strong>BEP-20</strong>.",
     guideCardBadge: "Open Guide",
     guideCardTitle: "Open MEC to USDT / USDC swap flow guide page",
-    playstoreNote: "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services running on Android (Play Store) and referral tracks.",
+    playstoreNote: "Part of <strong>ELSGLOBAL</strong> digital and PPOB services, available on Android through Google Play and via official referral links.",
     playstoreBadge: "ELSGLOBAL on Play Store",
     playstoreTitle: "Open ELSGLOBAL app on Google Play Store",
     modalBrandSub: "Digital Cashier Notice",
@@ -3432,6 +3432,9 @@ function updateTimeGreeting() {
 
 function applyLanguageUi() {
   document.documentElement.lang = t("htmlLang");
+  if (window.location.pathname.toLowerCase().endsWith("/swap.html")) {
+    document.title = currentLang === "en" ? "MEC / Stablecoin Swap — ElsGlobal" : "ElsGlobal — Penukaran MEC ke USDT / USDC";
+  }
   document.body.classList.toggle("lang-en", currentLang === "en");
 
   const btnId = document.getElementById("btnLangId");
@@ -3459,14 +3462,16 @@ function applyLanguageUi() {
   setTxt("splashSubtitle", t("splashSub"));
   setTxt("brandSubtitle", t("brandSubtitle"));
   setTxt("communityDisclaimer", t("communityDisclaimer"));
+  setTxt("mobileMecPriceHeading", currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI");
+  setTxt("mobileMecPriceNote", currentLang === "en"
+    ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
+    : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.");
   setTxt("socialHeadingTitle", currentLang === "en" ? "Connect with ElsGlobal" : "Terhubung dengan ElsGlobal");
   setTxt("socialHeadingSubtitle", currentLang === "en" ? "Follow our official channels" : "Ikuti kanal resmi kami");
   syncMobileBottomNavLanguage();
-  document.querySelectorAll("#exploreHomePanel [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
-  document.querySelectorAll("#serviceMenuSection [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
-  document.querySelectorAll("#desktopBrandHighlights [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
-  document.querySelectorAll(".workspace-back-button [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
-  document.querySelectorAll("#stablecoinSwapBox [data-id][data-en]").forEach((el) => { el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id; });
+  document.querySelectorAll("[data-id][data-en]").forEach((el) => {
+    el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id;
+  });
   setTxt("earlyBadgeText", t("earlyBadge"));
 
   setTxt("kasirHeadingText", t("kasirHeading"));

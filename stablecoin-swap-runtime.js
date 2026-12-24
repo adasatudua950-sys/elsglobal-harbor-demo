@@ -63,7 +63,7 @@ function handleSellPayoutMethodChange() {
   if (saveButton) saveButton.classList.remove("hidden-ui");
   syncSavedMecRecipientAddress();
   if (label) label.textContent = uidMode
-    ? (currentLang === "en" ? "Binance UID penerima" : "UID Binance penerima")
+    ? (currentLang === "en" ? "Recipient Binance UID" : "UID Binance penerima")
     : t("lblDestAddrPrefix");
   updateStablecoinDestHint();
   updateSummary();
@@ -103,8 +103,8 @@ function syncCustomWalletNetUi() {
   const networkFieldLabel = document.getElementById("lblSwapNetwork");
   if (networkFieldLabel) {
     networkFieldLabel.textContent = selectedStablecoinDirection === "buy"
-      ? (currentLang === "en" ? "MEC Recipient Network" : "Jaringan Penerima MEC")
-      : (currentLang === "en" ? "USDT / USDC Recipient Network" : "Jaringan Penerima USDT / USDC");
+      ? (currentLang === "en" ? "MEC Receiving Network" : "Jaringan Penerima MEC")
+      : (currentLang === "en" ? "USDT / USDC Receiving Network" : "Jaringan Penerima USDT / USDC");
   }
 
   const labelEl = document.getElementById("walletNetSelectedLabel");
@@ -133,7 +133,7 @@ function syncCustomWalletNetUi() {
   if (destInput) {
     if (currentNet === "ME Network (MEC)") {
       destInput.placeholder = currentLang === "en"
-        ? "Paste your MEC recipient wallet address (ME Network, me1...)"
+        ? "Enter your ME Network MEC receiving address (me1...)."
         : "Tempel alamat wallet tujuan ME Network (me1...)";
     } else {
       destInput.placeholder = t("swapDestPlaceholderBep20");
@@ -151,10 +151,10 @@ function selectCustomWalletNet(netValue, isActive, e) {
       t("swapLockedNetTitle"),
       selectedStablecoinDirection === "buy"
         ? (currentLang === "en"
-            ? "For Buy MEC, your receiving MEC wallet must use <strong>ME Network</strong>. BEP-20 (BSC) is used only to pay USDT/USDC to ElsGlobal."
+            ? "When buying MEC, your receiving address must use <strong>ME Network</strong>. Use <strong>BEP-20 (BSC)</strong> only to send USDT/USDC to ElsGlobal."
             : "Untuk Beli MEC, alamat wallet penerima MEC harus menggunakan <strong>ME Network</strong>. BEP-20 (BSC) hanya digunakan untuk pembayaran USDT/USDC ke ElsGlobal.")
         : (currentLang === "en"
-            ? "For Sell MEC, your USDT/USDC receiving wallet must use <strong>BEP-20 (BSC)</strong>. ME Network is used to send MEC to ElsGlobal."
+            ? "When selling MEC, your USDT/USDC receiving address must use <strong>BEP-20 (BSC)</strong>. Send MEC to ElsGlobal through <strong>ME Network</strong>."
             : "Untuk Jual MEC, alamat wallet penerima USDT/USDC harus menggunakan <strong>BEP-20 (BSC)</strong>. ME Network digunakan untuk mengirim MEC ke ElsGlobal."),
       { type: "info", okLabel: t("modalOkLabel") }
     );
@@ -224,9 +224,9 @@ function updateStablecoinDestHint() {
 
   if (!raw) {
     hintEl.textContent = netName === "Binance UID (Internal Transfer)"
-      ? (currentLang === "en" ? "Enter the numeric Binance UID for an internal transfer." : "Masukkan Binance UID berupa angka untuk transfer internal.")
+      ? (currentLang === "en" ? "Enter the recipient’s Binance UID (6–12 digits) for the internal transfer." : "Masukkan Binance UID berupa angka untuk transfer internal.")
       : selectedStablecoinDirection === "buy"
-        ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+        ? (currentLang === "en" ? "Enter your ME Network MEC receiving address (me1...)." : "Tempel alamat penerima MEC ME Network (me1...)")
         : t("swapDestHintIdle");
     return;
   }
@@ -236,9 +236,9 @@ function updateStablecoinDestHint() {
   } else {
     hintEl.classList.add("is-invalid");
     hintEl.textContent = netName === "Binance UID (Internal Transfer)"
-      ? (currentLang === "en" ? "Binance UID must contain 6–12 digits." : "Binance UID harus terdiri dari 6–12 angka.")
+      ? (currentLang === "en" ? "The Binance UID must contain 6–12 digits." : "Binance UID harus terdiri dari 6–12 angka.")
       : selectedStablecoinDirection === "buy"
-        ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+        ? (currentLang === "en" ? "Enter a valid ME Network receiving address that starts with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
         : t("swapDestHintInvalid");
   }
 }
@@ -340,7 +340,7 @@ function updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym }) {
       toggleRow("rowSumNetStablecoin", true);
   
       safeSetText("lblSumProduct", currentLang === "en" ? "Transaction:" : "Transaksi:");
-      safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Sender network:\nRecipient network:" : "Jaringan pengirim:\nJaringan penerima:");
+      safeSetText("lblSumSwapNetwork", currentLang === "en" ? "Sending network:\nReceiving network:" : "Jaringan pengirim:\nJaringan penerima:");
       safeSetText("sumProduct", isBuy
         ? (currentLang === "en" ? `Buy ${buyMecTarget.toFixed(4)} MEC` : `Beli ${buyMecTarget.toFixed(4)} MEC`)
         : (currentLang === "en" ? `Sell ${sellCalc.swapMecQty} MEC` : `Jual ${sellCalc.swapMecQty} MEC`));
@@ -454,7 +454,7 @@ async function processStablecoinSwapPayment() {
     await loadStablecoinSwapOrders();
   } catch (error) {
     showElsAlert(
-      currentLang === "en" ? "Exchange service unavailable" : "Layanan exchange belum tersedia",
+      currentLang === "en" ? "Swap service unavailable" : "Layanan swap belum tersedia",
       currentLang === "en"
         ? "Please refresh the page and try again."
         : "Silakan muat ulang halaman lalu coba kembali.",

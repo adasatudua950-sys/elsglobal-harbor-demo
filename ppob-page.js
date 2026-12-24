@@ -5,6 +5,7 @@
 
   function applyLanguageUi() {
     document.documentElement.lang = currentLang;
+    document.title = currentLang === "en" ? "PPOB & Digital Services — ElsGlobal" : "PPOB & Layanan Rupiah — ElsGlobal";
     document.body.classList.toggle("lang-en", currentLang === "en");
     document.querySelectorAll("[data-id][data-en]").forEach((el) => {
       el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id;
@@ -13,6 +14,7 @@
     const enButton = document.getElementById("btnLangEn");
     if (idButton) idButton.classList.toggle("active", currentLang === "id");
     if (enButton) enButton.classList.toggle("active", currentLang === "en");
+    applyPPOBHeaderAndMenuLanguage();
   }
 
   function setLanguage(lang) {
@@ -24,24 +26,86 @@
     updateMecPrice();
   }
 
+  function applyPPOBHeaderAndMenuLanguage() {
+    const en = currentLang === "en";
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    const values = {
+      brandSubtitle: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
+      kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
+      serviceMenuLabel: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
+      badgeEwallet: en ? "Sell MEC" : "Jual MEC",
+      titleEwallet: en ? "Sell MEC for IDR" : "Jual MEC (Rupiah)",
+      subEwallet: en ? "Sell MEC and receive Indonesian Rupiah via e-wallet" : "Jual MEC dan terima Rupiah melalui e-wallet",
+      badgePulsa: en ? "Mobile Credit" : "Pulsa",
+      titlePulsa: en ? "Mobile Credit" : "Pulsa Reguler",
+      subPulsa: en ? "Redeem MEC for mobile credit" : "Tukar MEC menjadi pulsa",
+      badgeData: en ? "Data" : "Data",
+      titleData: en ? "Data Packages" : "Paket Data",
+      subData: en ? "Redeem MEC for mobile data packages" : "Tukar MEC menjadi paket data",
+      badgePln: en ? "Electricity" : "PLN",
+      titlePln: en ? "Electricity Tokens" : "Token Listrik",
+      subPln: en ? "Redeem MEC for electricity tokens" : "Tukar MEC menjadi token listrik",
+      badgeComingSoon: en ? "Coming Soon" : "Segera Hadir",
+      titleComingSoon: en ? "Upcoming Service" : "Layanan Berikutnya",
+      subComingSoon: en ? "Coming soon to the MEC ecosystem" : "Segera hadir di ekosistem MEC",
+      readyComingSoon: en ? "◐ Coming Soon" : "◐ Segera Hadir",
+      socialHeadingTitle: en ? "Connect with ElsGlobal" : "Terhubung dengan ElsGlobal",
+      socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
+    };
+    Object.keys(values).forEach(id => setText(id, values[id]));
+    setText("rateSourceBadge", en ? "USD–IDR: Bank Indonesia Central Rate" : "USD-IDR: Kurs Pusat Bank Indonesia");
+    setText("earlyBadgeText", "✦ Built by Early ME Pass & MEC Community");
+    const backLabel = document.querySelector("#workspaceBackButton span");
+    if (backLabel) backLabel.textContent = en ? "Back to Home" : "Kembali ke Beranda";
+    document.querySelectorAll(".menu-ready").forEach(el => {
+      if (el.id !== "readyComingSoon") el.textContent = en ? "● Available" : "● Ready";
+    });
+    document.querySelectorAll(".menu-go .go-label").forEach(el => {
+      el.textContent = en ? "Select" : "Pilih";
+    });
+  }
+
   function updateTimeGreeting() {
+    const headerEl = document.querySelector(".top-status-header");
+    const titleEl = document.getElementById("timeGreetingTitle");
+    const subEl = document.getElementById("timeGreetingSub");
+    if (!titleEl || !subEl) return;
+
     const hour = new Date().getHours();
-    let idTitle = "Selamat Malam", enTitle = "Good Evening";
-    let idSub = "Semoga aktivitas Anda berjalan lancar.", enSub = "Wishing you a smooth and pleasant day.";
-    if (hour >= 4 && hour < 11) {
-      idTitle = "Selamat Pagi"; enTitle = "Good Morning";
-      idSub = "Semoga pagi Anda menyenangkan."; enSub = "Wishing you a pleasant morning.";
-    } else if (hour >= 11 && hour < 15) {
-      idTitle = "Selamat Siang"; enTitle = "Good Afternoon";
-      idSub = "Selamat melanjutkan aktivitas Anda."; enSub = "Have a productive afternoon.";
+    let idTitle = "Selamat Pagi";
+    let enTitle = "Good Morning";
+    let idSub = "Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.";
+    let enSub = "Start your day with ease—MEC services are here to support your everyday digital needs.";
+    let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
+    let isMalam = false;
+
+    if (hour >= 11 && hour < 15) {
+      idTitle = "Selamat Siang";
+      enTitle = "Good Afternoon";
+      idSub = "Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.";
+      enSub = "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
     } else if (hour >= 15 && hour < 18) {
-      idTitle = "Selamat Sore"; enTitle = "Good Afternoon";
-      idSub = "Semoga sore Anda menyenangkan."; enSub = "Wishing you a pleasant afternoon.";
+      idTitle = "Selamat Sore";
+      enTitle = "Good Evening";
+      idSub = "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.";
+      enSub = "Before evening begins, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
+    } else if (hour >= 18 || hour < 4) {
+      idTitle = "Selamat Malam";
+      enTitle = "Good Night";
+      idSub = "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.";
+      enSub = "While others rest, MEC services remain available—take care of your digital needs with ease tonight.";
+      iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;"></i>';
+      isMalam = true;
     }
-    const title = document.getElementById("timeGreetingTitle");
-    const sub = document.getElementById("timeGreetingSub");
-    if (title) title.textContent = currentLang === "en" ? enTitle : idTitle;
-    if (sub) sub.textContent = currentLang === "en" ? enSub : idSub;
+
+    if (headerEl) headerEl.classList.toggle("is-malam", isMalam);
+    titleEl.innerHTML = iconHtml + "<span>" + (currentLang === "en" ? enTitle : idTitle) + "</span>";
+    subEl.textContent = currentLang === "en" ? enSub : idSub;
   }
 
   const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
@@ -189,7 +253,7 @@
       linkMainnetPortal: en ? "Meta Earth Portal" : "Portal Meta Earth",
       linkMainnetBridge: en ? "MEC Bridge" : "Bridge MEC",
       mainnetCommunityLink: en ? "Meta Earth Community" : "Komunitas Meta Earth",
-      symbolLabel: en ? "Coin Symbol" : "Simbol Koin",
+      symbolLabel: en ? "Token Symbol" : "Simbol Koin",
       securityHeading: en ? "Security & Transaction Verification" : "Keamanan & Verifikasi Transaksi",
       communityHeading: en ? "Long-Term Ecosystem Commitment" : "Komitmen Ekosistem Jangka Panjang",
       guideCardBadgeLabel: en ? "Open Guide" : "Buka Panduan",
@@ -201,21 +265,38 @@
       const el = document.getElementById(id);
       if (el) el.textContent = values[id];
     });
+    const fieldLabels = {
+      merchantAddress: en ? "Merchant Wallet Address" : "Alamat Wallet Merchant",
+      mecBaseUsd: en ? "MEC Base Price (USD per MEC)" : "Harga Dasar MEC (USD per 1 MEC)",
+      mecDailyStep: en ? "Daily MEC Price Increase (USD per day)" : "Kenaikan Harian MEC (USD / hari)",
+      usdIdrOverride: en ? "USD–IDR Rate (Automatic Multi-API)" : "Kurs USD–IDR (Auto Multi-API)",
+      bufferPercent: en ? "Price Buffer (Fixed at 8%)" : "Buffer Pengaman Harga (Tetap 8%)",
+      modeSelect: en ? "Execution Mode" : "Mode Eksekusi"
+    };
+    Object.keys(fieldLabels).forEach(forId => {
+      const label = document.querySelector('label[for="' + forId + '"]');
+      if (label) label.textContent = fieldLabels[forId];
+    });
+    const autoMode = document.querySelector('#modeSelect option[value="auto"]');
+    if (autoMode) autoMode.textContent = en ? "Automatic" : "Otomatis";
+    const syncText = document.getElementById("rateLastSyncText");
+    if (syncText && en) syncText.textContent = "Automatic rate sync: checking...";
+
     const desc = document.getElementById("netParamsDesc");
     if (desc) desc.innerHTML = en
-      ? "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC."
+      ? "Shows official <strong>Meta Earth Mainnet (me-chain)</strong> network details for <strong>MEC</strong> services. The <strong>USD–IDR</strong> exchange rate and <strong>MEC</strong> reference price update automatically every day at 00:00 UTC."
       : "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.";
     const explorer = document.getElementById("mainnetExplorerUrl");
     if (explorer) explorer.title = en ? "Open Meta Earth Mainnet Block Explorer" : "Buka Block Explorer Mainnet Meta Earth";
     const guideLink = document.getElementById("guideLinkCard");
-    if (guideLink) guideLink.title = en ? "Open MEC to USDT / USDC swap flow guide page" : "Buka halaman panduan alur tukar MEC ke USDT / USDC";
+    if (guideLink) guideLink.title = en ? "Open the MEC to USDT / USDC swap guide" : "Buka halaman panduan alur tukar MEC ke USDT / USDC";
     const security = document.getElementById("securityList");
     if (security) security.innerHTML = en
       ? "<li>Verify the merchant address, MEC amount &amp; destination number before sending.</li><li>Save your <strong>Order ID</strong> and <strong>Tx Hash</strong> to track status or restore receipts.</li><li><strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances.</li>"
       : "<li>Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.</li><li>Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.</li><li><strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun.</li>";
     const community = document.getElementById("communityBodyText");
     if (community) community.innerHTML = en
-      ? "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows."
+      ? "Built on ElsGlobal’s real-world digital and PPOB services, this community initiative brings together <strong>ME Pass</strong> users and <strong>MEC</strong> holders to support everyday use on <strong>Meta Earth</strong>. We aim to make digital transactions easier and more accessible while steadily improving service flows and supporting practical adoption."
       : "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.";
     const guide = document.getElementById("guideCardText");
     if (guide) guide.innerHTML = en
@@ -223,12 +304,12 @@
       : "Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.";
     const playstore = document.getElementById("playstoreNoteText");
     if (playstore) playstore.innerHTML = en
-      ? "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services available on Android (Play Store) and through referral."
+      ? "Part of <strong>ELSGLOBAL</strong> digital and PPOB services, available on Android through Google Play and via official referral links."
       : "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.";
     const playstoreBadge = document.getElementById("playstoreBadgeLabel");
-    if (playstoreBadge) playstoreBadge.textContent = en ? "ELSGLOBAL on Play Store" : "ELSGLOBAL di Play Store";
+    if (playstoreBadge) playstoreBadge.textContent = en ? "ELSGLOBAL on Google Play" : "ELSGLOBAL di Play Store";
     const dailyLabel = document.getElementById("mecDailyIdrLabel");
-    if (dailyLabel) dailyLabel.firstChild.textContent = en ? "Today's MEC price " : "Harga MEC hari ini ";
+    if (dailyLabel) dailyLabel.firstChild.textContent = en ? "Today’s MEC price " : "Harga MEC hari ini ";
     updateMecPrice();
   }
 

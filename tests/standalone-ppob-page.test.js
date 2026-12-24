@@ -108,6 +108,23 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
 
 });
 
+test("PPOB greeting header and time-based greeting behavior match the MEC-USDT Swap page", () => {
+  const swapPage = fs.readFileSync("swap.html", "utf8");
+  const header = source => source.match(/<!-- Local time greeting & language selector -->[\s\S]*?<\/header>/)?.[0] || "";
+  assert.equal(header(ppobPage), header(swapPage), "PPOB greeting header and language buttons must match Swap exactly");
+  assert.match(ppobPage, /onclick="setLanguage\('id'\)"/);
+  assert.match(ppobPage, /onclick="setLanguage\('en'\)"/);
+  assert.match(ppobScript, /hour >= 11 && hour < 15/);
+  assert.match(ppobScript, /hour >= 15 && hour < 18/);
+  assert.match(ppobScript, /hour >= 18 \|\| hour < 4/);
+  assert.match(ppobScript, /fa-solid fa-sun/);
+  assert.match(ppobScript, /fa-solid fa-cloud-sun/);
+  assert.match(ppobScript, /fa-solid fa-moon/);
+  assert.match(ppobScript, /classList\.toggle\("is-malam", isMalam\)/);
+  assert.match(ppobScript, /Awali pagi dengan langkah ringan/);
+  assert.match(ppobScript, /Start your day with ease/);
+});
+
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
   for (const id of ["timeGreetingTitle", "timeGreetingSub", "brandSubtitle", "btnLangId", "btnLangEn", "sharedNavigationMount"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing shared header element: " + id);
@@ -120,6 +137,25 @@ test("PPOB page keeps the shared greeting, brand header, language switch and bot
   assert.match(ppobScript, /FIXED_MEC_DAILY_STEP = 0.01/);
   assert.match(ppobScript, /mobileMecPriceUsd/);
   assert.match(ppobScript, /refreshUsdIdrRate\(\);/);
+});
+
+test("PPOB English mode translates all visible service cards, header, social bar, and network labels", () => {
+  const required = [
+    "Digital Services, PPOB & MEC Redemption",
+    "ElsGlobal Digital Cashier",
+    "Sell MEC for IDR",
+    "Redeem MEC for mobile credit",
+    "Data Packages",
+    "Electricity Tokens",
+    "Execution Mode",
+    "Bank Indonesia Central Rate",
+    "Connect with ElsGlobal",
+    "Follow our official channels"
+  ];
+  for (const phrase of required) assert.ok(ppobScript.includes(phrase), "Missing English PPOB translation: " + phrase);
+  assert.match(ppobScript, /function applyPPOBHeaderAndMenuLanguage\(\)/);
+  assert.match(ppobScript, /TODAY’S MEC PRICE/);
+  assert.match(ppobScript, /Merchant Wallet Address/);
 });
 
 test("PPOB menu has its own page script without loading transaction runtime", () => {
