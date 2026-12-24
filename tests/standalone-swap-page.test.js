@@ -148,12 +148,14 @@ test("saved recipient addresses are isolated by direction and payment route", ()
   assert.doesNotMatch(swapPage, /stablecoinSenderAddress|btnSaveMecSenderAddress/);
 });
 
-test("standalone swap scripts load domain and UI dependencies before runtime and shared app", () => {
+test("standalone swap scripts load domain, UI, runtime, core, and order handler in dependency order", () => {
   const ordered = [
     "stablecoin-swap-domain.js",
     "stablecoin-swap-ui.js",
     "stablecoin-swap-runtime.js",
-    "stablecoin-swap-standalone-core.js"
+    "stablecoin-swap-standalone-core.js",
+    "stablecoin-swap-orders.js",
+    "stablecoin-swap-submit.js"
   ].map((name) => swapPage.indexOf(name + "?v="));
   assert.ok(ordered.every((position) => position >= 0));
   assert.deepEqual(ordered, [...ordered].sort((a, b) => a - b));
@@ -195,6 +197,8 @@ test("swap order loading and payment dispatch are owned by the swap runtime", ()
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(runtime, /function loadStablecoinSwapOrders\(/);
   assert.match(runtime, /stablecoin-swap-orders\.js\?v=6/);
+  assert.match(swapPage, /stablecoin-swap-orders\.js\?v=7/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=1[\s\S]*?stablecoin-swap-orders\.js\?v=7/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
   assert.match(app, /await processStablecoinSwapPayment\(\)/);
   assert.doesNotMatch(app, /function loadStablecoinSwapOrders\(/);
