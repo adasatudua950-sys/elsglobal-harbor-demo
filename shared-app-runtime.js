@@ -2750,66 +2750,75 @@ function stopOrderStatusPolling() {
 
 async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
   if (!orderId) return null;
-  const localOrder = getOrderHistoryList().find(item => String(item.orderId || "").toUpperCase() === String(orderId).toUpperCase());
+
+  const localOrder = getOrderHistoryList().find(
+    item => String(item.orderId || "").toUpperCase() === String(orderId).toUpperCase()
+  );
   const resolvedMode = flowMode || localOrder?.flowMode ||
     (currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
   const endpointBases = resolvedMode === "manual_exchange"
     ? [MEC_SWAP_SHEETS_WEBHOOK_URL]
-    : (resolvedMode ? [GOOGLE_SHEETS_WEBHOOK_URL] : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
+    : (resolvedMode
+      ? [GOOGLE_SHEETS_WEBHOOK_URL]
+      : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
 
   for (const endpointBase of endpointBases) {
     if (!endpointBase) continue;
     if (endpointBase === GOOGLE_SHEETS_WEBHOOK_URL && !isSheetsConfigured()) continue;
+
     const endpoint = `${endpointBase}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) continue;
+      if (!res.ok) continue;
+
       const data = await res.json();
       if (!data || data.ok === false || data.found === false) continue;
 
       const row = Array.isArray(data.orders)
-        ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
+        ? data.orders.find(r =>
+            String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase()
+          )
         : (data.order || data.record || data);
-    if (!row || typeof row !== "object") continue;
+      if (!row || typeof row !== "object") continue;
 
-    const first = (...values) => {
-      for (const value of values) {
-        if (value !== undefined && value !== null && String(value).trim() !== "") return value;
-      }
-      return "";
-    };
-    const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
-    const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
-    const details = {
-      orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
-      timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
-      customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
-      productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
-      displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
-      effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
-      mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
-      usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
-      tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
-      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
-      symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
-      methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
-      merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
-      senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
-      txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
-      payerName: first(row.payerName, row.payer_name, row.namaPengirim),
-      payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
-      flowMode: first(row.flowMode, row.flow_mode, row.flowType),
-      voucherToken: tokenVal
-    };
-    const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
-    return {
-      found: Boolean(data.found || statusVal || tokenVal || details.orderId),
-      status: statusVal,
-      token: tokenVal,
-      details: hasDetails ? details : {}
-    };
+      const first = (...values) => {
+        for (const value of values) {
+          if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+        }
+        return "";
+      };
+      const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
+      const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
+      const details = {
+        orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
+        timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
+        customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
+        productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
+        displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
+        effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
+        mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
+        usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
+        tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
+        actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
+        symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
+        methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
+        merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
+        senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
+        txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
+        payerName: first(row.payerName, row.payer_name, row.namaPengirim),
+        payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
+        flowMode: first(row.flowMode, row.flow_mode, row.flowType),
+        voucherToken: tokenVal
+      };
+      const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
+      return {
+        found: Boolean(data.found || statusVal || tokenVal || details.orderId),
+        status: statusVal,
+        token: tokenVal,
+        details: hasDetails ? details : {}
+      };
     } catch (e) {
       continue;
     } finally {
@@ -2818,7 +2827,6 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
   }
   return null;
 }
-
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
   if (!orderId) return;
