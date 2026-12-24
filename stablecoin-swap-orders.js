@@ -182,7 +182,7 @@ async function processManualExchangeOrder() {
       isMainnetContext: false,
       isSimulated: false,
       txHash,
-      explorerUrl: "",
+      explorerUrl,
       orderStatus: "MENUNGGU_VERIFIKASI",
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
