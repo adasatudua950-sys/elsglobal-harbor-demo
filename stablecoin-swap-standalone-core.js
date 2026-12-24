@@ -2818,15 +2818,18 @@ function startOrderStatusPolling(orderId) {
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
       const localOrder = getOrderHistoryList().find(item => item.orderId === orderId);
-      const remoteDetails = { ...(result.details || {}) };
-      if (!String(remoteDetails.actualSentMec || "").trim()) {
-        remoteDetails.actualSentMec = localOrder?.actualSentMec ||
-          (currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "") || "";
-      }
+      // A status-only Apps Script response often contains empty detail columns.
+      // Never let those blanks erase the complete order data already saved locally.
+      const remoteDetailsRaw = { ...(result.details || {}) };
+      const remoteDetails = Object.fromEntries(
+        Object.entries(remoteDetailsRaw).filter(([key, value]) =>
+          key === "orderId" || (value !== undefined && value !== null && String(value).trim() !== "")
+        )
+      );
       const updatedItem = updateOrderInHistory(orderId, {
         ...remoteDetails,
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
-        voucherToken: cleanToken,
+        voucherToken: cleanToken || localOrder?.voucherToken || "",
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
       });
 
