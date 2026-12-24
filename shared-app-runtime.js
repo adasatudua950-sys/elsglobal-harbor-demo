@@ -3392,7 +3392,7 @@ async function processPayment() {
     showElsAlert(
       currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
       currentLang === "en"
-        ? "This Tx Hash has already been recorded on an order. Send a new MEC transfer and enter a fresh Tx Hash."
+        ? "This Tx Hash has already been used in a previous order. Send a new MEC transfer and use a Tx Hash that has not been used before."
         : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
       { type: "warning", okLabel: t("modalFixBtn") }
     );
