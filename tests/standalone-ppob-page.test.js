@@ -139,6 +139,25 @@ test("PPOB page keeps the shared greeting, brand header, language switch and bot
   assert.match(ppobScript, /refreshUsdIdrRate\(\);/);
 });
 
+test("PPOB English mode translates all visible service cards, header, social bar, and network labels", () => {
+  const required = [
+    "Digital Services, PPOB & MEC Redemption",
+    "ElsGlobal Digital Cashier",
+    "Sell MEC for IDR",
+    "Redeem MEC for mobile credit",
+    "Data Packages",
+    "Electricity Tokens",
+    "Execution Mode",
+    "Bank Indonesia Central Rate",
+    "Connect with ElsGlobal",
+    "Follow our official channels"
+  ];
+  for (const phrase of required) assert.ok(ppobScript.includes(phrase), "Missing English PPOB translation: " + phrase);
+  assert.match(ppobScript, /function applyPPOBHeaderAndMenuLanguage\(\)/);
+  assert.match(ppobScript, /TODAY’S MEC PRICE/);
+  assert.match(ppobScript, /Merchant Wallet Address/);
+});
+
 test("PPOB menu has its own page script without loading transaction runtime", () => {
   assert.match(ppobPage, /ppob-page\.js\?v=/);
   assert.doesNotMatch(ppobPage, /app\.js\?v=/);
