@@ -29,6 +29,8 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
   assert.match(ppobPage, /<body data-app-view="services">/);
   assert.match(ppobPage, /id="kasirCard"/);
   assert.match(ppobPage, /id="kasirHeadingText">Kasir Digital ElsGlobal/);
+  assert.match(ppobPage, /id="rateSourceBadge">USD-IDR: Kurs Pusat Bank Indonesia/);
+  assert.ok(ppobPage.indexOf('id="rateSourceBadge"') > ppobPage.indexOf('id="kasirHeadingText"'), "USD-IDR source badge must appear to the right of the Kasir Digital heading");
   assert.match(ppobPage, /id="serviceMenuSection"/);
   assert.match(ppobPage, /class="service-grid"/);
   assert.match(sharedStyles, /\.service-grid \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
