@@ -1,33 +1,56 @@
-/* PPOB keeps the service catalogue on the left and the shared network/rates panel on the right,
-   matching the desktop two-column composition used by Swap. */
+/* PPOB layout: keep the six service tiles on the left and integrate the existing
+   home/Swap network-and-rates content on the right inside the same main card. */
 .ppob-page-container #kasirCard {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
 }
 
-.ppob-page-container #serviceMenuSection {
+.ppob-main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ppob-main-layout > #serviceMenuSection,
+.ppob-main-layout > #accountInfoCard {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.ppob-main-layout > #serviceMenuSection {
   margin-top: 0;
 }
 
-.ppob-page-container #serviceMenuSection > label {
+.ppob-main-layout > #serviceMenuSection > label {
   margin-bottom: 10px;
 }
 
-/* The global services-view rules hide this panel for the app's other workspaces.
-   Re-enable it only for the standalone PPOB desktop layout. */
-@media (min-width: 901px) {
-  .ppob-page-container > .grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
-    align-items: start;
+/* The network content is integrated into the existing cashier card;
+   it must not render as a second standalone card. */
+.ppob-main-layout > #accountInfoCard {
+  display: block !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .ppob-main-layout {
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 
-  .ppob-page-container #accountInfoCard {
-    display: block !important;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+  .ppob-main-layout > #accountInfoCard {
+    padding-top: 16px;
+    border-top: 1px solid rgba(124, 145, 200, 0.2);
   }
 }
