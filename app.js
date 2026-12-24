@@ -2299,7 +2299,7 @@ async function refreshFullPage(btnEl) {
     }
 
     if (currentOrderContext && currentOrderContext.orderId) {
-      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId);
+      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId, currentOrderContext.flowMode || "");
       if (remote && remote.found) {
         const isDone = isCompletedOrderStatus(remote.status, remote.token);
         const tokenText = String(remote.token || "").trim();
@@ -2748,16 +2748,26 @@ function stopOrderStatusPolling() {
   statusPollCheck = null;
 }
 
-async function fetchOrderStatusFromSheets(orderId) {
-  if (!isSheetsConfigured() || !orderId) return null;
-  const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
+async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
+  if (!orderId) return null;
+  const localOrder = getOrderHistoryList().find(item => String(item.orderId || "").toUpperCase() === String(orderId).toUpperCase());
+  const resolvedMode = flowMode || localOrder?.flowMode ||
+    (currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
+  const endpointBases = resolvedMode === "manual_exchange"
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL]
+    : (resolvedMode ? [GOOGLE_SHEETS_WEBHOOK_URL] : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
+
+  for (const endpointBase of endpointBases) {
+    if (!endpointBase) continue;
+    if (endpointBase === GOOGLE_SHEETS_WEBHOOK_URL && !isSheetsConfigured()) continue;
+    const endpoint = `${endpointBase}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
     const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
     if (!res.ok) return null;
     const data = await res.json();
-    if (!data || data.ok === false || data.found === false) return null;
+    if (!data || data.ok === false || data.found === false) continue;
 
     const row = Array.isArray(data.orders)
       ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
@@ -2800,23 +2810,25 @@ async function fetchOrderStatusFromSheets(orderId) {
       token: tokenVal,
       details: hasDetails ? details : {}
     };
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+    } catch (e) {
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return null;
 }
 
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
-  if (!isSheetsConfigured() || !orderId) return;
+  if (!orderId) return;
 
   let requestInFlight = false;
   const checkOnce = async () => {
     if (requestInFlight || document.visibilityState !== "visible") return;
     requestInFlight = true;
     try {
-      const result = await fetchOrderStatusFromSheets(orderId);
+      const result = await fetchOrderStatusFromSheets(orderId, currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
       if (!result || !result.found) return;
 
       const isDone = isCompletedOrderStatus(result.status, result.token);
@@ -2877,7 +2889,7 @@ async function lookupOrderById() {
   }
 
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
-  const remote = await fetchOrderStatusFromSheets(orderId);
+  const remote = await fetchOrderStatusFromSheets(orderId, localMatch?.flowMode || "");
   if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
     const details = remote.details || {};
     const keepValue = (remoteValue, localValue, fallback = "") => {
