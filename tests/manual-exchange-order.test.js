@@ -15,8 +15,8 @@ test("SELL MEC verifies the Mainnet hash before submitting the order to Sheets",
   assert.notEqual(verifyIndex, -1);
   assert.notEqual(sendIndex, -1);
   assert.ok(sendIndex > verifyIndex);
-  assert.match(handler, /if \\(!verifiedMecTx \\|\\| !verifiedMecTx\\.ok \\|\\| !verifiedMecTx\\.amountMec\\)/);
-  assert.match(handler, /String\\(verifiedMecTx\\?\\.amountMec \\|\\| ""\\)/);
+  assert.ok(handler.includes("if (!verifiedMecTx || !verifiedMecTx.ok || !verifiedMecTx.amountMec)"));
+  assert.ok(handler.includes('String(verifiedMecTx?.amountMec || "")'));
   assert.match(handler, /txHash,/);
 });
 test("Swap retains existing stablecoin margin calculations and payout fields", () => {
