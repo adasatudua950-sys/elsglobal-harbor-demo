@@ -9,9 +9,6 @@ on:
       - "index.html"
       - "styles.css"
       - "navigation.js"
-      - "ppob.html"
-      - "ppob-page.js"
-      - "ppob-page.css"
       - "stablecoin-swap-orders.js"
       - "stablecoin-swap-navigation.js"
       - "stablecoin-swap-ui.js"
@@ -19,7 +16,6 @@ on:
       - "stablecoin-swap-domain.js"
       - "tests/stablecoin-swap-domain.test.js"
       - "tests/standalone-swap-page.test.js"
-      - "tests/standalone-ppob-page.test.js"
       - "tests/manual-exchange-order.test.js"
       - "tests/ppob-runtime.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
@@ -64,8 +60,6 @@ jobs:
         run: node --check stablecoin-swap-orders.js
       - name: Check shared navigation syntax
         run: node --check navigation.js
-      - name: Check standalone PPOB page script syntax
-        run: node --check ppob-page.js
       - name: Check swap navigation controller syntax
         run: node --check stablecoin-swap-navigation.js
       - name: Check swap UI controller syntax
