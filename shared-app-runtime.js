@@ -3264,6 +3264,14 @@ const MEC_SWAP_SHEETS_WEBHOOK_URL = GOOGLE_SHEETS_WEBHOOK_URL;
 
 // Webhook order submission
 async function sendOrderToGoogleSheets(payload) {
+  // Samakan amplop laporan semua pesanan dengan format Beli MEC Rupiah.
+  // Data khusus tiap produk tetap dipertahankan di dalam payload.
+  const orderPayload = {
+    action: "create_order",
+    eventType: "order",
+    sheet: "Orders",
+    ...payload
+  };
   const isMecSwapOrder = Boolean(
     payload && String(payload.flowMode || "").trim() === "manual_exchange"
   );
@@ -3283,7 +3291,7 @@ async function sendOrderToGoogleSheets(payload) {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(orderPayload),
         signal: controller.signal
       });
       return { sent: true, reason: t("syncQueue") };
