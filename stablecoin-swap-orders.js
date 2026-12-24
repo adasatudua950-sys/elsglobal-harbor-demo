@@ -50,7 +50,7 @@ async function processManualExchangeOrder() {
       payoutMethod === "BINANCE_UID"
         ? (currentLang === "en" ? "Enter the customer's numeric Binance UID (6–12 digits)." : "Masukkan Binance UID pelanggan berupa 6–12 angka.")
         : isBuy
-          ? (currentLang === "en" ? "Enter a valid ME Network address beginning with me1." : "Masukkan alamat ME Network yang valid dan diawali me1.")
+          ? (currentLang === "en" ? "Enter a valid BEP-20 address beginning with 0x." : "Masukkan alamat BEP20 yang valid dan diawali 0x.")
           : t("swapInvalidBep20AddrBody"),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
