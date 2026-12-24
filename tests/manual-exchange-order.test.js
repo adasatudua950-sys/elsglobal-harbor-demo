@@ -58,7 +58,7 @@ test("SELL MEC order records only the actual amount resolved from its Mainnet Tx
 
 test("manual exchange status polling reads from the same dedicated endpoint used for submission", () => {
   assert.match(appSource, /const MEC_SWAP_SHEETS_WEBHOOK_URL = "https:\\/\\/script\\.google\\.com\\/macros\\/s\\//);
-  assert.match(appSource, /async function fetchOrderStatusFromSheets\\(orderId, flowMode = ""\\)[\\s\\S]*?resolvedMode === "manual_exchange"[\\s\\S]*?\\[MEC_SWAP_SHEETS_WEBHOOK_URL\\]/);
+  assert.match(appSource, /async function fetchOrderStatusFromSheets\\(orderId, flowMode = ""\\)[\\s\\S]*?resolvedMode === "manual_exchange"[\\s\\S]*?\\[MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL\\]/);
   assert.match(appSource, /fetchOrderStatusFromSheets\\(orderId, currentOrderContext\\?\\.orderId === orderId \\? currentOrderContext\\.flowMode : ""\\)/);
 });
 
