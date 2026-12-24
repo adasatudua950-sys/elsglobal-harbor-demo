@@ -122,7 +122,7 @@ test("PPOB greeting header and time-based greeting behavior match the MEC-USDT S
   assert.match(ppobScript, /fa-solid fa-moon/);
   assert.match(ppobScript, /classList\.toggle\("is-malam", isMalam\)/);
   assert.match(ppobScript, /Awali pagi dengan langkah ringan/);
-  assert.match(ppobScript, /Start your morning light/);
+  assert.match(ppobScript, /Start your day with ease/);
 });
 
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
