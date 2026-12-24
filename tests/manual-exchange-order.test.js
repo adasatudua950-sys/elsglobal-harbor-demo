@@ -47,7 +47,7 @@ test("no-cors Google Sheets dispatch is never reported as a confirmed row write"
   assert.notEqual(start, -1);
   const sender = appSource.slice(start, end + 2);
   assert.match(sender, /mode: "no-cors"/);
-  assert.match(sender, /sent: false,[\\s\\S]*attempted: true,[\\s\\S]*confirmed: false/);
-  assert.match(orders, /sheetDispatchAttempted: Boolean\\(sheetResult\\.attempted\\)/);
+  assert.match(sender, /sent: false,[\s\S]*attempted: true,[\s\S]*confirmed: false/);
+  assert.match(orders, /sheetDispatchAttempted: Boolean\(sheetResult\\.attempted\)/);
   assert.match(orders, /penulisan Google Sheets belum terkonfirmasi/);
 });
