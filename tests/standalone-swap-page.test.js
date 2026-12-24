@@ -163,10 +163,10 @@ test("English locale applies all data-en labels and consistent swap terminology"
   const ui = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(app, /querySelectorAll\("\[data-id\]\[data-en\]"\)/);
-  assert.match(app, /MEC \/ Stablecoin Swap/);
+  assert.match(ui, /MEC \/ Stablecoin Swap/);
   assert.match(app, /TODAY’S MEC PRICE/);
   assert.match(ui, /Submit Swap Order/);
-  assert.match(ui, /MEC Receiving Network/);
+  assert.match(runtime, /MEC Receiving Network/);
   assert.match(ui, /Binance UID \(Internal Transfer\)/);
   assert.match(runtime, /When buying MEC, your receiving address must use/);
   assert.match(runtime, /When selling MEC, your USDT\/USDC receiving address must use/);
