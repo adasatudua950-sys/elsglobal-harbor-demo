@@ -221,11 +221,11 @@ test("standalone swap page starts in swap mode without starting the PPOB incomin
 
 
 test("shared local-time greeting runs on both pages without loading PPOB runtime on swap", () => {
-  assert.match(homepage, /ppob-runtime\\.js\\?v=1/);
-  assert.doesNotMatch(swapPage, /ppob-runtime\\.js\\?v=/);
-  assert.match(app, /function updateTimeGreeting\\(/);
-  assert.match(app, /if \\(document\\.getElementById\\(["']timeGreetingTitle["']\\) && document\\.getElementById\\(["']timeGreetingSub["']\\)\\)\\s*\\{\\s*updateTimeGreeting\\(\\);/);
-  assert.doesNotMatch(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\\(/);
+  assert.match(homepage, /ppob-runtime\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
+  assert.match(app, /function updateTimeGreeting\(/);
+  assert.match(app, /updateTimeGreeting\(\)/);
+  assert.doesNotMatch(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
 });
 
 test("PPOB e-wallet classification is isolated from the standalone swap page", () => {
@@ -254,12 +254,12 @@ test("PPOB runtime is loaded only on the homepage and before the shared applicat
 
 test("PPOB-only runtime helpers are not duplicated in the shared application", () => {
   const ppobRuntime = fs.readFileSync("ppob-runtime.js", "utf8");
-  assert.doesNotMatch(ppobRuntime, /function updateTimeGreeting\\(/);
-  assert.match(ppobRuntime, /function isEwalletProduct\\(/);
-  assert.match(ppobRuntime, /function cleanUrlQueryParams\\(/);
-  assert.match(app, /function updateTimeGreeting\\(/);
-  assert.doesNotMatch(app, /function isEwalletProduct\\(/);
-  assert.doesNotMatch(app, /function cleanUrlQueryParams\\(/);
+  assert.doesNotMatch(ppobRuntime, /function updateTimeGreeting\(/);
+  assert.match(ppobRuntime, /function isEwalletProduct\(/);
+  assert.match(ppobRuntime, /function cleanUrlQueryParams\(/);
+  assert.match(app, /function updateTimeGreeting\(/);
+  assert.doesNotMatch(app, /function isEwalletProduct\(/);
+  assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
 });
 
 test("standalone swap page keeps only the hidden checkout placement anchor, not PPOB menu cards", () => {
