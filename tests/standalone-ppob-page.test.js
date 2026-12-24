@@ -39,7 +39,14 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  assert.match(ppobPage, /<div class="grid">\s*<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<\/div>\s*<\/div>\s*<section id="accountInfoCard" class="card ppob-network-panel">[\s\S]*?<\/section>\s*<\/div>\s*<p class="ppob-security-note">/);
+  const gridStart = ppobPage.indexOf('<div class="grid">');
+  const cashierStart = ppobPage.indexOf('<div class="card" id="kasirCard">', gridStart);
+  const networkStart = ppobPage.indexOf('<section id="accountInfoCard" class="card ppob-network-panel">', cashierStart);
+  const securityNoteStart = ppobPage.indexOf('<p class="ppob-security-note">', networkStart);
+  const networkEnd = ppobPage.indexOf('</section>', securityNoteStart);
+  assert.ok(gridStart >= 0 && cashierStart > gridStart, "PPOB service card must remain inside the shared grid");
+  assert.ok(networkStart > cashierStart, "Network & Rates must follow the service card inside the shared grid");
+  assert.ok(securityNoteStart > networkStart && networkEnd > securityNoteStart, "Security note must remain inside the Network & Rates panel");
   assert.doesNotMatch(ppobPage, /ppob-main-layout/);
   assert.match(ppobPage, /<p class="ppob-security-note">[\s\S]*?<section class="mobile-market-price"[\s\S]*?<\/section>\s*<nav class="bottom-social-bar"/);
   assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price,[\s\S]*?grid-column: 1 \/ -1/);
