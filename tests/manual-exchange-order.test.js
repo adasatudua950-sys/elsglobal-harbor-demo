@@ -25,5 +25,8 @@ const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 test("manual MEC sell receipt does not duplicate the fee breakdown", () => {
   assert.doesNotMatch(handler, /requestedMec:|mecFeeAmount:|expectedMecPayment:|feeRatePercent:|feeAmount:/);
   assert.match(appSource, /actualSentMecStatus\s*\|\|\s*""\)\.trim\(\)\.toUpperCase\(\) === "MANUALLY_VERIFIED"/);
-  assert.doesNotMatch(appSource, /row\.mecDikirim, row\.mec_dikirim/);
+  assert.match(appSource, /row\.mecDikirim, row\.mec_dikirim/);
+  assert.match(appSource, /Waiting for automatic Tx Hash verification/);
+  assert.doesNotMatch(appSource, /Awaiting manual verification|Menunggu pemeriksaan manual/);
+  assert.match(appSource, /Actual MEC received \(on-chain\)/);
 });
