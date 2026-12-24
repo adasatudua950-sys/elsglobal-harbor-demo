@@ -3,7 +3,7 @@ name: Mobile Buy MEC QR layout checks
 on:
   pull_request:
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "index.html"
       - "styles.css"
       - "tests/manual-exchange-order.test.js"
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 24
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: node --check shared-app-runtime.js
       - name: Check manual exchange initialization order
         run: node --test tests/manual-exchange-order.test.js
       - name: Check patch whitespace
