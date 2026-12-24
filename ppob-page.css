@@ -106,5 +106,16 @@
 
 @media (max-width: 640px) {
   .ppob-page-container > .mobile-market-price { display: block; }
-  .ppob-page-container > .bottom-social-bar { display: none !important; }
+  .ppob-page-container > .bottom-social-bar {
+    display: flex !important;
+    grid-column: 1;
+    grid-row: 5;
+  }
+}
+
+/* Social links must remain directly below the MEC price on every screen size. */
+.ppob-page-container > .bottom-social-bar {
+  display: flex !important;
+  grid-column: 1 / -1;
+  grid-row: 4;
 }
