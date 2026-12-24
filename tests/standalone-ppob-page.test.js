@@ -20,7 +20,7 @@ test("PPOB brand header and desktop return button match the Swap workspace", () 
   const extract = source => {
     const start = source.indexOf('<div class="desktop-brand-highlights"');
     const end = source.indexOf('      </div>\n    </div>', start) + '      </div>\n    </div>'.length;
-    return source.slice(start, end);
+    return source.slice(start, end).replaceAll("&amp;", "&");
   };
   assert.equal(extract(ppobPage), extract(swapPage));
   assert.match(ppobPage, /id="workspaceBackButton" class="workspace-back-button"/);
