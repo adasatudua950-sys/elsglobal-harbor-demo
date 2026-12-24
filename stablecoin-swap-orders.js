@@ -4,12 +4,13 @@ async function processManualExchangeOrder() {
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
-  const senderNetwork = getMecSenderNetwork();
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
   const paymentNetwork = isBuy
     ? (selectedBuyPaymentRoute === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 (BSC)")
     : "ME Network (MEC)";
+  // The sender pays on the payment route; do not depend on a removed sender-network helper.
+  const senderNetwork = paymentNetwork;
   const paymentAddress = isBuy
     ? (selectedBuyPaymentRoute === "BINANCE_UID" ? ELSGLOBAL_BINANCE_UID : ELSGLOBAL_USDT_BEP20_ADDRESS)
     : LOCKED_MERCHANT_ADDRESS;

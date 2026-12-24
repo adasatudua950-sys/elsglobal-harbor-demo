@@ -336,3 +336,11 @@ test("standalone swap uses an independent external submit controller", () => {
   assert.match(submitController, /window\.processPayment\(\)/);
   assert.match(submitController, /button\.dataset\.submitting/);
 });
+
+test("swap order submission derives sender network from its selected payment route", () => {
+  const orders = fs.readFileSync("stablecoin-swap-orders.js", "utf8");
+  assert.ok(orders.includes('const paymentNetwork = isBuy'));
+  assert.ok(orders.includes(': "ME Network (MEC)";'));
+  assert.ok(orders.includes("const senderNetwork = paymentNetwork;"));
+  assert.ok(!orders.includes("getMecSenderNetwork("));
+});
