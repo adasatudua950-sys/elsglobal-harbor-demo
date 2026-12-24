@@ -1183,7 +1183,7 @@ function getActiveTxNetworkContextFor_() {
     chainId: LOCKED_MAINNET_CHAIN_ID,
     restBase: LOCKED_MAINNET_REST_URL,
     explorerTxBase: LOCKED_MAINNET_TX_EXPLORER_BASE,
-    rpcUrls: [],
+    rpcUrls: ["https://hub-rpc.me-network.me"],
     targetAddresses: [LOCKED_MERCHANT_ADDRESS]
   };
 }
