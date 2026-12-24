@@ -60,6 +60,9 @@ test("MEC umec amounts are normalized using the six-decimal ME Hub denomination"
 
 test("Mainnet MEC transaction lookup uses the verified ME Hub REST endpoint", () => {
   assert.ok(appSource.includes('const LOCKED_MAINNET_REST_URL = "https://hub-api.me-network.me";'));
+  assert.ok(appSource.includes('rpcUrls: ["https://hub-rpc.me-network.me"]'));
+  assert.ok(appSource.includes("async function querySingleTxUnified(rawHash, isMainnetCtx)"));
+  assert.ok(appSource.includes("method: \"tx\""));
   assert.ok(appSource.includes("async function resolveActualSentMecForHash(rawHash, isMainnetCtx)"));
   assert.ok(appSource.includes("parseTransferFromTxPayload(txData.tx, txData.txResponse, ctx.targetAddresses)"));
 });
