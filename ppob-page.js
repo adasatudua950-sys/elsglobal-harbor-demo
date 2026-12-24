@@ -56,7 +56,7 @@
       socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
     };
     Object.keys(values).forEach(id => setText(id, values[id]));
-    setText("rateSourceBadge", en ? "USD–IDR Rate" : "Kurs USD–IDR");
+    setText("rateSourceBadge", en ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal");
     setText("earlyBadgeText", "✦ Built by Early ME Pass & MEC Community");
     const backLabel = document.querySelector("#workspaceBackButton span");
     if (backLabel) backLabel.textContent = en ? "Back to Home" : "Kembali ke Beranda";
@@ -134,9 +134,9 @@
   function formatRateSyncStatus() {
     const en = currentLang === "en";
     const sourceText = usdIdrSource === "BI_CURRENT"
-      ? (en ? "Bank Indonesia JISDOR" : "JISDOR Bank Indonesia")
+      ? (en ? "Bank Indonesia Central Rate" : "JISDOR Bank Indonesia")
       : usdIdrSource === "BI_STALE"
-        ? (en ? "Latest available Bank Indonesia JISDOR" : "JISDOR Bank Indonesia terakhir tersedia")
+        ? (en ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
         : (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
     return formatIdr(usdIdrRate) + " • " + sourceText;
   }
@@ -245,7 +245,7 @@
     const values = {
       netParamsHeading: en ? "Network Parameters & Rates" : "Parameter Jaringan & Kurs",
       mecDailyIdrPrefix: en ? "Today's MEC price" : "Harga MEC hari ini",
-      usdIdrLabel: en ? "USD–IDR Rate" : "Kurs USD–IDR",
+      usdIdrLabel: en ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal",
       mainnetGroupTitle: "Meta Earth Mainnet",
       mainnetChainIdLabel: en ? "Mainnet Chain ID" : "Chain ID Mainnet",
       mainnetExplorerLabel: en ? "Mainnet Block Explorer" : "Block Explorer Mainnet",
@@ -268,7 +268,7 @@
       merchantAddress: en ? "Merchant Wallet Address" : "Alamat Wallet Merchant",
       mecBaseUsd: en ? "MEC Base Price (USD per MEC)" : "Harga Dasar MEC (USD per 1 MEC)",
       mecDailyStep: en ? "Daily MEC Price Increase (USD per day)" : "Kenaikan Harian MEC (USD / hari)",
-      usdIdrOverride: en ? "USD–IDR Rate" : "Kurs USD–IDR",
+      usdIdrOverride: en ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal",
       bufferPercent: en ? "Price Buffer (Fixed at 8%)" : "Buffer Pengaman Harga (Tetap 8%)",
       modeSelect: en ? "Execution Mode" : "Mode Eksekusi"
     };
