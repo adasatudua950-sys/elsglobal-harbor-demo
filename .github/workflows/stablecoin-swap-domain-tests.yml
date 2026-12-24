@@ -3,7 +3,7 @@ name: Stablecoin swap domain tests
 on:
   push:
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "ppob-runtime.js"
       - "swap.html"
       - "index.html"
@@ -25,7 +25,7 @@ on:
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
   pull_request:
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "ppob-runtime.js"
       - "index.html"
       - "styles.css"
@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: 22
       - name: Check application JavaScript syntax
-        run: node --check app.js
+        run: node --check shared-app-runtime.js
       - name: Check PPOB runtime syntax
         run: node --check ppob-runtime.js
       - name: Check lazy-loaded swap handler syntax
