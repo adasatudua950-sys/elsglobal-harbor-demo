@@ -20,9 +20,11 @@ async function processManualExchangeOrder() {
   const receiveAmount = isBuy ? rawBuyMec : (rawMec * mecUsd);
   const receiveAsset = isBuy ? "MEC" : selectedStablecoinAsset;
   const payAsset = isBuy ? selectedStablecoinAsset : "MEC";
-  const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
-    ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
-    : extractHex64Hash(getResolvedTxHash());
+  // Manual workflow: accept the customer's pasted hash/reference without
+  // querying ME Network or requiring a specific on-chain hash format.
+  const txHash = normalizeTxHashInput(
+    document.getElementById("manualTxHash")?.value || getResolvedTxHash() || ""
+  );
   const explorerUrl = "";
   let senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
@@ -72,23 +74,14 @@ async function processManualExchangeOrder() {
   }
 
   if (!isBuy) {
-    // Re-check on submit so the order is never accepted based only on a stale UI preview.
-    verifiedMecTx = await verifyTransactionHashUnified(txHash, true);
-    if (!verifiedMecTx || !verifiedMecTx.ok || !verifiedMecTx.amountMec) {
-      showElsAlert(
-        currentLang === "en" ? "MEC transaction not verified" : "Transaksi MEC belum terverifikasi",
-        currentLang === "en"
-          ? "The Mainnet hash must resolve to a successful MEC transfer to the ElsGlobal receiving address. No order has been submitted."
-          : "Hash Mainnet harus terbaca sebagai transfer MEC berhasil ke alamat penerimaan ElsGlobal. Pesanan belum dikirim.",
-        { type: "warning", okLabel: t("modalOkLabel") }
-      );
-      return;
-    }
-    senderAddress = String(verifiedMecTx.sender || "").trim();
+    // 100% manual review: record the supplied hash only. Do not call Mainnet
+    // REST/RPC, do not claim on-chain verification, and do not infer actual MEC.
+    senderAddress = "";
+    verifiedMecTx = null;
     setUnifiedTxState({
-      sender: senderAddress,
-      recipient: verifiedMecTx.recipient || "",
-      actualMecAmount: verifiedMecTx.amountMec
+      sender: "",
+      recipient: "",
+      actualMecAmount: ""
     });
   }
 
