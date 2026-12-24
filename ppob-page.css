@@ -1,9 +1,20 @@
-/* Match the desktop homepage composition: service workspace on the left,
-   the existing Network & Rates card on the right, both as siblings in .grid. */
-.ppob-page-container > .grid {
+/* PPOB page follows the homepage desktop composition:
+   six service tiles on the left, Network & Rates on the right,
+   then the MEC price and social sections across the full width. */
+.ppob-page-container {
+  display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
-  align-items: stretch;
+  align-items: start;
+  gap: 18px;
 }
+
+.ppob-page-container > .topbar {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.ppob-page-container > .grid { display: contents; }
 
 .ppob-page-container #kasirCard,
 .ppob-page-container #accountInfoCard {
@@ -11,55 +22,88 @@
   max-width: none;
   min-width: 0;
   box-sizing: border-box;
+  margin: 0;
 }
 
-.ppob-page-container #kasirCard { grid-column: 1; }
+.ppob-page-container #kasirCard {
+  grid-column: 1;
+  grid-row: 2;
+}
 
 .ppob-page-container #accountInfoCard {
   grid-column: 2;
-  display: block !important;
+  grid-row: 2;
+  display: flex !important;
+  flex-direction: column;
   align-self: stretch;
+  height: auto;
   overflow: visible;
 }
 
 .ppob-page-container #serviceMenuSection { margin-top: 0; }
 .ppob-page-container #serviceMenuSection > label { margin-bottom: 10px; }
 
-@media (max-width: 900px) {
-  .ppob-page-container > .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .ppob-page-container #kasirCard,
-  .ppob-page-container #accountInfoCard { grid-column: 1; }
-}
-
-
-/* Full-width sections below the two-column service/network workspace. */
-.ppob-page-container > .mobile-market-price,
-.ppob-page-container > .bottom-social-bar,
-.ppob-page-container > .ppob-security-note {
-  grid-column: 1 / -1;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
+.ppob-page-container .ppob-security-note {
+  margin: 14px 0 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  color: #aebed0;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .ppob-page-container > .mobile-market-price {
   display: grid;
+  grid-column: 1 / -1;
+  grid-row: 3;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: center;
+  gap: 5px 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(90, 180, 220, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(17, 45, 67, 0.92), rgba(12, 24, 42, 0.96));
+  text-align: center;
 }
+
+.ppob-page-container .mobile-market-price-heading,
+.ppob-page-container .mobile-market-price-note { grid-column: 1 / -1; }
 
 .ppob-page-container > .bottom-social-bar {
   display: flex;
+  grid-column: 1 / -1;
+  grid-row: 4;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
 }
 
 @media (max-width: 900px) {
-  .ppob-page-container > .mobile-market-price,
-  .ppob-page-container > .bottom-social-bar,
-  .ppob-page-container > .ppob-security-note {
-    grid-column: 1;
+  .ppob-page-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
+
+  .ppob-page-container > .topbar,
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard,
+  .ppob-page-container > .mobile-market-price,
+  .ppob-page-container > .bottom-social-bar { grid-column: 1; }
+
+  .ppob-page-container #kasirCard { grid-row: 2; }
+  .ppob-page-container #accountInfoCard { grid-row: 3; }
+  .ppob-page-container > .mobile-market-price { grid-row: 4; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 5; }
+}
+
+@media (max-width: 640px) {
+  .ppob-page-container > .mobile-market-price { display: block; }
+  .ppob-page-container > .bottom-social-bar { display: none !important; }
 }
