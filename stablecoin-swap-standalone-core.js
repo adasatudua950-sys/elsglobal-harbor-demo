@@ -1426,6 +1426,21 @@ async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
   return false;
 }
 
+function decodeMecTxAttribute_(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  if (/^[A-Za-z0-9+/]+={0,2}$/.test(raw) && raw.length >= 4) {
+    try {
+      const decoded = atob(raw);
+      const text = decodeURIComponent(Array.from(decoded, ch =>
+        "%" + ch.charCodeAt(0).toString(16).padStart(2, "0")
+      ).join(""));
+      if (text && /^[\w .,:;@+\-/]+$/.test(text)) return text.trim();
+    } catch (e) {}
+  }
+  return raw;
+}
+
 function parseNormalizedMecUnit(rawAmountStr) {
   if (rawAmountStr === undefined || rawAmountStr === null) return "";
   const rawStr = String(rawAmountStr).trim();
@@ -1478,8 +1493,7 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   if (!respObj && !txItem) return null;
   const targetSet = new Set(
     (Array.isArray(targetAddresses) ? targetAddresses : [targetAddresses])
-      .map((a) => String(a || "").trim().toLowerCase())
-      .filter(Boolean)
+      .map((a) => String(a || "").trim().toLowerCase()).filter(Boolean)
   );
   if (!targetSet.size) return null;
 
@@ -1487,69 +1501,62 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   let recipient = "";
   let amountMec = "";
 
-  const msgs = txItem?.body?.messages || [];
+  const msgs = txItem?.body?.messages || txItem?.tx?.body?.messages || [];
   if (Array.isArray(msgs)) {
     for (const msg of msgs) {
       const toAddr = String(msg?.to_address || msg?.recipient || msg?.to || "").trim().toLowerCase();
       const fromAddr = String(msg?.from_address || msg?.sender || msg?.from || "").trim();
       if (!toAddr || !targetSet.has(toAddr)) continue;
-
       sender = fromAddr;
       recipient = toAddr;
-
-      if (Array.isArray(msg?.amount)) {
-        const mecCoin = msg.amount.find((c) => isMecDenomStr_(c?.denom));
-        if (mecCoin && mecCoin.amount !== undefined) {
-          amountMec = parseNormalizedMecUnit(
-            mecCoin.denom ? `${mecCoin.amount}${mecCoin.denom}` : mecCoin.amount
-          );
-        }
-      } else if (msg?.amount !== undefined && typeof msg.amount !== "object" && isMecDenomStr_(msg.amount)) {
+      const coins = Array.isArray(msg?.amount) ? msg.amount
+        : (msg?.amount && typeof msg.amount === "object" ? [msg.amount] : []);
+      const mecCoin = coins.find(c => /^(?:u?mec|amec)$/i.test(String(c?.denom || "")));
+      if (mecCoin && mecCoin.amount !== undefined) {
+        amountMec = parseNormalizedMecUnit(`${mecCoin.amount}${mecCoin.denom || ""}`);
+      } else if (typeof msg?.amount === "string") {
         amountMec = parseNormalizedMecUnit(msg.amount);
       }
-
       if (amountMec) break;
     }
   }
 
-  const events = respObj?.events || [];
-  if (Array.isArray(events) && !amountMec) {
-    const candidates = [];
-    for (const ev of events) {
-      if ((ev?.type !== "transfer" && ev?.type !== "coin_received") || !Array.isArray(ev?.attributes)) continue;
-      let evSender = "";
-      let evRecipient = "";
-      let evAmount = "";
-
-      for (const attr of ev.attributes) {
-        const k = String(attr?.key || "").trim();
-        const v = String(attr?.value || "").trim();
-        if (k === "sender" || k === "spender") evSender = v;
-        if (k === "recipient" || k === "receiver") evRecipient = v.toLowerCase();
-        if (k === "amount" && isMecDenomStr_(v)) evAmount = v;
-      }
-
-      if (evRecipient && targetSet.has(evRecipient) && evAmount) {
-        if (evSender && evSender.toLowerCase() === evRecipient) continue;
-        const parsed = parseNormalizedMecUnit(evAmount);
-        if (parsed) {
-          candidates.push({ type: ev.type, sender: evSender, recipient: evRecipient, amountMec: parsed });
-        }
-      }
+  const events = Array.isArray(respObj?.events) ? respObj.events
+    : Array.isArray(respObj?.tx_result?.events) ? respObj.tx_result.events
+    : Array.isArray(respObj?.tx_response?.events) ? respObj.tx_response.events : [];
+  const candidates = [];
+  for (const ev of events) {
+    if (!["transfer", "coin_received", "message"].includes(String(ev?.type || ""))) continue;
+    const attrs = Array.isArray(ev?.attributes) ? ev.attributes
+      : (ev?.attributes && typeof ev.attributes === "object"
+        ? Object.entries(ev.attributes).map(([key, value]) => ({ key, value })) : []);
+    let evSender = "";
+    let evRecipient = "";
+    let evAmount = "";
+    let evDenom = "";
+    for (const attr of attrs) {
+      const k = decodeMecTxAttribute_(attr?.key).toLowerCase();
+      const v = decodeMecTxAttribute_(attr?.value);
+      if (k === "sender" || k === "spender") evSender = v;
+      if (k === "recipient" || k === "receiver" || k === "to") evRecipient = v.toLowerCase();
+      if (k === "amount" || k === "coin") evAmount = v;
+      if (k === "denom" || k === "denomination") evDenom = v;
     }
-
-    const best =
-      candidates.find((c) => c.type === "transfer" && (!sender || c.sender.toLowerCase() === sender.toLowerCase())) ||
-      candidates.find((c) => c.type === "transfer") ||
-      candidates[0];
-
-    if (best) {
-      if (!sender && best.sender) sender = best.sender;
-      if (!recipient) recipient = best.recipient;
-      amountMec = best.amountMec;
-    }
+    if (!evRecipient || !targetSet.has(evRecipient)) continue;
+    if (evSender && evSender.toLowerCase() === evRecipient) continue;
+    if (evAmount && evDenom && !/(?:umec|mec)/i.test(evAmount)) evAmount += evDenom;
+    if (!evAmount || !isMecDenomStr_(evAmount)) continue;
+    const parsed = parseNormalizedMecUnit(evAmount);
+    if (parsed) candidates.push({ type: ev.type, sender: evSender, recipient: evRecipient, amountMec: parsed });
   }
 
+  if (candidates.length) {
+    const best = candidates.find(c => c.type === "transfer" && c.sender) ||
+      candidates.find(c => c.type === "coin_received") || candidates[0];
+    if (!sender && best.sender) sender = best.sender;
+    if (!recipient) recipient = best.recipient;
+    if (!amountMec) amountMec = best.amountMec;
+  }
   if (!sender && !recipient && !amountMec) return null;
   return { sender, recipient, amountMec };
 }
