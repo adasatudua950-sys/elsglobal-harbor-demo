@@ -105,3 +105,17 @@ test("allows only read-only GET/OPTIONS methods", async () => {
   }), { DB: fakeDb() });
   assert.equal(response.status, 405);
 });
+
+
+test("accepts a single JISDOR rate when BI omits buy and nominal fields", async () => {
+  const db = fakeDb();
+  const singleRateXml = `<NewDataSet><Table>
+    <mts_subkursasing>USD</mts_subkursasing>
+    <tgl_subkursasing>2026-12-23T00:00:00</tgl_subkursasing>
+    <jual_subkursasing>16675</jual_subkursasing>
+  </Table></NewDataSet>`;
+  const result = await getRate(db, NOW, async () => new Response(singleRateXml, { status: 200 }));
+  assert.equal(result.rate, 16675);
+  assert.equal(result.publicationDate, "2026-12-23");
+  assert.equal(result.source, JISDOR_SOURCE);
+});
