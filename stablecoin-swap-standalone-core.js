@@ -1561,7 +1561,7 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
   return { sender, recipient, amountMec };
 }
 
-async function querySingleTxUnified(rawHash, isMainnetCtx) {
+async async function querySingleTxUnified(rawHash, isMainnetCtx) {
   const hex64 = extractHex64Hash(rawHash);
   if (!hex64) return null;
 
