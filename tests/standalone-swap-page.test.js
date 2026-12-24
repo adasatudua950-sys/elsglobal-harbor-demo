@@ -62,8 +62,8 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 });
 
 test("both pages request the refreshed shared application and navigation assets", () => {
-  assert.match(homepage, /app\.js\?v=1\.46/);
-  assert.match(swapPage, /app\.js\?v=1\.47/);
+  assert.match(homepage, /app\.js\?v=1\.48/);
+  assert.match(swapPage, /app\.js\?v=1\.48/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
   }
@@ -183,7 +183,7 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(runtime, /function initializeStablecoinSwapDefaults\(/);
   assert.match(runtime, /function finalizeStablecoinSwapInitialization\(/);
-  assert.match(app, /if \(hasStablecoinSwapPage\) initializeStablecoinSwapDefaults\(\)/);
+  assert.match(app, /if \(hasStablecoinSwapPage\) \{[\s\S]*?initializeStablecoinSwapDefaults\(\)/);
   assert.match(app, /if \(hasStablecoinSwapPage\) finalizeStablecoinSwapInitialization\(\)/);
   assert.doesNotMatch(app, /syncSavedMecRecipientAddress\(\);/);
   assert.doesNotMatch(app, /syncSavedMecSenderAddress\(\);/);
@@ -319,6 +319,9 @@ test("Indonesian swap payout route labels do not recurse during UI initializatio
   const swapUi = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
   assert.ok(swapUi.includes('return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";'));
   assert.ok(!swapUi.includes("return getSellPayoutRouteLabel(value);"));
-  assert.ok(swapPage.includes('id="payBtn" class="btn-primary" type="button" onclick="processPayment()"'));
+  assert.ok(swapPage.includes('id="payBtn" class="btn-primary" type="button"'));
+  assert.ok(!swapPage.includes('id="payBtn" class="btn-primary" type="button" onclick="processPayment()"'));
+  assert.match(app, /swapSubmitButton\.addEventListener\("click"/);
+  assert.match(app, /if \(swapSubmitButton\.disabled\) return;/);
   assert.ok(app.includes("await processStablecoinSwapPayment();"));
 });

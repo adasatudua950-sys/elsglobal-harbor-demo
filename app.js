@@ -3664,7 +3664,18 @@ function initializePPOBPage() {
 document.body.dataset.appView = "explore";
 enforceLockedInputs();
 const hasStablecoinSwapPage = Boolean(document.getElementById("stablecoinSwapBox"));
-if (hasStablecoinSwapPage) initializeStablecoinSwapDefaults();
+if (hasStablecoinSwapPage) {
+  const swapSubmitButton = document.getElementById("payBtn");
+  if (swapSubmitButton && swapSubmitButton.dataset.swapSubmitBound !== "1") {
+    swapSubmitButton.dataset.swapSubmitBound = "1";
+    swapSubmitButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (swapSubmitButton.disabled) return;
+      void processPayment();
+    });
+  }
+  initializeStablecoinSwapDefaults();
+}
 applyLanguageUi();
 setInterval(updateTimeGreeting, 60 * 1000);
 if (hasStablecoinSwapPage) finalizeStablecoinSwapInitialization();
