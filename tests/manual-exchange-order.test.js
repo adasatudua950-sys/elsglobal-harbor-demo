@@ -28,10 +28,13 @@ test("Swap retains existing stablecoin margin calculations and payout fields", (
   assert.match(handler, /feeAmount: isBuy \?/);
 });
 
-test("receipt uses the earlier concise on-screen presentation", () => {
-  assert.doesNotMatch(appSource, /Actual MEC received \(on-chain\)/);
-  assert.doesNotMatch(appSource, /Waiting for automatic Tx Hash verification/);
-  assert.match(appSource, /const actualSentRowHtml = data\.actualSentMec/);
+test("SELL MEC receipt always shows actual amount or a pending Mainnet verification state", () => {
+  const coreSource = readFileSync(new URL("../stablecoin-swap-standalone-core.js", import.meta.url), "utf8");
+  assert.match(coreSource, /const isManualMecSellOrder = data\.flowMode === "manual_exchange"/);
+  assert.match(coreSource, /const actualSentRowHtml = isManualMecSellOrder/);
+  assert.match(coreSource, /Awaiting Mainnet transaction verification/);
+  assert.match(coreSource, /Menunggu verifikasi transaksi Mainnet/);
+  assert.doesNotMatch(coreSource, /actualSentRowHtml = data\.actualSentMec \?[^;]*data\.tokenAmount/);
 });
 
 
