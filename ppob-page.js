@@ -35,7 +35,7 @@
     const values = {
       brandSubtitle: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
-      serviceMenuLabel: en ? "Digital Services & PPOB by ElsGlobal × Meta Earth" : "Layanan Digital & PPOB ElsGlobal X Meta Earth",
+      serviceMenuLabel: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
       badgeEwallet: en ? "Sell MEC" : "Jual MEC",
       titleEwallet: en ? "Sell MEC for IDR" : "Jual MEC (Rupiah)",
       subEwallet: en ? "Sell MEC and receive Indonesian Rupiah via e-wallet" : "Jual MEC dan terima Rupiah melalui e-wallet",
