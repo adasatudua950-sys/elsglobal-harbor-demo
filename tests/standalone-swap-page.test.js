@@ -92,7 +92,7 @@ test("PPOB catalog deep links are ignored on the standalone swap page", () => {
 });
 
 test("swap-only runtime is loaded only on the standalone swap page", () => {
-  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=4/);
+  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=5/);
   assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
   assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
   assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
@@ -193,6 +193,7 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
 test("swap order loading and payment dispatch are owned by the swap runtime", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(runtime, /function loadStablecoinSwapOrders\(/);
+  assert.match(runtime, /stablecoin-swap-orders\.js\?v=2/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
   assert.match(app, /await processStablecoinSwapPayment\(\)/);
   assert.doesNotMatch(app, /function loadStablecoinSwapOrders\(/);
@@ -329,7 +330,7 @@ test("Indonesian swap payout route labels do not recurse during UI initializatio
 
 test("standalone swap uses an independent external submit controller", () => {
   const submitController = fs.readFileSync("stablecoin-swap-submit.js", "utf8");
-  assert.match(swapPage, /stablecoin-swap-submit\.js\?v=1/);
+  assert.match(swapPage, /stablecoin-swap-submit\.js\?v=2/);
   assert.doesNotMatch(swapPage, /id=["']payBtn["'][^>]*onclick=/);
   assert.match(submitController, /document\.addEventListener\(["']click["']/);
   assert.match(submitController, /event\.stopImmediatePropagation\(\)/);
