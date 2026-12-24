@@ -45,3 +45,13 @@ test("Swap payload includes PPOB-compatible production Sheet aliases for both di
   assert.match(handler, /swapMecQty: isBuy \? rawBuyMec\.toFixed\(4\) : rawMec\.toFixed\(4\)/);
   assert.match(handler, /feeRatePercent: "4%"/);
 });
+
+test("Mainnet MEC transaction lookup uses the verified ME Hub REST endpoint", () => {
+  assert.match(appSource, /const LOCKED_MAINNET_REST_URL = "https:\\/\\/hub-api\\.me-network\\.me";/);
+  assert.match(appSource, /async function resolveActualSentMecForHash\\([\\s\\S]*?parseTransferFromTxPayload\\(txData\\.tx, txData\\.txResponse, ctx\\.targetAddresses\\)/);
+});
+
+test("SELL MEC order records only the actual amount resolved from its Mainnet Tx Hash", () => {
+  assert.match(handler, /const actualSentMec = !isBuy[\\s\\S]*?await resolveActualSentMecForHash\\(txHash, true\\)/);
+  assert.match(handler, /actualSentMec,[\\s\\S]*?actualMecAmount: actualSentMec,[\\s\\S]*?sentMec: actualSentMec/);
+});
