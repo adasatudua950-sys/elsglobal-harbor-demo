@@ -85,3 +85,11 @@ test("status polling does not erase a locally verified actual MEC amount", () =>
   assert.ok(appSource.includes("remoteDetails.actualSentMec = localOrder?.actualSentMec ||"));
   assert.ok(appSource.includes('(currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "")'));
 });
+
+test("SELL MEC actual amount lookup falls back to the dedicated exchange sheet endpoint", () => {
+  assert.ok(appSource.includes("async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx, flowMode = \"\")"));
+  assert.ok(appSource.includes('flowMode === "manual_exchange"'));
+  assert.ok(appSource.includes("[MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]"));
+  assert.ok(appSource.includes('syncActualSentMecFromInput(orderHash, "manual_exchange")'));
+  assert.ok(appSource.includes('mode=\u0024{encodeURIComponent(mode)}'));
+});
