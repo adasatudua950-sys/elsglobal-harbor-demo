@@ -133,3 +133,18 @@ test("scheduled refresh bypasses the 12-hour cache after BI publication", async 
   assert.equal(calls, 1);
   assert.equal(db.state.writes, 1);
 });
+
+
+test("accepts a JISDOR record without a buy field or nominal field", async () => {
+  const db = fakeDb();
+  const now = Date.parse("2026-12-22T05:00:00.000Z");
+  const singleRateXml = `<NewDataSet><Table>
+    <mts_subkursasing>USD</mts_subkursasing>
+    <tgl_subkursasing>2026-12-22T00:00:00+07:00</tgl_subkursasing>
+    <jual_subkursasing>18455.00</jual_subkursasing>
+  </Table></NewDataSet>`;
+  const result = await getRate(db, now, async () => new Response(singleRateXml, { status: 200 }));
+  assert.equal(result.rate, 18455);
+  assert.equal(result.publicationDate, "2026-12-22");
+  assert.equal(result.source, "Bank Indonesia JISDOR");
+});
