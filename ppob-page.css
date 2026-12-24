@@ -113,7 +113,9 @@
 }
 
 @media (max-width: 640px) {
-  .ppob-page-container #kasirCard { grid-row: 2; }\n  .ppob-page-container #accountInfoCard { grid-row: 3; }\n  .ppob-page-container > .mobile-market-price { display: block; grid-row: 4; }
+  .ppob-page-container #kasirCard { grid-row: 2; }
+  .ppob-page-container #accountInfoCard { grid-row: 3; }
+  .ppob-page-container > .mobile-market-price { display: block; grid-row: 4; }
   .ppob-page-container > .bottom-social-bar {
     display: flex !important;
     grid-column: 1;
