@@ -25,15 +25,25 @@ test("PPOB directory keeps the exact six-card menu markup from the former homepa
   assert.match(ppobPage, /class="menu-card is-coming-soon"/);
 });
 
-test("PPOB desktop and mobile card layouts reuse the original homepage CSS", () => {
+test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive service-card rules", () => {
   assert.match(ppobPage, /<body data-app-view="services">/);
+  assert.match(ppobPage, /id="kasirCard"/);
+  assert.match(ppobPage, /id="kasirHeadingText">Kasir Digital ElsGlobal/);
   assert.match(ppobPage, /id="serviceMenuSection"/);
   assert.match(ppobPage, /class="service-grid"/);
   assert.match(sharedStyles, /\.service-grid \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(sharedStyles, /Mobile PPOB catalog: six compact tiles, three columns by two rows/);
   assert.match(sharedStyles, /body\[data-app-view="services"\] #serviceMenuSection \.service-grid/);
   assert.match(sharedStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\) !important/);
-  assert.doesNotMatch(ppobStyles, /ppob-service-card|ppob-service-grid/);
+  assert.doesNotMatch(ppobStyles, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+});
+
+test("PPOB keeps the original mobile social panel and shared desktop social layout", () => {
+  assert.match(ppobPage, /class="bottom-social-bar ppob-social-bar"/);
+  assert.match(ppobStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(ppobStyles, /social-mobile-heading/);
+  assert.doesNotMatch(ppobStyles, /@media\s*\(min-width:\s*641px\)/);
+  assert.match(ppobPage, /class="mobile-market-price ppob-market-price"/);
+  assert.match(ppobPage, /class="ppob-security-note"/);
 });
 
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
@@ -43,6 +53,7 @@ test("PPOB page keeps the shared greeting, brand header, language switch and bot
   assert.match(ppobPage, /navigation\.js\?v=/);
   assert.match(ppobScript, /function updateTimeGreeting\(\)/);
   assert.match(ppobScript, /elsglobal_ui_lang_v1/);
+  assert.match(ppobScript, /updateMecPrice\(\);[\s\S]*?refreshUsdIdrRate\(\);/);
 });
 
 test("PPOB menu has its own page script without loading transaction runtime", () => {
