@@ -2318,7 +2318,7 @@ async function refreshFullPage(btnEl) {
         // Once an order exists, refresh only that order's hash. Never replace it
         // with another customer's newer incoming transfer.
         const orderHash = currentOrderContext.txHash;
-        const actualAmount = await syncActualSentMecFromInput(orderHash);
+        const actualAmount = (await syncActualSentMecFromInput(orderHash)) || currentOrderContext.actualSentMec || txHashState.actualMecAmount || "";
         if (actualAmount) {
           await sendIncomingTxToGoogleSheets({
             txHash: orderHash,
