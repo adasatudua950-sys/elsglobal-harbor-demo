@@ -112,7 +112,7 @@ function getBuyPaymentRouteLabel(value) {
 
 function getSellPayoutRouteLabel(value) {
   if (currentLang === "en") return value === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 Wallet (On-chain)";
-  return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";
+  return getSellPayoutRouteLabel(value);
 }
 
 // Custom ElsGlobal payment-route dropdowns (Beli/Jual MEC).
@@ -303,8 +303,8 @@ function updateManualExchangeUi() {
   if (networkNotice) {
     networkNotice.innerHTML = isBuy
       ? (selectedBuyPaymentRoute === "BINANCE_UID"
-          ? (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay ${selectedStablecoinAsset} by Binance internal transfer to ElsGlobal UID.` : `Anda menerima MEC di <strong>ME Network</strong>. Kirim ${selectedStablecoinAsset} melalui transfer internal Binance ke UID ElsGlobal.`)
-          : (currentLang === "en" ? `You receive MEC on <strong>ME Network</strong>. Pay with ${selectedStablecoinAsset} on <strong>BEP-20 (BSC)</strong> to the ElsGlobal address.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`))
+          ? (currentLang === "en" ? `You will receive MEC on <strong>ME Network</strong>. Send ${selectedStablecoinAsset} to the ElsGlobal Binance UID using an internal transfer.` : `Anda menerima MEC di <strong>ME Network</strong>. Kirim ${selectedStablecoinAsset} melalui transfer internal Binance ke UID ElsGlobal.`)
+          : (currentLang === "en" ? `You will receive MEC on <strong>ME Network</strong>. Send ${selectedStablecoinAsset} to the ElsGlobal address through <strong>BEP-20 (BSC)</strong>.` : `Anda menerima MEC di <strong>ME Network</strong>. Bayar dengan ${selectedStablecoinAsset} melalui <strong>BEP-20 (BSC)</strong> ke alamat ElsGlobal.`))
       : t("swapBep20OnlyNotice");
   }
   const payAddress = isStablecoinMode
