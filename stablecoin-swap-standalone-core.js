@@ -2121,6 +2121,14 @@ function handleUnifiedTxHashInput(rawVal, sourceElId) {
   if (!clean) {
     resetUnifiedTxState(false);
     renderWatcherState(false);
+    if (isStablecoinMode && selectedStablecoinDirection === "sell") {
+      const statusEl = document.getElementById("mecHashVerificationStatus");
+      const amountEl = document.getElementById("mecHashActualAmount");
+      const metaEl = document.getElementById("mecHashVerificationMeta");
+      if (statusEl) statusEl.textContent = currentLang === "en" ? "Waiting for transaction hash" : "Menunggu Tx Hash";
+      if (amountEl) amountEl.textContent = "—";
+      if (metaEl) metaEl.textContent = currentLang === "en" ? "Paste a Mainnet transaction hash to read the actual MEC transfer amount." : "Tempel Tx Hash Mainnet untuk membaca jumlah MEC yang benar-benar ditransfer.";
+    }
     return;
   }
 
@@ -2174,6 +2182,7 @@ async function verifyMecSwapHashPreview(rawHash) {
   amountEl.textContent = "—";
   metaEl.textContent = currentLang === "en" ? "Reading the transaction directly from ME Network." : "Membaca transaksi langsung dari ME Network.";
   setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+  renderWatcherState(true);
 
   const result = await verifyTransactionHashUnified(clean, true);
   if (requestId !== window.__mecSwapHashPreviewRequest) return null;
@@ -2186,6 +2195,7 @@ async function verifyMecSwapHashPreview(rawHash) {
       ? (currentLang === "en" ? "This hash is not a successful MEC transfer to the ElsGlobal receiving address." : "Hash ini bukan transfer MEC berhasil ke alamat penerimaan ElsGlobal.")
       : (currentLang === "en" ? "ME Network has not returned a verifiable successful transfer. The order cannot be submitted yet." : "ME Network belum memberikan data transfer berhasil yang dapat diverifikasi. Pesanan belum dapat dikirim.");
     setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+    renderWatcherState(true);
     return result || null;
   }
 
