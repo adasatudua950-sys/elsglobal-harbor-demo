@@ -1605,6 +1605,41 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
 
     for (const rpcUrl of ctx.rpcUrls) {
       for (const hParam of hashParams) {
+        // Prefer the Tendermint HTTP GET endpoint first: browser CORS policies
+        // often reject cross-origin JSON-RPC POST preflights.
+        const rpcGetController = new AbortController();
+        const rpcGetTimer = setTimeout(() => rpcGetController.abort(), 4500);
+        try {
+          const rpcGetUrl = `${rpcUrl}/tx?hash=${encodeURIComponent(hParam)}&prove=false`;
+          const rpcGetRes = await fetch(rpcGetUrl, {
+            method: "GET",
+            signal: rpcGetController.signal,
+            cache: "no-store"
+          });
+          if (rpcGetRes.ok) {
+            const rpcGetJson = await rpcGetRes.json();
+            const rpcGetResult = rpcGetJson?.result;
+            if (rpcGetResult && (rpcGetResult.hash || rpcGetResult.tx_result)) {
+              const rpcGetCode = Number(rpcGetResult?.tx_result?.code ?? 0);
+              return {
+                found: true,
+                success: rpcGetCode === 0,
+                code: rpcGetCode,
+                source: "rpc_get",
+                txResponse: {
+                  txhash: hex64,
+                  code: rpcGetCode,
+                  events: rpcGetResult?.tx_result?.events || []
+                },
+                tx: null
+              };
+            }
+          }
+        } catch (e) {
+        } finally {
+          clearTimeout(rpcGetTimer);
+        }
+
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 4500);
         try {
