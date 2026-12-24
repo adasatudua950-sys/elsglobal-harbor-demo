@@ -43,30 +43,31 @@
     if (sub) sub.textContent = currentLang === "en" ? enSub : idSub;
   }
 
-  const MEC_BASE_UTC = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-  const MEC_BASE_USD = 9.98;
-  const MEC_DAILY_STEP_USD = 0.01;
+  const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
+  const FIXED_MEC_BASE_USD = 9.98;
+  const FIXED_MEC_DAILY_STEP = 0.01;
   const USD_IDR_API = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
   const FALLBACK_USD_IDR = 18292;
   let usdIdrRate = FALLBACK_USD_IDR;
   let lastRateFetch = 0;
+  let lastRenderedUtcDay = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
 
   function updateMecPrice() {
     const now = new Date();
     const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const dayDiff = Math.max(0, Math.floor((utcToday - MEC_BASE_UTC) / 86400000));
-    const mecUsd = Number((MEC_BASE_USD + dayDiff * MEC_DAILY_STEP_USD).toFixed(2));
-    const mecIdr = Math.round(mecUsd * usdIdrRate);
-    const usdEl = document.getElementById("ppobMecPriceUsd");
-    const idrEl = document.getElementById("ppobMecPriceIdr");
-    const heading = document.getElementById("ppobMecPriceHeading");
-    const note = document.getElementById("ppobMecPriceNote");
+    const dayDiff = Math.max(0, Math.floor((utcToday - BASE_UTC_MIDNIGHT) / 86400000));
+    const mecUsd = Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
+    const mecIdr = mecUsd * usdIdrRate;
+    const usdEl = document.getElementById("mobileMecPriceUsd");
+    const idrEl = document.getElementById("mobileMecPriceIdr");
+    const heading = document.getElementById("mobileMecPriceHeading");
+    const note = document.getElementById("mobileMecPriceNote");
     if (usdEl) usdEl.textContent = "USDT " + mecUsd.toFixed(2) + " / MEC";
-    if (idrEl) idrEl.textContent = "Rp" + mecIdr.toLocaleString("id-ID") + " / MEC";
+    if (idrEl) idrEl.textContent = "Rp" + Math.round(mecIdr).toLocaleString("id-ID") + " / MEC";
     if (heading) heading.textContent = currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI";
     if (note) note.textContent = currentLang === "en"
-      ? "USDT follows ElsGlobal’s daily MEC reference price; IDR uses the latest USD–IDR rate."
-      : "USDT mengikuti harga acuan MEC harian ElsGlobal; nilai Rupiah memakai kurs USD–IDR terbaru.";
+      ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
+      : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
   async function refreshUsdIdrRate() {
@@ -77,8 +78,11 @@
       const data = await response.json();
       const rate = Number(data?.rate);
       const updatedAt = Number(data?.updatedAt);
-      if (data?.ok && Number.isFinite(rate) && rate >= 10000 && rate <= 25000 &&
-          Number.isFinite(updatedAt) && updatedAt > 0) usdIdrRate = rate;
+      if (!data?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
+          !Number.isFinite(updatedAt) || updatedAt <= 0) {
+        throw new Error("shared_usd_idr_rate_invalid");
+      }
+      usdIdrRate = rate;
     } catch (error) {
       // Keep the same fixed fallback used by the homepage.
     }
@@ -98,5 +102,13 @@
   updateMecPrice();
   refreshUsdIdrRate();
   window.setInterval(updateTimeGreeting, 60000);
+  window.setInterval(() => {
+    const now = new Date();
+    const utcDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    if (utcDay !== lastRenderedUtcDay) {
+      lastRenderedUtcDay = utcDay;
+      updateMecPrice();
+    }
+  }, 60000);
   window.setInterval(refreshUsdIdrRate, 300000);
 })();
