@@ -33,8 +33,11 @@
       if (!button) return;
       const item = NAV_ITEMS.find(entry => entry.id === button.dataset.nav);
       if (!item) return;
-      const isStandaloneSwapPage = window.location.pathname.toLowerCase().endsWith("/swap.html");
-      if (item.id === "swap" || isStandaloneSwapPage) {
+      const pathname = window.location.pathname.toLowerCase();
+      const isHomePage = pathname === "/" || pathname.endsWith("/index.html");
+      // Standalone pages do not contain the Explore workspace. Always return
+      // to the homepage before trying to switch to a homepage-only view.
+      if (item.id === "swap" || !isHomePage) {
         window.location.href = item.href;
         return;
       }
