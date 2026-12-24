@@ -111,8 +111,8 @@
   const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
   const FIXED_MEC_BASE_USD = 9.98;
   const FIXED_MEC_DAILY_STEP = 0.01;
-  const USD_IDR_API = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
-  const FALLBACK_USD_IDR = 18292;
+  const USD_IDR_API = "./data/usd-idr.json";
+  const FALLBACK_USD_IDR = 18442;
   const USD_IDR_CACHE_KEY = "elsglobal_usd_idr_cache_v5";
   const USD_IDR_CACHE_TTL_MS = 5 * 60 * 1000;
   let usdIdrRate = FALLBACK_USD_IDR;
