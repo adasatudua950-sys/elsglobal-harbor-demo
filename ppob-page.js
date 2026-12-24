@@ -106,6 +106,14 @@
       : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
+  function getLocalDateKey(dateObj) {
+    const date = dateObj || new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
   function setUsdIdrState(rate, source, updatedAt, persistCache) {
     const numericRate = Number(rate);
     if (!Number.isFinite(numericRate) || numericRate < 10000 || numericRate > 25000) return false;
@@ -113,7 +121,7 @@
     usdIdrSource = source;
     if (persistCache) {
       try {
-        const dateKey = new Date(updatedAt).toLocaleDateString("en-CA");
+        const dateKey = getLocalDateKey(new Date(updatedAt));
         localStorage.setItem(USD_IDR_CACHE_KEY, JSON.stringify({
           rate: usdIdrRate, source: usdIdrSource, updatedAt: updatedAt, dateKey: dateKey
         }));
@@ -129,7 +137,7 @@
       if (!raw) return false;
       const cached = JSON.parse(raw);
       const age = Date.now() - Number(cached.updatedAt);
-      const today = new Date().toLocaleDateString("en-CA");
+      const today = getLocalDateKey(new Date());
       if (cached && cached.dateKey === today && age >= 0 && age < USD_IDR_CACHE_TTL_MS) {
         return setUsdIdrState(cached.rate, cached.source || "BI_CURRENT", cached.updatedAt, false);
       }
