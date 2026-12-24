@@ -1837,15 +1837,25 @@ async function seedExistingIncomingHashes() {
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
-  if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) return false;
+  if (!txInfo || !txInfo.txHash) return false;
   const normHash = canonicalHashForStorage(txInfo.txHash);
   const netScope = "mainnet";
-  const dedupKey = `${netScope}:${normHash}`;
-  if (!normHash || reportedIncomingTxSet.has(dedupKey)) return false;
+  const isMatchingSwapSellOrder = Boolean(
+    currentOrderContext &&
+    currentOrderContext.flowMode === "manual_exchange" &&
+    String(currentOrderContext.payAsset || "").toUpperCase() === "MEC" &&
+    canonicalHashForStorage(currentOrderContext.txHash) === normHash
+  );
+  const webhookUrl = isMatchingSwapSellOrder
+    ? MEC_SWAP_SHEETS_WEBHOOK_URL
+    : GOOGLE_SHEETS_WEBHOOK_URL;
+  if (!normHash || !webhookUrl || (!isMatchingSwapSellOrder && !isSheetsConfigured())) return false;
 
+  const dedupKey = `${isMatchingSwapSellOrder ? "manual_exchange" : "shared"}:${netScope}:${normHash}`;
+  if (reportedIncomingTxSet.has(dedupKey)) return false;
   reportedIncomingTxSet.add(dedupKey);
-  const isMainnet = true;
 
+  const isMainnet = true;
   let resolvedAmount = String(txInfo.amountMec || "").trim();
   if (!resolvedAmount && extractHex64Hash(normHash)) {
     resolvedAmount = await resolveActualSentMecForHash(normHash, isMainnet);
@@ -1855,6 +1865,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     eventType: "incoming_tx",
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
+    orderId: isMatchingSwapSellOrder ? currentOrderContext.orderId : "",
     txHash: normHash,
     explorerUrl: getMainnetExplorerTxUrl(normHash),
     senderAddress: txInfo.sender || "",
@@ -1865,7 +1876,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sentMec: resolvedAmount,
     network: netScope,
     chainId: LOCKED_MAINNET_CHAIN_ID,
-    flowMode: "mainnet_flow",
+    flowMode: isMatchingSwapSellOrder ? "manual_exchange" : "mainnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
@@ -1873,7 +1884,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      await fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1889,7 +1900,6 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     return false;
   }
 }
-
 function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto = true) {
   if (!transferItem || !transferItem.txHash) return;
   const netScope = isMainnetCtx ? "mainnet" : "testnet";
@@ -2757,7 +2767,7 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
   const resolvedMode = flowMode || localOrder?.flowMode ||
     (currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
   const endpointBases = resolvedMode === "manual_exchange"
-    ? [MEC_SWAP_SHEETS_WEBHOOK_URL]
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]
     : (resolvedMode
       ? [GOOGLE_SHEETS_WEBHOOK_URL]
       : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
