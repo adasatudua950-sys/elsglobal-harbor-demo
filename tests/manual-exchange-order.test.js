@@ -7,7 +7,7 @@ const start = source.indexOf("async function processManualExchangeOrder()");
 assert.notEqual(start, -1, "manual exchange handler must exist");
 const handler = source.slice(start);
 assert.match(handler, /\n}\s*$/, "manual exchange handler must be closed");
-const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const appSource = readFileSync(new URL("../shared-app-runtime.js", import.meta.url), "utf8");
 
 test("Swap submits the order to Sheets without waiting for chain verification", () => {
   const sendIndex = handler.indexOf("await sendOrderToGoogleSheets(payload)");
