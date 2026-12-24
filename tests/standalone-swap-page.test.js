@@ -282,7 +282,7 @@ test("standalone swap page excludes homepage Explore and PPOB disclaimer but ret
   assert.match(swapPage, /<b>MEC<\/b>/);
   assert.match(swapPage, /<b>PPOB<\/b>/);
   assert.match(swapPage, /data-id=["']Praktis["']/);
-  assert.match(swapPage, /<p>Layanan Digital, PPOB &amp; Penukaran MEC<\/p>/);
+  assert.match(swapPage, /<p id=["\']brandSubtitle["\']>Layanan Digital, PPOB &amp; Penukaran MEC<\\/p>/);
   assert.match(swapPage, /class=["']top-status-header["'][^>]*aria-label=["']Salam waktu lokal["']/);
 });
 
