@@ -1747,6 +1747,7 @@ async function syncActualSentMecFromInput(rawHash) {
     actualVal = await lookupIncomingMecFromSheetByHash(clean, isMainnet);
   }
   setUnifiedTxState({ actualMecAmount: actualVal || "" });
+  renderWatcherState(Boolean(clean));
   return actualVal || "";
 }
 
