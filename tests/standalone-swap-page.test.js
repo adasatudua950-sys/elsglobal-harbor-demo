@@ -193,12 +193,10 @@ test("PPOB checkout and incoming MEC watcher remain in the shared application", 
   assert.ok(app.includes("processStablecoinSwapPayment()"));
 });
 
-test("PPOB catalog is available on its standalone page after extraction", () => {
-  const ppobPage = fs.readFileSync("ppob.html", "utf8");
-  for (const path of ["pulsa.html", "paket-data.html", "token-listrik.html", "dompet-digital.html", "beli-mec-rupiah.html"]) {
-    assert.ok(ppobPage.includes('href="./' + path + '"'), "Missing PPOB destination: " + path);
+test("PPOB product selection remains present on the homepage after swap extraction", () => {
+  for (const id of ["serviceMenuSection", "badgePulsa", "titlePulsa", "badgeData", "titleData", "badgePln", "titlePln", "badgeEwallet", "titleEwallet", "checkoutSummary"]) {
+    assert.ok(homepage.includes('id="' + id + '"'), "Missing homepage element: " + id);
   }
-  assert.match(homepage, /requestedView === "services"[\s\S]*?\.\/ppob\.html/);
 });
 test("retired Testnet faucet verifier is not retained in the shared application", () => {
   assert.ok(!app.includes("verifyMecFaucetSwapOnTestnet"));
