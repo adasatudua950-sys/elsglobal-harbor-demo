@@ -10,7 +10,7 @@ assert.match(handler, /\n}\s*$/, "manual exchange handler must be closed");
 
 test("manual exchange declares the payment hash before deriving sender details", () => {
   const txHashDeclaration = handler.indexOf("const txHash =");
-  const senderAddressDeclaration = handler.indexOf("const senderAddress =");
+  const senderAddressDeclaration = handler.indexOf("senderAddress =");
   assert.notEqual(txHashDeclaration, -1);
   assert.notEqual(senderAddressDeclaration, -1);
   assert.ok(
@@ -21,6 +21,15 @@ test("manual exchange declares the payment hash before deriving sender details",
 
 
 const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+
+test("MEC sell resolves actual received amount from the submitted Tx Hash", () => {
+  assert.match(handler, /verifyTransactionHashUnified\(txHash, true\)/);
+  assert.match(handler, /actualSentMec = String\(chainVerification\.amountMec\)/);
+  assert.match(handler, /actualSentMecStatus = "AUTO_VERIFIED_ON_CHAIN"/);
+  assert.match(handler, /actualSentMec,\s*actualSentMecStatus,/);
+  assert.match(handler, /PENDING_AUTO_VERIFICATION/);
+  assert.doesNotMatch(handler, /actualSentMec:\s*rawMec|actualSentMec:\s*receiveAmount/);
+});
 
 test("manual MEC sell receipt does not duplicate the fee breakdown", () => {
   assert.doesNotMatch(handler, /requestedMec:|mecFeeAmount:|expectedMecPayment:|feeRatePercent:|feeAmount:/);
