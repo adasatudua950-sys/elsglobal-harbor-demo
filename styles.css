@@ -4202,3 +4202,23 @@ body[data-app-view="history"] #orderHistory {
     font-size: 10.5px;
   }
 }
+
+
+/* Mobile PPOB only: display the MEC reference price in Rupiah, not USD/USDT. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] .mobile-price-usd {
+    display: none !important;
+  }
+  body[data-app-view="services"] .mobile-price-idr {
+    display: block !important;
+  }
+  body[data-app-view="services"] .mobile-price-idr::before {
+    content: "RUPIAH / IDR";
+    display: block;
+    margin-bottom: 6px;
+    color: #6ee7b7;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+}
