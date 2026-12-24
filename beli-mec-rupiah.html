@@ -77,6 +77,86 @@
     @keyframes elsAlertFade{from{opacity:0}to{opacity:1}}
     @keyframes elsAlertPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(prefers-reduced-motion:reduce){.els-alert-backdrop.is-visible,.els-alert-popup{animation:none}}
+  
+    /* Mobile visual refinement — presentation only; transaction markup and scripts remain unchanged. */
+    @media(max-width:760px){
+      body{background:radial-gradient(ellipse at 50% -12%,rgba(14,116,180,.24),transparent 42%),linear-gradient(180deg,#080f1e 0%,#060a13 100%);background-attachment:scroll}
+      .topbar{min-height:58px;padding:10px 13px;gap:8px;display:grid;grid-template-columns:auto 1fr auto}
+      .topbar>a{font-size:11px;white-space:nowrap}
+      .topbar .brand{font-size:9px;letter-spacing:.045em;text-align:center;margin:0;white-space:nowrap}
+      .page-language{gap:2px;padding:3px;border-radius:9px}
+      .page-language button{min-width:30px;padding:6px 6px;font-size:9px}
+      .wrap{width:min(100% - 24px,560px);margin:22px auto 34px}
+      .hero{margin:0 auto 18px;padding:0 5px}
+      .hero-icon{width:50px;height:50px;border-radius:16px;margin-bottom:10px;font-size:21px}
+      .hero h1{font-size:clamp(22px,6vw,28px);line-height:1.2;letter-spacing:-.035em;margin-bottom:8px}
+      .hero p{max-width:420px;font-size:11px;line-height:1.7;color:#a9b8cc}
+      .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+      .panel{padding:17px 15px;border-radius:18px;border:1px solid rgba(56,189,248,.2);background:linear-gradient(155deg,rgba(18,29,49,.97),rgba(9,16,30,.98));box-shadow:0 12px 32px rgba(0,0,0,.24)}
+      .purchase-summary-panel,.buyer-details-panel{gap:16px}
+      .panel h2{font-size:14px;line-height:1.4;margin-bottom:13px;letter-spacing:-.01em}
+      .estimate-panel{padding:1px 1px 0}
+      .field{margin-bottom:14px}
+      .field label{font-size:11px;line-height:1.5;margin-bottom:7px;color:#dbe7f5}
+      input,select{min-height:48px;padding:12px 13px;border-radius:12px;font-size:13px;background:#080f1e;border-color:rgba(148,163,184,.27)}
+      .hint{font-size:10px;line-height:1.65}
+      .quote{padding:13px;border-radius:13px;background:linear-gradient(145deg,rgba(5,17,34,.95),rgba(8,18,34,.88));border-color:rgba(56,189,248,.24)}
+      .quote-row{font-size:11px;padding:9px 0;align-items:center}
+      .quote-row.total{gap:10px}
+      .quote-row.total span{max-width:48%;line-height:1.45}
+      .quote-row.total strong{font-size:20px;letter-spacing:-.025em}
+      .payment-section,.buyer-details-panel .guide-panel{border-top:1px solid rgba(148,163,184,.16);padding-top:15px}
+      .payment-destinations{padding:12px;margin:0;border-radius:14px;background:rgba(7,16,31,.82)}
+      .payment-destinations .payment-instruction{font-size:10px;line-height:1.6;padding:10px;border-radius:10px}
+      .payment-groups{grid-template-columns:minmax(0,1fr);gap:12px}
+      .payment-group{padding:11px;border:1px solid rgba(56,189,248,.15);border-radius:12px;background:rgba(17,31,52,.56)}
+      .payment-group>strong{font-size:10px;margin-bottom:9px}
+      .payment-destinations .payment-account{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px;margin-bottom:7px;border-radius:10px}
+      .payment-destinations .payment-account>span{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+      .account-mark{width:38px;height:33px;flex:0 0 38px;padding:4px}
+      .account-meta{gap:2px}
+      .account-meta>span{font-size:10px;white-space:nowrap}
+      .account-meta small{font-size:8px}
+      .account-value{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:auto;min-width:0;margin:0}
+      .payment-destinations .account-value b{font-size:11px;letter-spacing:0;white-space:nowrap}
+      .copy-btn{padding:7px 8px;font-size:9px;border-radius:8px}
+      .copy-status{font-size:10px}
+      .buyer-details-panel .form-panel{min-width:0}
+      .payment-method-dropdown .els-dd-trigger{min-height:48px;font-size:12px}
+      .payment-method-dropdown .els-dd-option{min-height:46px;font-size:11px}
+      .guide-panel{padding-top:15px}
+      .guide-steps{padding-left:19px}
+      .guide-steps li{font-size:11px;margin-bottom:13px;padding-left:2px}
+      .guide-steps strong{font-size:11px}
+      .guide-steps span{font-size:10px;line-height:1.65}
+      .notice{padding:11px;border-radius:11px;font-size:10px;line-height:1.7}
+      .disabled-btn{min-height:49px;border-radius:12px;font-size:12px;margin-top:12px}
+      .buy-mec-report{padding:16px 14px}
+      .buy-mec-report .report-details{font-size:11px;overflow-wrap:anywhere}
+      .buy-mec-report .report-history-item{font-size:10px}
+      .buy-mec-report .report-lookup{flex-direction:column}
+      .buy-mec-report .report-lookup button{min-height:44px}
+      .foot{font-size:9px;line-height:1.7;margin:18px 8px 0}
+      .els-alert-popup{width:min(100%,360px);padding:22px 18px 18px;border-radius:18px}
+    }
+    @media(max-width:380px){
+      .topbar{grid-template-columns:auto 1fr auto;padding-inline:9px}
+      .topbar>a{font-size:10px}
+      .topbar .brand{font-size:8px}
+      .wrap{width:calc(100% - 18px)}
+      .panel{padding:15px 12px}
+      .payment-destinations .payment-account{gap:5px;padding:9px 6px}
+      .account-mark{width:33px;height:30px;flex-basis:33px}
+      .account-meta>span{font-size:9px}
+      .payment-destinations .account-value b{font-size:10px}
+      .copy-btn{padding:6px 7px;font-size:8px}
+      .quote-row.total strong{font-size:18px}
+    }
+    @media(prefers-reduced-motion:no-preference) and (max-width:760px){
+      .panel{transition:border-color .18s ease,box-shadow .18s ease}
+      .panel:focus-within{border-color:rgba(56,189,248,.34);box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 1px rgba(56,189,248,.06)}
+    }
+
   </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
