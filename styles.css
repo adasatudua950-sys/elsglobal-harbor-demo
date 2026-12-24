@@ -3897,6 +3897,7 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     border: 0;
     background: transparent;
     color: inherit;
+    font: inherit;
     text-align: left;
     cursor: pointer;
   }
