@@ -1527,9 +1527,15 @@ function parseTransferFromTxPayload(txItem, respObj, targetAddresses) {
     }
   }
 
-  const events = Array.isArray(respObj?.events) ? respObj.events
-    : Array.isArray(respObj?.tx_result?.events) ? respObj.tx_result.events
-    : Array.isArray(respObj?.tx_response?.events) ? respObj.tx_response.events : [];
+  // ME Hub may expose events at the tx_response root, nested tx_result,
+  // or inside execution logs depending on the REST/RPC response version.
+  const eventSources = [
+    respObj?.events,
+    respObj?.tx_result?.events,
+    respObj?.tx_response?.events,
+    ...(Array.isArray(respObj?.logs) ? respObj.logs.map(log => log?.events) : [])
+  ];
+  const events = eventSources.filter(Array.isArray).flat();
   const candidates = [];
   for (const ev of events) {
     if (!["transfer", "coin_received", "message"].includes(String(ev?.type || ""))) continue;
@@ -1586,11 +1592,14 @@ async function querySingleTxUnified(rawHash, isMainnetCtx) {
       const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
       if (!res.ok) continue;
       const data = await res.json();
-      const resp = data?.tx_response || null;
-      const txItem = data?.tx || null;
+      // Accept the standard Cosmos REST envelope and common wrapped variants.
+      const root = data?.data || data?.result || data;
+      const resp = root?.tx_response || root?.txResponse ||
+        (root && (root.txhash || root.txHash || root.height || root.code !== undefined) ? root : null);
+      const txItem = root?.tx || data?.tx || root?.transaction || null;
       if (!resp) continue;
 
-      const code = Number(resp?.code ?? 0);
+      const code = Number(resp?.code ?? resp?.tx_result?.code ?? 0);
       return {
         found: true,
         success: code === 0,
