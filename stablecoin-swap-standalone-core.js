@@ -1110,16 +1110,6 @@ function syncDefaultProductLanguage() {
     };
   }
 }
-
-function handleComingSoonClick(e) {
-  if (e) e.preventDefault();
-  showElsAlert(
-    t("comingSoonModalTitle"),
-    t("comingSoonModalBody"),
-    { type: "info", okLabel: t("modalOkLabel") }
-  );
-}
-
 function clearCatalogSelectionState() {
   clearSavedSelection();
   syncDefaultProductLanguage();
@@ -1835,17 +1825,7 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
       : `${t("verifyErrNotFound")} (${netScope})`
   };
-}
-
-async function verifyTestnetTxHashOnChain(rawHash) {
-  return verifyTransactionHashUnified(rawHash, false);
-}
-
-async function verifyMainnetTxHashOnChain(rawHash) {
-  return verifyTransactionHashUnified(rawHash, true);
-}
-
-async function seedExistingIncomingHashes() {
+}async function seedExistingIncomingHashes() {
   if (incomingTxScanInFlight) return false;
   incomingTxScanInFlight = true;
   try {
@@ -2160,70 +2140,7 @@ function handleManualTxHashInput(inputEl) {
     return;
   }
   handleUnifiedTxHashInput(inputEl.value, "manualTxHash");
-}
-
-function syncTxHashFromMepass(val) {
-  handleUnifiedTxHashInput(val, "manualTxHash");
-}
-
-function syncTxHashFromJalur2(val) {
-  handleUnifiedTxHashInput(val, "jalur2TxHash");
-}
-
-function pasteJalur2TxHash() {
-  const inputEl = document.getElementById("jalur2TxHash");
-  if (!inputEl) return;
-
-  if (document.activeElement && typeof document.activeElement.blur === "function") {
-    document.activeElement.blur();
-  }
-  if (typeof inputEl.blur === "function") {
-    inputEl.blur();
-  }
-
-  showElsAlert(
-    t("pasteJalur2Title"),
-    t("pasteJalur2Body"),
-    {
-      type: "info",
-      okLabel: t("modalContinueBtn"),
-      onOk: () => {
-        if (inputEl) {
-          inputEl.focus({ preventScroll: true });
-        }
-      }
-    }
-  );
-}
-
-function generateTestnetDemoHash() {
-  const hexChars = "0123456789ABCDEF";
-  let hashBody = "";
-  for (let i = 0; i < 64; i++) {
-    hashBody += hexChars[Math.floor(Math.random() * hexChars.length)];
-  }
-  const demoHash = "TESTNET_TX_" + hashBody;
-  const { scope } = getActiveTxNetworkContext();
-
-  setUnifiedTxState({
-    network: scope,
-    raw: demoHash,
-    hex64: "",
-    isSimulated: true,
-    source: "sim",
-    actualMecAmount: ""
-  });
-  syncTxStateToInputs(demoHash, false);
-  renderWatcherState(true);
-
-  showElsAlert(
-    t("simHashTitle"),
-    `${escapeHtml(t("simHashBodyPrefix"))} <code>${escapeHtml(demoHash)}</code> ${escapeHtml(t("simHashBodyMiddle"))} <strong>${escapeHtml(LOCKED_MAINNET_CHAIN_ID)}</strong>${escapeHtml(t("simHashBodySuffix"))}`,
-    { type: "info", okLabel: t("modalReadyBtn") }
-  );
-}
-
-// Clipboard copy helpers
+}// Clipboard copy helpers
 function fallbackCopyText(text) {
   try {
     const ta = document.createElement("textarea");
@@ -2296,18 +2213,6 @@ function pasteTxHash() {
     }
   );
 }
-
-async function copyTextValue(rawText, btnEl) {
-  const cleanText = String(rawText || "").trim();
-  if (!cleanText) return;
-  const ok = await copyTextSafe(cleanText);
-  if (btnEl) {
-    const prevText = t("copyBtn");
-    btnEl.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
-    setTimeout(() => { btnEl.textContent = prevText; }, 1800);
-  }
-}
-
 async function copyTokenValue(tokenText, btnEl) {
   if (!tokenText || tokenText === "-") return;
   const ok = await copyTextSafe(tokenText);
@@ -2617,24 +2522,6 @@ function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCach
   updateSummary();
   return true;
 }
-
-function loadCachedUsdIdr() {
-  try {
-    const raw = safeStorageGet(window.localStorage, CACHE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.rate !== "number" || !parsed.updatedAt) return false;
-    const age = Date.now() - Number(parsed.updatedAt);
-    const todayKey = getLocalDateKey();
-    const isSameDay = parsed.dateKey === todayKey;
-
-    if (isSameDay && age >= 0 && age < CACHE_TTL_MS) {
-      return setUsdIdrState(parsed.rate, parsed.source || t("sourceLive"), Number(parsed.updatedAt), false);
-    }
-  } catch (e) {}
-  return false;
-}
-
 async function fetchWithTimeout(url, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -3808,13 +3695,7 @@ function setMobileNavActive(item) {
   document.querySelectorAll(".mobile-nav-item").forEach((link) => {
     link.classList.toggle("is-active", link === item);
   });
-}
-function openMobileNavMec(e, item) {
-  if (e) e.preventDefault();
-  setMobileNavActive(item);
-  activateStablecoinMode(e);
-}
-function syncMobileBottomNavLanguage() {
+}function syncMobileBottomNavLanguage() {
   document.querySelectorAll(".mobile-nav-item span[data-id][data-en]").forEach((label) => {
     label.textContent = currentLang === "en" ? label.dataset.en : label.dataset.id;
   });
@@ -3822,36 +3703,6 @@ function syncMobileBottomNavLanguage() {
 
 
 // Main application views: each navigation item presents a focused workspace.
-function selectAppView(view, clickedItem) {
-  const allowed = ["explore", "swap", "services", "history", "account"];
-  const next = allowed.includes(view) ? view : "explore";
-  const currentView = document.body.dataset.appView || "explore";
-  const isMobileLayout = window.matchMedia("(max-width: 640px)").matches;
-
-  // On mobile, leaving an unsubmitted PPOB checkout (or tapping PPOB again)
-  // clears the saved catalog selection so the next visit starts at product choices.
-  if (
-    isMobileLayout &&
-    currentView === "services" &&
-    document.body.classList.contains("catalog-checkout-active")
-  ) {
-    clearPPOBCheckoutSelection();
-  }
-
-  document.body.dataset.appView = next;
-  document.querySelectorAll(".mobile-nav-item").forEach((item) => {
-    item.classList.toggle("is-active", item.dataset.nav === next);
-  });
-  if (next === "swap") {
-    activateStablecoinMode();
-  } else if (next === "services") {
-    if (typeof exitStablecoinMode === "function") exitStablecoinMode();
-  }
-  if (next === "history") renderOrderHistory();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && statusPollCheck) {
     statusPollCheck();
