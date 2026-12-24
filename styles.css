@@ -612,6 +612,11 @@ button:active, a.menu-card:active, a.mepass-reg-banner:active, a.playstore-note:
   line-height: 1.4;
 }
 
+#rateLastSyncText {
+  font-size: 12px;
+  font-weight: 600;
+}
+
 label {
   display: block;
   font-size: 12px;
