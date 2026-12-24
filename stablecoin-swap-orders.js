@@ -141,9 +141,9 @@ async function processManualExchangeOrder() {
       swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
-    const sheetResult = await sendOrderToGoogleSheets(payload);
-    // Manual exchange orders are tracked in order history; do not classify their
-    // payment references as an automatically verified Mainnet/Testnet transaction.
+    // Create and show the customer's report first. Google Sheets is a
+    // separate best-effort copy and must never block the Swap receipt/history.
+    // Manual exchange orders are not automatically verified on-chain here.
     const orderRecord = {
       orderId,
       customerId: destAddress,
@@ -163,10 +163,10 @@ async function processManualExchangeOrder() {
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
       voucherToken: "",
-      sentToSheets: sheetResult.sent,
-      syncText: sheetResult.sent
-        ? (currentLang === "en" ? "Order submitted for review" : "Pesanan dikirim untuk pemeriksaan")
-        : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia"),
+      sentToSheets: false,
+      syncText: currentLang === "en"
+        ? "Report saved; syncing to Sheets"
+        : "Laporan tersimpan; menyinkronkan ke Sheets",
       timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
       payAsset,
       payNetwork: paymentNetwork,
@@ -183,6 +183,40 @@ async function processManualExchangeOrder() {
     // Start status synchronization immediately on the active order receipt;
     // customers should not need to open Activity History to see completion.
     startOrderStatusPolling(orderId);
+
+    // Forward the same payload after the local report is already saved and visible.
+    // Update only the sync indicator when the request settles.
+    Promise.resolve()
+      .then(() => sendOrderToGoogleSheets(payload))
+      .then((sheetResult) => {
+        const synced = Boolean(sheetResult && sheetResult.sent);
+        const syncText = synced
+          ? (currentLang === "en" ? "Sync request sent" : "Permintaan sinkronisasi dikirim")
+          : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia");
+        const updatedRecord = updateOrderInHistory(orderId, {
+          sentToSheets: synced,
+          syncText
+        });
+        if (updatedRecord && currentOrderContext && currentOrderContext.orderId === orderId) {
+          currentOrderContext = updatedRecord;
+          showReceipt(updatedRecord);
+        }
+      })
+      .catch((syncError) => {
+        console.warn("MEC Swap Sheets forwarding failed:", syncError);
+        const syncText = currentLang === "en"
+          ? "Saved locally; Sheets sync unavailable"
+          : "Tersimpan lokal; sinkronisasi Sheets belum tersedia";
+        const updatedRecord = updateOrderInHistory(orderId, {
+          sentToSheets: false,
+          syncText
+        });
+        if (updatedRecord && currentOrderContext && currentOrderContext.orderId === orderId) {
+          currentOrderContext = updatedRecord;
+          showReceipt(updatedRecord);
+        }
+      });
+
     const lookupMsg = document.getElementById("lookupStatusMsg");
     if (lookupMsg) lookupMsg.textContent = currentLang === "en"
       ? "Order recorded. Await admin verification and processing."
