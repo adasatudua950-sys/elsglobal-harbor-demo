@@ -62,7 +62,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 });
 
 test("homepage keeps shared application runtime while swap loads its isolated runtime", () => {
-  assert.match(homepage, /shared-app-runtime\.js\?v=20261224-standalone1/);
+  assert.match(homepage, /shared-app-runtime\.js\?v=20261225-mec-units6/);
   assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=6/);
   assert.doesNotMatch(swapPage, /shared-app-runtime\.js\?v=/);
   for (const page of [homepage, swapPage]) {
