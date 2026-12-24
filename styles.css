@@ -3877,7 +3877,7 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
 /* Mobile: preserve the original per-menu currency display. */
 @media (max-width: 640px) {
   body[data-app-view="swap"] .mobile-price-idr { display: none; }
-  body[data-app-view="services"] .mobile-price-usd { display: none; }
+  body[data-app-view="services"] .mobile-price-idr { display: none; }
 }
 
 /* Desktop: show both MEC price currencies in separate cards; mobile remains unchanged. */
