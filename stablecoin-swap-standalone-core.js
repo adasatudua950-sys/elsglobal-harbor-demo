@@ -2202,40 +2202,60 @@ function handleManualTxHashInput(inputEl) {
  
 // Read-only preview for SELL MEC: the pasted hash is queried directly against
 // ME Network Mainnet. It is not submitted or marked as used at this stage.
-function verifyMecSwapHashPreview(rawHash) {
+async function verifyMecSwapHashPreview(rawHash) {
   const statusEl = document.getElementById("mecHashVerificationStatus");
   const amountEl = document.getElementById("mecHashActualAmount");
   const metaEl = document.getElementById("mecHashVerificationMeta");
   if (!statusEl || !amountEl || !metaEl) return null;
 
-  const clean = normalizeTxHashInput(rawHash);
-  setUnifiedTxState({
-    sender: "",
-    recipient: "",
-    actualMecAmount: "",
-    raw: clean,
-    source: "manual"
-  });
+  const clean = extractHex64Hash(rawHash);
+  const requestId = (Number(window.__mecSwapHashPreviewRequest || 0) + 1);
+  window.__mecSwapHashPreviewRequest = requestId;
 
-  statusEl.textContent = clean
-    ? (currentLang === "en" ? "Submitted for admin review" : "Menunggu pemeriksaan admin")
-    : (currentLang === "en" ? "Waiting for transaction reference" : "Menunggu Tx Hash");
+  if (!clean) {
+    statusEl.textContent = currentLang === "en" ? "Invalid transaction hash" : "Format Tx Hash tidak valid";
+    amountEl.textContent = "—";
+    metaEl.textContent = currentLang === "en" ? "Paste a valid 64-character Mainnet transaction hash." : "Tempel Tx Hash Mainnet yang valid (64 karakter).";
+    setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+    return null;
+  }
+
+  statusEl.textContent = currentLang === "en" ? "Checking Mainnet transaction…" : "Memeriksa transaksi Mainnet…";
   amountEl.textContent = "—";
-  metaEl.textContent = clean
-    ? (currentLang === "en"
-        ? "The transaction reference has been recorded. The actual transfer amount and payment will be checked by the admin."
-        : "Referensi transaksi akan dicatat. Jumlah transfer aktual dan pembayaran akan diperiksa oleh admin.")
-    : (currentLang === "en" ? "Paste your transaction hash or explorer link." : "Tempel Tx Hash atau tautan explorer transaksi.");
-  renderWatcherState(Boolean(clean));
-  return {
-    ok: Boolean(clean),
-    pendingAdminReview: true,
-    txHash: clean,
-    sender: "",
-    recipient: "",
-    amountMec: ""
-  };
+  metaEl.textContent = currentLang === "en" ? "Reading the transaction directly from ME Network." : "Membaca transaksi langsung dari ME Network.";
+  setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+  renderWatcherState(true);
+
+  const result = await verifyTransactionHashUnified(clean, true);
+  if (requestId !== window.__mecSwapHashPreviewRequest) return null;
+
+  if (!result || !result.ok || !result.amountMec) {
+    const reason = String(result?.reason || "");
+    statusEl.textContent = currentLang === "en" ? "Not verified" : "Belum berhasil diverifikasi";
+    amountEl.textContent = "—";
+    metaEl.textContent = reason === "MAINNET_TRANSFER_MISMATCH"
+      ? (currentLang === "en" ? "This hash is not a successful MEC transfer to the ElsGlobal receiving address." : "Hash ini bukan transfer MEC berhasil ke alamat penerimaan ElsGlobal.")
+      : (currentLang === "en" ? "ME Network has not returned a verifiable successful transfer. The order cannot be submitted yet." : "ME Network belum memberikan data transfer berhasil yang dapat diverifikasi. Pesanan belum dapat dikirim.");
+    setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+    renderWatcherState(true);
+    return result || null;
+  }
+
+  setUnifiedTxState({
+    sender: result.sender || "",
+    recipient: result.recipient || "",
+    actualMecAmount: result.amountMec
+  });
+  statusEl.textContent = currentLang === "en" ? "Mainnet transaction verified" : "Transaksi Mainnet berhasil diverifikasi";
+  amountEl.textContent = result.amountMec + " MEC";
+  metaEl.textContent = (currentLang === "en" ? "Sender: " : "Pengirim: ") +
+    (result.sender || "—") + " • " +
+    (currentLang === "en" ? "Recipient: " : "Penerima: ") +
+    (result.recipient || "—");
+  renderWatcherState(true);
+  return result;
 }
+
 
 // Clipboard copy helpers
 function fallbackCopyText(text) {
