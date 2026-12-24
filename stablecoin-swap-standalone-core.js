@@ -3221,8 +3221,7 @@ function resetOrderForm() {
   if (!isStandaloneSwapPage) startIncomingMecWatcher();
 }
 
-// Dedicated production endpoint for MEC USDT/USDC exchange orders.
-// Keep the existing shared webhook exclusively for PPOB and other orders.
+// All order types use the same production Google Sheets receiver.
 const MEC_SWAP_SHEETS_WEBHOOK_URL = GOOGLE_SHEETS_WEBHOOK_URL;
 
 // Webhook order submission
@@ -3230,10 +3229,10 @@ async function sendOrderToGoogleSheets(payload) {
   // Samakan amplop laporan semua pesanan dengan format Beli MEC Rupiah.
   // Data khusus tiap produk tetap dipertahankan di dalam payload.
   const orderPayload = {
+    ...payload,
     action: "create_order",
     eventType: "order",
-    sheet: "Orders",
-    ...payload
+    sheet: "Orders"
   };
   const isMecSwapOrder = Boolean(
     payload && String(payload.flowMode || "").trim() === "manual_exchange"
