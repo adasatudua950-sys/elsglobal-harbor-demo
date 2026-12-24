@@ -2787,10 +2787,7 @@ async function fetchOrderStatusFromSheets(orderId) {
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
       tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
       payAmount: first(row.payAmount, row.pay_amount, row.jumlahMecDibayar, row.jumlah_mec_dibayar, row.expectedMecPayment, row.expected_mec_payment),
-      requestedMec: first(row.requestedMec, row.requested_mec, row.mecDiminta, row.mec_diminta),
-      mecFeeAmount: first(row.mecFeeAmount, row.mec_fee_amount, row.feeMec, row.fee_mec),
-      expectedMecPayment: first(row.expectedMecPayment, row.expected_mec_payment, row.totalMecWajib, row.total_mec_wajib),
-      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
+      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirimAktual, row.mec_dikirim_aktual),
       actualSentMecStatus: first(row.actualSentMecStatus, row.actual_sent_mec_status, row.statusPemeriksaanMec, row.status_pemeriksaan_mec),
       symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
       methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
@@ -3025,13 +3022,14 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     : "";
 
   const isManualMecSell = data.flowMode === "manual_exchange" && String(data.payAsset || "").toUpperCase() === "MEC";
+  const manuallyVerifiedActualMec = isManualMecSell
+    && String(data.actualSentMecStatus || "").trim().toUpperCase() === "MANUALLY_VERIFIED"
+    && Number.isFinite(Number(data.actualSentMec))
+    && Number(data.actualSentMec) > 0;
   const mecPaymentRowsHtml = isManualMecSell
-    ? `
-      <div><strong>${currentLang === "en" ? "MEC requested:" : "MEC diminta:"}</strong> ${escapeHtml(data.requestedMec || data.swapMecQty || "-")} MEC</div>
-      <div><strong>${currentLang === "en" ? "MEC fee (4%):" : "Biaya MEC (4%):"}</strong> ${escapeHtml(data.mecFeeAmount || data.feeAmount || "-")} MEC</div>
-      <div><strong>${currentLang === "en" ? "MEC to send:" : "Total MEC yang harus dikirim:"}</strong> <span style="font-weight:800;">${escapeHtml(data.expectedMecPayment || data.payAmount || "-")} MEC</span></div>
-      <div><strong>${currentLang === "en" ? "Actual MEC received (on-chain):" : "MEC aktual diterima (on-chain):"}</strong> ${data.actualSentMec ? `<span style="color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec)} MEC</span>` : `<span style="color:#fbbf24;font-weight:700;">${currentLang === "en" ? "Awaiting manual hash verification" : "Menunggu pemeriksaan manual berdasarkan Tx Hash"}</span>`}</div>
-    `
+    ? (manuallyVerifiedActualMec
+      ? `<div><strong>${currentLang === "en" ? "Actual MEC received (manually verified):" : "MEC aktual diterima (terverifikasi manual):"}</strong> <span style="color:#6ee7b7;font-weight:800;">${escapeHtml(data.actualSentMec)} MEC</span></div>`
+      : `<div><strong>${currentLang === "en" ? "Actual MEC received:" : "MEC aktual diterima:"}</strong> <span style="color:#fbbf24;font-weight:700;">${currentLang === "en" ? "Awaiting manual verification" : "Menunggu pemeriksaan manual"}</span></div>`)
     : (data.actualSentMec
       ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
       : "");
