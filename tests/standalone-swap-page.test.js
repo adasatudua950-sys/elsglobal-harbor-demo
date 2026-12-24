@@ -362,3 +362,10 @@ test("manual MEC swap orders stay in the admin-review flow without Mainnet hash 
   assert.match(orders, /isVerifiedOnChain: false/);
   assert.match(orders, /MEC manual exchange order recording failed:/);
 });
+
+test("standalone swap does not load app.js or use the homepage view router", () => {
+  assert.doesNotMatch(swapPage, /src=["']\.\/app\.js\?v=/);
+  assert.match(swapPage, /shared-app-runtime\.js\?v=/);
+  assert.match(swapPage, /activateStablecoinMode\(\)/);
+  assert.doesNotMatch(swapPage, /selectAppView\(/);
+});
