@@ -139,7 +139,13 @@ async function processManualExchangeOrder() {
       payoutMethod: payoutMethod,
       payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       swapMecQty: isBuy ? rawBuyMec.toFixed(4) : rawMec.toFixed(4),
-      swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
+      swapNetStablecoin: isBuy ? payAmountText : receiveAmountText,
+      // PPOB-compatible aliases consumed by the production Orders normalizer.
+      // Keep the swap-specific fields above for audit and receipt details.
+      produk: productName,
+      nominalMec: isBuy ? rawBuyMec.toFixed(4) : payAmountText,
+      metodePembayaran: methodLabel,
+      paymentMethod: methodLabel
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
     // Manual exchange orders are tracked in order history; do not classify their
