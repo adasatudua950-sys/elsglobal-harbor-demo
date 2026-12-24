@@ -345,3 +345,13 @@ test("swap order submission derives sender network from its selected payment rou
   assert.ok(orders.includes("const senderNetwork = paymentNetwork;"));
   assert.ok(!orders.includes("getMecSenderNetwork("));
 });
+
+
+test("manual MEC swap orders stay in the admin-review flow without Mainnet hash classification", () => {
+  const orders = fs.readFileSync("stablecoin-swap-orders.js", "utf8");
+  assert.doesNotMatch(orders, /markTxHashAsUsed\\(txHash, ["']mainnet["']\\)/);
+  assert.match(orders, /verificationStatus: ["']PENDING_ADMIN_REVIEW["']/);
+  assert.match(orders, /orderStatus: ["']MENUNGGU_VERIFIKASI["']/);
+  assert.match(orders, /isVerifiedOnChain: false/);
+  assert.match(orders, /MEC manual exchange order recording failed:/);
+});
