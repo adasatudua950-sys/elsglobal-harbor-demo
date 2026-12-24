@@ -76,6 +76,11 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
   assert.equal(extract(ppobPage, /<section class="mobile-market-price"[\s\S]*?<\/section>/), extract(swapPage, /<section class="mobile-market-price"[\s\S]*?<\/section>/));
   assert.equal(extract(ppobPage, /<nav class="bottom-social-bar"[\s\S]*?<\/nav>/), extract(swapPage, /<nav class="bottom-social-bar"[\s\S]*?<\/nav>/));
   assert.doesNotMatch(ppobStyles, /ppob-social-bar|social-mobile-heading/);
+  assert.match(ppobStyles, /@media \(min-width: 1024px\)[\s\S]*?bottom-social-bar[\s\S]*?flex-direction: row/);
+  assert.match(ppobStyles, /bottom-social-bar \.social-row-top,[\s\S]*?display: contents/);
+  assert.match(ppobStyles, /bottom-social-bar > \.social-row-bottom > a\.social-pill[\s\S]*?flex-direction: row/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 5; \}/);
+
 });
 
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
