@@ -2683,11 +2683,14 @@ function renderOrderHistory() {
     const badgeText = isDone ? t("statusDone") : translateOrderStatus(item.orderStatus);
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
     const isMecPurchase = item.flowMode === "manual_fiat_purchase";
+    const isManualMecSell = item.flowMode === "manual_exchange" && item.payAsset === "MEC";
     const tokenLine = isMecPurchase
       ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Estimated:" : "Estimasi:")} <strong>${escapeHtml(item.tokenAmount || "-")} MEC</strong> · ${escapeHtml(currentLang === "en" ? "Actual MEC sent:" : "MEC dikirim aktual:")} <strong>${escapeHtml(item.actualSentMec || (isDone ? (currentLang === "en" ? "Awaiting admin data" : "Menunggu data admin") : (currentLang === "en" ? "Not sent yet" : "Belum dikirim")))}</strong></div>`
-      : (item.voucherToken
-        ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
-        : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`);
+      : (isManualMecSell
+        ? `<div class="history-token-preview">${escapeHtml(currentLang === "en" ? "Actual MEC received on-chain:" : "MEC aktual diterima on-chain:")} <strong>${escapeHtml(item.actualSentMec || (currentLang === "en" ? "Not readable yet" : "Belum terbaca"))} MEC</strong></div>`
+        : (item.voucherToken
+          ? `<div class="history-token-preview">${escapeHtml(t("receiptTokenLabel"))} <strong>${escapeHtml(item.voucherToken)}</strong></div>`
+          : `<div class="history-token-preview" style="color:#fcd34d;">${escapeHtml(t("receiptTokenLabel"))} ${escapeHtml(t("statusProcessingShort"))}</div>`));
     const syncShort = translateHistorySyncText(item.syncText) || (item.sentToSheets ? t("syncQueue") : t("syncLocal"));
 
     return `
@@ -2779,7 +2782,7 @@ async function fetchOrderStatusFromSheets(orderId) {
       mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
       usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
       tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
-      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.mecDikirim, row.mec_dikirim),
+      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
       symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
       methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
       merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
@@ -3012,8 +3015,11 @@ function showReceipt(data, targetBoxId = "receiptBox") {
     ? `<div><strong>${escapeHtml(t("receiptSender"))}</strong> <code>${escapeHtml(data.senderAddress)}</code></div>`
     : "";
 
+  const actualSentSymbol = data.flowMode === "manual_exchange" && data.payAsset === "MEC"
+    ? "MEC"
+    : (data.symbol || "MEC");
   const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(data.symbol)}</span></div>`
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(actualSentSymbol)}</span></div>`
     : "";
 
   const explorerHref = extractHex64Hash(data.txHash)
