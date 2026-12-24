@@ -14,6 +14,24 @@ test("standalone PPOB page exposes all five existing Rupiah service destinations
   }
 });
 
+test("PPOB menu preserves the six original homepage services, including the Coming Soon card", () => {
+  assert.equal((ppobPage.match(/class="ppob-service-card(?:\\s|")/g) || []).length, 6);
+  for (const path of ["beli-mec-rupiah.html", "dompet-digital.html", "pulsa.html", "paket-data.html", "token-listrik.html"]) {
+    assert.ok(ppobPage.includes('href="./' + path + '"'), "Missing service link: " + path);
+  }
+  assert.match(ppobPage, /ppob-service-card-coming-soon/);
+  assert.match(ppobPage, /Layanan Berikutnya/);
+});
+
+test("PPOB desktop and mobile layouts preserve the previous card presentation", () => {
+  assert.match(ppobStyles, /grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)/);
+  assert.match(ppobStyles, /@media\\(max-width:640px\\)/);
+  assert.match(ppobStyles, /grid-template-columns:minmax\\(0,1fr\\)/);
+  assert.match(ppobStyles, /min-height:54px/);
+  assert.match(ppobStyles, /flex-direction:row/);
+  assert.match(ppobStyles, /ppob-service-copy small\\{display:none\\}/);
+});
+
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
   for (const id of ["timeGreetingTitle", "timeGreetingSub", "brandSubtitle", "btnLangId", "btnLangEn", "sharedNavigationMount"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing shared header element: " + id);
