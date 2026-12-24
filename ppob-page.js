@@ -133,7 +133,12 @@
 
   function formatRateSyncStatus() {
     const en = currentLang === "en";
-    return formatIdr(usdIdrRate) + " • " + (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+    const sourceText = usdIdrSource === "BI_CURRENT"
+      ? (en ? "Bank Indonesia JISDOR" : "JISDOR Bank Indonesia")
+      : usdIdrSource === "BI_STALE"
+        ? (en ? "Latest available Bank Indonesia JISDOR" : "JISDOR Bank Indonesia terakhir tersedia")
+        : (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+    return formatIdr(usdIdrRate) + " • " + sourceText;
   }
 
   function updateMecPrice() {
