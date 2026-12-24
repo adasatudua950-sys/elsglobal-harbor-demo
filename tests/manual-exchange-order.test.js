@@ -50,6 +50,14 @@ test("Swap payload includes PPOB-compatible production Sheet aliases for both di
   assert.match(handler, /feeRatePercent: "4%"/);
 });
 
+test("MEC umec amounts are normalized using the six-decimal ME Hub denomination", () => {
+  const coreSource = readFileSync(new URL("../stablecoin-swap-standalone-core.js", import.meta.url), "utf8");
+  assert.ok(appSource.includes("num = num / 1e6"));
+  assert.ok(coreSource.includes("num = num / 1e6"));
+  assert.ok(!appSource.includes("num = num / 1e8"));
+  assert.ok(!coreSource.includes("num = num / 1e8"));
+});
+
 test("Mainnet MEC transaction lookup uses the verified ME Hub REST endpoint", () => {
   assert.ok(appSource.includes('const LOCKED_MAINNET_REST_URL = "https://hub-api.me-network.me";'));
   assert.ok(appSource.includes("async function resolveActualSentMecForHash(rawHash, isMainnetCtx)"));
