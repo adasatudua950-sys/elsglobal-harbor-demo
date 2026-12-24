@@ -163,6 +163,23 @@
 }
 
 
+/* Match the vertical rhythm used by the MEC-USDT Swap page on desktop. */
+@media (min-width: 901px) {
+  .ppob-page-container {
+    row-gap: 0;
+  }
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard {
+    margin-bottom: 18px;
+  }
+  .ppob-page-container > .mobile-market-price {
+    margin: 0 0 20px;
+  }
+  .ppob-page-container > .bottom-social-bar {
+    margin-top: 0;
+  }
+}
+
 /* Keep the return-to-home control in the same pre-card position as the Swap page. */
 .ppob-page-container > .topbar { grid-row: 1; }
 .ppob-page-container > .workspace-back-button {
