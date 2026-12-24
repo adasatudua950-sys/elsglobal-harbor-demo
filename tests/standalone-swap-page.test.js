@@ -366,6 +366,24 @@ test("manual MEC swap orders stay in the admin-review flow without Mainnet hash 
   assert.match(orders, /MEC manual exchange order recording failed:/);
 });
 
+test("standalone swap core excludes unreferenced legacy navigation and testnet helpers", () => {
+  for (const name of [
+    "handleComingSoonClick",
+    "verifyTestnetTxHashOnChain",
+    "verifyMainnetTxHashOnChain",
+    "syncTxHashFromMepass",
+    "syncTxHashFromJalur2",
+    "pasteJalur2TxHash",
+    "generateTestnetDemoHash",
+    "copyTextValue",
+    "loadCachedUsdIdr",
+    "openMobileNavMec",
+    "selectAppView"
+  ]) {
+    assert.doesNotMatch(app, new RegExp("function\\s+" + name + "\\s*\\("), "Unexpected unused legacy helper: " + name);
+  }
+});
+
 test("standalone swap does not load app.js or use the homepage view router", () => {
   assert.doesNotMatch(swapPage, /src=["']\.\/app\.js\?v=/);
   assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=/);
