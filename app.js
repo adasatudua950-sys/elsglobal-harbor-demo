@@ -95,11 +95,11 @@ const I18N = {
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BELI / JUAL MEC",
     subStablecoin: "Beli MEC dengan USDT • Jual MEC untuk USDT / USDC",
-    readyStablecoin: "● Ready",
-    readyEwallet: "● Ready",
-    readyPulsa: "● Ready",
-    readyData: "● Ready",
-    readyPln: "● Ready",
+    readyStablecoin: "● Available",
+    readyEwallet: "● Available",
+    readyPulsa: "● Available",
+    readyData: "● Available",
+    readyPln: "● Available",
     badgeComingSoon: "Coming Soon",
     titleComingSoon: "Layanan Berikutnya",
     subComingSoon: "Segera hadir di ekosistem MEC",
@@ -363,11 +363,11 @@ const I18N = {
     badgeStablecoin: "USDT / USDC",
     titleStablecoin: "BUY / SELL MEC",
     subStablecoin: "Buy MEC with USDT • Sell MEC for USDT / USDC",
-    readyStablecoin: "● Ready",
-    readyEwallet: "● Ready",
-    readyPulsa: "● Ready",
-    readyData: "● Ready",
-    readyPln: "● Ready",
+    readyStablecoin: "● Available",
+    readyEwallet: "● Available",
+    readyPulsa: "● Available",
+    readyData: "● Available",
+    readyPln: "● Available",
     badgeComingSoon: "Coming Soon",
     titleComingSoon: "Upcoming Service",
     subComingSoon: "Coming soon to MEC ecosystem",
@@ -3432,7 +3432,9 @@ function updateTimeGreeting() {
 
 function applyLanguageUi() {
   document.documentElement.lang = t("htmlLang");
-  document.title = currentLang === "en" ? "MEC / Stablecoin Swap — ElsGlobal" : "ElsGlobal — Penukaran MEC ke USDT / USDC";
+  if (window.location.pathname.toLowerCase().endsWith("/swap.html")) {
+    document.title = currentLang === "en" ? "MEC / Stablecoin Swap — ElsGlobal" : "ElsGlobal — Penukaran MEC ke USDT / USDC";
+  }
   document.body.classList.toggle("lang-en", currentLang === "en");
 
   const btnId = document.getElementById("btnLangId");
