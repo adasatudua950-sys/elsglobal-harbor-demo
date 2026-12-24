@@ -28,6 +28,15 @@ test("Swap retains existing stablecoin margin calculations and payout fields", (
   assert.match(handler, /feeAmount: isBuy \?/);
 });
 
+test("Swap Sheets payload includes canonical PPOB-compatible order fields", () => {
+  assert.match(handler, /productName,/);
+  assert.match(handler, /produk: productName/);
+  assert.match(handler, /nominalMec: isBuy \? rawBuyMec\.toFixed\(4\) : payAmountText/);
+  assert.match(handler, /const payAsset = isBuy \? selectedStablecoinAsset : "MEC"/);
+  assert.match(handler, /payNetwork: paymentNetwork/);
+  assert.match(handler, /flowMode: "manual_exchange"/);
+});
+
 test("receipt uses the earlier concise on-screen presentation", () => {
   assert.doesNotMatch(appSource, /Actual MEC received \(on-chain\)/);
   assert.doesNotMatch(appSource, /Waiting for automatic Tx Hash verification/);
