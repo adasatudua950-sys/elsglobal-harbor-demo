@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check publisher syntax
+        run: node --check .github/scripts/update-usd-idr.mjs
       - name: Fetch latest official JISDOR and write static data
         run: node .github/scripts/update-usd-idr.mjs
       - name: Commit updated rate when changed
