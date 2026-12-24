@@ -9,15 +9,16 @@ const handler = source.slice(start);
 assert.match(handler, /\n}\s*$/, "manual exchange handler must be closed");
 const appSource = readFileSync(new URL("../shared-app-runtime.js", import.meta.url), "utf8");
 
-test("Swap submits the order to Sheets without waiting for chain verification", () => {
+test("SELL MEC verifies the Mainnet hash before submitting the order to Sheets", () => {
+  const verifyIndex = handler.indexOf("verifiedMecTx = await verifyTransactionHashUnified(txHash, true)");
   const sendIndex = handler.indexOf("await sendOrderToGoogleSheets(payload)");
+  assert.notEqual(verifyIndex, -1);
   assert.notEqual(sendIndex, -1);
-  assert.doesNotMatch(handler, /verifyTransactionHashUnified\(txHash, true\)/);
-  assert.doesNotMatch(handler, /PENDING_AUTO_VERIFICATION|actualSentMecStatus/);
+  assert.ok(sendIndex > verifyIndex);
+  assert.match(handler, /if \\(!verifiedMecTx \\|\\| !verifiedMecTx\\.ok \\|\\| !verifiedMecTx\\.amountMec\\)/);
+  assert.match(handler, /String\\(verifiedMecTx\\?\\.amountMec \\|\\| ""\\)/);
   assert.match(handler, /txHash,/);
-  assert.ok(sendIndex > handler.indexOf("const payload ="));
 });
-
 test("Swap retains existing stablecoin margin calculations and payout fields", () => {
   assert.match(handler, /rawMec \* \(1 \+ FIXED_STABLECOIN_MARGIN_RATE\)/);
   assert.match(handler, /rawBuyMec \* mecUsd \/ \(1 - FIXED_STABLECOIN_MARGIN_RATE\)/);
@@ -55,13 +56,14 @@ test("Mainnet MEC transaction lookup uses the verified ME Hub REST endpoint", ()
   assert.ok(appSource.includes("parseTransferFromTxPayload(txData.tx, txData.txResponse, ctx.targetAddresses)"));
 });
 
-test("SELL MEC order records only the actual amount resolved from its Mainnet Tx Hash", () => {
-  assert.ok(handler.includes("const actualSentMec = !isBuy"));
-  assert.ok(handler.includes("await resolveActualSentMecForHash(txHash, true)"));
+test("SELL MEC order records only the actual amount returned by successful Mainnet verification", () => {
+  assert.ok(handler.includes("verifiedMecTx = await verifyTransactionHashUnified(txHash, true)"));
+  assert.ok(handler.includes('String(verifiedMecTx?.amountMec || "")'));
   assert.ok(handler.includes("actualMecAmount: actualSentMec"));
   assert.ok(handler.includes("sentMec: actualSentMec"));
+  assert.ok(handler.includes('"MEC Dikirim (Aktual On-chain)": actualSentMec'));
+  assert.ok(!handler.includes("await resolveActualSentMecForHash(txHash, true)"));
 });
-
 test("manual exchange status polling reads from the order endpoint and falls back to the shared endpoint", () => {
   assert.ok(appSource.includes('const MEC_SWAP_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/'));
   assert.ok(appSource.includes('async function fetchOrderStatusFromSheets(orderId, flowMode = "")'));
