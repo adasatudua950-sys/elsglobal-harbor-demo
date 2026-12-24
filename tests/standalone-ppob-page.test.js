@@ -110,7 +110,7 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
 
 test("PPOB greeting header and time-based greeting behavior match the MEC-USDT Swap page", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  const header = source => source.match(/<!-- Local time greeting & language selector -->[\\s\\S]*?<\\/header>/)?.[0] || "";
+  const header = source => source.match(/<!-- Local time greeting & language selector -->[\s\S]*?<\/header>/)?.[0] || "";
   assert.equal(header(ppobPage), header(swapPage), "PPOB greeting header and language buttons must match Swap exactly");
   assert.match(ppobPage, /onclick="setLanguage\('id'\)"/);
   assert.match(ppobPage, /onclick="setLanguage\('en'\)"/);
