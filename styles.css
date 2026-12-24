@@ -4194,15 +4194,22 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Keep the USD-IDR source on one balanced line on phone-sized PPOB summaries. */
+/* Compact mobile-only USD-IDR wording; keep typography consistent with other summary rows. */
+.usd-idr-label-desktop { display: inline; }
+.usd-idr-label-mobile { display: none; }
 @media (max-width: 640px) {
-  #rowSumUsdIdr {
-    gap: 4px;
-  }
+  .usd-idr-label-desktop { display: none; }
+  .usd-idr-label-mobile { display: inline; white-space: nowrap; }
+  #rowSumUsdIdr { gap: 4px; }
   #rowSumUsdIdr #sumUsdIdr {
     white-space: nowrap;
     overflow-wrap: normal;
-    font-size: 10.5px;
+    font-size: 11.5px !important;
+    line-height: inherit;
+  }
+  #rowSumUsdIdr #lblSumUsdIdrMobile {
+    font-size: 11.5px !important;
+    line-height: inherit;
   }
 }
 
