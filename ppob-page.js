@@ -186,6 +186,9 @@
       mainnetGroupTitle: "Meta Earth Mainnet",
       mainnetChainIdLabel: en ? "Mainnet Chain ID" : "Chain ID Mainnet",
       mainnetExplorerLabel: en ? "Mainnet Block Explorer" : "Block Explorer Mainnet",
+      linkMainnetPortal: en ? "Meta Earth Portal" : "Portal Meta Earth",
+      linkMainnetBridge: en ? "MEC Bridge" : "Bridge MEC",
+      mainnetCommunityLink: en ? "Meta Earth Community" : "Komunitas Meta Earth",
       symbolLabel: en ? "Coin Symbol" : "Simbol Koin",
       securityHeading: en ? "Security & Transaction Verification" : "Keamanan & Verifikasi Transaksi",
       communityHeading: en ? "Long-Term Ecosystem Commitment" : "Komitmen Ekosistem Jangka Panjang",
@@ -204,6 +207,8 @@
       : "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.";
     const explorer = document.getElementById("mainnetExplorerUrl");
     if (explorer) explorer.title = en ? "Open Meta Earth Mainnet Block Explorer" : "Buka Block Explorer Mainnet Meta Earth";
+    const guideLink = document.getElementById("guideLinkCard");
+    if (guideLink) guideLink.title = en ? "Open MEC to USDT / USDC swap flow guide page" : "Buka halaman panduan alur tukar MEC ke USDT / USDC";
     const security = document.getElementById("securityList");
     if (security) security.innerHTML = en
       ? "<li>Verify the merchant address, MEC amount &amp; destination number before sending.</li><li>Save your <strong>Order ID</strong> and <strong>Tx Hash</strong> to track status or restore receipts.</li><li><strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances.</li>"
