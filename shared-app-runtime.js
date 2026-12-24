@@ -1711,31 +1711,54 @@ async function resolveActualSentMecForHash(rawHash, isMainnetCtx) {
   return parsed?.amountMec || "";
 }
 
-async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx) {
+async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx, flowMode = "") {
   const clean = canonicalHashForStorage(rawHash);
-  if (!clean || !isSheetsConfigured()) return "";
+  if (!clean) return "";
   const netScope = isMainnetCtx ? "MAINNET" : "TESTNET";
-  try {
-    const url = `${GOOGLE_SHEETS_WEBHOOK_URL}?mode=recent_incoming&network=${encodeURIComponent(netScope)}&_t=${Date.now()}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    try {
-      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-      if (!res.ok) return "";
-      const data = await res.json();
-      const items = Array.isArray(data?.items) ? data.items : [];
-      const found = items.find((it) => canonicalHashForStorage(it?.txHash) === clean);
-      if (found && found.amountMec) {
-        return parseNormalizedMecUnit(found.amountMec);
+  const endpoints = flowMode === "manual_exchange"
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]
+    : (isSheetsConfigured() ? [GOOGLE_SHEETS_WEBHOOK_URL] : []);
+
+  for (const endpointBase of endpoints) {
+    if (!endpointBase) continue;
+    const modes = ["recent_incoming"];
+    for (const mode of modes) {
+      const url = `${endpointBase}?mode=${encodeURIComponent(mode)}&network=${encodeURIComponent(netScope)}&txHash=${encodeURIComponent(clean)}&_t=${Date.now()}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const rows = Array.isArray(data?.items) ? data.items
+          : Array.isArray(data?.orders) ? data.orders
+          : [data?.item || data?.order || data?.record || data];
+        const found = rows.find(item =>
+          item && canonicalHashForStorage(
+            item.txHash || item.tx_hash || item.paymentReference || item.reference || item.refTx
+          ) === clean
+        );
+        if (found) {
+          const amount = found.actualSentMec || found.actual_sent_mec ||
+            found.actualMecAmount || found.actual_mec_amount ||
+            found.amountMec || found.amount_mec || found.sentMec ||
+            found.sent_mec || found.mecDikirimAktualOnchain ||
+            found.mec_dikirim_aktual_onchain ||
+            found["MEC Dikirim (Aktual On-chain)"];
+          const parsed = parseNormalizedMecUnit(amount);
+          if (parsed) return parsed;
+        }
+      } catch (e) {
+        // Try the next supported endpoint/mode.
+      } finally {
+        clearTimeout(timer);
       }
-    } finally {
-      clearTimeout(timer);
     }
-  } catch (e) {}
+  }
   return "";
 }
 
-async function syncActualSentMecFromInput(rawHash) {
+async function syncActualSentMecFromInput(rawHash, flowMode = "") {
   const clean = normalizeTxHashInput(rawHash);
   if (!clean || isValidSimulatedTestnetHash(clean) || !isValidRealBlockchainTxHash(clean)) {
     setUnifiedTxState({ actualMecAmount: "" });
@@ -1744,7 +1767,7 @@ async function syncActualSentMecFromInput(rawHash) {
   const { isMainnet } = getActiveTxNetworkContext();
   let actualVal = await resolveActualSentMecForHash(clean, isMainnet);
   if (!actualVal) {
-    actualVal = await lookupIncomingMecFromSheetByHash(clean, isMainnet);
+    actualVal = await lookupIncomingMecFromSheetByHash(clean, isMainnet, flowMode);
   }
   setUnifiedTxState({ actualMecAmount: actualVal || "" });
   return actualVal || "";
@@ -2318,7 +2341,7 @@ async function refreshFullPage(btnEl) {
         // Once an order exists, refresh only that order's hash. Never replace it
         // with another customer's newer incoming transfer.
         const orderHash = currentOrderContext.txHash;
-        const actualAmount = (await syncActualSentMecFromInput(orderHash)) || currentOrderContext.actualSentMec || txHashState.actualMecAmount || "";
+        const actualAmount = (await syncActualSentMecFromInput(orderHash, "manual_exchange")) || currentOrderContext.actualSentMec || txHashState.actualMecAmount || "";
         if (actualAmount) {
           await sendIncomingTxToGoogleSheets({
             txHash: orderHash,

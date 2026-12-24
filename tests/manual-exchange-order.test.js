@@ -69,7 +69,7 @@ test("manual exchange status polling reads from the order endpoint and falls bac
 
 test("refresh resolves the existing SELL MEC order hash and never substitutes another transfer", () => {
   assert.ok(appSource.includes("if (isManualMecSellOrder && currentOrderContext.txHash)"));
-  assert.ok(appSource.includes("syncActualSentMecFromInput(orderHash)"));
+  assert.ok(appSource.includes('syncActualSentMecFromInput(orderHash, "manual_exchange")'));
   assert.ok(appSource.includes("const isNewSwapSell = keepStablecoin"));
   assert.ok(appSource.includes("else if (!keepStablecoin || isNewSwapSell)"));
   assert.ok(appSource.includes("actualPatch = { actualSentMec: actualAmount }"));
@@ -84,4 +84,12 @@ test("incoming MEC for an existing SELL MEC order is posted to that order's endp
 test("status polling does not erase a locally verified actual MEC amount", () => {
   assert.ok(appSource.includes("remoteDetails.actualSentMec = localOrder?.actualSentMec ||"));
   assert.ok(appSource.includes('(currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "")'));
+});
+
+test("SELL MEC actual amount lookup falls back to the dedicated exchange sheet endpoint", () => {
+  assert.ok(appSource.includes("async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx, flowMode = \"\")"));
+  assert.ok(appSource.includes('flowMode === "manual_exchange"'));
+  assert.ok(appSource.includes("[MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]"));
+  assert.ok(appSource.includes('syncActualSentMecFromInput(orderHash, "manual_exchange")'));
+  assert.ok(appSource.includes('mode=\u0024{encodeURIComponent(mode)}'));
 });
