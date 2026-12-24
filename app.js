@@ -1437,10 +1437,12 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const rawStr = String(rawAmountStr).trim();
   if (!rawStr || rawStr === "-") return "";
 
+  // Transaction events may contain several comma-separated coins.
+  // Prefer the coin whose denomination explicitly identifies MEC.
   const parts = rawStr.split(",");
-  const targetPart = parts.find((p) => /mec/i.test(p)) || parts[0];
+  const targetPart = parts.find((part) => /(?:umec|mec)/i.test(part)) || parts[0];
 
-  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(amec|umec|mmec|mec)?/i);
+  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(umec|mec)?/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
@@ -1461,25 +1463,16 @@ function parseNormalizedMecUnit(rawAmountStr) {
   let num = Number(rawNumToken);
   if (!Number.isFinite(num) || num <= 0) return "";
 
-  if (unitToken === "amec") {
-    num = num / 1e18;
-  } else if (unitToken === "umec") {
-    num = num / 1e6;
-  } else if (unitToken === "mmec") {
-    num = num / 1e3;
-  } else {
-    if (num >= 1e10) {
-      num = num / 1e18;
-    } else if (num >= 1e4) {
-      num = num / 1e6;
-    }
+  if (unitToken === "umec") {
+    // Meta Earth mainnet documentation: 1 MEC = 100,000,000 umec.
+    num = num / 1e8;
   }
+  // Explicit MEC and unitless values are already expressed in display MEC.
+  // Do not apply an extra /100 conversion or guess an undocumented unit.
 
-  num = num / 100;
-
-  return Number(num.toFixed(6)).toString();
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return Number(num.toFixed(8)).toString();
 }
-
 function isMecDenomStr_(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s) return false;
