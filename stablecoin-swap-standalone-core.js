@@ -2134,7 +2134,11 @@ function handleUnifiedTxHashInput(rawVal, sourceElId) {
   });
 
   renderWatcherState(true);
-  syncActualSentMecFromInput(clean);
+  if (isStablecoinMode && selectedStablecoinDirection === "sell") {
+    verifyMecSwapHashPreview(clean);
+  } else {
+    syncActualSentMecFromInput(clean);
+  }
 }
 
 function handleManualTxHashInput(inputEl) {
@@ -2145,6 +2149,61 @@ function handleManualTxHashInput(inputEl) {
   }
   handleUnifiedTxHashInput(inputEl.value, "manualTxHash");
 }
+ 
+// Read-only preview for SELL MEC: the pasted hash is queried directly against
+// ME Network Mainnet. It is not submitted or marked as used at this stage.
+async function verifyMecSwapHashPreview(rawHash) {
+  const statusEl = document.getElementById("mecHashVerificationStatus");
+  const amountEl = document.getElementById("mecHashActualAmount");
+  const metaEl = document.getElementById("mecHashVerificationMeta");
+  if (!statusEl || !amountEl || !metaEl) return null;
+
+  const clean = extractHex64Hash(rawHash);
+  const requestId = (Number(window.__mecSwapHashPreviewRequest || 0) + 1);
+  window.__mecSwapHashPreviewRequest = requestId;
+
+  if (!clean) {
+    statusEl.textContent = currentLang === "en" ? "Invalid transaction hash" : "Format Tx Hash tidak valid";
+    amountEl.textContent = "—";
+    metaEl.textContent = currentLang === "en" ? "Paste a valid 64-character Mainnet transaction hash." : "Tempel Tx Hash Mainnet yang valid (64 karakter).";
+    setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+    return null;
+  }
+
+  statusEl.textContent = currentLang === "en" ? "Checking Mainnet transaction…" : "Memeriksa transaksi Mainnet…";
+  amountEl.textContent = "—";
+  metaEl.textContent = currentLang === "en" ? "Reading the transaction directly from ME Network." : "Membaca transaksi langsung dari ME Network.";
+  setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+
+  const result = await verifyTransactionHashUnified(clean, true);
+  if (requestId !== window.__mecSwapHashPreviewRequest) return null;
+
+  if (!result || !result.ok || !result.amountMec) {
+    const reason = String(result?.reason || "");
+    statusEl.textContent = currentLang === "en" ? "Not verified" : "Belum berhasil diverifikasi";
+    amountEl.textContent = "—";
+    metaEl.textContent = reason === "MAINNET_TRANSFER_MISMATCH"
+      ? (currentLang === "en" ? "This hash is not a successful MEC transfer to the ElsGlobal receiving address." : "Hash ini bukan transfer MEC berhasil ke alamat penerimaan ElsGlobal.")
+      : (currentLang === "en" ? "ME Network has not returned a verifiable successful transfer. The order cannot be submitted yet." : "ME Network belum memberikan data transfer berhasil yang dapat diverifikasi. Pesanan belum dapat dikirim.");
+    setUnifiedTxState({ sender: "", recipient: "", actualMecAmount: "" });
+    return result || null;
+  }
+
+  setUnifiedTxState({
+    sender: result.sender || "",
+    recipient: result.recipient || "",
+    actualMecAmount: result.amountMec
+  });
+  statusEl.textContent = currentLang === "en" ? "Mainnet transaction verified" : "Transaksi Mainnet berhasil diverifikasi";
+  amountEl.textContent = result.amountMec + " MEC";
+  metaEl.textContent = (currentLang === "en" ? "Sender: " : "Pengirim: ") +
+    (result.sender || "—") + " • " +
+    (currentLang === "en" ? "Recipient: " : "Penerima: ") +
+    (result.recipient || "—");
+  renderWatcherState(true);
+  return result;
+}
+
 
 // Clipboard copy helpers
 function fallbackCopyText(text) {
