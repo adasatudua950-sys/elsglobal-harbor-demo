@@ -23,9 +23,34 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
-  const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
+  let senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
     : "";
+  let actualSentMec = "";
+  let actualSentMecStatus = isBuy ? "" : "PENDING_AUTO_VERIFICATION";
+  let explorerUrl = "";
+
+  // For MEC sells, resolve the exact submitted hash against ME Network before
+  // recording the order. Only a successful transfer to the merchant address
+  // may populate the actual amount; never substitute the quoted/requested MEC.
+  if (!isBuy && isValidRealBlockchainTxHash(txHash)) {
+    try {
+      const chainVerification = await verifyTransactionHashUnified(txHash, true);
+      if (
+        chainVerification?.ok &&
+        !chainVerification.simulated &&
+        Number.isFinite(Number(chainVerification.amountMec)) &&
+        Number(chainVerification.amountMec) > 0
+      ) {
+        actualSentMec = String(chainVerification.amountMec);
+        actualSentMecStatus = "AUTO_VERIFIED_ON_CHAIN";
+        senderAddress = String(chainVerification.sender || senderAddress || "").trim();
+        explorerUrl = String(chainVerification.explorerUrl || getMainnetExplorerTxUrl(txHash));
+      }
+    } catch (verificationError) {
+      console.warn("MEC swap Tx Hash lookup deferred:", verificationError);
+    }
+  }
 
   if (isBuy ? (!Number.isFinite(rawBuyMec) || rawBuyMec < 0.1) : (!Number.isFinite(rawMec) || rawMec < 0.1)) {
     showElsAlert(
@@ -107,8 +132,8 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
-      actualSentMec: "",
-      actualSentMecStatus: isBuy ? "" : "PENDING_MANUAL_VERIFICATION",
+      actualSentMec,
+      actualSentMecStatus,
       paymentAddress,
       receiveAsset,
       receiveNetwork: destNetwork,
@@ -129,7 +154,7 @@ async function processManualExchangeOrder() {
       isVerifiedOnChain: false,
       orderStatus: "MENUNGGU_VERIFIKASI",
       txHash,
-      explorerUrl: "",
+      explorerUrl,
       walletAddress: "",
       swapDirection: directionLabel,
       swapAsset: receiveAsset,
@@ -170,8 +195,8 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
-      actualSentMec: "",
-      actualSentMecStatus: isBuy ? "" : "PENDING_MANUAL_VERIFICATION",
+      actualSentMec,
+      actualSentMecStatus,
       receiveAsset,
       receiveNetwork: destNetwork,
       receiveAmount: receiveAmountText,
