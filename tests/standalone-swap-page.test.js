@@ -63,7 +63,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 
 test("homepage keeps shared application runtime while swap loads its isolated runtime", () => {
   assert.match(homepage, /shared-app-runtime\.js\?v=20261224-standalone1/);
-  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=5/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=6/);
   assert.doesNotMatch(swapPage, /shared-app-runtime\.js\?v=/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
@@ -195,7 +195,7 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
 
 test("standalone swap loads its order handler statically without a runtime loader", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
-  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=5[\s\S]*?stablecoin-swap-orders\.js\?v=8/);
+  assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=6[\s\S]*?stablecoin-swap-orders\.js\?v=8/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
   assert.match(runtime, /typeof processManualExchangeOrder !== "function"/);
   assert.doesNotMatch(runtime, /function loadStablecoinSwapOrders\(/);
