@@ -421,38 +421,10 @@ function getStablecoinCheckoutPaymentDetails() {
 }
 
 
-let stablecoinSwapOrdersLoadPromise = null;
-
-function loadStablecoinSwapOrders() {
-  if (typeof processManualExchangeOrder === "function") return Promise.resolve();
-  if (stablecoinSwapOrdersLoadPromise) return stablecoinSwapOrdersLoadPromise;
-
-  stablecoinSwapOrdersLoadPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = new URL("./stablecoin-swap-orders.js?v=6", document.baseURI).href;
-    script.async = true;
-    script.onload = () => {
-      if (typeof processManualExchangeOrder === "function") {
-        resolve();
-      } else {
-        stablecoinSwapOrdersLoadPromise = null;
-        reject(new Error("Stablecoin order handler did not initialize."));
-      }
-    };
-    script.onerror = () => {
-      stablecoinSwapOrdersLoadPromise = null;
-      reject(new Error("Stablecoin order handler failed to load."));
-    };
-    document.head.appendChild(script);
-  });
-
-  return stablecoinSwapOrdersLoadPromise;
-}
-
+// stablecoin-swap-orders.js is loaded directly by swap.html.
+// Keep submission synchronous with the page's declared script dependencies.
 async function processStablecoinSwapPayment() {
-  try {
-    await loadStablecoinSwapOrders();
-  } catch (error) {
+  if (typeof processManualExchangeOrder !== "function") {
     showElsAlert(
       currentLang === "en" ? "Swap service unavailable" : "Layanan swap belum tersedia",
       currentLang === "en"
