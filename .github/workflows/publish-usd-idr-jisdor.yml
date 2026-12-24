@@ -1,5 +1,10 @@
 name: Publish USD-IDR JISDOR
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/update-usd-idr.mjs"
+      - ".github/workflows/publish-usd-idr-jisdor.yml"
   schedule:
     # 15:25 WIB, after BI's usual 15:15 WIB publication.
     - cron: "25 8 * * 1-5"
