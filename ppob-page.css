@@ -6,23 +6,78 @@
 .ppob-page-container #serviceMenuSection a.menu-card{box-sizing:border-box;min-width:0}
 .ppob-page-container #serviceMenuSection a.menu-card.featured{box-sizing:border-box}
 
+/* PPOB footer: preserve the original homepage social-bar presentation. */
+.ppob-page-container .ppob-social-bar{display:flex!important;margin-top:20px;margin-bottom:18px}
+.ppob-page-container .ppob-social-bar .social-mobile-heading{display:none}
+.ppob-page-container .ppob-social-bar .social-row-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
+.ppob-page-container .ppob-social-bar .social-row-bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;min-width:0}
 
-/* PPOB footer: show today's MEC reference price and all official social channels. */
-.ppob-page-container .ppob-market-price{display:block!important;margin:18px 0 20px;padding:16px 18px;border:1px solid rgba(90,180,220,.32);border-radius:16px;background:linear-gradient(135deg,rgba(17,45,67,.92),rgba(12,24,42,.96));text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.2)}
-.ppob-page-container .ppob-social-bar{display:flex!important;margin:0 0 18px}
-.ppob-page-container .ppob-social-bar .social-mobile-heading{display:flex;flex-direction:column;gap:3px;padding:0 2px 4px}
-.ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-@media(min-width:641px){
-  .ppob-page-container .ppob-market-price{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center}
-  .ppob-page-container .ppob-market-price-heading,.ppob-page-container .ppob-market-price-note{grid-column:1/-1}
-  .ppob-page-container .ppob-social-bar{flex-direction:row;align-items:center;flex-wrap:wrap}
-  .ppob-page-container .ppob-social-bar .social-mobile-heading{min-width:150px}
-  .ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
-  .ppob-page-container .ppob-social-bar a.social-pill{flex:1 1 110px;min-width:0}
+@media(min-width:1024px){
+  .ppob-page-container .ppob-social-bar{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .ppob-page-container .ppob-social-bar .social-row-top,
+  .ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
+  .ppob-page-container .ppob-social-bar>a.social-pill,
+  .ppob-page-container .ppob-social-bar .social-row-top>a.social-pill,
+  .ppob-page-container .ppob-social-bar .social-row-bottom>a.social-pill{flex:1 1 0;min-width:0}
+  .ppob-page-container .ppob-social-bar a.social-pill{flex-direction:row;justify-content:center;gap:8px;padding:10px 12px;white-space:nowrap}
 }
+
+/* Exact former homepage mobile social treatment: heading + six tiles in three columns. */
 @media(max-width:640px){
-  .ppob-page-container .ppob-social-bar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:14px 12px 12px;margin-top:16px}
-  .ppob-page-container .ppob-social-bar .social-mobile-heading{grid-column:1/-1}
-  .ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
-  .ppob-page-container .ppob-social-bar a.social-pill{min-width:0;padding:8px 4px;font-size:10px}
+  .ppob-page-container .ppob-social-bar{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:9px;
+    padding:14px 12px 12px;
+    margin-top:16px;
+    border:1px solid rgba(29,211,248,.28);
+    border-radius:18px;
+    background:linear-gradient(145deg,rgba(20,34,58,.98),rgba(9,16,30,.98));
+    box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .ppob-page-container .ppob-social-bar .social-mobile-heading{
+    display:flex;
+    grid-column:1/-1;
+    flex-direction:column;
+    gap:3px;
+    padding:0 2px 4px;
+    text-align:left;
+  }
+  .ppob-page-container .ppob-social-bar .social-mobile-heading strong{
+    color:var(--text);
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.01em;
+  }
+  .ppob-page-container .ppob-social-bar .social-mobile-heading span{
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.35;
+  }
+  .ppob-page-container .ppob-social-bar .social-row-top,
+  .ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
+  .ppob-page-container .ppob-social-bar a.social-pill,
+  .ppob-page-container .ppob-social-bar a.social-pill.social-pill-top-wide{
+    width:100%;
+    min-height:68px;
+    box-sizing:border-box;
+    flex-direction:column;
+    justify-content:center;
+    gap:7px;
+    padding:9px 4px;
+    border-radius:13px;
+    background:linear-gradient(180deg,rgba(29,45,72,.82),rgba(15,25,43,.9));
+    border:1px solid rgba(124,145,200,.2);
+    color:#dbeafe;
+    font-size:10px;
+    font-weight:650;
+    line-height:1.1;
+    white-space:normal;
+    text-align:center;
+    transition:transform 160ms ease,border-color 160ms ease,background 160ms ease;
+  }
+  .ppob-page-container .ppob-social-bar a.social-pill i{font-size:22px}
+  .ppob-page-container .ppob-social-bar .x-mark-badge{width:22px;height:22px;border-radius:7px}
+  .ppob-page-container .ppob-social-bar .x-mark-badge svg{width:12px;height:12px}
+  .ppob-page-container .ppob-social-bar a.social-pill:active{transform:scale(.97)}
 }
