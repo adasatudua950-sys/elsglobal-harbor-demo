@@ -3223,7 +3223,7 @@ function resetOrderForm() {
 
 // Dedicated production endpoint for MEC USDT/USDC exchange orders.
 // Keep the existing shared webhook exclusively for PPOB and other orders.
-const MEC_SWAP_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzwGReho-3fDPDTirkcyBbo92wcdxSAQ-hFrbYFJ-sjMZ7L6bj7VkcsQQdex3jhdZd9fA/exec";
+const MEC_SWAP_SHEETS_WEBHOOK_URL = GOOGLE_SHEETS_WEBHOOK_URL;
 
 // Webhook order submission
 async function sendOrderToGoogleSheets(payload) {
