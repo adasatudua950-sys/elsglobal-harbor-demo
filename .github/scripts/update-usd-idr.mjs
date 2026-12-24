@@ -9,12 +9,12 @@ function jakartaDate(date = new Date()) {
 
 function parseJisdorXml(xml) {
   const rows = [];
-  const tablePattern = /<Table\\b[^>]*>([\\s\\S]*?)<\\/Table>/gi;
+  const tablePattern = /<Table\b[^>]*>([\s\S]*?)<\/Table>/gi;
   let table;
   while ((table = tablePattern.exec(xml)) !== null) {
     const block = table[1];
     const read = tag => {
-      const match = block.match(new RegExp("<" + tag + ">([\\\\s\\\\S]*?)<\\\\/" + tag + ">", "i"));
+      const match = block.match(new RegExp("<" + tag + ">([\\s\\S]*?)<\\/" + tag + ">", "i"));
       return match ? match[1].trim() : null;
     };
     const currency = read("mts_subkursasing")?.toUpperCase();
@@ -22,7 +22,7 @@ function parseJisdorXml(xml) {
     const sellText = read("jual_subkursasing");
     const nominalText = read("nil_subkursasing");
     if (currency !== "USD" || !publishedAt || !sellText || !nominalText) continue;
-    const dateMatch = publishedAt.match(/^(\\d{4}-\\d{2}-\\d{2})T/);
+    const dateMatch = publishedAt.match(/^(\d{4}-\d{2}-\d{2})T/);
     const sell = Number(sellText);
     const nominal = Number(nominalText);
     const rate = sell / nominal;
@@ -51,6 +51,7 @@ const data = {
   updatedAt: Date.now(),
   stale: latest.publicationDate < today
 };
-await import("node:fs/promises").then(fs => fs.mkdir("data", { recursive: true }));
-await import("node:fs/promises").then(fs => fs.writeFile(OUTPUT, JSON.stringify(data, null, 2) + "\\n"));
+const fs = await import("node:fs/promises");
+await fs.mkdir("data", { recursive: true });
+await fs.writeFile(OUTPUT, JSON.stringify(data, null, 2) + "\n");
 console.log("Published JISDOR", data);
