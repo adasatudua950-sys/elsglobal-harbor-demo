@@ -28,7 +28,9 @@ test("PPOB brand header and desktop return button match the Swap workspace", () 
   assert.match(ppobStyles, /\.ppob-page-container > \.workspace-back-button[\s\S]*?grid-row: 2/);
   assert.match(ppobStyles, /#kasirCard[\s\S]*?grid-row: 3/);
   assert.match(ppobStyles, /#accountInfoCard[\s\S]*?grid-row: 3/);
-  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?workspace-back-button \{ grid-row: 2; \}/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?workspace-back-button \{ grid-row: 2 !important; \}/);
+  assert.ok(ppobPage.indexOf('id="workspaceBackButton"') < ppobPage.indexOf('<div class="grid">'), "Return-to-home button must precede all PPOB cards, like Swap");
+  assert.match(ppobStyles, /#kasirCard \{ grid-row: 3 !important; \}/);
 });
 
 test("PPOB directory keeps the exact six-card menu markup from the former homepage", () => {
@@ -102,7 +104,7 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
   assert.match(ppobStyles, /bottom-social-bar \.social-row-top,[\s\S]*?display: contents/);
   assert.match(ppobStyles, /bottom-social-bar > \.social-row-bottom > a\.social-pill[\s\S]*?flex-direction: row/);
   assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 6; \}/);
-  assert.match(ppobStyles, /@media \(max-width: 640px\)[\s\S]*?bottom-social-bar \{[\s\S]*?grid-row: 5/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 6 !important; \}/);
 
 });
 
