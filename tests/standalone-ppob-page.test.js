@@ -101,7 +101,8 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
   assert.match(ppobStyles, /@media \(min-width: 1024px\)[\s\S]*?bottom-social-bar[\s\S]*?flex-direction: row/);
   assert.match(ppobStyles, /bottom-social-bar \.social-row-top,[\s\S]*?display: contents/);
   assert.match(ppobStyles, /bottom-social-bar > \.social-row-bottom > a\.social-pill[\s\S]*?flex-direction: row/);
-  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 5; \}/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 6; \}/);
+  assert.match(ppobStyles, /@media \(max-width: 640px\)[\s\S]*?bottom-social-bar \{[\s\S]*?grid-row: 5/);
 
 });
 
