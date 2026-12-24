@@ -1458,8 +1458,8 @@ function parseNormalizedMecUnit(rawAmountStr) {
   if (!Number.isFinite(num) || num <= 0) return "";
 
   if (unitToken === "umec") {
-    // Meta Earth mainnet documentation: 1 MEC = 100,000,000 umec.
-    num = num / 1e8;
+    // Meta Earth mainnet documentation: 1 MEC = 1,000,000 umec (6 decimal places).
+    num = num / 1e6;
   }
   // Explicit MEC and unitless values are already expressed in display MEC.
   // Do not apply an extra /100 conversion or guess an undocumented unit.
