@@ -256,7 +256,7 @@ const I18N = {
     netParamsHeading: "Parameter Jaringan & Kurs",
     netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
     mecDailyIdrPrefix: "Harga MEC hari ini",
-    usdIdrLabel: "Kurs USD–IDR (Kurs Pusat Bank Indonesia)",
+    usdIdrLabel: "Kurs USD–IDR",
     rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
     rateSyncAutoPrefix: "Otomatis",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -524,7 +524,7 @@ const I18N = {
     netParamsHeading: "Network Parameters & Rates",
     netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC.",
     mecDailyIdrPrefix: "Today's MEC price",
-    usdIdrLabel: "USD–IDR Rate (Bank Indonesia Central Rate)",
+    usdIdrLabel: "USD–IDR Rate",
     rateSyncChecking: "Automatic rate sync: checking...",
     rateSyncAutoPrefix: "Auto",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -2486,7 +2486,7 @@ function updateSummary() {
     if (el) el.value = val;
   };
 
-  const rateSourceDisplay = ["BI_CURRENT", "BI_STALE"].includes(usdIdrSourceLabel) ? "Kurs Pusat Bank Indonesia" : (currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+  const rateSourceDisplay = currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
   safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${rateSourceDisplay}`);
   safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
@@ -2496,11 +2496,8 @@ function updateSummary() {
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
   const rateDisplayText = `${formatIdr(usdIdr)} · ${rateSourceDisplay}`;
-  const mobileRateSourceDisplay = ["BI_CURRENT", "BI_STALE"].includes(usdIdrSourceLabel)
-    ? "Kurs Pusat"
-    : (currentLang === "en" ? "Reference rate" : "Kurs acuan");
   if (desktopRateEl) desktopRateEl.textContent = rateDisplayText;
-  if (mobileRateEl) mobileRateEl.textContent = `${formatIdr(usdIdr)} · ${mobileRateSourceDisplay}`;
+  if (mobileRateEl) mobileRateEl.textContent = rateDisplayText;
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
   const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
@@ -2606,21 +2603,8 @@ function updateMerchantQrImage(address) {
 // Exchange rate multi-API fetcher with daily cache and fallback
 function formatSyncStatusText(rate, source, updatedAtMs) {
   const isEnglish = currentLang === "en";
-  let statusText;
-  let sourceText;
-
-  if (source === "ELSGLOBAL_REFERENCE") {
-    statusText = isEnglish ? "Reference rate" : "Kurs acuan";
-    sourceText = isEnglish ? "ElsGlobal" : "ElsGlobal";
-  } else if (source === "BI_STALE" || source === "BI_CURRENT") {
-    statusText = isEnglish ? "Currently applicable rate" : "Kurs berlaku saat ini";
-    sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
-  } else {
-    statusText = isEnglish ? "Reference rate" : "Kurs acuan";
-    sourceText = isEnglish ? "ElsGlobal" : "ElsGlobal";
-  }
-
-  return `${formatIdr(rate)} • ${statusText} • ${sourceText}`;
+  const sourceText = isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
+  return `${formatIdr(rate)} • ${sourceText}`;
 }
 
 function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCache = false) {
