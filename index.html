@@ -88,7 +88,7 @@
           <p data-id="Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas." data-en="Explore ElsGlobal services for MEC transactions and everyday digital needs. Choose what you need through a simple flow with clear information.">Jelajahi layanan ElsGlobal untuk transaksi MEC dan kebutuhan digital harian. Pilih layanan yang Anda perlukan dengan alur yang sederhana dan informasi yang jelas.</p>
           <div class="explore-actions">
             <a class="explore-primary" href="./swap.html"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</span></a>
-            <button type="button" class="explore-secondary" onclick="window.location.href='./ppob.html'"><i class="fa-solid fa-grid-2"></i> <span data-id="Layanan Rupiah (IDR)" data-en="Rupiah Services (IDR)">Layanan Rupiah (IDR)</span></button>
+            <button type="button" class="explore-secondary" onclick="selectAppView('services')"><i class="fa-solid fa-grid-2"></i> <span data-id="Layanan Rupiah (IDR)" data-en="Rupiah Services (IDR)">Layanan Rupiah (IDR)</span></button>
           </div>
           <div class="home-hero-foot">
             <span><i class="fa-solid fa-shield-halved"></i> <span data-id="Kendali wallet tetap pada Anda" data-en="You remain in control of your wallet">Kendali wallet tetap pada Anda</span></span>
@@ -117,7 +117,7 @@
       </div>
       <div class="explore-feature-grid">
             <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</strong><p data-id="Lihat layanan penukaran MEC dengan USDT atau USDC." data-en="Explore MEC swaps with USDT or USDC.">Lihat layanan penukaran MEC dengan USDT atau USDC.</p><a href="./swap.html" class="home-feature-link"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></a></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="window.location.href='./ppob.html'"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="selectAppView('services')"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
         <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="selectAppView('history')"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
       </div>
       <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
@@ -604,7 +604,6 @@
   (() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
     if (requestedView === "swap") { window.location.replace("./swap.html"); return; }
-    if (requestedView === "services") { window.location.replace("./ppob.html"); return; }
     const allowedViews = ["explore", "history", "account"];
     if (allowedViews.includes(requestedView)) {
       if (document.readyState === "loading") {
