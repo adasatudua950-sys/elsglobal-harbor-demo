@@ -2778,7 +2778,7 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
         verificationStatus: first(row.verificationStatus, row.verification_status, row.Status_Verifikasi),
         actualVerified: row.actualVerified === true || String(row.actualVerified || "").toLowerCase() === "true" ||
           String(first(row.verificationStatus, row.verification_status)).toUpperCase() === "TX_MAINNET_TERVERIFIKASI",
-        symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
+        symbol: first(row.symbol, row.tokenSymbol, row.token_symbol),
         methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
         merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
         senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
