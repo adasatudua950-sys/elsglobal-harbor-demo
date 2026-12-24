@@ -1,5 +1,5 @@
-/* The standalone PPOB directory reuses the homepage's original service-card geometry.
-   Do not redefine desktop card or footer placement here; styles.css remains authoritative. */
+/* PPOB keeps the service catalogue on the left and the shared network/rates panel on the right,
+   matching the desktop two-column composition used by Swap. */
 .ppob-page-container #kasirCard {
   width: 100%;
   max-width: none;
@@ -14,3 +14,20 @@
   margin-bottom: 10px;
 }
 
+/* The global services-view rules hide this panel for the app's other workspaces.
+   Re-enable it only for the standalone PPOB desktop layout. */
+@media (min-width: 901px) {
+  .ppob-page-container > .grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .ppob-page-container #accountInfoCard {
+    display: block !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
