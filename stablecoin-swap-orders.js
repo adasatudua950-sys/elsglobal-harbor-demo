@@ -43,12 +43,15 @@ async function processManualExchangeOrder() {
     return;
   }
   if (!destAddress || !isValidSwapDestinationAddress(destAddress, destNetwork)) {
+    const isBinanceUidDestination = (isBuy && selectedBuyPaymentRoute === "BINANCE_UID") || (!isBuy && payoutMethod === "BINANCE_UID");
     showElsAlert(
-      payoutMethod === "BINANCE_UID"
-        ? (currentLang === "en" ? "Invalid Binance UID" : "Binance UID tidak valid")
-        : t("swapInvalidBep20AddrTitle"),
-      payoutMethod === "BINANCE_UID"
-        ? (currentLang === "en" ? "Enter the customer's numeric Binance UID (6–12 digits)." : "Masukkan Binance UID pelanggan berupa 6–12 angka.")
+      isBuy && isBinanceUidDestination
+        ? t("swapInvalidBep20AddrTitle")
+        : payoutMethod === "BINANCE_UID"
+          ? (currentLang === "en" ? "Invalid Binance UID" : "Binance UID tidak valid")
+          : t("swapInvalidBep20AddrTitle"),
+      isBinanceUidDestination
+        ? (currentLang === "en" ? "Enter a valid Binance UID (6–12 digits)." : "Masukkan UID Binance yang valid (6–12 angka).")
         : isBuy
           ? (currentLang === "en" ? "Enter a valid BEP-20 address beginning with 0x." : "Masukkan alamat BEP20 yang valid dan diawali 0x.")
           : t("swapInvalidBep20AddrBody"),
