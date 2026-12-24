@@ -33,3 +33,15 @@ test("receipt uses the earlier concise on-screen presentation", () => {
   assert.doesNotMatch(appSource, /Waiting for automatic Tx Hash verification/);
   assert.match(appSource, /const actualSentRowHtml = data\.actualSentMec/);
 });
+
+
+test("Swap payload includes PPOB-compatible production Sheet aliases for both directions", () => {
+  assert.match(handler, /produk: productName/);
+  assert.match(handler, /nominalMec: isBuy \? rawBuyMec\.toFixed\(4\) : payAmountText/);
+  assert.match(handler, /metodePembayaran: methodLabel/);
+  assert.match(handler, /paymentMethod: methodLabel/);
+  assert.match(handler, /payAsset,/);
+  assert.match(handler, /swapDirection: directionLabel/);
+  assert.match(handler, /swapMecQty: isBuy \? rawBuyMec\.toFixed\(4\) : rawMec\.toFixed\(4\)/);
+  assert.match(handler, /feeRatePercent: "4%"/);
+});
