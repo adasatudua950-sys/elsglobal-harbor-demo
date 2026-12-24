@@ -2892,8 +2892,14 @@ function startOrderStatusPolling(orderId) {
 
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+      const localOrder = getOrderHistoryList().find(item => item.orderId === orderId);
+      const remoteDetails = { ...(result.details || {}) };
+      if (!String(remoteDetails.actualSentMec || "").trim()) {
+        remoteDetails.actualSentMec = localOrder?.actualSentMec ||
+          (currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "") || "";
+      }
       const updatedItem = updateOrderInHistory(orderId, {
-        ...(result.details || {}),
+        ...remoteDetails,
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
