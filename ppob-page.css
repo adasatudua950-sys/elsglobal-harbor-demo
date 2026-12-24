@@ -1,38 +1,7 @@
-/* Standalone PPOB menu: visual parity with the former homepage service cards. */
-.ppob-page-container{max-width:1120px;padding-bottom:32px}
-.ppob-intro{margin:24px 0 20px;padding:clamp(20px,4vw,32px);border:1px solid rgba(125,211,252,.18);border-radius:22px;background:linear-gradient(135deg,rgba(15,30,49,.96),rgba(10,19,33,.94));box-shadow:0 18px 44px rgba(0,0,0,.18)}
-.ppob-eyebrow{display:flex;align-items:center;gap:9px;color:#7dd3fc;font-size:11px;font-weight:800;letter-spacing:.13em}
-.ppob-intro h2{margin:12px 0 8px;color:#f8fafc;font-size:clamp(22px,4vw,32px);line-height:1.2}
-.ppob-intro p{max-width:680px;margin:0;color:#aab8ca;font-size:14px;line-height:1.7}
-.ppob-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;width:100%;min-width:0}
-.ppob-service-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;min-height:154px;padding:14px;border:1.5px solid #1dd3f8;border-radius:14px;background:var(--card-2);box-shadow:0 0 14px rgba(29,211,248,.28),inset 0 0 8px rgba(29,211,248,.08);color:var(--text);text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.ppob-service-card:hover{transform:translateY(-2px);border-color:#7ee8ff;box-shadow:0 0 20px rgba(29,211,248,.36),inset 0 0 10px rgba(29,211,248,.12);color:var(--text)}
-.ppob-service-card-highlight{border-color:rgba(56,189,248,.8);background:linear-gradient(145deg,rgba(14,43,62,.98),rgba(10,18,31,.98))}
-.ppob-service-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(56,189,248,.38);border-radius:9px;background:rgba(56,189,248,.14);color:#7dd3fc;font-size:15px}
-.ppob-service-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
-.ppob-service-top{display:flex;align-items:center;min-height:18px}
-.ppob-service-badge{display:inline-flex;align-items:center;padding:3px 7px;border:1px solid rgba(125,211,252,.25);border-radius:999px;background:rgba(56,189,248,.1);color:#bae6fd;font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap}
-.ppob-service-copy strong{color:var(--text);font-size:13px;line-height:1.3}
-.ppob-service-copy small{color:var(--muted);font-size:10px;line-height:1.4}
-.ppob-service-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(124,145,200,.14);font-size:10px}
-.ppob-service-ready{color:#6ee7b7;font-weight:700;white-space:nowrap}
-.ppob-service-go{color:#7dd3fc;font-weight:700;white-space:nowrap}
-.ppob-service-card-coming-soon{opacity:.92;border-style:dashed;border-color:rgba(245,158,11,.55);box-shadow:0 0 12px rgba(245,158,11,.14),inset 0 0 8px rgba(245,158,11,.05)}
-.ppob-service-card-coming-soon .ppob-service-icon{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.14);color:#fcd34d}
-.ppob-service-badge.coming-soon{border-color:rgba(245,158,11,.38);background:rgba(245,158,11,.14);color:#fcd34d}
-.ppob-service-ready.coming-soon{color:#fcd34d}
-.ppob-security-note{display:flex;align-items:flex-start;gap:10px;margin:18px 0 28px;padding:14px 16px;border:1px solid rgba(125,211,252,.12);border-radius:14px;background:rgba(12,22,37,.72);color:#aebdd0;font-size:12px;line-height:1.6}
-.ppob-security-note i{margin-top:2px;color:#7dd3fc}
-@media(max-width:640px){
-  .ppob-page-container{padding-left:14px;padding-right:14px}
-  .ppob-intro{margin-top:16px;padding:20px 18px;border-radius:18px}
-  .ppob-service-grid{grid-template-columns:minmax(0,1fr);gap:7px}
-  .ppob-service-card{min-height:54px;height:auto;padding:8px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:11px}
-  .ppob-service-icon{flex:0 0 34px;width:34px;height:34px;border-radius:9px;font-size:14px}
-  .ppob-service-copy{flex:1 1 auto;min-width:0;display:flex;align-items:flex-start;justify-content:center;gap:0}
-  .ppob-service-top,.ppob-service-copy small{display:none}
-  .ppob-service-copy strong{flex:1 1 auto;min-width:0;margin:0;font-size:12px;line-height:1.25;text-align:left}
-  .ppob-service-foot{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:0;margin-left:auto;border:0;font-size:9px;white-space:nowrap}
-  .ppob-service-ready{font-size:8.5px}
-  .ppob-service-go{font-size:10px}
-}
+/* Keep the PPOB directory cards identical to the former homepage service menu.
+   The shared styles.css owns the original desktop and mobile card dimensions/layout. */
+.ppob-page-container #serviceMenuSection{margin-top:4px}
+.ppob-page-container #serviceMenuSection>label{margin-bottom:10px}
+.ppob-page-container #serviceMenuSection .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;width:100%;min-width:0}
+.ppob-page-container #serviceMenuSection a.menu-card{box-sizing:border-box;min-width:0}
+.ppob-page-container #serviceMenuSection a.menu-card.featured{box-sizing:border-box}
