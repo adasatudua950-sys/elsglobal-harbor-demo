@@ -21,7 +21,7 @@ on:
       - "tests/standalone-swap-page.test.js"
       - "tests/standalone-ppob-page.test.js"
       - "tests/manual-exchange-order.test.js"
-      - "tests/ppob-runtime.test.js"
+      - "tests/ppob-runtime.test.js"\n      - "tests/mainnet-actual-mec-amount.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
   pull_request:
     paths:
