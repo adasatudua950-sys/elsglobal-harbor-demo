@@ -23,6 +23,7 @@ async function processManualExchangeOrder() {
   const txHash = isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
     ? normalizeTxHashInput(document.getElementById("manualTxHash")?.value || "")
     : extractHex64Hash(getResolvedTxHash());
+  const explorerUrl = "";
   const senderAddress = !isBuy && canonicalHashForStorage(txHashState.raw) === canonicalHashForStorage(txHash)
     ? String(txHashState.sender || detectedSenderAddress || "").trim()
     : "";
