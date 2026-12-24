@@ -220,14 +220,13 @@ test("standalone swap page starts in swap mode without starting the PPOB incomin
 });
 
 
-test("PPOB greeting runtime is loaded only by the homepage", () => {
-  assert.match(homepage, /ppob-runtime\.js\?v=1/);
-  assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
-  assert.doesNotMatch(app, /function updateTimeGreeting\(/);
-  assert.match(app, /if \(document\.getElementById\(["']timeGreetingTitle["']\) && document\.getElementById\(["']timeGreetingSub["']\)\)\s*\{\s*updateTimeGreeting\(\);/);
-  assert.match(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\(/);
+test("shared local-time greeting runs on both pages without loading PPOB runtime on swap", () => {
+  assert.match(homepage, /ppob-runtime\\.js\\?v=1/);
+  assert.doesNotMatch(swapPage, /ppob-runtime\\.js\\?v=/);
+  assert.match(app, /function updateTimeGreeting\\(/);
+  assert.match(app, /if \\(document\\.getElementById\\(["']timeGreetingTitle["']\\) && document\\.getElementById\\(["']timeGreetingSub["']\\)\\)\\s*\\{\\s*updateTimeGreeting\\(\\);/);
+  assert.doesNotMatch(fs.readFileSync("ppob-runtime.js", "utf8"), /function updateTimeGreeting\\(/);
 });
-
 
 test("PPOB e-wallet classification is isolated from the standalone swap page", () => {
   assert.doesNotMatch(app, /function isEwalletProduct\(/);
