@@ -9,13 +9,20 @@ const handler = source.slice(start);
 assert.match(handler, /\n}\s*$/, "manual exchange handler must be closed");
 const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 
-test("Swap submits the order to Sheets without waiting for chain verification", () => {
-  const sendIndex = handler.indexOf("await sendOrderToGoogleSheets(payload)");
+test("Swap saves and shows the customer report before forwarding to Sheets", () => {
+  const saveIndex = handler.indexOf("saveOrderToHistory(orderRecord)");
+  const receiptIndex = handler.indexOf("showReceipt(orderRecord)");
+  const sendIndex = handler.indexOf("sendOrderToGoogleSheets(payload)");
+  assert.notEqual(saveIndex, -1);
+  assert.notEqual(receiptIndex, -1);
   assert.notEqual(sendIndex, -1);
-  assert.doesNotMatch(handler, /verifyTransactionHashUnified\(txHash, true\)/);
+  assert.ok(saveIndex < sendIndex, "local report must be saved before Sheets forwarding");
+  assert.ok(receiptIndex < sendIndex, "customer receipt must be shown before Sheets forwarding");
+  assert.doesNotMatch(handler, /await\\s+sendOrderToGoogleSheets\\(payload\\)/);
+  assert.match(handler, /updateOrderInHistory\\(orderId, \\{/);
+  assert.doesNotMatch(handler, /verifyTransactionHashUnified\\(txHash, true\\)/);
   assert.doesNotMatch(handler, /PENDING_AUTO_VERIFICATION|actualSentMecStatus/);
   assert.match(handler, /txHash,/);
-  assert.ok(sendIndex > handler.indexOf("const payload ="));
 });
 
 test("Swap retains existing stablecoin margin calculations and payout fields", () => {
