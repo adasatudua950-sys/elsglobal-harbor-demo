@@ -11,7 +11,7 @@ const navigation = fs.readFileSync("navigation.js", "utf8");
 
 test("standalone PPOB page exposes all five existing Rupiah service destinations", () => {
   for (const path of ["pulsa.html", "paket-data.html", "token-listrik.html", "dompet-digital.html", "beli-mec-rupiah.html"]) {
-    assert.ok(ppobPage.includes('href="' + path + '"'), "Missing service link: " + path);
+    assert.ok(ppobPage.includes('href="./' + path + '"'), "Missing service link: " + path);
   }
 });
 
