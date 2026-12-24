@@ -3013,8 +3013,10 @@ function showReceipt(data, targetBoxId = "receiptBox") {
   const actualSentSymbol = data.flowMode === "manual_exchange" && data.payAsset === "MEC"
     ? "MEC"
     : (data.symbol || "MEC");
-  const actualSentRowHtml = data.actualSentMec
-    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (On-Chain):" : "MEC Benar-Benar Dikirim (On-Chain):"}</strong> <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(data.actualSentMec)} ${escapeHtml(actualSentSymbol)}</span></div>`
+  const isManualMecSellOrder = data.flowMode === "manual_exchange" &&
+    String(data.payAsset || "").toUpperCase() === "MEC";
+  const actualSentRowHtml = isManualMecSellOrder
+    ? `<div><strong>${currentLang === "en" ? "Actual MEC Sent (Mainnet):" : "MEC Aktual Dikirim (Mainnet):"}</strong> <span style="color:${data.actualSentMec ? "#6ee7b7" : "#fcd34d"};font-weight:700;">${data.actualSentMec ? `${escapeHtml(data.actualSentMec)} ${escapeHtml(actualSentSymbol)}` : (currentLang === "en" ? "Awaiting Mainnet transaction verification" : "Menunggu verifikasi transaksi Mainnet")}</span></div>`
     : "";
 
   const explorerHref = extractHex64Hash(data.txHash)
