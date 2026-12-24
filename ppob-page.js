@@ -48,44 +48,173 @@
   const FIXED_MEC_DAILY_STEP = 0.01;
   const USD_IDR_API = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
   const FALLBACK_USD_IDR = 18292;
+  const USD_IDR_CACHE_KEY = "elsglobal_usd_idr_cache_v5";
+  const USD_IDR_CACHE_TTL_MS = 5 * 60 * 1000;
   let usdIdrRate = FALLBACK_USD_IDR;
-  let lastRateFetch = 0;
+  let usdIdrSource = "BI_FALLBACK";
+  let isFetchingUsdIdr = false;
   let lastRenderedUtcDay = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+
+  function formatIdr(value) {
+    return "Rp" + Math.round(Number(value)).toLocaleString("id-ID");
+  }
+
+  function getMecUsdPrice() {
+    const now = new Date();
+    const utcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
+    const dayDiff = Math.max(0, Math.floor((utcMidnight - BASE_UTC_MIDNIGHT) / 86400000));
+    return Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
+  }
+
+  function formatRateSyncStatus() {
+    const en = currentLang === "en";
+    const fromBi = usdIdrSource === "BI_CURRENT" || usdIdrSource === "BI_STALE";
+    const status = fromBi
+      ? (en ? "Currently applicable rate" : "Kurs berlaku saat ini")
+      : (en ? "Temporary common fallback" : "Kurs cadangan sementara");
+    const source = fromBi
+      ? (en ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia")
+      : (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+    return formatIdr(usdIdrRate) + " • " + status + " • " + source;
+  }
 
   function updateMecPrice() {
     const now = new Date();
-    const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const dayDiff = Math.max(0, Math.floor((utcToday - BASE_UTC_MIDNIGHT) / 86400000));
-    const mecUsd = Number((FIXED_MEC_BASE_USD + dayDiff * FIXED_MEC_DAILY_STEP).toFixed(4));
+    const mecUsd = getMecUsdPrice();
     const mecIdr = mecUsd * usdIdrRate;
+    const locale = currentLang === "en" ? "en-US" : "id-ID";
+    const today = now.toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
+    const dailyDate = document.getElementById("mecDailyDateLabel");
+    const dailyPrice = document.getElementById("mecDailyIdrValue");
+    const rateInput = document.getElementById("usdIdrOverride");
+    const syncText = document.getElementById("rateLastSyncText");
+    if (dailyDate) dailyDate.textContent = today;
+    if (dailyPrice) dailyPrice.value = formatIdr(mecIdr);
+    if (rateInput) rateInput.value = formatIdr(usdIdrRate);
+    if (syncText) syncText.textContent = formatRateSyncStatus();
+
     const usdEl = document.getElementById("mobileMecPriceUsd");
     const idrEl = document.getElementById("mobileMecPriceIdr");
     const heading = document.getElementById("mobileMecPriceHeading");
     const note = document.getElementById("mobileMecPriceNote");
     if (usdEl) usdEl.textContent = "USDT " + mecUsd.toFixed(2) + " / MEC";
-    if (idrEl) idrEl.textContent = "Rp" + Math.round(mecIdr).toLocaleString("id-ID") + " / MEC";
+    if (idrEl) idrEl.textContent = formatIdr(mecIdr) + " / MEC";
     if (heading) heading.textContent = currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI";
     if (note) note.textContent = currentLang === "en"
       ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
       : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
-  async function refreshUsdIdrRate() {
-    if (Date.now() - lastRateFetch < 300000) return;
-    lastRateFetch = Date.now();
+  function setUsdIdrState(rate, source, updatedAt, persistCache) {
+    const numericRate = Number(rate);
+    if (!Number.isFinite(numericRate) || numericRate < 10000 || numericRate > 25000) return false;
+    usdIdrRate = Math.round(numericRate);
+    usdIdrSource = source;
+    if (persistCache) {
+      try {
+        const dateKey = new Date(updatedAt).toLocaleDateString("en-CA");
+        localStorage.setItem(USD_IDR_CACHE_KEY, JSON.stringify({
+          rate: usdIdrRate, source: usdIdrSource, updatedAt: updatedAt, dateKey: dateKey
+        }));
+      } catch (error) {}
+    }
+    updateMecPrice();
+    return true;
+  }
+
+  function loadCachedUsdIdr() {
     try {
-      const response = await fetch(USD_IDR_API, { cache: "no-store" });
-      const data = await response.json();
-      const rate = Number(data?.rate);
-      const updatedAt = Number(data?.updatedAt);
-      if (!data?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
+      const raw = localStorage.getItem(USD_IDR_CACHE_KEY);
+      if (!raw) return false;
+      const cached = JSON.parse(raw);
+      const age = Date.now() - Number(cached.updatedAt);
+      const today = new Date().toLocaleDateString("en-CA");
+      if (cached && cached.dateKey === today && age >= 0 && age < USD_IDR_CACHE_TTL_MS) {
+        return setUsdIdrState(cached.rate, cached.source || "BI_CURRENT", cached.updatedAt, false);
+      }
+    } catch (error) {}
+    return false;
+  }
+
+  async function refreshUsdIdrRate() {
+    if (isFetchingUsdIdr) return;
+    isFetchingUsdIdr = true;
+    const syncText = document.getElementById("rateLastSyncText");
+    if (syncText && usdIdrSource === "BI_FALLBACK") {
+      syncText.textContent = currentLang === "en" ? "Automatic rate sync: checking..." : "Sinkronisasi kurs otomatis: memeriksa...";
+    }
+    try {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      let data;
+      try {
+        const response = await fetch(USD_IDR_API, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("usd_idr_http_" + response.status);
+        data = await response.json();
+      } finally {
+        window.clearTimeout(timeout);
+      }
+      const rate = Number(data && data.rate);
+      const updatedAt = Number(data && data.updatedAt);
+      if (!data || !data.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
           !Number.isFinite(updatedAt) || updatedAt <= 0) {
         throw new Error("shared_usd_idr_rate_invalid");
       }
-      usdIdrRate = rate;
+      setUsdIdrState(rate, data.stale ? "BI_STALE" : "BI_CURRENT", updatedAt, true);
     } catch (error) {
-      // Keep the same fixed fallback used by the homepage.
+      setUsdIdrState(FALLBACK_USD_IDR, "BI_FALLBACK", Date.now(), false);
+    } finally {
+      isFetchingUsdIdr = false;
     }
+  }
+
+  function applyNetworkParamsLanguage() {
+    const en = currentLang === "en";
+    const values = {
+      netParamsHeading: en ? "Network Parameters & Rates" : "Parameter Jaringan & Kurs",
+      mecDailyIdrPrefix: en ? "Today's MEC price" : "Harga MEC hari ini",
+      usdIdrLabel: en ? "USD–IDR Rate (Bank Indonesia Central Rate)" : "Kurs USD–IDR (Kurs Pusat Bank Indonesia)",
+      mainnetGroupTitle: "Meta Earth Mainnet",
+      mainnetChainIdLabel: en ? "Mainnet Chain ID" : "Chain ID Mainnet",
+      mainnetExplorerLabel: en ? "Mainnet Block Explorer" : "Block Explorer Mainnet",
+      symbolLabel: en ? "Coin Symbol" : "Simbol Koin",
+      securityHeading: en ? "Security & Transaction Verification" : "Keamanan & Verifikasi Transaksi",
+      communityHeading: en ? "Long-Term Ecosystem Commitment" : "Komitmen Ekosistem Jangka Panjang",
+      guideCardBadgeLabel: en ? "Open Guide" : "Buka Panduan",
+      mepassRegTitle: en ? "Register Meta Earth ME Pass" : "Daftar Meta Earth ME Pass",
+      mepassRegSub: en ? "Don't have an ME Pass account yet? Sign up via official referral link" : "Belum punya akun ME Pass? Daftar lewat tautan referral resmi",
+      mepassRegCta: en ? "Register" : "Daftar"
+    };
+    Object.keys(values).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = values[id];
+    });
+    const desc = document.getElementById("netParamsDesc");
+    if (desc) desc.innerHTML = en
+      ? "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC."
+      : "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.";
+    const explorer = document.getElementById("mainnetExplorerUrl");
+    if (explorer) explorer.title = en ? "Open Meta Earth Mainnet Block Explorer" : "Buka Block Explorer Mainnet Meta Earth";
+    const security = document.getElementById("securityList");
+    if (security) security.innerHTML = en
+      ? "<li>Verify the merchant address, MEC amount &amp; destination number before sending.</li><li>Save your <strong>Order ID</strong> and <strong>Tx Hash</strong> to track status or restore receipts.</li><li><strong>Warning:</strong> ElsGlobal will never ask for your <em>Seed Phrase</em> or <em>Private Key</em> under any circumstances.</li>"
+      : "<li>Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.</li><li>Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.</li><li><strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun.</li>";
+    const community = document.getElementById("communityBodyText");
+    if (community) community.innerHTML = en
+      ? "Developed by <strong>ElsGlobal</strong> from real-world ElsGlobal digital &amp; PPOB operations together with the <strong>ME Pass</strong> user and <strong>MEC</strong> holder community for <strong>everyday utility</strong> on <strong>Meta Earth</strong>, making digital transactions easier, faster, and more sustainable for all community members while supporting gradual real-world adoption with continuously refined service flows."
+      : "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.";
+    const guide = document.getElementById("guideCardText");
+    if (guide) guide.innerHTML = en
+      ? "Read the complete step-by-step guide for swapping <strong>MEC → USDT / USDC</strong> on <strong>BEP-20</strong>."
+      : "Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.";
+    const playstore = document.getElementById("playstoreNoteText");
+    if (playstore) playstore.innerHTML = en
+      ? "Part of <strong>ELSGLOBAL</strong> digital &amp; PPOB services available on Android (Play Store) and through referral."
+      : "Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.";
+    const playstoreBadge = document.getElementById("playstoreBadgeLabel");
+    if (playstoreBadge) playstoreBadge.textContent = en ? "ELSGLOBAL on Play Store" : "ELSGLOBAL di Play Store";
+    const dailyLabel = document.getElementById("mecDailyIdrLabel");
+    if (dailyLabel) dailyLabel.firstChild.textContent = en ? "Today's MEC price " : "Harga MEC hari ini ";
     updateMecPrice();
   }
 
