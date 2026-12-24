@@ -20,6 +20,7 @@
     try { localStorage.setItem(LANG_KEY, currentLang); } catch (error) {}
     applyLanguageUi();
     updateTimeGreeting();
+    updateMecPrice();
   }
 
   function updateTimeGreeting() {
@@ -40,6 +41,48 @@
     const sub = document.getElementById("timeGreetingSub");
     if (title) title.textContent = currentLang === "en" ? enTitle : idTitle;
     if (sub) sub.textContent = currentLang === "en" ? enSub : idSub;
+  }
+
+  const MEC_BASE_UTC = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
+  const MEC_BASE_USD = 9.98;
+  const MEC_DAILY_STEP_USD = 0.01;
+  const USD_IDR_API = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+  const FALLBACK_USD_IDR = 18292;
+  let usdIdrRate = FALLBACK_USD_IDR;
+  let lastRateFetch = 0;
+
+  function updateMecPrice() {
+    const now = new Date();
+    const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const dayDiff = Math.max(0, Math.floor((utcToday - MEC_BASE_UTC) / 86400000));
+    const mecUsd = Number((MEC_BASE_USD + dayDiff * MEC_DAILY_STEP_USD).toFixed(2));
+    const mecIdr = Math.round(mecUsd * usdIdrRate);
+    const usdEl = document.getElementById("ppobMecPriceUsd");
+    const idrEl = document.getElementById("ppobMecPriceIdr");
+    const heading = document.getElementById("ppobMecPriceHeading");
+    const note = document.getElementById("ppobMecPriceNote");
+    if (usdEl) usdEl.textContent = "USDT " + mecUsd.toFixed(2) + " / MEC";
+    if (idrEl) idrEl.textContent = "Rp" + mecIdr.toLocaleString("id-ID") + " / MEC";
+    if (heading) heading.textContent = currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI";
+    if (note) note.textContent = currentLang === "en"
+      ? "USDT follows ElsGlobal’s daily MEC reference price; IDR uses the latest USD–IDR rate."
+      : "USDT mengikuti harga acuan MEC harian ElsGlobal; nilai Rupiah memakai kurs USD–IDR terbaru.";
+  }
+
+  async function refreshUsdIdrRate() {
+    if (Date.now() - lastRateFetch < 300000) return;
+    lastRateFetch = Date.now();
+    try {
+      const response = await fetch(USD_IDR_API, { cache: "no-store" });
+      const data = await response.json();
+      const rate = Number(data?.rate);
+      const updatedAt = Number(data?.updatedAt);
+      if (data?.ok && Number.isFinite(rate) && rate >= 10000 && rate <= 25000 &&
+          Number.isFinite(updatedAt) && updatedAt > 0) usdIdrRate = rate;
+    } catch (error) {
+      // Keep the same fixed fallback used by the homepage.
+    }
+    updateMecPrice();
   }
 
   try {
