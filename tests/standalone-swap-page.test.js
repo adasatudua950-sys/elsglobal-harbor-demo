@@ -62,8 +62,8 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 });
 
 test("both pages request the refreshed shared application and navigation assets", () => {
-  assert.match(homepage, /app\.js\?v=1\.48/);
-  assert.match(swapPage, /app\.js\?v=1\.53/);
+  assert.match(homepage, /shared-app-runtime\.js\?v=20261224-standalone1/);
+  assert.match(swapPage, /shared-app-runtime\.js\?v=20261224-standalone1/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
   }
