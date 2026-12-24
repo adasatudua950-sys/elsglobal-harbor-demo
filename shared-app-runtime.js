@@ -2609,7 +2609,10 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
   let statusText;
   let sourceText;
 
-  if (source === "ELSGLOBAL_REFERENCE") {\n    statusText = isEnglish ? "Reference rate" : "Kurs acuan";\n    sourceText = isEnglish ? "ElsGlobal" : "ElsGlobal";\n  } else if (source === "BI_STALE" || source === "BI_CURRENT") {
+  if (source === "ELSGLOBAL_REFERENCE") {
+    statusText = isEnglish ? "Reference rate" : "Kurs acuan";
+    sourceText = isEnglish ? "ElsGlobal" : "ElsGlobal";
+  } else if (source === "BI_STALE" || source === "BI_CURRENT") {
     statusText = isEnglish ? "Currently applicable rate" : "Kurs berlaku saat ini";
     sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
   } else {
@@ -2701,7 +2704,9 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
         !Number.isFinite(updatedAt) || updatedAt <= 0) {
       throw new Error("shared_usd_idr_rate_invalid");
     }
-    const source = String(response.source || "").toLowerCase().includes("elsglobal")\n      ? "ELSGLOBAL_REFERENCE"\n      : (response.stale ? "BI_STALE" : "BI_CURRENT");
+    const source = String(response.source || "").toLowerCase().includes("elsglobal")
+      ? "ELSGLOBAL_REFERENCE"
+      : (response.stale ? "BI_STALE" : "BI_CURRENT");
     setUsdIdrState(rate, source, updatedAt, true);
   } catch (error) {
     // A fixed fallback is identical on every device; never fall back to a device-specific quote.
@@ -3096,7 +3101,8 @@ async function copyReceiptSummary(orderId) {
     lines.push(`${t("receiptTokenLabel")} ${item.voucherToken}`);
   }
   const btn = document.getElementById("btnCopySummary");
-  const ok = await copyTextSafe(lines.join("\n"));
+  const ok = await copyTextSafe(lines.join("
+"));
   if (btn) {
     const prev = t("copySummaryBtn");
     btn.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
