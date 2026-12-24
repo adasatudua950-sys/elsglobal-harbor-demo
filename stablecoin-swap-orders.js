@@ -181,6 +181,9 @@ async function processManualExchangeOrder() {
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
     showReceipt(orderRecord);
+    // Start status synchronization immediately on the active order receipt;
+    // customers should not need to open Activity History to see completion.
+    startOrderStatusPolling(orderId);
     const lookupMsg = document.getElementById("lookupStatusMsg");
     if (lookupMsg) lookupMsg.textContent = currentLang === "en"
       ? "Order recorded. Await admin verification and processing."

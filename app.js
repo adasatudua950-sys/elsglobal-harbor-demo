@@ -2853,7 +2853,7 @@ function startOrderStatusPolling(orderId) {
   // Keep checking while the customer page is open; pause in background tabs.
   // The admin may complete an order later than the previous five-minute window.
   setTimeout(checkOnce, 1500);
-  statusPollTimer = setInterval(checkOnce, 10000);
+  statusPollTimer = setInterval(checkOnce, 5000);
 }
 async function lookupOrderById() {
   const inputEl = document.getElementById("lookupOrderInput");
