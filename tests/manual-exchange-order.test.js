@@ -18,9 +18,9 @@ test("Swap saves and shows the customer report before forwarding to Sheets", () 
   assert.notEqual(sendIndex, -1);
   assert.ok(saveIndex < sendIndex, "local report must be saved before Sheets forwarding");
   assert.ok(receiptIndex < sendIndex, "customer receipt must be shown before Sheets forwarding");
-  assert.doesNotMatch(handler, /await\\s+sendOrderToGoogleSheets\\(payload\\)/);
-  assert.match(handler, /updateOrderInHistory\\(orderId, \\{/);
-  assert.doesNotMatch(handler, /verifyTransactionHashUnified\\(txHash, true\\)/);
+  assert.doesNotMatch(handler, /await\s+sendOrderToGoogleSheets\(payload\)/);
+  assert.match(handler, /updateOrderInHistory\(orderId, \{/);
+  assert.doesNotMatch(handler, /verifyTransactionHashUnified\(txHash, true\)/);
   assert.doesNotMatch(handler, /PENDING_AUTO_VERIFICATION|actualSentMecStatus/);
   assert.match(handler, /txHash,/);
 });
