@@ -1442,7 +1442,7 @@ function parseNormalizedMecUnit(rawAmountStr) {
   const parts = rawStr.split(",");
   const targetPart = parts.find((part) => /(?:umec|mec)/i.test(part)) || parts[0];
 
-  const tokenMatch = targetPart.match(/([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(umec|mec)?/i);
+  const tokenMatch = targetPart.match(/^\s*([+-]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(umec|mec)?\s*$/i);
   if (!tokenMatch) return "";
 
   let rawNumToken = tokenMatch[1];
