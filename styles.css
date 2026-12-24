@@ -4222,3 +4222,11 @@ body[data-app-view="history"] #orderHistory {
     letter-spacing: .1em;
   }
 }
+
+/* Mobile PPOB: keep the IDR amount, but match the clean price typography used on MEC-USDT Swap. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] .mobile-price-idr::before {
+    content: none !important;
+    display: none !important;
+  }
+}
