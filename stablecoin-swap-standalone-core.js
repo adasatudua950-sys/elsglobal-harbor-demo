@@ -2726,7 +2726,7 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
   const resolvedMode = flowMode || localOrder?.flowMode ||
     (currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
   const endpointBases = resolvedMode === "manual_exchange"
-    ? [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL]
     : (resolvedMode
       ? [GOOGLE_SHEETS_WEBHOOK_URL]
       : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
@@ -2735,7 +2735,9 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
     if (!endpointBase) continue;
     if (endpointBase === GOOGLE_SHEETS_WEBHOOK_URL && !isSheetsConfigured()) continue;
 
-    const endpoint = `${endpointBase}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
+    const endpoint = resolvedMode === "manual_exchange"
+      ? `${endpointBase}?action=status&orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`
+      : `${endpointBase}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
@@ -2770,7 +2772,10 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
         mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
         usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
         tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
-        actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
+        actualSentMec: first(row.actualSentMec, row.actualMecSent, row.actual_mec_sent, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
+        verificationStatus: first(row.verificationStatus, row.verification_status, row.Status_Verifikasi),
+        actualVerified: row.actualVerified === true || String(row.actualVerified || "").toLowerCase() === "true" ||
+          String(first(row.verificationStatus, row.verification_status)).toUpperCase() === "TX_MAINNET_TERVERIFIKASI",
         symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
         methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
         merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
