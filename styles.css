@@ -3921,8 +3921,7 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     font-weight: 800;
     letter-spacing: .1em;
   }
-  body[data-app-view="swap"] .mobile-price-idr::before,
-  body[data-app-view="services"] .mobile-price-idr::before {
+  body[data-app-view="swap"] .mobile-price-idr::before {
     content: "RUPIAH / IDR";
     display: block;
     margin-bottom: 8px;
@@ -3985,8 +3984,7 @@ body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
     font-weight: 800;
     letter-spacing: .1em;
   }
-  body[data-app-view="swap"] .mobile-price-idr::before,
-  body[data-app-view="services"] .mobile-price-idr::before {
+  body[data-app-view="swap"] .mobile-price-idr::before {
     content: "RUPIAH / IDR";
     display: block;
     margin-bottom: 8px;
@@ -4213,13 +4211,8 @@ body[data-app-view="history"] #orderHistory {
     display: block !important;
   }
   body[data-app-view="services"] .mobile-price-idr::before {
-    content: "RUPIAH / IDR";
-    display: block;
-    margin-bottom: 6px;
-    color: #6ee7b7;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .1em;
+    content: none !important;
+    display: none !important;
   }
 }
 
