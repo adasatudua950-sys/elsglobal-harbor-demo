@@ -2764,9 +2764,9 @@ function updateOrderInHistory(orderId, patchObj) {
 }
 
 function clearOrderHistory() {
-  safeStorageRemove(window.localStorage, HISTORY_KEY);
-  renderOrderHistory();
-  updateSavedTargetCaption();
+  // Riwayat transaksi dikunci: tidak boleh dihapus dari antarmuka.
+  // Penghapusan hanya dapat dilakukan melalui prosedur administrasi yang sah.
+  return false;
 }
 
 function translateOrderStatus(status) {
