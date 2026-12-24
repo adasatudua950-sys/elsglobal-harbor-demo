@@ -332,7 +332,7 @@ const I18N = {
     eveningSub: "Before dusk, make sure your data quota, credit, and power token are set for the hours ahead.",
     nightTitle: "Good Night",
     nightSub: "While others rest, MEC utility keeps working in practice—complete your digital top-ups calmly tonight.",
-    brandSubtitle: "Digital Services, PPOB & MEC Redemption",
+    brandSubtitle: "Digital Services, PPOB & MEC Exchange",
     communityDisclaimer: "ElsGlobal is a community service designed to help members increase their MEC supply and exchange or redeem digital assets through available services. ElsGlobal is not a cryptocurrency exchange, broker, financial institution, investment company, or financial adviser. ElsGlobal does not promise investment profits or returns and does not manage funds for investment purposes. Digital asset transactions involve risks, including price fluctuations, network disruptions, delays, and incorrect destination addresses. Users are responsible for checking transaction details and wallet addresses before confirmation. All services are subject to applicable terms.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
     refreshPageBtn: "Refresh",
