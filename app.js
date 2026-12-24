@@ -3139,7 +3139,17 @@ async function sendOrderToGoogleSheets(payload) {
         body: JSON.stringify(payload),
         signal: controller.signal
       });
-      return { sent: true, reason: t("syncQueue") };
+      // no-cors produces an opaque response: a resolved fetch only confirms
+      // that the browser dispatched the request, not that Apps Script wrote
+      // the row. Never label this as a confirmed Sheets save.
+      return {
+        sent: false,
+        attempted: true,
+        confirmed: false,
+        reason: currentLang === "en"
+          ? "Request dispatched; Google Sheets write is not yet confirmed"
+          : "Permintaan dikirim; penulisan Google Sheets belum terkonfirmasi"
+      };
     } finally {
       clearTimeout(timer);
     }
