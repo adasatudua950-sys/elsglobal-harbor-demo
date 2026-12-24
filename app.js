@@ -2764,15 +2764,15 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-    const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || data.ok === false || data.found === false) continue;
+      const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
+    if (!res.ok) continue;
+      const data = await res.json();
+      if (!data || data.ok === false || data.found === false) continue;
 
-    const row = Array.isArray(data.orders)
-      ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
-      : (data.order || data.record || data);
-    if (!row || typeof row !== "object") return null;
+      const row = Array.isArray(data.orders)
+        ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
+        : (data.order || data.record || data);
+    if (!row || typeof row !== "object") continue;
 
     const first = (...values) => {
       for (const value of values) {
