@@ -41,8 +41,8 @@ test("PPOB displays the same network parameters and live MEC/USD-IDR rate sectio
   const swapPage = fs.readFileSync("swap.html", "utf8");
   assert.match(ppobPage, /<div class="grid">\s*<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<\/div>\s*<\/div>\s*<section id="accountInfoCard" class="card ppob-network-panel">[\s\S]*?<\/section>\s*<\/div>\s*<p class="ppob-security-note">/);
   assert.doesNotMatch(ppobPage, /ppob-main-layout/);
-  assert.match(ppobPage, /<p class="ppob-security-note">[\\s\\S]*?<section class="mobile-market-price"[\\s\\S]*?<\\/section>\\s*<nav class="bottom-social-bar"/);
-  assert.match(ppobStyles, /\\.ppob-page-container > \\.mobile-market-price,[\\s\\S]*?grid-column: 1 \\/ -1/);
+  assert.match(ppobPage, /<p class="ppob-security-note">[\s\S]*?<section class="mobile-market-price"[\s\S]*?<\/section>\s*<nav class="bottom-social-bar"/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price,[\s\S]*?grid-column: 1 \/ -1/);
 
 
   assert.match(ppobStyles, /grid-template-columns: minmax\(0, 1\.25fr\) minmax\(320px, 0\.75fr\)/);
