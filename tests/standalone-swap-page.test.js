@@ -193,16 +193,14 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
 });
 
 
-test("swap order loading and payment dispatch are owned by the swap runtime", () => {
+test("standalone swap loads its order handler statically without a runtime loader", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
-  assert.match(runtime, /function loadStablecoinSwapOrders\(/);
-  assert.match(runtime, /stablecoin-swap-orders\.js\?v=6/);
-  assert.match(swapPage, /stablecoin-swap-orders\.js\?v=7/);
   assert.match(swapPage, /stablecoin-swap-standalone-core\.js\?v=1[\s\S]*?stablecoin-swap-orders\.js\?v=7/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
-  assert.match(app, /await processStablecoinSwapPayment\(\)/);
-  assert.doesNotMatch(app, /function loadStablecoinSwapOrders\(/);
-  assert.doesNotMatch(app, /await processManualExchangeOrder\(\)/);
+  assert.match(runtime, /typeof processManualExchangeOrder !== "function"/);
+  assert.doesNotMatch(runtime, /function loadStablecoinSwapOrders\(/);
+  assert.doesNotMatch(runtime, /createElement\(["']script["']\)/);
+  assert.match(runtime, /await processManualExchangeOrder\(\)/);
 });
 
 
