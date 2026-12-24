@@ -19,16 +19,18 @@ function parseJisdorXml(xml) {
     };
     const currency = read("mts_subkursasing")?.toUpperCase();
     const publishedAt = read("tgl_subkursasing");
-    const buyText = read("beli_subkursasing");
     const sellText = read("jual_subkursasing");
     const nominalText = read("nil_subkursasing");
-    if (currency !== "USD" || !publishedAt || !buyText || !sellText || !nominalText) continue;
+    // JISDOR is one reference rate, not a buy/sell quote. BI may omit
+    // the buy field; if nominal is absent, the quoted nominal is one.
+    if (currency !== "USD" || !publishedAt || !sellText) continue;
     const dateMatch = publishedAt.match(/^(\d{4}-\d{2}-\d{2})T/);
-    const buy = Number(buyText);
     const sell = Number(sellText);
-    const nominal = Number(nominalText);
+    const nominal = nominalText == null || nominalText === "" ? 1 : Number(nominalText);
     const rate = sell / nominal;
-    if (!dateMatch || !Number.isFinite(buy) || buy !== sell || !Number.isFinite(rate) || rate < 10000 || rate > 25000) continue;
+    if (!dateMatch || !Number.isFinite(sell) || sell <= 0 ||
+        !Number.isFinite(nominal) || nominal <= 0 ||
+        !Number.isFinite(rate) || rate < 10000 || rate > 25000) continue;
     rows.push({ rate: Math.round(rate), publicationDate: dateMatch[1] });
   }
   return rows.sort((a, b) => b.publicationDate.localeCompare(a.publicationDate));
