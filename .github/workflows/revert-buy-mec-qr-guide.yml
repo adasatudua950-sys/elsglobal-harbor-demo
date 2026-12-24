@@ -3,7 +3,7 @@ name: Revert Buy MEC QR guide checks
 on:
   pull_request:
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "index.html"
       - "styles.css"
       - ".github/workflows/revert-buy-mec-qr-guide.yml"
@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: 24
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: node --check shared-app-runtime.js
       - name: Check patch whitespace
         run: git diff --check

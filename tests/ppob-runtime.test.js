@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const source = fs.readFileSync("ppob-runtime.js", "utf8");
-const appSource = fs.readFileSync("app.js", "utf8");
+const appSource = fs.readFileSync("shared-app-runtime.js", "utf8");
 const greetingFunction = appSource.match(/function updateTimeGreeting\(\) \{[\s\S]*?^\}/m)?.[0];
 const sandbox = {};
 vm.runInNewContext(source, sandbox);

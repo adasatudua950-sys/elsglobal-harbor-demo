@@ -30,7 +30,7 @@ let wasSellPayoutRouteChoiceAvailable = false;
 const LOCKED_MAINNET_CHAIN_ID = "me-chain";
 const LOCKED_MAINNET_EXPLORER_URL = "https://explorer.mec.me/";
 const LOCKED_MAINNET_TX_EXPLORER_BASE = "https://explorer.mec.me/en-US/transactions/";
-const LOCKED_MAINNET_REST_URL = "https://api.mec.me";
+const LOCKED_MAINNET_REST_URL = "https://hub-api.me-network.me";
 const LOCKED_MAINNET_PORTAL_URL = "https://www.mec.me/";
 const LOCKED_MAINNET_BRIDGE_URL = "https://bridge.mec.me/";
 const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
@@ -1837,15 +1837,25 @@ async function seedExistingIncomingHashes() {
 }
 
 async function sendIncomingTxToGoogleSheets(txInfo) {
-  if (!isSheetsConfigured() || !txInfo || !txInfo.txHash) return false;
+  if (!txInfo || !txInfo.txHash) return false;
   const normHash = canonicalHashForStorage(txInfo.txHash);
   const netScope = "mainnet";
-  const dedupKey = `${netScope}:${normHash}`;
-  if (!normHash || reportedIncomingTxSet.has(dedupKey)) return false;
+  const isMatchingSwapSellOrder = Boolean(
+    currentOrderContext &&
+    currentOrderContext.flowMode === "manual_exchange" &&
+    String(currentOrderContext.payAsset || "").toUpperCase() === "MEC" &&
+    canonicalHashForStorage(currentOrderContext.txHash) === normHash
+  );
+  const webhookUrl = isMatchingSwapSellOrder
+    ? MEC_SWAP_SHEETS_WEBHOOK_URL
+    : GOOGLE_SHEETS_WEBHOOK_URL;
+  if (!normHash || !webhookUrl || (!isMatchingSwapSellOrder && !isSheetsConfigured())) return false;
 
+  const dedupKey = `${isMatchingSwapSellOrder ? "manual_exchange" : "shared"}:${netScope}:${normHash}`;
+  if (reportedIncomingTxSet.has(dedupKey)) return false;
   reportedIncomingTxSet.add(dedupKey);
-  const isMainnet = true;
 
+  const isMainnet = true;
   let resolvedAmount = String(txInfo.amountMec || "").trim();
   if (!resolvedAmount && extractHex64Hash(normHash)) {
     resolvedAmount = await resolveActualSentMecForHash(normHash, isMainnet);
@@ -1855,6 +1865,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     eventType: "incoming_tx",
     sheet: "TX_MEC_INCOMING",
     timestamp: new Date().toISOString(),
+    orderId: isMatchingSwapSellOrder ? currentOrderContext.orderId : "",
     txHash: normHash,
     explorerUrl: getMainnetExplorerTxUrl(normHash),
     senderAddress: txInfo.sender || "",
@@ -1865,7 +1876,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     sentMec: resolvedAmount,
     network: netScope,
     chainId: LOCKED_MAINNET_CHAIN_ID,
-    flowMode: "mainnet_flow",
+    flowMode: isMatchingSwapSellOrder ? "manual_exchange" : "mainnet_flow",
     isFaucet: Boolean(txInfo.isFaucet)
   };
 
@@ -1873,7 +1884,7 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      await fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1889,7 +1900,6 @@ async function sendIncomingTxToGoogleSheets(txInfo) {
     return false;
   }
 }
-
 function applyDetectedTransferToUnifiedState(transferItem, isMainnetCtx, isAuto = true) {
   if (!transferItem || !transferItem.txHash) return;
   const netScope = isMainnetCtx ? "mainnet" : "testnet";
@@ -2294,17 +2304,59 @@ async function refreshFullPage(btnEl) {
     syncMecPriceByUtc();
     await fetchLiveUsdToIdr(true);
 
+    const isManualMecSellOrder = Boolean(
+      currentOrderContext &&
+      currentOrderContext.flowMode === "manual_exchange" &&
+      String(currentOrderContext.payAsset || "").toUpperCase() === "MEC"
+    );
+    const isNewSwapSell = keepStablecoin &&
+      selectedStablecoinDirection === "sell" &&
+      !currentOrderContext;
+
     if (keepMethod === "mepass") {
-      await scanIncomingMecNow(true);
+      if (isManualMecSellOrder && currentOrderContext.txHash) {
+        // Once an order exists, refresh only that order's hash. Never replace it
+        // with another customer's newer incoming transfer.
+        const orderHash = currentOrderContext.txHash;
+        const actualAmount = (await syncActualSentMecFromInput(orderHash)) || currentOrderContext.actualSentMec || txHashState.actualMecAmount || "";
+        if (actualAmount) {
+          await sendIncomingTxToGoogleSheets({
+            txHash: orderHash,
+            sender: txHashState.sender || detectedSenderAddress || "",
+            recipient: txHashState.recipient || LOCKED_MERCHANT_ADDRESS,
+            amountMec: actualAmount,
+            network: "mainnet"
+          });
+          const actualPatch = { actualSentMec: actualAmount };
+          const localUpdated = updateOrderInHistory(currentOrderContext.orderId, actualPatch);
+          currentOrderContext = {
+            ...currentOrderContext,
+            ...(localUpdated || {}),
+            ...actualPatch
+          };
+          showReceipt(currentOrderContext);
+        }
+      } else if (!keepStablecoin || isNewSwapSell) {
+        // PPOB and a new SELL MEC session may discover a fresh incoming transfer.
+        // BUY MEC orders are paid in stablecoins and must not scan ME Network.
+        await scanIncomingMecNow(true);
+      }
     }
 
     if (currentOrderContext && currentOrderContext.orderId) {
-      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId);
+      const remote = await fetchOrderStatusFromSheets(
+        currentOrderContext.orderId,
+        currentOrderContext.flowMode || ""
+      );
       if (remote && remote.found) {
         const isDone = isCompletedOrderStatus(remote.status, remote.token);
         const tokenText = String(remote.token || "").trim();
+        const remoteDetails = { ...(remote.details || {}) };
+        if (!String(remoteDetails.actualSentMec || "").trim()) {
+          remoteDetails.actualSentMec = currentOrderContext.actualSentMec || "";
+        }
         const patched = updateOrderInHistory(currentOrderContext.orderId, {
-          ...(remote.details || {}),
+          ...remoteDetails,
           orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
           voucherToken: tokenText || currentOrderContext.voucherToken || "",
           syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
@@ -2326,7 +2378,6 @@ async function refreshFullPage(btnEl) {
     });
   }
 }
-
 // Product classification and summary calculation
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
   if (isStablecoinMode) return getStablecoinDynamicCategoryLabels();
@@ -2748,81 +2799,107 @@ function stopOrderStatusPolling() {
   statusPollCheck = null;
 }
 
-async function fetchOrderStatusFromSheets(orderId) {
-  if (!isSheetsConfigured() || !orderId) return null;
-  const endpoint = `${GOOGLE_SHEETS_WEBHOOK_URL}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || data.ok === false || data.found === false) return null;
+async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
+  if (!orderId) return null;
 
-    const row = Array.isArray(data.orders)
-      ? data.orders.find(r => String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase())
-      : (data.order || data.record || data);
-    if (!row || typeof row !== "object") return null;
+  const localOrder = getOrderHistoryList().find(
+    item => String(item.orderId || "").toUpperCase() === String(orderId).toUpperCase()
+  );
+  const resolvedMode = flowMode || localOrder?.flowMode ||
+    (currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
+  const endpointBases = resolvedMode === "manual_exchange"
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]
+    : (resolvedMode
+      ? [GOOGLE_SHEETS_WEBHOOK_URL]
+      : [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]);
 
-    const first = (...values) => {
-      for (const value of values) {
-        if (value !== undefined && value !== null && String(value).trim() !== "") return value;
-      }
-      return "";
-    };
-    const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
-    const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
-    const details = {
-      orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
-      timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
-      customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
-      productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
-      displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
-      effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
-      mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
-      usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
-      tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
-      actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
-      symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
-      methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
-      merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
-      senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
-      txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
-      payerName: first(row.payerName, row.payer_name, row.namaPengirim),
-      payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
-      flowMode: first(row.flowMode, row.flow_mode, row.flowType),
-      voucherToken: tokenVal
-    };
-    const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
-    return {
-      found: Boolean(data.found || statusVal || tokenVal || details.orderId),
-      status: statusVal,
-      token: tokenVal,
-      details: hasDetails ? details : {}
-    };
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+  for (const endpointBase of endpointBases) {
+    if (!endpointBase) continue;
+    if (endpointBase === GOOGLE_SHEETS_WEBHOOK_URL && !isSheetsConfigured()) continue;
+
+    const endpoint = `${endpointBase}?orderId=${encodeURIComponent(orderId)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) continue;
+
+      const data = await res.json();
+      if (!data || data.ok === false || data.found === false) continue;
+
+      const row = Array.isArray(data.orders)
+        ? data.orders.find(r =>
+            String(r.orderId || r.Order_ID || r.order_id || "").trim().toUpperCase() === String(orderId).toUpperCase()
+          )
+        : (data.order || data.record || data);
+      if (!row || typeof row !== "object") continue;
+
+      const first = (...values) => {
+        for (const value of values) {
+          if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+        }
+        return "";
+      };
+      const statusVal = String(first(row.orderStatus, row.status, row.Status, row.statusLabel)).trim();
+      const tokenVal = String(first(row.voucherToken, row.token, row.sn, row.Token, row.SN, row.Kode_Token, row.kodeToken)).trim();
+      const details = {
+        orderId: String(first(row.orderId, row.Order_ID, row.order_id, orderId)).trim(),
+        timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
+        customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
+        productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
+        displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
+        effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
+        mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
+        usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
+        tokenAmount: first(row.tokenAmount, row.nominalMec, row.redemptionAmount, row.nominal_mec, row.amount),
+        actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
+        symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
+        methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
+        merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
+        senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
+        txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
+        payerName: first(row.payerName, row.payer_name, row.namaPengirim),
+        payerAccount: first(row.payerAccount, row.payer_account, row.rekeningPengirim),
+        flowMode: first(row.flowMode, row.flow_mode, row.flowType),
+        voucherToken: tokenVal
+      };
+      const hasDetails = Object.entries(details).some(([key, value]) => key !== "orderId" && value !== "");
+      return {
+        found: Boolean(data.found || statusVal || tokenVal || details.orderId),
+        status: statusVal,
+        token: tokenVal,
+        details: hasDetails ? details : {}
+      };
+    } catch (e) {
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return null;
 }
-
 function startOrderStatusPolling(orderId) {
   stopOrderStatusPolling();
-  if (!isSheetsConfigured() || !orderId) return;
+  if (!orderId) return;
 
   let requestInFlight = false;
   const checkOnce = async () => {
     if (requestInFlight || document.visibilityState !== "visible") return;
     requestInFlight = true;
     try {
-      const result = await fetchOrderStatusFromSheets(orderId);
+      const result = await fetchOrderStatusFromSheets(orderId, currentOrderContext?.orderId === orderId ? currentOrderContext.flowMode : "");
       if (!result || !result.found) return;
 
       const isDone = isCompletedOrderStatus(result.status, result.token);
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
+      const localOrder = getOrderHistoryList().find(item => item.orderId === orderId);
+      const remoteDetails = { ...(result.details || {}) };
+      if (!String(remoteDetails.actualSentMec || "").trim()) {
+        remoteDetails.actualSentMec = localOrder?.actualSentMec ||
+          (currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "") || "";
+      }
       const updatedItem = updateOrderInHistory(orderId, {
-        ...(result.details || {}),
+        ...remoteDetails,
         orderStatus: isDone ? "SELESAI" : (result.status || "MENUNGGU_VERIFIKASI"),
         voucherToken: cleanToken,
         syncText: isDone ? t("syncVerifiedSent") : t("syncQueue")
@@ -2877,7 +2954,7 @@ async function lookupOrderById() {
   }
 
   if (msgEl) msgEl.textContent = `${t("lookupChecking")} ${orderId}...`;
-  const remote = await fetchOrderStatusFromSheets(orderId);
+  const remote = await fetchOrderStatusFromSheets(orderId, localMatch?.flowMode || "");
   if (remote && remote.found && isCompletedOrderStatus(remote.status, remote.token)) {
     const details = remote.details || {};
     const keepValue = (remoteValue, localValue, fallback = "") => {

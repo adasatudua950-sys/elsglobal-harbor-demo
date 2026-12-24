@@ -3,7 +3,7 @@ name: Shared USD-IDR rate checks
 on:
   pull_request:
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "rate-worker/**"
       - ".github/workflows/usd-idr-rate-tests.yml"
       - "dompet-digital.html"
@@ -15,7 +15,7 @@ on:
     branches:
       - "fix/isolated-usd-idr-shared-rate"
     paths:
-      - "app.js"
+      - "shared-app-runtime.js"
       - "rate-worker/**"
       - ".github/workflows/usd-idr-rate-tests.yml"
 
@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 22
       - name: Check frontend JavaScript syntax
-        run: node --check app.js
+        run: node --check shared-app-runtime.js
       - name: Check Worker JavaScript syntax
         run: node --check rate-worker/src/index.js
       - name: Run shared-rate Worker tests

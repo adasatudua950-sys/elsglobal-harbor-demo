@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const homepage = fs.readFileSync("index.html", "utf8");
 const swapPage = fs.readFileSync("swap.html", "utf8");
 const navigation = fs.readFileSync("navigation.js", "utf8");
-const app = fs.readFileSync("app.js", "utf8");
+const app = fs.readFileSync("shared-app-runtime.js", "utf8");
 const styles = fs.readFileSync("styles.css", "utf8");
 
 const swapOnlyScripts = [
@@ -22,7 +22,7 @@ test("homepage does not load swap-only JavaScript or render the swap form", () =
   assert.doesNotMatch(homepage, /id=["']stablecoinSwapBox["']/);
 });
 
-test("standalone swap page has a splash failsafe independent of app.js startup", () => {
+test("standalone swap page has a splash failsafe independent of shared-app-runtime.js startup", () => {
   assert.match(swapPage, /window\.addEventListener\(["']load["']/);
   assert.match(swapPage, /window\.setTimeout\(dismissSplash, 6000\)/);
   assert.match(swapPage, /splash\.classList\.add\(["']is-hidden["']\)/);
@@ -62,8 +62,8 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 });
 
 test("both pages request the refreshed shared application and navigation assets", () => {
-  assert.match(homepage, /app\.js\?v=1\.48/);
-  assert.match(swapPage, /app\.js\?v=1\.53/);
+  assert.match(homepage, /shared-app-runtime\.js\?v=20261224-standalone1/);
+  assert.match(swapPage, /shared-app-runtime\.js\?v=20261224-standalone1/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
   }
@@ -152,14 +152,14 @@ test("standalone swap scripts load domain and UI dependencies before runtime and
     "stablecoin-swap-domain.js",
     "stablecoin-swap-ui.js",
     "stablecoin-swap-runtime.js",
-    "app.js"
+    "shared-app-runtime.js"
   ].map((name) => swapPage.indexOf(name + "?v="));
   assert.ok(ordered.every((position) => position >= 0));
   assert.deepEqual(ordered, [...ordered].sort((a, b) => a - b));
 });
 
 test("English locale applies all data-en labels and consistent swap terminology", () => {
-  const app = fs.readFileSync("app.js", "utf8");
+  const app = fs.readFileSync("shared-app-runtime.js", "utf8");
   const ui = fs.readFileSync("stablecoin-swap-ui.js", "utf8");
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(app, /querySelectorAll\("\[data-id\]\[data-en\]"\)/);
@@ -273,7 +273,7 @@ test("PPOB catalog URL cleanup helper is isolated from the standalone swap page"
 test("PPOB runtime is loaded only on the homepage and before the shared application", () => {
   assert.match(homepage, /ppob-runtime\.js\?v=1/);
   assert.doesNotMatch(swapPage, /ppob-runtime\.js\?v=/);
-  assert.ok(homepage.indexOf("ppob-runtime.js?v=") < homepage.indexOf("app.js?v="));
+  assert.ok(homepage.indexOf("ppob-runtime.js?v=") < homepage.indexOf("shared-app-runtime.js?v="));
 });
 
 test("PPOB-only runtime helpers are not duplicated in the shared application", () => {
@@ -361,4 +361,11 @@ test("manual MEC swap orders stay in the admin-review flow without Mainnet hash 
   assert.match(orders, /orderStatus: ["']MENUNGGU_VERIFIKASI["']/);
   assert.match(orders, /isVerifiedOnChain: false/);
   assert.match(orders, /MEC manual exchange order recording failed:/);
+});
+
+test("standalone swap does not load app.js or use the homepage view router", () => {
+  assert.doesNotMatch(swapPage, /src=["']\.\/app\.js\?v=/);
+  assert.match(swapPage, /shared-app-runtime\.js\?v=/);
+  assert.match(swapPage, /activateStablecoinMode\(\)/);
+  assert.doesNotMatch(swapPage, /selectAppView\(/);
 });
