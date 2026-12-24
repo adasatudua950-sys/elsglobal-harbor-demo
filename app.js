@@ -3114,9 +3114,20 @@ function resetOrderForm() {
   if (!isStandaloneSwapPage) startIncomingMecWatcher();
 }
 
+// Dedicated production endpoint for MEC USDT/USDC exchange orders.
+// Keep the existing shared webhook exclusively for PPOB and other orders.
+const MEC_SWAP_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzwGReho-3fDPDTirkcyBbo92wcdxSAQ-hFrbYFJ-sjMZ7L6bj7VkcsQQdex3jhdZd9fA/exec";
+
 // Webhook order submission
 async function sendOrderToGoogleSheets(payload) {
-  if (!isSheetsConfigured()) {
+  const isMecSwapOrder = Boolean(
+    payload && String(payload.flowMode || "").trim() === "manual_exchange"
+  );
+  const webhookUrl = isMecSwapOrder
+    ? MEC_SWAP_SHEETS_WEBHOOK_URL
+    : GOOGLE_SHEETS_WEBHOOK_URL;
+
+  if (!webhookUrl || (!isMecSwapOrder && !isSheetsConfigured())) {
     return { sent: false, reason: t("syncLocal") };
   }
 
@@ -3124,7 +3135,7 @@ async function sendOrderToGoogleSheets(payload) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+      await fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
