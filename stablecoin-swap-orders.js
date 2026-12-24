@@ -61,10 +61,10 @@ async function processManualExchangeOrder() {
     : Boolean(txHash);
   if (!validPaymentReference) {
     showElsAlert(
-      currentLang === "en" ? "Payment reference required" : "Bukti pembayaran wajib diisi",
+      currentLang === "en" ? "Tx Hash / Transfer ID Required" : "Tx Hash / ID Transfer Wajib Diisi",
       isBuy && selectedBuyPaymentRoute === "BINANCE_UID"
         ? (currentLang === "en" ? "Enter the Binance internal transfer reference or transaction ID." : "Masukkan nomor referensi atau ID transaksi transfer internal Binance.")
-        : (currentLang === "en" ? `Paste the ${payAsset} transaction hash on ${paymentNetwork}.` : `Tempel Tx Hash pembayaran ${payAsset} pada jaringan ${paymentNetwork}.`),
+        : (currentLang === "en" ? `Please paste the MEC payment Tx Hash on ${paymentNetwork} before continuing.` : `Silakan tempel Tx Hash pembayaran MEC pada jaringan ${paymentNetwork} sebelum melanjutkan.`),
       { type: "warning", okLabel: t("modalFillHashBtn") }
     );
     document.getElementById("manualTxHash")?.focus({ preventScroll: true });
