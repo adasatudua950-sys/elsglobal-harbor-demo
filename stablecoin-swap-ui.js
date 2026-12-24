@@ -1,5 +1,5 @@
 // Stablecoin swap UI and address-management controller.
-// Shared application state and utilities are provided by app.js.
+// State and utilities are provided by stablecoin-swap-standalone-core.js.
 
 function getMecRecipientNetwork() {
   if (selectedStablecoinDirection === "buy") return "ME Network (MEC)";

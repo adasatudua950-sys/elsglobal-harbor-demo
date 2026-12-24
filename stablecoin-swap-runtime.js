@@ -1,5 +1,5 @@
-// Swap-specific runtime. Loaded only by swap.html; shared app state/helpers are
-// provided by app.js and are resolved when these functions are called.
+// Swap-specific runtime for swap.html. Its state and helpers are provided by
+// stablecoin-swap-standalone-core.js; it does not depend on app.js.
 
 const DEFAULT_STABLECOIN_NETWORK = "BEP-20 (BSC)";
 function getActiveStablecoinNetworks() {
