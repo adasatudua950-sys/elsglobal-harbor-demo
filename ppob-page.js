@@ -95,5 +95,8 @@
   document.getElementById("btnLangEn")?.addEventListener("click", () => setLanguage("en"));
   applyLanguageUi();
   updateTimeGreeting();
+  updateMecPrice();
+  refreshUsdIdrRate();
   window.setInterval(updateTimeGreeting, 60000);
+  window.setInterval(refreshUsdIdrRate, 300000);
 })();
