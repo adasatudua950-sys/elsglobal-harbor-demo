@@ -12,6 +12,7 @@
   grid-column: 1 / -1;
   width: 100%;
   min-width: 0;
+  margin-bottom: 0;
 }
 
 .ppob-page-container > .grid { display: contents; }
