@@ -1404,32 +1404,37 @@ function markTxHashAsUsed(hash, networkScope) {
 async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
   const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
   const norm = canonicalHashForStorage(rawHash);
-  if (!norm) return false;
+  if (!norm) return null;
   if (getUsedTxHashSet(targetNet).has(norm)) return true;
 
-  if (isSheetsConfigured()) {
+  // A remote "not used" answer is required before accepting a new reference.
+  // null means the check could not be completed; callers must hold the order.
+  if (!isSheetsConfigured()) return null;
+  try {
+    const checkUrl = `${GOOGLE_SHEETS_WEBHOOK_URL}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const checkUrl = `${GOOGLE_SHEETS_WEBHOOK_URL}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      try {
-        const res = await fetch(checkUrl, { signal: controller.signal, cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && (data.used === true || data.exists === true || data.duplicate === true)) {
-            const respNet = String(data.network || "").toLowerCase();
-            if (!respNet || respNet === targetNet) {
-              markTxHashAsUsed(norm, targetNet);
-              return true;
-            }
-          }
+      const res = await fetch(checkUrl, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || typeof data !== "object") return null;
+      if (data.used === true || data.exists === true || data.duplicate === true) {
+        const respNet = String(data.network || "").toLowerCase();
+        if (!respNet || respNet === targetNet) {
+          markTxHashAsUsed(norm, targetNet);
+          return true;
         }
-      } finally {
-        clearTimeout(timer);
+        return null;
       }
-    } catch (e) {}
+      if (data.used === false || data.exists === false || data.duplicate === false) return false;
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (e) {
+    return null;
   }
-  return false;
 }
 
 function decodeMecTxAttribute_(value) {
