@@ -2471,7 +2471,7 @@ function updateSummary() {
   };
 
   const rateSourceDisplay = currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
-  safeSetText("rateSourceBadge", `${t("rateBadgePrefix")}: ${rateSourceDisplay}`);
+  safeSetText("rateSourceBadge", currentLang === "en" ? "USD–IDR Rate" : "Kurs USD–IDR");
   safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
