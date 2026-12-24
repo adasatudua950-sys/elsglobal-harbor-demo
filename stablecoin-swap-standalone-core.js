@@ -1709,8 +1709,10 @@ async function lookupIncomingMecFromSheetByHash(rawHash, isMainnetCtx, flowMode 
   const clean = canonicalHashForStorage(rawHash);
   if (!clean) return "";
   const netScope = isMainnetCtx ? "MAINNET" : "TESTNET";
+  // MEC Swap selalu memakai endpoint Web App yang sama dengan swap.html.
+  // Jangan fallback ke webhook PPOB agar pencarian hash tidak tercampur.
   const endpoints = flowMode === "manual_exchange"
-    ? [MEC_SWAP_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL]
+    ? [MEC_SWAP_SHEETS_WEBHOOK_URL]
     : (isSheetsConfigured() ? [GOOGLE_SHEETS_WEBHOOK_URL] : []);
 
   for (const endpointBase of endpoints) {
