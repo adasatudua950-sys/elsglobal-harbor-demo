@@ -10,7 +10,8 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-jisdor-v6" />
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-jisdor-v6" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-jisdor-v6" /></noscript>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -597,9 +598,9 @@
 
   <div id="sharedNavigationMount"></div>
 
-<script src="./ppob-runtime.js?v=20261225-jisdor-v6"></script>
-<script src="./shared-app-runtime.js?v=20261225-jisdor-v6"></script>
-<script src="./navigation.js?v=20261225-jisdor-v6"></script>
+<script src="./ppob-runtime.js?v=20261225-jisdor-v6" defer></script>
+<script src="./navigation.js?v=20261225-jisdor-v6" defer></script>
+<script src="./shared-app-runtime.js?v=20261225-jisdor-v6" defer></script>
 <script>
   (() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
