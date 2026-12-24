@@ -69,7 +69,7 @@ test("manual exchange status polling reads from the order endpoint and falls bac
 
 test("refresh resolves the existing SELL MEC order hash and never substitutes another transfer", () => {
   assert.ok(appSource.includes("if (isManualMecSellOrder && currentOrderContext.txHash)"));
-  assert.ok(appSource.includes("syncActualSentMecFromInput(orderHash)"));
+  assert.ok(appSource.includes('syncActualSentMecFromInput(orderHash, "manual_exchange")'));
   assert.ok(appSource.includes("const isNewSwapSell = keepStablecoin"));
   assert.ok(appSource.includes("else if (!keepStablecoin || isNewSwapSell)"));
   assert.ok(appSource.includes("actualPatch = { actualSentMec: actualAmount }"));
