@@ -151,6 +151,7 @@ const I18N = {
     lblSumPriceIdr: "Harga Produk (IDR):",
     lblSumMecPrice: "Harga Pasar MEC",
     lblSumUsdIdr: "Kurs USD–IDR Live API ElsGlobal:",
+    lblSumUsdIdrMobile: "Kurs USD–IDR Live API:",
     lblSumMecIdr: "Harga 1 MEC (IDR):",
     lblSumToken: "Jumlah Penukaran MEC:",
     lblSumNetworkFee: "Biaya Layanan Jaringan:",
@@ -419,6 +420,7 @@ const I18N = {
     lblSumPriceIdr: "Product Price (IDR):",
     lblSumMecPrice: "MEC Market Price",
     lblSumUsdIdr: "USD–IDR Live API by ElsGlobal:",
+    lblSumUsdIdrMobile: "USD–IDR Live API:",
     lblSumMecIdr: "MEC Price (IDR):",
     lblSumToken: "MEC Redemption Amount:",
     lblSumNetworkFee: "Network Service Fee:",
@@ -2510,8 +2512,10 @@ function updateSummary() {
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
   const rateDisplayText = `${formatIdr(usdIdr)} · ${rateSourceDisplay}`;
+  const mobileRateSourceDisplay = currentLang === "en" ? "Central Rate" : "Kurs Pusat";
+  const mobileRateDisplayText = `${formatIdr(usdIdr)} · ${mobileRateSourceDisplay}`;
   if (desktopRateEl) desktopRateEl.textContent = rateDisplayText;
-  if (mobileRateEl) mobileRateEl.textContent = rateDisplayText;
+  if (mobileRateEl) mobileRateEl.textContent = mobileRateDisplayText;
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
   const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
@@ -3709,7 +3713,8 @@ function applyLanguageUi() {
   setTxt("lblSumSwapNetwork", t("lblSumSwapNetwork"));
   setTxt("lblSumPriceIdr", t("lblSumPriceIdr"));
   setTxt("lblSumMecPrice", t("lblSumMecPrice"));
-  setTxt("lblSumUsdIdr", t("lblSumUsdIdr"));
+  setTxt("lblSumUsdIdrDesktop", t("lblSumUsdIdr"));
+  setTxt("lblSumUsdIdrMobile", t("lblSumUsdIdrMobile"));
   setTxt("lblSumMecIdr", t("lblSumMecIdr"));
   setTxt("lblSumToken", t("lblSumToken"));
   setTxt("lblSumNetworkFee", t("lblSumNetworkFee"));
