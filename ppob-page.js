@@ -136,10 +136,10 @@
     const fromBi = usdIdrSource === "BI_CURRENT" || usdIdrSource === "BI_STALE";
     const status = fromBi
       ? (en ? "Currently applicable rate" : "Kurs berlaku saat ini")
-      : (en ? "Temporary common fallback" : "Kurs cadangan sementara");
+      : (en ? "Reference rate" : "Kurs acuan");
     const source = fromBi
       ? (en ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia")
-      : (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
+      : "ElsGlobal";
     return formatIdr(usdIdrRate) + " • " + status + " • " + source;
   }
 
@@ -233,7 +233,8 @@
           !Number.isFinite(updatedAt) || updatedAt <= 0) {
         throw new Error("shared_usd_idr_rate_invalid");
       }
-      const source = String(data.source || "").toLowerCase().includes("elsglobal") ? "ELSGLOBAL_REFERENCE" : (data.stale ? "BI_STALE" : "BI_CURRENT");\n      setUsdIdrState(rate, source, updatedAt, true);
+      const source = String(data.source || "").toLowerCase().includes("elsglobal") ? "ELSGLOBAL_REFERENCE" : (data.stale ? "BI_STALE" : "BI_CURRENT");
+      setUsdIdrState(rate, source, updatedAt, true);
     } catch (error) {
       setUsdIdrState(FALLBACK_USD_IDR, "BI_FALLBACK", Date.now(), false);
     } finally {
