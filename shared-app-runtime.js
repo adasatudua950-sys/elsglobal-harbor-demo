@@ -2616,8 +2616,8 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
     statusText = isEnglish ? "Currently applicable rate" : "Kurs berlaku saat ini";
     sourceText = isEnglish ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia";
   } else {
-    statusText = isEnglish ? "Temporary common fallback" : "Kurs cadangan sementara";
-    sourceText = isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
+    statusText = isEnglish ? "Reference rate" : "Kurs acuan";
+    sourceText = isEnglish ? "ElsGlobal" : "ElsGlobal";
   }
 
   return `${formatIdr(rate)} • ${statusText} • ${sourceText}`;
@@ -3101,8 +3101,7 @@ async function copyReceiptSummary(orderId) {
     lines.push(`${t("receiptTokenLabel")} ${item.voucherToken}`);
   }
   const btn = document.getElementById("btnCopySummary");
-  const ok = await copyTextSafe(lines.join("
-"));
+  const ok = await copyTextSafe(lines.join("\n"));
   if (btn) {
     const prev = t("copySummaryBtn");
     btn.textContent = ok ? t("copiedBtn") : t("copyFailedBtn");
