@@ -373,7 +373,15 @@
                 <div class="onchain-watcher-head">
                   <span><i class="fa-solid fa-satellite-dish"></i> <span id="watcherStatusTitle">Auto-Deteksi Transfer Masuk On-Chain</span></span>
                 </div>
-                <div id="watcherStatusDetail">Memantau transaksi masuk ke alamat merchant di jaringan Meta Earth...</div>
+                <div id="watcherStatusDetail">Tempel Tx Hash untuk memeriksa transaksi Mainnet.</div>
+                <div id="mecHashVerificationBox" role="status" aria-live="polite" style="margin-top:12px;padding:12px;border:1px solid rgba(120,150,170,.35);border-radius:10px;background:rgba(20,35,48,.32);">
+                  <div id="mecHashVerificationStatus" style="font-weight:700;">Belum diperiksa</div>
+                  <div style="display:flex;justify-content:space-between;gap:12px;margin-top:8px;">
+                    <span>Jumlah MEC aktual</span>
+                    <strong id="mecHashActualAmount">—</strong>
+                  </div>
+                  <div id="mecHashVerificationMeta" style="margin-top:6px;font-size:12px;overflow-wrap:anywhere;">Jumlah akan dibaca langsung dari transaksi Mainnet, bukan dari nominal pesanan.</div>
+                </div>
                 <div id="watcherSenderRow" class="onchain-kv hidden-ui">
                   <span id="watcherSenderLabel">Alamat Pengirim:</span>
                   <div style="display:flex; align-items:center; gap:6px; min-width:0;">
@@ -604,8 +612,8 @@
   <script src="./stablecoin-swap-navigation.js?v=1"></script>
 <script src="./stablecoin-swap-ui.js?v=2"></script>
   <script src="./stablecoin-swap-runtime.js?v=6"></script>
-<script src="./stablecoin-swap-standalone-core.js?v=4"></script>
-<script src="./stablecoin-swap-orders.js?v=7"></script>
+<script src="./stablecoin-swap-standalone-core.js?v=5"></script>
+<script src="./stablecoin-swap-orders.js?v=8"></script>
 <script src="./stablecoin-swap-submit.js?v=2"></script>
 <script src="./navigation.js?v=2"></script>
 <script>
