@@ -254,12 +254,12 @@ test("PPOB runtime is loaded only on the homepage and before the shared applicat
 
 test("PPOB-only runtime helpers are not duplicated in the shared application", () => {
   const ppobRuntime = fs.readFileSync("ppob-runtime.js", "utf8");
-  assert.match(ppobRuntime, /function updateTimeGreeting\(/);
-  assert.match(ppobRuntime, /function isEwalletProduct\(/);
-  assert.match(ppobRuntime, /function cleanUrlQueryParams\(/);
-  assert.doesNotMatch(app, /function updateTimeGreeting\(/);
-  assert.doesNotMatch(app, /function isEwalletProduct\(/);
-  assert.doesNotMatch(app, /function cleanUrlQueryParams\(/);
+  assert.doesNotMatch(ppobRuntime, /function updateTimeGreeting\\(/);
+  assert.match(ppobRuntime, /function isEwalletProduct\\(/);
+  assert.match(ppobRuntime, /function cleanUrlQueryParams\\(/);
+  assert.match(app, /function updateTimeGreeting\\(/);
+  assert.doesNotMatch(app, /function isEwalletProduct\\(/);
+  assert.doesNotMatch(app, /function cleanUrlQueryParams\\(/);
 });
 
 test("standalone swap page keeps only the hidden checkout placement anchor, not PPOB menu cards", () => {
