@@ -78,10 +78,23 @@ async function processManualExchangeOrder() {
     verifiedMecTx = null;
   }
 
-  const duplicate = getOrderHistoryList().some(item =>
-    item && canonicalHashForStorage(item.txHash) === txHash
+  // Use the same duplicate-hash protection as the established MEC Rupiah flow:
+  // check saved exchange history first, then ask the shared Orders endpoint.
+  const normalizedTxHash = canonicalHashForStorage(txHash);
+  const duplicateLocal = getOrderHistoryList().some(item =>
+    item && canonicalHashForStorage(item.txHash) === normalizedTxHash
   );
-  if (duplicate) {
+  let duplicateRemote = false;
+  if (
+    !duplicateLocal &&
+    isValidRealBlockchainTxHash(txHash) &&
+    typeof isTxHashAlreadyUsedRemoteOrLocal === "function"
+  ) {
+    // Swap operates on production networks; this checks the shared record
+    // without performing any on-chain transaction verification.
+    duplicateRemote = await isTxHashAlreadyUsedRemoteOrLocal(txHash, "mainnet");
+  }
+  if (duplicateLocal || duplicateRemote) {
     showElsAlert(
       currentLang === "en" ? "Transaction hash already used" : "Tx Hash sudah pernah digunakan",
       currentLang === "en" ? "This hash is already linked to an exchange order." : "Tx Hash ini sudah tercatat pada pesanan exchange lain.",
