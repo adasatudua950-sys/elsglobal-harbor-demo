@@ -89,6 +89,11 @@ async function processManualExchangeOrder() {
   }
   try {
     const orderId = generateUniqueOrderId();
+    // For SELL MEC, independently read the actual incoming amount from Mainnet.
+    // Never substitute the requested payment amount when chain data is unavailable.
+    const actualSentMec = !isBuy
+      ? await resolveActualSentMecForHash(txHash, true)
+      : "";
     const payAmountText = payAmount.toFixed(4);
     const receiveAmountText = receiveAmount.toFixed(4);
     const directionLabel = isBuy ? "BUY_MEC" : "SELL_MEC";
@@ -131,6 +136,13 @@ async function processManualExchangeOrder() {
       orderStatus: "MENUNGGU_VERIFIKASI",
       txHash,
       explorerUrl: "",
+      // Explicit aliases allow the production Sheet normalizer to populate
+      // the actual-on-chain column without confusing it with payAmount.
+      actualSentMec,
+      actualMecAmount: actualSentMec,
+      sentMec: actualSentMec,
+      mecDikirimAktualOnchain: actualSentMec,
+      "MEC Dikirim (Aktual On-chain)": actualSentMec,
       walletAddress: "",
       swapDirection: directionLabel,
       swapAsset: receiveAsset,
@@ -182,6 +194,7 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
+      actualSentMec,
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;
