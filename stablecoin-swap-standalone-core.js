@@ -1206,10 +1206,20 @@ function setPaymentMethod() {
 function normalizeTxHashInput(rawHash) {
   const str = String(rawHash || "").trim();
   if (!str) return "";
-  const noQuery = str.split("?")[0];
-  const parts = noQuery.split("/");
-  const lastSeg = parts[parts.length - 1] || "";
-  return lastSeg.trim().replace(/\s+/g, "");
+
+  // Accept a raw hash, an explorer transaction URL, or text copied around
+  // the hash. Explorer links may include query strings, fragments, or a
+  // trailing slash; none of those should turn a real 64-hex hash into invalid.
+  const withoutQueryOrFragment = str.split(/[?#]/, 1)[0].trim().replace(/\\/+$/, "");
+  const segments = withoutQueryOrFragment.split("/").filter(Boolean);
+  const lastSegment = (segments[segments.length - 1] || withoutQueryOrFragment)
+    .trim()
+    .replace(/\\s+/g, "");
+
+  const hashMatch = str.match(/(?:0x)?([0-9a-f]{64})(?![0-9a-f])/i);
+  if (hashMatch) return hashMatch[1];
+
+  return lastSegment;
 }
 
 function extractHex64Hash(rawHash) {
