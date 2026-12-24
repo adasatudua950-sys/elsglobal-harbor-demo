@@ -142,7 +142,8 @@ async function processManualExchangeOrder() {
       swapNetStablecoin: isBuy ? payAmountText : receiveAmountText
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
-    markTxHashAsUsed(txHash, "mainnet");
+    // Manual exchange orders are tracked in order history; do not classify their
+    // payment references as an automatically verified Mainnet/Testnet transaction.
     const orderRecord = {
       orderId,
       customerId: destAddress,
@@ -185,6 +186,7 @@ async function processManualExchangeOrder() {
       ? "Order recorded. Await admin verification and processing."
       : "Pesanan tercatat. Menunggu verifikasi dan pemrosesan admin.";
   } catch (error) {
+    console.error("MEC manual exchange order recording failed:", error);
     showElsAlert(
       currentLang === "en" ? "Order could not be recorded" : "Pesanan belum berhasil dicatat",
       currentLang === "en" ? "Please check your connection and try again." : "Periksa koneksi internet lalu coba kembali.",
