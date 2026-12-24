@@ -23,6 +23,9 @@ test("Swap retains existing stablecoin margin calculations and payout fields", (
   assert.match(handler, /rawBuyMec \* mecUsd \/ \(1 - FIXED_STABLECOIN_MARGIN_RATE\)/);
   assert.match(handler, /payoutMode:/);
   assert.match(handler, /swapDirection:/);
+  assert.match(handler, /feeRatePercent: "4%"/);
+  assert.match(handler, /feeAsset: isBuy \? selectedStablecoinAsset : "MEC"/);
+  assert.match(handler, /feeAmount: isBuy \?/);
 });
 
 test("receipt uses the earlier concise on-screen presentation", () => {
