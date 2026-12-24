@@ -96,8 +96,8 @@ async function processManualExchangeOrder() {
   }
   if (duplicateLocal || duplicateRemote) {
     showElsAlert(
-      currentLang === "en" ? "Transaction hash already used" : "Tx Hash sudah pernah digunakan",
-      currentLang === "en" ? "This hash is already linked to an exchange order." : "Tx Hash ini sudah tercatat pada pesanan exchange lain.",
+      currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
+      currentLang === "en" ? "This Tx Hash has already been recorded on another exchange order." : "Tx Hash ini sudah tercatat pada pesanan exchange lain.",
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
