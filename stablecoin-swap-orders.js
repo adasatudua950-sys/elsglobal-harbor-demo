@@ -184,6 +184,10 @@ async function processManualExchangeOrder() {
       paymentMethod: methodLabel
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
+    // Lock every submitted payment reference locally as an additional duplicate guard.
+    if (typeof markTxHashAsUsed === "function" && txHash) {
+      markTxHashAsUsed(txHash, "mainnet");
+    }
     // Manual exchange orders are tracked in order history; do not classify their
     // payment references as an automatically verified Mainnet/Testnet transaction.
     const orderRecord = {
