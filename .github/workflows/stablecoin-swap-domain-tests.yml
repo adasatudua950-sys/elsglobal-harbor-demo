@@ -60,6 +60,8 @@ jobs:
         run: node --check shared-app-runtime.js
       - name: Check PPOB runtime syntax
         run: node --check ppob-runtime.js
+      - name: Check standalone swap core syntax
+        run: node --check stablecoin-swap-standalone-core.js
       - name: Check lazy-loaded swap handler syntax
         run: node --check stablecoin-swap-orders.js
       - name: Check shared navigation syntax
