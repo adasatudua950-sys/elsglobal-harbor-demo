@@ -324,3 +324,14 @@ test("Indonesian swap payout route labels do not recurse during UI initializatio
   assert.doesNotMatch(app, /swapSubmitBound/);
   assert.ok(app.includes("await processStablecoinSwapPayment();"));
 });
+
+
+test("standalone swap uses an independent external submit controller", () => {
+  const submitController = fs.readFileSync("stablecoin-swap-submit.js", "utf8");
+  assert.match(swapPage, /stablecoin-swap-submit\.js\?v=1/);
+  assert.doesNotMatch(swapPage, /id=["']payBtn["'][^>]*onclick=/);
+  assert.match(submitController, /document\.addEventListener\(["']click["']/);
+  assert.match(submitController, /event\.stopImmediatePropagation\(\)/);
+  assert.match(submitController, /window\.processPayment\(\)/);
+  assert.match(submitController, /button\.dataset\.submitting/);
+});
