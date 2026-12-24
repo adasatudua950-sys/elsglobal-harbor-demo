@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="./styles.css?v=1.65">
   <link rel="stylesheet" href="./navigation.css?v=1">
-  <link rel="stylesheet" href="./ppob-page.css?v=1">
+  <link rel="stylesheet" href="./ppob-page.css?v=3">
 </head>
 <body data-app-view="services">
   <header class="top-status-header" aria-label="Salam waktu lokal">
@@ -44,33 +44,95 @@
       <p data-id="Akses layanan digital dan transaksi Rupiah dalam satu halaman. Pilih kategori untuk melanjutkan ke halaman layanan." data-en="Access digital services and Rupiah transactions in one place. Choose a category to continue to its service page.">Akses layanan digital dan transaksi Rupiah dalam satu halaman. Pilih kategori untuk melanjutkan ke halaman layanan.</p>
     </section>
 
-    <section class="ppob-service-grid" aria-label="Daftar layanan PPOB">
-      <a class="ppob-service-card" href="./pulsa.html">
-        <span class="ppob-service-icon"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></span>
-        <span class="ppob-service-copy"><strong data-id="Pulsa Reguler" data-en="Mobile Credit">Pulsa Reguler</strong><small data-id="Isi pulsa semua operator" data-en="Top up all mobile operators">Isi pulsa semua operator</small></span>
-        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
-      </a>
-      <a class="ppob-service-card" href="./paket-data.html">
-        <span class="ppob-service-icon"><i class="fa-solid fa-wifi" aria-hidden="true"></i></span>
-        <span class="ppob-service-copy"><strong data-id="Paket Data" data-en="Data Packages">Paket Data</strong><small data-id="Paket internet berbagai operator" data-en="Internet packages for major operators">Paket internet berbagai operator</small></span>
-        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
-      </a>
-      <a class="ppob-service-card" href="./token-listrik.html">
-        <span class="ppob-service-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
-        <span class="ppob-service-copy"><strong data-id="Token Listrik PLN" data-en="PLN Electricity Token">Token Listrik PLN</strong><small data-id="Pembelian token listrik prabayar" data-en="Prepaid electricity token purchase">Pembelian token listrik prabayar</small></span>
-        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
-      </a>
-      <a class="ppob-service-card" href="./dompet-digital.html">
-        <span class="ppob-service-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
-        <span class="ppob-service-copy"><strong data-id="Jual MEC (Rupiah)" data-en="Sell MEC for IDR">Jual MEC (Rupiah)</strong><small data-id="Jual MEC dan terima Rupiah melalui e-wallet" data-en="Sell MEC and receive Rupiah through an e-wallet">Jual MEC dan terima Rupiah melalui e-wallet</small></span>
-        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
-      </a>
-      <a class="ppob-service-card ppob-service-card-highlight" href="./beli-mec-rupiah.html">
-        <span class="ppob-service-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span>
-        <span class="ppob-service-copy"><strong data-id="Beli MEC (Rupiah)" data-en="Buy MEC (IDR)">Beli MEC (Rupiah)</strong><small data-id="Pembelian MEC menggunakan Rupiah" data-en="Buy MEC using Indonesian Rupiah">Pembelian MEC menggunakan Rupiah</small></span>
-        <i class="fa-solid fa-arrow-right ppob-service-arrow" aria-hidden="true"></i>
-      </a>
-    </section>
+    <div id="serviceMenuSection" class="field">
+      <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
+      <div class="service-grid">
+        <a href="./beli-mec-rupiah.html" id="cardBuyMecIdr" class="menu-card">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.42); color: #7dd3fc;"><i class="fa-solid fa-coins"></i></div>
+              <span class="menu-badge" data-id="Beli MEC" data-en="BUY MEC">Beli MEC</span>
+            </div>
+            <div class="menu-title" data-id="Beli MEC (Rupiah)" data-en="BUY MEC (IDR)">Beli MEC (Rupiah)</div>
+            <div class="menu-sub" data-id="Pembelian MEC menggunakan Rupiah" data-en="Buy MEC using Indonesian Rupiah">Pembelian MEC menggunakan Rupiah</div>
+          </div>
+          <div class="menu-foot">
+            <span class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./dompet-digital.html" class="menu-card">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon"><i class="fa-solid fa-wallet"></i></div>
+              <span id="badgeEwallet" class="menu-badge">E-Wallet</span>
+            </div>
+            <div id="titleEwallet" class="menu-title">Jual MEC (Rupiah)</div>
+            <div id="subEwallet" class="menu-sub">Jual MEC dan terima Rupiah melalui e-wallet</div>
+          </div>
+          <div class="menu-foot">
+            <span id="readyEwallet" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./pulsa.html" class="menu-card featured">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon"><i class="fa-solid fa-bolt"></i></div>
+              <span id="badgePulsa" class="menu-badge">Pulsa</span>
+            </div>
+            <div id="titlePulsa" class="menu-title">Pulsa Reguler</div>
+            <div id="subPulsa" class="menu-sub">Tukar MEC menjadi pulsa</div>
+          </div>
+          <div class="menu-foot">
+            <span id="readyPulsa" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./paket-data.html" class="menu-card">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon"><i class="fa-solid fa-wifi"></i></div>
+              <span id="badgeData" class="menu-badge">Data</span>
+            </div>
+            <div id="titleData" class="menu-title">Paket Data</div>
+            <div id="subData" class="menu-sub">Tukar MEC menjadi paket data</div>
+          </div>
+          <div class="menu-foot">
+            <span id="readyData" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./token-listrik.html" class="menu-card">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div>
+              <span id="badgePln" class="menu-badge">PLN</span>
+            </div>
+            <div id="titlePln" class="menu-title">Token Listrik</div>
+            <div id="subPln" class="menu-sub">Tukar MEC menjadi token listrik</div>
+          </div>
+          <div class="menu-foot">
+            <span id="readyPln" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="#comingSoonProduct" id="cardComingSoon" class="menu-card is-coming-soon">
+          <div>
+            <div class="menu-top">
+              <div class="menu-icon" style="background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;"><i class="fa-solid fa-hourglass-half"></i></div>
+              <span id="badgeComingSoon" class="menu-badge coming-soon">Coming Soon</span>
+            </div>
+            <div id="titleComingSoon" class="menu-title">Layanan Berikutnya</div>
+            <div id="subComingSoon" class="menu-sub">Segera hadir di ekosistem MEC</div>
+          </div>
+          <div class="menu-foot">
+            <span id="readyComingSoon" class="menu-ready coming-soon">◐ Coming Soon</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+      </div>
+    </div>
 
     <p class="ppob-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-id="Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP." data-en="Check the destination number and transaction details before confirming. Never share your seed phrase, private key, or OTP.">Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP.</span></p>
     <div id="sharedNavigationMount"></div>
