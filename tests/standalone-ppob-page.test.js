@@ -39,8 +39,9 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  assert.match(ppobPage, /<div class="grid">[\s\S]*?<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<section id="accountInfoCard" class="card ppob-network-panel">/);
+  assert.match(ppobPage, /<div class="grid">\s*<div class="card" id="kasirCard">[\s\S]*?<div id="serviceMenuSection"[\s\S]*?<\/div>\s*<\/div>\s*<section id="accountInfoCard" class="card ppob-network-panel">/);
   assert.doesNotMatch(ppobPage, /ppob-main-layout/);
+
   assert.match(ppobStyles, /grid-template-columns: minmax\(0, 1\.25fr\) minmax\(320px, 0\.75fr\)/);
   assert.match(ppobStyles, /#accountInfoCard \{[\s\S]*?grid-column: 2/);
   assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
