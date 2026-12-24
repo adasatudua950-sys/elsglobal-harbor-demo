@@ -86,21 +86,26 @@ async function processManualExchangeOrder() {
   const normalizedTxHash = canonicalHashForStorage(txHash);
   const duplicateLocal = getOrderHistoryList().some(item =>
     item && canonicalHashForStorage(item.txHash) === normalizedTxHash
-  );
-  let duplicateRemote = false;
-  if (
-    !duplicateLocal &&
-    isValidRealBlockchainTxHash(txHash) &&
-    typeof isTxHashAlreadyUsedRemoteOrLocal === "function"
-  ) {
-    // Swap operates on production networks; this checks the shared record
-    // without performing any on-chain transaction verification.
+  ) || (typeof getUsedTxHashSet === "function" && getUsedTxHashSet("mainnet").has(normalizedTxHash));
+  let duplicateRemote = null;
+  if (!duplicateLocal && typeof isTxHashAlreadyUsedRemoteOrLocal === "function") {
+    // Check every submitted reference, including Binance transfer IDs.
     duplicateRemote = await isTxHashAlreadyUsedRemoteOrLocal(txHash, "mainnet");
   }
-  if (duplicateLocal || duplicateRemote) {
+  if (duplicateLocal || duplicateRemote === true) {
     showElsAlert(
       currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
       currentLang === "en" ? "This Tx Hash has already been recorded on a previous order. Please send a new MEC transfer and use a Tx Hash that has never been used before." : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
+      { type: "warning", okLabel: t("modalFixBtn") }
+    );
+    return;
+  }
+  if (duplicateRemote !== false) {
+    showElsAlert(
+      currentLang === "en" ? "Transaction Check Temporarily Unavailable" : "Pemeriksaan Transaksi Tertunda",
+      currentLang === "en"
+        ? "We could not check the transaction history. Please try again in a few moments. Your order has not been submitted."
+        : "Riwayat Tx Hash belum dapat diperiksa. Silakan coba kembali beberapa saat lagi. Pesanan Anda belum dikirim.",
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
@@ -184,8 +189,8 @@ async function processManualExchangeOrder() {
       paymentMethod: methodLabel
     };
     const sheetResult = await sendOrderToGoogleSheets(payload);
-    // Lock every submitted payment reference locally as an additional duplicate guard.
-    if (typeof markTxHashAsUsed === "function" && txHash) {
+    // Cache locally only after the order was successfully recorded centrally.
+    if (sheetResult && sheetResult.sent && typeof markTxHashAsUsed === "function" && txHash) {
       markTxHashAsUsed(txHash, "mainnet");
     }
     // Manual exchange orders are tracked in order history; do not classify their
