@@ -154,7 +154,7 @@ const I18N = {
     lblSumSwapNetwork: "Jaringan Dipilih:",
     lblSumPriceIdr: "Harga Produk (IDR):",
     lblSumMecPrice: "Harga Pasar MEC",
-    lblSumUsdIdr: "Kurs USD–IDR:",
+    lblSumUsdIdr: "Kurs USD–IDR Live API ElsGlobal:",
     lblSumMecIdr: "Harga 1 MEC (IDR):",
     lblSumToken: "Jumlah Penukaran MEC:",
     lblSumNetworkFee: "Biaya Layanan Jaringan:",
@@ -260,7 +260,7 @@ const I18N = {
     netParamsHeading: "Parameter Jaringan & Kurs",
     netParamsDesc: "Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.",
     mecDailyIdrPrefix: "Harga MEC hari ini",
-    usdIdrLabel: "Kurs USD–IDR",
+    usdIdrLabel: "Kurs USD–IDR Live API ElsGlobal",
     rateSyncChecking: "Sinkronisasi kurs otomatis: memeriksa...",
     rateSyncAutoPrefix: "Otomatis",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -422,7 +422,7 @@ const I18N = {
     lblSumSwapNetwork: "Selected Network:",
     lblSumPriceIdr: "Product Price (IDR):",
     lblSumMecPrice: "MEC Market Price",
-    lblSumUsdIdr: "USD–IDR:",
+    lblSumUsdIdr: "USD–IDR Live API by ElsGlobal:",
     lblSumMecIdr: "MEC Price (IDR):",
     lblSumToken: "MEC Redemption Amount:",
     lblSumNetworkFee: "Network Service Fee:",
@@ -528,7 +528,7 @@ const I18N = {
     netParamsHeading: "Network Parameters & Rates",
     netParamsDesc: "Displays official <strong>Meta Earth Mainnet (me-chain)</strong> network information for the <strong>MEC</strong> service. <strong>USD–IDR</strong> rates and the <strong>MEC</strong> value are automatically updated every day at 00:00 UTC.",
     mecDailyIdrPrefix: "Today's MEC price",
-    usdIdrLabel: "USD–IDR Rate",
+    usdIdrLabel: "USD–IDR Live API by ElsGlobal",
     rateSyncChecking: "Automatic rate sync: checking...",
     rateSyncAutoPrefix: "Auto",
     mainnetGroupTitle: "Meta Earth Mainnet",
@@ -2471,7 +2471,7 @@ function updateSummary() {
   };
 
   const rateSourceDisplay = currentLang === "en" ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal";
-  safeSetText("rateSourceBadge", currentLang === "en" ? "USD–IDR Rate" : "Kurs USD–IDR");
+  safeSetText("rateSourceBadge", currentLang === "en" ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal");
   safeSetVal("usdIdrOverride", formatIdr(usdIdr));
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
@@ -2590,8 +2590,8 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
   const isJisdor = source === "BI_CURRENT" || source === "BI_STALE";
   const sourceText = isJisdor
     ? (source === "BI_STALE"
-      ? (isEnglish ? "Latest available Bank Indonesia JISDOR" : "JISDOR Bank Indonesia terakhir tersedia")
-      : (isEnglish ? "Bank Indonesia JISDOR" : "JISDOR Bank Indonesia"))
+      ? (isEnglish ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
+      : (isEnglish ? "Bank Indonesia Central Rate" : "JISDOR Bank Indonesia"))
     : (isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
   return `${formatIdr(rate)} • ${sourceText}`;
 }
