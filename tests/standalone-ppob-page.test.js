@@ -34,7 +34,7 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
   assert.match(sharedStyles, /\.service-grid \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(sharedStyles, /body\[data-app-view="services"\] #serviceMenuSection \.service-grid/);
   assert.match(sharedStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\) !important/);
-  assert.doesNotMatch(ppobStyles, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 });
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
