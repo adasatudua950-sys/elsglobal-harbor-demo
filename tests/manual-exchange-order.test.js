@@ -25,6 +25,12 @@ test("Swap saves and shows the customer report before forwarding to Sheets", () 
   assert.match(handler, /txHash,/);
 });
 
+test("PPOB keeps an 8% buffer while MEC USDT/USDC keeps its 4% margin", () => {
+  assert.match(appSource, /const FIXED_BUFFER_RATE = 0\.08/);
+  assert.match(appSource, /const FIXED_STABLECOIN_MARGIN_RATE = 0\.04/);
+  assert.match(handler, /feeRatePercent: "4%"/);
+});
+
 test("Swap retains existing stablecoin margin calculations and payout fields", () => {
   assert.match(handler, /rawMec \* \(1 \+ FIXED_STABLECOIN_MARGIN_RATE\)/);
   assert.match(handler, /rawBuyMec \* mecUsd \/ \(1 - FIXED_STABLECOIN_MARGIN_RATE\)/);
