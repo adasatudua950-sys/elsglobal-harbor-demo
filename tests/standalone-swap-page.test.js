@@ -63,7 +63,7 @@ test("homepage and bottom navigation link to the standalone swap page", () => {
 
 test("both pages request the refreshed shared application and navigation assets", () => {
   assert.match(homepage, /app\.js\?v=1\.48/);
-  assert.match(swapPage, /app\.js\?v=1\.49/);
+  assert.match(swapPage, /app\.js\?v=1\.50/);
   for (const page of [homepage, swapPage]) {
     assert.match(page, /navigation\.js\?v=2/);
   }
@@ -92,7 +92,7 @@ test("PPOB catalog deep links are ignored on the standalone swap page", () => {
 });
 
 test("swap-only runtime is loaded only on the standalone swap page", () => {
-  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=5/);
+  assert.match(swapPage, /stablecoin-swap-runtime\.js\?v=6/);
   assert.doesNotMatch(homepage, /stablecoin-swap-runtime\.js\?v=/);
   assert.doesNotMatch(app, /function updateStablecoinSwapSummary\(/);
   assert.match(fs.readFileSync("stablecoin-swap-runtime.js", "utf8"), /function updateStablecoinSwapSummary\(/);
@@ -193,11 +193,18 @@ test("swap startup initialization is owned by the standalone swap runtime", () =
 test("swap order loading and payment dispatch are owned by the swap runtime", () => {
   const runtime = fs.readFileSync("stablecoin-swap-runtime.js", "utf8");
   assert.match(runtime, /function loadStablecoinSwapOrders\(/);
-  assert.match(runtime, /stablecoin-swap-orders\.js\?v=2/);
+  assert.match(runtime, /stablecoin-swap-orders\.js\?v=3/);
   assert.match(runtime, /async function processStablecoinSwapPayment\(/);
   assert.match(app, /await processStablecoinSwapPayment\(\)/);
   assert.doesNotMatch(app, /function loadStablecoinSwapOrders\(/);
   assert.doesNotMatch(app, /await processManualExchangeOrder\(\)/);
+});
+
+
+test("manual swap receipt starts automatic Sheets status polling without opening history", () => {
+  const orders = fs.readFileSync("stablecoin-swap-orders.js", "utf8");
+  assert.match(orders, /saveOrderToHistory\(orderRecord\);[\s\S]*?currentOrderContext = orderRecord;[\s\S]*?showReceipt\(orderRecord\);[\s\S]*?startOrderStatusPolling\(orderId\);/);
+  assert.match(app, /statusPollTimer = setInterval\(checkOnce, 5000\)/);
 });
 
 test("PPOB checkout and incoming MEC watcher remain in the shared application", () => {
