@@ -39,7 +39,11 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  const kasirStart = ppobPage.indexOf('<div class="card" id="kasirCard">');\n  const securityNote = ppobPage.indexOf('<p class="ppob-security-note">');\n  const networkPanel = ppobPage.indexOf('<section id="accountInfoCard"');\n  assert.ok(securityNote > kasirStart && securityNote < networkPanel, "Security note must sit inside the left service card, before the Network & Rates panel");\n  assert.ok(ppobPage.slice(kasirStart, securityNote).includes('id="cardComingSoon"'), "Security note must appear after all six service cards");
+  const kasirStart = ppobPage.indexOf('<div class="card" id="kasirCard">');
+  const securityNote = ppobPage.indexOf('<p class="ppob-security-note">');
+  const networkPanel = ppobPage.indexOf('<section id="accountInfoCard"');
+  assert.ok(securityNote > kasirStart && securityNote < networkPanel, "Security note must sit inside the left service card, before the Network & Rates panel");
+  assert.ok(ppobPage.slice(kasirStart, securityNote).includes('id="cardComingSoon"'), "Security note must appear after all six service cards");
   assert.match(ppobStyles, /#kasirCard \{[\s\S]*?grid-column: 1/);
   assert.match(ppobStyles, /#accountInfoCard \{[\s\S]*?grid-column: 2/);
   assert.match(ppobStyles, /\.ppob-page-container > \.mobile-market-price[\s\S]*?grid-row: 3/);
