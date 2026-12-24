@@ -32,6 +32,15 @@ test("PPOB desktop and mobile layouts preserve the previous card presentation", 
   assert.match(ppobStyles, /ppob-service-copy small\\{display:none\\}/);
 });
 
+test("PPOB directory reuses the original homepage menu markup and responsive styles", () => {
+  assert.match(ppobPage, /id="serviceMenuSection"/);
+  assert.match(ppobPage, /class="service-grid"/);
+  assert.equal((ppobPage.match(/class="menu-card(?:\\s|")/g) || []).length, 6);
+  assert.match(ppobPage, /id="cardComingSoon"/);
+  assert.match(ppobStyles, /shared styles\\.css owns the original desktop and mobile card dimensions/);
+  assert.match(ppobStyles, /grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)/);
+});
+
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
   for (const id of ["timeGreetingTitle", "timeGreetingSub", "brandSubtitle", "btnLangId", "btnLangEn", "sharedNavigationMount"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing shared header element: " + id);
