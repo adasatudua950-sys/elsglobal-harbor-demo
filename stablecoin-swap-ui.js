@@ -112,7 +112,7 @@ function getBuyPaymentRouteLabel(value) {
 
 function getSellPayoutRouteLabel(value) {
   if (currentLang === "en") return value === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 Wallet (On-chain)";
-  return getSellPayoutRouteLabel(value);
+  return value === "BINANCE_UID" ? "Binance UID (Transfer internal)" : "Wallet BEP-20 (On-chain)";
 }
 
 // Custom ElsGlobal payment-route dropdowns (Beli/Jual MEC).
