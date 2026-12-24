@@ -2304,17 +2304,59 @@ async function refreshFullPage(btnEl) {
     syncMecPriceByUtc();
     await fetchLiveUsdToIdr(true);
 
+    const isManualMecSellOrder = Boolean(
+      currentOrderContext &&
+      currentOrderContext.flowMode === "manual_exchange" &&
+      String(currentOrderContext.payAsset || "").toUpperCase() === "MEC"
+    );
+    const isNewSwapSell = keepStablecoin &&
+      selectedStablecoinDirection === "sell" &&
+      !currentOrderContext;
+
     if (keepMethod === "mepass") {
-      await scanIncomingMecNow(true);
+      if (isManualMecSellOrder && currentOrderContext.txHash) {
+        // Once an order exists, refresh only that order's hash. Never replace it
+        // with another customer's newer incoming transfer.
+        const orderHash = currentOrderContext.txHash;
+        const actualAmount = await syncActualSentMecFromInput(orderHash);
+        if (actualAmount) {
+          await sendIncomingTxToGoogleSheets({
+            txHash: orderHash,
+            sender: txHashState.sender || detectedSenderAddress || "",
+            recipient: txHashState.recipient || LOCKED_MERCHANT_ADDRESS,
+            amountMec: actualAmount,
+            network: "mainnet"
+          });
+          const actualPatch = { actualSentMec: actualAmount };
+          const localUpdated = updateOrderInHistory(currentOrderContext.orderId, actualPatch);
+          currentOrderContext = {
+            ...currentOrderContext,
+            ...(localUpdated || {}),
+            ...actualPatch
+          };
+          showReceipt(currentOrderContext);
+        }
+      } else if (!keepStablecoin || isNewSwapSell) {
+        // PPOB and a new SELL MEC session may discover a fresh incoming transfer.
+        // BUY MEC orders are paid in stablecoins and must not scan ME Network.
+        await scanIncomingMecNow(true);
+      }
     }
 
     if (currentOrderContext && currentOrderContext.orderId) {
-      const remote = await fetchOrderStatusFromSheets(currentOrderContext.orderId, currentOrderContext.flowMode || "");
+      const remote = await fetchOrderStatusFromSheets(
+        currentOrderContext.orderId,
+        currentOrderContext.flowMode || ""
+      );
       if (remote && remote.found) {
         const isDone = isCompletedOrderStatus(remote.status, remote.token);
         const tokenText = String(remote.token || "").trim();
+        const remoteDetails = { ...(remote.details || {}) };
+        if (!String(remoteDetails.actualSentMec || "").trim()) {
+          remoteDetails.actualSentMec = currentOrderContext.actualSentMec || "";
+        }
         const patched = updateOrderInHistory(currentOrderContext.orderId, {
-          ...(remote.details || {}),
+          ...remoteDetails,
           orderStatus: isDone ? "SELESAI" : (remote.status || currentOrderContext.orderStatus),
           voucherToken: tokenText || currentOrderContext.voucherToken || "",
           syncText: isDone ? t("syncVerifiedSent") : (remote.status || t("syncVerified"))
@@ -2336,7 +2378,6 @@ async function refreshFullPage(btnEl) {
     });
   }
 }
-
 // Product classification and summary calculation
 function getDynamicCategoryLabels(productObj = null, productNameStr = "") {
   if (isStablecoinMode) return getStablecoinDynamicCategoryLabels();
