@@ -119,3 +119,35 @@
   grid-column: 1 / -1;
   grid-row: 4;
 }
+
+
+/* Desktop PPOB social bar: use the same single-row composition as the Swap page. */
+@media (min-width: 1024px) {
+  .ppob-page-container > .bottom-social-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ppob-page-container > .bottom-social-bar .social-row-top,
+  .ppob-page-container > .bottom-social-bar .social-row-bottom {
+    display: contents;
+  }
+
+  .ppob-page-container > .bottom-social-bar > .social-row-top > a.social-pill,
+  .ppob-page-container > .bottom-social-bar > .social-row-bottom > a.social-pill {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+}
+
+/* On narrow layouts, keep the social bar after the full-width MEC price card. */
+@media (max-width: 900px) {
+  .ppob-page-container > .bottom-social-bar { grid-row: 5; }
+}
