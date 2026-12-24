@@ -2512,10 +2512,8 @@ function updateSummary() {
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
   const rateDisplayText = `${formatIdr(usdIdr)} · ${rateSourceDisplay}`;
-  const mobileRateSourceDisplay = currentLang === "en" ? "Central Rate" : "Kurs Pusat";
-  const mobileRateDisplayText = `${formatIdr(usdIdr)} · ${mobileRateSourceDisplay}`;
   if (desktopRateEl) desktopRateEl.textContent = rateDisplayText;
-  if (mobileRateEl) mobileRateEl.textContent = mobileRateDisplayText;
+  if (mobileRateEl) mobileRateEl.textContent = rateDisplayText;
   safeSetText("sumMecIdr", `≈ ${formatIdr(mecIdrRate)} / ${sym}`);
   const mobilePriceHeading = document.getElementById("mobileMecPriceHeading");
   const mobilePriceUsd = document.getElementById("mobileMecPriceUsd");
