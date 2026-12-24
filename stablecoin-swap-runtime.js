@@ -63,7 +63,7 @@ function handleSellPayoutMethodChange() {
   if (saveButton) saveButton.classList.remove("hidden-ui");
   syncSavedMecRecipientAddress();
   if (label) label.textContent = uidMode
-    ? (currentLang === "en" ? "Binance UID penerima" : "UID Binance penerima")
+    ? (currentLang === "en" ? "Recipient Binance UID" : "UID Binance penerima")
     : t("lblDestAddrPrefix");
   updateStablecoinDestHint();
   updateSummary();
@@ -226,7 +226,7 @@ function updateStablecoinDestHint() {
     hintEl.textContent = netName === "Binance UID (Internal Transfer)"
       ? (currentLang === "en" ? "Enter the recipient’s Binance UID (6–12 digits) for the internal transfer." : "Masukkan Binance UID berupa angka untuk transfer internal.")
       : selectedStablecoinDirection === "buy"
-        ? (currentLang === "en" ? "Paste your MEC recipient wallet address (ME Network, me1...)" : "Tempel alamat penerima MEC ME Network (me1...)")
+        ? (currentLang === "en" ? "Enter your ME Network MEC receiving address (me1...)." : "Tempel alamat penerima MEC ME Network (me1...)")
         : t("swapDestHintIdle");
     return;
   }
@@ -454,7 +454,7 @@ async function processStablecoinSwapPayment() {
     await loadStablecoinSwapOrders();
   } catch (error) {
     showElsAlert(
-      currentLang === "en" ? "Exchange service unavailable" : "Layanan exchange belum tersedia",
+      currentLang === "en" ? "Swap service unavailable" : "Layanan swap belum tersedia",
       currentLang === "en"
         ? "Please refresh the page and try again."
         : "Silakan muat ulang halaman lalu coba kembali.",
