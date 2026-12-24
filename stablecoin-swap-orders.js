@@ -75,10 +75,43 @@ async function processManualExchangeOrder() {
   }
 
   if (!isBuy) {
-    // SELL MEC orders are submitted for admin review. The hash is recorded as
-    // customer-provided evidence; do not block submission on an online chain lookup.
-    // Actual on-chain amount remains blank until admin verification is completed.
-    verifiedMecTx = null;
+    // Verify the submitted hash against ME Network before accepting a SELL order.
+    // The amount and recipient must come from the successful on-chain transaction,
+    // never from the customer's requested amount or browser input.
+    verifiedMecTx = await verifyMainnetTxHashOnChain(txHash);
+    if (!verifiedMecTx || !verifiedMecTx.ok || !verifiedMecTx.amountMec) {
+      showElsAlert(
+        currentLang === "en" ? "MEC Transfer Not Verified" : "Transfer MEC Belum Terverifikasi",
+        currentLang === "en"
+          ? "We could not confirm a successful MEC transfer to the ElsGlobal address. Please check the Tx Hash and try again."
+          : "Sistem belum dapat memastikan transfer MEC berhasil masuk ke alamat ElsGlobal. Periksa Tx Hash dan coba kembali.",
+        { type: "warning", okLabel: t("modalFixBtn") }
+      );
+      return;
+    }
+
+    const actualAmount = Number(verifiedMecTx.amountMec);
+    const requiredAmount = Number(payAmount);
+    if (!Number.isFinite(actualAmount) || actualAmount <= 0) {
+      showElsAlert(
+        currentLang === "en" ? "Actual MEC Amount Unavailable" : "Jumlah MEC Aktual Belum Terbaca",
+        currentLang === "en"
+          ? "The transaction was found, but its actual MEC amount could not be read. The order has not been submitted."
+          : "Transaksi ditemukan, tetapi jumlah MEC yang benar-benar dikirim belum dapat dibaca. Pesanan belum dikirim.",
+        { type: "warning", okLabel: t("modalFixBtn") }
+      );
+      return;
+    }
+    if (actualAmount + 0.00000001 < requiredAmount) {
+      showElsAlert(
+        currentLang === "en" ? "Insufficient MEC Received" : "Jumlah MEC yang Diterima Kurang",
+        currentLang === "en"
+          ? `Requested payment: ${requiredAmount.toFixed(8)} MEC. Actual received: ${actualAmount.toFixed(8)} MEC. Please send the remaining MEC in a new transfer and submit its Tx Hash.`
+          : `Jumlah yang harus dikirim: ${requiredAmount.toFixed(8)} MEC. Jumlah yang benar-benar diterima: ${actualAmount.toFixed(8)} MEC. Kirim kekurangannya melalui transfer baru, lalu gunakan Tx Hash transfer tersebut.`,
+        { type: "warning", okLabel: t("modalFixBtn") }
+      );
+      return;
+    }
   }
 
   // Use the same duplicate-hash protection as the established MEC Rupiah flow:
@@ -160,8 +193,8 @@ async function processManualExchangeOrder() {
       method: methodLabel,
       network: paymentNetwork,
       flowMode: "manual_exchange",
-      verificationStatus: "PENDING_ADMIN_REVIEW",
-      isVerifiedOnChain: false,
+      verificationStatus: !isBuy ? "ONCHAIN_VERIFIED_PENDING_ADMIN_REVIEW" : "PENDING_ADMIN_REVIEW",
+      isVerifiedOnChain: !isBuy,
       orderStatus: "MENUNGGU_VERIFIKASI",
       txHash,
       explorerUrl: "",
