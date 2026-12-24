@@ -15,6 +15,22 @@ test("standalone PPOB page exposes all five existing Rupiah service destinations
   }
 });
 
+test("PPOB brand header and desktop return button match the Swap workspace", () => {
+  const swapPage = fs.readFileSync("swap.html", "utf8");
+  const extract = source => {
+    const start = source.indexOf('<div class="desktop-brand-highlights"');
+    const end = source.indexOf('      </div>\n    </div>', start) + '      </div>\n    </div>'.length;
+    return source.slice(start, end).replaceAll("&amp;", "&");
+  };
+  assert.equal(extract(ppobPage), extract(swapPage));
+  assert.match(ppobPage, /id="workspaceBackButton" class="workspace-back-button"/);
+  assert.match(ppobPage, /Kembali ke Beranda/);
+  assert.match(ppobStyles, /\.ppob-page-container > \.workspace-back-button[\s\S]*?grid-row: 2/);
+  assert.match(ppobStyles, /#kasirCard[\s\S]*?grid-row: 3/);
+  assert.match(ppobStyles, /#accountInfoCard[\s\S]*?grid-row: 3/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?workspace-back-button \{ grid-row: 2; \}/);
+});
+
 test("PPOB directory keeps the exact six-card menu markup from the former homepage", () => {
   const cards = ppobPage.match(/<a\b[^>]*class="[^"]*\bmenu-card\b[^"]*"/g) || [];
   assert.equal(cards.length, 6);
@@ -85,7 +101,8 @@ test("PPOB bottom price and social markup match the Swap page exactly", () => {
   assert.match(ppobStyles, /@media \(min-width: 1024px\)[\s\S]*?bottom-social-bar[\s\S]*?flex-direction: row/);
   assert.match(ppobStyles, /bottom-social-bar \.social-row-top,[\s\S]*?display: contents/);
   assert.match(ppobStyles, /bottom-social-bar > \.social-row-bottom > a\.social-pill[\s\S]*?flex-direction: row/);
-  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 5; \}/);
+  assert.match(ppobStyles, /@media \(max-width: 900px\)[\s\S]*?bottom-social-bar \{ grid-row: 6; \}/);
+  assert.match(ppobStyles, /@media \(max-width: 640px\)[\s\S]*?bottom-social-bar \{[\s\S]*?grid-row: 5/);
 
 });
 

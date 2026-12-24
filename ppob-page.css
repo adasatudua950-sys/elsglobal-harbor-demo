@@ -26,14 +26,20 @@
   margin: 0;
 }
 
+.ppob-page-container > .workspace-back-button {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-bottom: 0;
+}
+
 .ppob-page-container #kasirCard {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
 }
 
 .ppob-page-container #accountInfoCard {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
   display: flex !important;
   flex-direction: column;
   align-self: stretch;
@@ -57,7 +63,7 @@
 .ppob-page-container > .mobile-market-price {
   display: grid;
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 4;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 5px 14px;
@@ -78,7 +84,7 @@
 .ppob-page-container > .bottom-social-bar {
   display: flex;
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 5;
   flex-direction: column;
   width: 100%;
   max-width: 100%;
@@ -93,19 +99,23 @@
   }
 
   .ppob-page-container > .topbar,
+  .ppob-page-container > .workspace-back-button,
   .ppob-page-container #kasirCard,
   .ppob-page-container #accountInfoCard,
   .ppob-page-container > .mobile-market-price,
   .ppob-page-container > .bottom-social-bar { grid-column: 1; }
 
-  .ppob-page-container #kasirCard { grid-row: 2; }
-  .ppob-page-container #accountInfoCard { grid-row: 3; }
-  .ppob-page-container > .mobile-market-price { grid-row: 4; }
-  .ppob-page-container > .bottom-social-bar { grid-row: 5; }
+  .ppob-page-container > .workspace-back-button { grid-row: 2; }
+  .ppob-page-container #kasirCard { grid-row: 3; }
+  .ppob-page-container #accountInfoCard { grid-row: 4; }
+  .ppob-page-container > .mobile-market-price { grid-row: 5; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6; }
 }
 
 @media (max-width: 640px) {
-  .ppob-page-container > .mobile-market-price { display: block; }
+  .ppob-page-container #kasirCard { grid-row: 2; }
+  .ppob-page-container #accountInfoCard { grid-row: 3; }
+  .ppob-page-container > .mobile-market-price { display: block; grid-row: 4; }
   .ppob-page-container > .bottom-social-bar {
     display: flex !important;
     grid-column: 1;
@@ -117,7 +127,7 @@
 .ppob-page-container > .bottom-social-bar {
   display: flex !important;
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 5;
 }
 
 
@@ -149,5 +159,5 @@
 
 /* On narrow layouts, keep the social bar after the full-width MEC price card. */
 @media (max-width: 900px) {
-  .ppob-page-container > .bottom-social-bar { grid-row: 5; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6; }
 }
