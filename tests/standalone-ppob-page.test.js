@@ -39,21 +39,21 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
 
 test("PPOB displays the same network parameters and live MEC/USD-IDR rate section as Swap", () => {
   const swapPage = fs.readFileSync("swap.html", "utf8");
-  assert.match(ppobPage, /<div class="grid">[\\s\\S]*?<div class="card" id="accountInfoCard">/);
+  assert.match(ppobPage, /<div class="grid">[\s\S]*?<div class="card" id="accountInfoCard">/);
   for (const id of ["netParamsHeading", "netParamsDesc", "mecDailyIdrValue", "mecDailyDateLabel", "usdIdrOverride", "rateLastSyncText", "mainnetGroupTitle", "mainnetChainId", "mainnetExplorerUrl", "linkMainnetPortal", "linkMainnetBridge", "mainnetCommunityLink", "symbol"]) {
     assert.ok(ppobPage.includes('id="' + id + '"'), "Missing network/rate field: " + id);
     assert.ok(swapPage.includes('id="' + id + '"'), "Swap reference is missing field: " + id);
   }
   assert.match(ppobScript, /BASE_UTC_MIDNIGHT/);
-  assert.match(ppobScript, /FIXED_MEC_BASE_USD = 9\\.98/);
-  assert.match(ppobScript, /FIXED_MEC_DAILY_STEP = 0\\.01/);
+  assert.match(ppobScript, /FIXED_MEC_BASE_USD = 9\.98/);
+  assert.match(ppobScript, /FIXED_MEC_DAILY_STEP = 0\.01/);
   assert.match(ppobScript, /elsglobal_usd_idr_cache_v5/);
   assert.match(ppobScript, /BI_CURRENT/);
   assert.match(ppobScript, /BI_STALE/);
   assert.match(ppobScript, /BI_FALLBACK/);
   assert.match(ppobScript, /applyNetworkParamsLanguage/);
-  assert.match(ppobScript, /loadCachedUsdIdr\\(\\)/);
-  assert.match(ppobScript, /refreshUsdIdrRate\\(\\)/);
+  assert.match(ppobScript, /loadCachedUsdIdr\(\)/);
+  assert.match(ppobScript, /refreshUsdIdrRate\(\)/);
 });
 
 test("PPOB bottom price and social markup match the Swap page exactly", () => {
