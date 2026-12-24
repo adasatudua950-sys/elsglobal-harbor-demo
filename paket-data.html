@@ -5,12 +5,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#070b14">
-  <meta name="elsglobal-build" content="20261225-18440-v2" />
+  <meta name="elsglobal-build" content="20261225-18440-v4" />
     <title>Paket Data Internet All Operator - Bayar MEC</title>
-    <link href="https://fastly.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css?v=20261225-18440-v2" rel="stylesheet"
+    <link href="https://fastly.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css?v=20261225-18440-v4" rel="stylesheet"
         integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css?v=20261225-18440-v2" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css?v=20261225-18440-v2"
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css?v=20261225-18440-v4" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css?v=20261225-18440-v4"
         integrity="sha512-MV7K8+y+gLIBoVD59lQIYicR65iaqukzvf/nwasF0nqhPay5w/9lJmVM2hMDcnK1OnMGCdVK+iQrJ7lzPJQd1w=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,11 +24,11 @@
 
         // Parameter MEC/Kurs/Buffer 8% (selaras dengan E-Wallet, Token PLN & Pulsa)
         const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-        const FALLBACK_USD_IDR = 18292;
+        const FALLBACK_USD_IDR = 18440;
         const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
-        const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+        const USD_IDR_SHARED_API_URL = "./data/usd-idr.json";
 
         const urlKategori = [
             {
@@ -532,10 +532,10 @@
         </div>
     </section>
 
-    <script src="https://fastly.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js?v=20261225-18440-v2"
+    <script src="https://fastly.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js?v=20261225-18440-v4"
         integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
         crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.6.3.min.js?v=20261225-18440-v2"
+    <script src="https://code.jquery.com/jquery-3.6.3.min.js?v=20261225-18440-v4"
         integrity="sha256-pvPw+upLPUjgMXY0G+8O0xUf+/Im1MZjXxxgOcBQBXU=" crossorigin="anonymous"></script>
     <script src="https://fastly.jsdelivr.net/npm/sweetalert2@11"></script>
     <script type="text/javascript">
