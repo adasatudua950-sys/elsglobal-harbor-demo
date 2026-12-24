@@ -107,9 +107,6 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
-      requestedMec: isBuy ? "" : rawMec.toFixed(4),
-      mecFeeAmount: isBuy ? "" : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
-      expectedMecPayment: isBuy ? "" : payAmountText,
       actualSentMec: "",
       actualSentMecStatus: isBuy ? "" : "PENDING_MANUAL_VERIFICATION",
       paymentAddress,
@@ -121,9 +118,6 @@ async function processManualExchangeOrder() {
       payoutMode: payoutMethod === "BINANCE_UID" ? "MANUAL_BINANCE_INTERNAL_TRANSFER" : "ONCHAIN_WALLET",
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%",
-      feeAsset: isBuy ? selectedStablecoinAsset : "MEC",
-      feeAmount: isBuy ? (payAmount * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4) : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
       unit: receiveAsset,
       symbol: receiveAsset,
       tokenAmount: receiveAmountText,
@@ -176,9 +170,6 @@ async function processManualExchangeOrder() {
       payAsset,
       payNetwork: paymentNetwork,
       payAmount: payAmountText,
-      requestedMec: isBuy ? "" : rawMec.toFixed(4),
-      mecFeeAmount: isBuy ? "" : (rawMec * FIXED_STABLECOIN_MARGIN_RATE).toFixed(4),
-      expectedMecPayment: isBuy ? "" : payAmountText,
       actualSentMec: "",
       actualSentMecStatus: isBuy ? "" : "PENDING_MANUAL_VERIFICATION",
       receiveAsset,
@@ -186,7 +177,6 @@ async function processManualExchangeOrder() {
       receiveAmount: receiveAmountText,
       senderAddress,
       senderNetwork,
-      feeRatePercent: "4%"
     };
     saveOrderToHistory(orderRecord);
     currentOrderContext = orderRecord;

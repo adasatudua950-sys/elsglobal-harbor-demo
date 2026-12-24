@@ -18,3 +18,12 @@ test("manual exchange declares the payment hash before deriving sender details",
     "txHash must be initialized before senderAddress reads it"
   );
 });
+
+
+const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+
+test("manual MEC sell receipt does not duplicate the fee breakdown", () => {
+  assert.doesNotMatch(handler, /requestedMec:|mecFeeAmount:|expectedMecPayment:|feeRatePercent:|feeAmount:/);
+  assert.match(appSource, /actualSentMecStatus\s*\|\|\s*""\)\.trim\(\)\.toUpperCase\(\) === "MANUALLY_VERIFIED"/);
+  assert.doesNotMatch(appSource, /row\.mecDikirim, row\.mec_dikirim/);
+});
