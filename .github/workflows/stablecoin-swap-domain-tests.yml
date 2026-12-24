@@ -45,6 +45,7 @@ on:
       - "tests/standalone-ppob-page.test.js"
       - "tests/manual-exchange-order.test.js"
       - "tests/ppob-runtime.test.js"
+      - "tests/mainnet-actual-mec-amount.test.js"
       - ".github/workflows/stablecoin-swap-domain-tests.yml"
 
 jobs:
@@ -68,7 +69,7 @@ jobs:
       - name: Check standalone PPOB page script syntax
         run: node --check ppob-page.js
       - name: Check swap navigation controller syntax
-        run: node --check stablecoin-swap-navigation.js
+        run: node --check navigation.js
       - name: Check swap UI controller syntax
         run: node --check stablecoin-swap-ui.js
       - name: Check swap runtime syntax
