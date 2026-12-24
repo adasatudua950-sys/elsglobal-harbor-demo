@@ -2792,12 +2792,20 @@ function renderOrderHistory() {
   const listEl = document.getElementById("historyList");
   if (!listEl) return;
   const list = getOrderHistoryList();
-  if (!list.length) {
+  const historyCutoff = Date.now() - (90 * 24 * 60 * 60 * 1000);
+  // Only limit the rendered list. Keep the complete stored history for receipts,
+  // duplicate-hash protection, and administrative records.
+  const visibleList = list.filter((item) => {
+    const rawDate = item.timestamp || item.createdAt || item.created_at || item.date || "";
+    const parsedDate = rawDate ? Date.parse(rawDate) : NaN;
+    return !Number.isFinite(parsedDate) || parsedDate >= historyCutoff;
+  });
+  if (!visibleList.length) {
     listEl.innerHTML = `<div id="historyEmptyText" class="note" style="margin-top: 0;">${escapeHtml(t("historyEmpty"))}</div>`;
     return;
   }
 
-  listEl.innerHTML = list.map((item) => {
+  listEl.innerHTML = visibleList.map((item) => {
     const isDone = isCompletedOrderStatus(item.orderStatus, item.voucherToken);
     const badgeText = isDone ? t("statusDone") : translateOrderStatus(item.orderStatus);
     const badgeColor = isDone ? "#6ee7b7" : "#fcd34d";
