@@ -1,0 +1,32 @@
+name: Publish USD-IDR JISDOR
+on:
+  schedule:
+    # 15:25 WIB, after BI's usual 15:15 WIB publication.
+    - cron: "25 8 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-usd-idr-jisdor
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch latest official JISDOR and write static data
+        run: node .github/scripts/update-usd-idr.mjs
+      - name: Commit updated rate when changed
+        run: |
+          if git diff --quiet -- data/usd-idr.json; then
+            echo "JISDOR data is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/usd-idr.json
+          git commit -m "Update official USD-IDR JISDOR rate"
+          git push
