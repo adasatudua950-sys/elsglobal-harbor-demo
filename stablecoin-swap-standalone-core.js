@@ -1825,7 +1825,9 @@ async function verifyTransactionHashUnified(rawHash, isMainnetCtx) {
       ? (currentLang === "en" ? "Tx Hash has not yet been confirmed by the Mainnet data endpoint." : "Tx Hash belum dapat dikonfirmasi oleh endpoint data Mainnet.")
       : `${t("verifyErrNotFound")} (${netScope})`
   };
-}async function seedExistingIncomingHashes() {
+}
+
+async function seedExistingIncomingHashes() {
   if (incomingTxScanInFlight) return false;
   incomingTxScanInFlight = true;
   try {
@@ -2140,7 +2142,9 @@ function handleManualTxHashInput(inputEl) {
     return;
   }
   handleUnifiedTxHashInput(inputEl.value, "manualTxHash");
-}// Clipboard copy helpers
+}
+
+// Clipboard copy helpers
 function fallbackCopyText(text) {
   try {
     const ta = document.createElement("textarea");
@@ -3695,7 +3699,9 @@ function setMobileNavActive(item) {
   document.querySelectorAll(".mobile-nav-item").forEach((link) => {
     link.classList.toggle("is-active", link === item);
   });
-}function syncMobileBottomNavLanguage() {
+}
+
+function syncMobileBottomNavLanguage() {
   document.querySelectorAll(".mobile-nav-item span[data-id][data-en]").forEach((label) => {
     label.textContent = currentLang === "en" ? label.dataset.en : label.dataset.id;
   });
