@@ -56,7 +56,7 @@
       socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
     };
     Object.keys(values).forEach(id => setText(id, values[id]));
-    setText("rateSourceBadge", en ? "USD–IDR: Bank Indonesia Central Rate" : "USD-IDR: Kurs Pusat Bank Indonesia");
+    setText("rateSourceBadge", en ? "USD–IDR Rate" : "Kurs USD–IDR");
     setText("earlyBadgeText", "✦ Built by Early ME Pass & MEC Community");
     const backLabel = document.querySelector("#workspaceBackButton span");
     if (backLabel) backLabel.textContent = en ? "Back to Home" : "Kembali ke Beranda";
@@ -133,14 +133,7 @@
 
   function formatRateSyncStatus() {
     const en = currentLang === "en";
-    const fromBi = usdIdrSource === "BI_CURRENT" || usdIdrSource === "BI_STALE";
-    const status = fromBi
-      ? (en ? "Currently applicable rate" : "Kurs berlaku saat ini")
-      : (en ? "Reference rate" : "Kurs acuan");
-    const source = fromBi
-      ? (en ? "Bank Indonesia central rate" : "Kurs Pusat Bank Indonesia")
-      : "ElsGlobal";
-    return formatIdr(usdIdrRate) + " • " + status + " • " + source;
+    return formatIdr(usdIdrRate) + " • " + (en ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
   }
 
   function updateMecPrice() {
@@ -247,7 +240,7 @@
     const values = {
       netParamsHeading: en ? "Network Parameters & Rates" : "Parameter Jaringan & Kurs",
       mecDailyIdrPrefix: en ? "Today's MEC price" : "Harga MEC hari ini",
-      usdIdrLabel: en ? "USD–IDR Rate (Bank Indonesia Central Rate)" : "Kurs USD–IDR (Kurs Pusat Bank Indonesia)",
+      usdIdrLabel: en ? "USD–IDR Rate" : "Kurs USD–IDR",
       mainnetGroupTitle: "Meta Earth Mainnet",
       mainnetChainIdLabel: en ? "Mainnet Chain ID" : "Chain ID Mainnet",
       mainnetExplorerLabel: en ? "Mainnet Block Explorer" : "Block Explorer Mainnet",
@@ -270,7 +263,7 @@
       merchantAddress: en ? "Merchant Wallet Address" : "Alamat Wallet Merchant",
       mecBaseUsd: en ? "MEC Base Price (USD per MEC)" : "Harga Dasar MEC (USD per 1 MEC)",
       mecDailyStep: en ? "Daily MEC Price Increase (USD per day)" : "Kenaikan Harian MEC (USD / hari)",
-      usdIdrOverride: en ? "USD–IDR Rate (Automatic Multi-API)" : "Kurs USD–IDR (Auto Multi-API)",
+      usdIdrOverride: en ? "USD–IDR Rate" : "Kurs USD–IDR",
       bufferPercent: en ? "Price Buffer (Fixed at 8%)" : "Buffer Pengaman Harga (Tetap 8%)",
       modeSelect: en ? "Execution Mode" : "Mode Eksekusi"
     };
