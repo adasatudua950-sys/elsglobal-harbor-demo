@@ -1,28 +1,79 @@
-/* Keep the PPOB directory cards identical to the former homepage service menu.
-   The shared styles.css owns the original desktop and mobile card dimensions/layout. */
-.ppob-page-container #serviceMenuSection{margin-top:4px}
-.ppob-page-container #serviceMenuSection>label{margin-bottom:10px}
-.ppob-page-container #serviceMenuSection .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;width:100%;min-width:0}
-.ppob-page-container #serviceMenuSection a.menu-card{box-sizing:border-box;min-width:0}
-.ppob-page-container #serviceMenuSection a.menu-card.featured{box-sizing:border-box}
-
-
-/* PPOB footer: show today's MEC reference price and all official social channels. */
-.ppob-page-container .ppob-market-price{display:block!important;margin:18px 0 20px;padding:16px 18px;border:1px solid rgba(90,180,220,.32);border-radius:16px;background:linear-gradient(135deg,rgba(17,45,67,.92),rgba(12,24,42,.96));text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.2)}
-.ppob-page-container .ppob-social-bar{display:flex!important;margin:0 0 18px}
-.ppob-page-container .ppob-social-bar .social-mobile-heading{display:flex;flex-direction:column;gap:3px;padding:0 2px 4px}
-.ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-@media(min-width:641px){
-  .ppob-page-container .ppob-market-price{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center}
-  .ppob-page-container .ppob-market-price-heading,.ppob-page-container .ppob-market-price-note{grid-column:1/-1}
-  .ppob-page-container .ppob-social-bar{flex-direction:row;align-items:center;flex-wrap:wrap}
-  .ppob-page-container .ppob-social-bar .social-mobile-heading{min-width:150px}
-  .ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
-  .ppob-page-container .ppob-social-bar a.social-pill{flex:1 1 110px;min-width:0}
+/* The standalone PPOB directory reuses the homepage's original service-card geometry.
+   Do not redefine desktop card or footer placement here; styles.css remains authoritative. */
+.ppob-page-container #kasirCard {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
 }
-@media(max-width:640px){
-  .ppob-page-container .ppob-social-bar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:14px 12px 12px;margin-top:16px}
-  .ppob-page-container .ppob-social-bar .social-mobile-heading{grid-column:1/-1}
-  .ppob-page-container .ppob-social-bar .social-row-top,.ppob-page-container .ppob-social-bar .social-row-bottom{display:contents}
-  .ppob-page-container .ppob-social-bar a.social-pill{min-width:0;padding:8px 4px;font-size:10px}
+
+.ppob-page-container #serviceMenuSection {
+  margin-top: 0;
+}
+
+.ppob-page-container #serviceMenuSection > label {
+  margin-bottom: 10px;
+}
+
+/* Match the former homepage social panel on phones: heading, then six tiles in 3 columns.
+   Desktop and tablet retain the shared styles.css layout, including its wide-screen row. */
+@media (max-width: 640px) {
+  .ppob-page-container .ppob-social-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    padding: 14px 12px 12px;
+    margin-top: 16px;
+    border: 1px solid rgba(29, 211, 248, 0.28);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(20, 34, 58, 0.98), rgba(9, 16, 30, 0.98));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.035);
+  }
+
+  .ppob-page-container .social-mobile-heading {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 2px 4px;
+    text-align: left;
+  }
+
+  .ppob-page-container .social-mobile-heading strong {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .ppob-page-container .social-mobile-heading span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .ppob-page-container .ppob-social-bar .social-row-top,
+  .ppob-page-container .ppob-social-bar .social-row-bottom {
+    display: contents;
+  }
+
+  .ppob-page-container .ppob-social-bar a.social-pill,
+  .ppob-page-container .ppob-social-bar a.social-pill.social-pill-top-wide {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 68px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 4px;
+    border-radius: 13px;
+    white-space: normal;
+    font-size: 10px;
+  }
+
+  .ppob-page-container .ppob-social-bar a.social-pill i {
+    font-size: 22px;
+  }
 }
