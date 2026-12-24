@@ -61,3 +61,20 @@ test("manual exchange status polling reads from the same dedicated endpoint used
   assert.match(appSource, /async function fetchOrderStatusFromSheets\\(orderId, flowMode = ""\\)[\\s\\S]*?resolvedMode === "manual_exchange"[\\s\\S]*?\\[MEC_SWAP_SHEETS_WEBHOOK_URL\\]/);
   assert.match(appSource, /fetchOrderStatusFromSheets\\(orderId, currentOrderContext\\?\\.orderId === orderId \\? currentOrderContext\\.flowMode : ""\\)/);
 });
+
+test("refresh resolves the existing SELL MEC order hash and never substitutes another transfer", () => {
+  assert.match(appSource, /if \(isManualMecSellOrder && currentOrderContext\.txHash\)[\s\S]*?syncActualSentMecFromInput\(orderHash\)/);
+  assert.match(appSource, /const isNewSwapSell = keepStablecoin[\s\S]*?!currentOrderContext/);
+  assert.match(appSource, /else if \(!keepStablecoin \|\| isNewSwapSell\)[\s\S]*?scanIncomingMecNow\(true\)/);
+  assert.match(appSource, /actualPatch = \{ actualSentMec: actualAmount \}/);
+});
+
+test("incoming MEC for an existing SELL MEC order is posted to that order's endpoint", () => {
+  assert.match(appSource, /isMatchingSwapSellOrder = Boolean\([\s\S]*?currentOrderContext\.flowMode === "manual_exchange"[\s\S]*?canonicalHashForStorage\(currentOrderContext\.txHash\) === normHash/);
+  assert.match(appSource, /isMatchingSwapSellOrder \? MEC_SWAP_SHEETS_WEBHOOK_URL : GOOGLE_SHEETS_WEBHOOK_URL/);
+  assert.match(appSource, /orderId: isMatchingSwapSellOrder \? currentOrderContext\.orderId : ""/);
+});
+
+test("status polling does not erase a locally verified actual MEC amount", () => {
+  assert.match(appSource, /remoteDetails\.actualSentMec = localOrder\?\.actualSentMec[\s\S]*?currentOrderContext\.actualSentMec/);
+});
