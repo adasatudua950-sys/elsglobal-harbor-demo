@@ -2685,7 +2685,7 @@ async function fetchWithTimeout(url, timeoutMs = 4500) {
   }
 }
 
-const USD_IDR_SHARED_API_URL = "https://elsglobal-usd-idr-rate.ekaslhantue.workers.dev/v1/public/usd-idr";
+const USD_IDR_SHARED_API_URL = "./data/usd-idr.json";
 
 async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (isFetchingUsdIdr) return;
