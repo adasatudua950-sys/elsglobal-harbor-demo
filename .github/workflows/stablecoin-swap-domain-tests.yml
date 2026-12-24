@@ -64,6 +64,8 @@ jobs:
         run: node --check stablecoin-swap-orders.js
       - name: Check shared navigation syntax
         run: node --check navigation.js
+      - name: Check standalone PPOB page script syntax
+        run: node --check ppob-page.js
       - name: Check swap navigation controller syntax
         run: node --check stablecoin-swap-navigation.js
       - name: Check swap UI controller syntax
