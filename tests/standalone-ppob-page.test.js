@@ -37,13 +37,12 @@ test("PPOB keeps the former homepage Kasir Digital card hierarchy and responsive
   assert.doesNotMatch(ppobStyles, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
 });
 
-test("PPOB keeps the original mobile social panel and shared desktop social layout", () => {
-  assert.match(ppobPage, /class="bottom-social-bar ppob-social-bar"/);
-  assert.match(ppobStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(ppobStyles, /social-mobile-heading/);
-  assert.doesNotMatch(ppobStyles, /@media\s*\(min-width:\s*641px\)/);
-  assert.match(ppobPage, /class="mobile-market-price ppob-market-price"/);
-  assert.match(ppobPage, /class="ppob-security-note"/);
+test("PPOB bottom price and social markup match the Swap page exactly", () => {
+  const swapPage = fs.readFileSync("swap.html", "utf8");
+  const extract = (source, pattern) => source.match(pattern)?.[0] || "";
+  assert.equal(extract(ppobPage, /<section class="mobile-market-price"[\s\S]*?<\/section>/), extract(swapPage, /<section class="mobile-market-price"[\s\S]*?<\/section>/));
+  assert.equal(extract(ppobPage, /<nav class="bottom-social-bar"[\s\S]*?<\/nav>/), extract(swapPage, /<nav class="bottom-social-bar"[\s\S]*?<\/nav>/));
+  assert.doesNotMatch(ppobStyles, /ppob-social-bar|social-mobile-heading/);
 });
 
 test("PPOB page keeps the shared greeting, brand header, language switch and bottom navigation", () => {
@@ -53,7 +52,11 @@ test("PPOB page keeps the shared greeting, brand header, language switch and bot
   assert.match(ppobPage, /navigation\.js\?v=/);
   assert.match(ppobScript, /function updateTimeGreeting\(\)/);
   assert.match(ppobScript, /elsglobal_ui_lang_v1/);
-  assert.match(ppobScript, /updateMecPrice\(\);[\s\S]*?refreshUsdIdrRate\(\);/);
+  assert.match(ppobScript, /BASE_UTC_MIDNIGHT/);
+  assert.match(ppobScript, /FIXED_MEC_BASE_USD = 9.98/);
+  assert.match(ppobScript, /FIXED_MEC_DAILY_STEP = 0.01/);
+  assert.match(ppobScript, /mobileMecPriceUsd/);
+  assert.match(ppobScript, /refreshUsdIdrRate\(\);/);
 });
 
 test("PPOB menu has its own page script without loading transaction runtime", () => {
