@@ -2591,7 +2591,7 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
   const sourceText = isJisdor
     ? (source === "BI_STALE"
       ? (isEnglish ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
-      : (isEnglish ? "Bank Indonesia Central Rate" : "JISDOR Bank Indonesia"))
+      : (isEnglish ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia"))
     : (isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
   return `${formatIdr(rate)} • ${sourceText}`;
 }
