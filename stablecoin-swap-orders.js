@@ -187,10 +187,15 @@ async function processManualExchangeOrder() {
       verificationStatus: "PENDING_ADMIN_REVIEW",
       isVerifiedOnChain: false,
       voucherToken: "",
-      sentToSheets: sheetResult.sent,
-      syncText: sheetResult.sent
-        ? (currentLang === "en" ? "Order submitted for review" : "Pesanan dikirim untuk pemeriksaan")
-        : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia"),
+      sentToSheets: Boolean(sheetResult.confirmed),
+      sheetDispatchAttempted: Boolean(sheetResult.attempted),
+      syncText: sheetResult.confirmed
+        ? (currentLang === "en" ? "Order saved to Google Sheets" : "Pesanan tersimpan di Google Sheets")
+        : sheetResult.attempted
+          ? (currentLang === "en"
+              ? "Request dispatched; Google Sheets write is not yet confirmed"
+              : "Permintaan dikirim; penulisan Google Sheets belum terkonfirmasi")
+          : (currentLang === "en" ? "Saved locally; Sheets sync unavailable" : "Tersimpan lokal; sinkronisasi Sheets belum tersedia"),
       timeLabel: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }),
       payAsset,
       payNetwork: paymentNetwork,

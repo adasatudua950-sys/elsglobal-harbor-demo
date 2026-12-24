@@ -21,6 +21,7 @@ test("manual exchange declares the payment hash before deriving sender details",
 
 
 const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const orders = readFileSync(new URL("../stablecoin-swap-orders.js", import.meta.url), "utf8");
 
 test("MEC sell resolves actual received amount from the submitted Tx Hash", () => {
   assert.match(handler, /verifyTransactionHashUnified\(txHash, true\)/);
@@ -38,4 +39,15 @@ test("manual MEC sell receipt does not duplicate the fee breakdown", () => {
   assert.match(appSource, /Waiting for automatic Tx Hash verification/);
   assert.doesNotMatch(appSource, /Awaiting manual verification|Menunggu pemeriksaan manual/);
   assert.match(appSource, /Actual MEC received \(on-chain\)/);
+});
+
+test("no-cors Google Sheets dispatch is never reported as a confirmed row write", () => {
+  const start = appSource.indexOf("async function sendOrderToGoogleSheets(payload)");
+  const end = appSource.indexOf("\n}", start);
+  assert.notEqual(start, -1);
+  const sender = appSource.slice(start, end + 2);
+  assert.match(sender, /mode: "no-cors"/);
+  assert.match(sender, /sent: false,[\s\S]*attempted: true,[\s\S]*confirmed: false/);
+  assert.match(orders, /sheetDispatchAttempted: Boolean\(sheetResult\.attempted\)/);
+  assert.match(orders, /penulisan Google Sheets belum terkonfirmasi/);
 });
