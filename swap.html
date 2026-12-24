@@ -609,15 +609,14 @@
 <script src="./navigation.js?v=2"></script>
 <script>
   (() => {
-    const requestedView = new URLSearchParams(window.location.search).get("view");
-    const isStandaloneSwapPage = window.location.pathname.toLowerCase().endsWith("/swap.html");
-    const allowedViews = ["explore", "swap", "services", "history", "account"];
-    if (isStandaloneSwapPage || allowedViews.includes(requestedView)) {
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => selectAppView(isStandaloneSwapPage ? "swap" : requestedView));
-      } else {
-        selectAppView(isStandaloneSwapPage ? "swap" : requestedView);
-      }
+    const startStandaloneSwap = () => {
+      document.body.dataset.appView = "swap";
+      activateStablecoinMode();
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startStandaloneSwap, { once: true });
+    } else {
+      startStandaloneSwap();
     }
   })();
 </script>
