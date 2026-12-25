@@ -229,3 +229,93 @@
   .ppob-airdrop-mobile .ppob-airdrop-footer a { width: 100%; box-sizing: border-box; }
 }
 @media (min-width: 641px) { .ppob-airdrop-mobile { display: none !important; } }
+
+
+/* Mobile airdrop service: vivid scammer-style color accents, double neon frame, and color-coded grid points. */
+@media (max-width: 640px) {
+  .ppob-page-container > .ppob-airdrop-mobile {
+    grid-column: 1;
+    grid-row: 7 !important;
+    position: relative;
+    isolation: isolate;
+    margin: 16px 0 22px;
+    padding: 18px 14px;
+    border: 1px solid transparent;
+    border-radius: 17px;
+    background:
+      linear-gradient(145deg, rgba(9, 20, 39, .98), rgba(17, 25, 52, .98)) padding-box,
+      linear-gradient(115deg, #22d3ee, #a855f7, #f472b6, #facc15, #22c55e, #22d3ee) border-box;
+    box-shadow: 0 0 9px rgba(34, 211, 238, .32), 0 0 24px rgba(168, 85, 247, .2), inset 0 0 18px rgba(34, 211, 238, .07);
+  }
+  .ppob-page-container > .ppob-airdrop-mobile::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid rgba(192, 132, 252, .65);
+    border-radius: 12px;
+    box-shadow: 0 0 8px rgba(192, 132, 252, .24), inset 0 0 10px rgba(34, 211, 238, .06);
+    pointer-events: none;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-heading { align-items: flex-start; gap: 10px; }
+  .ppob-airdrop-mobile .ppob-airdrop-icon {
+    color: #67e8f9;
+    border-color: rgba(34, 211, 238, .7);
+    box-shadow: 0 0 12px rgba(34, 211, 238, .28);
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-eyebrow {
+    background: linear-gradient(90deg, #67e8f9, #c084fc, #f9a8d4);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-heading h3 {
+    background: linear-gradient(90deg, #f0abfc, #67e8f9, #fde68a);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 13px rgba(103, 232, 249, .13);
+  }
+  .ppob-airdrop-mobile > p {
+    color: #d8c9ff;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li {
+    min-width: 0;
+    padding: 9px 10px 9px 29px;
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 10px;
+    background: rgba(30, 41, 59, .58);
+    color: #e2e8f0;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li::before {
+    left: 10px;
+    top: 9px;
+    font-size: 13px;
+    text-shadow: 0 0 8px currentColor;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(1) { border-left: 2px solid #22d3ee; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(1)::before { color: #67e8f9; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(2) { border-left: 2px solid #a78bfa; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(2)::before { color: #c4b5fd; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(3) { border-left: 2px solid #f472b6; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(3)::before { color: #f9a8d4; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(4) { border-left: 2px solid #facc15; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(4)::before { color: #fde047; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer { border-top-color: rgba(192, 132, 252, .35); }
+  .ppob-airdrop-mobile .ppob-airdrop-footer > span { color: #c4b5fd; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer a {
+    border: 1px solid rgba(74, 222, 128, .8);
+    background: linear-gradient(100deg, rgba(22, 163, 74, .22), rgba(34, 211, 238, .13));
+    color: #86efac;
+    box-shadow: 0 0 12px rgba(74, 222, 128, .2);
+  }
+}
