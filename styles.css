@@ -4285,7 +4285,7 @@ body[data-app-view="history"] #orderHistory {
   }
   body[data-app-view="swap"] > .container > .mobile-market-price {
     order: 2;
-    margin: 8px 0 8px !important;
+    margin: 6px 0 8px !important;
   }
   body[data-app-view="swap"] > .container > .grid { order: 3; }
   body[data-app-view="swap"] > .container > .bottom-social-bar { order: 4; }
