@@ -4294,7 +4294,7 @@ body[data-app-view="history"] #orderHistory {
   }
   body[data-app-view="swap"] > .container > .mobile-market-price {
     order: 2;
-    margin: 4px 0 12px !important;
+    margin: 6px 0 12px !important;
   }
   body[data-app-view="swap"] > .container > .workspace-back-button,
   body[data-app-view="swap"] .workspace-back-button {
