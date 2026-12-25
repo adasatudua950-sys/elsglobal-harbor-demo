@@ -479,3 +479,9 @@
   .ppob-page-container #accountInfoCard { grid-row: 5 !important; }
   .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
 }
+
+/* Mobile only: equal spacing above and below the MEC daily price card. */
+@media (max-width: 640px) {
+  .ppob-page-container { row-gap: 12px !important; }
+  .ppob-page-container > .mobile-market-price { margin: 0 !important; }
+}
