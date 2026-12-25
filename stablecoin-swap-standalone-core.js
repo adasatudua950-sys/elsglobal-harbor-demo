@@ -2646,36 +2646,12 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
   isFetchingUsdIdr = true;
   const syncEl = document.getElementById("rateLastSyncText");
   if (syncEl && !liveUsdIdr) syncEl.textContent = t("rateSyncChecking");
-
   try {
-    const response = await fetchWithTimeout(USD_IDR_SHARED_API_URL, 8000);
-    const rate = Number(response?.rate);
-    const updatedAt = Number(response?.updatedAt);
-    if (!response?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
-        !Number.isFinite(updatedAt) || updatedAt <= 0) {
-      throw new Error("shared_usd_idr_rate_invalid");
-    }
-    const source = String(response.source || "").toLowerCase().includes("elsglobal")
-      ? "ELSGLOBAL_REFERENCE"
-      : (response.stale ? "BI_STALE" : "BI_CURRENT");
-    setUsdIdrState(rate, source, updatedAt, true);
-  } catch (error) {
-    // Reuse the last successful shared rate so pages on the same device stay aligned.
-    let cachedRate = null;
-    try {
-      const cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null");
-      const rate = Number(cached?.rate);
-      const updatedAt = Number(cached?.updatedAt);
-      if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000 &&
-          Number.isFinite(updatedAt) && updatedAt > 0) {
-        cachedRate = { rate, source: cached.source || "BI_CACHE", updatedAt };
-      }
-    } catch (_) {}
-    if (cachedRate) {
-      setUsdIdrState(cachedRate.rate, cachedRate.source, cachedRate.updatedAt, false);
-    } else {
-      setUsdIdrState(FALLBACK_USD_IDR, "BI_FALLBACK", Date.now(), false);
-    }
+    const result = await window.ElsUsdIdr.getRate({ force: Boolean(forceRefresh) });
+    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
+  } catch (_) {
+    const result = window.ElsUsdIdr.getCachedRate();
+    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
   } finally {
     isFetchingUsdIdr = false;
   }
