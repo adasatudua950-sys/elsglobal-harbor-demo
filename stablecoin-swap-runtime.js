@@ -247,9 +247,6 @@ function handleStablecoinDestInput() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (destInput) {
     destInput.dataset.autofilled = "0";
-    if (typeof saveStablecoinRecipientAutomatically === "function") {
-      saveStablecoinRecipientAutomatically();
-    }
   }
   updateStablecoinDestHint();
   updateSummary();
@@ -308,7 +305,6 @@ function initializeStablecoinSwapDefaults() {
 
 function finalizeStablecoinSwapInitialization() {
   enforceActiveSwapNetwork();
-  initializeStablecoinBuyerProfile();
   syncSavedMecRecipientAddress();
   syncBuyMecPresetButtons(0.5);
 }
@@ -384,10 +380,6 @@ function updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym }) {
 
 
 function updateStablecoinSwapLanguageUi({ setTxt, setHtml }) {
-  const customerNameInput = document.getElementById("swapCustomerName");
-  if (customerNameInput) {
-    customerNameInput.placeholder = currentLang === "en" ? "Enter your name" : "Masukkan nama Anda";
-  }
   setTxt("swapBoxTitle", t("swapBoxTitle"));
   setTxt("btnCloseSwap", t("btnCloseSwap"));
   setTxt("lblSelectStablecoin", t("lblSelectStablecoin"));
