@@ -4305,6 +4305,6 @@ body[data-app-view="history"] #orderHistory {
   body[data-app-view="swap"] > .container { row-gap: 0 !important; }
   body[data-app-view="swap"] > .container > .topbar { margin-bottom: 0 !important; }
   body[data-app-view="swap"] > .container > .mobile-market-price {
-    margin: -16px 0 0 !important;
+    margin: -24px 0 0 !important;
   }
 }
