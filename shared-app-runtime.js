@@ -2918,7 +2918,7 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
         timeLabel: first(row.timeLabel, row.timestamp, row.createdAt, row.created_at, row.waktu, row.Waktu),
         customerId: first(row.customerId, row.target, row.destination, row.nomorTujuan, row.nomor_tujuan),
         productName: first(row.productName, row.product, row.product_name, row.Produk, row.produk),
-        displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr),
+        displayPriceIdr: first(row.displayPriceIdr, row.priceIdr, row.hargaTagihanIdr, row.harga_tagihan_idr, row.productPriceIdr, row.productPrice, row.hargaProduk, row.harga_produk, row.baseIdr, row.base_idr),
         effectiveTotalIdr: first(row.effectiveTotalIdr, row.totalEfektifIdr, row.total_efektif_idr),
         mecUsdPrice: first(row.mecUsdPrice, row.hargaMecUsd, row.harga_mec_usd),
         usdIdrRate: first(row.usdIdrRate, row.kursUsdIdr, row.kurs_usd_idr),
@@ -2926,7 +2926,7 @@ async function fetchOrderStatusFromSheets(orderId, flowMode = "") {
         actualSentMec: first(row.actualSentMec, row.actual_sent_mec, row.actualMecAmount, row.actual_mec_amount, row.sentMec, row.sent_mec, row.mecDikirimAktualOnchain, row.mec_dikirim_aktual_onchain, row["MEC Dikirim (Aktual On-chain)"], row.mecDikirim, row.mec_dikirim),
         symbol: first(row.symbol, row.tokenSymbol, row.token_symbol, "MEC"),
         methodLabel: first(row.methodLabel, row.paymentMethod, row.method, row.metodePembayaran, row.metode_pembayaran),
-        merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant),
+        merchantAddress: first(row.merchantAddress, row.merchant_address, row.merchant, row.alamatMerchant, row.alamat_merchant, row.merchantWallet, row.merchant_wallet),
         senderAddress: first(row.senderAddress, row.sender_address, row.payerAddress, row.payer_address),
         txHash: first(row.txHash, row.paymentReference, row.tx_hash, row.txRef, row.reference, row.refTx),
         payerName: first(row.payerName, row.payer_name, row.namaPengirim),
@@ -2965,6 +2965,16 @@ function startOrderStatusPolling(orderId) {
       const cleanToken = result.token || (isDone ? t("receiptTokenFallback") : "");
       const localOrder = getOrderHistoryList().find(item => item.orderId === orderId);
       const remoteDetails = { ...(result.details || {}) };
+      // Preserve order details when the status endpoint returns only status/token.
+      const keepOriginal = (key) => {
+        if (String(remoteDetails[key] ?? "").trim()) return;
+        const original = localOrder?.[key] ??
+          (currentOrderContext?.orderId === orderId ? currentOrderContext[key] : "");
+        if (String(original ?? "").trim()) remoteDetails[key] = original;
+      };
+      ["productId", "productName", "customerId", "displayPriceIdr", "productPriceIdr",
+       "baseIdr", "merchantAddress", "merchantName", "methodLabel", "txHash", "tokenAmount", "symbol"]
+        .forEach(keepOriginal);
       if (!String(remoteDetails.actualSentMec || "").trim()) {
         remoteDetails.actualSentMec = localOrder?.actualSentMec ||
           (currentOrderContext?.orderId === orderId ? currentOrderContext.actualSentMec : "") || "";
@@ -3037,7 +3047,9 @@ async function lookupOrderById() {
       orderId,
       customerId: keepValue(details.customerId, localMatch?.customerId, "-"),
       productName: keepValue(details.productName, localMatch?.productName, t("defaultProductCategory")),
-      displayPriceIdr: keepValue(details.displayPriceIdr, localMatch?.displayPriceIdr, "-"),
+      displayPriceIdr: keepValue(details.displayPriceIdr, localMatch?.displayPriceIdr, localMatch?.productPriceIdr ? formatIdr(localMatch.productPriceIdr) : "-"),
+      productPriceIdr: keepValue(details.productPriceIdr, localMatch?.productPriceIdr, localMatch?.baseIdr || ""),
+      baseIdr: keepValue(details.baseIdr, localMatch?.baseIdr, ""),
       effectiveTotalIdr: keepValue(details.effectiveTotalIdr, localMatch?.effectiveTotalIdr, ""),
       mecUsdPrice: keepValue(details.mecUsdPrice, localMatch?.mecUsdPrice, ""),
       usdIdrRate: keepValue(details.usdIdrRate, localMatch?.usdIdrRate, ""),
@@ -3045,6 +3057,7 @@ async function lookupOrderById() {
       actualSentMec: keepValue(details.actualSentMec, localMatch?.actualSentMec, ""),
       symbol: keepValue(details.symbol, localMatch?.symbol, getTokenSymbol()),
       merchantAddress: keepValue(details.merchantAddress, localMatch?.merchantAddress, getMerchantAddress()),
+      merchantName: keepValue(details.merchantName, localMatch?.merchantName, "ElsGlobal"),
       methodLabel: keepValue(details.methodLabel, localMatch?.methodLabel, "ME Pass / Web3"),
       senderAddress: keepValue(details.senderAddress, localMatch?.senderAddress, ""),
       txHash: keepValue(details.txHash, localMatch?.txHash, "-"),
@@ -3094,7 +3107,9 @@ async function copyReceiptSummary(orderId) {
     `${t("receiptOrderId")} ${item.orderId}`,
     `${t("receiptTarget")} ${item.customerId}`,
     `${t("receiptProduct")} ${translateHistoryProductName(item.productName)}`,
+    `${t("receiptProductLabel")} ${item.displayPriceIdr || (item.productPriceIdr ? formatIdr(item.productPriceIdr) : "-")}`,
     `${t("receiptAmount")} ${item.tokenAmount} ${item.symbol}`,
+    `${t("receiptMerchant")} ${item.merchantAddress || "-"}`,
     `${t("receiptRefTx")} ${item.txHash || "-"}`,
     `${t("historyStatusLabel")} ${isCompletedOrderStatus(item.orderStatus, item.voucherToken) ? t("statusDone") : translateOrderStatus(item.orderStatus)}`
   ];
@@ -3532,8 +3547,11 @@ async function processPayment() {
   const orderRecord = {
     orderId,
     customerId,
+    productId: productIdForOrder,
     productName: productNameForOrder,
-    displayPriceIdr: displayPriceIdrText,
+    baseIdr: Number(selectedProduct.baseIdr || 0),
+    productPriceIdr: Number(selectedProduct.baseIdr || 0),
+    displayPriceIdr: displayPriceIdrText || formatIdr(selectedProduct.baseIdr),
     tokenAmount: tokenAmountStr,
     actualSentMec: cleanActualSentMec,
     symbol: sym,
