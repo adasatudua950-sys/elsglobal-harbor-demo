@@ -4,7 +4,6 @@ async function processManualExchangeOrder() {
   const rawMec = Number(document.getElementById("swapMecAmountInput")?.value || 0);
   const rawBuyMec = Number(document.getElementById("buyUsdtAmountInput")?.value || 0);
   const destAddress = String(document.getElementById("stablecoinDestAddress")?.value || "").trim();
-  const payerName = String(document.getElementById("swapCustomerName")?.value || "").trim();
   const payoutMethod = !isBuy ? getSellPayoutMethod() : "ONCHAIN";
   const destNetwork = isBuy ? "ME Network (MEC)" : (payoutMethod === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : enforceActiveSwapNetwork());
   const paymentNetwork = isBuy
@@ -135,7 +134,6 @@ async function processManualExchangeOrder() {
       orderId,
       timestamp: new Date().toISOString(),
       customerId: destAddress,
-      payerName,
       productId: `manual-exchange-${directionLabel.toLowerCase()}`,
       productName,
       displayPriceIdr: `${receiveAmountText} ${receiveAsset}`,
@@ -200,7 +198,6 @@ async function processManualExchangeOrder() {
     const orderRecord = {
       orderId,
       customerId: destAddress,
-      payerName,
       productName,
       displayPriceIdr: payload.displayPriceIdr,
       tokenAmount: receiveAmountText,
