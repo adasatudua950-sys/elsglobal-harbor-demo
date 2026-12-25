@@ -6,8 +6,8 @@
   if (window.ElsUsdIdr && typeof window.ElsUsdIdr.getRate === "function") return;
 
   const API_URL = "/data/usd-idr.json";
-  const CACHE_KEY = "elsglobal_usd_idr_cache_v5";
-  const FALLBACK_RATE = 18440;
+  const CACHE_KEY = "elsglobal_usd_idr_cache_v6";
+  const FALLBACK_RATE = 18442;
   const MIN_RATE = 10000;
   const MAX_RATE = 25000;
   const REQUEST_TIMEOUT_MS = 8000;
