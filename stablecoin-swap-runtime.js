@@ -247,6 +247,11 @@ function handleStablecoinDestInput() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (destInput) {
     destInput.dataset.autofilled = "0";
+    const value = destInput.value.trim();
+    const network = getMecRecipientNetwork();
+    if (value && isValidSwapDestinationAddress(value, network)) {
+      safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
+    }
   }
   updateStablecoinDestHint();
   updateSummary();
