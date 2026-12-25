@@ -37,7 +37,7 @@
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
       serviceMenuLabel: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
       badgeEwallet: en ? "Sell MEC" : "Jual MEC",
-      titleEwallet: en ? "Sell MEC for IDR" : "Jual MEC (Rupiah)",
+      titleEwallet: en ? "SELL MEC (IDR)" : "Jual MEC (Rupiah)",
       subEwallet: en ? "Sell MEC and receive Indonesian Rupiah via e-wallet" : "Jual MEC dan terima Rupiah melalui e-wallet",
       badgePulsa: en ? "Mobile Credit" : "Pulsa",
       titlePulsa: en ? "Mobile Credit" : "Pulsa Reguler",
