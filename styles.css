@@ -4296,7 +4296,8 @@ body[data-app-view="history"] #orderHistory {
     order: 2;
     margin: 4px 0 12px !important;
   }
-  body[data-app-view="swap"] > .container > .workspace-back-button {
+  body[data-app-view="swap"] > .container > .workspace-back-button,
+  body[data-app-view="swap"] .workspace-back-button {
     display: none !important;
   }
   body[data-app-view="swap"] > .container > .grid { order: 3; }
