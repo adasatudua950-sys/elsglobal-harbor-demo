@@ -479,3 +479,11 @@
   .ppob-page-container #accountInfoCard { grid-row: 5 !important; }
   .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
 }
+
+
+/* Mobile spacing refinement: bring the MEC price panel closer to the ElsGlobal header. */
+@media (max-width: 640px) {
+  .ppob-page-container { row-gap: 6px !important; }
+  .ppob-page-container > .topbar { margin-bottom: 0 !important; }
+  .ppob-page-container > .mobile-market-price { margin: 0 !important; }
+}
