@@ -503,3 +503,18 @@
   .ppob-page-container #accountInfoCard { grid-row: 4 !important; }
   .ppob-page-container > .bottom-social-bar { grid-row: 5 !important; }
 }
+
+
+/* Clearly distinguish airdrop handling from MEC on-chain service. */
+.ppob-airdrop-route-note {
+  margin: 0 0 12px !important;
+  padding: 10px 12px;
+  border: 1px solid rgba(34, 211, 238, .32);
+  border-left: 3px solid #67e8f9;
+  border-radius: 10px;
+  background: rgba(8, 47, 73, .42);
+  color: #ecfeff !important;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.65;
+}
