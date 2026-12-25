@@ -4281,20 +4281,16 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Mobile only: place the MEC daily price above the MEC-USDT Swap workspace. */
+/* Mobile only: keep the Swap logo and daily price cards close without affecting desktop. */
 @media (max-width: 640px) {
   body[data-app-view="swap"] > .container {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    row-gap: 12px;
+    row-gap: 4px;
   }
-  body[data-app-view="swap"] > .container > .topbar { grid-row: 1; }
-  body[data-app-view="swap"] > .container > .workspace-back-button { grid-row: 2; }
+  body[data-app-view="swap"] > .container > .topbar {
+    margin-bottom: 0 !important;
+  }
   body[data-app-view="swap"] > .container > .mobile-market-price {
-    grid-row: 3;
-    margin-block: 12px !important;
+    grid-row: 2;
+    margin-block: 0 !important;
   }
-  body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
-  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
 }
