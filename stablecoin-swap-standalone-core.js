@@ -3818,7 +3818,11 @@ if (!hasStablecoinSwapPage) initializePPOBPage();
 updateSummary();
 renderOrderHistory();
 fetchLiveUsdToIdr(true);
-if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
+if (hasStablecoinSwapPage) {
+  enforceActiveSwapNetwork();
+  // Restore the selected route's saved recipient after all startup UI updates.
+  syncSavedMecRecipientAddress();
+}
 hideElsSplashScreen();
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
