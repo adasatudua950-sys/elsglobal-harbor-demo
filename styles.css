@@ -4303,3 +4303,17 @@ body[data-app-view="history"] #orderHistory {
   body[data-app-view="swap"] > .container > .grid { order: 3; }
   body[data-app-view="swap"] > .container > .bottom-social-bar { order: 4; }
 }
+
+
+/* Desktop PPOB: make the cashier and network/rate cards share the same grid-row height, matching Swap. */
+@media (min-width: 721px) {
+  body[data-app-view="services"] .grid {
+    align-items: stretch !important;
+  }
+  body[data-app-view="services"] .grid > #kasirCard,
+  body[data-app-view="services"] .grid > #accountInfoCard {
+    align-self: stretch !important;
+    height: 100% !important;
+    min-height: 100%;
+  }
+}
