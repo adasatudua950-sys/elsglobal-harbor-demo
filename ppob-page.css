@@ -480,6 +480,13 @@
   .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
 }
 
+/* Force equal visible spacing on both sides of the mobile MEC price card. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] .ppob-page-container > .mobile-market-price {
+    margin-block: 12px !important;
+  }
+}
+
 /* Mobile only: equal spacing above and below the MEC daily price card. */
 @media (max-width: 640px) {
   .ppob-page-container { row-gap: 12px !important; }
