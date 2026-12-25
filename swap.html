@@ -606,6 +606,37 @@
   <div id="sharedNavigationMount"></div>
 
 <script src="./usd-idr-service.js?v=20261225-central-v3"></script>
+<script>
+  // Independent USD-IDR bootstrap: do not wait for the main swap application.
+  (() => {
+    const service = window.ElsUsdIdr;
+    const rateInput = document.getElementById("usdIdrOverride");
+    const status = document.getElementById("rateLastSyncText");
+    if (!service || typeof service.getRate !== "function") {
+      if (status) status.textContent = "Kurs belum dapat dimuat. Silakan muat ulang halaman.";
+      return;
+    }
+    const renderRate = (result) => {
+      if (!result || !Number.isFinite(Number(result.rate))) return;
+      const rate = Math.round(Number(result.rate));
+      if (rateInput) rateInput.value = "Rp" + new Intl.NumberFormat("id-ID").format(rate);
+      if (status) {
+        const source = result.source === "BI_CURRENT" || result.source === "BI_STALE"
+          ? "Kurs pusat Bank Indonesia"
+          : "Kurs Pusat";
+        status.textContent = "Rp" + new Intl.NumberFormat("id-ID").format(rate) + " • " + source;
+      }
+    };
+    try {
+      renderRate(service.getCachedRate());
+      service.getRate({ force: true }).then(renderRate).catch(() => {
+        renderRate(service.getCachedRate());
+      });
+    } catch (_) {
+      renderRate(service.getCachedRate());
+    }
+  })();
+</script>
 <script src="./stablecoin-swap-domain.js?v=20261225-me-placeholder-v2"></script>
   <script src="./stablecoin-swap-navigation.js?v=20261225-recipient-init-v3"></script>
 <script src="./stablecoin-swap-ui.js?v=20261225-me-placeholder-v2"></script>
