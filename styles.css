@@ -4298,14 +4298,3 @@ body[data-app-view="history"] #orderHistory {
   body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
   body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
 }
-
-
-/* Mobile only: keep a consistent 8px gap between stacked Swap cards. */
-@media (max-width: 640px) {
-  body[data-app-view="swap"] > .container { row-gap: 8px !important; }
-  body[data-app-view="swap"] > .container > .topbar,
-  body[data-app-view="swap"] > .container > .mobile-market-price {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-}
