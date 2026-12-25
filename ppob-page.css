@@ -479,14 +479,3 @@
   .ppob-page-container #accountInfoCard { grid-row: 5 !important; }
   .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
 }
-
-
-/* Mobile only: keep a consistent 8px gap between stacked PPOB cards. */
-@media (max-width: 640px) {
-  .ppob-page-container { row-gap: 8px !important; }
-  .ppob-page-container > .topbar,
-  .ppob-page-container > .mobile-market-price {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-}
