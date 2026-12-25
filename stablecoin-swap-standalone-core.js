@@ -42,12 +42,12 @@ const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-const FALLBACK_USD_IDR = 18442;
+const FALLBACK_USD_IDR = window.ElsUsdIdr.fallbackRate;
 const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
 const FIXED_MEC_DAILY_STEP = 0.01;
-const CACHE_KEY = "elsglobal_usd_idr_cache_v5";
+const CACHE_KEY = "elsglobal_usd_idr_cache_v6";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
 const HISTORY_KEY = "elsglobal_checkout_history_v1";
 const ACTIVE_SELECTION_KEY = "elsglobal_active_selection_v1";
@@ -2651,16 +2651,10 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (syncEl && !liveUsdIdr) syncEl.textContent = t("rateSyncChecking");
   try {
     const result = await window.ElsUsdIdr.getRate({ force: Boolean(forceRefresh) });
-    const rate = document.getElementById("stablecoinSwapBox") && result.fallback
-      ? FALLBACK_USD_IDR
-      : result.rate;
-    setUsdIdrState(rate, result.source, result.updatedAt, false);
+    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
   } catch (_) {
     const result = window.ElsUsdIdr.getCachedRate();
-    const rate = document.getElementById("stablecoinSwapBox") && result.fallback
-      ? FALLBACK_USD_IDR
-      : result.rate;
-    setUsdIdrState(rate, result.source, result.updatedAt, false);
+    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
   } finally {
     isFetchingUsdIdr = false;
   }
@@ -3817,10 +3811,7 @@ renderOrderHistory();
 // Match PPOB startup: render the shared cached JISDOR rate immediately,
 // then refresh it from the same central endpoint in the background.
 const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
-const initialUsdIdrRate = hasStablecoinSwapPage && initialUsdIdr.fallback
-  ? FALLBACK_USD_IDR
-  : initialUsdIdr.rate;
-setUsdIdrState(initialUsdIdrRate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
+setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) {
   enforceActiveSwapNetwork();
