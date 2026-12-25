@@ -4279,3 +4279,22 @@ body[data-app-view="history"] #orderHistory {
     display: none !important;
   }
 }
+
+
+/* Mobile only: place the MEC daily price above the MEC-USDT Swap workspace. */
+@media (max-width: 640px) {
+  body[data-app-view="swap"] > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 12px;
+  }
+  body[data-app-view="swap"] > .container > .topbar { grid-row: 1; }
+  body[data-app-view="swap"] > .container > .workspace-back-button { grid-row: 2; }
+  body[data-app-view="swap"] > .container > .mobile-market-price {
+    grid-row: 3;
+    margin: 0 0 2px;
+  }
+  body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
+  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
+}
