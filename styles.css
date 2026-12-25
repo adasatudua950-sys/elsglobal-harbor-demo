@@ -4291,13 +4291,13 @@ body[data-app-view="history"] #orderHistory {
     margin-bottom: 0 !important;
   }
   body[data-app-view="swap"] > .container > .workspace-back-button {
-    grid-row: 2;
+    display: none !important;
   }
   body[data-app-view="swap"] > .container > .mobile-market-price {
-    grid-row: 3;
+    grid-row: 2;
     margin-top: 4px !important;
     margin-bottom: 12px !important;
   }
-  body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
-  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
+  body[data-app-view="swap"] > .container > .grid { grid-row: 3; }
+  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 4; }
 }
