@@ -498,3 +498,15 @@
     margin-top: 8px !important;
   }
 }
+
+
+/* Desktop PPOB: place MEC daily price above both service cards. */
+@media (min-width: 901px) {
+  .ppob-page-container > .mobile-market-price {
+    grid-row: 3 !important;
+  }
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard {
+    grid-row: 4 !important;
+  }
+}
