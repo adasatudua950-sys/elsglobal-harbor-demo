@@ -3391,7 +3391,9 @@ async function processPayment() {
   }
 
   const hashCheckResult = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
-  if (hashCheckResult !== false) {
+  const duplicateCheckPending = hashCheckResult === null;
+  const allowPendingPpobMainnet = isPpobOrder && isMainnetTx && isValidRealBlockchainTxHash(txHash);
+  if (hashCheckResult === true || (duplicateCheckPending && !allowPendingPpobMainnet)) {
     showElsAlert(
       hashCheckResult === true
         ? (currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai")
@@ -3419,7 +3421,7 @@ async function processPayment() {
   // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
   // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
   let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
-  let pendingMainnetVerification = false;
+  let pendingMainnetVerification = duplicateCheckPending;
   const verifyReason = String((verifyRes && verifyRes.reason) || "");
   if (
     isPpobOrder &&
@@ -3511,6 +3513,7 @@ async function processPayment() {
     chainId: LOCKED_MAINNET_CHAIN_ID,
     isSimulated: isSimulatedTx,
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
+    duplicateCheckStatus: duplicateCheckPending ? "PENDING_ADMIN_REVIEW" : "CHECKED",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     txHash: normalizedTxHash,
     explorerUrl: explorerTxUrl,
@@ -3545,6 +3548,7 @@ async function processPayment() {
     explorerUrl: explorerTxUrl,
     orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI",
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
+    duplicateCheckStatus: duplicateCheckPending ? "PENDING_ADMIN_REVIEW" : "CHECKED",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
     voucherToken: "",
     sentToSheets: sheetResult.sent,
