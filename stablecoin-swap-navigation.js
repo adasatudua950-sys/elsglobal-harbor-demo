@@ -10,6 +10,9 @@ function activateStablecoinMode(e) {
   updateManualExchangeUi();
   updateSummary();
   syncConnectedBep20AddressToDestInput();
+  // The first summary pass can finalize the automatic payout route.
+  // Restore the saved recipient only after that route is settled.
+  syncSavedMecRecipientAddress();
   if (swapBox) {
     swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
