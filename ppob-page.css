@@ -486,6 +486,6 @@
   .ppob-page-container { row-gap: 0 !important; }
   .ppob-page-container > .topbar { margin-bottom: 0 !important; }
   .ppob-page-container > .mobile-market-price {
-    margin: -16px 0 0 !important;
+    margin: -8px 0 0 !important;
   }
 }
