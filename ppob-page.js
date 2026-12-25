@@ -215,26 +215,11 @@
       syncText.textContent = currentLang === "en" ? "Automatic rate sync: checking..." : "Sinkronisasi kurs otomatis: memeriksa...";
     }
     try {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 8000);
-      let data;
-      try {
-        const response = await fetch(USD_IDR_API, { signal: controller.signal, cache: "no-store" });
-        if (!response.ok) throw new Error("usd_idr_http_" + response.status);
-        data = await response.json();
-      } finally {
-        window.clearTimeout(timeout);
-      }
-      const rate = Number(data && data.rate);
-      const updatedAt = Number(data && data.updatedAt);
-      if (!data || !data.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
-          !Number.isFinite(updatedAt) || updatedAt <= 0) {
-        throw new Error("shared_usd_idr_rate_invalid");
-      }
-      const source = String(data.source || "").toLowerCase().includes("elsglobal") ? "ELSGLOBAL_REFERENCE" : (data.stale ? "BI_STALE" : "BI_CURRENT");
-      setUsdIdrState(rate, source, updatedAt, true);
-    } catch (error) {
-      setUsdIdrState(FALLBACK_USD_IDR, "BI_FALLBACK", Date.now(), false);
+      const result = await window.ElsUsdIdr.getRate({ force: true });
+      setUsdIdrState(result.rate, result.source, result.updatedAt, false);
+    } catch (_) {
+      const result = window.ElsUsdIdr.getCachedRate();
+      setUsdIdrState(result.rate, result.source, result.updatedAt, false);
     } finally {
       isFetchingUsdIdr = false;
     }
@@ -335,7 +320,8 @@
   if (mainnetChainId) mainnetChainId.value = "me-chain";
   if (symbol) symbol.value = "MEC";
   if (bufferPercent) bufferPercent.value = "8%";
-  loadCachedUsdIdr();
+  const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
+  setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
   updateMecPrice();
   refreshUsdIdrRate();
   window.setInterval(updateTimeGreeting, 60000);
