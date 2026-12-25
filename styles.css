@@ -4281,16 +4281,23 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Mobile only: keep the Swap logo and daily price cards close without affecting desktop. */
+/* Mobile only: preserve the Swap card order and reduce only the logo-to-price gap. */
 @media (max-width: 640px) {
   body[data-app-view="swap"] > .container {
     row-gap: 4px;
   }
   body[data-app-view="swap"] > .container > .topbar {
+    grid-row: 1;
     margin-bottom: 0 !important;
   }
-  body[data-app-view="swap"] > .container > .mobile-market-price {
+  body[data-app-view="swap"] > .container > .workspace-back-button {
     grid-row: 2;
-    margin-block: 0 !important;
   }
+  body[data-app-view="swap"] > .container > .mobile-market-price {
+    grid-row: 3;
+    margin-top: 4px !important;
+    margin-bottom: 12px !important;
+  }
+  body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
+  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
 }
