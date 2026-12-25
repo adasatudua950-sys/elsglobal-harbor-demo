@@ -42,7 +42,7 @@ const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-const FALLBACK_USD_IDR = window.ElsUsdIdr.fallbackRate;
+const FALLBACK_USD_IDR = 18442;
 const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
@@ -784,7 +784,10 @@ function getActiveUsdIdr() {
   if (typeof liveUsdIdr === "number" && liveUsdIdr > 0) {
     return { rate: liveUsdIdr, source: usdIdrSourceLabel };
   }
-  return { rate: FALLBACK_USD_IDR, source: t("sourceFallbackShort") };
+  return {
+    rate: document.getElementById("stablecoinSwapBox") ? FALLBACK_USD_IDR : window.ElsUsdIdr.fallbackRate,
+    source: t("sourceFallbackShort")
+  };
 }
 
 function getOrderHistoryList() {
@@ -2648,10 +2651,16 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
   if (syncEl && !liveUsdIdr) syncEl.textContent = t("rateSyncChecking");
   try {
     const result = await window.ElsUsdIdr.getRate({ force: Boolean(forceRefresh) });
-    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
+    const rate = document.getElementById("stablecoinSwapBox") && result.fallback
+      ? FALLBACK_USD_IDR
+      : result.rate;
+    setUsdIdrState(rate, result.source, result.updatedAt, false);
   } catch (_) {
     const result = window.ElsUsdIdr.getCachedRate();
-    setUsdIdrState(result.rate, result.source, result.updatedAt, false);
+    const rate = document.getElementById("stablecoinSwapBox") && result.fallback
+      ? FALLBACK_USD_IDR
+      : result.rate;
+    setUsdIdrState(rate, result.source, result.updatedAt, false);
   } finally {
     isFetchingUsdIdr = false;
   }
@@ -3808,7 +3817,10 @@ renderOrderHistory();
 // Match PPOB startup: render the shared cached JISDOR rate immediately,
 // then refresh it from the same central endpoint in the background.
 const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
-setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
+const initialUsdIdrRate = hasStablecoinSwapPage && initialUsdIdr.fallback
+  ? FALLBACK_USD_IDR
+  : initialUsdIdr.rate;
+setUsdIdrState(initialUsdIdrRate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) {
   enforceActiveSwapNetwork();
