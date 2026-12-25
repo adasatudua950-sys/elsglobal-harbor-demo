@@ -293,7 +293,7 @@
       <button type="button" id="elsValidationConfirm" onclick="closeElsValidationPopup()">Mengerti</button>
     </section>
   </div>
-  <script src="./usd-idr-service.js?v=20261225-central-v1"></script>
+  <script src="./usd-idr-service.js?v=20261225-central-v2"></script>
   <script>
 
     const BUY_MEC_LANG_KEY="elsglobal_ui_lang_v1";
@@ -430,7 +430,7 @@
     const BUY_MEC_BUFFER_RATE = 0.08;
     const FALLBACK_USD_IDR = window.ElsUsdIdr.fallbackRate;
     const USD_IDR_CACHE_KEY = "elsglobal_usd_idr_cache_v5";
-    let usdIdrRate = null;
+    let usdIdrRate = window.ElsUsdIdr.getCachedRate().rate;
     let rateIsLive = false;
 
     function getMecUsdPrice() {
@@ -454,9 +454,9 @@
       document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
       document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
     }
-    async function loadUsdIdr() {
+    async function loadUsdIdr(forceRefresh = true) {
       try {
-        const result = await window.ElsUsdIdr.getRate();
+        const result = await window.ElsUsdIdr.getRate({ force: Boolean(forceRefresh) });
         usdIdrRate = result.rate;
         rateIsLive = !result.stale && !result.fallback;
       } catch (_) {
@@ -780,10 +780,15 @@ function renderBuyMecHistory() {
     applyBuyMecLanguage();
     // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
-    loadUsdIdr().catch(() => {
+    loadUsdIdr(true).catch(() => {
       usdIdrRate = FALLBACK_USD_IDR;
       rateIsLive = false;
       renderQuote();
+    });
+    window.setInterval(() => loadUsdIdr(true), 5 * 60 * 1000);
+    window.addEventListener("online", () => loadUsdIdr(true));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadUsdIdr(true);
     });
   </script>
   <script src="./navigation.js?v=20261225-central-v1" defer></script>
