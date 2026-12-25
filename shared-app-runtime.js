@@ -3546,7 +3546,7 @@ async function processPayment() {
     isSimulated: isSimulatedTx,
     txHash: sheetsPayload.txHash,
     explorerUrl: explorerTxUrl,
-    orderStatus: pendingMainnetVerification ? "MENUNGGU_VERIFIKASI_ADMIN" : "MENUNGGU_VERIFIKASI",
+    orderStatus: "MENUNGGU_VERIFIKASI",
     verificationStatus: pendingMainnetVerification ? "PENDING_ADMIN_REVIEW" : "VERIFIED_ON_CHAIN",
     duplicateCheckStatus: duplicateCheckPending ? "PENDING_ADMIN_REVIEW" : "CHECKED",
     isVerifiedOnChain: !pendingMainnetVerification && !isSimulatedTx,
