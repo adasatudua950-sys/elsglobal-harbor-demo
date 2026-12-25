@@ -37,57 +37,62 @@ function getMecRecipientStorageKey() {
     : MEC_RECIPIENT_STORAGE_KEYS.sell;
 }
 
+function refreshMecRecipientSaveButtonLabel() {
+  const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
+  if (!input || !button) return;
+  const saved = Boolean(input.readOnly);
+  const isUid = getMecRecipientNetwork() === "Binance UID (Internal Transfer)";
+  button.textContent = saved
+    ? (isUid
+        ? (currentLang === "en" ? "Change saved UID" : "Ubah UID tersimpan")
+        : (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan"))
+    : (isUid
+        ? (currentLang === "en" ? "Save Binance UID" : "Simpan UID Binance")
+        : (currentLang === "en" ? "Save this address" : "Simpan alamat ini"));
+  button.setAttribute("aria-pressed", saved ? "true" : "false");
+}
+
 function syncSavedMecRecipientAddress() {
   const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input) return;
   const saved = safeStorageGet(window.localStorage, getMecRecipientStorageKey()) || "";
   const network = getMecRecipientNetwork();
   const validSaved = saved && isValidSwapDestinationAddress(saved, network);
   input.value = validSaved ? saved : "";
-  input.readOnly = false;
+  input.readOnly = Boolean(validSaved);
   input.dataset.autofilled = validSaved ? "1" : "0";
+  refreshMecRecipientSaveButtonLabel();
   updateStablecoinDestHint();
 }
 
-const STABLECOIN_BUYER_PROFILE_KEY = "elsglobal_stablecoin_buyer_profile_v1";
-
-function initializeStablecoinBuyerProfile() {
-  const nameInput = document.getElementById("swapCustomerName");
-  if (!nameInput) return;
-  try {
-    const saved = JSON.parse(safeStorageGet(window.localStorage, STABLECOIN_BUYER_PROFILE_KEY) || "{}");
-    nameInput.value = typeof saved.name === "string" ? saved.name : "";
-  } catch (e) {
-    nameInput.value = "";
-  }
-  if (nameInput.dataset.autosaveBound !== "1") {
-    const saveName = () => {
-      safeStorageSet(window.localStorage, STABLECOIN_BUYER_PROFILE_KEY, JSON.stringify({
-        name: nameInput.value.trim()
-      }));
-    };
-    nameInput.addEventListener("input", saveName);
-    nameInput.addEventListener("change", saveName);
-    nameInput.dataset.autosaveBound = "1";
-  }
-}
-
-function saveStablecoinRecipientAutomatically() {
+function toggleSaveMecRecipientAddress() {
   const input = document.getElementById("stablecoinDestAddress");
+  const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input) return;
-  const value = input.value.trim();
-  const network = getMecRecipientNetwork();
-  if (!value) {
-    safeStorageRemove(window.localStorage, getMecRecipientStorageKey());
+  if (input.readOnly) {
+    input.readOnly = false;
     input.dataset.autofilled = "0";
+    refreshMecRecipientSaveButtonLabel();
+    input.focus();
     return;
   }
-  if (isValidSwapDestinationAddress(value, network)) {
-    safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
-    input.dataset.autofilled = "1";
-  } else {
-    input.dataset.autofilled = "0";
+  const value = input.value.trim();
+  const network = getMecRecipientNetwork();
+  if (!isValidSwapDestinationAddress(value, network)) {
+    showElsAlert(
+      currentLang === "en" ? "Invalid recipient address" : "Alamat penerima tidak valid",
+      currentLang === "en" ? "Please enter a valid address for the selected network before saving." : "Masukkan alamat yang valid sesuai jaringan yang dipilih sebelum menyimpannya.",
+      { type: "warning", okLabel: t("modalOkLabel") }
+    );
+    return;
   }
+  safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
+  input.readOnly = true;
+  input.dataset.autofilled = "1";
+  refreshMecRecipientSaveButtonLabel();
+  updateStablecoinDestHint();
 }
 
 function setExchangeDirection(direction) {
