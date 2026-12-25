@@ -3805,6 +3805,10 @@ setPaymentMethod("mepass");
 if (!hasStablecoinSwapPage) initializePPOBPage();
 updateSummary();
 renderOrderHistory();
+// Match PPOB startup: render the shared cached JISDOR rate immediately,
+// then refresh it from the same central endpoint in the background.
+const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
+setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) {
   enforceActiveSwapNetwork();
