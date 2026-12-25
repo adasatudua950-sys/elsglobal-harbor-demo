@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-recipient-autosave-v1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-buy-onchain-label-v1" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -252,16 +252,16 @@
   <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
     <label for="buyPaymentRoute" data-id="Metode pembayaran USDT ke ElsGlobal" data-en="USDT Payment Method for ElsGlobal">Metode pembayaran USDT ke ElsGlobal</label>
     <select id="buyPaymentRoute" class="hidden-ui" onchange="handleBuyPaymentRouteChange(this.value)" aria-hidden="true" tabindex="-1">
-      <option value="BEP20">Wallet BEP-20 (USDT)</option>
+      <option value="BEP20">Wallet BEP-20 (On-chain)</option>
       <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
     </select>
     <div id="buyPaymentDropdown" class="els-custom-dropdown route-method-dropdown">
       <button type="button" id="buyPaymentDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('buyPaymentDropdown', event)">
-        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (USDT)</span></span>
+        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
         <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
       </button>
       <div id="buyPaymentDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode pembayaran USDT ke ElsGlobal">
-        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (USDT)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
+        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
         <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer Internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
       </div>
     </div>
@@ -606,14 +606,14 @@
 
   <div id="sharedNavigationMount"></div>
 
-<script src="./stablecoin-swap-domain.js?v=20261225-recipient-autosave-v1"></script>
-  <script src="./stablecoin-swap-navigation.js?v=20261225-recipient-autosave-v1"></script>
-<script src="./stablecoin-swap-ui.js?v=20261225-recipient-autosave-v1"></script>
-  <script src="./stablecoin-swap-runtime.js?v=20261225-recipient-autosave-v1"></script>
+<script src="./stablecoin-swap-domain.js?v=20261225-buy-onchain-label-v1"></script>
+  <script src="./stablecoin-swap-navigation.js?v=20261225-buy-onchain-label-v1"></script>
+<script src="./stablecoin-swap-ui.js?v=20261225-buy-onchain-label-v1"></script>
+  <script src="./stablecoin-swap-runtime.js?v=20261225-buy-onchain-label-v1"></script>
 <script src="./stablecoin-swap-standalone-core.js?v=20261225-admin-review-v3"></script>
 <script src="./stablecoin-swap-orders.js?v=20261225-bep20-address-v9"></script>
-<script src="./stablecoin-swap-submit.js?v=20261225-recipient-autosave-v1"></script>
-<script src="./navigation.js?v=20261225-recipient-autosave-v1" defer></script>
+<script src="./stablecoin-swap-submit.js?v=20261225-buy-onchain-label-v1"></script>
+<script src="./navigation.js?v=20261225-buy-onchain-label-v1" defer></script>
 <script>
   (() => {
     const startStandaloneSwap = () => {
