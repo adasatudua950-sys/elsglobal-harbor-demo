@@ -481,11 +481,12 @@
 }
 
 
-/* Mobile only: minimize the visual gap between the ElsGlobal brand panel and MEC price. */
+/* Mobile only: keep a consistent 8px gap between stacked PPOB cards. */
 @media (max-width: 640px) {
-  .ppob-page-container { row-gap: 0 !important; }
-  .ppob-page-container > .topbar { margin-bottom: 0 !important; }
+  .ppob-page-container { row-gap: 8px !important; }
+  .ppob-page-container > .topbar,
   .ppob-page-container > .mobile-market-price {
-    margin: 4px 0 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 }
