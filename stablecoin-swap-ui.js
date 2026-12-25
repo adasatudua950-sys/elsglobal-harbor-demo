@@ -39,49 +39,55 @@ function getMecRecipientStorageKey() {
 
 function syncSavedMecRecipientAddress() {
   const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input) return;
   const saved = safeStorageGet(window.localStorage, getMecRecipientStorageKey()) || "";
   const network = getMecRecipientNetwork();
   const validSaved = saved && isValidSwapDestinationAddress(saved, network);
   input.value = validSaved ? saved : "";
-  input.readOnly = Boolean(validSaved);
+  input.readOnly = false;
   input.dataset.autofilled = validSaved ? "1" : "0";
-  refreshMecRecipientSaveButtonLabel();
   updateStablecoinDestHint();
 }
 
-function toggleSaveMecRecipientAddress() {
-  const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
-  if (!input) return;
+const STABLECOIN_BUYER_PROFILE_KEY = "elsglobal_stablecoin_buyer_profile_v1";
 
-  if (input.readOnly) {
-    input.readOnly = false;
-    input.dataset.autofilled = "0";
-    refreshMecRecipientSaveButtonLabel();
-    input.focus();
-    return;
+function initializeStablecoinBuyerProfile() {
+  const nameInput = document.getElementById("swapCustomerName");
+  if (!nameInput) return;
+  try {
+    const saved = JSON.parse(safeStorageGet(window.localStorage, STABLECOIN_BUYER_PROFILE_KEY) || "{}");
+    nameInput.value = typeof saved.name === "string" ? saved.name : "";
+  } catch (e) {
+    nameInput.value = "";
   }
+  if (nameInput.dataset.autosaveBound !== "1") {
+    const saveName = () => {
+      safeStorageSet(window.localStorage, STABLECOIN_BUYER_PROFILE_KEY, JSON.stringify({
+        name: nameInput.value.trim()
+      }));
+    };
+    nameInput.addEventListener("input", saveName);
+    nameInput.addEventListener("change", saveName);
+    nameInput.dataset.autosaveBound = "1";
+  }
+}
 
+function saveStablecoinRecipientAutomatically() {
+  const input = document.getElementById("stablecoinDestAddress");
+  if (!input) return;
   const value = input.value.trim();
   const network = getMecRecipientNetwork();
-  if (!isValidSwapDestinationAddress(value, network)) {
-    showElsAlert(
-      currentLang === "en" ? "Invalid recipient address" : "Alamat penerima tidak valid",
-      currentLang === "en"
-        ? "Please enter a valid address for the selected network before saving."
-        : "Masukkan alamat yang valid sesuai jaringan yang dipilih sebelum menyimpannya.",
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
+  if (!value) {
+    safeStorageRemove(window.localStorage, getMecRecipientStorageKey());
+    input.dataset.autofilled = "0";
     return;
   }
-
-  safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
-  input.readOnly = true;
-  input.dataset.autofilled = "1";
-  refreshMecRecipientSaveButtonLabel();
-  updateStablecoinDestHint();
+  if (isValidSwapDestinationAddress(value, network)) {
+    safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
+    input.dataset.autofilled = "1";
+  } else {
+    input.dataset.autofilled = "0";
+  }
 }
 
 function setExchangeDirection(direction) {
