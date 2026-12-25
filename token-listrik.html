@@ -25,11 +25,9 @@
 
         // Parameter MEC/Kurs/Buffer 8% (selaras dengan E-Wallet)
         const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-        const FALLBACK_USD_IDR = 18440;
         const FIXED_BUFFER_RATE = 0.08;
         const FIXED_MEC_BASE_USD = 9.98;
         const FIXED_MEC_DAILY_STEP = 0.01;
-        const USD_IDR_SHARED_API_URL = "./data/usd-idr.json";
 
         const urlKategori = [
             {
@@ -507,7 +505,7 @@
         let isFilterOpen = true;
 
         // Perhitungan harga MEC harian, kurs saat itu & buffer 8% (selaras dengan E-Wallet)
-        let kursUsdIdrSaatIni = FALLBACK_USD_IDR;
+        let kursUsdIdrSaatIni = window.ElsUsdIdr.getCachedRate().rate;
 
         function getHargaMecUsdSaatIni() {
             const now = new Date();
@@ -519,7 +517,7 @@
         function hitungRincianMecProduk(hargaRupiah) {
             const baseIdr = Math.max(0, Math.round(Number(hargaRupiah) || 0));
             const mecUsd = getHargaMecUsdSaatIni();
-            const usdIdr = kursUsdIdrSaatIni || FALLBACK_USD_IDR;
+            const usdIdr = kursUsdIdrSaatIni || window.ElsUsdIdr.fallbackRate;
             const mecIdr = mecUsd * usdIdr;
             const effectiveIdr = Math.round(baseIdr * (1 + FIXED_BUFFER_RATE));
             const mecAmount = mecIdr > 0 ? Number((effectiveIdr / mecIdr).toFixed(4)).toString() : "0";
