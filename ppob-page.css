@@ -462,7 +462,7 @@
     row-gap: 4px !important;
   }
   .ppob-page-container > .mobile-market-price {
-    margin-top: 0 !important;
+    margin-top: 2px !important;
     margin-bottom: 2px !important;
   }
 }
