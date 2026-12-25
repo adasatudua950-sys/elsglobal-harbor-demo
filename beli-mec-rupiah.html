@@ -422,7 +422,6 @@
 
 
 
-    const USD_IDR_SHARED_API_URL = "/data/usd-idr.json";
     const GOOGLE_SHEETS_ORDER_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeqIMz93BtoAn-QTML3UBdt--sD3HPP9YL7cOCmBm6UpVBXr7uLKJ9m8fthhvQU66m/exec";
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
     const MEC_BASE_USD = 9.98;
@@ -456,42 +455,17 @@
     }
     async function loadUsdIdr() {
       try {
-        const response = await fetch(USD_IDR_SHARED_API_URL, {cache:"no-store", signal:AbortSignal.timeout(7000)});
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const data = await response.json();
-        const rate = Number(data?.rate);
-        const updatedAt = Number(data?.updatedAt);
-        if (!data?.ok || !Number.isFinite(rate) || rate < 10000 || rate > 25000 || !Number.isFinite(updatedAt) || updatedAt <= 0) {
-          throw new Error("USD-IDR rate response invalid");
-        }
-        usdIdrRate = rate;
-        rateIsLive = !data.stale;
-        try {
-          const today = new Date();
-          const dateKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
-          localStorage.setItem(USD_IDR_CACHE_KEY, JSON.stringify({
-            rate,
-            source: data.source || (data.stale ? "BI_STALE" : "BI_CURRENT"),
-            updatedAt,
-            dateKey
-          }));
-        } catch (_) {}
-      } catch (error) {
-        let cachedRate = null;
-        try {
-          const cached = JSON.parse(localStorage.getItem(USD_IDR_CACHE_KEY) || "null");
-          const rate = Number(cached?.rate);
-          const updatedAt = Number(cached?.updatedAt);
-          if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000 &&
-              Number.isFinite(updatedAt) && updatedAt > 0) {
-            cachedRate = rate;
-          }
-        } catch (_) {}
-        usdIdrRate = cachedRate || FALLBACK_USD_IDR;
+        const result = await window.ElsUsdIdr.getRate();
+        usdIdrRate = result.rate;
+        rateIsLive = !result.stale && !result.fallback;
+      } catch (_) {
+        const result = window.ElsUsdIdr.getCachedRate();
+        usdIdrRate = result.rate;
         rateIsLive = false;
       }
       renderQuote();
     }
+
     document.querySelectorAll("[data-copy]").forEach((button) => {
       button.addEventListener("click", async () => {
         const value = button.getAttribute("data-copy");
