@@ -3213,15 +3213,6 @@ body[data-app-view="history"] .bottom-social-bar{display:none!important;}
 /* Keep MEC price and exchange-rate information visible in Buy/Sell and Services workspaces. */
 body[data-app-view="swap"] #accountInfoCard,
 body[data-app-view="services"] #accountInfoCard{display:block!important;}
-.workspace-back-button{display:none;align-items:center;gap:9px;width:max-content;margin:0 0 14px;padding:10px 15px;border:1px solid rgba(125,211,252,.28);border-radius:11px;background:rgba(15,23,42,.72);color:#dbeafe;font:inherit;font-size:13px;font-weight:750;cursor:pointer;}
-.workspace-back-button:hover{border-color:#38bdf8;background:rgba(14,165,233,.13);color:#fff;}
-body[data-app-view="swap"] .workspace-back-button,
-body[data-app-view="services"] .workspace-back-button,
-body[data-app-view="history"] .workspace-back-button{display:inline-flex;}
-@media(max-width:640px){
-  .workspace-back-button{display:none!important;}
-}
-
 
 /* Mobile PPOB card titles: reduce text size by 2px. */
 @media(max-width:640px){
