@@ -132,9 +132,7 @@ function syncCustomWalletNetUi() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (destInput) {
     if (currentNet === "ME Network (MEC)") {
-      destInput.placeholder = currentLang === "en"
-        ? "Enter your ME Network MEC receiving address (me1...)."
-        : "Tempel alamat wallet tujuan ME Network (me1...)";
+      destInput.placeholder = "";
     } else {
       destInput.placeholder = t("swapDestPlaceholderBep20");
     }
@@ -226,7 +224,7 @@ function updateStablecoinDestHint() {
     hintEl.textContent = netName === "Binance UID (Internal Transfer)"
       ? (currentLang === "en" ? "Enter the recipient’s Binance UID (6–12 digits) for the internal transfer." : "Masukkan Binance UID berupa angka untuk transfer internal.")
       : selectedStablecoinDirection === "buy"
-        ? (currentLang === "en" ? "Enter your ME Network MEC receiving address (me1...)." : "Tempel alamat penerima MEC ME Network (me1...)")
+        ? ""
         : t("swapDestHintIdle");
     return;
   }
