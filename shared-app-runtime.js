@@ -2714,10 +2714,22 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
       : (response.stale ? "BI_STALE" : "BI_CURRENT");
     setUsdIdrState(rate, source, updatedAt, true);
   } catch (error) {
-    // A fixed fallback is identical on every device; never fall back to a device-specific quote.
-    setUsdIdrState(FALLBACK_USD_IDR,
-      "BI_FALLBACK",
-      Date.now(), false);
+    // Reuse the last successful shared rate so pages on the same device stay aligned.
+    let cachedRate = null;
+    try {
+      const cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null");
+      const rate = Number(cached?.rate);
+      const updatedAt = Number(cached?.updatedAt);
+      if (Number.isFinite(rate) && rate >= 10000 && rate <= 25000 &&
+          Number.isFinite(updatedAt) && updatedAt > 0) {
+        cachedRate = { rate, source: cached.source || "BI_CACHE", updatedAt };
+      }
+    } catch (_) {}
+    if (cachedRate) {
+      setUsdIdrState(cachedRate.rate, cachedRate.source, cachedRate.updatedAt, false);
+    } else {
+      setUsdIdrState(FALLBACK_USD_IDR, "BI_FALLBACK", Date.now(), false);
+    }
   } finally {
     isFetchingUsdIdr = false;
   }
