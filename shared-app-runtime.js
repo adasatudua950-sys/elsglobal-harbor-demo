@@ -38,7 +38,7 @@ const LOCKED_MAINNET_COMMUNITY_URL = "https://www.mec.me/en-US/community";
 const LOCKED_SYMBOL = "MEC";
 
 const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
-const FALLBACK_USD_IDR = 18440;
+const FALLBACK_USD_IDR = window.ElsUsdIdr.fallbackRate;
 const FIXED_BUFFER_RATE = 0.08;
 const FIXED_STABLECOIN_MARGIN_RATE = 0.04;
 const FIXED_MEC_BASE_USD = 9.98;
