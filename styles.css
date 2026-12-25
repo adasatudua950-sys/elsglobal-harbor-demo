@@ -4300,9 +4300,11 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Mobile spacing refinement: reduce the gap between the brand header and MEC price panel. */
+/* Mobile only: minimize the visual gap between the ElsGlobal brand panel and MEC price. */
 @media (max-width: 640px) {
-  body[data-app-view="swap"] > .container { row-gap: 6px !important; }
+  body[data-app-view="swap"] > .container { row-gap: 0 !important; }
   body[data-app-view="swap"] > .container > .topbar { margin-bottom: 0 !important; }
-  body[data-app-view="swap"] > .container > .mobile-market-price { margin-top: 0 !important; }
+  body[data-app-view="swap"] > .container > .mobile-market-price {
+    margin: -8px 0 0 !important;
+  }
 }
