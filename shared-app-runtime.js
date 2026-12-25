@@ -3845,6 +3845,9 @@ setPaymentMethod("mepass");
 if (!hasStablecoinSwapPage) initializePPOBPage();
 updateSummary();
 renderOrderHistory();
+// Render the shared cached rate immediately, then refresh from the central API.
+const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
+setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
 hideElsSplashScreen();
