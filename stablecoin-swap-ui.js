@@ -8,22 +8,6 @@ function getMecRecipientNetwork() {
     : "BEP-20 (BSC)";
 }
 
-function refreshMecRecipientSaveButtonLabel() {
-  const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
-  if (!input || !button) return;
-  const saved = Boolean(input.readOnly);
-  const isUid = getMecRecipientNetwork() === "Binance UID (Internal Transfer)";
-  button.textContent = saved
-    ? (isUid
-        ? (currentLang === "en" ? "Change saved UID" : "Ubah UID tersimpan")
-        : (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan"))
-    : (isUid
-        ? (currentLang === "en" ? "Save Binance UID" : "Simpan UID Binance")
-        : (currentLang === "en" ? "Save this address" : "Simpan alamat ini"));
-  button.setAttribute("aria-pressed", saved ? "true" : "false");
-}
-
 const MEC_RECIPIENT_STORAGE_KEYS = {
   sell: "elsglobal_mec_recipient_bep20_v1",
   sellBinanceUid: "elsglobal_mec_recipient_binance_uid_v1",
@@ -37,61 +21,15 @@ function getMecRecipientStorageKey() {
     : MEC_RECIPIENT_STORAGE_KEYS.sell;
 }
 
-function refreshMecRecipientSaveButtonLabel() {
-  const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
-  if (!input || !button) return;
-  const saved = Boolean(input.readOnly);
-  const isUid = getMecRecipientNetwork() === "Binance UID (Internal Transfer)";
-  button.textContent = saved
-    ? (isUid
-        ? (currentLang === "en" ? "Change saved UID" : "Ubah UID tersimpan")
-        : (currentLang === "en" ? "Change saved address" : "Ubah alamat tersimpan"))
-    : (isUid
-        ? (currentLang === "en" ? "Save Binance UID" : "Simpan UID Binance")
-        : (currentLang === "en" ? "Save this address" : "Simpan alamat ini"));
-  button.setAttribute("aria-pressed", saved ? "true" : "false");
-}
-
 function syncSavedMecRecipientAddress() {
   const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
   if (!input) return;
   const saved = safeStorageGet(window.localStorage, getMecRecipientStorageKey()) || "";
   const network = getMecRecipientNetwork();
   const validSaved = saved && isValidSwapDestinationAddress(saved, network);
   input.value = validSaved ? saved : "";
-  input.readOnly = Boolean(validSaved);
+  input.readOnly = false;
   input.dataset.autofilled = validSaved ? "1" : "0";
-  refreshMecRecipientSaveButtonLabel();
-  updateStablecoinDestHint();
-}
-
-function toggleSaveMecRecipientAddress() {
-  const input = document.getElementById("stablecoinDestAddress");
-  const button = document.getElementById("btnSaveMecRecipientAddress");
-  if (!input) return;
-  if (input.readOnly) {
-    input.readOnly = false;
-    input.dataset.autofilled = "0";
-    refreshMecRecipientSaveButtonLabel();
-    input.focus();
-    return;
-  }
-  const value = input.value.trim();
-  const network = getMecRecipientNetwork();
-  if (!isValidSwapDestinationAddress(value, network)) {
-    showElsAlert(
-      currentLang === "en" ? "Invalid recipient address" : "Alamat penerima tidak valid",
-      currentLang === "en" ? "Please enter a valid address for the selected network before saving." : "Masukkan alamat yang valid sesuai jaringan yang dipilih sebelum menyimpannya.",
-      { type: "warning", okLabel: t("modalOkLabel") }
-    );
-    return;
-  }
-  safeStorageSet(window.localStorage, getMecRecipientStorageKey(), value);
-  input.readOnly = true;
-  input.dataset.autofilled = "1";
-  refreshMecRecipientSaveButtonLabel();
   updateStablecoinDestHint();
 }
 
@@ -231,7 +169,6 @@ function updateManualExchangeUi() {
   const destInput = document.getElementById("stablecoinDestAddress");
   const payoutMethodField = document.getElementById("sellPayoutMethodField");
   const payoutMethod = document.getElementById("sellPayoutMethod");
-  const saveRecipientButton = document.getElementById("btnSaveMecRecipientAddress");
   const paymentTitle = document.getElementById("qrTitleText");
   const paymentPrefix = document.getElementById("qrSendPrefix");
   const paymentSuffix = document.getElementById("qrSendSuffix");
@@ -298,7 +235,6 @@ function updateManualExchangeUi() {
   syncRouteDropdownUi("sellPayoutDropdown", payoutMethod?.value || "BEP-20",
     getSellPayoutRouteLabel(payoutMethod?.value || "BEP-20"));
   const uidPayout = !isBuy && payoutMethod?.value === "BINANCE_UID";
-  if (saveRecipientButton) saveRecipientButton.classList.remove("hidden-ui");
   const destLabel = document.getElementById("lblDestAddrPrefix");
   if (destLabel) destLabel.textContent = uidPayout
     ? (currentLang === "en" ? "Binance UID recipient" : "UID Binance penerima")
