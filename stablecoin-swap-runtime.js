@@ -132,7 +132,9 @@ function syncCustomWalletNetUi() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (destInput) {
     if (currentNet === "ME Network (MEC)") {
-      destInput.placeholder = "";
+      destInput.placeholder = currentLang === "en"
+        ? "Enter MEC receiving address (me1...)"
+        : "Masukkan alamat penerima MEC (me1...)";
     } else {
       destInput.placeholder = t("swapDestPlaceholderBep20");
     }
