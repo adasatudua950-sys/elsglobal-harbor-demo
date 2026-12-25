@@ -470,7 +470,7 @@
 /* PPOB mobile: reduce only the gap between the six service cards and the special-service card. */
 @media (max-width: 640px) {
   .ppob-page-container > .ppob-airdrop-mobile {
-    margin-top: 8px !important;
+    margin-top: 0 !important;
   }
 }
 
