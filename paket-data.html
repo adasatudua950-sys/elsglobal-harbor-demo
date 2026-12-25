@@ -17,7 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
-    <script>
+        <script src="./usd-idr-service.js?v=20261225-central-v2"></script>
+<script>
         const urlToko = "https://elsglobal.asia";
         var token = "eyJhcHAiOiI5MzEyOSIsImF1dGgiOiIyMDIyMDExNyIsInNpZ24iOiJDbklZZHVXY2xOTVdSS0ZwdkdBaUF3PT0ifQ==";
         var data_page = 100;
@@ -585,35 +586,27 @@
 
         // Gunakan sumber kurs pusat yang sama dengan halaman utama ElsGlobal.
 
-        async function sinkronKursUsdIdrPpob() {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 8000);
+        // All PPOB pages use the shared cache, API, and fallback policy.
+        async function sinkronKursUsdIdrPpob(forceRefresh = true) {
             try {
-                const res = await fetch(USD_IDR_SHARED_API_URL, {
-                    cache: "no-store",
-                    signal: controller.signal
-                });
-                if (!res.ok) throw new Error(`shared_usd_idr_http_${res.status}`);
-                const payload = await res.json();
-                const rate = Number(payload?.rate);
-                const updatedAt = Number(payload?.updatedAt);
-                if (payload?.ok !== true || !Number.isFinite(rate) || rate < 10000 || rate > 25000 ||
-                    !Number.isFinite(updatedAt) || updatedAt <= 0) {
-                    throw new Error("shared_usd_idr_rate_invalid");
-                }
-                // Respons stale dari Worker tetap sah; Worker pusat yang menentukan cache/fallback-nya.
-                kursUsdIdrSaatIni = Math.round(rate);
-            } catch (error) {
-                // Samakan fallback dengan halaman utama; jangan gunakan cache lama per perangkat.
-                kursUsdIdrSaatIni = FALLBACK_USD_IDR;
+                const result = await window.ElsUsdIdr.getRate({ force: Boolean(forceRefresh) });
+                kursUsdIdrSaatIni = Math.round(result.rate);
+            } catch (_) {
+                const result = window.ElsUsdIdr.getCachedRate();
+                kursUsdIdrSaatIni = Math.round(result.rate);
             } finally {
-                clearTimeout(timeoutId);
                 if (dataProduk != null) loopProduk(dataProduk, dataDesc);
-                 
             }
         }
 
-        sinkronKursUsdIdrPpob();
+        // Show the last-known shared rate immediately, then refresh centrally.
+        kursUsdIdrSaatIni = Math.round(window.ElsUsdIdr.getCachedRate().rate);
+        sinkronKursUsdIdrPpob(true);
+        window.setInterval(() => sinkronKursUsdIdrPpob(true), 5 * 60 * 1000);
+        window.addEventListener("online", () => sinkronKursUsdIdrPpob(true));
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") sinkronKursUsdIdrPpob(true);
+        });
 
         function toggleFilterMenu() {
             if (isFilterOpen) {
