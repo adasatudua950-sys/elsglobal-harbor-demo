@@ -4287,10 +4287,6 @@ body[data-app-view="history"] #orderHistory {
     order: 2;
     margin: 8px 0 8px !important;
   }
-  body[data-app-view="swap"] > .container > .workspace-back-button,
-  body[data-app-view="swap"] .workspace-back-button {
-    display: none !important;
-  }
   body[data-app-view="swap"] > .container > .grid { order: 3; }
   body[data-app-view="swap"] > .container > .bottom-social-bar { order: 4; }
 }
