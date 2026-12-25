@@ -111,7 +111,7 @@
   const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
   const FIXED_MEC_BASE_USD = 9.98;
   const FIXED_MEC_DAILY_STEP = 0.01;
-  let usdIdrRate = FALLBACK_USD_IDR;
+  let usdIdrRate = window.ElsUsdIdr.fallbackRate;
   let usdIdrSource = "BI_FALLBACK";
   let isFetchingUsdIdr = false;
   let lastRenderedUtcDay = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
@@ -177,14 +177,6 @@
     if (!Number.isFinite(numericRate) || numericRate < 10000 || numericRate > 25000) return false;
     usdIdrRate = Math.round(numericRate);
     usdIdrSource = source;
-    if (persistCache) {
-      try {
-        const dateKey = getLocalDateKey(new Date(updatedAt));
-        localStorage.setItem(USD_IDR_CACHE_KEY, JSON.stringify({
-          rate: usdIdrRate, source: usdIdrSource, updatedAt: updatedAt, dateKey: dateKey
-        }));
-      } catch (error) {}
-    }
     updateMecPrice();
     return true;
   }
