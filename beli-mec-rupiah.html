@@ -310,7 +310,8 @@
       const set=(s,k)=>{const e=document.querySelector(s);if(e){const n=[...e.childNodes].filter(x=>x.nodeType===3);if(n.length)n[n.length-1].nodeValue=" "+bt(k);else e.textContent=bt(k)}};
       set(".topbar>a","back");set(".hero h1","title");set(".hero p","intro");set(".estimate-panel h2","price");set("label[for=idrAmount]","amount");
       document.getElementById("idrAmountHint").textContent=bt("amountHint");
-      document.querySelectorAll(".quote-row span").forEach((e,i)=>e.textContent=bt(["base","sale","rate","receive"][i]));
+      document.querySelectorAll(".quote-row span").forEach((e,i)=>e.textContent=bt(["base","sale","rate"][i]));
+      set("label[for=mecEstimate]","receive");
       document.querySelector(".estimate-panel>.hint").textContent=bt("estimate");
       set(".payment-section h2","destination");document.querySelector(".payment-instruction").textContent=bt("instruction");set(".payment-group:first-child>strong","bank");set(".payment-group:last-child>strong","wallet");
       document.querySelectorAll(".account-meta small").forEach(e=>e.textContent=bt("owner"));
