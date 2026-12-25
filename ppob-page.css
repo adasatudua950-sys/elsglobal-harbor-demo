@@ -481,9 +481,11 @@
 }
 
 
-/* Mobile spacing refinement: bring the MEC price panel closer to the ElsGlobal header. */
+/* Mobile only: minimize the visual gap between the ElsGlobal brand panel and MEC price. */
 @media (max-width: 640px) {
-  .ppob-page-container { row-gap: 6px !important; }
+  .ppob-page-container { row-gap: 0 !important; }
   .ppob-page-container > .topbar { margin-bottom: 0 !important; }
-  .ppob-page-container > .mobile-market-price { margin: 0 !important; }
+  .ppob-page-container > .mobile-market-price {
+    margin: -8px 0 0 !important;
+  }
 }
