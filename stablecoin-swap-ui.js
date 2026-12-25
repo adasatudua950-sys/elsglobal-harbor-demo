@@ -244,7 +244,7 @@ function updateManualExchangeUi() {
     destInput.placeholder = uidPayout
       ? (currentLang === "en" ? "Enter the recipient's Binance UID (digits only)" : "Masukkan Binance UID pelanggan (angka saja)")
       : isBuy
-      ? ""
+      ? (currentLang === "en" ? "Enter MEC receiving address (me1...)" : "Masukkan alamat penerima MEC (me1...)")
       : (currentLang === "en" ? "Enter your BEP-20 (BSC) USDT/USDC receiving address (0x...)" : "Masukkan alamat penerima USDT/USDC BEP-20 (0x...)");
   }
   if (networkNotice) {
