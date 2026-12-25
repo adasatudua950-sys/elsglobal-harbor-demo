@@ -127,6 +127,13 @@
 
     <button type="button" id="workspaceBackButton" class="workspace-back-button" onclick="selectAppView('explore')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-id="Kembali ke Beranda" data-en="Back to Home">Kembali ke Beranda</span></button>
 
+    <section class="mobile-market-price" aria-label="Informasi harga MEC">
+      <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
+      <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
+      <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
+      <div class="mobile-market-price-note" id="mobileMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
+    </section>
+
     <div class="grid">
       <!-- Left column: Digital cashier, product menu, summary, and payment panel -->
       <div class="card" id="kasirCard">
@@ -548,12 +555,7 @@
     </div>
 
     <!-- Mobile price information replaces social links in focused transaction views. -->
-    <section class="mobile-market-price" aria-label="Informasi harga MEC">
-      <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
-      <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
-      <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
-      <div class="mobile-market-price-note" id="mobileMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
-    </section>
+
 
     <!-- Official social channels bar retained for desktop and other views. -->
     <nav class="bottom-social-bar" aria-label="Sosial media resmi ElsGlobal">
