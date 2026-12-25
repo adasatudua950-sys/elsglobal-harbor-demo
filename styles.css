@@ -4300,11 +4300,12 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Mobile only: minimize the visual gap between the ElsGlobal brand panel and MEC price. */
+/* Mobile only: keep a consistent 8px gap between stacked Swap cards. */
 @media (max-width: 640px) {
-  body[data-app-view="swap"] > .container { row-gap: 0 !important; }
-  body[data-app-view="swap"] > .container > .topbar { margin-bottom: 0 !important; }
+  body[data-app-view="swap"] > .container { row-gap: 8px !important; }
+  body[data-app-view="swap"] > .container > .topbar,
   body[data-app-view="swap"] > .container > .mobile-market-price {
-    margin: 4px 0 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 }
