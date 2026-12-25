@@ -243,11 +243,10 @@
         <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
       </div>
     </div>
-    <div class="addr-live-hint" data-id="Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain." data-en="Binance UID is for internal Binance transfers and is processed manually by an admin. It is not an on-chain wallet address.">Binance UID hanya untuk transfer internal Binance dan diproses manual oleh admin. Bukan alamat wallet on-chain.</div>
+    <div class="addr-live-hint" data-id="Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja." data-en="A valid wallet address or UID is saved automatically in this browser/device and can be changed anytime.">Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja.</div>
   </div>
   <label for="stablecoinDestAddress"><span id="lblDestAddrPrefix">Alamat Wallet Penerima</span> <span id="lblDestCoinTag">USDT</span> <span id="lblDestAddrSuffix">Anda</span></label>
   <input id="stablecoinDestAddress" type="text" placeholder="Tempel alamat penerima USDT/USDC BEP-20 (0x...)" oninput="handleStablecoinDestInput()" autocomplete="off" autocapitalize="off" spellcheck="false" />
-  <div class="addr-live-hint" style="margin-top:8px;" data-id="Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja." data-en="A valid wallet address or UID is saved automatically in this browser/device and can be changed anytime.">Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja.</div>
   <div id="stablecoinDestHint" class="addr-live-hint">Alamat BEP-20: diawali 0x dan terdiri dari 42 karakter.</div>
   <div id="buyPaymentRouteField" class="field hidden-ui" style="margin-bottom:10px;">
     <label for="buyPaymentRoute" data-id="Metode pembayaran USDT ke ElsGlobal" data-en="USDT Payment Method for ElsGlobal">Metode pembayaran USDT ke ElsGlobal</label>
