@@ -55,8 +55,8 @@ function handleBuyPaymentRouteChange(value) {
 }
 
 function getBuyPaymentRouteLabel(value) {
-  if (currentLang === "en") return value === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 Wallet (USDT)";
-  return value === "BINANCE_UID" ? "Binance UID (Transfer Internal)" : "Wallet BEP-20 (USDT)";
+  if (currentLang === "en") return value === "BINANCE_UID" ? "Binance UID (Internal Transfer)" : "BEP-20 Wallet (On-chain)";
+  return value === "BINANCE_UID" ? "Binance UID (Transfer Internal)" : "Wallet BEP-20 (On-chain)";
 }
 
 function getSellPayoutRouteLabel(value) {
