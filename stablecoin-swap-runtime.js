@@ -247,6 +247,9 @@ function handleStablecoinDestInput() {
   const destInput = document.getElementById("stablecoinDestAddress");
   if (destInput) {
     destInput.dataset.autofilled = "0";
+    if (typeof saveStablecoinRecipientAutomatically === "function") {
+      saveStablecoinRecipientAutomatically();
+    }
   }
   updateStablecoinDestHint();
   updateSummary();
@@ -305,6 +308,7 @@ function initializeStablecoinSwapDefaults() {
 
 function finalizeStablecoinSwapInitialization() {
   enforceActiveSwapNetwork();
+  initializeStablecoinBuyerProfile();
   syncSavedMecRecipientAddress();
   syncBuyMecPresetButtons(0.5);
 }
