@@ -470,3 +470,12 @@
   .ppob-airdrop-logo img { width: 44px; height: 44px; }
   .ppob-airdrop-logo span { font-size: 9px; }
 }
+
+
+/* Mobile only: show the MEC daily price immediately before the PPOB product cards. */
+@media (max-width: 640px) {
+  .ppob-page-container > .mobile-market-price { grid-row: 3 !important; }
+  .ppob-page-container #kasirCard { grid-row: 4 !important; }
+  .ppob-page-container #accountInfoCard { grid-row: 5 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
+}
