@@ -4293,7 +4293,7 @@ body[data-app-view="history"] #orderHistory {
   body[data-app-view="swap"] > .container > .workspace-back-button { grid-row: 2; }
   body[data-app-view="swap"] > .container > .mobile-market-price {
     grid-row: 3;
-    margin: 0 !important;
+    margin-block: 12px !important;
   }
   body[data-app-view="swap"] > .container > .grid { grid-row: 4; }
   body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 5; }
