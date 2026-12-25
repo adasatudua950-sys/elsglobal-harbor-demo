@@ -4281,23 +4281,24 @@ body[data-app-view="history"] #orderHistory {
 }
 
 
-/* Mobile only: preserve the Swap card order and reduce only the logo-to-price gap. */
+/* Mobile Swap: price card follows the brand header in document order. */
 @media (max-width: 640px) {
   body[data-app-view="swap"] > .container {
-    row-gap: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
   body[data-app-view="swap"] > .container > .topbar {
-    grid-row: 1;
+    order: 1;
     margin-bottom: 0 !important;
+  }
+  body[data-app-view="swap"] > .container > .mobile-market-price {
+    order: 2;
+    margin: 4px 0 12px !important;
   }
   body[data-app-view="swap"] > .container > .workspace-back-button {
     display: none !important;
   }
-  body[data-app-view="swap"] > .container > .mobile-market-price {
-    grid-row: 2;
-    margin-top: 4px !important;
-    margin-bottom: 12px !important;
-  }
-  body[data-app-view="swap"] > .container > .grid { grid-row: 3; }
-  body[data-app-view="swap"] > .container > .bottom-social-bar { grid-row: 4; }
+  body[data-app-view="swap"] > .container > .grid { order: 3; }
+  body[data-app-view="swap"] > .container > .bottom-social-bar { order: 4; }
 }
