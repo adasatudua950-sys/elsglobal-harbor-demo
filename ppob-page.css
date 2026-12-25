@@ -494,3 +494,12 @@
   .ppob-page-container > .mobile-market-price { grid-row: 4 !important; }
   .ppob-page-container > .bottom-social-bar { grid-row: 5 !important; }
 }
+
+/* Final mobile order: brand header, MEC price, then the six PPOB service cards. */
+@media (max-width: 640px) {
+  .ppob-page-container > .topbar { grid-row: 1 !important; }
+  .ppob-page-container > .mobile-market-price { grid-row: 2 !important; }
+  .ppob-page-container #kasirCard { grid-row: 3 !important; }
+  .ppob-page-container #accountInfoCard { grid-row: 4 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 5 !important; }
+}
