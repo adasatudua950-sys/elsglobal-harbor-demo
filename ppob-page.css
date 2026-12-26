@@ -576,3 +576,20 @@ body.pi-price-modal-open { overflow: hidden; }
   .pi-price-change-grid > div { padding: 10px 8px; }
   .pi-price-change-grid strong { font-size: 14px; }
 }
+
+
+/* Clear cue for the only interactive community asset logo. */
+.ppob-airdrop-logo-hint {
+  margin: -3px 0 12px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.45;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(34, 211, 238, .22);
+}
+@media (max-width: 640px) {
+  .ppob-airdrop-logo-hint { margin-bottom: 11px; font-size: 9px; }
+}
