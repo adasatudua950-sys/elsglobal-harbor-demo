@@ -441,4 +441,116 @@
     });
   });
 
+
+
+  // Atoshi live-price popup (CoinGecko via the same ElsGlobal public Worker).
+  const ATOS_PRICE_API = "https://elsglobal-pi-price.adasatudua950.workers.dev/v1/atos-price";
+  let atosPriceDialog = null;
+
+  function ensureAtosPriceDialog() {
+    if (atosPriceDialog) return atosPriceDialog;
+    atosPriceDialog = document.createElement("div");
+    atosPriceDialog.className = "pi-price-modal";
+    atosPriceDialog.hidden = true;
+    atosPriceDialog.setAttribute("role", "presentation");
+    atosPriceDialog.innerHTML = `
+      <section class="pi-price-dialog" role="dialog" aria-modal="true" aria-labelledby="atosPriceTitle">
+        <button type="button" class="pi-price-close" aria-label="Close">&times;</button>
+        <div class="pi-price-brand">
+          <img src="https://pbs.twimg.com/profile_images/1925540915466141696/A-Vlqpej_400x400.jpg" alt="" width="42" height="42">
+          <div><h3 id="atosPriceTitle">Atoshi (ATOS)</h3><span class="pi-price-source-label">Live market data</span></div>
+        </div>
+        <div class="pi-price-loading" aria-live="polite">Loading ATOS price...</div>
+        <div class="pi-price-data" hidden>
+          <div class="pi-price-main"><span class="pi-price-usd"></span><small>USD</small></div>
+          <div class="pi-price-idr"></div>
+          <div class="pi-price-change-grid">
+            <div><span class="pi-price-change-label">24h change (USD)</span><strong class="pi-price-change-usd"></strong></div>
+            <div><span class="pi-price-change-label">24h change (IDR)</span><strong class="pi-price-change-idr"></strong></div>
+          </div>
+          <div class="pi-price-updated"></div>
+        </div>
+        <div class="pi-price-error" hidden></div>
+        <a class="pi-price-coingecko" href="https://www.coingecko.com/en/coins/atoshi" target="_blank" rel="noopener noreferrer">Source: CoinGecko ↗</a>
+        <a class="pi-price-whatsapp" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20konsultasi%20penjualan%20Atoshi%20(ATOS)." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Sell ATOS / Contact Admin</span></a>
+      </section>`;
+    document.body.appendChild(atosPriceDialog);
+
+    const close = () => {
+      atosPriceDialog.hidden = true;
+      document.body.classList.remove("pi-price-modal-open");
+    };
+    atosPriceDialog.querySelector(".pi-price-close").addEventListener("click", close);
+    atosPriceDialog.addEventListener("click", event => {
+      if (event.target === atosPriceDialog) close();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !atosPriceDialog.hidden) close();
+    });
+    return atosPriceDialog;
+  }
+
+  async function openAtosPriceDialog() {
+    const dialog = ensureAtosPriceDialog();
+    const loading = dialog.querySelector(".pi-price-loading");
+    const dataBox = dialog.querySelector(".pi-price-data");
+    const errorBox = dialog.querySelector(".pi-price-error");
+    const en = currentLang === "en";
+    dialog.querySelector(".pi-price-source-label").textContent = en ? "Live market data" : "Data pasar terkini";
+    dialog.querySelector(".pi-price-close").setAttribute("aria-label", en ? "Close" : "Tutup");
+    loading.textContent = en ? "Loading ATOS price..." : "Memuat harga ATOS...";
+    errorBox.hidden = true;
+    dataBox.hidden = true;
+    loading.hidden = false;
+    const labels = dialog.querySelectorAll(".pi-price-change-label");
+    if (labels[0]) labels[0].textContent = en ? "24h change (USD)" : "Perubahan 24 jam (USD)";
+    if (labels[1]) labels[1].textContent = en ? "24h change (IDR)" : "Perubahan 24 jam (IDR)";
+    dialog.querySelector(".pi-price-whatsapp span").textContent = en ? "Sell ATOS / Contact Admin" : "Jual ATOS / Hubungi Admin";
+    dialog.querySelector(".pi-price-coingecko").textContent = en ? "Source: CoinGecko ↗" : "Sumber: CoinGecko ↗";
+    dialog.hidden = false;
+    document.body.classList.add("pi-price-modal-open");
+
+    try {
+      const response = await fetch(ATOS_PRICE_API, { method: "GET", headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const result = await response.json();
+      if (result.id !== "atoshi" || typeof result.usd !== "number" || typeof result.idr !== "number") {
+        throw new Error("Invalid ATOS price response");
+      }
+      dialog.querySelector(".pi-price-usd").textContent = formatPiCurrency(result.usd, "USD");
+      dialog.querySelector(".pi-price-idr").textContent = formatPiCurrency(result.idr, "IDR") + " / ATOS";
+      const usdChange = dialog.querySelector(".pi-price-change-usd");
+      const idrChange = dialog.querySelector(".pi-price-change-idr");
+      usdChange.textContent = formatPiChange(result.change24hUsd);
+      idrChange.textContent = formatPiChange(result.change24hIdr);
+      [usdChange, idrChange].forEach(el => {
+        const value = Number.parseFloat(el.textContent);
+        el.classList.toggle("is-positive", value > 0);
+        el.classList.toggle("is-negative", value < 0);
+      });
+      const updated = result.lastUpdatedAt ? new Date(result.lastUpdatedAt * 1000) : null;
+      dialog.querySelector(".pi-price-updated").textContent = updated && !Number.isNaN(updated.getTime())
+        ? (en ? "Last updated: " : "Diperbarui: ") + updated.toLocaleString(en ? "en-US" : "id-ID")
+        : (en ? "Update time unavailable" : "Waktu pembaruan tidak tersedia");
+      loading.hidden = true;
+      dataBox.hidden = false;
+    } catch (error) {
+      loading.hidden = true;
+      errorBox.hidden = false;
+      errorBox.textContent = en
+        ? "ATOS price is temporarily unavailable. Please try again later."
+        : "Harga ATOS sementara tidak dapat dimuat. Silakan coba kembali.";
+    }
+  }
+
+  document.querySelectorAll("[data-atos-price-trigger]").forEach(trigger => {
+    trigger.addEventListener("click", openAtosPriceDialog);
+    trigger.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openAtosPriceDialog();
+      }
+    });
+  });
+
 })();
