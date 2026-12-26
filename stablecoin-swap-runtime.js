@@ -19,25 +19,31 @@ function getAutomaticStablecoinRoute(amount) {
 function syncAutomaticStablecoinRoutes(buyUsdtAmount, sellUsdtAmount) {
   const previousBuyRoute = selectedBuyPaymentRoute;
   const previousSellRoute = document.getElementById("sellPayoutMethod")?.value || "BEP-20";
-  const buyChoiceAvailable = Number(buyUsdtAmount) >= 5;
-  const sellChoiceAvailable = Number(sellUsdtAmount) >= 5;
+  const buyAmount = Number(buyUsdtAmount) || 0;
+  const sellAmount = Number(sellUsdtAmount) || 0;
+  const buyAmountEntered = buyAmount > 0;
+  const sellAmountEntered = sellAmount > 0;
+  const buyChoiceAvailable = buyAmount >= 5;
+  const sellChoiceAvailable = sellAmount >= 5;
 
-  // Below 5 USDT, force Binance UID. When crossing back to 5+, restore
-  // BEP-20 as the default once, then preserve the customer's manual choice.
-  if (!buyChoiceAvailable) {
-    selectedBuyPaymentRoute = "BINANCE_UID";
-  } else if (!wasBuyPaymentRouteChoiceAvailable) {
-    selectedBuyPaymentRoute = "BEP20";
+  // Keep both payout choices available before the customer enters an amount.
+  // Once an amount is entered, apply the existing under-5-USDT Binance UID rule.
+  if (buyAmountEntered) {
+    if (!buyChoiceAvailable) selectedBuyPaymentRoute = "BINANCE_UID";
+    else if (!wasBuyPaymentRouteChoiceAvailable) selectedBuyPaymentRoute = "BEP20";
+    wasBuyPaymentRouteChoiceAvailable = buyChoiceAvailable;
   }
-  wasBuyPaymentRouteChoiceAvailable = buyChoiceAvailable;
 
   const buyRoute = document.getElementById("buyPaymentRoute");
   if (buyRoute) buyRoute.value = selectedBuyPaymentRoute;
   const sellRoute = document.getElementById("sellPayoutMethod");
-  const nextSellRoute = !sellChoiceAvailable
-    ? "BINANCE_UID"
-    : (!wasSellPayoutRouteChoiceAvailable ? "BEP-20" : previousSellRoute);
-  wasSellPayoutRouteChoiceAvailable = sellChoiceAvailable;
+  let nextSellRoute = previousSellRoute;
+  if (sellAmountEntered) {
+    nextSellRoute = !sellChoiceAvailable
+      ? "BINANCE_UID"
+      : (!wasSellPayoutRouteChoiceAvailable ? "BEP-20" : previousSellRoute);
+    wasSellPayoutRouteChoiceAvailable = sellChoiceAvailable;
+  }
   if (sellRoute) sellRoute.value = nextSellRoute;
 
   if (previousBuyRoute !== selectedBuyPaymentRoute) {
@@ -292,26 +298,26 @@ function calculateStablecoinPayout(mecAmountInput, mecUsdPrice, bufferRate) {
 
 
 function initializeStablecoinSwapDefaults() {
-  // Fresh visits start at 0.5 MEC for both directions; minimum remains 0.1 MEC.
+  // Fresh visits start with no amount selected; minimum remains 0.1 MEC.
   const sellMecDefaultInput = document.getElementById("swapMecAmountInput");
   if (sellMecDefaultInput) {
     sellMecDefaultInput.min = "0.1";
-    sellMecDefaultInput.value = "0.5";
-    syncMecPresetButtons(0.5);
+    sellMecDefaultInput.value = "";
+    syncMecPresetButtons("");
   }
   const buyUsdtDefaultInput = document.getElementById("buyUsdtAmountInput");
   if (buyUsdtDefaultInput) {
     buyUsdtDefaultInput.min = "0.1";
     buyUsdtDefaultInput.step = "0.1";
-    buyUsdtDefaultInput.value = "0.5";
-    syncBuyMecPresetButtons(0.5);
+    buyUsdtDefaultInput.value = "";
+    syncBuyMecPresetButtons("");
   }
 }
 
 function finalizeStablecoinSwapInitialization() {
   enforceActiveSwapNetwork();
   syncSavedMecRecipientAddress();
-  syncBuyMecPresetButtons(0.5);
+  syncBuyMecPresetButtons("");
 }
 
 function updateStablecoinSwapSummary({ safeSetText, toggleRow, mecUsd, sym }) {
