@@ -16,6 +16,21 @@
   <meta http-equiv="Expires" content="0" />
   <link rel="stylesheet" href="./styles.css?v=20261226-mobile-swap-gap-v12" />
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
+<style>
+.route-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:8px}
+.route-choice-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:68px;padding:12px 14px;border:1px solid rgba(111,145,183,.28);border-radius:15px;background:linear-gradient(145deg,rgba(22,33,54,.96),rgba(13,21,37,.96));color:#dce7f5;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.route-choice-card:hover{border-color:rgba(65,205,190,.65)}
+.route-choice-card.is-selected{border-color:#35c9b0;background:linear-gradient(145deg,rgba(12,76,69,.48),rgba(16,39,57,.96));box-shadow:0 0 0 1px rgba(53,201,176,.16),0 5px 18px rgba(0,0,0,.12)}
+.route-choice-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:rgba(105,135,175,.13);color:#72d9d0;font-size:17px}
+.route-choice-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.route-choice-copy strong{font-size:14px;line-height:1.25;font-weight:750;overflow-wrap:anywhere}
+.route-choice-copy small{font-size:12px;line-height:1.3;color:#9aabc1}
+.route-choice-check{flex:0 0 auto;color:#48d6b6;opacity:0;font-size:17px}
+.route-choice-card.is-selected .route-choice-check{opacity:1}
+.route-choice-card:focus-visible{outline:2px solid #55d9cf;outline-offset:2px}
+.route-choice-card[hidden]{display:none!important}
+@media(max-width:600px){.route-choice-grid{grid-template-columns:1fr;gap:8px}.route-choice-card{min-height:62px;padding:10px 12px}.route-choice-copy strong{font-size:14px}}
+</style>
 </head>
 <body>
   <!-- Splash screen shown on initial load -->
@@ -239,15 +254,17 @@
       <option value="BEP-20">Wallet BEP-20 (On-chain)</option>
       <option value="BINANCE_UID">Binance UID (Transfer internal)</option>
     </select>
-    <div id="sellPayoutDropdown" class="els-custom-dropdown route-method-dropdown">
-      <button type="button" id="sellPayoutDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('sellPayoutDropdown', event)">
-        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="sellPayoutDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
-        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+    <div id="sellPayoutDropdown" class="route-choice-grid" role="group" aria-label="Metode penerimaan USDT">
+      <button type="button" class="route-choice-card is-selected" data-route-value="BEP-20" aria-pressed="true" onclick="chooseSellPayoutRoute('BEP-20', event)">
+        <span class="route-choice-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+        <span class="route-choice-copy"><strong>Wallet BEP-20</strong><small>On-chain</small></span>
+        <i class="fa-solid fa-circle-check route-choice-check" aria-hidden="true"></i>
       </button>
-      <div id="sellPayoutDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode penerimaan USDT">
-        <button type="button" class="els-dd-option is-selected" data-route-value="BEP-20" role="option" aria-selected="true" onclick="chooseSellPayoutRoute('BEP-20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-      </div>
+      <button type="button" class="route-choice-card" data-route-value="BINANCE_UID" aria-pressed="false" onclick="chooseSellPayoutRoute('BINANCE_UID', event)">
+        <span class="route-choice-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>
+        <span class="route-choice-copy"><strong>Binance UID</strong><small>Transfer internal</small></span>
+        <i class="fa-solid fa-circle-check route-choice-check" aria-hidden="true"></i>
+      </button>
     </div>
     <div class="addr-live-hint" data-id="Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja." data-en="A valid wallet address or UID is saved automatically in this browser/device and can be changed anytime.">Wallet atau UID yang valid tersimpan otomatis di browser/perangkat ini dan dapat diganti kapan saja.</div>
   </div>
@@ -260,15 +277,17 @@
       <option value="BEP20">Wallet BEP-20 (On-chain)</option>
       <option value="BINANCE_UID">Binance UID (Transfer Internal)</option>
     </select>
-    <div id="buyPaymentDropdown" class="els-custom-dropdown route-method-dropdown">
-      <button type="button" id="buyPaymentDropdownBtn" class="els-dd-trigger" aria-expanded="false" aria-haspopup="listbox" onclick="toggleRouteDropdown('buyPaymentDropdown', event)">
-        <span class="els-dd-trigger-left"><span class="els-dd-chain-dot"></span><span id="buyPaymentDropdownLabel" class="els-dd-trigger-label">Wallet BEP-20 (On-chain)</span></span>
-        <i class="fa-solid fa-chevron-down els-dd-chevron" aria-hidden="true"></i>
+    <div id="buyPaymentDropdown" class="route-choice-grid" role="group" aria-label="Metode pembayaran USDT ke ElsGlobal">
+      <button type="button" class="route-choice-card is-selected" data-route-value="BEP20" aria-pressed="true" onclick="chooseBuyPaymentRoute('BEP20', event)">
+        <span class="route-choice-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+        <span class="route-choice-copy"><strong>Wallet BEP-20</strong><small>On-chain</small></span>
+        <i class="fa-solid fa-circle-check route-choice-check" aria-hidden="true"></i>
       </button>
-      <div id="buyPaymentDropdownMenu" class="els-dd-menu" role="listbox" aria-label="Metode pembayaran USDT ke ElsGlobal">
-        <button type="button" class="els-dd-option is-selected" data-route-value="BEP20" role="option" aria-selected="true" onclick="chooseBuyPaymentRoute('BEP20', event)"><span class="els-dd-opt-name">Wallet BEP-20 (On-chain)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-        <button type="button" class="els-dd-option" data-route-value="BINANCE_UID" role="option" aria-selected="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)"><span class="els-dd-opt-name">Binance UID (Transfer Internal)</span><i class="fa-solid fa-check els-dd-route-check" aria-hidden="true"></i></button>
-      </div>
+      <button type="button" class="route-choice-card" data-route-value="BINANCE_UID" aria-pressed="false" onclick="chooseBuyPaymentRoute('BINANCE_UID', event)">
+        <span class="route-choice-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>
+        <span class="route-choice-copy"><strong>Binance UID</strong><small>Transfer internal</small></span>
+        <i class="fa-solid fa-circle-check route-choice-check" aria-hidden="true"></i>
+      </button>
     </div>
     <div id="buyPaymentRouteHint" class="addr-live-hint">Kirim USDT melalui jaringan BEP-20 ke ElsGlobal.</div>
   </div>
