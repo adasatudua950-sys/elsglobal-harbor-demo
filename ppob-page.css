@@ -521,7 +521,7 @@
 
 
 /* PI Network price popup; shared by desktop and mobile PPOB logo grids. */
-.ppob-pi-price-trigger, .ppob-atos-price-trigger { cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.ppob-pi-price-trigger { cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .ppob-pi-price-trigger:hover, .ppob-pi-price-trigger:focus-visible,
 .ppob-atos-price-trigger:hover, .ppob-atos-price-trigger:focus-visible {
   border-color: rgba(103, 232, 249, .8);
