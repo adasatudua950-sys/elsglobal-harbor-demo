@@ -93,9 +93,10 @@ function syncRouteDropdownUi(dropdownId, value, label) {
   if (!dropdown) return;
   const labelNode = dropdown.querySelector(".els-dd-trigger-label");
   if (labelNode && label) labelNode.textContent = label;
-  dropdown.querySelectorAll(".els-dd-option[data-route-value]").forEach((option) => {
+  dropdown.querySelectorAll("[data-route-value]").forEach((option) => {
     const selected = option.dataset.routeValue === value;
     option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-pressed", selected ? "true" : "false");
     option.setAttribute("aria-selected", selected ? "true" : "false");
   });
 }
@@ -219,7 +220,9 @@ function updateManualExchangeUi() {
         FIXED_STABLECOIN_MARGIN_RATE
       ).netStablecoin
     : 0;
-  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy || (buyGrossForRoute > 0 && buyGrossForRoute < 5));
+  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
+  const buyWalletChoice = document.querySelector('#buyPaymentDropdown [data-route-value="BEP20"]');
+  if (buyWalletChoice) buyWalletChoice.hidden = buyGrossForRoute > 0 && buyGrossForRoute < 5;
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
   syncRouteDropdownUi("buyPaymentDropdown", selectedBuyPaymentRoute,
     getBuyPaymentRouteLabel(selectedBuyPaymentRoute));
@@ -230,7 +233,9 @@ function updateManualExchangeUi() {
     buyUsdtDestinationLabel.classList.toggle("hidden-ui", !(isStablecoinMode && isBuy));
     buyUsdtDestinationLabel.textContent = currentLang === "en" ? "ElsGlobal USDT receiving destination" : "Tujuan penerimaan USDT ElsGlobal";
   }
-  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || (sellNetForRoute > 0 && sellNetForRoute < 5));
+  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
+  const sellWalletChoice = document.querySelector('#sellPayoutDropdown [data-route-value="BEP-20"]');
+  if (sellWalletChoice) sellWalletChoice.hidden = sellNetForRoute > 0 && sellNetForRoute < 5;
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
   syncRouteDropdownUi("sellPayoutDropdown", payoutMethod?.value || "BEP-20",
     getSellPayoutRouteLabel(payoutMethod?.value || "BEP-20"));
