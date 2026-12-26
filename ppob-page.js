@@ -313,4 +313,132 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshUsdIdrRate();
   });
+
+  // PI Network live-price popup (CoinGecko via the ElsGlobal public Worker).
+  const PI_PRICE_API = "https://elsglobal-pi-price.adasatudua950.workers.dev/v1/pi-price";
+  let piPriceDialog = null;
+
+  function ensurePiPriceDialog() {
+    if (piPriceDialog) return piPriceDialog;
+    piPriceDialog = document.createElement("div");
+    piPriceDialog.className = "pi-price-modal";
+    piPriceDialog.hidden = true;
+    piPriceDialog.setAttribute("role", "presentation");
+    piPriceDialog.innerHTML = `
+      <section class="pi-price-dialog" role="dialog" aria-modal="true" aria-labelledby="piPriceTitle">
+        <button type="button" class="pi-price-close" aria-label="Close">&times;</button>
+        <div class="pi-price-brand">
+          <img src="https://cdn.simpleicons.org/pinetwork/FBB44A" alt="" width="42" height="42">
+          <div><h3 id="piPriceTitle">Pi Network (PI)</h3><span class="pi-price-source-label">Live market data</span></div>
+        </div>
+        <div class="pi-price-loading" aria-live="polite">Loading PI price...</div>
+        <div class="pi-price-data" hidden>
+          <div class="pi-price-main"><span class="pi-price-usd"></span><small>USD</small></div>
+          <div class="pi-price-idr"></div>
+          <div class="pi-price-change-grid">
+            <div><span class="pi-price-change-label">24h change (USD)</span><strong class="pi-price-change-usd"></strong></div>
+            <div><span class="pi-price-change-label">24h change (IDR)</span><strong class="pi-price-change-idr"></strong></div>
+          </div>
+          <div class="pi-price-updated"></div>
+        </div>
+        <div class="pi-price-error" hidden></div>
+        <a class="pi-price-coingecko" href="https://www.coingecko.com/en/coins/pi-network" target="_blank" rel="noopener noreferrer">Source: CoinGecko ↗</a>
+        <a class="pi-price-whatsapp" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20konsultasi%20penjualan%20Pi%20Network%20(PI)." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Sell PI / Contact Admin</span></a>
+      </section>`;
+    document.body.appendChild(piPriceDialog);
+
+    const close = () => {
+      piPriceDialog.hidden = true;
+      document.body.classList.remove("pi-price-modal-open");
+    };
+    piPriceDialog.querySelector(".pi-price-close").addEventListener("click", close);
+    piPriceDialog.addEventListener("click", event => {
+      if (event.target === piPriceDialog) close();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !piPriceDialog.hidden) close();
+    });
+    return piPriceDialog;
+  }
+
+  function formatPiCurrency(value, currency) {
+    const locale = currency === "IDR" ? "id-ID" : "en-US";
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      minimumFractionDigits: currency === "IDR" ? 0 : 6,
+      maximumFractionDigits: currency === "IDR" ? 0 : 6
+    }).format(value);
+  }
+
+  function formatPiChange(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+    const sign = value > 0 ? "+" : "";
+    return sign + value.toFixed(2) + "%";
+  }
+
+  async function openPiPriceDialog() {
+    const dialog = ensurePiPriceDialog();
+    const loading = dialog.querySelector(".pi-price-loading");
+    const dataBox = dialog.querySelector(".pi-price-data");
+    const errorBox = dialog.querySelector(".pi-price-error");
+    const en = currentLang === "en";
+    dialog.querySelector(".pi-price-source-label").textContent = en ? "Live market data" : "Data pasar terkini";
+    dialog.querySelector(".pi-price-close").setAttribute("aria-label", en ? "Close" : "Tutup");
+    loading.textContent = en ? "Loading PI price..." : "Memuat harga PI...";
+    errorBox.hidden = true;
+    dataBox.hidden = true;
+    loading.hidden = false;
+    dialog.querySelector(".pi-price-change-label:nth-child(1)")?.replaceChildren(document.createTextNode(en ? "24h change (USD)" : "Perubahan 24 jam (USD)"));
+    const labels = dialog.querySelectorAll(".pi-price-change-label");
+    if (labels[0]) labels[0].textContent = en ? "24h change (USD)" : "Perubahan 24 jam (USD)";
+    if (labels[1]) labels[1].textContent = en ? "24h change (IDR)" : "Perubahan 24 jam (IDR)";
+    dialog.querySelector(".pi-price-whatsapp span").textContent = en ? "Sell PI / Contact Admin" : "Jual PI / Hubungi Admin";
+    dialog.querySelector(".pi-price-coingecko").textContent = en ? "Source: CoinGecko ↗" : "Sumber: CoinGecko ↗";
+    dialog.hidden = false;
+    document.body.classList.add("pi-price-modal-open");
+
+    try {
+      const response = await fetch(PI_PRICE_API, { method: "GET", headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const result = await response.json();
+      if (result.id !== "pi-network" || typeof result.usd !== "number" || typeof result.idr !== "number") {
+        throw new Error("Invalid PI price response");
+      }
+      dialog.querySelector(".pi-price-usd").textContent = formatPiCurrency(result.usd, "USD");
+      dialog.querySelector(".pi-price-idr").textContent = formatPiCurrency(result.idr, "IDR") + " / PI";
+      const usdChange = dialog.querySelector(".pi-price-change-usd");
+      const idrChange = dialog.querySelector(".pi-price-change-idr");
+      usdChange.textContent = formatPiChange(result.change24hUsd);
+      idrChange.textContent = formatPiChange(result.change24hIdr);
+      [usdChange, idrChange].forEach(el => {
+        const value = Number.parseFloat(el.textContent);
+        el.classList.toggle("is-positive", value > 0);
+        el.classList.toggle("is-negative", value < 0);
+      });
+      const updated = result.lastUpdatedAt ? new Date(result.lastUpdatedAt * 1000) : null;
+      dialog.querySelector(".pi-price-updated").textContent = updated && !Number.isNaN(updated.getTime())
+        ? (en ? "Last updated: " : "Diperbarui: ") + updated.toLocaleString(en ? "en-US" : "id-ID")
+        : (en ? "Update time unavailable" : "Waktu pembaruan tidak tersedia");
+      loading.hidden = true;
+      dataBox.hidden = false;
+    } catch (error) {
+      loading.hidden = true;
+      errorBox.hidden = false;
+      errorBox.textContent = en
+        ? "PI price is temporarily unavailable. Please try again later."
+        : "Harga PI sementara tidak dapat dimuat. Silakan coba kembali.";
+    }
+  }
+
+  document.querySelectorAll("[data-pi-price-trigger]").forEach(trigger => {
+    trigger.addEventListener("click", openPiPriceDialog);
+    trigger.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPiPriceDialog();
+      }
+    });
+  });
+
 })();
