@@ -219,7 +219,7 @@ function updateManualExchangeUi() {
         FIXED_STABLECOIN_MARGIN_RATE
       ).netStablecoin
     : 0;
-  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy || buyGrossForRoute < 5);
+  if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy || (buyGrossForRoute > 0 && buyGrossForRoute < 5));
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
   syncRouteDropdownUi("buyPaymentDropdown", selectedBuyPaymentRoute,
     getBuyPaymentRouteLabel(selectedBuyPaymentRoute));
@@ -230,7 +230,7 @@ function updateManualExchangeUi() {
     buyUsdtDestinationLabel.classList.toggle("hidden-ui", !(isStablecoinMode && isBuy));
     buyUsdtDestinationLabel.textContent = currentLang === "en" ? "ElsGlobal USDT receiving destination" : "Tujuan penerimaan USDT ElsGlobal";
   }
-  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || sellNetForRoute < 5);
+  if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy || (sellNetForRoute > 0 && sellNetForRoute < 5));
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
   syncRouteDropdownUi("sellPayoutDropdown", payoutMethod?.value || "BEP-20",
     getSellPayoutRouteLabel(payoutMethod?.value || "BEP-20"));
