@@ -222,7 +222,7 @@ function updateManualExchangeUi() {
     : 0;
   if (buyPaymentRouteField) buyPaymentRouteField.classList.toggle("hidden-ui", !isBuy);
   const buyWalletChoice = document.querySelector('#buyPaymentDropdown [data-route-value="BEP20"]');
-  if (buyWalletChoice) buyWalletChoice.hidden = buyGrossForRoute > 0 && buyGrossForRoute < 5;
+  if (buyWalletChoice) buyWalletChoice.classList.toggle("hidden-ui", buyGrossForRoute > 0 && buyGrossForRoute < 5);
   if (buyPaymentRoute) buyPaymentRoute.value = selectedBuyPaymentRoute;
   syncRouteDropdownUi("buyPaymentDropdown", selectedBuyPaymentRoute,
     getBuyPaymentRouteLabel(selectedBuyPaymentRoute));
@@ -235,7 +235,7 @@ function updateManualExchangeUi() {
   }
   if (payoutMethodField) payoutMethodField.classList.toggle("hidden-ui", isBuy);
   const sellWalletChoice = document.querySelector('#sellPayoutDropdown [data-route-value="BEP-20"]');
-  if (sellWalletChoice) sellWalletChoice.hidden = sellNetForRoute > 0 && sellNetForRoute < 5;
+  if (sellWalletChoice) sellWalletChoice.classList.toggle("hidden-ui", sellNetForRoute > 0 && sellNetForRoute < 5);
   if (payoutMethod) payoutMethod.value = isBuy ? "BEP-20" : (payoutMethod.value === "BINANCE_UID" ? "BINANCE_UID" : "BEP-20");
   syncRouteDropdownUi("sellPayoutDropdown", payoutMethod?.value || "BEP-20",
     getSellPayoutRouteLabel(payoutMethod?.value || "BEP-20"));
