@@ -13,7 +13,9 @@ function activateStablecoinMode(e) {
   // The first summary pass can finalize the automatic payout route.
   // Restore the saved recipient only after that route is settled.
   syncSavedMecRecipientAddress();
-  if (swapBox) {
+  // On the standalone swap page, start at the top instead of auto-scrolling.
+  // Keep the existing scroll behavior when Swap is opened from the homepage.
+  if (swapBox && !window.location.pathname.toLowerCase().endsWith("/swap.html")) {
     swapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
