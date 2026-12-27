@@ -3861,7 +3861,9 @@ if (hasStablecoinSwapPage) {
   initializeStablecoinSwapDefaults();
 }
 applyLanguageUi();
-setInterval(updateTimeGreeting, 60 * 1000);
+setInterval(() => {
+  if (document.visibilityState === "visible") updateTimeGreeting();
+}, 60 * 1000);
 if (hasStablecoinSwapPage) finalizeStablecoinSwapInitialization();
 setPaymentMethod("mepass");
 if (!hasStablecoinSwapPage) initializePPOBPage();
@@ -3874,9 +3876,11 @@ fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) enforceActiveSwapNetwork();
 hideElsSplashScreen();
 
-setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(() => {
-  fetchLiveUsdToIdr(true);
+  if (document.visibilityState === "visible") syncMecPriceByUtc();
+}, 60 * 1000);
+setInterval(() => {
+  if (document.visibilityState === "visible") fetchLiveUsdToIdr(true);
 }, 5 * 60 * 1000);
 window.addEventListener("online", () => fetchLiveUsdToIdr(true));
 document.addEventListener("visibilitychange", () => {
