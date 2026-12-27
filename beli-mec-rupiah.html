@@ -247,6 +247,61 @@
       .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       .service-side-panel{position:static}
     }
+
+    /* Mobile bank/e-wallet cards: keep recipient identity above the account number. */
+    @media(max-width:760px){
+      .payment-destinations .payment-account{
+        display:flex;
+        flex-direction:column;
+        align-items:stretch;
+        justify-content:flex-start;
+        gap:12px;
+        padding:13px;
+      }
+      .payment-destinations .payment-account>span{
+        display:flex;
+        align-items:center;
+        width:100%;
+        min-width:0;
+        flex:0 0 auto;
+      }
+      .payment-destinations .payment-account .account-meta{
+        display:flex;
+        flex:1 1 auto;
+        flex-direction:column;
+        align-items:flex-start;
+        min-width:0;
+        gap:3px;
+      }
+      .payment-destinations .payment-account .account-meta>span{
+        font-size:13px;
+        line-height:1.35;
+        white-space:normal;
+      }
+      .payment-destinations .payment-account .account-meta small{
+        font-size:11px;
+        line-height:1.4;
+        white-space:normal;
+      }
+      .payment-destinations .payment-account .account-value{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        width:100%;
+        min-width:0;
+        margin:0;
+        padding-top:10px;
+        border-top:1px solid rgba(148,163,184,.18);
+      }
+      .payment-destinations .payment-account .account-value b{
+        font-size:13px;
+        white-space:nowrap;
+        text-align:left;
+      }
+      .payment-destinations .payment-account .copy-btn{
+        flex:0 0 auto;
+      }
+    }
 </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
