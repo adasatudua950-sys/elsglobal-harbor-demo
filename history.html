@@ -27,6 +27,26 @@
   </style>
 </head>
 <body data-app-view="history">
+  <!-- Shared ElsGlobal splash screen; same markup and timing as swap.html and ppob.html -->
+  <div id="elsSplashScreen" class="els-splash-screen" aria-hidden="true">
+    <div class="els-splash-logo-frame">
+      <img src="./icon-192.png" alt="Logo ElsGlobal" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
+    </div>
+    <div class="els-splash-title">ELSGLOBAL × META EARTH</div>
+    <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
+    <div class="els-splash-progress"></div>
+  </div>
+  <script>
+    // Match the shared page timing and prevent visitors being trapped on splash.
+    (() => {
+      const dismissSplash = () => {
+        const splash = document.getElementById("elsSplashScreen");
+        if (splash) splash.classList.add("is-hidden");
+      };
+      window.addEventListener("load", () => window.setTimeout(dismissSplash, 700), { once: true });
+      window.setTimeout(dismissSplash, 6000);
+    })();
+  </script>
   <header class="top-status-header" aria-label="Salam waktu lokal">
     <div class="top-status-inner">
       <div class="greeting-block">
