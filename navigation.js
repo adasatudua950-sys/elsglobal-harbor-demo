@@ -4,7 +4,7 @@
     { id: "explore", icon: "fa-compass", labelId: "Explore", labelEn: "Explore", href: "./index.html" },
     { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./swap.html" },
     { id: "services", icon: "fa-grid-2", labelId: "PPOB (IDR)", labelEn: "PPOB (IDR)", href: "./ppob.html" },
-    { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./index.html?view=history" },
+    { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./history.html" },
     { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./informasi.html" }
   ];
   function currentView() {
@@ -13,6 +13,7 @@
     if (window.location.pathname.toLowerCase().endsWith("/swap.html")) return "swap";
     if (window.location.pathname.toLowerCase().endsWith("/ppob.html")) return "services";
     if (window.location.pathname.toLowerCase().endsWith("/informasi.html")) return "account";
+    if (window.location.pathname.toLowerCase().endsWith("/history.html")) return "history";
     return /beli-mec-rupiah\.html$/i.test(window.location.pathname) ? "services" : "explore";
   }
   function render() {
@@ -39,7 +40,7 @@
       const isHomePage = pathname === "/" || pathname.endsWith("/index.html");
       // Standalone pages do not contain the Explore workspace. Always return
       // to the homepage before trying to switch to a homepage-only view.
-      if (item.id === "swap" || item.id === "services" || item.id === "account" || !isHomePage) {
+      if (item.id === "swap" || item.id === "services" || item.id === "account" || item.id === "history" || !isHomePage) {
         window.location.href = item.href;
         return;
       }
