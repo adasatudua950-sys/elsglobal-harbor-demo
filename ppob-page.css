@@ -912,3 +912,45 @@ body.pi-price-modal-open { overflow: hidden; }
     line-height: 1.2 !important;
   }
 }
+
+
+/* Definitive mobile label layout: every active tile uses two centered lines. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection #cardBuyMecIdr .menu-title,
+  body[data-app-view="services"] #serviceMenuSection #titleEwallet,
+  body[data-app-view="services"] #serviceMenuSection #titlePulsa,
+  body[data-app-view="services"] #serviceMenuSection #titleData,
+  body[data-app-view="services"] #serviceMenuSection #titlePln {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: center !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection #cardBuyMecIdr .menu-title::after,
+  body[data-app-view="services"] #serviceMenuSection #titleEwallet::after,
+  body[data-app-view="services"] #serviceMenuSection #titlePulsa::after,
+  body[data-app-view="services"] #serviceMenuSection #titleData::after,
+  body[data-app-view="services"] #serviceMenuSection #titlePln::after {
+    display: block !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    color: #eaf6ff !important;
+    font-size: 9.5px !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: pre-line !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+}
