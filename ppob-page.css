@@ -789,3 +789,92 @@ body.pi-price-modal-open { overflow: hidden; }
     overflow-wrap: anywhere !important;
   }
 }
+
+
+/* Mobile PPOB cards: use fixed icon/title/action rows so vertical whitespace is identical. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .service-grid {
+    grid-auto-rows: 104px !important;
+    align-items: stretch !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection a.menu-card,
+  body[data-app-view="services"] #serviceMenuSection a.menu-card.featured {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 36px minmax(30px, 1fr) 14px !important;
+    align-content: stretch !important;
+    justify-items: center !important;
+    align-items: center !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+    padding: 6px 6px !important;
+    row-gap: 3px !important;
+    gap: 3px !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection a.menu-card > div:first-child {
+    display: contents !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-top {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    align-self: center !important;
+    justify-self: center !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-title {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-title::after {
+    display: block !important;
+    width: 100% !important;
+    color: #eaf6ff !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    font-weight: 750 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-foot {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-height: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: center !important;
+  }
+}
