@@ -688,14 +688,16 @@ body.pi-price-modal-open { overflow: hidden; }
   .ppob-page-container #titleEwallet,
   .ppob-page-container #titlePulsa,
   .ppob-page-container #titleData,
-  .ppob-page-container #titlePln {
+  .ppob-page-container #titlePln,
+  .ppob-page-container #titleComingSoon {
     font-size: 0 !important;
   }
   .ppob-page-container #cardBuyMecIdr .menu-title::after,
   .ppob-page-container #titleEwallet::after,
   .ppob-page-container #titlePulsa::after,
   .ppob-page-container #titleData::after,
-  .ppob-page-container #titlePln::after {
+  .ppob-page-container #titlePln::after,
+  .ppob-page-container #titleComingSoon::after {
     content: attr(data-mobile-label);
     display: block;
     font-size: 9.5px !important;
@@ -706,7 +708,9 @@ body.pi-price-modal-open { overflow: hidden; }
   .ppob-page-container #subEwallet,
   .ppob-page-container #subPulsa,
   .ppob-page-container #subData,
-  .ppob-page-container #subPln {
+  .ppob-page-container #subPln,
+  .ppob-page-container #subComingSoon,
+  .ppob-page-container .menu-card .menu-badge {
     display: none !important;
   }
 }
