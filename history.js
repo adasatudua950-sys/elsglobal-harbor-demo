@@ -171,8 +171,16 @@
     });
   }
   function openOrder(orderId) {
-    const row = readHistory().find(item => String(item.orderId || "") === String(orderId));
-    if (!row) return;
+    const rows = readHistory();
+    const selectedIndex = rows.findIndex(item => String(item.orderId || "") === String(orderId));
+    if (selectedIndex < 0) return;
+    if (selectedIndex > 0) {
+      const [selected] = rows.splice(selectedIndex, 1);
+      rows.unshift(selected);
+      saveHistory(rows);
+      renderHistory();
+    }
+    const row = rows[0];
     activeOrderId = String(orderId);
     renderReceipt(row);
     if (!isDone(row)) startPolling();
