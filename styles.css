@@ -4304,3 +4304,84 @@ body[data-app-view="history"] #orderHistory {
     min-height: 100%;
   }
 }
+
+
+/* Blue Earth visual identity — isolated to the standalone MEC swap view */
+body[data-app-view="swap"] {
+  background-color: #050b19;
+  background-image:
+    radial-gradient(ellipse at 82% 2%, rgba(0, 119, 255, .19), transparent 34%),
+    radial-gradient(ellipse at 12% 22%, rgba(0, 190, 235, .11), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(14, 69, 155, .12), transparent 52%),
+    linear-gradient(145deg, #050b19 0%, #07152c 48%, #050b19 100%);
+}
+body[data-app-view="swap"] .topbar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(40, 174, 255, .62);
+  background:
+    linear-gradient(100deg, rgba(7, 20, 45, .98) 0%, rgba(8, 30, 67, .94) 48%, rgba(4, 18, 43, .78) 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .48), 0 0 28px rgba(0, 145, 255, .13), inset 0 1px 0 rgba(153, 226, 255, .15);
+}
+body[data-app-view="swap"] .topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 520px;
+  height: 330px;
+  right: -54px;
+  bottom: -260px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 2%, rgba(151, 239, 255, .98) 0%, rgba(49, 177, 255, .78) 2%, rgba(16, 105, 219, .44) 7%, rgba(6, 42, 108, .72) 20%, rgba(3, 17, 48, .96) 54%, rgba(2, 10, 27, .98) 72%);
+  box-shadow: 0 -8px 34px rgba(44, 188, 255, .44), 0 -22px 70px rgba(0, 112, 255, .22);
+  opacity: .9;
+}
+body[data-app-view="swap"] .topbar::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .42;
+  background-image:
+    radial-gradient(1px 1px at 16% 26%, #d9f7ff 98%, transparent),
+    radial-gradient(1px 1px at 37% 18%, #8edcff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 62% 34%, #d9f7ff 98%, transparent),
+    radial-gradient(1px 1px at 78% 20%, #b5eaff 98%, transparent),
+    radial-gradient(1px 1px at 91% 48%, #d9f7ff 98%, transparent),
+    radial-gradient(1px 1px at 54% 76%, #8edcff 98%, transparent);
+}
+body[data-app-view="swap"] .topbar > * {
+  position: relative;
+  z-index: 1;
+}
+body[data-app-view="swap"] .card {
+  border-color: rgba(47, 151, 235, .28);
+  background: linear-gradient(160deg, rgba(12, 26, 52, .97), rgba(7, 16, 34, .98));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(122, 197, 255, .045);
+}
+body[data-app-view="swap"] .stablecoin-box {
+  border-color: rgba(34, 184, 240, .36);
+  background: linear-gradient(145deg, rgba(8, 34, 69, .62), rgba(7, 19, 42, .8));
+}
+body[data-app-view="swap"] .btn-primary {
+  background: linear-gradient(100deg, #0878e8, #08c7e8);
+  box-shadow: 0 8px 26px rgba(0, 153, 255, .24);
+}
+body[data-app-view="swap"] .coin-toggle-btn.active {
+  border-color: #12c8ef;
+  box-shadow: 0 0 0 1px rgba(18, 200, 239, .18), 0 0 18px rgba(0, 166, 255, .13);
+}
+@media (max-width: 720px) {
+  body[data-app-view="swap"] .topbar::before {
+    width: 300px;
+    height: 190px;
+    right: -115px;
+    bottom: -154px;
+    opacity: .62;
+  }
+  body[data-app-view="swap"] .topbar::after { opacity: .24; }
+}
