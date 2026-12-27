@@ -127,6 +127,51 @@
       renderPrice(result.rate, result.source, result.updatedAt);
     }
   }
+  function updateTimeGreeting() {
+    const headerEl = document.querySelector(".top-status-header");
+    const titleEl = byId("timeGreetingTitle");
+    const subEl = byId("timeGreetingSub");
+    if (!titleEl || !subEl) return;
+
+    const hour = new Date().getHours();
+    let period = "morning";
+    let iconHtml = '<i class="fa-solid fa-sun" style="color:#fbbf24;" aria-hidden="true"></i>';
+    let greetingId = "Selamat Pagi";
+    let greetingEn = "Good Morning";
+    let quoteId = "Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.";
+    let quoteEn = "Start your day with ease—MEC services are here to support your everyday digital needs.";
+    let isMalam = false;
+
+    if (hour >= 11 && hour < 15) {
+      period = "noon";
+      greetingId = "Selamat Siang";
+      greetingEn = "Good Afternoon";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;" aria-hidden="true"></i>';
+      quoteId = "Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.";
+      quoteEn = "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.";
+    } else if (hour >= 15 && hour < 18) {
+      period = "afternoon";
+      greetingId = "Selamat Sore";
+      greetingEn = "Good Afternoon";
+      iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;" aria-hidden="true"></i>';
+      quoteId = "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.";
+      quoteEn = "Before evening begins, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.";
+    } else if (hour >= 18 || hour < 4) {
+      period = "evening";
+      greetingId = "Selamat Malam";
+      greetingEn = "Good Night";
+      isMalam = true;
+      iconHtml = '<i class="fa-solid fa-moon" style="color:#1dd3f8;" aria-hidden="true"></i>';
+      quoteId = "Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang.";
+      quoteEn = "While others rest, MEC services remain available—take care of your digital needs with ease tonight.";
+    }
+
+    if (headerEl) headerEl.classList.toggle("is-malam", isMalam);
+    const greeting = currentLang === "en" ? greetingEn : greetingId;
+    titleEl.innerHTML = iconHtml + "<span>" + greeting + "</span>";
+    subEl.textContent = currentLang === "en" ? quoteEn : quoteId;
+  }
+
   function applyLanguage() {
     const pack = TEXT[currentLang];
     document.documentElement.lang = currentLang;
@@ -165,16 +210,7 @@
     setText("mepassRegCta", pack.mepassRegCta);
     setText("socialHeadingTitle", pack.socialHeadingTitle);
     setText("socialHeadingSubtitle", pack.socialHeadingSubtitle);
-    const hour = new Date().getHours();
-    let period = "morning";
-    if (hour >= 11 && hour < 15) period = "noon";
-    else if (hour >= 15 && hour < 18) period = "afternoon";
-    else if (hour >= 18 || hour < 4) period = "evening";
-    const greetings = currentLang === "en"
-      ? { morning: "Good Morning", noon: "Good Afternoon", afternoon: "Good Afternoon", evening: "Good Evening" }
-      : { morning: "Selamat Pagi", noon: "Selamat Siang", afternoon: "Selamat Sore", evening: "Selamat Malam" };
-    setText("timeGreetingTitle", greetings[period]);
-    setText("timeGreetingSub", pack.timeGreetingSub);
+    updateTimeGreeting();
     const idBtn = byId("btnLangId"), enBtn = byId("btnLangEn");
     if (idBtn) idBtn.classList.toggle("active", currentLang === "id");
     if (enBtn) enBtn.classList.toggle("active", currentLang === "en");
@@ -198,6 +234,9 @@
     applyLanguage();
   };
   applyLanguage();
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") updateTimeGreeting();
+  }, 60 * 1000);
   window.setInterval(() => {
     if (document.visibilityState === "visible") refreshRate(true);
   }, 5 * 60 * 1000);
