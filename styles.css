@@ -4247,3 +4247,10 @@ body.els-homepage .home-orbit-two {
   border-color: rgba(147, 157, 255, .23);
   box-shadow: 0 0 8px rgba(108, 124, 255, .07);
 }
+
+/* Mobile only: raise the homepage ecosystem orbit rings slightly. */
+@media (max-width: 640px) {
+  body.els-homepage .home-visual-orbit {
+    top: 46%;
+  }
+}
