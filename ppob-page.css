@@ -954,3 +954,24 @@ body.pi-price-modal-open { overflow: hidden; }
     word-break: normal !important;
   }
 }
+
+
+/* Mobile PPOB catalog: requested two columns across and three rows down. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .service-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, 104px) !important;
+    grid-auto-rows: 104px !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection a.menu-card,
+  body[data-app-view="services"] #serviceMenuSection a.menu-card.featured {
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+  }
+}
