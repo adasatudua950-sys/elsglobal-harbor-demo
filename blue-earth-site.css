@@ -126,3 +126,48 @@ body {
     opacity: .42;
   }
 }
+
+/* Matching Blue Earth emblem for the “One Digital Ecosystem” column. */
+@media (min-width: 641px) {
+  .desktop-highlight-intro {
+    position: relative;
+    padding-left: 88px;
+    min-height: 76px;
+  }
+  .desktop-highlight-intro::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 66px;
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(120, 231, 255, .78);
+    background:
+      radial-gradient(ellipse at 34% 48%, rgba(47, 173, 139, .96) 0 12%, transparent 13%),
+      radial-gradient(ellipse at 65% 34%, rgba(57, 185, 151, .92) 0 14%, transparent 15%),
+      radial-gradient(ellipse at 60% 70%, rgba(47, 164, 137, .88) 0 10%, transparent 11%),
+      radial-gradient(circle at 34% 28%, #b6f7ff 0%, #238bd5 20%, #0750a0 52%, #031a42 78%, #010817 100%);
+    box-shadow:
+      inset -9px -7px 16px rgba(0, 3, 18, .82),
+      inset 5px 4px 10px rgba(137, 238, 255, .34),
+      0 0 10px rgba(63, 207, 255, .65),
+      0 0 24px rgba(0, 126, 255, .38);
+  }
+  .desktop-highlight-intro::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    width: 80px;
+    aspect-ratio: 1;
+    transform: translateY(-50%) rotate(-20deg);
+    border: 1px solid rgba(83, 214, 255, .52);
+    border-left-color: transparent;
+    border-right-color: rgba(83, 214, 255, .16);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+
