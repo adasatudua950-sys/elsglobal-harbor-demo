@@ -299,8 +299,11 @@
   setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
   updateMecPrice();
   refreshUsdIdrRate();
-  window.setInterval(updateTimeGreeting, 60000);
   window.setInterval(() => {
+    if (document.visibilityState === "visible") updateTimeGreeting();
+  }, 60000);
+  window.setInterval(() => {
+    if (document.visibilityState !== "visible") return;
     const now = new Date();
     const utcDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     if (utcDay !== lastRenderedUtcDay) {
@@ -308,7 +311,9 @@
       updateMecPrice();
     }
   }, 60000);
-  window.setInterval(refreshUsdIdrRate, 300000);
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") refreshUsdIdrRate();
+  }, 300000);
   window.addEventListener("online", refreshUsdIdrRate);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshUsdIdrRate();
