@@ -25,7 +25,8 @@ body { padding-bottom:0 !important; }
     border-radius:15px 15px 0 0;
     background:rgba(7,13,23,.97);
     box-shadow:0 -8px 24px rgba(0,0,0,.24);
-    backdrop-filter:blur(16px);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
   }
   .mobile-bottom-nav .mobile-nav-item {
     display:flex !important;
