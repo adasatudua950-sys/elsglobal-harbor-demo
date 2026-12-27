@@ -2,6 +2,21 @@
 <html lang="id">
 
 <head>
+  <script>
+    (function () {
+      var key = "elsglobal_splash_seen_session_v1";
+      try {
+        if (sessionStorage.getItem(key) === "1") {
+          var style = document.createElement("style");
+          style.textContent = ".els-splash-screen { display: none !important; }";
+          document.head.appendChild(style);
+        } else {
+          sessionStorage.setItem(key, "1");
+        }
+      } catch (error) {}
+    })();
+  </script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#070b14">
