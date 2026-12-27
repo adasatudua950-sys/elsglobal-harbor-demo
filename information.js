@@ -176,6 +176,18 @@
     if (enBtn) enBtn.classList.toggle("active", currentLang === "en");
     refreshRate(false);
   }
+  // Shared navigation calls this after rendering its menu so the
+  // standalone page keeps the same active language as the rest of the site.
+  window.applyLanguageUi = function () {
+    document.documentElement.lang = currentLang;
+    document.body.classList.toggle("lang-en", currentLang === "en");
+    document.querySelectorAll("[data-id][data-en]").forEach(el => {
+      el.textContent = currentLang === "en" ? el.dataset.en : el.dataset.id;
+    });
+    const idBtn = byId("btnLangId"), enBtn = byId("btnLangEn");
+    if (idBtn) idBtn.classList.toggle("active", currentLang === "id");
+    if (enBtn) enBtn.classList.toggle("active", currentLang === "en");
+  };
   window.setLanguage = function (lang) {
     currentLang = lang === "id" ? "id" : "en";
     try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
