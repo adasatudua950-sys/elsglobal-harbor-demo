@@ -14,7 +14,7 @@ body {
     radial-gradient(ellipse at 9% 25%, rgba(0, 190, 235, .085), transparent 38%),
     radial-gradient(ellipse at 50% 100%, rgba(14, 69, 155, .10), transparent 52%),
     linear-gradient(145deg, #050b19 0%, #07152c 48%, #050b19 100%) !important;
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 .topbar, .crypto-topbar, header.header, .hero {
   border-color: rgba(40, 174, 255, .42) !important;
