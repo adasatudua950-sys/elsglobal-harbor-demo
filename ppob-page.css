@@ -593,3 +593,89 @@ body.pi-price-modal-open { overflow: hidden; }
 @media (max-width: 640px) {
   .ppob-airdrop-logo-hint { margin-bottom: 11px; font-size: 9px; }
 }
+
+
+/* Mobile-only Airdrop directory shortcut, placed directly after the eight community asset logos. */
+.ppob-mobile-airdrop-directory { display: none; }
+@media (max-width: 640px) {
+  .ppob-page-container > .ppob-mobile-airdrop-directory {
+    display: block;
+    grid-column: 1;
+    grid-row: 8 !important;
+    box-sizing: border-box;
+    width: 100%;
+    margin: -6px 0 18px;
+    padding: 15px;
+    border: 1px solid rgba(125, 211, 252, .48);
+    border-radius: 15px;
+    background: linear-gradient(125deg, rgba(8, 47, 73, .96), rgba(49, 46, 129, .96) 58%, rgba(88, 28, 135, .94));
+    box-shadow: 0 8px 22px rgba(30, 64, 175, .2), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .ppob-mobile-airdrop-directory-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 9px;
+  }
+  .ppob-mobile-airdrop-directory-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,.48);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #4f46e5 58%, #7e22ce);
+    color: #fff;
+    font-size: 21px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.4);
+    box-shadow: 0 4px 13px rgba(14,165,233,.28);
+  }
+  .ppob-mobile-airdrop-directory-heading strong {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .ppob-mobile-airdrop-directory-heading span:not(.ppob-mobile-airdrop-directory-icon) {
+    display: block;
+    margin-top: 3px;
+    color: #dbeafe;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .ppob-mobile-airdrop-directory > p {
+    margin: 0 0 11px;
+    color: #dbeafe;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .ppob-mobile-airdrop-directory > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(191, 219, 254, .55);
+    border-radius: 11px;
+    background: linear-gradient(100deg, #2563eb, #6d28d9);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 850;
+    box-shadow: 0 6px 16px rgba(30,64,175,.28);
+  }
+  .ppob-mobile-airdrop-directory > small {
+    display: block;
+    margin-top: 9px;
+    color: #bfdbfe;
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+}
+@media (min-width: 641px) {
+  .ppob-mobile-airdrop-directory { display: none !important; }
+}
