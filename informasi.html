@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function () {
+      var key = "elsglobal_splash_seen_session_v1";
+      try {
+        if (sessionStorage.getItem(key) === "1") {
+          var style = document.createElement("style");
+          style.textContent = ".els-splash-screen { display: none !important; }";
+          document.head.appendChild(style);
+        } else {
+          sessionStorage.setItem(key, "1");
+        }
+      } catch (error) {
+        /* Keep the first-load experience if session storage is unavailable. */
+      }
+    })();
+  </script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Information — ElsGlobal × Meta Earth</title>
