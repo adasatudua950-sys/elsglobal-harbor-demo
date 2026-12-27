@@ -354,6 +354,16 @@
             padding-bottom: 60px;
         }
     </style>
+
+<style id="els-ppob-checkout-frame-style">
+  #elsPpobCheckoutOverlay{position:fixed;inset:0;z-index:100000;background:rgba(3,8,18,.88);display:none;flex-direction:column;padding:0;}
+  #elsPpobCheckoutOverlay.is-open{display:flex;}
+  #elsPpobCheckoutOverlay .els-ppob-checkout-top{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:#0b1424;border-bottom:1px solid rgba(125,211,252,.2);color:#f8fafc;font:600 14px/1.2 system-ui,sans-serif;}
+  #elsPpobCheckoutOverlay .els-ppob-checkout-close{border:1px solid rgba(148,163,184,.35);border-radius:10px;background:#172338;color:#fff;padding:8px 13px;font:600 13px system-ui,sans-serif;cursor:pointer;}
+  #elsPpobCheckoutFrame{display:block;flex:1 1 auto;width:100%;height:calc(100% - 54px);min-height:0;border:0;background:#0b111e;}
+  @media(max-width:640px){#elsPpobCheckoutOverlay .els-ppob-checkout-top{height:50px;min-height:50px;padding:0 12px;}#elsPpobCheckoutFrame{height:calc(100% - 50px);}}
+</style>
+
 </head>
 
 <body>
@@ -831,7 +841,7 @@
                 estimasi_mec: String(infoMec.mecAmount)
             });
 
-            window.location.href = "index.html?" + params.toString();
+            openPpobCheckoutFrame("index.html?" + params.toString());
         }
 
         $("#search").on("input", function () {
@@ -877,6 +887,30 @@
         clearData();
     </script>
   <script src="./site-update-check.js?v=20261225-auto-refresh-v1" defer></script>
+
+<div id="elsPpobCheckoutOverlay" role="dialog" aria-modal="true" aria-label="Proses Order ElsGlobal">
+  <div class="els-ppob-checkout-top"><span>Proses Order ElsGlobal</span><button type="button" class="els-ppob-checkout-close" onclick="closePpobCheckoutFrame()">Tutup ✕</button></div>
+  <iframe id="elsPpobCheckoutFrame" title="Proses Order ElsGlobal" allow="clipboard-read; clipboard-write; payment; publickey-credentials-get"></iframe>
+</div>
+<script>
+  function openPpobCheckoutFrame(url){
+    var overlay=document.getElementById("elsPpobCheckoutOverlay");
+    var frame=document.getElementById("elsPpobCheckoutFrame");
+    if(!overlay||!frame){window.location.href=url;return;}
+    frame.src=url;
+    overlay.classList.add("is-open");
+    document.body.style.overflow="hidden";
+  }
+  function closePpobCheckoutFrame(){
+    var overlay=document.getElementById("elsPpobCheckoutOverlay");
+    var frame=document.getElementById("elsPpobCheckoutFrame");
+    if(frame)frame.src="about:blank";
+    if(overlay)overlay.classList.remove("is-open");
+    document.body.style.overflow="";
+  }
+  document.addEventListener("keydown",function(event){if(event.key==="Escape")closePpobCheckoutFrame();});
+</script>
+
 </body>
 
 </html>
