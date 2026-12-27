@@ -5,13 +5,14 @@
     { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./swap.html" },
     { id: "services", icon: "fa-grid-2", labelId: "PPOB (IDR)", labelEn: "PPOB (IDR)", href: "./ppob.html" },
     { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./index.html?view=history" },
-    { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./index.html?view=account" }
+    { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./informasi.html" }
   ];
   function currentView() {
     const requested = new URLSearchParams(window.location.search).get("view");
     if (NAV_ITEMS.some(item => item.id === requested)) return requested;
     if (window.location.pathname.toLowerCase().endsWith("/swap.html")) return "swap";
     if (window.location.pathname.toLowerCase().endsWith("/ppob.html")) return "services";
+    if (window.location.pathname.toLowerCase().endsWith("/informasi.html")) return "account";
     return /beli-mec-rupiah\.html$/i.test(window.location.pathname) ? "services" : "explore";
   }
   function render() {
