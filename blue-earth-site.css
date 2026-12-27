@@ -199,8 +199,10 @@ body.els-homepage .topbar::after {
 }
 
 
-/* Remove decorative globe artwork from Home, Information, Swap and PPOB headers.
+/* Remove decorative globe artwork from Home, Information, Swap, PPOB and History headers.
    Preserve the original ElsGlobal logo and the blue header backgrounds. */
+body[data-app-view="history"] .topbar::before,
+body[data-app-view="history"] .topbar::after,
 body[data-app-view="swap"] .topbar::before,
 body[data-app-view="swap"] .topbar::after,
 body[data-app-view="services"] .topbar::before,
