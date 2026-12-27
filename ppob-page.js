@@ -63,11 +63,12 @@
       titleEwallet: en ? "SELL MEC" : "JUAL MEC",
       titlePulsa: en ? "MEC FOR MOBILE CREDIT" : "MEC TUKAR PULSA",
       titleData: en ? "MEC FOR DATA" : "MEC TUKAR DATA",
-      titlePln: en ? "MEC FOR ELECTRICITY TOKEN" : "MEC TUKAR TOKEN"
+      titlePln: en ? "ELECTRICITY TOKEN" : "TOKEN LISTRIK",
+      titleComingSoon: en ? "COMING SOON" : "SEGERA HADIR"
     };
     const buyMecTitle = document.querySelector("#cardBuyMecIdr .menu-title");
     if (buyMecTitle) buyMecTitle.setAttribute("data-mobile-label", mobileLabels.titleBuyMec);
-    ["titleEwallet", "titlePulsa", "titleData", "titlePln"].forEach((id) => {
+    ["titleEwallet", "titlePulsa", "titleData", "titlePln", "titleComingSoon"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.setAttribute("data-mobile-label", mobileLabels[id]);
     });
