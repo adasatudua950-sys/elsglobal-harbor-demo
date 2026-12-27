@@ -681,15 +681,12 @@ body.pi-price-modal-open { overflow: hidden; }
 }
 
 
-/* Mobile-only: make the service cards describe MEC redemption directly.
-   Desktop wording remains exactly as before. */
+/* Mobile-only: show one concise MEC redemption title per service.
+   Match the compact BUY/SELL MEC title size; desktop remains unchanged. */
 @media (max-width: 640px) {
   .ppob-page-container #titlePulsa,
   .ppob-page-container #titleData,
-  .ppob-page-container #titlePln,
-  .ppob-page-container #subPulsa,
-  .ppob-page-container #subData,
-  .ppob-page-container #subPln {
+  .ppob-page-container #titlePln {
     font-size: 0 !important;
   }
   .ppob-page-container #titlePulsa::after,
@@ -697,17 +694,13 @@ body.pi-price-modal-open { overflow: hidden; }
   .ppob-page-container #titlePln::after {
     content: attr(data-mobile-label);
     display: block;
-    font-size: 15px;
+    font-size: 9.5px !important;
     line-height: 1.3;
-    font-weight: 800;
+    font-weight: 750;
   }
-  .ppob-page-container #subPulsa::after,
-  .ppob-page-container #subData::after,
-  .ppob-page-container #subPln::after {
-    content: attr(data-mobile-label);
-    display: block;
-    font-size: 11px;
-    line-height: 1.45;
-    font-weight: 500;
+  .ppob-page-container #subPulsa,
+  .ppob-page-container #subData,
+  .ppob-page-container #subPln {
+    display: none !important;
   }
 }
