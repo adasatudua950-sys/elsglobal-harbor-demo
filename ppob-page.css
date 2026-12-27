@@ -505,6 +505,19 @@
 }
 
 
+/* Put only the community mining/airdrop consultation paragraph in its own bordered box. */
+.ppob-airdrop-community-note {
+  box-sizing: border-box;
+  margin: 12px 0 12px !important;
+  padding: 12px 14px;
+  border: 1px solid rgba(125, 211, 252, .34);
+  border-left: 3px solid #7dd3fc;
+  border-radius: 11px;
+  background: rgba(15, 38, 67, .58);
+  color: #e2efff !important;
+  line-height: 1.7 !important;
+}
+
 /* Clearly distinguish airdrop handling from MEC on-chain service. */
 .ppob-airdrop-route-note {
   margin: 0 0 12px !important;
