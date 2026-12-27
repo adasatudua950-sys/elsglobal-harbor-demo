@@ -4200,3 +4200,28 @@ body[data-app-view="services"] #accountInfoCard{display:block!important;}
     display: none !important;
   }
 }
+
+
+/* Homepage ecosystem visual: keep both animated light-orbits fully inside a square card on phones only. */
+@media(max-width:640px){
+  body.els-homepage .home-visual-card{
+    width:100%;
+    max-width:360px;
+    aspect-ratio:1 / 1;
+    min-height:0;
+    height:auto;
+    box-sizing:border-box;
+    margin-inline:auto;
+    padding:18px;
+  }
+  body.els-homepage .home-visual-orbit{
+    width:70%;
+    height:auto;
+    aspect-ratio:1 / 1;
+  }
+  body.els-homepage .home-orbit-two{
+    width:86%;
+    height:auto;
+    aspect-ratio:1 / 1;
+  }
+}
