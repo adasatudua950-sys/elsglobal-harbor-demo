@@ -878,3 +878,13 @@ body.pi-price-modal-open { overflow: hidden; }
     align-self: center !important;
   }
 }
+
+
+/* Preserve the intentional two-line Rupiah labels on mobile. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection #cardBuyMecIdr .menu-title::after,
+  body[data-app-view="services"] #serviceMenuSection #titleEwallet::after {
+    white-space: pre-line !important;
+    overflow-wrap: normal !important;
+  }
+}
