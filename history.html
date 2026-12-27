@@ -70,17 +70,17 @@
       <section class="card history-page-card">
         <h2><span id="historyPageTitle">Riwayat Aktivitas</span><span class="live-badge" id="historyCountBadge">0 aktivitas</span></h2>
         <p class="history-page-intro" id="historyPageIntro">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan di perangkat ini.</p>
+        <div class="lookup-row">
+          <input id="lookupOrderInput" type="text" placeholder="Masukkan Order ID (contoh: ORD-65894260)" autocomplete="off" />
+          <button type="button" id="lookupOrderBtn" class="btn-copy"><i class="fa-solid fa-magnifying-glass"></i> <span id="lookupOrderBtnText">Cek / Pulihkan Order</span></button>
+        </div>
+        <div id="lookupStatusMsg" class="lookup-msg" aria-live="polite"></div>
         <div class="history-box">
           <div class="history-header"><span id="historyHeadingText">Riwayat Pesanan Terbaru</span></div>
           <div id="historyList" class="history-list">
             <div class="note" id="historyEmptyText">Belum ada transaksi tercatat.</div>
           </div>
           <div id="historyReceiptBox" class="receipt" aria-live="polite"></div>
-          <div class="lookup-row">
-            <input id="lookupOrderInput" type="text" placeholder="Masukkan Order ID (contoh: ORD-65894260)" autocomplete="off" />
-            <button type="button" id="lookupOrderBtn" class="btn-copy"><i class="fa-solid fa-magnifying-glass"></i> <span id="lookupOrderBtnText">Cek / Pulihkan Order</span></button>
-          </div>
-          <div id="lookupStatusMsg" class="lookup-msg" aria-live="polite"></div>
         </div>
       </section>
     </main>
