@@ -4234,3 +4234,16 @@ body[data-app-view="services"] #accountInfoCard{display:block!important;}
   .usd-idr-label-desktop { display: none; }
   .usd-idr-label-mobile { display: inline; white-space: nowrap; }
 }
+
+
+/* Homepage ecosystem card: softly emphasize the two orbit rings. */
+body.els-homepage .home-visual-orbit {
+  border-width: 1px;
+  border-color: rgba(125, 211, 252, .28);
+  box-shadow: 0 0 7px rgba(29, 211, 248, .08);
+}
+body.els-homepage .home-orbit-two {
+  border-width: 1px;
+  border-color: rgba(147, 157, 255, .23);
+  box-shadow: 0 0 8px rgba(108, 124, 255, .07);
+}
