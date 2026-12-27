@@ -157,6 +157,35 @@
       .panel:focus-within{border-color:rgba(56,189,248,.34);box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 1px rgba(56,189,248,.06)}
     }
 
+
+    /* Beli MEC Rupiah: one compact, single-column purchase flow. */
+    .layout{display:grid;grid-template-columns:minmax(0,760px);justify-content:center;gap:0}
+    .purchase-summary-panel{width:100%;padding:22px;background:rgba(17,25,43,.96)}
+    .purchase-summary-panel>.estimate-panel{padding:0}
+    .purchase-summary-panel>.form-panel{display:flex;flex-direction:column;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}
+    .purchase-summary-panel .form-panel h2{margin:0}
+    .buyer-details-panel{display:none!important}
+    .purchase-summary-panel .payment-section{margin:0;padding:14px 0 0;border-top:1px solid rgba(148,163,184,.18)}
+    .purchase-summary-panel .payment-section h2{margin:0 0 10px}
+    .purchase-summary-panel .payment-destinations[hidden]{display:none!important}
+    .purchase-summary-panel .payment-account[hidden],.purchase-summary-panel .payment-group[hidden]{display:none!important}
+    .purchase-summary-panel .payment-destinations{margin:0;padding:12px}
+    .purchase-summary-panel .payment-group{padding:0;border:0;background:transparent}
+    .purchase-summary-panel .payment-account{margin-bottom:0}
+    .purchase-summary-panel .payment-group>strong{display:none}
+    .purchase-summary-panel .payment-groups{display:block}
+    .purchase-summary-panel .purchase-summary{margin:2px 0 0;padding:12px 14px}
+    .purchase-summary-panel .purchase-summary .quote-row{font-size:12px}
+    .purchase-summary-panel .purchase-summary .quote-row.total strong{font-size:20px}
+    .purchase-summary-panel .estimate-panel>.hint{margin-top:10px}
+    .purchase-summary-panel .form-panel .hint{margin-top:0}
+    .purchase-summary-panel #submitBuyOrder{margin-top:2px;min-height:50px;border-radius:12px;font-size:13px}
+    .buy-mec-report{display:none!important}
+    @media(max-width:760px){
+      .layout{grid-template-columns:minmax(0,1fr)}
+      .purchase-summary-panel{padding:17px 15px}
+      .purchase-summary-panel>.form-panel{gap:13px}
+    }
   </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
@@ -184,32 +213,35 @@
         <div class="quote-row internal-rate-row" aria-hidden="true"><span>Harga 1 MEC hari ini</span><strong id="mecBasePriceIdr">Memuat...</strong></div>
         <div class="quote-row internal-rate-row" aria-hidden="true"><span>Harga jual 1 MEC hari ini</span><strong id="mecPriceIdr">Memuat...</strong></div>
         <div class="quote-row internal-rate-row" aria-hidden="true"><span>Kurs USD–IDR hari ini</span><strong id="usdIdr">Memuat...</strong></div>
-        <div class="field mec-receive-field"><label for="mecEstimate">Jumlah MEC diterima</label><div class="mec-estimate-box"><strong id="mecEstimate">-</strong></div></div>
+        <div class="quote purchase-summary" aria-live="polite">
+          <div class="quote-row"><span id="idrSummaryLabel">Total pembayaran</span><strong id="idrSummaryAmount">-</strong></div>
+          <div class="quote-row total"><span id="mecSummaryLabel">Estimasi MEC diterima</span><strong id="mecEstimate">-</strong></div>
+        </div>
         <div class="hint">Jumlah MEC yang diterima merupakan estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, tanpa biaya tambahan bagi pelanggan.</div>
       </div>
       <div class="payment-section">
         <h2><i class="fa-solid fa-wallet" style="color:var(--accent)"></i> Tujuan Pembayaran ElsGlobal</h2>
-        <div class="payment-destinations">
+        <div class="payment-destinations" id="paymentDestinations" hidden>
           <div class="hint payment-instruction">Pilih salah satu rekening bank atau e-wallet di bawah ini. Pastikan nama penerima FIONNY sebelum melakukan transfer.</div>
           <div class="payment-groups">
             <div class="payment-group">
               <strong><i class="fa-solid fa-building-columns" style="color:var(--accent)"></i> Transfer Bank</strong>
-              <div class="payment-account">
+              <div class="payment-account" data-payment-account="BRI">
                 <span><span class="account-mark"><img class="account-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/BRI_2025.svg" alt="BRI logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="account-meta"><span>Bank BRI</span><small>Atas nama FIONNY</small></span></span>
                 <div class="account-value"><b>513501018394530</b><button class="copy-btn" type="button" data-copy="513501018394530" aria-label="Salin nomor rekening BRI"><i class="fa-regular fa-copy"></i> Salin</button></div>
               </div>
-              <div class="payment-account">
+              <div class="payment-account" data-payment-account="BNI">
                 <span><span class="account-mark"><img class="account-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Bank_Negara_Indonesia_logo_(2004).svg" alt="BNI logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="account-meta"><span>Bank BNI</span><small>Atas nama FIONNY</small></span></span>
                 <div class="account-value"><b>1883323676</b><button class="copy-btn" type="button" data-copy="1883323676" aria-label="Salin nomor rekening BNI"><i class="fa-regular fa-copy"></i> Salin</button></div>
               </div>
             </div>
             <div class="payment-group">
               <strong><i class="fa-solid fa-mobile-screen-button" style="color:var(--accent)"></i> E-Wallet</strong>
-              <div class="payment-account">
+              <div class="payment-account" data-payment-account="DANA">
                 <span><span class="account-mark"><img class="account-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo_dana_blue.svg" alt="DANA logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="account-meta"><span>DANA</span><small>Atas nama FIONNY</small></span></span>
                 <div class="account-value"><b>082195041346</b><button class="copy-btn" type="button" data-copy="082195041346" aria-label="Salin nomor DANA"><i class="fa-regular fa-copy"></i> Salin</button></div>
               </div>
-              <div class="payment-account">
+              <div class="payment-account" data-payment-account="GoPay">
                 <span><span class="account-mark"><img class="account-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/GoPay_logo.svg" alt="GoPay logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="account-meta"><span>GoPay</span><small>Atas nama FIONNY</small></span></span>
                 <div class="account-value"><b>085298832585</b><button class="copy-btn" type="button" data-copy="085298832585" aria-label="Salin nomor GoPay"><i class="fa-regular fa-copy"></i> Salin</button></div>
               </div>
@@ -224,22 +256,22 @@
       <div class="form-panel">
         <h2><i class="fa-solid fa-user-check" style="color:var(--accent)"></i> Data Pembeli</h2>
         <div class="hint" id="buyerSavedHint">Data nama, nomor rekening, dan alamat wallet disimpan di browser ini untuk pembelian berikutnya. Anda tetap bisa mengubahnya kapan saja.</div>
-        <div class="field">
+        <div class="field" id="payerNameField">
           <label for="payerName">Nama pengirim sesuai rekening atau e-wallet</label>
           <input id="payerName" type="text" autocomplete="name" placeholder="Nama pemilik rekening/e-wallet">
         </div>
-        <div class="field">
+        <div class="field" id="payerAccountField">
           <label for="payerAccount">Nomor rekening atau nomor HP e-wallet pengirim</label>
           <input id="payerAccount" type="text" inputmode="text" autocomplete="off" placeholder="Nomor rekening atau nomor HP e-wallet">
           <div class="hint">Data ini membantu admin mencocokkan pembayaran yang masuk dengan pembeli.</div>
         </div>
-        <div class="field">
+        <div class="field" id="recipientAddressField">
           <label for="recipientAddress">Alamat wallet ME Network penerima MEC</label>
           <input id="recipientAddress" type="text" placeholder="Alamat publik ME Network (me1...)">
           <div class="hint">Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.</div>
         </div>
         
-        <div class="field">
+        <div class="field" id="paymentMethodField">
           <label id="paymentMethodLabel">Metode pembayaran yang digunakan</label>
           <input type="hidden" id="paymentMethod" value="">
           <div id="paymentMethodDropdown" class="els-custom-dropdown payment-method-dropdown">
@@ -345,6 +377,7 @@
       document.getElementById("payerName").placeholder=bt("payerPh");document.getElementById("payerAccount").placeholder=bt("accountPh");document.getElementById("recipientAddress").placeholder=bt("recipientPh");
       const hints=document.querySelectorAll(".form-panel .hint");if(hints[0])hints[0].textContent=bt("payerHint");if(hints[1])hints[1].textContent=bt("recipientHint");
       const mt=document.getElementById("paymentMethodText");if(!document.getElementById("paymentMethod").value)mt.textContent=bt("choose");
+      const summaryLabels=document.querySelectorAll(".purchase-summary .quote-row span");if(summaryLabels[0])summaryLabels[0].textContent=en?"Total payment":"Total pembayaran";if(summaryLabels[1])summaryLabels[1].textContent=en?"Estimated MEC received":"Estimasi MEC diterima";
       const names=document.querySelectorAll(".els-dd-opt-name");if(names[0])names[0].textContent=bt("bri");if(names[1])names[1].textContent=bt("bni");
       const sel=document.getElementById("paymentMethod").value;if(sel)choosePaymentMethod(sel,sel==="BRI"?bt("bri"):sel==="BNI"?bt("bni"):sel);
       if(!document.getElementById("submitBuyOrder").disabled)document.getElementById("submitBuyOrder").textContent=bt("submit");
@@ -406,6 +439,8 @@
       const text = document.getElementById("paymentMethodText");
       if (input) input.value = value;
       if (text) text.textContent = value === "BRI" ? bt("bri") : value === "BNI" ? bt("bni") : label;
+      const destinations=document.getElementById("paymentDestinations");
+      if(destinations){destinations.hidden=false;destinations.querySelectorAll("[data-payment-account]").forEach(account=>{account.hidden=account.dataset.paymentAccount!==value;});destinations.querySelectorAll(".payment-group").forEach(group=>{group.hidden=!group.querySelector("[data-payment-account]:not([hidden])");});}
       document.querySelectorAll("#paymentMethodDropdown .els-dd-option").forEach((option) => {
         const selected = option.dataset.paymentValue === value;
         option.classList.toggle("is-selected", selected);
@@ -427,7 +462,7 @@
     const BASE_UTC_MIDNIGHT = Date.UTC(2026, 10, 30, 0, 0, 0, 0);
     const MEC_BASE_USD = 9.98;
     const MEC_DAILY_STEP_USD = 0.01;
-    const BUY_MEC_BUFFER_RATE = 0.08;
+    const BUY_MEC_MARKET_MARGIN_RATE = 0.04;
     const FALLBACK_USD_IDR = window.ElsUsdIdr.fallbackRate;
     const USD_IDR_CACHE_KEY = "elsglobal_usd_idr_cache_v5";
     let usdIdrRate = window.ElsUsdIdr.getCachedRate().rate;
@@ -446,13 +481,14 @@
       const mecUsd = getMecUsdPrice();
       const rate = usdIdrRate || FALLBACK_USD_IDR;
       const mecBaseIdr = mecUsd * rate;
-      const mecSaleUsd = mecUsd * (1 + BUY_MEC_BUFFER_RATE);
+      const mecSaleUsd = mecUsd * (1 + BUY_MEC_MARKET_MARGIN_RATE);
       const mecSaleIdr = mecSaleUsd * rate;
       const amount = Math.max(0, Number(document.getElementById("idrAmount").value.replace(/\D/g, "")) || 0);
       document.getElementById("mecBasePriceIdr").textContent = formatIdr(mecBaseIdr);
       document.getElementById("mecPriceIdr").textContent = formatIdr(mecSaleIdr);
       document.getElementById("usdIdr").textContent = rate.toLocaleString("id-ID");
       document.getElementById("mecEstimate").textContent = amount >= 20000 ? (amount / mecSaleIdr).toFixed(4) + " MEC" : (amount > 0 ? "Minimum Rp20.000" : "-");
+      const summaryAmount=document.getElementById("idrSummaryAmount");if(summaryAmount)summaryAmount.textContent=amount>0?formatIdr(amount):"-";
     }
     async function loadUsdIdr(forceRefresh = true) {
       try {
@@ -685,7 +721,7 @@ function renderBuyMecHistory() {
       }
       const rate = usdIdrRate || FALLBACK_USD_IDR;
       const mecUsd = getMecUsdPrice();
-      const saleUsd = mecUsd * (1 + BUY_MEC_BUFFER_RATE);
+      const saleUsd = mecUsd * (1 + BUY_MEC_MARKET_MARGIN_RATE);
       const saleIdr = saleUsd * rate;
       const estimatedMec = amountIdr / saleIdr;
       const orderId = "ORD-" + Date.now().toString().slice(-8) + Math.floor(100 + Math.random() * 900);
@@ -766,8 +802,7 @@ function renderBuyMecHistory() {
           timeLabel: new Date().toLocaleString("id-ID"), syncText: "Pesanan dicatat; menunggu pemeriksaan admin"
         };
         saveBuyMecOrder(reportRecord);
-        showBuyMecReport(orderId);
-        orderSubmitStatus.textContent = bt("sentHint").replace("{id}",orderId);
+        orderSubmitStatus.textContent = (buyMecLang==="en"?"Order submitted. Track its status in Activity History. Order ID: ":"Pesanan berhasil dikirim. Pantau statusnya melalui Riwayat Aktivitas. Order ID: ")+orderId;
 
         submitOrderButton.textContent = bt("sent");
       } catch (error) {
@@ -778,6 +813,21 @@ function renderBuyMecHistory() {
     });
     renderBuyMecHistory();
     applyBuyMecLanguage();
+    // Consolidate the purchase flow into one card; order records remain available to Activity History.
+    (function arrangeBuyMecForm(){
+      const main=document.querySelector(".purchase-summary-panel");
+      const buyer=document.querySelector(".buyer-details-panel");
+      const form=document.querySelector(".form-panel");
+      const payment=document.querySelector(".payment-section");
+      const method=document.getElementById("paymentMethodField");
+      const firstBuyerField=document.getElementById("payerNameField");
+      if(main&&buyer&&form&&payment&&method&&firstBuyerField){
+        main.appendChild(form);
+        form.insertBefore(method,firstBuyerField);
+        form.insertBefore(payment,firstBuyerField);
+      }
+      if(buyer)buyer.hidden=true;
+    })();
     // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
     loadUsdIdr(true).catch(() => {
