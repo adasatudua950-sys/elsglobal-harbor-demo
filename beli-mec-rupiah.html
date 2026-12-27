@@ -249,7 +249,7 @@
 </head>
 <body>
   <nav class="topbar crypto-topbar">
-    <a href="./ppob.html" class="crypto-back-btn" data-buy-mec-id="Kembali" data-buy-mec-en="Back"><i class="fa-solid fa-arrow-left"></i><span data-buy-mec-id="Kembali" data-buy-mec-en="Back">Kembali</span></a>
+    <a href="./ppob.html" class="crypto-back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-buy-mec-id="Kembali" data-buy-mec-en="Back">Kembali</span></a>
     <span class="crypto-brand-tag"><i class="fa-solid fa-bolt"></i><span data-buy-mec-id="ELS × MEC · Beli MEC Rupiah" data-buy-mec-en="ELS × MEC · Buy MEC with IDR">ELS × MEC · Beli MEC Rupiah</span></span>
     <div class="page-language" role="group" aria-label="Language / Bahasa"><button type="button" id="buyMecLangId" onclick="setBuyMecLanguage('id')">ID</button><button type="button" id="buyMecLangEn" onclick="setBuyMecLanguage('en')">EN</button></div>
   </nav>
@@ -465,7 +465,7 @@
       document.querySelectorAll("[data-buy-mec-id][data-buy-mec-en]").forEach(el=>{el.innerHTML=el.getAttribute(en?"data-buy-mec-en":"data-buy-mec-id");});
       document.getElementById("buyMecLangId").classList.toggle("active",!en);document.getElementById("buyMecLangEn").classList.toggle("active",en);
       const set=(s,k)=>{const e=document.querySelector(s);if(e){const n=[...e.childNodes].filter(x=>x.nodeType===3);if(n.length)n[n.length-1].nodeValue=" "+bt(k);else e.textContent=bt(k)}};
-      set(".topbar>a","back");set(".hero h1","title");set(".hero p","intro");set(".estimate-panel h2","price");set("label[for=idrAmount]","amount");
+      set(".topbar>a span","back");set(".hero h1","title");set(".hero p","intro");set(".estimate-panel h2","price");set("label[for=idrAmount]","amount");
       document.getElementById("idrAmountHint").textContent=bt("amountHint");
       document.querySelectorAll(".quote-row span").forEach((e,i)=>e.textContent=bt(["base","sale","rate"][i]));
       set("label[for=mecEstimate]","receive");
