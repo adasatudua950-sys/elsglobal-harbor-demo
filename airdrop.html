@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7ff">
+  <meta name="description" content="Explore community airdrop registration links selected by ElsGlobal.">
+  <title>Airdrop Directory — ElsGlobal</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{color-scheme:light;--ink:#172044;--muted:#687391;--line:#e7eafd;--blue:#4361ee;--purple:#8657e8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 8%,#d9f4ff 0,transparent 28%),radial-gradient(circle at 92% 12%,#f5ddff 0,transparent 27%),linear-gradient(145deg,#f8fbff 0%,#f7f5ff 48%,#fff9ef 100%)}
+    a{color:inherit}
+    .page{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:22px 0 42px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 2px 24px}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand img{width:46px;height:46px;border-radius:14px;box-shadow:0 7px 18px #5a67d51f}
+    .brand strong{display:block;font-size:17px;letter-spacing:-.03em}
+    .brand small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+    .top-actions{display:flex;align-items:center;gap:9px}
+    .lang{display:flex;padding:4px;border:1px solid #e4e7f6;border-radius:999px;background:#fff;box-shadow:0 4px 14px #384a8010}
+    .lang button{border:0;background:transparent;color:#7c849e;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+    .lang button.active{background:#e9edff;color:#4057d6}
+    .back{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #e5e9fa;border-radius:999px;background:#fff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 5px 18px #384a800c;transition:.2s}
+    .back:hover{transform:translateY(-2px);border-color:#c9d2ff}
+    .hero{position:relative;overflow:hidden;padding:clamp(25px,5vw,48px);border:1px solid #ffffffc9;border-radius:30px;background:linear-gradient(115deg,#536ff0 0%,#805be8 52%,#bd69df 100%);color:white;box-shadow:0 22px 55px #6c64d52b}
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+    .hero:before{width:260px;height:260px;right:-65px;top:-125px;background:#ffffff20}
+    .hero:after{width:180px;height:180px;right:145px;bottom:-125px;border:28px solid #ffffff16}
+    .hero-content{position:relative;z-index:1;max-width:690px}
+    .eyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff20;font-size:10px;font-weight:900;letter-spacing:.13em}
+    .hero h1{margin:17px 0 10px;font-size:clamp(31px,6vw,54px);line-height:1.04;letter-spacing:-.055em}
+    .hero p{max-width:590px;margin:0;color:#f0efff;font-size:clamp(13px,2vw,16px);line-height:1.7}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+    .hero-tags span{padding:8px 11px;border:1px solid #ffffff50;border-radius:999px;background:#ffffff18;font-size:11px;font-weight:750}
+    .directory{margin-top:27px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 2px 14px}
+    .section-head h2{margin:0;font-size:21px;letter-spacing:-.035em}
+    .section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .count{flex:none;padding:8px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#59658b;font-size:11px;font-weight:800}
+    .tools{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .search{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 15px;border:1px solid #e5e9fa;border-radius:15px;background:#fff;box-shadow:0 7px 20px #394d8010}
+    .search i{color:#8b91ad}
+    .search input{width:100%;height:48px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:13px}
+    .filters{display:flex;flex-wrap:wrap;gap:7px}
+    .filter{padding:10px 13px;border:1px solid #e5e9fa;border-radius:999px;background:#fff;color:#6c7594;font-size:11px;font-weight:800;cursor:pointer;transition:.18s}
+    .filter.active{border-color:#687cf0;background:#edf0ff;color:#435bdc;box-shadow:0 4px 12px #6678e51c}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .app-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:19px;border:1px solid #e8eafb;border-radius:22px;background:#ffffffed;box-shadow:0 10px 28px #34446e0d;transition:transform .2s,box-shadow .2s,border-color .2s}
+    .app-card:hover{transform:translateY(-4px);border-color:#cdd5ff;box-shadow:0 17px 34px #4756a51a}
+    .app-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .app-symbol{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;font-size:22px}
+    .app-symbol.mec{background:linear-gradient(145deg,#d9f5ff,#e7eaff);color:#3475d8}
+    .app-symbol.tik{background:linear-gradient(145deg,#ffebd7,#ffe0ef);color:#df5a8c}
+    .category{padding:7px 10px;border-radius:999px;font-size:10px;font-weight:850}
+    .category.ecosystem{background:#e8f7ff;color:#2475ae}
+    .category.community{background:#fff0e8;color:#c26a35}
+    .app-card h3{margin:17px 0 6px;font-size:20px;letter-spacing:-.035em}
+    .app-card p{min-height:42px;margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+    .app-meta{display:flex;align-items:center;gap:7px;margin:16px 0 17px;color:#7a84a2;font-size:10px;font-weight:750}
+    .app-meta i{color:#38a88a}
+    .join{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:auto;padding:12px 15px;border:0;border-radius:13px;background:linear-gradient(100deg,#4968ed,#875be7);color:#fff;text-decoration:none;font-size:12px;font-weight:900;box-shadow:0 8px 17px #655fe52b;transition:.2s}
+    .join:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .empty{display:none;padding:28px;border:1px dashed #cfd5ec;border-radius:18px;background:#ffffffa8;color:var(--muted);text-align:center;font-size:13px}
+    .notice{display:flex;gap:12px;margin-top:18px;padding:15px 17px;border:1px solid #f5dfad;border-radius:17px;background:linear-gradient(110deg,#fff9e8,#fff4ef);color:#765d32}
+    .notice i{margin-top:2px;color:#e6a332;font-size:17px}
+    .notice strong{display:block;margin-bottom:3px;font-size:12px}
+    .notice p{margin:0;font-size:11px;line-height:1.6}
+    footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding:16px 3px 0;border-top:1px solid #e4e8f5;color:#8790aa;font-size:10px}
+    @media(max-width:680px){.page{width:min(100% - 22px,560px);padding-top:12px}.top{padding-bottom:17px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand small{font-size:9px}.top-actions{gap:6px}.back{padding:9px 10px;font-size:10px}.hero{border-radius:23px;padding:26px 22px}.hero h1{font-size:35px}.hero p{font-size:13px}.hero-tags span{font-size:10px}.section-head h2{font-size:18px}.tools{align-items:stretch;flex-direction:column}.search input{height:45px}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.filter{white-space:nowrap}.cards{grid-template-columns:1fr;gap:11px}.app-card{padding:17px;border-radius:19px}.app-card p{min-height:0}.app-meta{margin:13px 0 15px}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <a class="brand" href="./ppob.html" aria-label="ElsGlobal PPOB">
+        <img src="./icon-192.png" alt="ElsGlobal">
+        <span><strong>ElsGlobal</strong><small data-id="Direktori Airdrop Komunitas" data-en="Community Airdrop Directory">Community Airdrop Directory</small></span>
+      </a>
+      <div class="top-actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="id">ID</button><button type="button" data-lang="en" class="active">EN</button>
+        </div>
+        <a class="back" href="./ppob.html"><i class="fa-solid fa-arrow-left"></i><span data-id="Kembali ke PPOB" data-en="Back to PPOB">Back to PPOB</span></a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow"><i class="fa-solid fa-sparkles"></i><span data-id="JELAJAHI PROGRAM KOMUNITAS" data-en="EXPLORE COMMUNITY PROGRAMS">EXPLORE COMMUNITY PROGRAMS</span></span>
+        <h1 data-id="Temukan Airdrop Favoritmu!" data-en="Discover Your Next Airdrop!">Discover Your Next Airdrop!</h1>
+        <p data-id="Jelajahi pilihan aplikasi dan program komunitas dalam satu tempat. Temukan tautan pendaftaran, pelajari informasinya, lalu putuskan dengan bijak." data-en="Explore selected community apps and programs in one place. Find registration links, review the details, and make your own informed decision.">Explore selected community apps and programs in one place. Find registration links, review the details, and make your own informed decision.</p>
+        <div class="hero-tags"><span><i class="fa-solid fa-compass"></i> <span data-id="Pilihan komunitas" data-en="Community picks">Community picks</span></span><span><i class="fa-solid fa-magnifying-glass"></i> <span data-id="Mudah dijelajahi" data-en="Easy to explore">Easy to explore</span></span><span><i class="fa-solid fa-shield-heart"></i> <span data-id="Tetap waspada" data-en="Stay cautious">Stay cautious</span></span></div>
+      </div>
+    </section>
+
+    <section class="directory" aria-labelledby="directoryTitle">
+      <div class="section-head">
+        <div><h2 id="directoryTitle" data-id="Direktori Airdrop" data-en="Airdrop Directory">Airdrop Directory</h2><p data-id="Pilih program yang ingin kamu jelajahi." data-en="Choose a program you would like to explore.">Choose a program you would like to explore.</p></div>
+        <span class="count" id="resultCount">2 programs</span>
+      </div>
+      <div class="tools">
+        <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="airdropSearch" type="search" placeholder="Search airdrop or app..." data-placeholder-id="Cari airdrop atau aplikasi..." data-placeholder-en="Search airdrop or app..." aria-label="Search airdrop directory"></label>
+        <div class="filters" role="group" aria-label="Filter programs">
+          <button class="filter active" type="button" data-filter="all" data-id="Semua" data-en="All">All</button>
+          <button class="filter" type="button" data-filter="ecosystem" data-id="Ekosistem" data-en="Ecosystem">Ecosystem</button>
+          <button class="filter" type="button" data-filter="community" data-id="Komunitas" data-en="Community">Community</button>
+        </div>
+      </div>
+
+      <div class="cards" id="airdropCards">
+        <article class="app-card" data-category="ecosystem" data-search="meta earth me pass blockchain registration ecosystem">
+          <div class="app-top"><span class="app-symbol mec"><i class="fa-solid fa-earth-asia"></i></span><span class="category ecosystem" data-id="Ekosistem" data-en="Ecosystem">Ecosystem</span></div>
+          <h3>Meta Earth</h3>
+          <p data-id="Jelajahi ekosistem Meta Earth dan lakukan pendaftaran ME Pass melalui tautan berikut." data-en="Explore the Meta Earth ecosystem and register for an ME Pass through the link below.">Explore the Meta Earth ecosystem and register for an ME Pass through the link below.</p>
+          <div class="app-meta"><i class="fa-solid fa-link"></i><span data-id="Tautan pendaftaran" data-en="Registration link">Registration link</span></div>
+          <a class="join" href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer"><span data-id="Kunjungi &amp; Daftar" data-en="Visit &amp; Register">Visit &amp; Register</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </article>
+        <article class="app-card" data-category="community" data-search="tikcoin tik coin community registration">
+          <div class="app-top"><span class="app-symbol tik"><i class="fa-solid fa-coins"></i></span><span class="category community" data-id="Komunitas" data-en="Community">Community</span></div>
+          <h3>Tikcoin</h3>
+          <p data-id="Buka tautan komunitas Tikcoin untuk melihat informasi dan pilihan pendaftarannya." data-en="Open the Tikcoin community link to review its information and registration option.">Open the Tikcoin community link to review its information and registration option.</p>
+          <div class="app-meta"><i class="fa-solid fa-link"></i><span data-id="Tautan pendaftaran" data-en="Registration link">Registration link</span></div>
+          <a class="join" href="https://tikcoin.click/i/GRP-LEC8MDT0" target="_blank" rel="noopener noreferrer"><span data-id="Kunjungi &amp; Daftar" data-en="Visit &amp; Register">Visit &amp; Register</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </article>
+      </div>
+      <div class="empty" id="emptyState" data-id="Tidak ada program yang cocok dengan pencarianmu." data-en="No programs match your search.">No programs match your search.</div>
+      <aside class="notice"><i class="fa-solid fa-circle-info"></i><div><strong data-id="Periksa sebelum mendaftar" data-en="Check before you register">Check before you register</strong><p data-id="Tautan mengarah ke situs eksternal dan program dikelola oleh masing-masing pihak. Periksa keaslian situs, ketentuan, serta risiko sebelum mendaftar. Jangan pernah membagikan seed phrase, private key, password, atau kode OTP." data-en="Links lead to external websites and each program is managed by its respective provider. Verify the website, terms, and risks before registering. Never share your seed phrase, private key, password, or OTP.">Links lead to external websites and each program is managed by its respective provider. Verify the website, terms, and risks before registering. Never share your seed phrase, private key, password, or OTP.</p></div></aside>
+    </section>
+    <footer><span>© <span id="year"></span> ElsGlobal</span><span data-id="Direktori komunitas • Tautan eksternal" data-en="Community directory • External links">Community directory • External links</span></footer>
+  </main>
+  <script>
+    (() => {
+      let language = "en";
+      let category = "all";
+      const search = document.getElementById("airdropSearch");
+      const cards = [...document.querySelectorAll(".app-card")];
+      const filters = [...document.querySelectorAll(".filter")];
+      const empty = document.getElementById("emptyState");
+      const count = document.getElementById("resultCount");
+      const apply = () => {
+        const term = search.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const matches = (category === "all" || card.dataset.category === category) &&
+            (card.dataset.search + " " + card.innerText).toLowerCase().includes(term);
+          card.hidden = !matches;
+          if (matches) visible++;
+        });
+        empty.style.display = visible ? "none" : "block";
+        count.textContent = language === "id" ? visible + " program" : visible + " programs";
+      };
+      const setLanguage = next => {
+        language = next;
+        document.documentElement.lang = next;
+        document.querySelectorAll("[data-id][data-en]").forEach(el => {
+          el.textContent = el.getAttribute("data-" + next);
+        });
+        document.querySelectorAll("[data-placeholder-id]").forEach(el => {
+          el.placeholder = el.getAttribute("data-placeholder-" + next);
+        });
+        document.querySelectorAll("[data-lang]").forEach(btn => btn.classList.toggle("active", btn.dataset.lang === next));
+        apply();
+      };
+      search.addEventListener("input", apply);
+      filters.forEach(btn => btn.addEventListener("click", () => {
+        category = btn.dataset.filter;
+        filters.forEach(item => item.classList.toggle("active", item === btn));
+        apply();
+      }));
+      document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => setLanguage(btn.dataset.lang)));
+      document.getElementById("year").textContent = new Date().getFullYear();
+      setLanguage("en");
+    })();
+  </script>
+</body>
+</html>
