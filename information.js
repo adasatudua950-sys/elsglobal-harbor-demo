@@ -41,7 +41,7 @@
       socialHeadingTitle: "Terhubung dengan ElsGlobal",
       socialHeadingSubtitle: "Ikuti kanal resmi kami",
       timeGreetingTitle: "Selamat Datang",
-      timeGreetingSub: "Informasi jaringan dan layanan ElsGlobal."
+      timeGreetingSub: "Tetap produktif—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet."
     },
     en: {
       back: "Back to Home",
@@ -79,7 +79,7 @@
       socialHeadingTitle: "Connect with ElsGlobal",
       socialHeadingSubtitle: "Follow our official channels",
       timeGreetingTitle: "Welcome",
-      timeGreetingSub: "ElsGlobal network and service information."
+      timeGreetingSub: "Stay productive—turn MEC into mobile credit, data, PLN electricity tokens, or e-wallet balance with ease."
     }
   };
   let currentLang = (function () {
@@ -166,10 +166,14 @@
     setText("socialHeadingTitle", pack.socialHeadingTitle);
     setText("socialHeadingSubtitle", pack.socialHeadingSubtitle);
     const hour = new Date().getHours();
-    const greeting = currentLang === "en"
-      ? (hour >= 18 || hour < 4 ? "Good evening" : hour >= 11 ? "Good day" : "Good morning")
-      : (hour >= 18 || hour < 4 ? "Selamat Malam" : hour >= 11 ? "Selamat Siang" : "Selamat Pagi");
-    setText("timeGreetingTitle", greeting);
+    let period = "morning";
+    if (hour >= 11 && hour < 15) period = "noon";
+    else if (hour >= 15 && hour < 18) period = "afternoon";
+    else if (hour >= 18 || hour < 4) period = "evening";
+    const greetings = currentLang === "en"
+      ? { morning: "Good Morning", noon: "Good Afternoon", afternoon: "Good Afternoon", evening: "Good Evening" }
+      : { morning: "Selamat Pagi", noon: "Selamat Siang", afternoon: "Selamat Sore", evening: "Selamat Malam" };
+    setText("timeGreetingTitle", greetings[period]);
     setText("timeGreetingSub", pack.timeGreetingSub);
     const idBtn = byId("btnLangId"), enBtn = byId("btnLangEn");
     if (idBtn) idBtn.classList.toggle("active", currentLang === "id");
