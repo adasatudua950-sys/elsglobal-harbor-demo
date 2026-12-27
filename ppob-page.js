@@ -33,7 +33,7 @@
       if (el) el.textContent = value;
     };
     const values = {
-      brandSubtitle: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
+      brandSubtitle: en ? "Digital Services, PPOB & MEC Exchange" : "Layanan Digital, PPOB & Penukaran MEC",
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
       serviceMenuLabel: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
       readyComingSoon: en ? "◐ Coming Soon" : "◐ Segera Hadir",
