@@ -89,10 +89,6 @@
     document.title = tr("pageTitle") + " — ElsGlobal";
     updateGreeting();
     renderHistory();
-    if (activeOrderId) {
-      const selected = readHistory().find(row => String(row.orderId) === activeOrderId);
-      if (selected) renderReceipt(selected);
-    }
     syncNavigationLanguage();
   }
   function syncNavigationLanguage() {
@@ -135,12 +131,11 @@
         '<div><strong>' + esc(orderId) + '</strong> • ' + esc(row.productName || (currentLang === "en" ? "Digital service" : "Layanan digital")) + ' (' + esc(row.tokenAmount || "-") + ' ' + esc(row.symbol || "MEC") + ')</div>' +
         '<div>' + esc(tr("target")) + ' ' + esc(row.customerId || "-") + ' • ' + esc(tr("status")) + ': <strong style="color:' + (done ? "#6ee7b7" : "#fcd34d") + ';">' + esc(done ? tr("done") : statusText(row.orderStatus)) + '</strong></div>' +
         extra +
-        '<div class="history-foot"><span style="color:var(--muted);font-size:10.5px;">' + esc(row.timeLabel || "") + '</span><button type="button" class="btn-history-view" data-open-order="' + esc(orderId) + '">' + esc(tr("view")) + '</button></div></article>';
+        '<div class="history-foot"><span style="color:var(--muted);font-size:10.5px;">' + esc(row.timeLabel || "") + '</span><button type="button" class="btn-history-view" data-open-order="' + esc(orderId) + '">' + esc(tr("view")) + '</button></div>' +
+        (activeOrderId === orderId ? renderReceipt(row) : '') + '</article>';
     }).join("");
   }
   function renderReceipt(row) {
-    const box = el("historyReceiptBox");
-    if (!box) return;
     const done = isDone(row);
     const status = done ? tr("done") : statusText(row.orderStatus);
     const fields = [
@@ -158,33 +153,20 @@
     const tokenHtml = buy
       ? '<div class="token-highlight"><strong>' + esc(tr("actual")) + '</strong><br><span style="color:#6ee7b7;font-weight:800;">' + esc(actual) + '</span><br><small>' + esc(currentLang === "en" ? "Order estimate: " : "Estimasi pesanan: ") + esc(row.tokenAmount || "-") + ' MEC</small></div>'
       : (row.voucherToken ? '<div class="token-highlight"><strong>' + esc(tr("token")) + '</strong><br><span style="font-weight:800;word-break:break-all;">' + esc(row.voucherToken) + '</span></div>' : '<div class="token-highlight"><strong>' + esc(tr("token")) + '</strong> ' + esc(currentLang === "en" ? "Still being processed" : "Masih diproses") + '</div>');
-    box.className = "receipt show";
-    box.innerHTML = '<div style="font-weight:800;margin-bottom:8px;color:' + (done ? "#6ee7b7" : "#fcd34d") + ';">' + esc(done ? copy[currentLang].completedTitle : copy[currentLang].pendingTitle) + '</div>' +
+    return '<div class="receipt show" id="historyReceiptBox" aria-live="polite"><div style="font-weight:800;margin-bottom:8px;color:' + (done ? "#6ee7b7" : "#fcd34d") + ';">' + esc(done ? copy[currentLang].completedTitle : copy[currentLang].pendingTitle) + '</div>' +
       '<div class="receipt-timeline"><div class="receipt-stage is-done"><i class="fa-solid fa-circle-check"></i>' + esc(copy[currentLang].steps[0]) + '</div><div class="receipt-stage ' + (done ? "is-done" : "is-active") + '"><i class="fa-solid ' + (done ? "fa-circle-check" : "fa-spinner fa-spin") + '"></i>' + esc(copy[currentLang].steps[1]) + '</div><div class="receipt-stage ' + (done ? "is-done" : "") + '"><i class="fa-solid ' + (done ? "fa-circle-check" : "fa-clock") + '"></i>' + esc(copy[currentLang].steps[2]) + '</div></div>' +
       '<div><strong>Order ID:</strong> ' + esc(row.orderId || "-") + '</div><div><strong>' + esc(tr("status")) + ':</strong> <span style="color:' + (done ? "#6ee7b7" : "#fcd34d") + ';">' + esc(status) + '</span></div>' +
       fields.map(pair => '<div><strong>' + esc(pair[0]) + '</strong> ' + esc(pair[1]) + '</div>').join("") + tokenHtml +
-      '<div class="receipt-actions-row"><button type="button" class="btn-copy" id="copyHistoryOrderBtn"><i class="fa-regular fa-copy"></i> ' + esc(tr("copyOrder")) + '</button></div>';
-    const copyBtn = el("copyHistoryOrderBtn");
-    if (copyBtn) copyBtn.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(String(row.orderId || "")); if (el("lookupStatusMsg")) el("lookupStatusMsg").textContent = tr("copied"); }
-      catch (_) { if (el("lookupStatusMsg")) el("lookupStatusMsg").textContent = String(row.orderId || ""); }
-    });
+      '<div class="receipt-actions-row"><button type="button" class="btn-copy" id="copyHistoryOrderBtn"><i class="fa-regular fa-copy"></i> ' + esc(tr("copyOrder")) + '</button></div></div>';
   }
   function openOrder(orderId) {
     const rows = readHistory();
-    const selectedIndex = rows.findIndex(item => String(item.orderId || "") === String(orderId));
-    if (selectedIndex < 0) return;
-    if (selectedIndex > 0) {
-      const [selected] = rows.splice(selectedIndex, 1);
-      rows.unshift(selected);
-      saveHistory(rows);
-      renderHistory();
-    }
-    const row = rows[0];
+    const row = rows.find(item => String(item.orderId || "") === String(orderId));
+    if (!row) return;
     activeOrderId = String(orderId);
-    renderReceipt(row);
+    renderHistory();
     if (!isDone(row)) startPolling();
-    el("historyReceiptBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+    el("historyReceiptBox")?.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   function mergeRemoteRow(base, row, orderId) {
     const first = (...values) => {
@@ -235,11 +217,11 @@
       const remote = await fetchRemote(orderId, local && local.flowMode);
       if (!remote) return null;
       const merged = mergeRemoteRow(local,remote,orderId);
-      const rows = existing.filter(item => String(item.orderId || "").toUpperCase() !== String(orderId).toUpperCase());
-      rows.unshift(merged);
-      saveHistory(rows);
+      const existingIndex = existing.findIndex(item => String(item.orderId || "").toUpperCase() === String(orderId).toUpperCase());
+      if (existingIndex >= 0) existing[existingIndex] = merged;
+      else existing.unshift(merged);
+      saveHistory(existing);
       renderHistory();
-      if (activeOrderId === String(orderId)) renderReceipt(merged);
       if (!silent && el("lookupStatusMsg")) el("lookupStatusMsg").textContent = tr("found");
       return merged;
     } finally { requestBusy = false; }
@@ -250,11 +232,15 @@
     const local = readHistory().find(item => String(item.orderId || "").toUpperCase() === orderId);
     if (local) {
       activeOrderId = String(local.orderId);
-      renderReceipt(local);
+      renderHistory();
     }
     el("lookupStatusMsg").textContent = tr("checking") + " " + orderId + "...";
     const remote = await checkOrder(orderId,true);
-    if (!remote && !local) el("lookupStatusMsg").textContent = tr("notFound");
+    if (!remote && !local) {
+      activeOrderId = "";
+      renderHistory();
+      el("lookupStatusMsg").textContent = tr("notFound");
+    }
     else if (!remote && local) el("lookupStatusMsg").textContent = tr("noWebhook");
     else if (remote && isDone(remote)) el("lookupStatusMsg").textContent = tr("found");
     else if (remote && !isDone(remote)) el("lookupStatusMsg").textContent = tr("stillPending");
@@ -276,6 +262,20 @@
   el("lookupOrderBtn")?.addEventListener("click",lookupOrder);
   el("lookupOrderInput")?.addEventListener("keydown",event => { if(event.key === "Enter") lookupOrder(); });
   el("historyList")?.addEventListener("click",event => {
+    const copyButton = event.target.closest("#copyHistoryOrderBtn");
+    if (copyButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      const selected = readHistory().find(row => String(row.orderId || "") === activeOrderId);
+      const orderId = String(selected && selected.orderId || activeOrderId);
+      const copyPromise = navigator.clipboard?.writeText(orderId);
+      Promise.resolve(copyPromise).then(() => {
+        if (el("lookupStatusMsg")) el("lookupStatusMsg").textContent = tr("copied");
+      }).catch(() => {
+        if (el("lookupStatusMsg")) el("lookupStatusMsg").textContent = orderId;
+      });
+      return;
+    }
     const card = event.target.closest("[data-history-order]");
     if (card) openOrder(card.getAttribute("data-history-order"));
   });
