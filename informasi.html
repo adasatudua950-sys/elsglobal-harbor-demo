@@ -16,10 +16,11 @@
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1">
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261227-restore-els-logo-v4">
   <style>
+    .information-back-row{display:flex;justify-content:flex-start;margin:0 0 14px}
     .information-back-btn{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:10px 14px;border:1px solid rgba(56,189,248,.34);border-radius:12px;background:rgba(15,35,55,.72);color:#dff5ff;text-decoration:none;font-weight:800;white-space:nowrap}
     main.information-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;visibility:visible!important;opacity:1!important}
     main.information-grid>#accountInfoCard{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:120px!important}
-    @media(max-width:640px){.information-back-btn{padding:9px 11px;font-size:12px}.topbar#homeTop{gap:12px;flex-wrap:wrap}}
+    @media(max-width:640px){.information-back-row{margin-bottom:12px}.information-back-btn{padding:9px 11px;font-size:12px}}
   </style>
 </head>
 <body data-app-view="account">
@@ -56,7 +57,6 @@
 
   <div class="container">
     <div class="topbar" id="homeTop">
-      <a class="crypto-back-btn information-back-btn" href="./index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-id="Kembali ke Beranda" data-en="Back to Home">Back to Home</span></a>
       <div class="brand">
         <div class="logo-card">
           <img src="./icon-192.png" alt="Logo ELS" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
@@ -79,6 +79,9 @@
           <div><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span><b data-id="Praktis" data-en="Convenient">Convenient</b><small data-id="Akses riwayat" data-en="Activity history">Activity history</small></span></div>
         </div>
       </div>
+    </div>
+    <div class="information-back-row">
+      <a class="crypto-back-btn information-back-btn" href="./index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-id="Kembali ke Beranda" data-en="Back to Home">Back to Home</span></a>
     </div>
     <main class="grid information-grid">
       <div class="card" id="accountInfoCard">
