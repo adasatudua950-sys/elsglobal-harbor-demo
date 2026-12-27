@@ -56,6 +56,20 @@
       socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
     };
     Object.keys(values).forEach(id => setText(id, values[id]));
+
+    // Mobile-only service wording; desktop card titles remain unchanged.
+    const mobileLabels = {
+      titlePulsa: en ? "Redeem MEC for Mobile Credit" : "Tukar MEC jadi Pulsa",
+      subPulsa: en ? "Regular mobile credit for all operators" : "Pulsa reguler untuk semua operator",
+      titleData: en ? "Redeem MEC for Data Packages" : "Tukar MEC jadi Paket Data",
+      subData: en ? "Internet packages for mobile operators" : "Paket internet operator seluler",
+      titlePln: en ? "Redeem MEC for Electricity Tokens" : "Tukar MEC jadi Token Listrik",
+      subPln: en ? "PLN prepaid electricity token" : "Token listrik prabayar PLN"
+    };
+    Object.entries(mobileLabels).forEach(([id, label]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("data-mobile-label", label);
+    });
     setText("rateSourceBadge", en ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal");
     setText("earlyBadgeText", "✦ Built by Early ME Pass & MEC Community");
     const backLabel = document.querySelector("#workspaceBackButton span");
