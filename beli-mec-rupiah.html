@@ -180,7 +180,6 @@
     .purchase-summary-panel .estimate-panel>.hint{margin-top:10px}
     .purchase-summary-panel .form-panel .hint{margin-top:0}
     .purchase-summary-panel #submitBuyOrder{margin-top:2px;min-height:50px;border-radius:12px;font-size:13px}
-    .buy-mec-report{display:none!important}
     @media(max-width:760px){
       .layout{grid-template-columns:minmax(0,1fr)}
       .purchase-summary-panel{padding:17px 15px}
@@ -902,7 +901,8 @@ function renderBuyMecHistory() {
           timeLabel: new Date().toLocaleString("id-ID"), syncText: "Pesanan dicatat; menunggu pemeriksaan admin"
         };
         saveBuyMecOrder(reportRecord);
-        orderSubmitStatus.textContent = (buyMecLang==="en"?"Order submitted. Track its status in Activity History. Order ID: ":"Pesanan berhasil dikirim. Pantau statusnya melalui Riwayat Aktivitas. Order ID: ")+orderId;
+        orderSubmitStatus.textContent = (buyMecLang==="en"?"Order submitted. Your report is displayed below. Order ID: ":"Pesanan berhasil dikirim. Laporan transaksi ditampilkan di bawah. Order ID: ")+orderId;
+        showBuyMecReport(orderId);
 
         submitOrderButton.textContent = bt("sent");
       } catch (error) {
