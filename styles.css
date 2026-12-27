@@ -4033,3 +4033,8 @@ body[data-app-view="services"] #accountInfoCard{display:block!important;}
   }
 }
 
+/* PPOB mobile price: show the MEC price in Rupiah only; desktop is unchanged. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] .mobile-price-usd { display: none !important; }
+  body[data-app-view="services"] .mobile-price-idr { display: block !important; }
+}
