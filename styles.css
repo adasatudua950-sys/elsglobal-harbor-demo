@@ -4225,3 +4225,12 @@ body[data-app-view="services"] #accountInfoCard{display:block!important;}
     aspect-ratio:1 / 1;
   }
 }
+
+
+/* Fix duplicate USD-IDR label: show only the matching desktop/mobile label. */
+.usd-idr-label-desktop { display: inline; }
+.usd-idr-label-mobile { display: none; }
+@media (max-width: 640px) {
+  .usd-idr-label-desktop { display: none; }
+  .usd-idr-label-mobile { display: inline; white-space: nowrap; }
+}
