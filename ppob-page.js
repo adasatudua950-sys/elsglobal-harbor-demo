@@ -59,11 +59,11 @@
 
     // Mobile-only compact titles; desktop card titles remain unchanged.
     const mobileLabels = {
-      titleBuyMec: en ? "BUY MEC" : "BELI MEC\nRUPIAH",
-      titleEwallet: en ? "SELL MEC" : "JUAL MEC\nRUPIAH",
-      titlePulsa: en ? "MEC FOR MOBILE CREDIT" : "MEC TUKAR\nPULSA",
-      titleData: en ? "MEC FOR DATA" : "MEC TUKAR\nDATA",
-      titlePln: en ? "MEC FOR ELECTRICITY TOKEN" : "MEC TUKAR\nTOKEN"
+      titleBuyMec: en ? "BUY MEC" : "BELI MEC",
+      titleEwallet: en ? "SELL MEC" : "JUAL MEC",
+      titlePulsa: en ? "MEC FOR MOBILE CREDIT" : "MEC TUKAR PULSA",
+      titleData: en ? "MEC FOR DATA" : "MEC TUKAR DATA",
+      titlePln: en ? "MEC FOR ELECTRICITY TOKEN" : "MEC TUKAR TOKEN"
     };
     const buyMecTitle = document.querySelector("#cardBuyMecIdr .menu-title");
     if (buyMecTitle) buyMecTitle.setAttribute("data-mobile-label", mobileLabels.titleBuyMec);
