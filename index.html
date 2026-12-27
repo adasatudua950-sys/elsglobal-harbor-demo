@@ -16,7 +16,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="./styles.css?v=20261225-mobile-disclaimer-accordion-v1" />
+  <link rel="stylesheet" href="./styles.css?v=20261227-home-network-rates-card-v1" />
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261227-restore-els-logo-v3" />
 </head>
@@ -406,6 +406,54 @@
 
 
       </div>
+
+      <aside id="accountInfoCard" class="card home-network-panel" aria-label="Parameter Jaringan dan Kurs">
+        <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
+        <p id="netParamsDesc" class="note home-network-desc">
+          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk informasi jaringan dan alur layanan <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis.
+        </p>
+
+        <div class="field">
+          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
+          <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
+        </div>
+
+        <div class="field">
+          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR Live API ElsGlobal</label>
+          <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
+          <div class="rate-meta-caption"><span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span></div>
+        </div>
+
+        <div class="net-param-group is-mainnet">
+          <div class="net-param-group-head">
+            <span id="mainnetGroupTitle">Meta Earth Mainnet</span>
+            <span class="net-badge-pill is-mainnet">MAINNET</span>
+          </div>
+          <div class="field">
+            <label id="mainnetChainIdLabel" for="mainnetChainId">Chain ID Mainnet</label>
+            <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
+          </div>
+          <div class="field">
+            <label id="mainnetExplorerLabel" for="mainnetExplorerUrl">Block Explorer Mainnet</label>
+            <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
+              <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="net-links-inline">
+            <a id="linkMainnetPortal" href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <span>•</span>
+            <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <span>•</span>
+            <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="symbolLabel" for="symbol">Simbol Koin</label>
+          <input id="symbol" type="text" value="MEC" readonly aria-readonly="true" />
+        </div>
+      </aside>
 
     </div>
 
