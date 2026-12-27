@@ -981,8 +981,8 @@ body.pi-price-modal-open { overflow: hidden; }
 @media (max-width: 640px) {
   body[data-app-view="services"] #serviceMenuSection .service-grid {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, minmax(132px, auto)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(132px, auto)) !important;
     grid-auto-rows: minmax(132px, auto) !important;
     gap: 9px !important;
     align-items: stretch !important;
