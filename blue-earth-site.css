@@ -161,7 +161,7 @@ body {
   border-left-color: transparent;
   border-right-color: rgba(83, 214, 255, .28);
   box-shadow: 0 0 22px rgba(0, 151, 255, .3);
-  animation: blueEarthOrbit 18s linear infinite;
+  animation: none; /* Orbit tetap tampil statis tanpa animasi berulang. */
 }
 @keyframes blueEarthGlobeFloat {
   0%, 100% { translate: 0 0; }
