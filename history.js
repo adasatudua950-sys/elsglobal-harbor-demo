@@ -15,7 +15,7 @@
       lookup:"Cek / Pulihkan Order", lookupPlaceholder:"Masukkan Order ID (contoh: ORD-65894260)",
       count:"aktivitas", greeting:["Selamat Pagi","Awali pagi dengan langkah ringan—utilitas MEC siap menemani kebutuhan harian Anda.","Selamat Siang","Tetap produktif di tengah hari—tukar MEC jadi pulsa, data, PLN, atau e-wallet tanpa ribet.","Selamat Sore","Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.","Selamat Malam","Saat yang lain beristirahat, utilitas MEC terus bekerja nyata—selesaikan kebutuhan digital Anda malam ini dengan tenang."],
       status:"Status", target:"Tujuan:", method:"Metode:", product:"Produk:", price:"Harga Produk:", amount:"Nominal:", sender:"Pengirim On-Chain:", merchant:"Merchant Tujuan:", tx:"Ref Tx:", token:"Kode Token / SN:", actual:"MEC dikirim aktual:", actualReceived:"MEC aktual diterima on-chain:",
-      view:"Lihat Struk", checking:"Memeriksa status pesanan", found:"Status pesanan berhasil diperbarui.", notFound:"Order ID belum ditemukan atau belum berstatus SELESAI.", noWebhook:"Layanan pemeriksaan pesanan tidak dapat dihubungi saat ini.", needId:"Masukkan Order ID terlebih dahulu.", error:"Gagal mengambil data pesanan. Coba beberapa saat lagi.",
+      view:"Lihat Struk", checking:"Memeriksa status pesanan", found:"Status pesanan berhasil diperbarui.", notFound:"Order ID belum ditemukan atau belum berstatus SELESAI.", stillPending:"Pesanan ditemukan dan masih dalam proses.", noWebhook:"Layanan pemeriksaan pesanan tidak dapat dihubungi saat ini.", needId:"Masukkan Order ID terlebih dahulu.", error:"Gagal mengambil data pesanan. Coba beberapa saat lagi.",
       done:"SELESAI", pending:"MENUNGGU_VERIFIKASI", waiting:"Belum dikirim", awaiting:"Menunggu data admin", notReadable:"Belum terbaca", completedTitle:"✓ ORDER SELESAI & PRODUK DIGITAL TERKIRIM", pendingTitle:"⏳ Memverifikasi Transaksi & Memproses Pesanan",
       steps:["Pesanan Tercatat","Verifikasi & Proses","Item diterima"], copyOrder:"Salin Order ID", copied:"Order ID disalin."
     },
@@ -25,7 +25,7 @@
       lookup:"Check / Recover Order", lookupPlaceholder:"Enter Order ID (example: ORD-65894260)",
       count:"activities", greeting:["Good Morning","Start the day smoothly—MEC utilities are ready for your everyday needs.","Good Afternoon","Stay productive—turn MEC into mobile credit, data, PLN, or e-wallet balance with ease.","Good Evening","As evening approaches, make sure your data, mobile credit, and electricity tokens are ready.","Good Night","While others rest, MEC utilities keep working—take care of your digital needs tonight."],
       status:"Status", target:"Target:", method:"Method:", product:"Product:", price:"Product Price:", amount:"Amount:", sender:"On-Chain Sender:", merchant:"Destination Merchant:", tx:"Ref Tx:", token:"Token / Serial Number:", actual:"Actual MEC sent:", actualReceived:"Actual MEC received on-chain:",
-      view:"View Receipt", checking:"Checking order status", found:"Order status updated successfully.", notFound:"Order ID was not found or is not marked as completed.", noWebhook:"The order lookup service is currently unavailable.", needId:"Enter an Order ID first.", error:"Unable to retrieve order data. Please try again.",
+      view:"View Receipt", checking:"Checking order status", found:"Order status updated successfully.", notFound:"Order ID was not found or is not marked as completed.", stillPending:"Order found and is still being processed.", noWebhook:"The order lookup service is currently unavailable.", needId:"Enter an Order ID first.", error:"Unable to retrieve order data. Please try again.",
       done:"COMPLETED", pending:"AWAITING_VERIFICATION", waiting:"Not sent yet", awaiting:"Awaiting admin data", notReadable:"Not readable yet", completedTitle:"✓ ORDER COMPLETED & DIGITAL PRODUCT DELIVERED", pendingTitle:"⏳ Verifying Transaction & Processing Order",
       steps:["Order Recorded","Verification & Processing","Item Received"], copyOrder:"Copy Order ID", copied:"Order ID copied."
     }
@@ -185,8 +185,8 @@
     };
     return Object.assign({}, base || {}, {
       orderId: String(first(row.orderId,row.Order_ID,row.order_id,orderId)),
-      orderStatus: String(first(row.orderStatus,row.status,row.Status,row.statusLabel)),
-      voucherToken: String(first(row.voucherToken,row.token,row.sn,row.Token,row.SN,row.Kode_Token,row.kodeToken)),
+      orderStatus: String(first(row.orderStatus,row.status,row.Status,row.statusLabel,base && base.orderStatus)),
+      voucherToken: String(first(row.voucherToken,row.token,row.sn,row.Token,row.SN,row.Kode_Token,row.kodeToken,base && base.voucherToken)),
       customerId:first(row.customerId,row.target,row.destination,row.nomorTujuan,row.nomor_tujuan,base && base.customerId),
       productName:first(row.productName,row.product,row.product_name,row.Produk,row.produk,base && base.productName),
       displayPriceIdr:first(row.displayPriceIdr,row.priceIdr,row.hargaTagihanIdr,row.harga_tagihan_idr,row.productPriceIdr,row.productPrice,row.hargaProduk,row.harga_produk,base && base.displayPriceIdr),
@@ -248,7 +248,8 @@
     const remote = await checkOrder(orderId,true);
     if (!remote && !local) el("lookupStatusMsg").textContent = tr("notFound");
     else if (!remote && local) el("lookupStatusMsg").textContent = tr("noWebhook");
-    else if (remote && !isDone(remote)) el("lookupStatusMsg").textContent = tr("notFound");
+    else if (remote && isDone(remote)) el("lookupStatusMsg").textContent = tr("found");
+    else if (remote && !isDone(remote)) el("lookupStatusMsg").textContent = tr("stillPending");
     if (remote && !isDone(remote) && activeOrderId) startPolling();
   }
   function startPolling() {
