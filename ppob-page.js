@@ -59,8 +59,8 @@
 
     // Mobile-only compact titles; desktop card titles remain unchanged.
     const mobileLabels = {
-      titleBuyMec: en ? "BUY MEC" : "BELI MEC RUPIAH",
-      titleEwallet: en ? "SELL MEC" : "JUAL MEC RUPIAH",
+      titleBuyMec: en ? "BUY MEC" : "BELI MEC\\nRUPIAH",
+      titleEwallet: en ? "SELL MEC" : "JUAL MEC\\nRUPIAH",
       titlePulsa: en ? "MEC FOR MOBILE CREDIT" : "MEC TUKAR PULSA",
       titleData: en ? "MEC FOR DATA" : "MEC TUKAR DATA",
       titlePln: en ? "MEC FOR ELECTRICITY TOKEN" : "MEC TUKAR TOKEN"
