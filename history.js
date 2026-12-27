@@ -184,7 +184,7 @@
     activeOrderId = String(orderId);
     renderReceipt(row);
     if (!isDone(row)) startPolling();
-    el("historyReceiptBox")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+    el("historyReceiptBox")?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function mergeRemoteRow(base, row, orderId) {
     const first = (...values) => {
