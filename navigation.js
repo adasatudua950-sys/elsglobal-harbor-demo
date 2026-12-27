@@ -39,7 +39,7 @@
       const isHomePage = pathname === "/" || pathname.endsWith("/index.html");
       // Standalone pages do not contain the Explore workspace. Always return
       // to the homepage before trying to switch to a homepage-only view.
-      if (item.id === "swap" || item.id === "services" || !isHomePage) {
+      if (item.id === "swap" || item.id === "services" || item.id === "account" || !isHomePage) {
         window.location.href = item.href;
         return;
       }
