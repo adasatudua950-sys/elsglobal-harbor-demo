@@ -4545,3 +4545,11 @@ body[data-app-view="swap"] .coin-toggle-btn.active {
     margin-top: auto;
   }
 }
+
+
+/* PPOB mobile: product explanations are intentionally hidden to preserve the compact two-column cards. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .menu-sub.ppob-product-description {
+    display: none !important;
+  }
+}
