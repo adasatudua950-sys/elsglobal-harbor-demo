@@ -188,3 +188,129 @@ body {
   }
   .topbar::before, .topbar::after { animation: none; }
 }
+
+
+/* Homepage-only Earth illustration refinement.
+   The ElsGlobal logo image and its original spin animation remain untouched. */
+.els-homepage .topbar::before,
+.els-homepage .topbar::after {
+  content: none !important;
+  display: none !important;
+}
+.els-homepage .home-visual-card {
+  min-height: 430px;
+  padding-top: 38px;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(0, 157, 255, .22), transparent 48%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 213, 255, .13), transparent 48%),
+    linear-gradient(155deg, #071b39 0%, #061329 58%, #030b1b 100%);
+  border-color: rgba(87, 205, 255, .42);
+  box-shadow: 0 22px 55px rgba(0,0,0,.32), inset 0 1px 0 rgba(179,239,255,.08);
+}
+.els-homepage .home-visual-orbit { display: none; }
+.home-earth-scene {
+  position: relative;
+  width: min(100%, 310px);
+  height: 265px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  flex: 0 0 auto;
+}
+.home-earth-planet {
+  position: relative;
+  z-index: 2;
+  width: 190px;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 29% 22%, rgba(220,252,255,.96) 0%, rgba(113,224,255,.72) 8%, transparent 24%),
+    radial-gradient(ellipse at 37% 35%, #168fd5 0%, #0868b9 34%, #06417f 65%, #031a42 100%);
+  border: 1px solid rgba(158,239,255,.9);
+  box-shadow:
+    inset -25px -17px 32px rgba(0,5,24,.78),
+    inset 10px 7px 24px rgba(190,249,255,.35),
+    0 0 20px rgba(48,196,255,.78),
+    0 0 58px rgba(0,124,255,.44),
+    0 0 105px rgba(0,95,220,.18);
+  animation: homeEarthFloat 6s ease-in-out infinite;
+}
+.home-earth-planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 72% 50%, rgba(0,8,28,.7), transparent 52%),
+    linear-gradient(115deg, transparent 42%, rgba(0,8,25,.35) 100%);
+  z-index: 3;
+}
+.home-earth-continent {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  background: linear-gradient(145deg, #8de8bd, #2baf91 72%, #147d78);
+  filter: drop-shadow(0 0 5px rgba(84,255,203,.28));
+  opacity: .95;
+}
+.home-earth-continent-a {
+  width: 74px; height: 92px; left: 35px; top: 28px;
+  clip-path: polygon(25% 0,58% 7%,72% 22%,100% 30%,83% 48%,91% 66%,68% 78%,58% 100%,42% 83%,37% 63%,17% 53%,0 30%,18% 20%);
+}
+.home-earth-continent-b {
+  width: 54px; height: 82px; left: 93px; top: 96px;
+  clip-path: polygon(15% 0,65% 8%,100% 28%,77% 48%,88% 66%,57% 100%,38% 79%,30% 55%,0 34%);
+}
+.home-earth-continent-c {
+  width: 42px; height: 34px; right: 18px; top: 52px;
+  clip-path: polygon(0 22%,35% 0,100% 18%,78% 63%,40% 100%,16% 70%);
+}
+.home-earth-orbit {
+  position: absolute;
+  z-index: 1;
+  left: 50%; top: 50%;
+  width: 282px; height: 112px;
+  border: 1.5px solid rgba(111,226,255,.75);
+  border-left-color: rgba(111,226,255,.12);
+  border-right-color: rgba(111,226,255,.35);
+  border-radius: 50%;
+  transform: translate(-50%,-50%) rotate(-23deg);
+  box-shadow: 0 0 13px rgba(48,190,255,.28);
+}
+.home-earth-orbit-b {
+  width: 250px; height: 94px;
+  border-color: rgba(126,157,255,.5);
+  border-top-color: rgba(126,157,255,.12);
+  transform: translate(-50%,-50%) rotate(28deg);
+}
+.home-earth-satellite {
+  position: absolute;
+  z-index: 4;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #c5f8ff;
+  box-shadow: 0 0 8px 3px rgba(70,211,255,.72), 0 0 20px rgba(31,143,255,.6);
+}
+.home-earth-satellite-a { top: 46px; right: 52px; }
+.home-earth-satellite-b { bottom: 45px; left: 47px; width: 6px; height: 6px; }
+@keyframes homeEarthFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.els-homepage .home-visual-title { margin-top: 0; }
+.els-homepage .home-visual-sub { margin-top: 4px; }
+.els-homepage .home-visual-links { margin-top: 18px; }
+@media(max-width:640px) {
+  .els-homepage .home-visual-card { min-height: 365px; padding: 30px 16px 22px; }
+  .home-earth-scene { height: 220px; width: min(100%, 270px); }
+  .home-earth-planet { width: 158px; height: 158px; }
+  .home-earth-continent-a { transform: scale(.83); transform-origin: top left; }
+  .home-earth-continent-b { transform: scale(.83); transform-origin: top left; }
+  .home-earth-continent-c { transform: scale(.83); transform-origin: top right; }
+  .home-earth-orbit { width: 235px; height: 92px; }
+  .home-earth-orbit-b { width: 210px; height: 80px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-earth-planet { animation: none !important; }
+}
