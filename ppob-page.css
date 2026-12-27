@@ -888,3 +888,27 @@ body.pi-price-modal-open { overflow: hidden; }
     overflow-wrap: normal !important;
   }
 }
+
+
+/* Final mobile title alignment: center every label consistently and honor real line breaks. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .menu-title {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-title::after {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    white-space: pre-line !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    line-height: 1.2 !important;
+  }
+}
