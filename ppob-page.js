@@ -36,42 +36,12 @@
       brandSubtitle: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
       serviceMenuLabel: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
-      badgeEwallet: en ? "Sell MEC" : "Jual MEC",
-      titleEwallet: en ? "SELL MEC (IDR)" : "Jual MEC (Rupiah)",
-      subEwallet: en ? "Sell MEC and receive Indonesian Rupiah via e-wallet" : "Jual MEC dan terima Rupiah melalui e-wallet",
-      badgePulsa: en ? "Mobile Credit" : "Pulsa",
-      titlePulsa: en ? "Mobile Credit" : "Pulsa Reguler",
-      subPulsa: en ? "Redeem MEC for mobile credit" : "Tukar MEC menjadi pulsa",
-      badgeData: en ? "Data" : "Data",
-      titleData: en ? "Data Packages" : "Paket Data",
-      subData: en ? "Redeem MEC for mobile data packages" : "Tukar MEC menjadi paket data",
-      badgePln: en ? "Electricity" : "PLN",
-      titlePln: en ? "Electricity Tokens" : "Token Listrik",
-      subPln: en ? "Redeem MEC for electricity tokens" : "Tukar MEC menjadi token listrik",
-      badgeComingSoon: en ? "Coming Soon" : "Segera Hadir",
-      titleComingSoon: en ? "Upcoming Service" : "Layanan Berikutnya",
-      subComingSoon: en ? "Coming soon to the MEC ecosystem" : "Segera hadir di ekosistem MEC",
       readyComingSoon: en ? "◐ Coming Soon" : "◐ Segera Hadir",
       socialHeadingTitle: en ? "Connect with ElsGlobal" : "Terhubung dengan ElsGlobal",
       socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
     };
     Object.keys(values).forEach(id => setText(id, values[id]));
 
-    // Mobile-only compact titles; desktop card titles remain unchanged.
-    const mobileLabels = {
-      titleBuyMec: en ? "BUY MEC IDR" : "BELI MEC RUPIAH",
-      titleEwallet: en ? "SELL MEC IDR" : "JUAL MEC RUPIAH",
-      titlePulsa: en ? "MEC TO MOBILE CREDIT" : "TUKAR MEC KE PULSA",
-      titleData: en ? "MEC TO DATA PACKAGE" : "TUKAR MEC KE DATA",
-      titlePln: en ? "MEC TO ELECTRICITY TOKEN" : "TUKAR MEC KE TOKEN",
-      titleComingSoon: en ? "COMING SOON" : "SEGERA HADIR"
-    };
-    const buyMecTitle = document.querySelector("#cardBuyMecIdr .menu-title");
-    if (buyMecTitle) buyMecTitle.setAttribute("data-mobile-label", mobileLabels.titleBuyMec);
-    ["titleEwallet", "titlePulsa", "titleData", "titlePln", "titleComingSoon"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.setAttribute("data-mobile-label", mobileLabels[id]);
-    });
     setText("rateSourceBadge", en ? "USD–IDR Live API by ElsGlobal" : "Kurs USD–IDR Live API ElsGlobal");
     setText("earlyBadgeText", "✦ Built by Early ME Pass & MEC Community");
     const backLabel = document.querySelector("#workspaceBackButton span");
