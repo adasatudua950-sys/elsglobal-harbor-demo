@@ -186,6 +186,25 @@
       .purchase-summary-panel{padding:17px 15px}
       .purchase-summary-panel>.form-panel{gap:13px}
     }
+  
+    /* Right-side service shortcuts: independent navigation, without changing the purchase flow. */
+    .service-side-panel{align-self:start;min-width:0;position:sticky;top:88px;background:linear-gradient(155deg,rgba(17,34,61,.97),rgba(8,16,31,.98));border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:20px;box-shadow:0 16px 42px rgba(0,0,0,.2)}
+    .service-side-head{display:flex;align-items:center;gap:11px;margin-bottom:7px}
+    .service-side-head>i{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:12px;background:rgba(56,189,248,.13);color:#38bdf8;font-size:17px}
+    .service-side-head h2{margin:0;font-size:15px;font-weight:700;color:#f8fafc}
+    .service-side-desc{margin:0 0 15px;color:#94a3b8;font-size:11px;line-height:1.7}
+    .service-side-list{display:grid;gap:9px}
+    .service-side-link{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid rgba(56,189,248,.2);border-radius:13px;background:linear-gradient(120deg,rgba(10,35,68,.82),rgba(10,20,38,.94));color:#f8fafc;text-decoration:none;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+    .service-side-link:hover{color:#fff;border-color:rgba(56,189,248,.62);background:linear-gradient(120deg,rgba(7,73,120,.48),rgba(10,20,38,.96));transform:translateY(-1px)}
+    .service-side-link>i:first-child{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:rgba(56,189,248,.13);color:#7dd3fc;font-size:14px}
+    .service-side-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+    .service-side-copy strong{font-size:11px;font-weight:700;line-height:1.45}
+    .service-side-copy small{font-size:9px;color:#94a3b8;line-height:1.5}
+    .service-side-cta{flex:0 0 auto;color:#7dd3fc;font-size:9px;font-weight:700;white-space:nowrap}
+    .service-side-link.is-coming-soon{opacity:.78;cursor:default}
+    .service-side-link.is-coming-soon:hover{transform:none;border-color:rgba(56,189,248,.2)}
+    .service-side-note{margin-top:13px;padding:11px 12px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(8,15,30,.55);color:#94a3b8;font-size:10px;line-height:1.7}
+    @media(max-width:760px){.service-side-panel{position:static;top:auto;padding:17px 15px}.service-side-head h2{font-size:14px}.service-side-link{padding:11px}.service-side-list{gap:8px}}
   </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
@@ -251,6 +270,42 @@
         </div>
       </div>
       </section>
+
+      <aside class="service-side-panel" aria-labelledby="serviceSideTitle">
+        <div class="service-side-head">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+          <h2 id="serviceSideTitle" data-buy-mec-id="Layanan ElsGlobal Lainnya" data-buy-mec-en="More ElsGlobal Services">Layanan ElsGlobal Lainnya</h2>
+        </div>
+        <p class="service-side-desc" data-buy-mec-id="Akses layanan lain langsung dari halaman ini." data-buy-mec-en="Access other services directly from this page.">Akses layanan lain langsung dari halaman ini.</p>
+        <nav class="service-side-list" aria-label="Layanan ElsGlobal">
+          <a class="service-side-link" href="./swap.html">
+            <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+            <span class="service-side-copy"><strong data-buy-mec-id="Beli / Jual USDT &amp; USDC" data-buy-mec-en="Buy / Sell USDT &amp; USDC">Beli / Jual USDT &amp; USDC</strong><small data-buy-mec-id="Tukar MEC dengan stablecoin melalui halaman Swap." data-buy-mec-en="Exchange MEC with stablecoins on the Swap page.">Tukar MEC dengan stablecoin melalui halaman Swap.</small></span>
+            <span class="service-side-cta" data-buy-mec-id="Klik di sini" data-buy-mec-en="Open">Klik di sini</span>
+          </a>
+          <a class="service-side-link" href="./ppob.html">
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+            <span class="service-side-copy"><strong data-buy-mec-id="Layanan PPOB" data-buy-mec-en="PPOB Services">Layanan PPOB</strong><small data-buy-mec-id="Pulsa, paket data, dan token listrik." data-buy-mec-en="Mobile credit, data packages, and electricity tokens.">Pulsa, paket data, dan token listrik.</small></span>
+            <span class="service-side-cta" data-buy-mec-id="Klik di sini" data-buy-mec-en="Open">Klik di sini</span>
+          </a>
+          <div class="service-side-link is-coming-soon" aria-disabled="true">
+            <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+            <span class="service-side-copy"><strong data-buy-mec-id="Tukar Pulsa" data-buy-mec-en="Exchange Mobile Credit">Tukar Pulsa</strong><small data-buy-mec-id="Tukarkan pulsa menjadi aset digital." data-buy-mec-en="Convert mobile credit into digital assets.">Tukarkan pulsa menjadi aset digital.</small></span>
+            <span class="service-side-cta" data-buy-mec-id="Segera hadir" data-buy-mec-en="Coming soon">Segera hadir</span>
+          </div>
+          <div class="service-side-link is-coming-soon" aria-disabled="true">
+            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+            <span class="service-side-copy"><strong data-buy-mec-id="Tukar Saldo E-Wallet" data-buy-mec-en="Exchange E-Wallet Balance">Tukar Saldo E-Wallet</strong><small data-buy-mec-id="DANA, GoPay, dan layanan lainnya." data-buy-mec-en="DANA, GoPay, and other services.">DANA, GoPay, dan layanan lainnya.</small></span>
+            <span class="service-side-cta" data-buy-mec-id="Segera hadir" data-buy-mec-en="Coming soon">Segera hadir</span>
+          </div>
+          <a class="service-side-link" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-network-wired" aria-hidden="true"></i>
+            <span class="service-side-copy"><strong data-buy-mec-id="Informasi Jaringan MEC" data-buy-mec-en="MEC Network Information">Informasi Jaringan MEC</strong><small data-buy-mec-id="Lihat transaksi di Meta Earth Mainnet Explorer." data-buy-mec-en="View transactions on the Meta Earth Mainnet Explorer.">Lihat transaksi di Meta Earth Mainnet Explorer.</small></span>
+            <span class="service-side-cta" data-buy-mec-id="Klik di sini" data-buy-mec-en="Open">Klik di sini</span>
+          </a>
+        </nav>
+        <div class="service-side-note" data-buy-mec-id="Layanan yang belum tersedia ditandai Segera hadir. Menu ini tidak mengubah proses pembelian MEC Rupiah." data-buy-mec-en="Unavailable services are marked Coming soon. This menu does not change the MEC Rupiah purchase process.">Layanan yang belum tersedia ditandai Segera hadir. Menu ini tidak mengubah proses pembelian MEC Rupiah.</div>
+      </aside>
 
       <section class="panel buyer-details-panel">
       <div class="form-panel">
@@ -363,6 +418,7 @@
     function setBuyMecLanguage(lang,save=true){buyMecLang=lang==="en"?"en":"id";if(save){try{localStorage.setItem(BUY_MEC_LANG_KEY,buyMecLang)}catch(_){}}applyBuyMecLanguage()}
     function applyBuyMecLanguage(){
       const en=buyMecLang==="en";document.documentElement.lang=buyMecLang;document.title=bt("title")+" - ElsGlobal";
+      document.querySelectorAll("[data-buy-mec-id][data-buy-mec-en]").forEach(el=>{el.innerHTML=el.getAttribute(en?"data-buy-mec-en":"data-buy-mec-id");});
       document.getElementById("buyMecLangId").classList.toggle("active",!en);document.getElementById("buyMecLangEn").classList.toggle("active",en);
       const set=(s,k)=>{const e=document.querySelector(s);if(e){const n=[...e.childNodes].filter(x=>x.nodeType===3);if(n.length)n[n.length-1].nodeValue=" "+bt(k);else e.textContent=bt(k)}};
       set(".topbar>a","back");set(".hero h1","title");set(".hero p","intro");set(".estimate-panel h2","price");set("label[for=idrAmount]","amount");
