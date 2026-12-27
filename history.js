@@ -230,10 +230,8 @@
     const orderId = String(el("lookupOrderInput")?.value || "").trim().toUpperCase();
     if (!orderId) { el("lookupStatusMsg").textContent = tr("needId"); return; }
     const local = readHistory().find(item => String(item.orderId || "").toUpperCase() === orderId);
-    if (local) {
-      activeOrderId = String(local.orderId);
-      renderHistory();
-    }
+    activeOrderId = local ? String(local.orderId) : orderId;
+    if (local) renderHistory();
     el("lookupStatusMsg").textContent = tr("checking") + " " + orderId + "...";
     const remote = await checkOrder(orderId,true);
     if (!remote && !local) {
