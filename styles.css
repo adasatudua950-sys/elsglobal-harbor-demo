@@ -4522,3 +4522,26 @@ body[data-app-view="swap"] .coin-toggle-btn.active {
     display: none !important;
   }
 }
+
+
+/* Desktop PPOB only: concise explanations under each product title. Mobile cards remain unchanged. */
+@media (min-width: 641px) {
+  body[data-app-view="services"] #serviceMenuSection a.menu-card,
+  body[data-app-view="services"] #serviceMenuSection a.menu-card.featured {
+    min-height: 158px;
+    box-sizing: border-box;
+  }
+  body[data-app-view="services"] #serviceMenuSection .menu-sub.ppob-product-description {
+    display: block !important;
+    min-height: 3em;
+    margin: 5px 0 10px;
+    color: #aebed0;
+    font-size: 11px;
+    font-weight: 450;
+    line-height: 1.45;
+    white-space: normal;
+  }
+  body[data-app-view="services"] #serviceMenuSection .menu-foot {
+    margin-top: auto;
+  }
+}
