@@ -33,9 +33,9 @@
       if (el) el.textContent = value;
     };
     const values = {
-      brandSubtitle: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
+      brandSubtitle: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
-      serviceMenuLabel: en ? "Digital Services, PPOB & MEC Redemption" : "Layanan Digital, PPOB & Penukaran MEC",
+      serviceMenuLabel: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
       badgeEwallet: en ? "Sell MEC" : "Jual MEC",
       titleEwallet: en ? "SELL MEC (IDR)" : "Jual MEC (Rupiah)",
       subEwallet: en ? "Sell MEC and receive Indonesian Rupiah via e-wallet" : "Jual MEC dan terima Rupiah melalui e-wallet",
