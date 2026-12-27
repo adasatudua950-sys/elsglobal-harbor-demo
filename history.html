@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Riwayat Aktivitas — ElsGlobal</title>
+  <meta name="description" content="Riwayat aktivitas dan status pesanan ElsGlobal." />
+  <meta name="theme-color" content="#0b111e" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261227-history-v1" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261227-history-v1" /></noscript>
+  <link rel="stylesheet" href="./styles.css?v=20261225-mobile-disclaimer-accordion-v1" />
+  <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
+  <link rel="stylesheet" href="./blue-earth-site.css?v=20261227-restore-els-logo-v4" />
+  <style>
+    body[data-app-view="history"] .history-page-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;min-width:0}
+    .history-page-card{width:100%;min-width:0}
+    .history-page-intro{margin:-4px 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
+    .history-page-card .history-box{margin-top:0;padding-top:0;border-top:0}
+    .history-page-card .history-header{font-size:13px;color:var(--text);font-weight:800}
+    .history-page-card .receipt{margin-top:12px}
+    .history-page-card .lookup-row{margin-top:14px}
+    .history-page-card .lookup-row button{flex:0 0 auto;white-space:nowrap}
+    @media(max-width:480px){.history-page-card .lookup-row{align-items:stretch;flex-direction:column}.history-page-card .lookup-row button{width:100%}}
+  </style>
+</head>
+<body data-app-view="history">
+  <header class="top-status-header" aria-label="Salam waktu lokal">
+    <div class="top-status-inner">
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+        <button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="topbar" id="homeTop">
+      <div class="brand">
+        <div class="logo-card">
+          <img src="./icon-192.png" alt="Logo ELS" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
+        </div>
+        <div class="brand-text">
+          <h1>ElsGlobal × Meta Earth</h1>
+          <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
+          <span id="earlyBadgeText" class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+        </div>
+      </div>
+      <div class="desktop-brand-highlights" id="desktopBrandHighlights" aria-label="ElsGlobal highlights">
+        <div class="desktop-highlight-intro">
+          <span class="desktop-highlight-eyebrow" data-id="SATU EKOSISTEM DIGITAL" data-en="ONE DIGITAL ECOSYSTEM">ONE DIGITAL ECOSYSTEM</span>
+          <strong data-id="Lebih mudah, dalam satu tempat." data-en="Everyday services, made simpler.">Everyday services, made simpler.</strong>
+          <span data-id="Layanan komunitas untuk kebutuhan digital Anda." data-en="Community-powered services for your digital needs.">Community-powered services for your digital needs.</span>
+        </div>
+        <div class="desktop-highlight-points">
+          <div><i class="fa-solid fa-coins" aria-hidden="true"></i><span><b>MEC</b><small data-id="Beli &amp; jual" data-en="Buy &amp; sell">Buy &amp; sell</small></span></div>
+          <div><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><b>PPOB</b><small data-id="Layanan digital" data-en="Digital services">Digital services</small></span></div>
+          <div><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span><b data-id="Praktis" data-en="Convenient">Convenient</b><small data-id="Akses riwayat" data-en="Activity history">Activity history</small></span></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="history-page-grid">
+      <section class="card history-page-card">
+        <h2><span id="historyPageTitle">Riwayat Aktivitas</span><span class="live-badge" id="historyCountBadge">0 aktivitas</span></h2>
+        <p class="history-page-intro" id="historyPageIntro">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan di perangkat ini.</p>
+        <div class="history-box">
+          <div class="history-header"><span id="historyHeadingText">Riwayat Pesanan Terbaru</span></div>
+          <div id="historyList" class="history-list">
+            <div class="note" id="historyEmptyText">Belum ada transaksi tercatat.</div>
+          </div>
+          <div id="historyReceiptBox" class="receipt" aria-live="polite"></div>
+          <div class="lookup-row">
+            <input id="lookupOrderInput" type="text" placeholder="Masukkan Order ID (contoh: ORD-65894260)" autocomplete="off" />
+            <button type="button" id="lookupOrderBtn" class="btn-copy"><i class="fa-solid fa-magnifying-glass"></i> <span id="lookupOrderBtnText">Cek / Pulihkan Order</span></button>
+          </div>
+          <div id="lookupStatusMsg" class="lookup-msg" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="sharedNavigationMount"></div>
+  <script src="./navigation.js?v=20261227-history-standalone-v1" defer></script>
+  <script src="./history.js?v=20261227-history-standalone-v1" defer></script>
+  <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
+</body>
+</html>
