@@ -126,3 +126,65 @@ body {
     opacity: .42;
   }
 }
+
+
+/* Homepage Earth treatment: keep the original ElsGlobal logo untouched. */
+.topbar::before {
+  width: clamp(148px, 15vw, 190px);
+  right: clamp(150px, 12.5vw, 220px);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .98;
+  background:
+    radial-gradient(ellipse at 28% 39%, rgba(96, 239, 255, .95) 0 1.2%, transparent 2%),
+    radial-gradient(ellipse at 63% 23%, rgba(111, 231, 255, .9) 0 1.4%, transparent 2.2%),
+    radial-gradient(ellipse at 68% 66%, rgba(69, 208, 255, .8) 0 1.2%, transparent 2%),
+    radial-gradient(ellipse at 39% 28%, rgba(53, 176, 140, .95) 0 8%, transparent 9%),
+    radial-gradient(ellipse at 67% 42%, rgba(43, 165, 139, .96) 0 12%, transparent 13%),
+    radial-gradient(ellipse at 36% 70%, rgba(38, 151, 133, .9) 0 7%, transparent 8%),
+    radial-gradient(ellipse at 54% 78%, rgba(55, 177, 146, .88) 0 6%, transparent 7%),
+    radial-gradient(circle at 34% 27%, #d1fbff 0%, #48c9f2 13%, #147bc9 34%, #0750a0 61%, #031a42 82%, #010817 100%);
+  border: 1px solid rgba(151, 239, 255, .88);
+  box-shadow:
+    inset -20px -13px 28px rgba(0, 3, 18, .76),
+    inset 9px 7px 20px rgba(185, 248, 255, .42),
+    0 0 16px rgba(63, 207, 255, .82),
+    0 0 42px rgba(0, 126, 255, .58);
+  animation: blueEarthGlobeFloat 8s ease-in-out infinite;
+}
+.topbar::after {
+  width: clamp(174px, 17vw, 218px);
+  right: clamp(136px, 11.7vw, 207px);
+  top: 50%;
+  transform: translateY(-50%) rotate(-18deg);
+  border-color: rgba(111, 226, 255, .68);
+  border-left-color: transparent;
+  border-right-color: rgba(83, 214, 255, .28);
+  box-shadow: 0 0 22px rgba(0, 151, 255, .3);
+  animation: blueEarthOrbit 18s linear infinite;
+}
+@keyframes blueEarthGlobeFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes blueEarthOrbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@media (max-width: 640px) {
+  .topbar::before {
+    width: 94px;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: .62;
+  }
+  .topbar::after {
+    width: 110px;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(-18deg);
+    opacity: .42;
+  }
+  .topbar::before, .topbar::after { animation: none; }
+}
