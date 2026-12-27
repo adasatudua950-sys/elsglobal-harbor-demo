@@ -226,6 +226,24 @@
     .topbar.crypto-topbar .page-language{margin-left:auto;flex:0 0 auto}
     @media(max-width:520px){.topbar.crypto-topbar{padding:10px 12px;gap:8px}.crypto-back-btn{font-size:12px;gap:6px}.crypto-brand-tag{font-size:9px;padding:3px 7px;gap:4px}.topbar.crypto-topbar .page-language{gap:2px;padding:3px}.topbar.crypto-topbar .page-language button{min-width:29px;padding:5px 6px;font-size:9px}}
     @media(max-width:370px){.crypto-brand-tag{font-size:8px}.crypto-back-btn{font-size:11px}}
+
+    /* Desktop: show the purchase workflow and service shortcuts in two side-by-side columns. */
+    @media(min-width:900px){
+      .layout{
+        width:100%;
+        display:grid;
+        grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);
+        align-items:start;
+        gap:20px;
+        justify-content:stretch;
+      }
+      .purchase-summary-panel{width:100%;min-width:0}
+      .service-side-panel{width:100%;min-width:0;position:sticky;top:88px}
+    }
+    @media(min-width:761px) and (max-width:899px){
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+      .service-side-panel{position:static}
+    }
 </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
