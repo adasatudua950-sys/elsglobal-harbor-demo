@@ -747,3 +747,45 @@ body.pi-price-modal-open { overflow: hidden; }
     white-space: normal;
   }
 }
+
+
+/* Final mobile PPOB refinement: equalize all service tile heights and title slots. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .service-grid {
+    grid-auto-rows: 120px !important;
+    align-items: stretch !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection a.menu-card,
+  body[data-app-view="services"] #serviceMenuSection a.menu-card.featured {
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    box-sizing: border-box !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-title {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    max-height: 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-app-view="services"] #serviceMenuSection .menu-title::after {
+    display: block !important;
+    width: 100% !important;
+    color: #eaf6ff !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    font-weight: 750 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+}
