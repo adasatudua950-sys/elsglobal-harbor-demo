@@ -121,7 +121,7 @@
       <div class="explore-feature-grid">
             <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</strong><p data-id="Lihat layanan penukaran MEC dengan USDT atau USDC." data-en="Explore MEC swaps with USDT or USDC.">Lihat layanan penukaran MEC dengan USDT atau USDC.</p><a href="./swap.html" class="home-feature-link"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></a></article>
         <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="window.location.href='./ppob.html'"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="selectAppView('history')"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="window.location.href='./history.html'"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
       </div>
       <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
     </section>
@@ -404,22 +404,7 @@
           <div id="receiptBox" class="receipt"></div>
         </div>
 
-        <!-- Recent orders & lookup -->
-        <div class="history-box" id="orderHistory">
-          <div class="history-header">
-            <span id="historyHeadingText">Riwayat Pesanan Terbaru</span>
-          </div>
-          <div id="historyList" class="history-list">
-            <div id="historyEmptyText" class="note" style="margin-top: 0;">Belum ada transaksi tercatat di sesi ini.</div>
-          </div>
-          <div id="historyReceiptBox" class="receipt" aria-live="polite"></div>
 
-          <div class="lookup-row">
-            <input id="lookupOrderInput" type="text" placeholder="Cek / Pulihkan Order ID (contoh: ORD-65894260)" />
-            <button type="button" id="lookupOrderBtn" class="btn-copy" onclick="lookupOrderById()">Cek / Pulihkan</button>
-          </div>
-          <div id="lookupStatusMsg" class="lookup-msg"></div>
-        </div>
       </div>
 
     </div>
@@ -487,7 +472,7 @@
 
 <script src="./usd-idr-service.js?v=20261225-central-v5" defer></script>
 <script src="./ppob-runtime.js?v=20261225-jisdor-v6" defer></script>
-<script src="./navigation.js?v=20261227-information-route-v2" defer></script>
+<script src="./navigation.js?v=20261227-history-standalone-v2" defer></script>
 <script src="./shared-app-runtime.js?v=20261227-visible-tab-v1" defer></script>
 <script>
   (() => {
@@ -495,7 +480,8 @@
     if (requestedView === "swap") { window.location.replace("./swap.html"); return; }
     if (requestedView === "services") { window.location.replace("./ppob.html"); return; }
     if (requestedView === "account") { window.location.replace("./informasi.html"); return; }
-    const allowedViews = ["explore", "history"];
+    if (requestedView === "history") { window.location.replace("./history.html"); return; }
+    const allowedViews = ["explore"];
     if (allowedViews.includes(requestedView)) {
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => selectAppView(requestedView));
