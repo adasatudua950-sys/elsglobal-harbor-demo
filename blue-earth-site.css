@@ -188,3 +188,12 @@ body {
   }
   .topbar::before, .topbar::after { animation: none; }
 }
+
+
+/* Homepage only: remove the decorative Earth globe from the ecosystem highlights area.
+   Keep the original ElsGlobal logo and all shared blue styling unchanged. */
+body.els-homepage .topbar::before,
+body.els-homepage .topbar::after {
+  content: none !important;
+  display: none !important;
+}
