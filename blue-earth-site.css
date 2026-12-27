@@ -8,12 +8,12 @@
 }
 html { background: var(--blue-earth-navy); }
 body {
-  background-color: var(--blue-earth-navy);
+  background-color: var(--blue-earth-navy) !important;
   background-image:
     radial-gradient(ellipse at 84% 3%, rgba(0, 119, 255, .15), transparent 34%),
     radial-gradient(ellipse at 9% 25%, rgba(0, 190, 235, .085), transparent 38%),
     radial-gradient(ellipse at 50% 100%, rgba(14, 69, 155, .10), transparent 52%),
-    linear-gradient(145deg, #050b19 0%, #07152c 48%, #050b19 100%);
+    linear-gradient(145deg, #050b19 0%, #07152c 48%, #050b19 100%) !important;
   background-attachment: fixed;
 }
 .topbar, .crypto-topbar, header.header, .hero {
@@ -26,7 +26,7 @@ body {
 }
 .card, .crypto-card, .security-card, .community-card, .guide-card {
   border-color: rgba(47, 151, 235, .25) !important;
-  background-image: linear-gradient(155deg, rgba(12, 26, 52, .94), rgba(7, 16, 34, .97));
+  background-image: linear-gradient(155deg, rgba(12, 26, 52, .94), rgba(7, 16, 34, .97)) !important;
   box-shadow: 0 10px 26px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(122, 197, 255, .035);
 }
 .btn-primary, .btn-aksi-top {
