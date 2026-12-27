@@ -62,7 +62,7 @@
       titleBuyMec: en ? "BUY MEC IDR" : "BELI MEC RUPIAH",
       titleEwallet: en ? "SELL MEC IDR" : "JUAL MEC RUPIAH",
       titlePulsa: en ? "MEC TO MOBILE CREDIT" : "TUKAR MEC KE PULSA",
-      titleData: en ? "MEC DATA PACKAGE" : "PAKET MEC KE DATA",
+      titleData: en ? "MEC TO DATA PACKAGE" : "TUKAR MEC KE DATA",
       titlePln: en ? "MEC TO ELECTRICITY TOKEN" : "TUKAR MEC KE TOKEN",
       titleComingSoon: en ? "COMING SOON" : "SEGERA HADIR"
     };
