@@ -79,6 +79,11 @@
     .notice p{max-width:820px;margin:0 auto;color:#cbd5e1;font-size:11.5px;line-height:1.7}
     footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding:16px 3px 0;border-top:1px solid #263750;color:#71839e;font-size:10px}
     @media(max-width:680px){.page{width:min(100% - 22px,560px);padding-top:12px}.top{padding-bottom:17px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand small{font-size:9px}.top-actions{gap:6px}.back{padding:9px 10px;font-size:10px}.hero{border-radius:23px;padding:26px 22px}.hero h1{font-size:35px}.hero p{font-size:13px}.hero-tags span{font-size:10px}.section-head h2{font-size:18px}.tools{align-items:stretch;flex-direction:column}.search input{height:45px}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.filter{white-space:nowrap}.cards{grid-template-columns:1fr;gap:11px}.app-card{padding:17px;border-radius:19px}.app-card p{min-height:0}.app-meta{margin:13px 0 15px}footer{flex-direction:column}}
+
+    .help-float{position:fixed;right:22px;bottom:22px;z-index:50;display:inline-flex;align-items:center;gap:9px;padding:13px 17px;border:1px solid #42d7f4;border-radius:999px;background:linear-gradient(105deg,#0878e8,#08bfe6);color:#041326;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 9px 25px #0008,0 0 0 4px #08bfea20;transition:transform .2s,filter .2s}
+    .help-float i{font-size:19px}
+    .help-float:hover{transform:translateY(-3px);filter:brightness(1.08)}
+    .help-float:focus-visible{outline:3px solid #fff;outline-offset:3px}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -181,6 +186,7 @@
       <div class="empty" id="emptyState" data-id="Tidak ada program yang cocok dengan pencarianmu." data-en="No programs match your search.">No programs match your search.</div>
       <aside class="notice"><i class="fa-solid fa-circle-info"></i><div><strong data-id="Mulai Kumpulkan Reward Gratis!" data-en="Start Exploring Free Airdrop Rewards!">Start Exploring Free Airdrop Rewards!</strong><p data-id="Jelajahi berbagai program airdrop dan manfaatkan peluang mendapatkan aset digital tanpa biaya pendaftaran. Program yang kami cantumkan telah melalui seleksi awal dan pemeriksaan keamanan dasar. Namun, ketentuan setiap program dapat berubah. Tetap berhati-hati dan jangan pernah membagikan seed phrase, private key, password, atau kode OTP." data-en="Explore a range of airdrop programs and discover opportunities to earn digital assets without a registration fee. Listed programs have passed our initial selection and basic security checks. However, each program's terms may change. Stay cautious and never share your seed phrase, private key, password, or OTP.">Explore a range of airdrop programs and discover opportunities to earn digital assets without a registration fee. Listed programs have passed our initial selection and basic security checks. However, each program's terms may change. Stay cautious and never share your seed phrase, private key, password, or OTP.</p></div></aside>
     </section>
+    <a class="help-float" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20halaman%20Airdrop." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Bantuan" data-en="Help">Help</span></a>
     <footer><span>© <span id="year"></span> ElsGlobal</span><span data-id="Direktori komunitas • Tautan eksternal" data-en="Community directory • External links">Community directory • External links</span></footer>
   </main>
   <script>
