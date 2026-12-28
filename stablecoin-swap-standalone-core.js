@@ -3760,7 +3760,9 @@ function applyLanguageUi() {
   }
 
   if (document.getElementById("stablecoinSwapBox")) {
-    refreshMecRecipientSaveButtonLabel();
+    if (typeof refreshMecRecipientSaveButtonLabel === "function") {
+      refreshMecRecipientSaveButtonLabel();
+    }
   }
   updateSummary();
   renderOrderHistory();
@@ -3841,7 +3843,9 @@ fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) {
   enforceActiveSwapNetwork();
   // Restore the selected route's saved recipient after all startup UI updates.
-  syncSavedMecRecipientAddress();
+  if (typeof syncSavedMecRecipientAddress === "function") {
+    syncSavedMecRecipientAddress();
+  }
 }
 hideElsSplashScreen();
 
