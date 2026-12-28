@@ -2627,7 +2627,9 @@ function setUsdIdrState(rate, sourceLabel, updatedAtMs = Date.now(), persistCach
     }));
   }
 
-  updateSummary();
+  // A summary rendering issue must not prevent the rate/status display
+  // from being finalized.
+  try { updateSummary(); } catch (_) {}
   return true;
 }
 async function fetchWithTimeout(url, timeoutMs = 4500) {
@@ -2656,6 +2658,19 @@ async function fetchLiveUsdToIdr(forceRefresh = false) {
     const result = window.ElsUsdIdr.getCachedRate();
     setUsdIdrState(result.rate, result.source, result.updatedAt, false);
   } finally {
+    // Never leave the customer-facing status at "checking..." indefinitely.
+    if (!liveUsdIdr) {
+      try {
+        const fallback = window.ElsUsdIdr.getCachedRate();
+        setUsdIdrState(fallback.rate, fallback.source, fallback.updatedAt, false);
+      } catch (_) {
+        const fallbackRate = Number(window.ElsUsdIdr && window.ElsUsdIdr.fallbackRate) || FALLBACK_USD_IDR;
+        const rateInput = document.getElementById("usdIdrOverride");
+        const status = document.getElementById("rateLastSyncText");
+        if (rateInput) rateInput.value = formatIdr(fallbackRate);
+        if (status) status.textContent = formatSyncStatusText(fallbackRate, "BI_FALLBACK", Date.now());
+      }
+    }
     isFetchingUsdIdr = false;
   }
 }
@@ -3806,12 +3821,22 @@ setInterval(updateTimeGreeting, 60 * 1000);
 if (hasStablecoinSwapPage) finalizeStablecoinSwapInitialization();
 setPaymentMethod("mepass");
 if (!hasStablecoinSwapPage) initializePPOBPage();
+// Initialize the shared rate before the first summary render. This keeps
+// Swap from remaining on the HTML "checking..." placeholder if another
+// summary/UI routine encounters an unrelated rendering error.
+try {
+  const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
+  setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
+} catch (_) {
+  const rateInput = document.getElementById("usdIdrOverride");
+  const syncEl = document.getElementById("rateLastSyncText");
+  const fallbackRate = Number(window.ElsUsdIdr && window.ElsUsdIdr.fallbackRate) || FALLBACK_USD_IDR;
+  if (rateInput) rateInput.value = formatIdr(fallbackRate);
+  if (syncEl) syncEl.textContent = formatSyncStatusText(fallbackRate, "BI_FALLBACK", Date.now());
+}
 updateSummary();
 renderOrderHistory();
-// Match PPOB startup: render the shared cached JISDOR rate immediately,
-// then refresh it from the same central endpoint in the background.
-const initialUsdIdr = window.ElsUsdIdr.getCachedRate();
-setUsdIdrState(initialUsdIdr.rate, initialUsdIdr.source, initialUsdIdr.updatedAt, false);
+// Refresh the shared API in the background after the cached rate is visible.
 fetchLiveUsdToIdr(true);
 if (hasStablecoinSwapPage) {
   enforceActiveSwapNetwork();
