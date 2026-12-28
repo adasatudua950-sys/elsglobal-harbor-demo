@@ -33,6 +33,8 @@
 </style>
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-swap-globe-source-scoped-v5" />
   <style id="els-wa-float-style">
+    /* Swap splash visibility is controlled by its load handler, not a CSS timer. */
+    body[data-app-view="swap"] .els-splash-screen{animation:none!important}
     #elsHelpFloatingButton{
       position:fixed!important;
       right:18px!important;
