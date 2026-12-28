@@ -85,7 +85,7 @@ body { padding-bottom:0 !important; }
     transform:translateX(-50%);
     width:min(1240px,calc(100% - 32px));
     max-width:1240px;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:4px;
     padding:9px 12px;
     margin:0;
@@ -95,6 +95,7 @@ body { padding-bottom:0 !important; }
     box-shadow:0 -8px 28px rgba(0,0,0,.28);
     backdrop-filter:blur(16px);
   }
+  .mobile-bottom-nav .mobile-nav-item[data-nav="swap"] { display:none !important; }
   .mobile-bottom-nav .mobile-nav-item {
     display:flex !important;
     min-height:48px;
