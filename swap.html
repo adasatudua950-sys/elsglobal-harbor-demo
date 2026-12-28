@@ -31,10 +31,8 @@
 .route-choice-card[hidden]{display:none!important}
 @media(max-width:600px){.route-choice-grid{grid-template-columns:1fr;gap:8px}.route-choice-card{min-height:62px;padding:10px 12px}.route-choice-copy strong{font-size:14px}}
 </style>
-  <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-swap-globe-source-scoped-v5" />
+  <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1" />
   <style id="els-wa-float-style">
-    /* Swap splash visibility is controlled by its load handler, not a CSS timer. */
-    body[data-app-view="swap"] .els-splash-screen{animation:none!important}
     #elsHelpFloatingButton{
       position:fixed!important;
       right:18px!important;
@@ -91,17 +89,6 @@
     <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
     <div class="els-splash-progress"></div>
   </div>
-  <script>
-    // Keep a startup failure from trapping visitors behind the splash screen.
-    (() => {
-      const dismissSplash = () => {
-        const splash = document.getElementById("elsSplashScreen");
-        if (splash) splash.classList.add("is-hidden");
-      };
-      window.addEventListener("load", () => window.setTimeout(dismissSplash, 700), { once: true });
-      window.setTimeout(dismissSplash, 6000);
-    })();
-  </script>
 
   <!-- Local time greeting & language selector -->
   <header class="top-status-header" aria-label="Salam waktu lokal">
