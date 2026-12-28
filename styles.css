@@ -4271,14 +4271,14 @@ body.els-homepage .home-visual-currency-ticker {
 }
 body.els-homepage .home-visual-currency-track {
   display: flex;
-  width: 200%;
+  width: 300%;
   gap: 0;
   animation: homeCurrencyTicker 18s linear infinite;
   will-change: transform;
 }
 body.els-homepage .home-visual-currency-track > span {
   display: inline-flex;
-  flex: 0 0 50%;
+  flex: 0 0 33.333333%;
   align-items: center;
   justify-content: space-between;
   gap: 0;
@@ -4304,7 +4304,7 @@ body.els-homepage .home-visual-currency-track i {
 }
 @keyframes homeCurrencyTicker {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(-33.333333%, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   body.els-homepage .home-visual-currency-track { animation: none; }
