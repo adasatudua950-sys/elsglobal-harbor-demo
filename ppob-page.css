@@ -697,6 +697,6 @@ body.pi-price-modal-open { overflow: hidden; }
 /* Mobile PPOB: match the Swap page's MEC price card outer spacing. */
 @media (max-width: 640px) {
   .ppob-page-container > .mobile-market-price {
-    margin: 14px 0 18px !important;
+    margin: 14px 0 14px !important;
   }
 }
