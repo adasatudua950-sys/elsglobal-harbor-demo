@@ -67,7 +67,7 @@ body {
   isolation: isolate;
   overflow: hidden;
 }
-body:not([data-app-view="swap"]) .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
+body.els-homepage body.els-homepage .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -94,7 +94,7 @@ body:not([data-app-view="swap"]) .topbar::before, .crypto-topbar::before, header
     0 0 12px rgba(63, 207, 255, .72),
     0 0 38px rgba(0, 126, 255, .48);
 }
-body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
+body.els-homepage body.els-homepage .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
   content: "";
   position: absolute;
   z-index: 0;
@@ -115,12 +115,12 @@ body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.h
   z-index: 1;
 }
 @media (max-width: 640px) {
-  .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
+  body.els-homepage .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
     width: 94px;
     right: 8px;
     opacity: .62;
   }
-  .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
+  body.els-homepage .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
     width: 110px;
     right: 0;
     opacity: .42;
@@ -129,7 +129,7 @@ body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.h
 
 
 /* Homepage Earth treatment: keep the original ElsGlobal logo untouched. */
-.topbar::before {
+body.els-homepage .topbar::before {
   width: clamp(148px, 15vw, 190px);
   right: clamp(150px, 12.5vw, 220px);
   top: 50%;
@@ -152,7 +152,7 @@ body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.h
     0 0 42px rgba(0, 126, 255, .58);
   animation: blueEarthGlobeFloat 8s ease-in-out infinite;
 }
-.topbar::after {
+body.els-homepage .topbar::after {
   width: clamp(174px, 17vw, 218px);
   right: clamp(136px, 11.7vw, 207px);
   top: 50%;
@@ -172,28 +172,28 @@ body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.h
   to { rotate: 360deg; }
 }
 @media (max-width: 640px) {
-  .topbar::before {
+  body.els-homepage .topbar::before {
     width: 94px;
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
     opacity: .62;
   }
-  .topbar::after {
+  body.els-homepage .topbar::after {
     width: 110px;
     right: 0;
     top: 50%;
     transform: translateY(-50%) rotate(-18deg);
     opacity: .42;
   }
-  .topbar::before, .topbar::after { animation: none; }
+  .topbar::before, body.els-homepage .topbar::after { animation: none; }
 }
 
 
 /* Homepage only: remove the decorative Earth globe from the ecosystem highlights area.
    Keep the original ElsGlobal logo and all shared blue styling unchanged. */
 body.els-homepage .topbar::before,
-body.els-homepage .topbar::after {
+body.els-homepage body.els-homepage .topbar::after {
   content: none !important;
   display: none !important;
 }
@@ -206,7 +206,7 @@ body[data-app-view="history"] .topbar::after,
 body[data-app-view="services"] .topbar::before,
 body[data-app-view="services"] .topbar::after,
 body[data-app-view="account"] .topbar::before,
-body[data-app-view="account"] .topbar::after {
+body[data-app-view="account"] body.els-homepage .topbar::after {
   content: none !important;
   display: none !important;
   background: none !important;
