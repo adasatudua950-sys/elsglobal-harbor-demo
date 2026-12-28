@@ -67,7 +67,7 @@ body {
   isolation: isolate;
   overflow: hidden;
 }
-.topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
+body:not([data-app-view="swap"]) .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -94,7 +94,7 @@ body {
     0 0 12px rgba(63, 207, 255, .72),
     0 0 38px rgba(0, 126, 255, .48);
 }
-.topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
+body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
   content: "";
   position: absolute;
   z-index: 0;
@@ -203,8 +203,6 @@ body.els-homepage .topbar::after {
    Preserve the original ElsGlobal logo and the blue header backgrounds. */
 body[data-app-view="history"] .topbar::before,
 body[data-app-view="history"] .topbar::after,
-body[data-app-view="swap"] .topbar::before,
-body[data-app-view="swap"] .topbar::after,
 body[data-app-view="services"] .topbar::before,
 body[data-app-view="services"] .topbar::after,
 body[data-app-view="account"] .topbar::before,
