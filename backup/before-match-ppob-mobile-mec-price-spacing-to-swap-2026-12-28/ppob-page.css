@@ -1,0 +1,694 @@
+/* PPOB page follows the homepage desktop composition:
+   six service tiles on the left, Network & Rates on the right,
+   then the MEC price and social sections across the full width. */
+.ppob-page-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.ppob-page-container > .topbar {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.ppob-page-container > .grid { display: contents; }
+
+.ppob-page-container #kasirCard,
+.ppob-page-container #accountInfoCard {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.ppob-page-container #kasirCard {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.ppob-page-container #accountInfoCard {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex !important;
+  flex-direction: column;
+  align-self: stretch;
+  height: auto;
+  overflow: visible;
+}
+
+.ppob-page-container #serviceMenuSection { margin-top: 0; }
+.ppob-page-container #serviceMenuSection > label { margin-bottom: 10px; }
+
+.ppob-page-container .ppob-security-note {
+  margin: 14px 0 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  color: #aebed0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ppob-page-container > .mobile-market-price {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(90, 180, 220, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(17, 45, 67, 0.92), rgba(12, 24, 42, 0.96));
+  text-align: center;
+}
+
+.ppob-page-container .mobile-market-price-heading,
+.ppob-page-container .mobile-market-price-note { grid-column: 1 / -1; }
+
+.ppob-page-container > .bottom-social-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 5;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .ppob-page-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ppob-page-container > .topbar,
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard,
+  .ppob-page-container > .mobile-market-price,
+  .ppob-page-container > .bottom-social-bar { grid-column: 1; }
+  .ppob-page-container #kasirCard { grid-row: 3; }
+  .ppob-page-container #accountInfoCard { grid-row: 4; }
+  .ppob-page-container > .mobile-market-price { grid-row: 5; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6; }
+}
+
+@media (max-width: 640px) {
+  .ppob-page-container #kasirCard { grid-row: 2; }
+  .ppob-page-container #accountInfoCard { grid-row: 3; }
+  .ppob-page-container > .mobile-market-price { display: block; grid-row: 4; }
+  .ppob-page-container > .bottom-social-bar {
+    display: flex !important;
+    grid-column: 1;
+    grid-row: 5;
+  }
+}
+
+/* Social links must remain directly below the MEC price on every screen size. */
+.ppob-page-container > .bottom-social-bar {
+  display: flex !important;
+  grid-column: 1 / -1;
+  grid-row: 5;
+}
+
+
+/* Desktop PPOB social bar: use the same single-row composition as the Swap page. */
+@media (min-width: 1024px) {
+  .ppob-page-container > .bottom-social-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ppob-page-container > .bottom-social-bar .social-row-top,
+  .ppob-page-container > .bottom-social-bar .social-row-bottom {
+    display: contents;
+  }
+
+  .ppob-page-container > .bottom-social-bar > .social-row-top > a.social-pill,
+  .ppob-page-container > .bottom-social-bar > .social-row-bottom > a.social-pill {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+}
+
+/* On narrow layouts, keep the social bar after the full-width MEC price card. */
+@media (max-width: 900px) {
+  .ppob-page-container > .bottom-social-bar { grid-row: 6; }
+}
+
+
+/* Match the vertical rhythm used by the MEC-USDT Swap page on desktop. */
+@media (min-width: 901px) {
+  .ppob-page-container {
+    row-gap: 0;
+  }
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard {
+    margin-bottom: 20px;
+  }
+  .ppob-page-container > .mobile-market-price {
+    margin: 0 0 20px;
+  }
+  .ppob-page-container > .bottom-social-bar {
+    margin-top: 20px !important;
+  }
+}
+
+
+/* Dedicated airdrop coin/token trading information card. */
+.ppob-airdrop-card {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(34, 211, 238, .28);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(13, 45, 63, .88), rgba(12, 24, 42, .96));
+  color: var(--text, #e2e8f0);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+}
+.ppob-airdrop-mobile { display: none; }
+.ppob-airdrop-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ppob-airdrop-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid rgba(34, 211, 238, .3); border-radius: 12px; background: rgba(34, 211, 238, .12); color: #67e8f9; font-size: 19px; }
+.ppob-airdrop-eyebrow { display: block; margin-bottom: 3px; color: #67e8f9; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.ppob-airdrop-heading h3 { margin: 0; color: #f1f8ff; font-size: 17px; line-height: 1.35; }
+.ppob-airdrop-card > p { margin: 0 0 10px; color: #c4d3e3; font-size: 12.5px; line-height: 1.6; }
+.ppob-airdrop-points { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ppob-airdrop-points li { position: relative; padding-left: 19px; color: #b9c9d9; font-size: 11.5px; line-height: 1.5; }
+.ppob-airdrop-points li::before { content: "✓"; position: absolute; left: 0; color: #67e8f9; font-weight: 900; }
+.ppob-airdrop-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, .16); }
+.ppob-airdrop-footer > span { color: #91a7bf; font-size: 10.5px; line-height: 1.45; }
+.ppob-airdrop-footer a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; padding: 10px 14px; border: 1px solid rgba(34, 197, 94, .4); border-radius: 10px; background: rgba(34, 197, 94, .12); color: #4ade80; font-size: 12px; font-weight: 800; text-decoration: none; }
+@media (max-width: 640px) {
+  .ppob-airdrop-desktop { display: none; }
+  .ppob-airdrop-mobile { display: block; margin: 12px 0 18px; }
+  .ppob-airdrop-mobile .ppob-airdrop-heading h3 { font-size: 15px; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer { align-items: stretch; flex-direction: column; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer a { width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 641px) { .ppob-airdrop-mobile { display: none !important; } }
+
+
+/* Mobile airdrop service: vivid scammer-style color accents, double neon frame, and color-coded grid points. */
+@media (max-width: 640px) {
+  .ppob-page-container > .ppob-airdrop-mobile {
+    grid-column: 1;
+    grid-row: 7 !important;
+    position: relative;
+    isolation: isolate;
+    margin: 16px 0 22px;
+    padding: 18px 14px;
+    border: 1px solid transparent;
+    border-radius: 17px;
+    background:
+      linear-gradient(145deg, rgba(9, 20, 39, .98), rgba(17, 25, 52, .98)) padding-box,
+      linear-gradient(115deg, #22d3ee, #a855f7, #f472b6, #facc15, #22c55e, #22d3ee) border-box;
+    box-shadow: 0 0 9px rgba(34, 211, 238, .32), 0 0 24px rgba(168, 85, 247, .2), inset 0 0 18px rgba(34, 211, 238, .07);
+  }
+  .ppob-page-container > .ppob-airdrop-mobile::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid rgba(192, 132, 252, .65);
+    border-radius: 12px;
+    box-shadow: 0 0 8px rgba(192, 132, 252, .24), inset 0 0 10px rgba(34, 211, 238, .06);
+    pointer-events: none;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-heading { align-items: flex-start; gap: 10px; }
+  .ppob-airdrop-mobile .ppob-airdrop-icon {
+    color: #67e8f9;
+    border-color: rgba(34, 211, 238, .7);
+    box-shadow: 0 0 12px rgba(34, 211, 238, .28);
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-eyebrow {
+    background: linear-gradient(90deg, #67e8f9, #c084fc, #f9a8d4);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-heading h3 {
+    background: linear-gradient(90deg, #f0abfc, #67e8f9, #fde68a);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 13px rgba(103, 232, 249, .13);
+  }
+  .ppob-airdrop-mobile > p {
+    color: #d8c9ff;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li {
+    min-width: 0;
+    padding: 9px 10px 9px 29px;
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 10px;
+    background: rgba(30, 41, 59, .58);
+    color: #e2e8f0;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li::before {
+    left: 10px;
+    top: 9px;
+    font-size: 13px;
+    text-shadow: 0 0 8px currentColor;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(1) { border-left: 2px solid #22d3ee; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(1)::before { color: #67e8f9; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(2) { border-left: 2px solid #a78bfa; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(2)::before { color: #c4b5fd; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(3) { border-left: 2px solid #f472b6; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(3)::before { color: #f9a8d4; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(4) { border-left: 2px solid #facc15; }
+  .ppob-airdrop-mobile .ppob-airdrop-points li:nth-child(4)::before { color: #fde047; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer { border-top-color: rgba(192, 132, 252, .35); }
+  .ppob-airdrop-mobile .ppob-airdrop-footer > span { color: #c4b5fd; }
+  .ppob-airdrop-mobile .ppob-airdrop-footer a {
+    border: 1px solid rgba(74, 222, 128, .8);
+    background: linear-gradient(100deg, rgba(22, 163, 74, .22), rgba(34, 211, 238, .13));
+    color: #86efac;
+    box-shadow: 0 0 12px rgba(74, 222, 128, .2);
+  }
+}
+
+
+/* Desktop airdrop service: carry the same premium neon identity to wide screens. */
+@media (min-width: 641px) {
+  .ppob-page-container .ppob-airdrop-desktop {
+    position: relative;
+    isolation: isolate;
+    margin-top: 16px;
+    padding: 20px 20px 18px;
+    border: 1px solid transparent;
+    border-radius: 17px;
+    background:
+      linear-gradient(145deg, rgba(9, 20, 39, .98), rgba(17, 25, 52, .98)) padding-box,
+      linear-gradient(115deg, #22d3ee, #a855f7, #f472b6, #facc15, #22c55e, #22d3ee) border-box;
+    box-shadow: 0 0 10px rgba(34, 211, 238, .28), 0 0 25px rgba(168, 85, 247, .18), inset 0 0 20px rgba(34, 211, 238, .06);
+  }
+  .ppob-page-container .ppob-airdrop-desktop::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid rgba(192, 132, 252, .62);
+    border-radius: 12px;
+    box-shadow: 0 0 8px rgba(192, 132, 252, .22), inset 0 0 10px rgba(34, 211, 238, .05);
+    pointer-events: none;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-icon {
+    border-color: rgba(34, 211, 238, .72);
+    box-shadow: 0 0 13px rgba(34, 211, 238, .25);
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-eyebrow {
+    background: linear-gradient(90deg, #67e8f9, #c084fc, #f9a8d4);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-heading h3 {
+    background: linear-gradient(90deg, #f0abfc, #67e8f9, #fde68a);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .ppob-airdrop-desktop > p {
+    color: #d8c9ff;
+    font-size: 12.5px;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 13px;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-points li {
+    min-width: 0;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px 10px 31px;
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 10px;
+    background: rgba(30, 41, 59, .58);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-points li::before {
+    left: 11px;
+    top: 10px;
+    font-size: 13px;
+    text-shadow: 0 0 8px currentColor;
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(1) { border-left: 2px solid #22d3ee; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(1)::before { color: #67e8f9; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(2) { border-left: 2px solid #a78bfa; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(2)::before { color: #c4b5fd; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(3) { border-left: 2px solid #f472b6; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(3)::before { color: #f9a8d4; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(4) { border-left: 2px solid #facc15; }
+  .ppob-airdrop-desktop .ppob-airdrop-points li:nth-child(4)::before { color: #fde047; }
+  .ppob-airdrop-desktop .ppob-airdrop-footer {
+    border-top-color: rgba(192, 132, 252, .35);
+  }
+  .ppob-airdrop-desktop .ppob-airdrop-footer > span { color: #c4b5fd; }
+  .ppob-airdrop-desktop .ppob-airdrop-footer a {
+    border: 1px solid rgba(74, 222, 128, .8);
+    background: linear-gradient(100deg, rgba(22, 163, 74, .22), rgba(34, 211, 238, .13));
+    color: #86efac;
+    box-shadow: 0 0 12px rgba(74, 222, 128, .2);
+  }
+}
+
+
+/* Five community token logos displayed beneath the airdrop service details. */
+.ppob-airdrop-logos {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(148, 163, 184, .22);
+}
+.ppob-airdrop-logos-title {
+  margin-bottom: 10px;
+  color: #a5f3fc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.ppob-airdrop-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.ppob-airdrop-logo {
+  display: flex;
+  min-width: 0;
+  min-height: 94px;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 6px;
+  border: 1px solid rgba(103, 232, 249, .22);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(15, 31, 55, .9), rgba(30, 25, 58, .78));
+  box-shadow: inset 0 0 12px rgba(34, 211, 238, .045), 0 0 10px rgba(168, 85, 247, .08);
+}
+.ppob-airdrop-logo img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 0 12px rgba(103, 232, 249, .15);
+}
+.ppob-airdrop-logo span {
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .ppob-airdrop-logos { margin-top: 15px; padding-top: 12px; }
+  .ppob-airdrop-logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .ppob-airdrop-logo { min-height: 88px; padding: 9px 4px; border-radius: 11px; }
+  .ppob-airdrop-logo img { width: 44px; height: 44px; }
+  .ppob-airdrop-logo span { font-size: 9px; }
+}
+
+
+/* Mobile only: show the MEC daily price immediately before the PPOB product cards. */
+@media (max-width: 640px) {
+  .ppob-page-container > .mobile-market-price { grid-row: 3 !important; }
+  .ppob-page-container #kasirCard { grid-row: 4 !important; }
+  .ppob-page-container #accountInfoCard { grid-row: 5 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 6 !important; }
+}
+
+/* PPOB mobile: keep exactly 4px between the rotating brand header,
+   the MEC daily price card, and the six PPOB service cards. */
+@media (max-width: 640px) {
+  .ppob-page-container {
+    row-gap: 4px !important;
+  }
+  .ppob-page-container > .mobile-market-price {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+  }
+}
+
+/* PPOB mobile: reduce only the gap between the six service cards and the special-service card. */
+@media (max-width: 640px) {
+  .ppob-page-container > .ppob-airdrop-mobile {
+    margin-top: 0 !important;
+  }
+}
+
+
+
+
+/* PPOB layout without a return button: price follows the brand header on desktop. */
+@media (min-width: 901px) {
+  .ppob-page-container > .topbar { grid-row: 1 !important; }
+  .ppob-page-container > .mobile-market-price { grid-row: 2 !important; }
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard { grid-row: 3 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 4 !important; }
+}
+
+/* Mobile PPOB order remains service cards first, then daily MEC price. */
+@media (max-width: 900px) {
+  .ppob-page-container > .topbar { grid-row: 1 !important; }
+  .ppob-page-container #kasirCard { grid-row: 2 !important; }
+  .ppob-page-container #accountInfoCard { grid-row: 3 !important; }
+  .ppob-page-container > .mobile-market-price { grid-row: 4 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 5 !important; }
+}
+
+/* Final mobile order: brand header, MEC price, then the six PPOB service cards. */
+@media (max-width: 640px) {
+  .ppob-page-container > .topbar { grid-row: 1 !important; }
+  .ppob-page-container > .mobile-market-price { grid-row: 2 !important; }
+  .ppob-page-container #kasirCard { grid-row: 3 !important; }
+  .ppob-page-container #accountInfoCard { grid-row: 4 !important; }
+  .ppob-page-container > .bottom-social-bar { grid-row: 5 !important; }
+}
+
+
+/* Put only the community mining/airdrop consultation paragraph in its own bordered box. */
+.ppob-airdrop-community-note {
+  box-sizing: border-box;
+  margin: 12px 0 12px !important;
+  padding: 12px 14px;
+  border: 1px solid rgba(125, 211, 252, .34);
+  border-left: 3px solid #7dd3fc;
+  border-radius: 11px;
+  background: rgba(15, 38, 67, .58);
+  color: #e2efff !important;
+  line-height: 1.7 !important;
+}
+
+/* Clearly distinguish airdrop handling from MEC on-chain service. */
+.ppob-airdrop-route-note {
+  margin: 0 0 12px !important;
+  padding: 10px 12px;
+  border: 1px solid rgba(34, 211, 238, .32);
+  border-left: 3px solid #67e8f9;
+  border-radius: 10px;
+  background: rgba(8, 47, 73, .42);
+  color: #ecfeff !important;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+
+/* PI Network price popup; shared by desktop and mobile PPOB logo grids. */
+.ppob-pi-price-trigger { cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.ppob-pi-price-trigger:hover, .ppob-pi-price-trigger:focus-visible {
+  border-color: rgba(103, 232, 249, .8);
+  box-shadow: 0 0 16px rgba(34, 211, 238, .24), inset 0 0 12px rgba(34, 211, 238, .08);
+  outline: none;
+  transform: translateY(-2px);
+}
+.pi-price-modal[hidden] { display: none !important; }
+.pi-price-modal {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  padding: 18px; box-sizing: border-box; background: rgba(2, 8, 23, .78);
+  backdrop-filter: blur(7px);
+}
+body.pi-price-modal-open { overflow: hidden; }
+.pi-price-dialog {
+  position: relative; width: min(100%, 420px); box-sizing: border-box; padding: 22px;
+  border: 1px solid rgba(103, 232, 249, .42); border-radius: 20px;
+  background: linear-gradient(150deg, #10243b, #11152d 75%);
+  color: #eaf5ff; box-shadow: 0 22px 70px rgba(0, 0, 0, .48), 0 0 24px rgba(34, 211, 238, .12);
+}
+.pi-price-close {
+  position: absolute; top: 10px; right: 13px; width: 34px; height: 34px;
+  border: 1px solid rgba(148, 163, 184, .25); border-radius: 50%;
+  background: rgba(15, 23, 42, .75); color: #cbd5e1; font-size: 25px; line-height: 1; cursor: pointer;
+}
+.pi-price-brand { display: flex; align-items: center; gap: 12px; padding-right: 28px; margin-bottom: 20px; }
+.pi-price-brand img { flex: 0 0 42px; border-radius: 50%; background: #fff; padding: 3px; box-sizing: border-box; }
+.pi-price-brand h3 { margin: 0 0 3px; color: #f8fafc; font-size: 18px; }
+.pi-price-source-label { color: #94a3b8; font-size: 11px; }
+.pi-price-loading, .pi-price-error { padding: 18px 10px; color: #cbd5e1; text-align: center; font-size: 13px; }
+.pi-price-error { color: #fca5a5; }
+.pi-price-main { display: flex; align-items: baseline; gap: 8px; color: #f8fafc; font-size: clamp(25px, 7vw, 34px); font-weight: 900; letter-spacing: -.04em; }
+.pi-price-main small { color: #94a3b8; font-size: 11px; letter-spacing: .08em; }
+.pi-price-idr { margin-top: 5px; color: #67e8f9; font-size: 18px; font-weight: 800; }
+.pi-price-change-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.pi-price-change-grid > div { min-width: 0; padding: 12px; border: 1px solid rgba(148, 163, 184, .18); border-radius: 12px; background: rgba(15, 23, 42, .58); }
+.pi-price-change-label { display: block; margin-bottom: 6px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
+.pi-price-change-grid strong { color: #cbd5e1; font-size: 16px; }
+.pi-price-change-grid strong.is-positive { color: #4ade80; }
+.pi-price-change-grid strong.is-negative { color: #fb7185; }
+.pi-price-updated { margin-top: 13px; color: #94a3b8; font-size: 10px; text-align: center; }
+.pi-price-coingecko { display: block; margin-top: 16px; color: #a5f3fc; font-size: 11px; text-align: center; text-decoration: underline; }
+.pi-price-whatsapp {
+  display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%;
+  box-sizing: border-box; margin-top: 14px; padding: 12px 14px; border: 1px solid rgba(74, 222, 128, .55);
+  border-radius: 12px; background: rgba(34, 197, 94, .13); color: #86efac;
+  font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.pi-price-whatsapp i { font-size: 17px; }
+@media (max-width: 420px) {
+  .pi-price-dialog { padding: 19px 16px; border-radius: 17px; }
+  .pi-price-change-grid { gap: 7px; }
+  .pi-price-change-grid > div { padding: 10px 8px; }
+  .pi-price-change-grid strong { font-size: 14px; }
+}
+
+
+/* Clear cue for the only interactive community asset logo. */
+.ppob-airdrop-logo-hint {
+  margin: -3px 0 12px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.45;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(34, 211, 238, .22);
+}
+@media (max-width: 640px) {
+  .ppob-airdrop-logo-hint { margin-bottom: 11px; font-size: 9px; }
+}
+
+
+/* Mobile-only Airdrop directory shortcut, placed directly after the eight community asset logos. */
+.ppob-mobile-airdrop-directory { display: none; }
+@media (max-width: 640px) {
+  .ppob-page-container > .ppob-mobile-airdrop-directory {
+    display: block;
+    grid-column: 1;
+    grid-row: 8 !important;
+    box-sizing: border-box;
+    width: 100%;
+    margin: -6px 0 18px;
+    padding: 15px;
+    border: 1px solid rgba(125, 211, 252, .48);
+    border-radius: 15px;
+    background: linear-gradient(125deg, rgba(8, 47, 73, .96), rgba(49, 46, 129, .96) 58%, rgba(88, 28, 135, .94));
+    box-shadow: 0 8px 22px rgba(30, 64, 175, .2), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .ppob-mobile-airdrop-directory-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 9px;
+  }
+  .ppob-mobile-airdrop-directory-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,.48);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #4f46e5 58%, #7e22ce);
+    color: #fff;
+    font-size: 21px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.4);
+    box-shadow: 0 4px 13px rgba(14,165,233,.28);
+  }
+  .ppob-mobile-airdrop-directory-heading strong {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .ppob-mobile-airdrop-directory-heading span:not(.ppob-mobile-airdrop-directory-icon) {
+    display: block;
+    margin-top: 3px;
+    color: #dbeafe;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .ppob-mobile-airdrop-directory > p {
+    margin: 0 0 11px;
+    color: #dbeafe;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .ppob-mobile-airdrop-directory > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(191, 219, 254, .55);
+    border-radius: 11px;
+    background: linear-gradient(100deg, #2563eb, #6d28d9);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 850;
+    box-shadow: 0 6px 16px rgba(30,64,175,.28);
+  }
+  .ppob-mobile-airdrop-directory > small {
+    display: block;
+    margin-top: 9px;
+    color: #bfdbfe;
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+}
+@media (min-width: 641px) {
+  .ppob-mobile-airdrop-directory { display: none !important; }
+}
