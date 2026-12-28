@@ -4303,10 +4303,3 @@ body.els-homepage .home-visual-currency-track i {
   body.els-homepage .home-visual-currency-track > span[aria-hidden="true"] { display: none; }
 }
 
-/* Mobile-only: reduce the visual gap where the repeated ecosystem ticker segments meet. */
-@media (max-width: 640px) {
-  body.els-homepage .home-visual-currency-track > span {
-    padding-left: 3px;
-    padding-right: 3px;
-  }
-}
