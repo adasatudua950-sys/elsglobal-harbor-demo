@@ -4271,18 +4271,19 @@ body.els-homepage .home-visual-currency-ticker {
 }
 body.els-homepage .home-visual-currency-track {
   display: flex;
-  width: max-content;
+  width: 200%;
   gap: 0;
   animation: homeCurrencyTicker 18s linear infinite;
   will-change: transform;
 }
 body.els-homepage .home-visual-currency-track > span {
   display: inline-flex;
-  flex: 0 0 auto;
+  flex: 0 0 50%;
   align-items: center;
-  gap: 13px;
-  box-sizing: content-box;
-  padding: 8px 13px 8px 0;
+  justify-content: space-between;
+  gap: 0;
+  box-sizing: border-box;
+  padding: 8px 5px;
   color: #dff8ff;
   font-size: 10px;
   font-weight: 850;
