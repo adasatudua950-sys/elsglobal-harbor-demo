@@ -3,7 +3,7 @@
   const NAV_ITEMS = [
     { id: "explore", icon: "fa-compass", labelId: "Explore", labelEn: "Explore", href: "./index.html" },
     { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./swap.html" },
-    { id: "services", icon: "fa-grid-2", labelId: "PPOB (IDR)", labelEn: "PPOB (IDR)", href: "./ppob.html" },
+    { id: "services", icon: "fa-grid-2", labelId: "MEC IDR", labelEn: "MEC IDR", href: "./ppob.html" },
     { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./history.html" },
     { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./informasi.html" }
   ];
