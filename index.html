@@ -19,6 +19,65 @@
   <link rel="stylesheet" href="./styles.css?v=20261228-home-cta-mobile-v2" />
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261228-ecosystem-card-glow-v2" />
+
+  <style id="homepage-neon-feature-cards-v1">
+    /* Neon highlighter accents for the three homepage service cards. */
+    .explore-feature-grid > .explore-feature.feature-airdrop,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop,
+    .explore-feature-grid > .explore-feature:last-child {
+      border-width: 1.5px;
+      color: #101827;
+      transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+    }
+    .explore-feature-grid > .explore-feature.feature-airdrop {
+      background: linear-gradient(145deg, #fff96a 0%, #f4ff32 55%, #e6f900 100%);
+      border-color: #faff75;
+      box-shadow: 0 0 0 1px rgba(250,255,117,.35), 0 0 20px rgba(238,255,0,.38), 0 10px 26px rgba(210,225,0,.16);
+    }
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop {
+      background: linear-gradient(145deg, #8cfff1 0%, #48f5e7 52%, #20d9d2 100%);
+      border-color: #a6fff7;
+      box-shadow: 0 0 0 1px rgba(166,255,247,.35), 0 0 20px rgba(32,230,218,.34), 0 10px 26px rgba(32,200,190,.15);
+    }
+    .explore-feature-grid > .explore-feature:last-child {
+      background: linear-gradient(145deg, #c8ff72 0%, #9dff35 52%, #76eb20 100%);
+      border-color: #d9ff9b;
+      box-shadow: 0 0 0 1px rgba(217,255,155,.32), 0 0 20px rgba(142,255,49,.32), 0 10px 26px rgba(100,210,30,.15);
+    }
+    .explore-feature-grid > .explore-feature.feature-airdrop .explore-feature-icon,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop .explore-feature-icon,
+    .explore-feature-grid > .explore-feature:last-child .explore-feature-icon {
+      color: #101827;
+      background: rgba(255,255,255,.48);
+      border: 1px solid rgba(16,24,39,.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 3px 10px rgba(16,24,39,.08);
+    }
+    .explore-feature-grid > .explore-feature.feature-airdrop strong,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop strong,
+    .explore-feature-grid > .explore-feature:last-child strong { color: #101827; }
+    .explore-feature-grid > .explore-feature.feature-airdrop p,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop p,
+    .explore-feature-grid > .explore-feature:last-child p { color: #263344; }
+    .explore-feature-grid > .explore-feature.feature-airdrop .home-feature-link,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop .home-feature-link,
+    .explore-feature-grid > .explore-feature:last-child .home-feature-link {
+      color: #101827;
+      border-color: rgba(16,24,39,.24);
+      background: rgba(255,255,255,.42);
+    }
+    .explore-feature-grid > .explore-feature.feature-airdrop:hover,
+    .explore-feature-grid > .explore-feature.feature-ppob-airdrop:hover,
+    .explore-feature-grid > .explore-feature:last-child:hover {
+      transform: translateY(-3px);
+      filter: saturate(1.08) brightness(1.025);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .explore-feature-grid > .explore-feature.feature-airdrop,
+      .explore-feature-grid > .explore-feature.feature-ppob-airdrop,
+      .explore-feature-grid > .explore-feature:last-child { transition: none; }
+    }
+  </style>
+
 </head>
 <body class="els-homepage">
   <!-- Splash screen shown on initial load -->
@@ -127,8 +186,8 @@
         <p data-id="Akses langsung ke layanan utama." data-en="Quick access to our main services.">Akses langsung ke layanan utama.</p>
       </div>
       <div class="explore-feature-grid">
-            <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-arrows-rotate"></i></span><strong data-id="Tukar MEC ↔ USDT / USDC" data-en="Swap MEC ↔ USDT / USDC">Tukar MEC ↔ USDT / USDC</strong><p data-id="Lihat layanan penukaran MEC dengan USDT atau USDC." data-en="Explore MEC swaps with USDT or USDC.">Lihat layanan penukaran MEC dengan USDT atau USDC.</p><a href="./swap.html" class="home-feature-link"><span data-id="Buka layanan" data-en="Open service">Buka layanan</span> <i class="fa-solid fa-arrow-right"></i></a></article>
-        <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB — Harga dalam Rupiah (IDR)" data-en="PPOB — Prices in Indonesian Rupiah (IDR)">PPOB — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC." data-en="Mobile credit, data packages, electricity tokens, and e-wallet. Pay with MEC.">Pulsa, paket data, token listrik, dan e-wallet. Bayar menggunakan MEC.</p><button type="button" class="home-feature-link" onclick="window.location.href='./ppob.html'"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+            <article class="explore-feature feature-airdrop"><span class="explore-feature-icon"><i class="fa-solid fa-parachute-box"></i></span><strong data-id="Airdrop ElsGlobal" data-en="ElsGlobal Airdrops">Airdrop ElsGlobal</strong><p data-id="Jelajahi direktori proyek dan informasi airdrop komunitas." data-en="Explore community airdrop projects and directory information.">Jelajahi direktori proyek dan informasi airdrop komunitas.</p><a href="./airdrop.html" class="home-feature-link"><span data-id="Daftar Airdrop" data-en="Airdrop Directory">Daftar Airdrop</span> <i class="fa-solid fa-arrow-right"></i></a></article>
+        <article class="explore-feature feature-ppob-airdrop"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB &amp; Layanan Airdrop — Harga dalam Rupiah (IDR)" data-en="PPOB &amp; Airdrop Services — Prices in Indonesian Rupiah (IDR)">PPOB &amp; Layanan Airdrop — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, e-wallet, serta informasi harga dan layanan aset airdrop." data-en="Mobile credit, data packages, electricity tokens, e-wallet, and airdrop asset pricing and services.">Pulsa, paket data, token listrik, e-wallet, serta informasi harga dan layanan aset airdrop.</p><button type="button" class="home-feature-link" onclick="window.location.href='./ppob.html'"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
         <article class="explore-feature"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="window.location.href='./history.html'"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
       </div>
       <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
