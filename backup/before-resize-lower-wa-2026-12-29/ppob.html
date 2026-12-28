@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111e">
+  <meta name="elsglobal-build" content="20261225-auto-refresh-v1" />
+  <title>PPOB & Layanan Rupiah — ElsGlobal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css?v=20261225-jisdor-v6">
+  <link rel="stylesheet" href="./styles.css?v=20261228-ppob-mobile-approved-slim-restore-v1">
+  <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1">
+  <link rel="stylesheet" href="./ppob-page.css?v=20261228-community-paragraph-box-v1">
+  <link rel="stylesheet" href="./blue-earth-site.css?v=20261228-static-orbit-v1" />
+  <style id="els-wa-float-style">
+    #elsHelpFloatingButton{
+      position:fixed!important;
+      right:18px!important;
+      bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;
+      left:auto!important;
+      top:auto!important;
+      z-index:2147483647!important;
+      display:inline-flex!important;
+      visibility:visible!important;
+      opacity:1!important;
+      pointer-events:auto!important;
+      align-items:center!important;
+      justify-content:center!important;
+      gap:9px!important;
+      min-height:48px!important;
+      padding:12px 18px!important;
+      border:1px solid #42d7f4!important;
+      border-radius:999px!important;
+      background:linear-gradient(105deg,#0878e8,#08bfe6)!important;
+      color:#041326!important;
+      text-decoration:none!important;
+      font:900 13px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+      box-shadow:0 9px 25px #0008,0 0 0 4px #08bfea20!important;
+      transform:none;
+      cursor:pointer;
+    }
+    #elsHelpFloatingButton i{font-size:19px!important;line-height:1}
+    #elsHelpFloatingButton:hover{transform:translateY(-3px);filter:brightness(1.08)}
+    #elsHelpFloatingButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    @media(max-width:600px){
+      #elsHelpFloatingButton{right:14px!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;min-height:46px!important;padding:11px 16px!important}
+    }
+    @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}}
+  </style>
+</head>
+<body data-app-view="services">
+  <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Bantuan</span></a>
+
+  <!-- Shared ElsGlobal splash screen; same markup and timing as swap.html -->
+  <div id="elsSplashScreen" class="els-splash-screen" aria-hidden="true">
+    <div class="els-splash-logo-frame">
+      <img src="./icon-192.png" alt="Logo ElsGlobal" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22><rect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%23080c14%22/><text x=%2296%22 y=%22112%22 font-size=%2254%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22%231dd3f8%22 text-anchor=%22middle%22>ELS</text></svg>';" />
+    </div>
+    <div class="els-splash-title">ELSGLOBAL × META EARTH</div>
+    <div id="splashSubtitle" class="els-splash-sub">Kasir Digital &amp; Penukaran MEC</div>
+    <div class="els-splash-progress"></div>
+  </div>
+  <script>
+    // Match Swap: dismiss shortly after load, with a hard fallback if startup stalls.
+    (() => {
+      const dismissSplash = () => {
+        const splash = document.getElementById("elsSplashScreen");
+        if (splash) splash.classList.add("is-hidden");
+      };
+      window.addEventListener("load", () => window.setTimeout(dismissSplash, 700), { once: true });
+      window.setTimeout(dismissSplash, 6000);
+    })();
+  </script>
+  <!-- Local time greeting & language selector -->
+  <header class="top-status-header" aria-label="Salam waktu lokal">
+    <div class="top-status-inner">
+      <div class="greeting-block">
+        <div id="timeGreetingTitle" class="greeting-title">Selamat Datang</div>
+        <div id="timeGreetingSub" class="greeting-sub">Menyiapkan sapaan sesuai waktu perangkat Anda...</div>
+      </div>
+      <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
+        <button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button>
+        <button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container ppob-page-container">
+    <div class="topbar" id="homeTop">
+      <div class="brand">
+        <div class="logo-card"><img src="./icon-192.png" alt="Logo ELS"></div>
+        <div class="brand-text">
+          <h1>ElsGlobal × Meta Earth</h1>
+          <p id="brandSubtitle">Layanan Digital, PPOB &amp; Penukaran MEC</p>
+          <span class="early-badge">✦ Built by Early ME Pass &amp; MEC Community</span>
+        </div>
+      </div>
+      <div class="desktop-brand-highlights" id="desktopBrandHighlights" aria-label="ElsGlobal highlights">
+        <div class="desktop-highlight-intro">
+          <span class="desktop-highlight-eyebrow" data-id="SATU EKOSISTEM DIGITAL" data-en="ONE DIGITAL ECOSYSTEM">SATU EKOSISTEM DIGITAL</span>
+          <strong data-id="Lebih mudah, dalam satu tempat." data-en="Everyday services, made simpler.">Lebih mudah, dalam satu tempat.</strong>
+          <span data-id="Layanan komunitas untuk kebutuhan digital Anda." data-en="Community-powered services for your digital needs.">Layanan komunitas untuk kebutuhan digital Anda.</span>
+        </div>
+        <div class="desktop-highlight-points">
+          <div><i class="fa-solid fa-coins" aria-hidden="true"></i><span><b>MEC</b><small data-id="Beli &amp; jual" data-en="Buy &amp; sell">Beli &amp; jual</small></span></div>
+          <div><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><b>PPOB</b><small data-id="Layanan digital" data-en="Digital services">Layanan digital</small></span></div>
+          <div><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span><b data-id="Praktis" data-en="Convenient">Praktis</b><small data-id="Akses riwayat" data-en="Activity history">Akses riwayat</small></span></div>
+        </div>
+      </div>
+    </div>
+    <section class="mobile-market-price" aria-label="Informasi harga MEC">
+      <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
+      <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
+      <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
+      <div class="mobile-market-price-note" id="mobileMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
+    </section>
+
+    <div class="grid">
+    <div class="card" id="kasirCard">
+      <h2><span id="kasirHeadingText">Kasir Digital ElsGlobal</span> <span class="live-badge" id="rateSourceBadge">Kurs USD–IDR Live API ElsGlobal</span></h2>
+      <div id="serviceMenuSection" class="field">
+      <label id="serviceMenuLabel">Layanan Digital &amp; PPOB ElsGlobal X Meta Earth</label>
+      <div class="service-grid">
+        <a href="./beli-mec-rupiah.html" id="cardBuyMecIdr" class="menu-card">
+          <div class="menu-top">
+            <div class="menu-icon" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.42); color: #7dd3fc;"><i class="fa-solid fa-coins"></i></div>
+          </div>
+          <div class="menu-title" data-id="BELI MEC DENGAN RUPIAH" data-en="BUY MEC WITH RUPIAH">BELI MEC DENGAN RUPIAH</div>
+          <div class="menu-sub ppob-product-description" data-id="Gunakan Rupiah untuk membeli koin MEC dan menerima aset ke wallet tujuan." data-en="Use Rupiah to buy MEC and receive the coins in your destination wallet.">Gunakan Rupiah untuk membeli koin MEC dan menerima aset ke wallet tujuan.</div>
+          <div class="menu-foot">
+            <span class="menu-ready" id="readyBuyMec">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./dompet-digital.html" class="menu-card">
+          <div class="menu-top"><div class="menu-icon"><i class="fa-solid fa-wallet"></i></div></div>
+          <div id="titleEwallet" class="menu-title" data-id="JUAL MEC MENJADI RUPIAH" data-en="SELL MEC FOR RUPIAH">JUAL MEC MENJADI RUPIAH</div>
+          <div class="menu-sub ppob-product-description" data-id="Tukarkan MEC yang Anda miliki menjadi pembayaran dalam Rupiah." data-en="Exchange your MEC holdings for a payout in Rupiah.">Tukarkan MEC yang Anda miliki menjadi pembayaran dalam Rupiah.</div>
+          <div class="menu-foot">
+            <span id="readyEwallet" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./pulsa.html" class="menu-card featured">
+          <div class="menu-top"><div class="menu-icon"><i class="fa-solid fa-bolt"></i></div></div>
+          <div id="titlePulsa" class="menu-title" data-id="TUKAR MEC KE PULSA REGULER" data-en="MEC TO REGULAR MOBILE CREDIT">TUKAR MEC KE PULSA REGULER</div>
+          <div class="menu-sub ppob-product-description" data-id="Isi ulang pulsa reguler untuk nomor dari berbagai operator seluler." data-en="Top up regular mobile credit for numbers across supported carriers.">Isi ulang pulsa reguler untuk nomor dari berbagai operator seluler.</div>
+          <div class="menu-foot">
+            <span id="readyPulsa" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./paket-data.html" class="menu-card">
+          <div class="menu-top"><div class="menu-icon"><i class="fa-solid fa-wifi"></i></div></div>
+          <div id="titleData" class="menu-title" data-id="TUKAR MEC KE PAKET DATA" data-en="MEC TO DATA PACKAGE">TUKAR MEC KE PAKET DATA</div>
+          <div class="menu-sub ppob-product-description" data-id="Pilih paket internet untuk memenuhi kebutuhan data nomor Anda." data-en="Choose an internet package to meet your mobile data needs.">Pilih paket internet untuk memenuhi kebutuhan data nomor Anda.</div>
+          <div class="menu-foot">
+            <span id="readyData" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="./token-listrik.html" class="menu-card">
+          <div class="menu-top"><div class="menu-icon"><i class="fa-solid fa-lightbulb"></i></div></div>
+          <div id="titlePln" class="menu-title" data-id="TUKAR MEC KE TOKEN LISTRIK" data-en="MEC TO ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LISTRIK</div>
+          <div class="menu-sub ppob-product-description" data-id="Beli token listrik PLN prabayar untuk nomor meter Anda." data-en="Purchase prepaid PLN electricity tokens for your meter number.">Beli token listrik PLN prabayar untuk nomor meter Anda.</div>
+          <div class="menu-foot">
+            <span id="readyPln" class="menu-ready">● Ready</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+        <a href="#comingSoonProduct" id="cardComingSoon" class="menu-card is-coming-soon">
+          <div class="menu-top"><div class="menu-icon" style="background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;"><i class="fa-solid fa-hourglass-half"></i></div></div>
+          <div id="titleComingSoon" class="menu-title" data-id="SEGERA HADIR" data-en="COMING SOON">SEGERA HADIR</div>
+          <div class="menu-sub ppob-product-description" data-id="Layanan digital tambahan sedang disiapkan untuk pengguna ElsGlobal." data-en="More digital services are being prepared for ElsGlobal users.">Layanan digital tambahan sedang disiapkan untuk pengguna ElsGlobal.</div>
+          <div class="menu-foot">
+            <span id="readyComingSoon" class="menu-ready coming-soon">◐ Segera Hadir</span>
+            <span class="menu-go"><span class="go-label">Pilih</span> ›</span>
+          </div>
+        </a>
+      </div>
+    </div>
+      <p class="ppob-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-id="Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP." data-en="Check the destination number and transaction details before confirming. Never share your seed phrase, private key, or OTP.">Pastikan nomor tujuan dan detail transaksi benar sebelum konfirmasi. Jangan pernah membagikan seed phrase, private key, atau kode OTP.</span></p>
+      <section class="ppob-airdrop-card ppob-airdrop-desktop" aria-label="Layanan jual beli koin dan token airdrop">
+        <div class="ppob-airdrop-heading"><span class="ppob-airdrop-icon"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></span><div><span class="ppob-airdrop-eyebrow" data-id="LAYANAN KHUSUS" data-en="SPECIAL SERVICE">LAYANAN KHUSUS</span><h3 data-id="Layanan Komunitas ElsGlobal" data-en="ElsGlobal Community Service">Layanan Komunitas ElsGlobal</h3></div></div>
+        <p class="ppob-airdrop-route-note" data-id="KHUSUS ASET AIRDROP dengan logo yang ditampilkan di bawah ini, layanan jual beli dilayani secara manual melalui WhatsApp 082195041517." data-en="AIRDROP ASSETS with the logos shown below are handled manually via WhatsApp at 082195041517.">KHUSUS ASET AIRDROP dengan logo yang ditampilkan di bawah ini, layanan jual beli dilayani secara manual melalui WhatsApp 082195041517.</p>
+        <p class="ppob-airdrop-route-note" data-id="KHUSUS KOIN MEC (META EARTH COIN), transaksi dapat dilakukan kapan saja melalui aplikasi maupun website ElsGlobal secara on-chain. Setiap transaksi tercatat secara otomatis di ME Network Blockchain dan dapat dilihat melalui ME Network Explorer." data-en="MEC (META EARTH COIN) transactions can be made anytime through the ElsGlobal app or website on-chain. Every transaction is automatically recorded on the ME Network Blockchain and can be viewed through the ME Network Explorer.">KHUSUS KOIN MEC (META EARTH COIN), transaksi dapat dilakukan kapan saja melalui aplikasi maupun website ElsGlobal secara on-chain. Setiap transaksi tercatat secara otomatis di ME Network Blockchain dan dapat dilihat melalui ME Network Explorer.</p>
+        <p class="ppob-airdrop-community-note" data-id="ElsGlobal melayani komunitas yang ingin mencairkan atau menjual hasil mining dan airdrop. Anda dapat menghubungi kami untuk konsultasi penjualan aset seperti INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, dan token lainnya. Kirimkan nama aset serta informasi jaringan melalui WhatsApp agar tim kami dapat memeriksa kemungkinan transaksi." data-en="ElsGlobal supports community members who want to convert or sell mining and airdrop rewards. Contact us to discuss assets such as INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, and other tokens. Send the asset name and network details via WhatsApp so our team can review whether a transaction is possible.">ElsGlobal melayani komunitas yang ingin mencairkan atau menjual hasil mining dan airdrop. Anda dapat menghubungi kami untuk konsultasi penjualan aset seperti INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, dan token lainnya. Kirimkan nama aset serta informasi jaringan melalui WhatsApp agar tim kami dapat memeriksa kemungkinan transaksi.</p>
+        <ul class="ppob-airdrop-points"><li data-id="Pemeriksaan dilakukan berdasarkan jenis token, jaringan, status distribusi, likuiditas, dan kemungkinan penukaran. Tidak semua aset otomatis tersedia untuk diperjualbelikan." data-en="Each request is reviewed based on the token, network, distribution status, liquidity, and exchange options. Not every asset is automatically available for trading.">Pemeriksaan dilakukan berdasarkan jenis token, jaringan, status distribusi, likuiditas, dan kemungkinan penukaran. Tidak semua aset otomatis tersedia untuk diperjualbelikan.</li><li data-id="Sertakan nama aset, jumlah yang dimiliki, jaringan, serta tangkapan layar atau tautan informasi resmi proyek bila diperlukan. Jangan kirim data rahasia wallet." data-en="Please provide the asset name, amount, network, and, if needed, a screenshot or official project information link. Never send confidential wallet details.">Sertakan nama aset, jumlah yang dimiliki, jaringan, serta tangkapan layar atau tautan informasi resmi proyek bila diperlukan. Jangan kirim data rahasia wallet.</li><li data-id="Harga, metode pembayaran, dan estimasi proses akan diinformasikan setelah pemeriksaan dan disetujui kedua pihak." data-en="Pricing, payment method, and estimated processing time will be shared after review and must be agreed by both parties.">Harga, metode pembayaran, dan estimasi proses akan diinformasikan setelah pemeriksaan dan disetujui kedua pihak.</li><li data-id="Jangan pernah memberikan seed phrase, private key, password, atau kode OTP. Hindari tautan mencurigakan dan jangan menyetujui transaksi atau tanda tangan wallet yang tidak Anda pahami." data-en="Never share your seed phrase, private key, password, or OTP. Avoid suspicious links and never approve transactions or wallet signatures you do not understand.">Jangan pernah memberikan seed phrase, private key, password, atau kode OTP. Hindari tautan mencurigakan dan jangan menyetujui transaksi atau tanda tangan wallet yang tidak Anda pahami.</li></ul>
+        <div class="ppob-airdrop-footer"><span data-id="Layanan berdasarkan pemeriksaan dan kesepakatan. Penyebutan nama proyek hanya sebagai contoh aset, bukan afiliasi atau jaminan dukungan resmi." data-en="Service is subject to review and mutual agreement. Project names are examples only and do not imply affiliation or guaranteed support.">Layanan berdasarkan pemeriksaan dan kesepakatan. Penyebutan nama proyek hanya sebagai contoh aset, bukan afiliasi atau jaminan dukungan resmi.</span><a href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20konsultasi%20layanan%20jual%20beli%20koin%2Ftoken%20airdrop." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Konsultasi via WhatsApp" data-en="Chat via WhatsApp">Konsultasi via WhatsApp</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        <div class="ppob-airdrop-logos" aria-label="Aset komunitas yang ditampilkan">
+          <div class="ppob-airdrop-logos-title" data-id="Aset komunitas" data-en="Community assets">Aset komunitas</div>
+          <div class="ppob-airdrop-logo-hint" data-id="KLIK LOGO PI UNTUK LIHAT HARGA" data-en="TAP THE PI LOGO TO VIEW ITS PRICE">KLIK LOGO PI UNTUK LIHAT HARGA</div>
+          <div class="ppob-airdrop-logo-grid">
+            <div class="ppob-airdrop-logo ppob-pi-price-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Lihat harga PI Network" data-pi-price-trigger><img src="https://cdn.simpleicons.org/pinetwork/FBB44A" alt="Logo PI NETWORK" loading="lazy" decoding="async"><span>PI NETWORK</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://pbs.twimg.com/profile_images/2133689973815615488/aBP1FrRb_400x400.png" alt="Logo GCM" loading="lazy" decoding="async"><span>GCM</span></div><div class="ppob-airdrop-logo"><img src="https://cdn.aptoide.com/imgs/7/0/1/701e4ef12f1859d01f8885e2eb347991_icon.png" alt="Logo INTERLINK" loading="lazy" decoding="async"><span>INTERLINK</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://pbs.twimg.com/profile_images/2130266652889546752/TzUXi3DC_400x400.png" alt="Logo TIK COIN" loading="lazy" decoding="async"><span>TIK COIN</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7uFXUxwavSMXQoaySQYI3hmLiYZmU-dCvkpvKNo6hDbbWedaDf41JJTrO&amp;s=10" alt="Logo UNICH" loading="lazy" decoding="async"><span>UNICH</span></div>
+            
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWYc7UOBCCGf3SWj7akKYXLRFVwii3VQqvEENFFo0k4A&amp;s=10" alt="Logo VERYCHAT" loading="lazy" decoding="async"><span>VERYCHAT</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSELS9kKf8IPwK1E9MWbLd9BrBBJZHzM1RYesa7J54yTw&amp;s" alt="Logo SIDRA" loading="lazy" decoding="async"><span>SIDRA</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://st2.depositphotos.com/5906102/12446/v/950/depositphotos_124462304-stock-illustration-realistic-red-ruby-isolated-on.jpg" alt="Logo RUBI" loading="lazy" decoding="async"><span>RUBI</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="accountInfoCard" class="card ppob-network-panel">
+        <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
+        <p id="netParamsDesc" class="note" style="margin-top: 0; margin-bottom: 12px; color: #cbd5e1;">
+          Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
+        </p>
+
+        <div class="field">
+          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
+          <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="merchantAddress" data-id="Alamat Wallet Merchant" data-en="Merchant Wallet Address">Alamat Wallet Merchant</label>
+          <input id="merchantAddress" type="text" value="me1nrnq23purh95la5yfs9ghm5d9yxc0u5qzul4hc" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="mecBaseUsd" data-id="Harga Dasar MEC (USD per 1 MEC)" data-en="MEC Base Price (USD per MEC)">Harga Dasar MEC (USD per 1 MEC)</label>
+          <input id="mecBaseUsd" type="text" value="USD 9.95" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="mecDailyStep" data-id="Kenaikan Harian MEC (USD / hari)" data-en="Daily MEC Price Increase (USD per day)">Kenaikan Harian MEC (USD / hari)</label>
+          <input id="mecDailyStep" type="text" value="USD 0.01" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field">
+          <label id="usdIdrLabel" for="usdIdrOverride">Kurs USD–IDR Live API ElsGlobal</label>
+          <input id="usdIdrOverride" type="text" value="Memuat..." readonly aria-readonly="true" />
+          <div class="rate-meta-caption">
+            <span id="rateLastSyncText">Sinkronisasi kurs otomatis: memeriksa...</span>
+          </div>
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="bufferPercent" data-id="Buffer Pengaman Harga (Tetap 8%)" data-en="Price Buffer (Fixed at 8%)">Buffer Pengaman Harga (Tetap 8%)</label>
+          <input id="bufferPercent" type="text" value="8%" readonly aria-readonly="true" />
+        </div>
+
+        <div class="net-param-group is-mainnet">
+          <div class="net-param-group-head">
+            <span id="mainnetGroupTitle">Meta Earth Mainnet</span>
+            <span class="net-badge-pill is-mainnet">MAINNET</span>
+          </div>
+          <div class="field">
+            <label id="mainnetChainIdLabel" for="mainnetChainId">Chain ID Mainnet</label>
+            <input id="mainnetChainId" type="text" value="me-chain" readonly aria-readonly="true" />
+          </div>
+          <div class="field">
+            <label id="mainnetExplorerLabel" for="mainnetExplorerUrl">Block Explorer Mainnet</label>
+            <a id="mainnetExplorerUrl" class="explorer-link-box" href="https://explorer.mec.me/" target="_blank" rel="noopener noreferrer" title="Buka Block Explorer Mainnet Meta Earth">
+              <span id="mainnetExplorerUrlText">https://explorer.mec.me</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="net-links-inline">
+            <a id="linkMainnetPortal" href="https://www.mec.me/" target="_blank" rel="noopener noreferrer">Portal Meta Earth</a>
+            <span>•</span>
+            <a id="linkMainnetBridge" href="https://bridge.mec.me/" target="_blank" rel="noopener noreferrer">Bridge MEC</a>
+            <span>•</span>
+            <a id="mainnetCommunityLink" href="https://www.mec.me/en-US/community" target="_blank" rel="noopener noreferrer">Komunitas Meta Earth</a>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="symbolLabel" for="symbol">Simbol Koin</label>
+          <input id="symbol" type="text" value="MEC" readonly aria-readonly="true" />
+        </div>
+
+        <div class="field hidden-ui">
+          <label for="modeSelect" data-id="Mode Eksekusi" data-en="Execution Mode">Mode Eksekusi</label>
+          <select id="modeSelect">
+            <option value="auto" selected data-id="Otomatis" data-en="Automatic">Otomatis</option>
+          </select>
+        </div>
+
+        <div class="right-stack">
+          <div class="security-card">
+            <span id="securityHeading" class="security-heading">Keamanan &amp; Verifikasi Transaksi</span>
+            <ul id="securityList" class="security-list">
+              <li>Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.</li>
+              <li>Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.</li>
+              <li><strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun.</li>
+            </ul>
+          </div>
+
+          <div id="communityCard" class="community-card">
+  <span id="communityHeading" class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
+  <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
+</div>
+
+<a href="./panduan-mec.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="guideLinkCard" title="Buka halaman panduan alur tukar MEC ke USDT / USDC">
+  <span id="guideCardText">Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.</span>
+  <span class="guide-card-badge"><i class="fa-solid fa-book-open"></i> <span id="guideCardBadgeLabel">Buka Panduan</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+</a>
+
+          <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
+            <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
+            <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> <span id="playstoreBadgeLabel">ELSGLOBAL di Play Store</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+
+          <a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-banner">
+            <div class="mepass-reg-left">
+              <div class="mepass-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
+              <div class="mepass-reg-text">
+                <span id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
+                <span id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
+              </div>
+            </div>
+            <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <span style="width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35);"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
+              <div>
+                <strong id="airdropDirectoryTitle" style="display:block;color:var(--text);font-size:15px;" data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Jelajahi Direktori Airdrop</strong>
+                <span style="display:block;color:var(--muted);font-size:11px;" data-id="Temukan berbagai program komunitas dalam satu tempat." data-en="Discover community programs in one place.">Temukan berbagai program komunitas dalam satu tempat.</span>
+              </div>
+            </div>
+            <p style="margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5;" data-id="Lihat pilihan aplikasi dan tautan pendaftaran Airdrop ElsGlobal." data-en="Browse selected apps and ElsGlobal airdrop registration links.">Lihat pilihan aplikasi dan tautan pendaftaran Airdrop ElsGlobal.</p>
+            <a href="./airdrop.html" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2);">
+              <i class="fa-solid fa-compass" aria-hidden="true"></i>
+              <span data-id="Jelajahi Semua Airdrop" data-en="Explore All Airdrops">Jelajahi Semua Airdrop</span>
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <p style="margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.45;" data-id="Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar." data-en="Registration links lead to external sites. Review details and terms before joining.">Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar.</p>
+          </section>
+        </div>
+      </section>
+    </div>
+
+
+
+
+    
+
+
+    <nav class="bottom-social-bar" aria-label="Sosial media resmi ElsGlobal">
+      <div class="social-mobile-heading"><strong id="socialHeadingTitle">Terhubung dengan ElsGlobal</strong><span id="socialHeadingSubtitle">Ikuti kanal resmi kami</span></div>
+      <div class="social-row-top">
+        <a href="https://youtube.com/@elsglobalofficial?si=aR6tmEzOcUQ2dpws" target="_blank" rel="noopener noreferrer" class="social-pill social-pill-top-wide is-yt" title="YouTube">
+          <i class="fa-brands fa-youtube"></i><span>YouTube</span>
+        </a>
+        <a href="https://www.tiktok.com/@elsglobalstore" target="_blank" rel="noopener noreferrer" class="social-pill social-pill-top-wide is-tt" title="TikTok @elsglobalstore">
+          <i class="fa-brands fa-tiktok"></i><span>TikTok</span>
+        </a>
+      </div>
+      <div class="social-row-bottom">
+        <a href="https://www.facebook.com/Elsglobal.store" target="_blank" rel="noopener noreferrer" class="social-pill is-fb" title="Facebook">
+          <i class="fa-brands fa-facebook"></i><span>Facebook</span>
+        </a>
+        <a href="https://t.me/elsglobal" target="_blank" rel="noopener noreferrer" class="social-pill is-tg" title="Telegram">
+          <i class="fa-brands fa-telegram"></i><span>Telegram</span>
+        </a>
+        <a href="https://x.com/Elsglobalstore" target="_blank" rel="noopener noreferrer" class="social-pill is-x" title="X">
+          <span class="x-mark-badge" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg></span>
+          <span>X (Twitter)</span>
+        </a>
+        <a href="https://wa.me/6282195041517" target="_blank" rel="noopener noreferrer" class="social-pill is-wa" title="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span>
+        </a>
+      </div>
+    </nav>
+
+      <section class="ppob-airdrop-card ppob-airdrop-mobile" aria-label="Layanan jual beli koin dan token airdrop">
+        <div class="ppob-airdrop-heading"><span class="ppob-airdrop-icon"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></span><div><span class="ppob-airdrop-eyebrow" data-id="LAYANAN KHUSUS" data-en="SPECIAL SERVICE">LAYANAN KHUSUS</span><h3 data-id="Layanan Komunitas ElsGlobal" data-en="ElsGlobal Community Service">Layanan Komunitas ElsGlobal</h3></div></div>
+        <p class="ppob-airdrop-route-note" data-id="KHUSUS ASET AIRDROP dengan logo yang ditampilkan di bawah ini, layanan jual beli dilayani secara manual melalui WhatsApp 082195041517." data-en="AIRDROP ASSETS with the logos shown below are handled manually via WhatsApp at 082195041517.">KHUSUS ASET AIRDROP dengan logo yang ditampilkan di bawah ini, layanan jual beli dilayani secara manual melalui WhatsApp 082195041517.</p>
+        <p class="ppob-airdrop-route-note" data-id="KHUSUS KOIN MEC (META EARTH COIN), transaksi dapat dilakukan kapan saja melalui aplikasi maupun website ElsGlobal secara on-chain. Setiap transaksi tercatat secara otomatis di ME Network Blockchain dan dapat dilihat melalui ME Network Explorer." data-en="MEC (META EARTH COIN) transactions can be made anytime through the ElsGlobal app or website on-chain. Every transaction is automatically recorded on the ME Network Blockchain and can be viewed through the ME Network Explorer.">KHUSUS KOIN MEC (META EARTH COIN), transaksi dapat dilakukan kapan saja melalui aplikasi maupun website ElsGlobal secara on-chain. Setiap transaksi tercatat secara otomatis di ME Network Blockchain dan dapat dilihat melalui ME Network Explorer.</p>
+        <p class="ppob-airdrop-community-note" data-id="ElsGlobal melayani komunitas yang ingin mencairkan atau menjual hasil mining dan airdrop. Anda dapat menghubungi kami untuk konsultasi penjualan aset seperti INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, dan token lainnya. Kirimkan nama aset serta informasi jaringan melalui WhatsApp agar tim kami dapat memeriksa kemungkinan transaksi." data-en="ElsGlobal supports community members who want to convert or sell mining and airdrop rewards. Contact us to discuss assets such as INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, and other tokens. Send the asset name and network details via WhatsApp so our team can review whether a transaction is possible.">ElsGlobal melayani komunitas yang ingin mencairkan atau menjual hasil mining dan airdrop. Anda dapat menghubungi kami untuk konsultasi penjualan aset seperti INTERLINK (ITL/ITLG), TIK COIN, PI NETWORK, UNICH, VERYCHAT, dan token lainnya. Kirimkan nama aset serta informasi jaringan melalui WhatsApp agar tim kami dapat memeriksa kemungkinan transaksi.</p>
+        <ul class="ppob-airdrop-points"><li data-id="Pemeriksaan dilakukan berdasarkan jenis token, jaringan, status distribusi, likuiditas, dan kemungkinan penukaran. Tidak semua aset otomatis tersedia untuk diperjualbelikan." data-en="Each request is reviewed based on the token, network, distribution status, liquidity, and exchange options. Not every asset is automatically available for trading.">Pemeriksaan dilakukan berdasarkan jenis token, jaringan, status distribusi, likuiditas, dan kemungkinan penukaran. Tidak semua aset otomatis tersedia untuk diperjualbelikan.</li><li data-id="Sertakan nama aset, jumlah yang dimiliki, jaringan, serta tangkapan layar atau tautan informasi resmi proyek bila diperlukan. Jangan kirim data rahasia wallet." data-en="Please provide the asset name, amount, network, and, if needed, a screenshot or official project information link. Never send confidential wallet details.">Sertakan nama aset, jumlah yang dimiliki, jaringan, serta tangkapan layar atau tautan informasi resmi proyek bila diperlukan. Jangan kirim data rahasia wallet.</li><li data-id="Harga, metode pembayaran, dan estimasi proses akan diinformasikan setelah pemeriksaan dan disetujui kedua pihak." data-en="Pricing, payment method, and estimated processing time will be shared after review and must be agreed by both parties.">Harga, metode pembayaran, dan estimasi proses akan diinformasikan setelah pemeriksaan dan disetujui kedua pihak.</li><li data-id="Jangan pernah memberikan seed phrase, private key, password, atau kode OTP. Hindari tautan mencurigakan dan jangan menyetujui transaksi atau tanda tangan wallet yang tidak Anda pahami." data-en="Never share your seed phrase, private key, password, or OTP. Avoid suspicious links and never approve transactions or wallet signatures you do not understand.">Jangan pernah memberikan seed phrase, private key, password, atau kode OTP. Hindari tautan mencurigakan dan jangan menyetujui transaksi atau tanda tangan wallet yang tidak Anda pahami.</li></ul>
+        <div class="ppob-airdrop-footer"><span data-id="Layanan berdasarkan pemeriksaan dan kesepakatan. Penyebutan nama proyek hanya sebagai contoh aset, bukan afiliasi atau jaminan dukungan resmi." data-en="Service is subject to review and mutual agreement. Project names are examples only and do not imply affiliation or guaranteed support.">Layanan berdasarkan pemeriksaan dan kesepakatan. Penyebutan nama proyek hanya sebagai contoh aset, bukan afiliasi atau jaminan dukungan resmi.</span><a href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20konsultasi%20layanan%20jual%20beli%20koin%2Ftoken%20airdrop." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Konsultasi via WhatsApp" data-en="Chat via WhatsApp">Konsultasi via WhatsApp</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        <div class="ppob-airdrop-logos" aria-label="Aset komunitas yang ditampilkan">
+          <div class="ppob-airdrop-logos-title" data-id="Aset komunitas" data-en="Community assets">Aset komunitas</div>
+          <div class="ppob-airdrop-logo-hint" data-id="KLIK LOGO PI UNTUK LIHAT HARGA" data-en="TAP THE PI LOGO TO VIEW ITS PRICE">KLIK LOGO PI UNTUK LIHAT HARGA</div>
+          <div class="ppob-airdrop-logo-grid">
+            <div class="ppob-airdrop-logo ppob-pi-price-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Lihat harga PI Network" data-pi-price-trigger><img src="https://cdn.simpleicons.org/pinetwork/FBB44A" alt="Logo PI NETWORK" loading="lazy" decoding="async"><span>PI NETWORK</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://pbs.twimg.com/profile_images/2133689973815615488/aBP1FrRb_400x400.png" alt="Logo GCM" loading="lazy" decoding="async"><span>GCM</span></div><div class="ppob-airdrop-logo"><img src="https://cdn.aptoide.com/imgs/7/0/1/701e4ef12f1859d01f8885e2eb347991_icon.png" alt="Logo INTERLINK" loading="lazy" decoding="async"><span>INTERLINK</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://pbs.twimg.com/profile_images/2130266652889546752/TzUXi3DC_400x400.png" alt="Logo TIK COIN" loading="lazy" decoding="async"><span>TIK COIN</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7uFXUxwavSMXQoaySQYI3hmLiYZmU-dCvkpvKNo6hDbbWedaDf41JJTrO&amp;s=10" alt="Logo UNICH" loading="lazy" decoding="async"><span>UNICH</span></div>
+            
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWYc7UOBCCGf3SWj7akKYXLRFVwii3VQqvEENFFo0k4A&amp;s=10" alt="Logo VERYCHAT" loading="lazy" decoding="async"><span>VERYCHAT</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSELS9kKf8IPwK1E9MWbLd9BrBBJZHzM1RYesa7J54yTw&amp;s" alt="Logo SIDRA" loading="lazy" decoding="async"><span>SIDRA</span></div>
+            <div class="ppob-airdrop-logo"><img src="https://st2.depositphotos.com/5906102/12446/v/950/depositphotos_124462304-stock-illustration-realistic-red-ruby-isolated-on.jpg" alt="Logo RUBI" loading="lazy" decoding="async"><span>RUBI</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ppob-mobile-airdrop-directory" aria-label="Direktori Airdrop ElsGlobal">
+        <div class="ppob-mobile-airdrop-directory-heading">
+          <span class="ppob-mobile-airdrop-directory-icon"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
+          <div>
+            <strong data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Jelajahi Direktori Airdrop</strong>
+            <span data-id="Temukan berbagai program komunitas dalam satu tempat." data-en="Discover community programs in one place.">Temukan berbagai program komunitas dalam satu tempat.</span>
+          </div>
+        </div>
+        <p data-id="Lihat pilihan aplikasi dan tautan pendaftaran Airdrop ElsGlobal." data-en="Browse selected apps and ElsGlobal airdrop registration links.">Lihat pilihan aplikasi dan tautan pendaftaran Airdrop ElsGlobal.</p>
+        <a href="./airdrop.html">
+          <i class="fa-solid fa-compass" aria-hidden="true"></i>
+          <span data-id="Jelajahi Semua Airdrop" data-en="Explore All Airdrops">Jelajahi Semua Airdrop</span>
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        <small data-id="Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar." data-en="Registration links lead to external sites. Review details and terms before joining.">Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar.</small>
+      </section>
+
+    <div id="sharedNavigationMount"></div>
+  </main>
+  <script src="./usd-idr-service.js?v=20261225-central-v5"></script>
+  <script src="./ppob-page.js?v=20261228-ppob-mobile-idr-v1"></script>
+  <script src="./navigation.js?v=20261227-history-standalone-v2" defer></script>
+  <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script></body>
+</html>
