@@ -4254,3 +4254,51 @@ body.els-homepage .home-orbit-two {
     top: 46%;
   }
 }
+
+
+/* Homepage ONE ECOSYSTEM: subtle moving USDT / USDC / IDR ticker beneath the ElsGlobal mark. */
+body.els-homepage .home-visual-currency-ticker {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 260px);
+  margin-top: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(125,211,252,.2);
+  border-radius: 999px;
+  background: rgba(5,13,26,.48);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+body.els-homepage .home-visual-currency-track {
+  display: flex;
+  width: max-content;
+  animation: homeCurrencyTicker 18s linear infinite;
+}
+body.els-homepage .home-visual-currency-track > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 12px;
+  color: #dff8ff;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .13em;
+  white-space: nowrap;
+}
+body.els-homepage .home-visual-currency-track i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #6ee7b7;
+  box-shadow: 0 0 7px rgba(110,231,183,.65);
+}
+@keyframes homeCurrencyTicker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.els-homepage .home-visual-currency-track { animation: none; }
+  body.els-homepage .home-visual-currency-track > span[aria-hidden="true"] { display: none; }
+}
