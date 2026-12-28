@@ -13,16 +13,45 @@
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1">
   <link rel="stylesheet" href="./ppob-page.css?v=20261228-community-paragraph-box-v1">
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261228-static-orbit-v1" />
-
-  <style>
-    .help-float{position:fixed;right:22px;bottom:22px;z-index:50;display:inline-flex;align-items:center;gap:9px;padding:13px 17px;border:1px solid #42d7f4;border-radius:999px;background:linear-gradient(105deg,#0878e8,#08bfe6);color:#041326;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 9px 25px #0008,0 0 0 4px #08bfea20;transition:transform .2s,filter .2s}
-    .help-float i{font-size:19px}
-    .help-float:hover{transform:translateY(-3px);filter:brightness(1.08)}
-    .help-float:focus-visible{outline:3px solid #fff;outline-offset:3px}
-    @media(prefers-reduced-motion:reduce){.help-float{transition:none!important}}
+  <style id="els-wa-float-style">
+    #elsHelpFloatingButton{
+      position:fixed!important;
+      right:18px!important;
+      bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+      left:auto!important;
+      top:auto!important;
+      z-index:2147483647!important;
+      display:inline-flex!important;
+      visibility:visible!important;
+      opacity:1!important;
+      pointer-events:auto!important;
+      align-items:center!important;
+      justify-content:center!important;
+      gap:9px!important;
+      min-height:48px!important;
+      padding:12px 18px!important;
+      border:1px solid #42d7f4!important;
+      border-radius:999px!important;
+      background:linear-gradient(105deg,#0878e8,#08bfe6)!important;
+      color:#041326!important;
+      text-decoration:none!important;
+      font:900 13px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+      box-shadow:0 9px 25px #0008,0 0 0 4px #08bfea20!important;
+      transform:none;
+      cursor:pointer;
+    }
+    #elsHelpFloatingButton i{font-size:19px!important;line-height:1}
+    #elsHelpFloatingButton:hover{transform:translateY(-3px);filter:brightness(1.08)}
+    #elsHelpFloatingButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    @media(max-width:600px){
+      #elsHelpFloatingButton{right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;min-height:46px!important;padding:11px 16px!important}
+    }
+    @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}}
   </style>
 </head>
 <body data-app-view="services">
+  <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Bantuan</span></a>
+
   <!-- Shared ElsGlobal splash screen; same markup and timing as swap.html -->
   <div id="elsSplashScreen" class="els-splash-screen" aria-hidden="true">
     <div class="els-splash-logo-frame">
@@ -387,8 +416,5 @@
   <script src="./usd-idr-service.js?v=20261225-central-v5"></script>
   <script src="./ppob-page.js?v=20261228-ppob-mobile-idr-v1"></script>
   <script src="./navigation.js?v=20261227-history-standalone-v2" defer></script>
-  <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
-
-  <a class="help-float" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Bantuan</span></a>
-</body>
+  <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script></body>
 </html>
