@@ -1,0 +1,298 @@
+/* Blue Earth visual identity shared across ElsGlobal pages.
+   Deliberately excluded from beli-mec-rupiah.html to preserve that page unchanged. */
+:root {
+  --blue-earth-navy: #050d20;
+  --blue-earth-deep: #0b1d3a;
+  --blue-earth-ocean: #0759b8;
+  --blue-earth-cyan: #08bfea;
+}
+html { background: var(--blue-earth-navy); }
+body {
+  background-color: var(--blue-earth-navy) !important;
+  background-image:
+    radial-gradient(ellipse at 84% 3%, rgba(0, 119, 255, .15), transparent 34%),
+    radial-gradient(ellipse at 9% 25%, rgba(0, 190, 235, .085), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(14, 69, 155, .10), transparent 52%),
+    linear-gradient(145deg, #050b19 0%, #07152c 48%, #050b19 100%) !important;
+  background-attachment: scroll;
+}
+.topbar, .crypto-topbar, header.header, .hero {
+  border-color: rgba(40, 174, 255, .42) !important;
+  background:
+    radial-gradient(ellipse 390px 170px at 88% 125%, rgba(54, 174, 255, .34) 0%, rgba(12, 83, 177, .24) 25%, rgba(3, 18, 48, 0) 68%),
+    radial-gradient(ellipse at 80% 0%, rgba(0, 119, 255, .17), transparent 42%),
+    linear-gradient(105deg, rgba(7, 20, 45, .98), rgba(8, 30, 67, .94) 52%, rgba(4, 18, 43, .92)) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .30), 0 0 22px rgba(0, 145, 255, .10), inset 0 1px 0 rgba(153, 226, 255, .10);
+}
+.card, .crypto-card, .security-card, .community-card, .guide-card {
+  border-color: rgba(47, 151, 235, .25) !important;
+  background-image: linear-gradient(155deg, rgba(12, 26, 52, .94), rgba(7, 16, 34, .97)) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(122, 197, 255, .035);
+}
+.btn-primary, .btn-aksi-top {
+  border-color: rgba(87, 211, 255, .38);
+  background-image: linear-gradient(100deg, #0878e8, #08bfe6);
+  box-shadow: 0 7px 22px rgba(0, 153, 255, .18);
+}
+.logo-card, .els-splash-logo-frame, .crypto-brand-tag .brand-logo, .brand-logo-spin {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+  animation: blueEarthLogoTurn 7s linear infinite;
+}
+@keyframes blueEarthLogoTurn {
+  0% { transform: perspective(600px) rotateY(0deg); }
+  50% { transform: perspective(600px) rotateY(180deg); }
+  100% { transform: perspective(600px) rotateY(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-card, .els-splash-logo-frame, .crypto-brand-tag .brand-logo, .brand-logo-spin {
+    animation: none !important;
+  }
+}
+@media (max-width: 640px) {
+  body { background-attachment: scroll; }
+  .topbar, .crypto-topbar, header.header, .hero {
+    background:
+      radial-gradient(ellipse 240px 120px at 100% 120%, rgba(54, 174, 255, .24), transparent 70%),
+      linear-gradient(105deg, rgba(7, 20, 45, .98), rgba(4, 18, 43, .94)) !important;
+  }
+}
+
+
+/* Visible Blue Earth globe artwork in the header — the earlier version only
+   added blue lighting; this adds an unmistakable planet illustration. */
+.topbar, .crypto-topbar, header.header, .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+body:not([data-app-view="swap"]) .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: clamp(118px, 17vw, 214px);
+  aspect-ratio: 1;
+  right: clamp(12px, 3.2vw, 42px);
+  top: 50%;
+  transform: translateY(-43%);
+  border-radius: 50%;
+  opacity: .92;
+  background:
+    radial-gradient(ellipse at 34% 36%, rgba(112, 244, 255, .92) 0 2%, transparent 3%),
+    radial-gradient(ellipse at 68% 27%, rgba(112, 244, 255, .78) 0 2%, transparent 3%),
+    radial-gradient(ellipse at 60% 60%, rgba(24, 183, 230, .88) 0 3%, transparent 4%),
+    radial-gradient(ellipse at 34% 48%, rgba(47, 173, 139, .92) 0 9%, transparent 10%),
+    radial-gradient(ellipse at 62% 36%, rgba(57, 185, 151, .88) 0 11%, transparent 12%),
+    radial-gradient(ellipse at 60% 72%, rgba(47, 164, 137, .82) 0 8%, transparent 9%),
+    radial-gradient(circle at 34% 28%, #b6f7ff 0%, #238bd5 18%, #0750a0 48%, #031a42 76%, #010817 100%);
+  border: 1px solid rgba(120, 231, 255, .72);
+  box-shadow:
+    inset -18px -12px 30px rgba(0, 3, 18, .82),
+    inset 8px 6px 18px rgba(137, 238, 255, .36),
+    0 0 12px rgba(63, 207, 255, .72),
+    0 0 38px rgba(0, 126, 255, .48);
+}
+body:not([data-app-view="swap"]) .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: clamp(142px, 20vw, 250px);
+  aspect-ratio: 1;
+  right: clamp(0px, 1.8vw, 24px);
+  top: 50%;
+  transform: translateY(-43%) rotate(-18deg);
+  border: 1px solid rgba(83, 214, 255, .56);
+  border-left-color: transparent;
+  border-right-color: rgba(83, 214, 255, .18);
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(0, 151, 255, .18);
+}
+.topbar > *, .crypto-topbar > *, header.header > *, .hero > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 640px) {
+  .topbar::before, .crypto-topbar::before, header.header::before, .hero::before {
+    width: 94px;
+    right: 8px;
+    opacity: .62;
+  }
+  .topbar::after, .crypto-topbar::after, header.header::after, .hero::after {
+    width: 110px;
+    right: 0;
+    opacity: .42;
+  }
+}
+
+
+/* Homepage Earth treatment: keep the original ElsGlobal logo untouched. */
+.topbar::before {
+  width: clamp(148px, 15vw, 190px);
+  right: clamp(150px, 12.5vw, 220px);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .98;
+  background:
+    radial-gradient(ellipse at 28% 39%, rgba(96, 239, 255, .95) 0 1.2%, transparent 2%),
+    radial-gradient(ellipse at 63% 23%, rgba(111, 231, 255, .9) 0 1.4%, transparent 2.2%),
+    radial-gradient(ellipse at 68% 66%, rgba(69, 208, 255, .8) 0 1.2%, transparent 2%),
+    radial-gradient(ellipse at 39% 28%, rgba(53, 176, 140, .95) 0 8%, transparent 9%),
+    radial-gradient(ellipse at 67% 42%, rgba(43, 165, 139, .96) 0 12%, transparent 13%),
+    radial-gradient(ellipse at 36% 70%, rgba(38, 151, 133, .9) 0 7%, transparent 8%),
+    radial-gradient(ellipse at 54% 78%, rgba(55, 177, 146, .88) 0 6%, transparent 7%),
+    radial-gradient(circle at 34% 27%, #d1fbff 0%, #48c9f2 13%, #147bc9 34%, #0750a0 61%, #031a42 82%, #010817 100%);
+  border: 1px solid rgba(151, 239, 255, .88);
+  box-shadow:
+    inset -20px -13px 28px rgba(0, 3, 18, .76),
+    inset 9px 7px 20px rgba(185, 248, 255, .42),
+    0 0 16px rgba(63, 207, 255, .82),
+    0 0 42px rgba(0, 126, 255, .58);
+  animation: blueEarthGlobeFloat 8s ease-in-out infinite;
+}
+.topbar::after {
+  width: clamp(174px, 17vw, 218px);
+  right: clamp(136px, 11.7vw, 207px);
+  top: 50%;
+  transform: translateY(-50%) rotate(-18deg);
+  border-color: rgba(111, 226, 255, .68);
+  border-left-color: transparent;
+  border-right-color: rgba(83, 214, 255, .28);
+  box-shadow: 0 0 22px rgba(0, 151, 255, .3);
+  animation: none; /* Orbit tetap tampil statis tanpa animasi berulang. */
+}
+@keyframes blueEarthGlobeFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes blueEarthOrbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@media (max-width: 640px) {
+  .topbar::before {
+    width: 94px;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: .62;
+  }
+  .topbar::after {
+    width: 110px;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(-18deg);
+    opacity: .42;
+  }
+  .topbar::before, .topbar::after { animation: none; }
+}
+
+
+/* Homepage only: remove the decorative Earth globe from the ecosystem highlights area.
+   Keep the original ElsGlobal logo and all shared blue styling unchanged. */
+body.els-homepage .topbar::before,
+body.els-homepage .topbar::after {
+  content: none !important;
+  display: none !important;
+}
+
+
+/* Remove decorative globe artwork from Home, Information, Swap, PPOB and History headers.
+   Preserve the original ElsGlobal logo and the blue header backgrounds. */
+body[data-app-view="history"] .topbar::before,
+body[data-app-view="history"] .topbar::after,
+body[data-app-view="services"] .topbar::before,
+body[data-app-view="services"] .topbar::after,
+body[data-app-view="account"] .topbar::before,
+body[data-app-view="account"] .topbar::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+
+/* Homepage: premium illuminated frame for the ONE ECOSYSTEM card only. */
+body.els-homepage .home-visual-card {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(29,211,248,.22), transparent 43%) padding-box,
+    linear-gradient(155deg, #18243a 0%, #0b1322 70%) padding-box,
+    linear-gradient(135deg, rgba(126,232,255,.95), rgba(108,124,255,.72) 48%, rgba(29,211,248,.9)) border-box;
+  box-shadow:
+    0 22px 55px rgba(0,0,0,.28),
+    0 0 22px rgba(29,211,248,.12),
+    0 0 42px rgba(65,105,255,.10),
+    inset 0 1px 0 rgba(220,249,255,.13);
+}
+body.els-homepage .home-visual-card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 16%;
+  width: 68%;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, #9af2ff 28%, #8da0ff 72%, transparent);
+  box-shadow: 0 0 13px rgba(85,220,255,.72);
+  pointer-events: none;
+}
+body.els-homepage .home-visual-mark {
+  border: 1px solid rgba(220,249,255,.72);
+  box-shadow:
+    0 0 0 5px rgba(29,211,248,.07),
+    0 0 28px rgba(29,211,248,.32),
+    0 0 54px rgba(108,124,255,.18),
+    0 18px 34px rgba(0,0,0,.38);
+}
+body.els-homepage .home-visual-title {
+  background: linear-gradient(100deg, #ffffff 10%, #a9edff 54%, #b9c5ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(91,205,255,.12);
+}
+body.els-homepage .home-visual-sub {
+  color: #c1d7ed;
+  font-size: 12px;
+  letter-spacing: .075em;
+}
+body.els-homepage .home-visual-links span {
+  border-color: rgba(125,211,252,.30);
+  background: linear-gradient(145deg, rgba(13,31,55,.88), rgba(7,14,25,.72));
+  box-shadow: inset 0 1px 0 rgba(220,249,255,.07), 0 4px 14px rgba(0,0,0,.13);
+}
+body.els-homepage .home-visual-links span:nth-child(2) {
+  border-color: rgba(110,231,183,.34);
+}
+body.els-homepage .home-visual-links span:nth-child(2) i {
+  color: #6ee7b7;
+}
+body.els-homepage .home-visual-links span:nth-child(3) {
+  border-color: rgba(167,139,250,.34);
+}
+body.els-homepage .home-visual-links span:nth-child(3) i {
+  color: #c4b5fd;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  body.els-homepage .home-visual-card {
+    transition: box-shadow .25s ease, border-color .25s ease;
+  }
+  body.els-homepage .home-visual-card:hover {
+    box-shadow:
+      0 25px 62px rgba(0,0,0,.32),
+      0 0 30px rgba(29,211,248,.19),
+      0 0 52px rgba(65,105,255,.14),
+      inset 0 1px 0 rgba(220,249,255,.16);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.els-homepage .home-visual-card,
+  body.els-homepage .home-visual-card:hover {
+    transition: none;
+  }
+}
