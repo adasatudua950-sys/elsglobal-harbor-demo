@@ -4304,10 +4304,8 @@ body.els-homepage .home-visual-currency-track i {
 }
 
 
-/* Mobile homepage ticker: let the next cycle appear sooner after IDR without changing travel speed. */
-@media (max-width: 640px) {
-  body.els-homepage .home-visual-currency-track > span {
-    padding-left: 3px;
-    padding-right: 3px;
-  }
+/* Homepage ticker: let the next cycle appear sooner after IDR on PC and mobile without changing travel speed. */
+body.els-homepage .home-visual-currency-track > span {
+  padding-left: 3px;
+  padding-right: 3px;
 }
