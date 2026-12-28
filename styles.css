@@ -4272,22 +4272,29 @@ body.els-homepage .home-visual-currency-ticker {
 body.els-homepage .home-visual-currency-track {
   display: flex;
   width: max-content;
+  gap: 0;
   animation: homeCurrencyTicker 18s linear infinite;
+  will-change: transform;
 }
 body.els-homepage .home-visual-currency-track > span {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 13px;
-  padding: 8px 6px;
+  box-sizing: content-box;
+  padding: 8px 13px 8px 0;
   color: #dff8ff;
   font-size: 10px;
   font-weight: 850;
   letter-spacing: .13em;
   white-space: nowrap;
 }
+body.els-homepage .home-visual-currency-track > span b {
+  font: inherit;
+}
 body.els-homepage .home-visual-currency-track i {
   display: inline-block;
+  flex: 0 0 4px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -4295,8 +4302,8 @@ body.els-homepage .home-visual-currency-track i {
   box-shadow: 0 0 7px rgba(110,231,183,.65);
 }
 @keyframes homeCurrencyTicker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   body.els-homepage .home-visual-currency-track { animation: none; }
@@ -4304,8 +4311,4 @@ body.els-homepage .home-visual-currency-track i {
 }
 
 
-/* Homepage ticker: let the next cycle appear sooner after IDR on PC and mobile without changing travel speed. */
-body.els-homepage .home-visual-currency-track > span {
-  padding-left: 3px;
-  padding-right: 3px;
-}
+/* Seamless ticker spacing is defined by the duplicated sequence above. */
