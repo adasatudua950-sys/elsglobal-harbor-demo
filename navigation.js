@@ -2,7 +2,7 @@
   "use strict";
   const NAV_ITEMS = [
     { id: "explore", icon: "fa-compass", labelId: "Explore", labelEn: "Explore", href: "./index.html" },
-    { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", href: "./swap.html" },
+    { id: "swap", icon: "fa-arrows-rotate", labelId: "MEC ↔ USDT/USDC", labelEn: "MEC ↔ USDT/USDC", labelMobileId: "MEC USDT", labelMobileEn: "MEC USDT", href: "./swap.html" },
     { id: "services", icon: "fa-grid-2", labelId: "MEC IDR", labelEn: "MEC IDR", href: "./ppob.html" },
     { id: "history", icon: "fa-clock-rotate-left", labelId: "Riwayat", labelEn: "History", href: "./history.html" },
     { id: "account", icon: "fa-user", labelId: "Informasi", labelEn: "Information", href: "./informasi.html" }
@@ -27,7 +27,7 @@
           '" data-nav="' + item.id + '" aria-label="' + item.labelId + '"' +
           (selected ? ' aria-current="page"' : '') + '>' +
           '<i class="fa-solid ' + item.icon + '" aria-hidden="true"></i>' +
-          '<span data-id="' + item.labelId + '" data-en="' + item.labelEn + '">' + item.labelId + '</span>' +
+          (item.labelMobileId ? '<span class="nav-label-desktop" data-id="' + item.labelId + '" data-en="' + item.labelEn + '">' + item.labelId + '</span><span class="nav-label-mobile" data-id="' + item.labelMobileId + '" data-en="' + item.labelMobileEn + '">' + item.labelMobileId + '</span>' : '<span data-id="' + item.labelId + '" data-en="' + item.labelEn + '">' + item.labelId + '</span>') +
           '</button>';
       }).join("") + '</nav>';
     const nav = mount.querySelector("#mobileBottomNav");
