@@ -186,7 +186,7 @@ body.els-homepage .topbar::after {
     transform: translateY(-50%) rotate(-18deg);
     opacity: .42;
   }
-  .topbar::before, body.els-homepage .topbar::after { animation: none; }
+  body.els-homepage .topbar::before, body.els-homepage .topbar::after { animation: none; }
 }
 
 
