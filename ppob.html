@@ -27,26 +27,35 @@
       pointer-events:auto!important;
       align-items:center!important;
       justify-content:center!important;
-      gap:7px!important;
+      gap:0!important;
+      width:42px!important;
+      min-width:42px!important;
+      height:42px!important;
       min-height:42px!important;
-      padding:9px 14px!important;
+      padding:0!important;
       border:1px solid #42d7f4!important;
       border-radius:999px!important;
       background:linear-gradient(105deg,#0878e8,#08bfe6)!important;
       color:#041326!important;
       text-decoration:none!important;
       font:900 12px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
-      box-shadow:0 9px 25px #0008,0 0 0 4px #08bfea20!important;
+      box-shadow:0 7px 18px #0007,0 0 0 3px #08bfea18!important;
       transform:none;
       cursor:pointer;
+      overflow:hidden!important;
+      transition:width .2s ease,transform .2s ease,filter .2s ease!important;
     }
-    #elsHelpFloatingButton i{font-size:17px!important;line-height:1}
-    #elsHelpFloatingButton:hover{transform:translateY(-3px);filter:brightness(1.08)}
+    #elsHelpFloatingButton i{font-size:18px!important;line-height:1;flex:0 0 auto}
+    #elsHelpFloatingButton span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .2s ease,opacity .2s ease}
+    @media(hover:hover) and (pointer:fine){
+      #elsHelpFloatingButton:hover,#elsHelpFloatingButton:focus-visible{width:96px!important;gap:7px!important;transform:translateY(-2px);filter:brightness(1.08)}
+      #elsHelpFloatingButton:hover span,#elsHelpFloatingButton:focus-visible span{max-width:68px;opacity:1}
+    }
     #elsHelpFloatingButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
     @media(max-width:600px){
-      #elsHelpFloatingButton{right:14px!important;bottom:calc(85px + env(safe-area-inset-bottom,0px))!important;min-height:40px!important;padding:8px 12px!important}
+      #elsHelpFloatingButton{right:14px!important;bottom:calc(85px + env(safe-area-inset-bottom,0px))!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
-    @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}}
+    @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}#elsHelpFloatingButton span{transition:none!important}}
   </style>
 </head>
 <body data-app-view="services">
