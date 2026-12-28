@@ -4303,3 +4303,11 @@ body.els-homepage .home-visual-currency-track i {
   body.els-homepage .home-visual-currency-track > span[aria-hidden="true"] { display: none; }
 }
 
+
+/* Mobile homepage ticker: let the next cycle appear sooner after IDR without changing travel speed. */
+@media (max-width: 640px) {
+  body.els-homepage .home-visual-currency-track > span {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
