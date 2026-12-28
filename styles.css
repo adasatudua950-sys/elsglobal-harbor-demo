@@ -4313,3 +4313,47 @@ body.els-homepage .home-visual-currency-track i {
 
 
 /* Seamless ticker spacing is defined by the duplicated sequence above. */
+
+
+/* Desktop only: make the two homepage service actions equal in size and clearly active. */
+@media (min-width: 1024px) {
+  .home-hero-shell .explore-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+  }
+  .home-hero-shell .explore-actions > .explore-primary,
+  .home-hero-shell .explore-actions > button.explore-secondary {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 62px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px;
+    border-radius: 13px;
+    color: #ffffff;
+    font-size: clamp(11px, 0.9vw, 14px);
+    font-weight: 850;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.18);
+  }
+  .home-hero-shell .explore-actions > .explore-primary {
+    border: 1px solid #7dd3fc;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  }
+  .home-hero-shell .explore-actions > button.explore-secondary {
+    border: 1px solid #a5b4fc;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.2);
+  }
+  .home-hero-shell .explore-actions > .explore-primary:hover,
+  .home-hero-shell .explore-actions > button.explore-secondary:hover {
+    filter: brightness(1.08);
+  }
+}
