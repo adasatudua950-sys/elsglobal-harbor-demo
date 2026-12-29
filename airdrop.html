@@ -84,6 +84,10 @@
     footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding:16px 3px 0;border-top:1px solid #263750;color:#71839e;font-size:10px}
     @media(max-width:680px){.pc-only-tag{display:none!important}.page{width:min(100% - 22px,560px);padding-top:12px}.top{padding-bottom:17px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand small{font-size:9px}.top-actions{gap:6px}.back{padding:9px 10px;font-size:10px}.hero{border-radius:23px;padding:26px 22px}.hero h1{font-size:35px}.hero p{font-size:13px}.hero-tags span{font-size:10px}.section-head h2{font-size:18px}.tools{align-items:stretch;flex-direction:column}.search input{height:45px}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.filter{white-space:nowrap}.cards{grid-template-columns:1fr;gap:11px}.app-card{padding:17px;border-radius:19px}.app-card p{min-height:0}.app-meta{margin:13px 0 15px}footer{flex-direction:column}}
 
+
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+
 <style id="els-wa-float-style">
     #elsHelpFloatingButton{
       position:fixed!important;
@@ -127,8 +131,6 @@
       #elsHelpFloatingButton{right:14px!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
     @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}#elsHelpFloatingButton span{transition:none!important}}
-  </style>
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
@@ -272,7 +274,7 @@
       <div class="empty" id="emptyState" data-id="Tidak ada program yang cocok dengan pencarianmu." data-en="No programs match your search.">No programs match your search.</div>
       <aside class="notice"><i class="fa-solid fa-circle-info"></i><div><strong data-id="Mulai Kumpulkan Reward Gratis!" data-en="Start Collecting Free Rewards!">Start Collecting Free Rewards!</strong><p data-id="Jelajahi berbagai program airdrop dan manfaatkan peluang mendapatkan aset digital tanpa biaya pendaftaran. Program yang kami cantumkan telah melalui seleksi awal dan pemeriksaan keamanan dasar. Namun, ketentuan setiap program dapat berubah. Tetap berhati-hati dan jangan pernah membagikan seed phrase, private key, password, atau kode OTP." data-en="Explore a range of airdrop programs and discover opportunities to earn digital assets without a registration fee. Listed programs have passed our initial selection and basic security checks. However, each program's terms may change. Stay cautious and never share your seed phrase, private key, password, or OTP.">Explore a range of airdrop programs and discover opportunities to earn digital assets without a registration fee. Listed programs have passed our initial selection and basic security checks. However, each program's terms may change. Stay cautious and never share your seed phrase, private key, password, or OTP.</p></div></aside>
     </section>
-    <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Bantuan</span></a>
+    <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Bantuan" data-en="Help">Help</span></a>
     <footer><span>© <span id="year"></span> ElsGlobal</span><span data-id="Direktori komunitas • Tautan eksternal" data-en="Community directory • External links">Community directory • External links</span></footer>
   </main>
   <script>
