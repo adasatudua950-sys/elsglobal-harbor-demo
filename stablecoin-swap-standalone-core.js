@@ -3847,7 +3847,7 @@ if (hasStablecoinSwapPage) {
     syncSavedMecRecipientAddress();
   }
 }
-hideElsSplashScreen();
+// Splash dismissal is handled by the same load timer as other standalone pages.
 
 setInterval(syncMecPriceByUtc, 60 * 1000);
 setInterval(() => {
