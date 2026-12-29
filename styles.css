@@ -4413,3 +4413,59 @@ body.els-homepage .home-visual-currency-track i {
     font-size: 13px;
   }
 }
+
+/* Swap page: keep all three guidance steps visibly alive on desktop and mobile. */
+body[data-app-view="swap"] #flowStepper .flow-step-item {
+  color: #e0f2fe;
+  background: rgba(29, 211, 248, 0.10);
+  border-color: rgba(29, 211, 248, 0.30);
+  box-shadow: 0 0 0 1px rgba(29, 211, 248, 0.04);
+  animation: swapStepGlow 2.8s ease-in-out infinite;
+}
+
+body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(2) {
+  animation-delay: 0.35s;
+}
+
+body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+body[data-app-view="swap"] #flowStepper .flow-step-num {
+  color: #050b14;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  box-shadow: 0 0 10px rgba(29, 211, 248, 0.22);
+  animation: swapStepNumPulse 2.8s ease-in-out infinite;
+}
+
+body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(2) .flow-step-num {
+  animation-delay: 0.35s;
+}
+
+body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(3) .flow-step-num {
+  animation-delay: 0.7s;
+}
+
+@keyframes swapStepGlow {
+  0%, 100% {
+    border-color: rgba(29, 211, 248, 0.26);
+    box-shadow: 0 0 0 1px rgba(29, 211, 248, 0.04), 0 0 8px rgba(29, 211, 248, 0.05);
+  }
+  50% {
+    border-color: rgba(29, 211, 248, 0.58);
+    box-shadow: 0 0 0 1px rgba(29, 211, 248, 0.10), 0 0 15px rgba(29, 211, 248, 0.16);
+  }
+}
+
+@keyframes swapStepNumPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-app-view="swap"] #flowStepper .flow-step-item,
+  body[data-app-view="swap"] #flowStepper .flow-step-num {
+    animation: none !important;
+  }
+}
+
