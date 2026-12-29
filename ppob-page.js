@@ -35,7 +35,7 @@
     const values = {
       brandSubtitle: en ? "Digital Services, PPOB & MEC Exchange" : "Layanan Digital, PPOB & Penukaran MEC",
       kasirHeadingText: en ? "ElsGlobal Digital Cashier" : "Kasir Digital ElsGlobal",
-      serviceMenuLabel: en ? "MEC buying, selling & exchange services with Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
+      serviceMenuLabel: en ? "MEC buying, selling, and exchange services in Indonesian Rupiah" : "Layanan jual beli & tukar MEC dengan Rupiah",
       readyComingSoon: en ? "◐ Coming Soon" : "◐ Segera Hadir",
       socialHeadingTitle: en ? "Connect with ElsGlobal" : "Terhubung dengan ElsGlobal",
       socialHeadingSubtitle: en ? "Follow our official channels" : "Ikuti kanal resmi kami"
@@ -76,7 +76,7 @@
       iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#38bdf8;"></i>';
     } else if (hour >= 15 && hour < 18) {
       idTitle = "Selamat Sore";
-      enTitle = "Good Evening";
+      enTitle = "Good Afternoon";
       idSub = "Jelang senja, pastikan kuota, pulsa, dan token listrik aman sebelum aktivitas berlanjut.";
       enSub = "Before evening begins, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.";
       iconHtml = '<i class="fa-solid fa-cloud-sun" style="color:#fb923c;"></i>';
@@ -150,7 +150,7 @@
       ? "MEC price is calculated using the current USD–IDR rate."
       : "Harga MEC dihitung berdasarkan kurs USD–IDR terkini.";
     if (desktopNote) desktopNote.textContent = currentLang === "en"
-      ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
+      ? "USDT follows today’s MEC price; the IDR value is calculated using the latest USD–IDR exchange rate."
       : "USDT mengikuti harga MEC hari ini; nilai Rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
@@ -388,7 +388,7 @@
     const labels = dialog.querySelectorAll(".pi-price-change-label");
     if (labels[0]) labels[0].textContent = en ? "24h change (USD)" : "Perubahan 24 jam (USD)";
     if (labels[1]) labels[1].textContent = en ? "24h change (IDR)" : "Perubahan 24 jam (IDR)";
-    dialog.querySelector(".pi-price-whatsapp span").textContent = en ? "Sell PI / Contact Admin" : "Jual PI / Hubungi Admin";
+    dialog.querySelector(".pi-price-whatsapp span").textContent = en ? "Sell PI / Contact an Admin" : "Jual PI / Hubungi Admin";
     dialog.querySelector(".pi-price-coingecko").textContent = en ? "Source: CoinGecko ↗" : "Sumber: CoinGecko ↗";
     dialog.hidden = false;
     document.body.classList.add("pi-price-modal-open");
