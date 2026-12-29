@@ -5,7 +5,8 @@
   "use strict";
   if (window.ElsUsdIdr && typeof window.ElsUsdIdr.getRate === "function") return;
 
-  const API_URL = "/data/usd-idr.json";
+  const API_URL = "https://elsglobal-jisdor-test.adasatudua950.workers.dev/";
+  const LEGACY_API_URL = "/data/usd-idr.json";
   const CACHE_KEY = "elsglobal_usd_idr_cache_v7";
   const FALLBACK_RATE = 18442;
   const MIN_RATE = 10000;
@@ -72,21 +73,34 @@
           reject(new Error("usd_idr_timeout"));
         }, REQUEST_TIMEOUT_MS);
       });
-      const request = fetch(API_URL, {
-        signal: controller.signal,
-        cache: "no-store",
-        headers: { "Accept": "application/json" }
-      }).then(async response => {
-        if (!response.ok) throw new Error("usd_idr_http_" + response.status);
-        return response.json();
-      });
+      const request = (async () => {
+        let lastError = null;
+        for (const endpoint of [API_URL, LEGACY_API_URL]) {
+          try {
+            const response = await fetch(endpoint, {
+              signal: controller.signal,
+              cache: "no-store",
+              headers: { "Accept": "application/json" }
+            });
+            if (!response.ok) throw new Error("usd_idr_http_" + response.status);
+            const data = await response.json();
+            const rate = Number(data && data.rate);
+            const updatedAt = Number(data && data.updatedAt);
+            if (!data || !data.ok || !validRate(rate) ||
+                !Number.isFinite(updatedAt) || updatedAt <= 0) {
+              throw new Error("shared_usd_idr_rate_invalid");
+            }
+            return data;
+          } catch (error) {
+            lastError = error;
+            if (controller.signal.aborted) throw error;
+          }
+        }
+        throw lastError || new Error("usd_idr_sources_unavailable");
+      })();
       const data = await Promise.race([request, timeout]);
       const rate = Number(data && data.rate);
       const updatedAt = Number(data && data.updatedAt);
-      if (!data || !data.ok || !validRate(rate) ||
-          !Number.isFinite(updatedAt) || updatedAt <= 0) {
-        throw new Error("shared_usd_idr_rate_invalid");
-      }
       const result = {
         rate: Math.round(rate),
         source: String(data.source || (data.stale ? "BI_STALE" : "BI_CURRENT")).toLowerCase().includes("elsglobal")
