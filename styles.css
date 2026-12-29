@@ -4479,7 +4479,7 @@ body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(3) .flow-step-
     align-items: center !important;
     flex-wrap: nowrap !important;
     gap: 5px !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 2px !important;
     white-space: nowrap !important;
   }
   body[data-app-view="services"] #kasirHeadingText {
