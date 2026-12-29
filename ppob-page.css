@@ -700,3 +700,51 @@ body.pi-price-modal-open { overflow: hidden; }
     margin: 14px 0 14px !important;
   }
 }
+
+
+/* Mobile only: collapse community-service descriptions like the homepage disclaimer.
+   Keep the heading icon and all community asset logos visible while closed. */
+@media (max-width: 640px) {
+  .ppob-airdrop-mobile .ppob-airdrop-accordion {
+    margin: 0 0 12px;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-summary::-webkit-details-marker {
+    display: none;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-summary::marker {
+    content: "";
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-summary .ppob-airdrop-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-chevron {
+    flex: 0 0 auto;
+    margin-right: 2px;
+    color: #a5f3fc;
+    font-size: 12px;
+    transition: transform .2s ease;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion[open] .ppob-airdrop-accordion-chevron {
+    transform: rotate(180deg);
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-content {
+    padding-top: 13px;
+  }
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-content > p:first-child {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ppob-airdrop-mobile .ppob-airdrop-accordion-chevron { transition: none; }
+}
