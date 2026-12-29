@@ -147,8 +147,8 @@
     if (idrEl) idrEl.textContent = formatIdr(mecIdr) + " / MEC";
     if (heading) heading.textContent = currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI";
     if (note) note.textContent = currentLang === "en"
-      ? "MEC price is displayed in Rupiah using the current USD–IDR reference rate."
-      : "Harga MEC ditampilkan dalam Rupiah berdasarkan kurs USD–IDR terkini.";
+      ? "MEC price is calculated using the current USD–IDR rate."
+      : "Harga MEC dihitung berdasarkan kurs USD–IDR terkini.";
     if (desktopNote) desktopNote.textContent = currentLang === "en"
       ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
       : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
