@@ -1034,3 +1034,11 @@ body.pi-price-modal-open { overflow: hidden; }
     letter-spacing: -0.025em !important;
   }
 }
+
+
+/* Desktop PC only: set the gap below the PPOB cashier title to 3px; mobile stays 2px. */
+@media (min-width: 901px) {
+  #kasirCard > h2 {
+    margin-bottom: 3px !important;
+  }
+}
