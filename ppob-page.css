@@ -1011,7 +1011,7 @@ body.pi-price-modal-open { overflow: hidden; }
 }
 @media (max-width: 640px) {
   #kasirCard > h2 {
-    margin-bottom: 4px !important;
+    margin-bottom: 2px !important;
   }
   #kasirHeadingText {
     font-size: 13px !important;
