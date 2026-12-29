@@ -2493,9 +2493,13 @@ function updateSummary() {
   if (mobilePriceIdr) mobilePriceIdr.textContent = `${formatIdr(mecIdrRate)} / MEC`;
   if (mobilePriceNote) {
     mobilePriceNote.textContent = currentLang === "en"
-      ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
-      : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
+      ? "USDT and USDC follow today’s MEC price."
+      : "Harga USDT dan USDC mengikuti harga MEC hari ini.";
   }
+  const desktopPriceNote = document.getElementById("desktopMecPriceNote");
+  if (desktopPriceNote) desktopPriceNote.textContent = currentLang === "en"
+    ? "Following the ElsGlobal MEC reference price."
+    : "Mengikuti harga acuan MEC ElsGlobal";
 
   const toggleRow = (id, show) => {
     const el = document.getElementById(id);
@@ -3613,8 +3617,11 @@ function applyLanguageUi() {
   setTxt("communityDisclaimer", t("communityDisclaimer"));
   setTxt("mobileMecPriceHeading", currentLang === "en" ? "TODAY’S MEC PRICE" : "HARGA MEC HARI INI");
   setTxt("mobileMecPriceNote", currentLang === "en"
-    ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
-    : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.");
+    ? "USDT and USDC follow today’s MEC price."
+    : "Harga USDT dan USDC mengikuti harga MEC hari ini.");
+  setTxt("desktopMecPriceNote", currentLang === "en"
+    ? "Following the ElsGlobal MEC reference price."
+    : "Mengikuti harga acuan MEC ElsGlobal");
   setTxt("socialHeadingTitle", currentLang === "en" ? "Connect with ElsGlobal" : "Terhubung dengan ElsGlobal");
   setTxt("socialHeadingSubtitle", currentLang === "en" ? "Follow our official channels" : "Ikuti kanal resmi kami");
   syncMobileBottomNavLanguage();
