@@ -6,8 +6,11 @@ on:
       - ".github/scripts/update-usd-idr.mjs"
       - ".github/workflows/publish-usd-idr-jisdor.yml"
   schedule:
-    # 15:45 WIB (16:45 WITA), allowing time for BI's daily JISDOR publication.
+    # BI publishes JISDOR at 15:15 WIB. Retry periodically after publication.
     - cron: "45 8 * * 1-5"
+    - cron: "0 9 * * 1-5"
+    - cron: "15 9 * * 1-5"
+    - cron: "30 9 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,11 +34,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Keep the freshly fetched BI value aside while synchronizing with main.
           RATE_FILE="$RUNNER_TEMP/usd-idr.json"
           cp data/usd-idr.json "$RATE_FILE"
 
-          # Retry if another commit reaches main between fetch and push.
           for attempt in 1 2 3 4 5; do
             echo "Publish attempt $attempt/5"
             git fetch origin main
