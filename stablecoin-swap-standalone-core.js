@@ -193,7 +193,7 @@ const I18N = {
     jalur2TestnetHashPlaceholder: "Ketik atau tempel Tx Hash Testnet (64 hex atau simulasi)",
     jalur2MainnetTitle: "Jaringan Utama Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "Mode <strong>Mainnet (",
-    jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu klik refresh <strong>Tx Hash asli (64 hex)</strong> akan terdeteksi otomatis.",
+    jalur2MainnetDescSuffix: ")</strong> aktif. Kirim <strong>MEC Mainnet</strong> ke alamat merchant di bawah lalu klik Refresh. <strong>Tx Hash asli (64 karakter hex)</strong> akan terdeteksi otomatis.",
     jalur2MerchantLabel: "Alamat Merchant Mainnet",
     jalur2MainnetChainId: "Mainnet Chain ID",
     jalur2MainnetExplorer: "Block Explorer",
@@ -280,7 +280,7 @@ const I18N = {
     securityItems: [
       "Pastikan alamat merchant, nominal MEC &amp; nomor tujuan sudah benar sebelum mengirim.",
       "Simpan <strong>Order ID</strong> dan <strong>Tx Hash</strong> untuk memantau status atau memulihkan struk.",
-      "<strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apapun."
+      "<strong>Peringatan:</strong> ElsGlobal tidak pernah meminta <em>Seed Phrase</em> atau <em>Private Key</em> Anda dengan alasan apa pun."
     ],
     communityHeading: "Komitmen Ekosistem Jangka Panjang",
     communityBody: "Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.",
@@ -314,7 +314,7 @@ const I18N = {
     missingHashTestnet: "Silakan kirim MEC ke alamat merchant atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2, lalu pastikan Tx Hash terisi sebelum konfirmasi.",
     invalidHashTitle: "Tx Hash Tidak Valid",
     invalidHashMainnet: "Pada mode <strong>Mainnet (me-chain)</strong>, masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari Block Explorer Mainnet. Hash simulasi Testnet tidak dapat dipakai di Mainnet.",
-    invalidHashTestnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks asal-asalan ditolak otomatis.",
+    invalidHashTestnet: "Masukkan <strong>Tx Hash asli (64 karakter hex)</strong> dari transaksi blockchain atau klik <strong>Buat Tx Hash Simulasi Testnet</strong> di tab Jalur 2. Teks sembarang akan ditolak secara otomatis.",
     verifyingHashBtn: "Memverifikasi Tx Hash...",
     sendingOrderBtn: "Mengirim Data Pesanan...",
     verifyFailedTitle: "Verifikasi Tx Hash Testnet Gagal",
@@ -333,9 +333,9 @@ const I18N = {
     afternoonTitle: "Good Afternoon",
     afternoonSub: "Stay productive midday—redeem MEC for mobile credit, data, PLN tokens, or e-wallets with ease.",
     eveningTitle: "Good Evening",
-    eveningSub: "Before evening begins, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.",
+    eveningSub: "As the day winds down, make sure your data, mobile credit, and electricity tokens are ready for the hours ahead.",
     nightTitle: "Good Night",
-    nightSub: "While others rest, MEC services remain available—take care of your digital needs with ease tonight.",
+    nightSub: "While others rest, MEC services remain available. Take care of your digital needs with ease tonight.",
     brandSubtitle: "Digital Services, PPOB & MEC Redemption",
     communityDisclaimer: "ElsGlobal is a community service designed to help members increase their MEC supply and exchange or redeem digital assets through available services. ElsGlobal is not a cryptocurrency exchange, broker, financial institution, investment company, or financial adviser. ElsGlobal does not promise investment profits or returns and does not manage funds for investment purposes. Digital asset transactions involve risks, including price fluctuations, network disruptions, delays, and incorrect destination addresses. Users are responsible for checking transaction details and wallet addresses before confirmation. All services are subject to applicable terms.",
     earlyBadge: "✦ Built by Early ME Pass & MEC Community",
@@ -343,10 +343,10 @@ const I18N = {
     kasirHeading: "ElsGlobal Digital Cashier",
     rateBadgePrefix: "USD-IDR",
     rateLoading: "Loading...",
-    sourceFallback: "Central Rate",
-    sourceFallbackShort: "Central Rate",
+    sourceFallback: "Central bank rate",
+    sourceFallbackShort: "Central bank rate",
     sourceLive: "Live API",
-    sourceYesterdayCache: "Yesterday Cache",
+    sourceYesterdayCache: "Yesterday’s cached rate",
     customerIdLabel: "Phone Number / PLN Customer ID / Destination E-Wallet Number",
     customerIdPlaceholder: "Auto-filled from selected product category",
     savedTargetLastTx: "Last transaction target",
@@ -400,7 +400,7 @@ const I18N = {
     swapDestHintInvalid: "⚠ Enter a BEP-20 address that starts with 0x and contains 42 characters.",
     swapReceivePrefix: "Net Amount Received",
     lblSumNetEwallet: "Received e-wallet:",
-    lblSumNetStablecoin: "Net received without deductions:",
+    lblSumNetStablecoin: "Amount received (no deductions):",
     lblSumProductReceived: "Received item:",
     lblSelectedAsset: "Selected asset:",
     lblSelectedEwallet: "Selected e-wallet:",
@@ -409,11 +409,11 @@ const I18N = {
     lblReceivedItem: "Received item:",
     swapOrderPrefix: "Sell",
     swapMissingMecTitle: "Minimum Swap Amount: 0.1 MEC",
-    swapMissingMecBody: "The minimum MEC swap to USDT / USDC is <strong>0.1 MEC</strong>. Please adjust the MEC amount sent.",
+    swapMissingMecBody: "The minimum amount for a MEC-to-USDT / USDC swap is <strong>0.1 MEC</strong>. Please adjust the amount of MEC you send.",
     swapMissingAddrTitle: "Recipient Wallet Address Required",
     swapMissingAddrBody: "Enter your <strong>USDT / USDC</strong> receiving address for the selected network. The address must be entered manually.",
     goLabel: "Select",
-    mepassRegTitle: "Register Meta Earth ME Pass",
+    mepassRegTitle: "Register for Meta Earth ME Pass",
     mepassRegSub: "Don't have an ME Pass account yet? Sign up via official referral link",
     mepassRegCta: "Sign Up",
     activeProductPrefix: "Active product",
@@ -442,11 +442,11 @@ const I18N = {
     watcherTitleScanning: "Auto-Detect Incoming On-Chain Transfer",
     watcherTitleMatched: "Incoming MEC Transfer Detected On-Chain (Locked)",
     watcherScanningDetail: "Monitoring incoming transfers to the merchant address on the active network...",
-    watcherMatchedDetail: "Latest/last Tx Hash auto-locked so it does not keep changing.",
+    watcherMatchedDetail: "The latest Tx Hash is locked automatically to prevent it from changing.",
     watcherSenderLabel: "Sender Address:",
     watcherHashLabel: "Detected Tx Hash:",
     watcherCheckNowBtn: "Refresh",
-    jalur2TestnetTitle: "ME Hub Testnet Testing Mode",
+    jalur2TestnetTitle: "ME Hub Testnet Mode",
     btnJalur2Testnet: "Testnet (mechain_400-1)",
     btnJalur2Mainnet: "Mainnet (me-chain)",
     jalur2TestnetDesc: "<strong>Testnet</strong> mode is active to simulate sending &amp; redeeming <strong>Testnet MEC</strong> with zero real-fund risk. Claim test tokens via Faucet then paste or generate a Tx Hash for walkthrough testing.",
@@ -457,7 +457,7 @@ const I18N = {
     faucetLink: "Testnet Faucet",
     explorerTestnetLink: "Testnet Explorer",
     jalur2FaucetLabel: "MEC Faucet Test Address",
-    jalur2FaucetHint: "Copy this faucet address if you want to try sending MEC faucet (Testnet).",
+    jalur2FaucetHint: "Use this faucet address to receive test MEC on the Testnet.",
     jalur2TestnetHashPlaceholder: "Type or paste Testnet Tx Hash (64 hex or simulated)",
     jalur2MainnetTitle: "Meta Earth Mainnet",
     jalur2MainnetDescPrefix: "<strong>Mainnet (",
@@ -586,8 +586,8 @@ const I18N = {
     verifyingHashBtn: "Verifying Tx Hash...",
     sendingOrderBtn: "Submitting Order Data...",
     verifyFailedTitle: "Testnet Tx Hash Verification Failed",
-    verifyErrFormat: "Tx Hash format must be 64 hexadecimal characters (or an official simulated Tx Hash).",
-    verifyErrChainError: "Transaction was found on Testnet but failed/errored on-chain.",
+    verifyErrFormat: "The Tx Hash must contain 64 hexadecimal characters or be an officially generated simulated Tx Hash.",
+    verifyErrChainError: "The transaction was found on Testnet, but it failed on the blockchain.",
     verifyErrNotFound: "Tx Hash was not found on ME Hub Testnet (mechain_400-1). Make sure the transaction has been broadcast & confirmed.",
     verifyErrGeneric: "Tx Hash is not valid on the Testnet network."
   }
@@ -2593,8 +2593,8 @@ function formatSyncStatusText(rate, source, updatedAtMs) {
   const isJisdor = source === "BI_CURRENT" || source === "BI_STALE";
   const sourceText = isJisdor
     ? (source === "BI_STALE"
-      ? (isEnglish ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia")
-      : (isEnglish ? "Bank Indonesia Central Rate" : "Kurs pusat Bank Indonesia"))
+      ? (isEnglish ? "Bank Indonesia Central bank rate" : "Kurs pusat Bank Indonesia")
+      : (isEnglish ? "Bank Indonesia Central bank rate" : "Kurs pusat Bank Indonesia"))
     : (isEnglish ? "ElsGlobal reference rate" : "Kurs acuan ElsGlobal");
   return `${formatIdr(rate)} • ${sourceText}`;
 }
