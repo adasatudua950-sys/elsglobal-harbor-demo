@@ -1,4 +1,4 @@
-const BI_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor1?";
+const BI_BASE_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor3";
 const OUTPUT = "data/usd-idr.json";
 
 function jakartaDate(date = new Date()) {
@@ -36,6 +36,13 @@ function parseJisdorXml(xml) {
   return rows.sort((a, b) => b.publicationDate.localeCompare(a.publicationDate));
 }
 
+const today = jakartaDate();
+const startDate = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const BI_URL = new URL(BI_BASE_URL);
+BI_URL.searchParams.set("mts", "USD");
+BI_URL.searchParams.set("startDate", startDate);
+BI_URL.searchParams.set("endDate", today);
+
 const response = await fetch(BI_URL, {
   headers: { accept: "application/xml, text/xml;q=0.9, */*;q=0.8", "user-agent": "ElsGlobal-JISDOR-Publisher/1.0" },
   signal: AbortSignal.timeout(15000),
@@ -43,14 +50,14 @@ const response = await fetch(BI_URL, {
 });
 if (!response.ok) throw new Error("Bank Indonesia returned HTTP " + response.status);
 const xml = await response.text();
-const today = jakartaDate();
 const latest = parseJisdorXml(xml).find(row => row.publicationDate <= today);
 if (!latest) {
   console.error("BI JISDOR response diagnostics:", {
     contentType: response.headers.get("content-type"),
     contentLength: response.headers.get("content-length"),
+    responseUrl: response.url,
     bodyLength: xml.length,
-    bodyPreview: xml.slice(0, 6000)
+    bodyPreview: xml.slice(0, 3000)
   });
   throw new Error("No valid USD JISDOR record was returned");
 }
