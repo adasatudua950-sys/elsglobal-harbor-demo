@@ -805,3 +805,64 @@ body.pi-price-modal-open { overflow: hidden; }
     font-size: 8px;
   }
 }
+
+
+/* PPOB cashier heading: three deliberate rows on desktop and mobile. */
+#kasirCard > h2 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  font-size: 15px !important;
+}
+#kasirHeadingText {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+#kasirCard > h2 .ppob-onchain-status {
+  flex: 0 0 auto;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+.ppob-service-caption-row {
+  display: block !important;
+  width: 100%;
+  margin: 0 0 5px;
+}
+.ppob-service-caption-row #serviceMenuLabel {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+.ppob-rate-row {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+}
+.ppob-rate-row #rateSourceBadge {
+  display: inline-flex !important;
+  max-width: 100%;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+}
+@media (max-width: 640px) {
+  #kasirCard > h2 {
+    gap: 8px !important;
+  }
+  #kasirHeadingText {
+    font-size: 13px !important;
+  }
+  #kasirCard > h2 .ppob-onchain-status {
+    font-size: 13px !important;
+  }
+  .ppob-service-caption-row #serviceMenuLabel {
+    font-size: 11px !important;
+  }
+  .ppob-rate-row #rateSourceBadge {
+    font-size: 11px !important;
+  }
+}
