@@ -1,0 +1,65 @@
+name: Publish USD-IDR JISDOR
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/update-usd-idr.mjs"
+      - ".github/workflows/publish-usd-idr-jisdor.yml"
+  schedule:
+    # 15:25 WIB, after BI's usual 15:15 WIB publication.
+    - cron: "25 8 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-usd-idr-jisdor
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check publisher syntax
+        run: node --check .github/scripts/update-usd-idr.mjs
+      - name: Fetch latest official JISDOR and write static data
+        run: node .github/scripts/update-usd-idr.mjs
+      - name: Commit updated rate safely
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Keep the freshly fetched BI value aside while synchronizing with main.
+          RATE_FILE="$RUNNER_TEMP/usd-idr.json"
+          cp data/usd-idr.json "$RATE_FILE"
+
+          # Retry if another commit reaches main between fetch and push.
+          for attempt in 1 2 3 4 5; do
+            echo "Publish attempt $attempt/5"
+            git fetch origin main
+            git reset --hard origin/main
+            cp "$RATE_FILE" data/usd-idr.json
+
+            if git diff --quiet -- data/usd-idr.json; then
+              echo "JISDOR data is already current on main."
+              exit 0
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/usd-idr.json
+            git commit -m "Update official USD-IDR JISDOR rate"
+
+            if git push origin HEAD:main; then
+              echo "JISDOR data published successfully."
+              exit 0
+            fi
+
+            echo "Push was rejected because main changed; retrying with latest main."
+            sleep 2
+          done
+
+          echo "Unable to publish JISDOR after 5 attempts."
+          exit 1
