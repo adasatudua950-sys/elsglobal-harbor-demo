@@ -4469,3 +4469,62 @@ body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(3) .flow-step-
   }
 }
 
+
+
+/* Mobile PPOB: restore cashier title and live USD-IDR badge in the services view.
+   Keep the service caption and on-chain status compact on the same line. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #kasirCard > h2 {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+    margin-bottom: 12px !important;
+    white-space: nowrap !important;
+  }
+  body[data-app-view="services"] #kasirHeadingText {
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.045em !important;
+    white-space: nowrap !important;
+  }
+  body[data-app-view="services"] #rateSourceBadge {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 2px 5px !important;
+    font-size: 7.5px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.04em !important;
+    white-space: nowrap !important;
+  }
+  body[data-app-view="services"] #serviceMenuLabel {
+    display: inline-block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+  }
+  body[data-app-view="services"] #serviceMenuLabel::after {
+    content: none !important;
+    display: none !important;
+  }
+  body[data-app-view="services"] .ppob-service-caption-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  body[data-app-view="services"] .ppob-onchain-status {
+    flex: 0 0 auto !important;
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+}
