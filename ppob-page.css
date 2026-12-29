@@ -792,11 +792,16 @@ body.pi-price-modal-open { overflow: hidden; }
 }
 @media (max-width: 640px) {
   .ppob-service-caption-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    flex-direction: row;
+    gap: 7px;
+  }
+  .ppob-service-caption-row #serviceMenuLabel {
+    flex: 1 1 auto;
+    font-size: 11px;
+    line-height: 1.35;
   }
   .ppob-onchain-status {
-    font-size: 10px;
+    font-size: 8px;
   }
 }
