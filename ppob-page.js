@@ -151,7 +151,7 @@
       : "Harga MEC dihitung berdasarkan kurs USD–IDR terkini.";
     if (desktopNote) desktopNote.textContent = currentLang === "en"
       ? "USDT shows the current ElsGlobal MEC price; IDR is calculated from the current USD–IDR rate."
-      : "USDT mengikuti harga MEC ElsGlobal hari ini; nilai rupiah dihitung dari kurs USD–IDR terkini.";
+      : "USDT mengikuti harga MEC hari ini; nilai Rupiah dihitung dari kurs USD–IDR terkini.";
   }
 
   function getLocalDateKey(dateObj) {
