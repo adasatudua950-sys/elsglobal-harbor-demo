@@ -6,8 +6,8 @@ on:
       - ".github/scripts/update-usd-idr.mjs"
       - ".github/workflows/publish-usd-idr-jisdor.yml"
   schedule:
-    # 15:25 WIB, after BI's usual 15:15 WIB publication.
-    - cron: "25 8 * * 1-5"
+    # 15:45 WIB (16:45 WITA), allowing time for BI's daily JISDOR publication.
+    - cron: "45 8 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
