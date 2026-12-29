@@ -748,3 +748,12 @@ body.pi-price-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ppob-airdrop-mobile .ppob-airdrop-accordion-chevron { transition: none; }
 }
+
+
+/* Desktop PPOB: stretch both primary cards to the same grid-row bottom edge. */
+@media (min-width: 641px) {
+  .ppob-page-container #kasirCard,
+  .ppob-page-container #accountInfoCard {
+    align-self: stretch;
+  }
+}
