@@ -45,7 +45,15 @@ if (!response.ok) throw new Error("Bank Indonesia returned HTTP " + response.sta
 const xml = await response.text();
 const today = jakartaDate();
 const latest = parseJisdorXml(xml).find(row => row.publicationDate <= today);
-if (!latest) throw new Error("No valid USD JISDOR record was returned");
+if (!latest) {
+  console.error("BI JISDOR response diagnostics:", {
+    contentType: response.headers.get("content-type"),
+    contentLength: response.headers.get("content-length"),
+    bodyLength: xml.length,
+    bodyPreview: xml.slice(0, 6000)
+  });
+  throw new Error("No valid USD JISDOR record was returned");
+}
 
 const data = {
   ok: true,
