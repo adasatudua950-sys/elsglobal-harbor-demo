@@ -1042,3 +1042,14 @@ body.pi-price-modal-open { overflow: hidden; }
     margin-bottom: 3px !important;
   }
 }
+
+
+/* Desktop only: use the same MEC price explanation as the Swap page; mobile copy remains unchanged. */
+@media (min-width: 901px) {
+  #mobileMecPriceNote { display: none !important; }
+  #desktopMecPriceNote { display: block !important; }
+}
+@media (max-width: 900px) {
+  #mobileMecPriceNote { display: block !important; }
+  #desktopMecPriceNote { display: none !important; }
+}
