@@ -868,6 +868,12 @@ body.pi-price-modal-open { overflow: hidden; }
 }
 
 
+/* Tighten the vertical gap between the two PPOB cashier heading rows. */
+#kasirCard > h2 { margin-bottom: 4px !important; }
+@media (max-width: 640px) {
+  #kasirCard > h2 { margin-bottom: 4px !important; }
+}
+
 /* PPOB cashier heading: row 1 pairs the title with the live USD-IDR API badge;
    row 2 pairs the service description with the ON-CHAIN status. */
 #kasirCard > h2 {
