@@ -765,3 +765,38 @@ body.pi-price-modal-open { overflow: hidden; }
     font-size: 9.5px !important;
   }
 }
+
+
+/* PPOB service caption: show the on-chain processing status beside the caption on desktop,
+   and on its own line below the caption on mobile. */
+.ppob-service-caption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.ppob-service-caption-row #serviceMenuLabel {
+  min-width: 0;
+  margin: 0;
+}
+.ppob-onchain-status {
+  flex: 0 0 auto;
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-shadow: 0 0 9px rgba(74, 222, 128, .22);
+}
+@media (max-width: 640px) {
+  .ppob-service-caption-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ppob-onchain-status {
+    font-size: 10px;
+  }
+}
