@@ -43,35 +43,55 @@ BI_URL.searchParams.set("mts", "USD");
 BI_URL.searchParams.set("startDate", startDate);
 BI_URL.searchParams.set("endDate", today);
 
-const form = new URLSearchParams({
-  mts: "USD",
-  startDate,
-  endDate: today
-});
-const response = await fetch(BI_BASE_URL, {
-  method: "POST",
-  headers: {
-    accept: "application/xml, text/xml;q=0.9",
-    "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-    "user-agent": "Mozilla/5.0 (compatible; ElsGlobal-JISDOR-Publisher/1.0)",
-    referer: "https://www.bi.go.id/"
-  },
-  body: form.toString(),
-  signal: AbortSignal.timeout(20000),
-  redirect: "follow"
-});
-if (!response.ok) throw new Error("Bank Indonesia returned HTTP " + response.status);
-const xml = await response.text();
-const latest = parseJisdorXml(xml).find(row => row.publicationDate <= today);
-if (!latest) {
-  console.error("BI JISDOR response diagnostics:", {
-    contentType: response.headers.get("content-type"),
-    contentLength: response.headers.get("content-length"),
-    responseUrl: response.url,
-    bodyLength: xml.length,
-    bodyPreview: xml.slice(0, 3000)
+const requestHeaders = {
+  accept: "application/xml, text/xml;q=0.9, */*;q=0.8",
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+  referer: "https://www.bi.go.id/"
+};
+
+async function fetchJisdor(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...requestHeaders, ...(options.headers || {}) },
+    signal: AbortSignal.timeout(20000),
+    redirect: "follow"
   });
-  throw new Error("No valid USD JISDOR record was returned");
+  if (!response.ok) throw new Error("Bank Indonesia returned HTTP " + response.status);
+  const contentType = response.headers.get("content-type") || "";
+  const body = await response.text();
+  if (!/xml/i.test(contentType) || !/<(?:\\w+:)?(?:DataSet|diffgram)\\b/i.test(body)) {
+    throw new Error("BI endpoint did not return XML (content-type: " + contentType + ")");
+  }
+  const record = parseJisdorXml(body).find(row => row.publicationDate <= today);
+  if (!record) throw new Error("BI endpoint returned XML but no valid USD JISDOR record");
+  return record;
+}
+
+let latest = null;
+const failures = [];
+try {
+  const form = new URLSearchParams({ mts: "USD", startDate, endDate: today });
+  latest = await fetchJisdor(BI_BASE_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8" },
+    body: form.toString()
+  });
+} catch (error) {
+  failures.push("getSubKursJisdor3: " + error.message);
+}
+
+// BI also documents getSubKursJisdor1 as a latest-14-record feed.
+// Use it as an official-source fallback if the date-range endpoint is unavailable.
+if (!latest) {
+  try {
+    latest = await fetchJisdor("https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor1?");
+  } catch (error) {
+    failures.push("getSubKursJisdor1: " + error.message);
+  }
+}
+if (!latest) {
+  console.error("Unable to retrieve official BI JISDOR:", failures);
+  throw new Error("No valid USD JISDOR record was returned by Bank Indonesia");
 }
 
 const data = {
