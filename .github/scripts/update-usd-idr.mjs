@@ -43,9 +43,21 @@ BI_URL.searchParams.set("mts", "USD");
 BI_URL.searchParams.set("startDate", startDate);
 BI_URL.searchParams.set("endDate", today);
 
-const response = await fetch(BI_URL, {
-  headers: { accept: "application/xml, text/xml;q=0.9, */*;q=0.8", "user-agent": "ElsGlobal-JISDOR-Publisher/1.0" },
-  signal: AbortSignal.timeout(15000),
+const form = new URLSearchParams({
+  mts: "USD",
+  startDate,
+  endDate: today
+});
+const response = await fetch(BI_BASE_URL, {
+  method: "POST",
+  headers: {
+    accept: "application/xml, text/xml;q=0.9",
+    "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+    "user-agent": "Mozilla/5.0 (compatible; ElsGlobal-JISDOR-Publisher/1.0)",
+    referer: "https://www.bi.go.id/"
+  },
+  body: form.toString(),
+  signal: AbortSignal.timeout(20000),
   redirect: "follow"
 });
 if (!response.ok) throw new Error("Bank Indonesia returned HTTP " + response.status);
