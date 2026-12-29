@@ -757,3 +757,11 @@ body.pi-price-modal-open { overflow: hidden; }
     align-self: stretch;
   }
 }
+
+
+/* Mobile only: reduce the Airdrop directory community subtitle by 1px. */
+@media (max-width: 640px) {
+  .ppob-mobile-airdrop-directory-heading > div > span {
+    font-size: 9.5px !important;
+  }
+}
