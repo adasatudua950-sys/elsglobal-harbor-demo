@@ -32,6 +32,10 @@
 @media(max-width:600px){.route-choice-grid{grid-template-columns:1fr;gap:8px}.route-choice-card{min-height:62px;padding:10px 12px}.route-choice-copy strong{font-size:14px}}
 </style>
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1" />
+  <style id="swap-market-price-note-viewport">
+    @media (min-width: 901px) { #mobileMecPriceNote { display:none!important; } #desktopMecPriceNote { display:block!important; } }
+    @media (max-width: 900px) { #mobileMecPriceNote { display:block!important; } #desktopMecPriceNote { display:none!important; } }
+  </style>
   <style id="els-wa-float-style">
     #elsHelpFloatingButton{
       position:fixed!important;
@@ -149,7 +153,8 @@
       <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
       <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
       <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
-      <div class="mobile-market-price-note" id="mobileMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
+      <div class="mobile-market-price-note" id="mobileMecPriceNote">Harga USDT dan USDC mengikuti harga MEC hari ini.</div>
+      <div class="mobile-market-price-note desktop-market-price-note" id="desktopMecPriceNote">Mengikuti harga acuan MEC ElsGlobal</div>
     </section>
 
     <div class="grid">
@@ -661,7 +666,7 @@
   <script src="./stablecoin-swap-navigation.js?v=20261227-history-standalone-v2"></script>
 <script src="./stablecoin-swap-ui.js?v=20261225-me-placeholder-v2"></script>
   <script src="./stablecoin-swap-runtime.js?v=20261225-me-placeholder-v2"></script>
-<script src="./stablecoin-swap-standalone-core.js?v=20261228-swap-usdidr-sync-v3"></script>
+<script src="./stablecoin-swap-standalone-core.js?v=20261230-mobile-market-note-v1"></script>
 <script src="./stablecoin-swap-orders.js?v=20261225-bep20-address-v9"></script>
 <script src="./stablecoin-swap-submit.js?v=20261225-me-placeholder-v2"></script>
 <script src="./navigation.js?v=20261227-history-standalone-v2" defer></script>
