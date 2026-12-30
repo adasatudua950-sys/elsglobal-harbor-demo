@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "rate": 18487,
-  "source": "Bank Indonesia JISDOR",
-  "publicationDate": "2026-12-29",
-  "updatedAt": 1798541827185,
-  "stale": true
+  "rate": 18495,
+  "source": "Bank Indonesia JISDOR (GitHub mirror: risan/reksadana-id)",
+  "publicationDate": "2026-12-30",
+  "updatedAt": 1798632840909,
+  "stale": false
 }
