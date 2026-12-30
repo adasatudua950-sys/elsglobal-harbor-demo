@@ -1160,3 +1160,51 @@ body.pi-price-modal-open { overflow: hidden; }
     font-size: 8.8px;
   }
 }
+
+
+/* Final mobile PPOB card layout: center product icon/logo above its label.
+   Scoped to the actual cashier card; desktop remains unchanged. */
+@media (max-width: 900px) {
+  #kasirCard .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+  }
+  #kasirCard .service-grid > a.menu-card,
+  #kasirCard .service-grid > a.menu-card.featured {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  #kasirCard .service-grid > a.menu-card .menu-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 0 9px !important;
+  }
+  #kasirCard .service-grid > a.menu-card .menu-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 auto !important;
+    flex: 0 0 44px !important;
+    border-radius: 14px !important;
+    font-size: 19px !important;
+  }
+  #kasirCard .service-grid > a.menu-card .menu-title,
+  #kasirCard .service-grid > a.menu-card .menu-sub {
+    width: 100% !important;
+    text-align: center !important;
+  }
+}
+@media (max-width: 380px) {
+  #kasirCard .service-grid > a.menu-card .menu-icon {
+    width: 42px !important;
+    height: 42px !important;
+    flex-basis: 42px !important;
+  }
+}
