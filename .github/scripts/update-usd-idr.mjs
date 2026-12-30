@@ -1,5 +1,10 @@
-const BI_URL = "https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursJisdor2";
+import fs from "node:fs/promises";
+
+const MIRROR_URL =
+  "https://raw.githubusercontent.com/risan/reksadana-id/main/data/macro/usd-idr.csv";
 const OUTPUT = "data/usd-idr.json";
+const MIN_RATE = 10000;
+const MAX_RATE = 25000;
 
 function jakartaDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -13,80 +18,104 @@ function jakartaDate() {
   return values.year + "-" + values.month + "-" + values.day;
 }
 
-function readTag(xml, name) {
-  const escaped = name.replace(/[.*+?^$\{\}()|[\]\\]/g, "\\$&");
-  const match = xml.match(
-    new RegExp("<" + escaped + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + escaped + "\\s*>", "i")
-  );
-  return match ? match[1].replace(/<[^>]*>/g, "").trim() : "";
+function parseMirrorCsv(csv) {
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const rows = [];
+
+  for (const line of lines.slice(1)) {
+    if (!line.trim()) continue;
+    const match = line.match(/^(\d{4}-\d{2}-\d{2}),(\d+(?:\.\d+)?)$/);
+    if (!match) continue;
+
+    const date = match[1];
+    const rate = Number(match[2]);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(rate) ||
+      rate < MIN_RATE ||
+      rate > MAX_RATE
+    ) continue;
+
+    rows.push({ date, rate: Math.round(rate) });
+  }
+
+  if (!rows.length) throw new Error("Mirror CSV contains no valid USD-IDR rows.");
+  rows.sort((a, b) => a.date.localeCompare(b.date));
+  return rows[rows.length - 1];
 }
 
-async function fetchLatestJisdor() {
-  const date = jakartaDate();
-  const url = BI_URL + "?tgl=" + encodeURIComponent(date);
-
-  const response = await fetch(url, {
-    method: "GET",
+async function main() {
+  const response = await fetch(MIRROR_URL, {
     headers: {
-      "Accept": "text/xml, application/xml",
-      "User-Agent": "Mozilla/5.0 (compatible; ElsGlobalJisdorPublisher/1.0)",
-      "Referer": "https://www.bi.go.id/"
+      "Accept": "text/csv, text/plain",
+      "User-Agent": "ElsGlobal-JISDOR-Automation/1.0"
     },
     signal: AbortSignal.timeout(25000),
-    redirect: "follow"
+    cache: "no-store"
   });
 
-  const body = await response.text();
+  if (!response.ok) {
+    throw new Error("JISDOR mirror HTTP " + response.status);
+  }
 
-  if (!response.ok || !/<DataSet\b/i.test(body)) {
+  const csv = await response.text();
+  if (!csv.startsWith("date,idr_per_usd")) {
+    throw new Error("Unexpected CSV format from JISDOR mirror.");
+  }
+
+  const latest = parseMirrorCsv(csv);
+  const today = jakartaDate();
+
+  if (latest.date > today) {
+    throw new Error("Mirror returned a future publication date: " + latest.date);
+  }
+
+  let previous = null;
+  try {
+    previous = JSON.parse(await fs.readFile(OUTPUT, "utf8"));
+  } catch (_) {}
+
+  const previousDate = previous && typeof previous.publicationDate === "string"
+    ? previous.publicationDate
+    : "";
+
+  if (previousDate && latest.date < previousDate) {
     throw new Error(
-      "BI JISDOR GET returned unexpected response: HTTP " +
-      response.status + ", content-type=" +
-      (response.headers.get("content-type") || "unknown") +
-      ", preview=" + body.slice(0, 500)
+      "Mirror data is older than the currently published rate. Keeping existing data. " +
+      "Mirror=" + latest.date + ", current=" + previousDate
     );
   }
 
-  const rows = [...body.matchAll(/<Table\b[^>]*>([\s\S]*?)<\/Table>/gi)];
-  for (const item of rows) {
-    const row = item[1];
-    const currency = readTag(row, "mts_subkursasing");
-    const publicationDate = readTag(row, "tgl_subkursasing").slice(0, 10);
-    const buy = Number(readTag(row, "beli_subkursasing"));
-    const sell = Number(readTag(row, "jual_subkursasing"));
+  const result = {
+    ok: true,
+    rate: latest.rate,
+    source: "Bank Indonesia JISDOR (GitHub mirror: risan/reksadana-id)",
+    publicationDate: latest.date,
+    updatedAt: Date.now(),
+    stale: false
+  };
 
-    if (
-      currency.toUpperCase() === "USD" &&
-      publicationDate === date &&
-      Number.isFinite(buy) &&
-      Number.isFinite(sell) &&
-      buy > 0 &&
-      sell > 0 &&
-      buy === sell &&
-      sell >= 10000 &&
-      sell <= 25000
-    ) {
-      return {
-        ok: true,
-        rate: Math.round(sell),
-        source: "Bank Indonesia JISDOR",
-        publicationDate,
-        updatedAt: Date.now(),
-        stale: false
-      };
-    }
+  if (
+    previousDate === latest.date &&
+    Number(previous && previous.rate) === latest.rate
+  ) {
+    console.log(
+      "No newer JISDOR publication. Existing data remains unchanged:",
+      JSON.stringify({
+        publicationDate: previousDate,
+        rate: previous.rate,
+        checkedAt: new Date().toISOString()
+      })
+    );
+    return;
   }
 
-  throw new Error(
-    "No valid current-day USD JISDOR row in BI response. " +
-    "Requested date=" + date +
-    ", rows found=" + rows.length +
-    ", response preview=" + body.slice(-1200)
-  );
+  await fs.mkdir("data", { recursive: true });
+  await fs.writeFile(OUTPUT, JSON.stringify(result, null, 2) + "\n");
+  console.log("JISDOR mirror data prepared:", JSON.stringify(result));
 }
 
-const data = await fetchLatestJisdor();
-const fs = await import("node:fs/promises");
-await fs.mkdir("data", { recursive: true });
-await fs.writeFile(OUTPUT, JSON.stringify(data, null, 2) + "\n");
-console.log("Published JISDOR", JSON.stringify(data));
+main().catch(error => {
+  console.error("JISDOR mirror update failed:", error);
+  process.exitCode = 1;
+});
