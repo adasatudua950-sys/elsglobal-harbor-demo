@@ -505,8 +505,17 @@
   <script src="./navigation.js?v=20261227-history-standalone-v2" defer></script>
   <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
 <style id="ppob-mobile-logo-above-title-final">
-/* Override legacy services-view rules that forced the six product cards into horizontal rows. */
-@media (max-width: 900px) {
+/* Phone-only fix: clear legacy fixed 48px grid rows that caused the cards to overlap. */
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .service-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: minmax(166px, auto) !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
   body[data-app-view="services"] #serviceMenuSection a.menu-card,
   body[data-app-view="services"] #serviceMenuSection a.menu-card.featured {
     display: flex !important;
