@@ -6,11 +6,13 @@ on:
       - ".github/scripts/update-usd-idr.mjs"
       - ".github/workflows/publish-usd-idr-jisdor.yml"
   schedule:
-    # BI publishes JISDOR at 15:15 WIB (08:15 UTC). Retry after publication.
-    - cron: "20 8 * * 1-5"
-    - cron: "40 8 * * 1-5"
-    - cron: "0 9 * * 1-5"
-    - cron: "20 9 * * 1-5"
+    # Poll the maintained GitHub mirror after BI publication and retry later.
+    - cron: "30 10 * * 1-5"
+    - cron: "30 11 * * 1-5"
+    - cron: "30 12 * * 1-5"
+    - cron: "30 14 * * 1-5"
+    # A daily recovery check catches mirror updates that arrive late.
+    - cron: "0 1 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,9 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check publisher syntax
+      - name: Validate publisher script
         run: node --check .github/scripts/update-usd-idr.mjs
-      - name: Fetch latest official JISDOR and write static data
+      - name: Fetch latest JISDOR mirror snapshot
         run: node .github/scripts/update-usd-idr.mjs
       - name: Commit updated rate safely
         shell: bash
