@@ -520,6 +520,25 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
   }
 }
 </style>
+<style id="ppob-mobile-card-status-bottom-right">
+@media (max-width: 640px) {
+  body[data-app-view="services"] #serviceMenuSection .service-grid > a.menu-card .menu-foot {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+  body[data-app-view="services"] #serviceMenuSection .service-grid > a.menu-card .menu-go {
+    display: none !important;
+  }
+  body[data-app-view="services"] #serviceMenuSection .service-grid > a.menu-card #readyComingSoon {
+    font-size: 0 !important;
+  }
+  body[data-app-view="services"] #serviceMenuSection .service-grid > a.menu-card #readyComingSoon::after {
+    content: "COMING SOON";
+    font-size: 9px !important;
+  }
+}
+</style>
   <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
 
 
