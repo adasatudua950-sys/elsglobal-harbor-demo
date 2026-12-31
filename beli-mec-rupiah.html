@@ -310,6 +310,23 @@
         flex:0 0 auto;
       }
     }
+
+    /* Match the shared Swap/PPOB page gutters and keep the Beli MEC card compact. */
+    @media (min-width: 761px) and (max-width: 1099px) {
+      .wrap { width: min(100% - 32px, 1240px); max-width: 1240px; }
+      .layout { width: min(100%, 720px); max-width: 720px; margin-inline: auto; }
+    }
+    @media (min-width: 1100px) {
+      .wrap { width: min(100% - 48px, 1320px); max-width: 1320px; }
+      .layout { width: min(100%, 720px); max-width: 720px; margin-inline: auto; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 24px, 640px); max-width: 640px; margin: 18px auto 30px; }
+      .layout { width: 100%; max-width: 100%; margin-inline: auto; }
+    }
+    @media (max-width: 380px) {
+      .wrap { width: calc(100% - 18px); max-width: none; }
+    }
 </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
