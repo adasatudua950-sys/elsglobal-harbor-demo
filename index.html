@@ -745,6 +745,32 @@
 <script>
   (() => {
     const disclaimer = document.getElementById("communityDisclaimer");
+    const explorePanel = document.getElementById("exploreHomePanel");
+    const heroShell = explorePanel?.querySelector(".home-hero-shell");
+    if (!disclaimer || !explorePanel || !heroShell) return;
+
+    const originalParent = disclaimer.parentNode;
+    const originalNextSibling = disclaimer.nextSibling;
+    const mobileLayout = window.matchMedia("(max-width: 640px)");
+
+    const placeDisclaimer = () => {
+      if (mobileLayout.matches) {
+        heroShell.insertAdjacentElement("afterend", disclaimer);
+      } else if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+        originalParent.insertBefore(disclaimer, originalNextSibling);
+      } else {
+        originalParent.appendChild(disclaimer);
+      }
+    };
+
+    placeDisclaimer();
+    mobileLayout.addEventListener("change", placeDisclaimer);
+  })();
+</script>
+
+<script>
+  (() => {
+    const disclaimer = document.getElementById("communityDisclaimer");
     if (!disclaimer) return;
     disclaimer.addEventListener("click", (event) => {
       const toggle = event.target.closest(".disclaimer-toggle");
