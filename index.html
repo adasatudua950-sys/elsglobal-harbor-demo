@@ -790,47 +790,50 @@
 </script>
   <script>
   (() => {
-    if (!window.matchMedia("(min-width: 721px) and (pointer: fine)").matches) return;
+    if (!window.matchMedia("(min-width: 721px)").matches) return;
     const rail = document.querySelector("body.els-homepage .explore-feature-grid");
     if (!rail) return;
-    let isDown = false;
+
+    let mouseDown = false;
+    let moved = false;
     let startX = 0;
     let startScrollLeft = 0;
-    let dragged = false;
-    let activePointerId = null;
-    rail.addEventListener("pointerdown", (event) => {
+
+    rail.addEventListener("mousedown", (event) => {
       if (event.button !== 0) return;
-      isDown = true;
-      dragged = false;
-      activePointerId = event.pointerId;
+      mouseDown = true;
+      moved = false;
       startX = event.clientX;
       startScrollLeft = rail.scrollLeft;
-      if (rail.setPointerCapture) rail.setPointerCapture(event.pointerId);
+      rail.style.cursor = "grabbing";
+    });
+
+    document.addEventListener("mousemove", (event) => {
+      if (!mouseDown) return;
+      const deltaX = event.clientX - startX;
+      if (Math.abs(deltaX) > 5) moved = true;
+      if (!moved) return;
+      rail.scrollLeft = startScrollLeft - deltaX;
       event.preventDefault();
     });
-    rail.addEventListener("pointermove", (event) => {
-      if (!isDown || event.pointerId !== activePointerId) return;
-      const delta = event.clientX - startX;
-      if (Math.abs(delta) > 4) dragged = true;
-      if (dragged) {
-        rail.scrollLeft = startScrollLeft - delta;
-        event.preventDefault();
-      }
+
+    document.addEventListener("mouseup", () => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      rail.style.cursor = "grab";
     });
-    const stopDragging = (event) => {
-      if (activePointerId !== null && event.pointerId !== activePointerId) return;
-      isDown = false;
-      activePointerId = null;
-    };
-    rail.addEventListener("pointerup", stopDragging);
-    rail.addEventListener("pointercancel", stopDragging);
+
     rail.addEventListener("click", (event) => {
-      if (!dragged) return;
+      if (!moved) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      dragged = false;
+      moved = false;
     }, true);
+
+    rail.addEventListener("dragstart", (event) => {
+      if (mouseDown) event.preventDefault();
+    });
   })();
 </script>
   <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
