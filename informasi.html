@@ -25,6 +25,7 @@
     .airdrop-directory-info-copy small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
     .airdrop-directory-info-description{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
     .airdrop-directory-info-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2)}
+    .airdrop-directory-info-notice{display:block;margin-top:9px;color:var(--muted);font-size:10px;line-height:1.5;text-align:center}
     @media(max-width:640px){.airdrop-directory-info-card{padding:12px}.airdrop-directory-info-icon{width:40px;height:40px;flex-basis:40px}.airdrop-directory-info-copy strong{font-size:14px}}
     main.information-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;visibility:visible!important;opacity:1!important;align-items:stretch}
     main.information-grid>.card{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:120px!important;height:auto!important}
@@ -259,14 +260,16 @@
               <span class="airdrop-directory-info-icon"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
               <div class="airdrop-directory-info-copy">
                 <strong id="airdropDirectoryInfoTitle" data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Explore the Airdrop Directory</strong>
-                <small data-id="Temukan pilihan aplikasi dan program komunitas dalam satu tempat." data-en="Discover selected apps and community programs in one place.">Discover selected apps and community programs in one place.</small>
+                <small data-id="Akses berbagai program komunitas dalam satu tempat." data-en="Access various community programs in one place.">Access various community programs in one place.</small>
               </div>
             </div>
-            <a href="./airdrop.html" class="airdrop-directory-info-action" aria-label="Jelajahi Direktori Airdrop">
+            <p class="airdrop-directory-info-description" data-id="Temukan aplikasi pilihan, tautan Airdrop, serta proyek menarik untuk penelitian dan eksplorasi mandiri." data-en="Discover selected apps, Airdrop links, and interesting projects for independent research and exploration.">Discover selected apps, Airdrop links, and interesting projects for independent research and exploration.</p>
+            <a href="https://elsglobal.my.id/airdrop.html" class="airdrop-directory-info-action" aria-label="Daftar Airdrop di Sini">
               <i class="fa-solid fa-compass" aria-hidden="true"></i>
-              <span data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Explore the Airdrop Directory</span>
+              <span data-id="Daftar Airdrop di Sini" data-en="Explore Airdrop Listings Here">Explore Airdrop Listings Here</span>
               <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
+            <small class="airdrop-directory-info-notice" data-id="Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar." data-en="Registration links lead to external websites. Review the information and terms before registering.">Registration links lead to external websites. Review the information and terms before registering.</small>
           </section>
         </div>
       </div>
