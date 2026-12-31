@@ -348,6 +348,16 @@
     }
 </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
+  <style id="ppob-matched-desktop-two-card-layout">
+    /* PC only: match PPOB's two-card column proportions, minimum right-card width and gutter. */
+    @media (min-width: 901px) {
+      main.container > .layout {
+        width: 100% !important;
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr) !important;
+        gap: 18px !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="top-status-header" aria-label="ElsGlobal and Meta Earth header">
