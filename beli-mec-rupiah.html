@@ -16,12 +16,8 @@
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#132347 0%,#091122 48%,#060a13 100%);color:var(--text);font-family:Poppins,sans-serif}
     .topbar{position:sticky;top:0;z-index:5;background:rgba(7,11,20,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.15);padding:13px 20px;display:flex;align-items:center;justify-content:space-between}
     .topbar a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600}.brand{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em}
-    .buy-mec-language-header{width:min(100% - 48px,1320px);max-width:1320px;margin:0 auto;padding-top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:flex-end;background:transparent;border:0;box-shadow:none}
-    .lang-switch-wrap{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:rgba(17,25,43,.92);border:1px solid rgba(29,211,248,.35);flex-shrink:0}
-    .lang-btn{padding:5px 10px;border-radius:999px;background:transparent;color:var(--muted);font:700 11px Poppins,sans-serif;border:0;cursor:pointer;white-space:nowrap;line-height:1.1}
-    .lang-btn.active{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#050b14;box-shadow:0 2px 10px rgba(29,211,248,.28)}
-    .topbar{gap:12px}.topbar .brand{margin-left:auto}
-    .wrap{width:min(100% - 48px,1320px);max-width:1320px;margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}.hero-icon.mec-brand-logo{overflow:hidden;padding:3px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));border:1px solid rgba(126,232,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 10px rgba(75,116,220,.16)}.hero-icon.mec-brand-logo img{display:block;width:100%;height:100%;object-fit:contain}
+    .page-language{display:flex;gap:4px;padding:4px;border:1px solid rgba(56,189,248,.28);border-radius:10px;background:rgba(17,25,43,.8)}.page-language button{min-width:34px;padding:6px 8px;border:0;border-radius:7px;background:transparent;color:#94a3b8;font:700 10px Poppins,sans-serif;cursor:pointer}.page-language button.active{background:linear-gradient(120deg,#0284c7,#0369a1);color:#fff}.topbar{gap:12px}.topbar .brand{margin-left:auto}
+    .wrap{width:min(100% - 48px,1320px);max-width:1320px;margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}
     h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin:0 0 8px}.hero p{color:var(--muted);max-width:650px;margin:auto;font-size:13px;line-height:1.8}
     .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.estimate-panel{grid-column:auto}.payment-destinations{margin:0;background:linear-gradient(155deg,rgba(11,29,62,.98),rgba(7,16,33,.98));border:1px solid rgba(56,189,248,.28);border-radius:15px;padding:14px}.payment-groups{display:grid;grid-template-columns:1fr;gap:15px}.payment-group{margin-top:0;min-width:0}.payment-group strong{display:flex;align-items:center;gap:8px;font-size:11px;color:#cbd5e1;margin:0 0 9px;letter-spacing:.04em;text-transform:uppercase}.payment-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 0 9px;border:1px solid rgba(56,189,248,.25);border-radius:12px;background:linear-gradient(120deg,rgba(0,102,255,.2),rgba(14,165,233,.08) 55%,rgba(15,25,48,.94));box-shadow:0 5px 14px rgba(0,0,0,.18);font-size:12px;transition:border-color .18s ease,transform .18s ease}.payment-account:last-child{margin-bottom:0}.payment-account:hover{border-color:rgba(56,189,248,.65);transform:translateY(-1px)}.payment-account>span{display:flex;align-items:center;gap:8px;color:#e2e8f0;font-weight:600;min-width:92px}.account-mark{width:46px;height:38px;flex:0 0 46px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;padding:5px;box-shadow:0 3px 9px rgba(0,0,0,.22)}.account-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}.els-dd-logo{width:46px;height:28px;flex:0 0 46px;object-fit:contain;background:#fff;border-radius:7px;padding:4px}.account-meta{display:flex;flex-direction:column;gap:4px;min-width:0}.account-meta small{font-size:9px;color:#94a3b8;font-weight:500;letter-spacing:.04em}.account-value{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}.account-value b{color:#6ee7b7;font-size:14px;letter-spacing:.035em;white-space:nowrap;font-variant-numeric:tabular-nums}.copy-btn{flex:0 0 auto;border:1px solid rgba(56,189,248,.42);border-radius:8px;background:rgba(56,189,248,.14);color:#7dd3fc;padding:7px 10px;font:600 10px Poppins,sans-serif;cursor:pointer;white-space:nowrap}.copy-btn:hover{background:rgba(56,189,248,.24);border-color:var(--accent)}.copy-status{min-height:16px;margin-top:9px;color:var(--green);font-size:10px}.form-panel h2{margin-bottom:16px}.panel{background:rgba(17,25,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
     .panel h2{font-size:16px;font-weight:700;margin:0 0 18px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:8px}
@@ -172,7 +168,7 @@
     .purchase-summary-panel>.estimate-panel{padding:0}
     .purchase-summary-panel>.form-panel{display:flex;flex-direction:column;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}
     .purchase-summary-panel .form-panel h2{margin:0}
-    .buyer-details-panel[hidden]{display:none!important}
+    .buyer-details-panel{display:none!important}
     .purchase-summary-panel .payment-section{margin:0;padding:14px 0 0;border-top:1px solid rgba(148,163,184,.18)}
     .purchase-summary-panel .payment-section h2{margin:0 0 10px}
     .purchase-summary-panel .payment-destinations[hidden]{display:none!important}
@@ -306,401 +302,18 @@
         flex:0 0 auto;
       }
     }
-
-    /* ElsGlobal premium visual refresh — presentation only; purchase flow and logic are unchanged. */
-    :root{
-      --eg-accent:#42d4ff;
-      --eg-accent-soft:rgba(66,212,255,.13);
-      --eg-border:rgba(125,211,252,.19);
-      --eg-muted:#9fb1c8;
-    }
-    body{
-      background:
-        radial-gradient(ellipse at 12% 0%,rgba(14,116,180,.19),transparent 34%),
-        radial-gradient(ellipse at 88% 8%,rgba(30,64,175,.16),transparent 30%),
-        linear-gradient(180deg,#080f1e 0%,#060a13 72%);
-      background-attachment:fixed;
-    }
-    .buy-mec-language-header{width:min(calc(100% - 48px),1240px);padding-top:16px}
-    .lang-switch-wrap{background:rgba(12,23,41,.9);border-color:rgba(66,212,255,.28);box-shadow:0 6px 20px rgba(0,0,0,.16)}
-    .lang-btn{padding:7px 12px;font-size:10px}
-    .wrap{width:min(calc(100% - 48px),1240px);margin:26px auto 64px}
-    .hero{max-width:780px;margin:0 auto 30px}
-    .hero-icon.mec-brand-logo{width:68px;height:68px;border-radius:21px;border-color:rgba(125,211,252,.48);box-shadow:0 10px 28px rgba(0,0,0,.3),0 0 28px rgba(56,189,248,.12)}
-    .hero h1{letter-spacing:-.045em;font-size:clamp(27px,3.2vw,39px);margin-bottom:9px}
-    .hero p{font-size:13px;color:#a8bad0;line-height:1.8}
-    .layout{width:100%;max-width:1240px;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:22px;align-items:start}
-    .purchase-summary-panel{
-      padding:27px;
-      border:1px solid rgba(66,212,255,.25);
-      border-radius:23px;
-      background:linear-gradient(155deg,rgba(18,31,52,.98),rgba(8,16,30,.99));
-      box-shadow:0 22px 60px rgba(0,0,0,.32),inset 0 1px 0 rgba(186,230,253,.055);
-    }
-    .purchase-summary-panel>.estimate-panel{padding:0}
-    .purchase-summary-panel .form-panel{
-      gap:17px;
-      margin-top:20px;
-      padding:21px;
-      border:1px solid rgba(125,211,252,.17);
-      border-radius:17px;
-      background:linear-gradient(145deg,rgba(15,29,49,.9),rgba(8,17,31,.92));
-      box-shadow:0 10px 28px rgba(0,0,0,.16);
-    }
-    .panel h2,.purchase-summary-panel .form-panel h2{
-      display:flex;align-items:center;gap:10px;
-      color:#f4f9ff;font-size:16px;font-weight:700;letter-spacing:-.02em;
-    }
-    .panel h2 i,.purchase-summary-panel .form-panel h2 i{
-      width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;
-      border:1px solid rgba(66,212,255,.22);border-radius:11px;
-      background:rgba(66,212,255,.1);color:#6bdcff!important;font-size:14px;
-    }
-    .field{margin-bottom:17px}
-    .field label{font-size:12px;color:#dce8f6;font-weight:600;margin-bottom:8px}
-    input,select{
-      min-height:49px;padding:13px 15px;border-radius:12px;
-      border:1px solid rgba(148,163,184,.25);
-      background:rgba(5,13,26,.88);font-size:13px;
-      transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
-    }
-    input:hover,select:hover{border-color:rgba(125,211,252,.42)}
-    input:focus,select:focus{border-color:#42d4ff;background:#071426;box-shadow:0 0 0 4px rgba(56,189,248,.11)}
-    .hint{font-size:11px;color:#9aacc2;line-height:1.75}
-    .purchase-summary-panel .purchase-summary{
-      padding:17px 18px;margin:5px 0 0;border-radius:15px;
-      border:1px solid rgba(66,212,255,.23);
-      background:linear-gradient(120deg,rgba(7,35,58,.88),rgba(8,21,39,.95));
-      box-shadow:inset 0 1px 0 rgba(186,230,253,.04);
-    }
-    .purchase-summary-panel .purchase-summary .quote-row{font-size:12px;padding:9px 0}
-    .purchase-summary-panel .purchase-summary .quote-row.total{align-items:center}
-    .purchase-summary-panel .purchase-summary .quote-row.total strong{
-      color:#86f0c4;font-size:clamp(20px,2.2vw,25px);letter-spacing:-.035em;
-    }
-    .purchase-summary-panel .payment-section{
-      margin-top:4px;padding-top:20px;border-top:1px solid rgba(148,163,184,.16);
-    }
-    .purchase-summary-panel .payment-section h2{margin-bottom:14px}
-    .purchase-summary-panel .payment-destinations{
-      padding:16px;border-radius:16px;border:1px solid rgba(66,212,255,.2);
-      background:linear-gradient(145deg,rgba(7,24,44,.96),rgba(7,15,29,.96));
-    }
-    .purchase-summary-panel .payment-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .purchase-summary-panel .payment-group{
-      min-width:0;padding:12px;border:1px solid rgba(125,211,252,.13);
-      border-radius:13px;background:rgba(17,34,56,.54);
-    }
-    .purchase-summary-panel .payment-group>strong{
-      display:flex;align-items:center;gap:7px;margin-bottom:10px;
-      color:#bcd0e5;font-size:10px;letter-spacing:.07em;
-    }
-    .purchase-summary-panel .payment-account{
-      min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:10px;
-      padding:12px;margin:0 0 8px;border:1px solid rgba(125,211,252,.15);
-      border-radius:12px;background:linear-gradient(135deg,rgba(20,47,75,.76),rgba(9,21,38,.94));
-      box-shadow:none;
-    }
-    .purchase-summary-panel .payment-account>span{min-width:0}
-    .purchase-summary-panel .payment-account .account-value{width:100%;justify-content:space-between;padding-top:9px;border-top:1px solid rgba(148,163,184,.13)}
-    .purchase-summary-panel .payment-account .account-value b{font-size:12px;letter-spacing:.01em}
-    .purchase-summary-panel .copy-btn{padding:8px 11px;border-radius:9px;font-size:10px}
-    .purchase-summary-panel .form-panel .hint{line-height:1.7}
-    .payment-method-dropdown .els-dd-trigger{min-height:49px;border-radius:12px}
-    .purchase-summary-panel #submitBuyOrder{
-      min-height:53px;margin-top:5px;border:1px solid rgba(125,211,252,.4);
-      border-radius:13px;background:linear-gradient(105deg,#0284c7,#0ea5e9 55%,#0891b2);
-      color:#fff;font-size:13px;font-weight:800;letter-spacing:.015em;
-      box-shadow:0 10px 24px rgba(2,132,199,.22),inset 0 1px 0 rgba(255,255,255,.15);
-      transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
-    }
-    .purchase-summary-panel #submitBuyOrder:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 13px 28px rgba(2,132,199,.3)}
-    .purchase-summary-panel #submitBuyOrder:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
-    .service-side-panel{
-      top:88px;padding:22px;border-radius:21px;
-      border:1px solid rgba(125,211,252,.2);
-      background:linear-gradient(155deg,rgba(17,34,58,.97),rgba(7,15,29,.99));
-      box-shadow:0 18px 48px rgba(0,0,0,.25),inset 0 1px 0 rgba(186,230,253,.04);
-    }
-    .service-side-head>i{width:40px;height:40px;flex-basis:40px;border-radius:13px}
-    .service-side-head h2{font-size:15px}
-    .service-side-desc{font-size:11px;line-height:1.75}
-    .service-side-list{gap:8px}
-    .service-side-link{padding:12px;border-radius:13px;border-color:rgba(125,211,252,.14);background:rgba(8,24,43,.7)}
-    .service-side-link>i:first-child{width:36px;height:36px;flex-basis:36px;border-radius:11px}
-    .service-side-copy strong{font-size:11px}
-    .service-side-copy small{font-size:10px;line-height:1.55}
-    .service-side-cta{font-size:9px}
-    .service-side-note{border-radius:12px;line-height:1.75}
-    .buy-mec-report{border-radius:18px}
-    @media(min-width:900px){
-      .layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.82fr);gap:24px}
-      .purchase-summary-panel{padding:29px}
-    }
-    @media(min-width:761px) and (max-width:899px){
-      .layout{grid-template-columns:minmax(0,1fr);gap:17px}
-      .service-side-panel{position:static}
-    }
-    @media(max-width:760px){
-      body{background:radial-gradient(ellipse at 50% -8%,rgba(14,116,180,.22),transparent 42%),linear-gradient(180deg,#080f1e 0%,#060a13 100%)}
-      .buy-mec-language-header{width:calc(100% - 24px);padding-top:12px}
-      .wrap{width:calc(100% - 24px);max-width:600px;margin:17px auto 34px}
-      .hero{margin-bottom:20px}
-      .hero-icon.mec-brand-logo{width:58px;height:58px;border-radius:18px;margin-bottom:11px}
-      .hero h1{font-size:clamp(23px,6.4vw,29px);line-height:1.2;letter-spacing:-.04em}
-      .hero p{max-width:440px;font-size:11px;line-height:1.75}
-      .layout{grid-template-columns:minmax(0,1fr);gap:14px}
-      .purchase-summary-panel{
-        padding:18px 15px;border-radius:19px;
-        border:1px solid rgba(66,212,255,.28);
-        background:linear-gradient(155deg,rgba(17,31,52,.98),rgba(7,15,29,.99));
-        box-shadow:0 14px 34px rgba(0,0,0,.29),inset 0 1px 0 rgba(186,230,253,.05);
-      }
-      .panel h2,.purchase-summary-panel .form-panel h2{font-size:14px;gap:9px;margin-bottom:13px}
-      .panel h2 i,.purchase-summary-panel .form-panel h2 i{width:31px;height:31px;flex-basis:31px;border-radius:10px;font-size:13px}
-      .purchase-summary-panel .form-panel{gap:14px;margin-top:16px;padding:16px 13px;border-radius:15px}
-      .field{margin-bottom:14px}
-      .field label{font-size:11px}
-      input,select{min-height:48px;padding:12px 13px;font-size:13px}
-      .hint{font-size:10px;line-height:1.7}
-      .purchase-summary-panel .purchase-summary{padding:14px 13px;border-radius:13px}
-      .purchase-summary-panel .purchase-summary .quote-row{font-size:11px;padding:8px 0}
-      .purchase-summary-panel .purchase-summary .quote-row.total strong{font-size:21px}
-      .purchase-summary-panel .payment-section{padding-top:16px}
-      .purchase-summary-panel .payment-destinations{padding:12px;border-radius:14px}
-      .purchase-summary-panel .payment-groups{grid-template-columns:minmax(0,1fr);gap:10px}
-      .purchase-summary-panel .payment-group{padding:11px;border-radius:12px}
-      .purchase-summary-panel .payment-account{padding:12px;gap:10px;border-radius:11px}
-      .purchase-summary-panel .payment-account .account-value{gap:8px}
-      .purchase-summary-panel .payment-account .account-value b{font-size:12px}
-      .purchase-summary-panel .copy-btn{min-height:35px;padding:7px 10px}
-      .payment-method-dropdown .els-dd-trigger{min-height:48px}
-      .purchase-summary-panel #submitBuyOrder{min-height:51px;font-size:12px}
-      .service-side-panel{position:static;padding:17px 15px;border-radius:18px}
-      .service-side-head h2{font-size:14px}
-      .service-side-link{padding:11px}
-      .service-side-copy strong{font-size:10px}
-      .service-side-copy small{font-size:9px}
-      .buy-mec-report{padding:16px 14px}
-    }
-    @media(max-width:390px){
-      .wrap{width:calc(100% - 18px)}
-      .purchase-summary-panel{padding:16px 12px}
-      .purchase-summary-panel .form-panel{padding:14px 11px}
-      .purchase-summary-panel .payment-account .account-value b{font-size:11px}
-      .purchase-summary-panel .copy-btn{padding:7px 8px;font-size:9px}
-      .purchase-summary-panel .purchase-summary .quote-row.total strong{font-size:19px}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .purchase-summary-panel #submitBuyOrder,.service-side-link{transition:none}
-    }
-
-
-    /* Premium purchase panel refresh — visual only, with responsive desktop/mobile sizing. */
-    .layout{
-      display:grid;
-      grid-template-columns:minmax(0, min(100%, 860px));
-      justify-content:center;
-      align-items:start;
-      width:100%;
-      max-width:100%;
-      margin:0 auto;
-      gap:20px;
-    }
-    .purchase-summary-panel{
-      width:100%;
-      min-width:0;
-      padding:clamp(22px,3.1vw,34px);
-      gap:24px;
-      border:1px solid rgba(76,190,235,.28);
-      border-radius:24px;
-      background:linear-gradient(150deg,rgba(19,33,57,.98),rgba(8,17,33,.99) 76%);
-      box-shadow:0 24px 68px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.045);
-      position:relative;
-      overflow:visible;
-    }
-    .purchase-summary-panel:before{
-      content:"";
-      position:absolute;
-      left:28px;right:28px;top:0;height:2px;
-      border-radius:0 0 5px 5px;
-      background:linear-gradient(90deg,transparent,#38bdf8 24%,#6ee7b7 76%,transparent);
-      opacity:.9;
-    }
-    .purchase-summary-panel>.estimate-panel{
-      padding:0 0 23px;
-      border-bottom:1px solid rgba(148,163,184,.16);
-    }
-    .purchase-summary-panel .panel h2,
-    .purchase-summary-panel h2{
-      font-size:clamp(15px,1.5vw,18px);
-      letter-spacing:-.018em;
-      color:#f4faff;
-      margin-bottom:18px;
-    }
-    .purchase-summary-panel .field{margin-bottom:18px}
-    .purchase-summary-panel .field label{
-      color:#dbe8f5;
-      font-size:12px;
-      font-weight:600;
-      margin-bottom:9px;
-    }
-    .purchase-summary-panel input{
-      min-height:51px;
-      padding:13px 15px;
-      border-radius:13px;
-      border-color:rgba(148,163,184,.27);
-      background:rgba(5,12,25,.88);
-      transition:border-color .18s ease,box-shadow .18s ease;
-    }
-    .purchase-summary-panel input:focus{
-      border-color:#38bdf8;
-      box-shadow:0 0 0 4px rgba(56,189,248,.12);
-    }
-    .purchase-summary-panel .hint{line-height:1.75;color:#a5b4c8}
-    .purchase-summary-panel .purchase-summary{
-      margin:14px 0 0;
-      padding:17px 19px;
-      border:1px solid rgba(56,189,248,.25);
-      border-radius:16px;
-      background:linear-gradient(145deg,rgba(5,18,36,.96),rgba(10,25,43,.9));
-      box-shadow:inset 0 1px rgba(255,255,255,.025);
-    }
-    .purchase-summary-panel .purchase-summary .quote-row{
-      padding:11px 0;
-      font-size:12px;
-      color:#cbd8e8;
-    }
-    .purchase-summary-panel .purchase-summary .quote-row.total{
-      margin-top:4px;
-      padding-top:15px;
-      border-top:1px solid rgba(110,231,183,.18);
-    }
-    .purchase-summary-panel .purchase-summary .quote-row.total strong{
-      color:#7cf0c1;
-      font-size:clamp(20px,2.5vw,25px);
-      letter-spacing:-.025em;
-    }
-    .purchase-summary-panel>.payment-section,
-    .purchase-summary-panel>.form-panel{
-      border-top:1px solid rgba(148,163,184,.16);
-      padding-top:22px;
-    }
-    .purchase-summary-panel .payment-section h2{margin-bottom:14px}
-    .purchase-summary-panel .payment-destinations{
-      padding:17px;
-      margin:0;
-      border-radius:17px;
-      border:1px solid rgba(56,189,248,.25);
-      background:linear-gradient(145deg,rgba(9,28,52,.96),rgba(7,17,33,.97));
-    }
-    .purchase-summary-panel .payment-instruction{
-      padding:12px 14px;
-      border-radius:11px;
-      font-size:11px;
-      line-height:1.7;
-      color:#d4e5f2;
-      background:rgba(56,189,248,.07);
-    }
-    .purchase-summary-panel .payment-account{
-      padding:13px;
-      border-radius:13px;
-      border:1px solid rgba(90,170,220,.23);
-      background:linear-gradient(120deg,rgba(18,48,83,.78),rgba(10,25,47,.96));
-      box-shadow:0 7px 20px rgba(0,0,0,.16);
-    }
-    .purchase-summary-panel .payment-account .account-value b{font-size:14px}
-    .purchase-summary-panel .copy-btn{padding:9px 12px;border-radius:9px}
-    .purchase-summary-panel .form-panel{gap:15px}
-    .purchase-summary-panel .form-panel h2{margin:0}
-    .purchase-summary-panel .form-panel .field{margin:0}
-    .purchase-summary-panel .payment-method-dropdown .els-dd-trigger{
-      min-height:51px;
-      padding:13px 15px;
-      border-radius:13px;
-    }
-    .purchase-summary-panel .notice{
-      padding:15px 16px;
-      border-radius:14px;
-      line-height:1.8;
-    }
-    .purchase-summary-panel #submitBuyOrder{
-      min-height:53px!important;
-      width:100%;
-      border-radius:14px!important;
-      font-size:13px!important;
-      font-weight:700!important;
-      letter-spacing:.015em;
-      box-shadow:0 10px 24px rgba(2,132,199,.22);
-      transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
-    }
-    .purchase-summary-panel #submitBuyOrder:not(:disabled):hover{
-      transform:translateY(-1px);
-      filter:brightness(1.07);
-      box-shadow:0 14px 28px rgba(2,132,199,.28);
-    }
-    .purchase-summary-panel #submitBuyOrder:focus-visible,
-    .purchase-summary-panel .copy-btn:focus-visible{
-      outline:2px solid #7dd3fc;
-      outline-offset:3px;
-    }
-    @media(min-width:761px){
-      .wrap{width:min(100% - 64px,1320px);max-width:1320px;margin:38px auto 64px}
-      .hero{margin-bottom:29px}
-      .purchase-summary-panel{gap:25px}
-    }
-    @media(max-width:760px){
-      .wrap{width:calc(100% - 22px);max-width:560px;margin:22px auto 38px}
-      .hero{margin-bottom:19px;padding-inline:6px}
-      .hero h1{font-size:clamp(24px,7vw,31px);line-height:1.17}
-      .hero p{font-size:11px;line-height:1.75}
-      .layout{grid-template-columns:minmax(0,1fr);gap:13px}
-      .purchase-summary-panel{
-        padding:21px 16px 20px;
-        gap:20px;
-        border-radius:20px;
-        box-shadow:0 18px 46px rgba(0,0,0,.31),inset 0 1px rgba(255,255,255,.04);
-      }
-      .purchase-summary-panel:before{left:19px;right:19px}
-      .purchase-summary-panel>.estimate-panel{padding-bottom:19px}
-      .purchase-summary-panel>.payment-section,
-      .purchase-summary-panel>.form-panel{padding-top:19px}
-      .purchase-summary-panel h2{font-size:15px;margin-bottom:15px}
-      .purchase-summary-panel .purchase-summary{padding:14px 13px;border-radius:14px}
-      .purchase-summary-panel .purchase-summary .quote-row{font-size:11px;gap:10px;padding:10px 0}
-      .purchase-summary-panel .payment-destinations{padding:13px;border-radius:15px}
-      .purchase-summary-panel .payment-account{padding:12px;border-radius:12px;gap:10px}
-      .purchase-summary-panel .payment-account .account-meta>span{font-size:12px}
-      .purchase-summary-panel .payment-account .account-meta small{font-size:10px}
-      .purchase-summary-panel .payment-account .account-value b{font-size:12px}
-      .purchase-summary-panel .copy-btn{padding:8px 10px;font-size:10px}
-      .purchase-summary-panel input{min-height:49px;font-size:13px}
-      .purchase-summary-panel .form-panel{gap:14px}
-      .purchase-summary-panel #submitBuyOrder{min-height:51px!important}
-    }
-    @media(max-width:380px){
-      .purchase-summary-panel{padding-inline:13px}
-      .purchase-summary-panel .payment-account{align-items:flex-start}
-      .purchase-summary-panel .payment-account .account-value{width:100%;justify-content:space-between}
-      .purchase-summary-panel .purchase-summary .quote-row{font-size:10px}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .purchase-summary-panel #submitBuyOrder{transition:none}
-    }
-
 </style>
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1" />
 </head>
 <body>
-  <header class="buy-mec-language-header" aria-label="Language selector">
-    <div class="lang-switch-wrap" role="group" aria-label="Language switcher / Pilihan bahasa">
-      <button type="button" id="buyMecLangId" class="lang-btn" onclick="setBuyMecLanguage('id')">ID</button>
-      <button type="button" id="buyMecLangEn" class="lang-btn active" onclick="setBuyMecLanguage('en')">EN</button>
-    </div>
-  </header>
+  <nav class="topbar crypto-topbar">
+    <a href="./ppob.html" class="crypto-back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-buy-mec-id="Kembali" data-buy-mec-en="Back">Kembali</span></a>
+    <span class="crypto-brand-tag"><i class="fa-solid fa-bolt"></i><span data-buy-mec-id="ELS × MEC · Beli MEC Rupiah" data-buy-mec-en="ELS × MEC · Buy MEC with IDR">ELS × MEC · Beli MEC Rupiah</span></span>
+    <div class="page-language" role="group" aria-label="Language / Bahasa"><button type="button" id="buyMecLangId" onclick="setBuyMecLanguage('id')">ID</button><button type="button" id="buyMecLangEn" onclick="setBuyMecLanguage('en')">EN</button></div>
+  </nav>
   <main class="wrap">
     <section class="hero">
-      <div class="hero-icon mec-brand-logo"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth Coin" width="56" height="56" loading="eager" decoding="async"></div>
+      <div class="hero-icon"><i class="fa-solid fa-coins"></i></div>
       <h1>Beli MEC dengan Rupiah</h1>
       <p>Halaman khusus pembelian MEC menggunakan Rupiah. Harga ditampilkan dalam Rupiah agar pelanggan dapat langsung melihat perkiraan nilai pembelian.</p>
     </section>
@@ -858,7 +471,7 @@
       </section>
 
     </div>
-    <div class="foot">ElsGlobal · Harga acuan bukan penawaran final.</div>
+    <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
   </main>
   <div id="sharedNavigationMount"></div>
   <div class="els-alert-backdrop" id="elsValidationPopup" aria-hidden="true" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
@@ -874,8 +487,8 @@
 
     const BUY_MEC_LANG_KEY="elsglobal_ui_lang_v1";
     const BUY_MEC_I18N={
-      id:{back:"Kembali",title:"Beli MEC dengan Rupiah",intro:"Halaman khusus pembelian MEC menggunakan Rupiah. Harga ditampilkan dalam Rupiah agar pelanggan dapat langsung melihat perkiraan nilai pembelian.",price:"Layanan Pembelian MEC",amount:"Nominal pembayaran (Rupiah)",amountHint:"Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.",base:"Harga 1 MEC hari ini",sale:"Harga jual 1 MEC hari ini",rate:"Kurs USD–IDR hari ini",receive:"Jumlah MEC diterima",estimate:"Jumlah MEC yang diterima merupakan estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, tanpa biaya tambahan bagi pelanggan.",destination:"Tujuan Pembayaran ElsGlobal",instruction:"Pilih salah satu rekening bank atau e-wallet di bawah ini. Pastikan nama penerima FIONNY sebelum melakukan transfer.",bank:"Transfer Bank",wallet:"E-Wallet",owner:"Atas nama FIONNY",copy:"Salin",buyer:"Data Pembeli",savedHint:"Nama, nomor rekening, dan alamat wallet disimpan di browser ini untuk pembelian berikutnya. Anda dapat mengubahnya kapan saja.",payer:"Nama pengirim sesuai rekening atau e-wallet",payerPh:"Nama pemilik rekening/e-wallet",account:"Nomor rekening atau nomor HP e-wallet pengirim",accountPh:"Nomor rekening atau nomor HP e-wallet",payerHint:"Data ini membantu admin mencocokkan pembayaran yang masuk dengan pembeli.",recipient:"Alamat wallet ME Network penerima MEC",recipientPh:"Alamat publik ME Network (me1...)",recipientHint:"Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.",method:"Metode pembayaran yang digunakan",choose:"Pilih bank atau e-wallet",bri:"Transfer Bank BRI",bni:"Transfer Bank BNI",submit:"Proses Pembelian MEC",guide:"Petunjuk Beli MEC",s1:"Periksa harga dan nominal.",s1d:"Masukkan jumlah Rupiah untuk melihat estimasi MEC yang akan diterima.",s2:"Pilih tujuan pembayaran.",s2d:"Transfer ke salah satu rekening bank atau e-wallet ElsGlobal yang tersedia.",s3:"Siapkan data pembeli.",s3d:"Catat nama pengirim, nomor rekening/e-wallet pengirim, dan alamat wallet ME Network penerima.",s4:"Tunggu verifikasi admin.",s4d:"Pembayaran akan dikonfirmasi sebelum MEC dikirim ke alamat ME Network Anda.",verify:"Proses verifikasi",verifyNote:"Setelah formulir dikirim, pesanan Anda akan diproses sesuai alur transaksi ElsGlobal. Silakan lakukan pembayaran sesuai nominal dan metode yang dipilih. Setelah pembayaran terkonfirmasi, MEC akan dikirim ke alamat wallet tujuan Anda. Simpan Order ID sebagai referensi transaksi.",report:"Laporan Pesanan MEC",lookup:"Cari laporan menggunakan Order ID",lookupPh:"Contoh: ORD-123456789",check:"Periksa Status",foot:"ElsGlobal · Harga acuan bukan penawaran final.",incomplete:"Data belum lengkap",understood:"Mengerti",copied:"Nomor berhasil disalin: ",copyFail:"Gagal menyalin. Silakan salin nomor secara manual.",minimum:"Minimum Rp20.000",enter:"Masukkan Order ID terlebih dahulu.",searching:"Memeriksa laporan pesanan...",local:"Laporan pesanan ditemukan pada perangkat ini.",missing:"Laporan belum ditemukan atau server belum dapat dihubungi. Periksa kembali Order ID.",remote:"Laporan pesanan ditemukan dari server ElsGlobal.",sending:"Mengirim pesanan...",sendingHint:"Sedang mengirim data pesanan. Mohon jangan tutup halaman.",sent:"Pesanan terkirim",retry:"Coba kirim ulang",minErr:"Masukkan nominal pembelian minimal Rp20.000 agar pesanan dapat diproses.",nameErr:"Kolom nama pengirim belum diisi. Masukkan nama sesuai rekening bank atau e-wallet yang digunakan.",accountErr:"Kolom nomor rekening atau nomor HP e-wallet pengirim belum diisi.",recipientErr:"Kolom alamat wallet ME Network penerima MEC belum diisi.",methodErr:"Silakan pilih salah satu metode pembayaran: BRI, BNI, DANA, atau GoPay.",addressErr:"Alamat wallet ME Network belum sesuai. Periksa kembali alamat publik yang harus diawali dengan me1.",noHistory:"Belum ada pesanan MEC Rupiah tersimpan pada perangkat ini.",orderDone:"Pesanan selesai",processing:"Pesanan sedang diproses",received:"Pesanan diterima",verification:"Verifikasi pembayaran",sentMec:"MEC berhasil dikirim",copyReport:"Salin laporan",reportCopied:"Laporan disalin",copyUnavailable:"Tidak dapat menyalin",adminStatus:"Status diperbarui dari laporan admin",serverStatus:"Status diperoleh dari laporan pesanan ElsGlobal",sentHint:"Permintaan pesanan telah dikirim dan laporan awal ditampilkan. Simpan Order ID {id}. Status pencatatan di Google Sheets perlu dikonfirmasi melalui laporan server. Admin akan memeriksa pembayaran sebelum MEC dikirim.",failedHint:"Pengiriman belum dapat dipastikan. Jangan mengulang pembayaran. Catat Order ID {id} dan hubungi admin ElsGlobal."},
-      en:{back:"Back to Home",title:"Buy MEC with Rupiah",intro:"A dedicated page to purchase MEC using Indonesian Rupiah. Prices are shown in IDR so customers can easily estimate their purchase.",price:"MEC Purchase Service",amount:"Payment amount (IDR)",amountHint:"Minimum purchase is Rp20,000. Enter the amount of Rupiah you want to use to buy MEC.",base:"Today's price for 1 MEC",sale:"Today's selling price for 1 MEC",rate:"Today's USD–IDR rate",receive:"MEC to be received",estimate:"The MEC amount is an estimate based on your payment amount and the applicable selling price. ElsGlobal covers network, bank transfer, and e-wallet fees at no extra cost to customers.",destination:"ElsGlobal Payment Details",instruction:"Choose one of the bank accounts or e-wallets below. Make sure the recipient name is FIONNY before transferring.",bank:"Bank Transfer",wallet:"E-Wallet",owner:"Account holder: FIONNY",copy:"Copy",buyer:"Buyer Details",savedHint:"Your name, account number, and wallet address are saved in this browser for your next purchase. You can change them at any time.",payer:"Sender name as shown on the bank account or e-wallet",payerPh:"Bank/e-wallet account holder name",account:"Sender's bank account number or e-wallet phone number",accountPh:"Sender's bank account or e-wallet phone number",payerHint:"This information helps the admin match incoming payments to the buyer.",recipient:"Recipient ME Network wallet address for MEC",recipientPh:"Public ME Network address (me1...)",recipientHint:"Make sure the public ME Network address is correct. Never enter a seed phrase, private key, password, or OTP.",method:"Payment method used",choose:"Choose a bank or e-wallet",bri:"Bank Transfer – BRI",bni:"Bank Transfer – BNI",submit:"Submit MEC Purchase Order",guide:"How to Buy MEC",s1:"Check the price and amount.",s1d:"Enter the Rupiah amount to see the estimated MEC you will receive.",s2:"Choose a payment destination.",s2d:"Transfer to one of the available ElsGlobal bank accounts or e-wallets.",s3:"Prepare buyer details.",s3d:"Enter the sender's name, sender's bank/e-wallet number, and recipient ME Network wallet address.",s4:"Wait for admin verification.",s4d:"Payment will be confirmed before MEC is sent to your ME Network address.",verify:"Verification Process",verifyNote:"After submitting the form, your order will be handled through ElsGlobal's transaction process. Pay the exact amount using the selected method. MEC will be sent to your destination wallet after payment is confirmed. Keep your Order ID as the transaction reference.",report:"MEC Order Report",lookup:"Find a report using Order ID",lookupPh:"Example: ORD-123456789",check:"Check Status",foot:"ElsGlobal · Reference price is not a final offer.",incomplete:"Incomplete information",understood:"Got it",copied:"Number copied: ",copyFail:"Could not copy. Please copy the number manually.",minimum:"Minimum Rp20,000",enter:"Enter an Order ID first.",searching:"Checking order report...",local:"Order report found on this device.",missing:"Report not found or the server could not be reached. Please check the Order ID.",remote:"Order report found on the ElsGlobal server.",sending:"Submitting order...",sendingHint:"Sending your order details. Please do not close this page.",sent:"Order submitted",retry:"Try again",minErr:"Enter a purchase amount of at least Rp20,000 to continue.",nameErr:"Sender name is missing. Enter the name shown on the bank account or e-wallet used.",accountErr:"Sender's bank account number or e-wallet phone number is missing.",recipientErr:"Recipient ME Network wallet address is missing.",methodErr:"Please choose a payment method: BRI, BNI, DANA, or GoPay.",addressErr:"The ME Network wallet address is invalid. Check that the public address starts with me1.",noHistory:"No Rupiah MEC orders are saved on this device.",orderDone:"Order completed",processing:"Order is being processed",received:"Order received",verification:"Payment verification",sentMec:"MEC successfully sent",copyReport:"Copy report",reportCopied:"Report copied",copyUnavailable:"Unable to copy",adminStatus:"Status updated from admin report",serverStatus:"Status retrieved from ElsGlobal order report",sentHint:"Your order request was submitted and an initial report is displayed. Save Order ID {id}. Google Sheets recording status must be confirmed through the server report. The admin will verify payment before MEC is sent.",failedHint:"Submission could not be confirmed. Do not pay again. Save Order ID {id} and contact ElsGlobal admin."}
+      id:{back:"Kembali",title:"Beli MEC dengan Rupiah",intro:"Halaman khusus pembelian MEC menggunakan Rupiah. Harga ditampilkan dalam Rupiah agar pelanggan dapat langsung melihat perkiraan nilai pembelian.",price:"Layanan Pembelian MEC",amount:"Nominal pembayaran (Rupiah)",amountHint:"Minimum pembelian Rp20.000. Masukkan nominal Rupiah yang ingin digunakan untuk membeli MEC.",base:"Harga 1 MEC hari ini",sale:"Harga jual 1 MEC hari ini",rate:"Kurs USD–IDR hari ini",receive:"Jumlah MEC diterima",estimate:"Jumlah MEC yang diterima merupakan estimasi berdasarkan nominal pembayaran dan harga jual yang berlaku. Biaya jaringan, transfer bank, dan e-wallet ditanggung ElsGlobal, tanpa biaya tambahan bagi pelanggan.",destination:"Tujuan Pembayaran ElsGlobal",instruction:"Pilih salah satu rekening bank atau e-wallet di bawah ini. Pastikan nama penerima FIONNY sebelum melakukan transfer.",bank:"Transfer Bank",wallet:"E-Wallet",owner:"Atas nama FIONNY",copy:"Salin",buyer:"Data Pembeli",savedHint:"Nama, nomor rekening, dan alamat wallet disimpan di browser ini untuk pembelian berikutnya. Anda dapat mengubahnya kapan saja.",payer:"Nama pengirim sesuai rekening atau e-wallet",payerPh:"Nama pemilik rekening/e-wallet",account:"Nomor rekening atau nomor HP e-wallet pengirim",accountPh:"Nomor rekening atau nomor HP e-wallet",payerHint:"Data ini membantu admin mencocokkan pembayaran yang masuk dengan pembeli.",recipient:"Alamat wallet ME Network penerima MEC",recipientPh:"Alamat publik ME Network (me1...)",recipientHint:"Pastikan alamat publik ME Network benar. Jangan pernah memasukkan seed phrase, private key, password, atau OTP.",method:"Metode pembayaran yang digunakan",choose:"Pilih bank atau e-wallet",bri:"Transfer Bank BRI",bni:"Transfer Bank BNI",submit:"Proses Pembelian MEC",guide:"Petunjuk Beli MEC",s1:"Periksa harga dan nominal.",s1d:"Masukkan jumlah Rupiah untuk melihat estimasi MEC yang akan diterima.",s2:"Pilih tujuan pembayaran.",s2d:"Transfer ke salah satu rekening bank atau e-wallet ElsGlobal yang tersedia.",s3:"Siapkan data pembeli.",s3d:"Catat nama pengirim, nomor rekening/e-wallet pengirim, dan alamat wallet ME Network penerima.",s4:"Tunggu verifikasi admin.",s4d:"Pembayaran akan dikonfirmasi sebelum MEC dikirim ke alamat ME Network Anda.",verify:"Proses verifikasi",verifyNote:"Setelah formulir dikirim, pesanan Anda akan diproses sesuai alur transaksi ElsGlobal. Silakan lakukan pembayaran sesuai nominal dan metode yang dipilih. Setelah pembayaran terkonfirmasi, MEC akan dikirim ke alamat wallet tujuan Anda. Simpan Order ID sebagai referensi transaksi.",report:"Laporan Pesanan MEC",lookup:"Cari laporan menggunakan Order ID",lookupPh:"Contoh: ORD-123456789",check:"Periksa Status",foot:"ElsGlobal · Harga acuan bukan penawaran final.",footBack:"Kembali ke layanan ElsGlobal",incomplete:"Data belum lengkap",understood:"Mengerti",copied:"Nomor berhasil disalin: ",copyFail:"Gagal menyalin. Silakan salin nomor secara manual.",minimum:"Minimum Rp20.000",enter:"Masukkan Order ID terlebih dahulu.",searching:"Memeriksa laporan pesanan...",local:"Laporan pesanan ditemukan pada perangkat ini.",missing:"Laporan belum ditemukan atau server belum dapat dihubungi. Periksa kembali Order ID.",remote:"Laporan pesanan ditemukan dari server ElsGlobal.",sending:"Mengirim pesanan...",sendingHint:"Sedang mengirim data pesanan. Mohon jangan tutup halaman.",sent:"Pesanan terkirim",retry:"Coba kirim ulang",minErr:"Masukkan nominal pembelian minimal Rp20.000 agar pesanan dapat diproses.",nameErr:"Kolom nama pengirim belum diisi. Masukkan nama sesuai rekening bank atau e-wallet yang digunakan.",accountErr:"Kolom nomor rekening atau nomor HP e-wallet pengirim belum diisi.",recipientErr:"Kolom alamat wallet ME Network penerima MEC belum diisi.",methodErr:"Silakan pilih salah satu metode pembayaran: BRI, BNI, DANA, atau GoPay.",addressErr:"Alamat wallet ME Network belum sesuai. Periksa kembali alamat publik yang harus diawali dengan me1.",noHistory:"Belum ada pesanan MEC Rupiah tersimpan pada perangkat ini.",orderDone:"Pesanan selesai",processing:"Pesanan sedang diproses",received:"Pesanan diterima",verification:"Verifikasi pembayaran",sentMec:"MEC berhasil dikirim",copyReport:"Salin laporan",reportCopied:"Laporan disalin",copyUnavailable:"Tidak dapat menyalin",adminStatus:"Status diperbarui dari laporan admin",serverStatus:"Status diperoleh dari laporan pesanan ElsGlobal",sentHint:"Permintaan pesanan telah dikirim dan laporan awal ditampilkan. Simpan Order ID {id}. Status pencatatan di Google Sheets perlu dikonfirmasi melalui laporan server. Admin akan memeriksa pembayaran sebelum MEC dikirim.",failedHint:"Pengiriman belum dapat dipastikan. Jangan mengulang pembayaran. Catat Order ID {id} dan hubungi admin ElsGlobal."},
+      en:{back:"Back to Home",title:"Buy MEC with Rupiah",intro:"A dedicated page to purchase MEC using Indonesian Rupiah. Prices are shown in IDR so customers can easily estimate their purchase.",price:"MEC Purchase Service",amount:"Payment amount (IDR)",amountHint:"Minimum purchase is Rp20,000. Enter the amount of Rupiah you want to use to buy MEC.",base:"Today's price for 1 MEC",sale:"Today's selling price for 1 MEC",rate:"Today's USD–IDR rate",receive:"MEC to be received",estimate:"The MEC amount is an estimate based on your payment amount and the applicable selling price. ElsGlobal covers network, bank transfer, and e-wallet fees at no extra cost to customers.",destination:"ElsGlobal Payment Details",instruction:"Choose one of the bank accounts or e-wallets below. Make sure the recipient name is FIONNY before transferring.",bank:"Bank Transfer",wallet:"E-Wallet",owner:"Account holder: FIONNY",copy:"Copy",buyer:"Buyer Details",savedHint:"Your name, account number, and wallet address are saved in this browser for your next purchase. You can change them at any time.",payer:"Sender name as shown on the bank account or e-wallet",payerPh:"Bank/e-wallet account holder name",account:"Sender's bank account number or e-wallet phone number",accountPh:"Sender's bank account or e-wallet phone number",payerHint:"This information helps the admin match incoming payments to the buyer.",recipient:"Recipient ME Network wallet address for MEC",recipientPh:"Public ME Network address (me1...)",recipientHint:"Make sure the public ME Network address is correct. Never enter a seed phrase, private key, password, or OTP.",method:"Payment method used",choose:"Choose a bank or e-wallet",bri:"Bank Transfer – BRI",bni:"Bank Transfer – BNI",submit:"Submit MEC Purchase Order",guide:"How to Buy MEC",s1:"Check the price and amount.",s1d:"Enter the Rupiah amount to see the estimated MEC you will receive.",s2:"Choose a payment destination.",s2d:"Transfer to one of the available ElsGlobal bank accounts or e-wallets.",s3:"Prepare buyer details.",s3d:"Enter the sender's name, sender's bank/e-wallet number, and recipient ME Network wallet address.",s4:"Wait for admin verification.",s4d:"Payment will be confirmed before MEC is sent to your ME Network address.",verify:"Verification Process",verifyNote:"After submitting the form, your order will be handled through ElsGlobal's transaction process. Pay the exact amount using the selected method. MEC will be sent to your destination wallet after payment is confirmed. Keep your Order ID as the transaction reference.",report:"MEC Order Report",lookup:"Find a report using Order ID",lookupPh:"Example: ORD-123456789",check:"Check Status",foot:"ElsGlobal · Reference price is not a final offer.",footBack:"Back to ElsGlobal services",incomplete:"Incomplete information",understood:"Got it",copied:"Number copied: ",copyFail:"Could not copy. Please copy the number manually.",minimum:"Minimum Rp20,000",enter:"Enter an Order ID first.",searching:"Checking order report...",local:"Order report found on this device.",missing:"Report not found or the server could not be reached. Please check the Order ID.",remote:"Order report found on the ElsGlobal server.",sending:"Submitting order...",sendingHint:"Sending your order details. Please do not close this page.",sent:"Order submitted",retry:"Try again",minErr:"Enter a purchase amount of at least Rp20,000 to continue.",nameErr:"Sender name is missing. Enter the name shown on the bank account or e-wallet used.",accountErr:"Sender's bank account number or e-wallet phone number is missing.",recipientErr:"Recipient ME Network wallet address is missing.",methodErr:"Please choose a payment method: BRI, BNI, DANA, or GoPay.",addressErr:"The ME Network wallet address is invalid. Check that the public address starts with me1.",noHistory:"No Rupiah MEC orders are saved on this device.",orderDone:"Order completed",processing:"Order is being processed",received:"Order received",verification:"Payment verification",sentMec:"MEC successfully sent",copyReport:"Copy report",reportCopied:"Report copied",copyUnavailable:"Unable to copy",adminStatus:"Status updated from admin report",serverStatus:"Status retrieved from ElsGlobal order report",sentHint:"Your order request was submitted and an initial report is displayed. Save Order ID {id}. Google Sheets recording status must be confirmed through the server report. The admin will verify payment before MEC is sent.",failedHint:"Submission could not be confirmed. Do not pay again. Save Order ID {id} and contact ElsGlobal admin."}
     };
     let buyMecLang="id";
     const bt=k=>BUY_MEC_I18N[buyMecLang][k]||BUY_MEC_I18N.id[k]||k;
