@@ -93,14 +93,8 @@
     @media(max-width:640px){.mepass-reg-card{padding:12px}.mepass-reg-title{font-size:14px}}
   </style>
   <style id="mec-price-heading-logo-style">
-    .mec-price-heading-wrap{display:flex;align-items:center;justify-content:center;position:relative;min-height:42px;margin-bottom:8px}
-    .mec-price-brand-logo{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;margin:0}
-    .mec-price-brand-logo img{display:block;width:42px;height:42px;object-fit:contain;padding:3px;border:1px solid rgba(126,232,255,.55);border-radius:12px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 10px rgba(75,116,220,.16)}
-    @media(min-width:641px){
-      .mec-price-heading-wrap{flex-direction:row;gap:12px;min-height:42px;margin-bottom:8px;padding-right:0}
-      .mec-price-brand-logo{position:static;transform:none;order:2;margin-left:4px}
-      .mec-price-brand-logo img{width:42px;height:42px;border-radius:12px}
-    }
+    .mec-price-brand-logo{display:flex;align-items:center;justify-content:center;width:100%;margin:0 auto 8px}
+    .mec-price-brand-logo img{display:block;width:56px;height:56px;object-fit:contain;padding:3px;border:1px solid rgba(126,232,255,.55);border-radius:14px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 10px rgba(75,116,220,.16)}
   </style>
 </head>
 <body data-app-view="swap">
@@ -172,10 +166,8 @@
 
     <!-- Mobile price information replaces social links in focused transaction views. -->
     <section class="mobile-market-price" aria-label="Informasi harga MEC">
-      <div class="mec-price-heading-wrap">
-        <div class="mec-price-brand-logo" aria-label="Logo Meta Earth Coin"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth Coin" width="52" height="52" loading="eager" decoding="async" /></div>
-        <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
-      </div>
+      <div class="mec-price-brand-logo" aria-label="Logo Meta Earth Coin"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth Coin" width="52" height="52" loading="eager" decoding="async" /></div>
+      <div class="mobile-market-price-heading" id="mobileMecPriceHeading">HARGA MEC HARI INI</div>
       <div class="mobile-market-price-value mobile-price-usd" id="mobileMecPriceUsd">Memuat harga...</div>
       <div class="mobile-market-price-value mobile-price-idr" id="mobileMecPriceIdr">Memuat harga...</div>
       <div class="mobile-market-price-note" id="mobileMecPriceNote">Harga USDT dan USDC mengikuti harga MEC hari ini.</div>
