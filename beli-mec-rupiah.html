@@ -162,13 +162,11 @@
     }
 
 
-    /* Beli MEC Rupiah: one compact, single-column purchase flow. */
-    .layout{display:grid;grid-template-columns:minmax(0,760px);justify-content:center;gap:0}
-    .purchase-summary-panel{width:100%;padding:22px;background:rgba(17,25,43,.96)}
+    /* Restore the original two-panel desktop composition; mobile remains stacked. */
+    .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center;gap:16px;align-items:start}
+    .purchase-summary-panel,.buyer-details-panel{display:flex;flex-direction:column;gap:18px;min-width:0;width:100%}
+    .purchase-summary-panel{padding:22px;background:rgba(17,25,43,.96)}
     .purchase-summary-panel>.estimate-panel{padding:0}
-    .purchase-summary-panel>.form-panel{display:flex;flex-direction:column;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}
-    .purchase-summary-panel .form-panel h2{margin:0}
-    .buyer-details-panel{display:none!important}
     .purchase-summary-panel .payment-section{margin:0;padding:14px 0 0;border-top:1px solid rgba(148,163,184,.18)}
     .purchase-summary-panel .payment-section h2{margin:0 0 10px}
     .purchase-summary-panel .payment-destinations[hidden]{display:none!important}
@@ -182,12 +180,14 @@
     .purchase-summary-panel .purchase-summary .quote-row{font-size:12px}
     .purchase-summary-panel .purchase-summary .quote-row.total strong{font-size:20px}
     .purchase-summary-panel .estimate-panel>.hint{margin-top:10px}
-    .purchase-summary-panel .form-panel .hint{margin-top:0}
-    .purchase-summary-panel #submitBuyOrder{margin-top:2px;min-height:50px;border-radius:12px;font-size:13px}
+    .buyer-details-panel>.form-panel{display:flex;flex-direction:column;gap:14px}
+    .buyer-details-panel .form-panel h2{margin:0 0 4px}
+    .buyer-details-panel .form-panel .hint{margin-top:0}
+    .buyer-details-panel #submitBuyOrder{margin-top:2px;min-height:50px;border-radius:12px;font-size:13px}
     @media(max-width:760px){
       .layout{grid-template-columns:minmax(0,1fr)}
-      .purchase-summary-panel{padding:17px 15px}
-      .purchase-summary-panel>.form-panel{gap:13px}
+      .purchase-summary-panel,.buyer-details-panel{padding:17px 15px}
+      .buyer-details-panel>.form-panel{gap:13px}
     }
   
     /* Mobile layout aligned with the wider, framed Swap experience. */
@@ -972,21 +972,8 @@ function renderBuyMecHistory() {
     });
     renderBuyMecHistory();
     applyBuyMecLanguage();
-    // Consolidate the purchase flow into one card; order records remain available to Activity History.
-    (function arrangeBuyMecForm(){
-      const main=document.querySelector(".purchase-summary-panel");
-      const buyer=document.querySelector(".buyer-details-panel");
-      const form=document.querySelector(".form-panel");
-      const payment=document.querySelector(".payment-section");
-      const method=document.getElementById("paymentMethodField");
-      const firstBuyerField=document.getElementById("payerNameField");
-      if(main&&buyer&&form&&payment&&method&&firstBuyerField){
-        main.appendChild(form);
-        form.insertBefore(method,firstBuyerField);
-        form.insertBefore(payment,firstBuyerField);
-      }
-      if(buyer)buyer.hidden=true;
-    })();
+    // Keep the purchase summary/payment panel and buyer form in separate desktop columns.
+    // The CSS stacks both panels on mobile; transaction handlers remain unchanged.
     // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
     loadUsdIdr(true).catch(() => {
