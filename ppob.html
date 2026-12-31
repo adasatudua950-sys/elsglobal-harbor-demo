@@ -142,6 +142,18 @@
     }
     @media(prefers-reduced-motion:reduce){#elsHelpFloatingButton{transition:none!important}#elsHelpFloatingButton span{transition:none!important}}
   </style>
+  <style id="mepass-reg-card-match-airdrop">
+    .mepass-reg-card{display:block;margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));color:var(--text);transition:border-color .18s ease,transform .18s ease}
+    .mepass-reg-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.55)}
+    .mepass-reg-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .mepass-reg-card-icon{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35)}
+    .mepass-reg-card-copy{display:block;flex:1;min-width:0}
+    .mepass-reg-title{display:block;color:var(--text);font-size:15px;font-weight:800;line-height:1.4}
+    .mepass-reg-sub{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+    .mepass-reg-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2)}
+    .mepass-reg-action:hover{filter:brightness(1.08)}
+    @media(max-width:640px){.mepass-reg-card{padding:12px}.mepass-reg-title{font-size:14px}}
+  </style>
 </head>
 <body data-app-view="services">
   <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Bantuan" data-en="Help">Help</span></a>
@@ -404,16 +416,20 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
           </a>
 
 
-          <a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-banner">
-            <div class="mepass-reg-left">
-              <div class="mepass-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
-              <div class="mepass-reg-text">
-                <span id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</span>
-                <span id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</span>
+          <section class="mepass-reg-card" aria-labelledby="mepassRegTitle">
+            <div class="mepass-reg-heading">
+              <span class="mepass-reg-card-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+              <div class="mepass-reg-card-copy">
+                <strong id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</strong>
+                <small id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</small>
               </div>
             </div>
-            <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-          </a>
+            <a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-action" aria-label="Daftar Meta Earth ME Pass">
+              <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+              <span id="mepassRegCta">Daftar</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </section>
 
           <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
