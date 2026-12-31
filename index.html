@@ -112,42 +112,7 @@
     }
   </style>
 
-  <style id="homepage-desktop-service-carousel-v1">
-    @media (min-width: 721px) {
-      /* Use a single flex rail so the fourth card always overflows horizontally. */
-      body.els-homepage .explore-feature-grid {
-        display: flex;
-        flex-flow: row nowrap;
-        gap: 14px;
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        overflow-x: auto;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        cursor: grab;
-        user-select: none;
-        -webkit-user-select: none;
-        padding: 3px 2px 12px;
-        touch-action: pan-y;
-      }
-      body.els-homepage .explore-feature-grid::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
-      }
-      body.els-homepage .explore-feature-grid > .explore-feature {
-        flex: 0 0 calc((100% - 28px) / 3);
-        width: calc((100% - 28px) / 3);
-        min-width: 0;
-        box-sizing: border-box;
-        scroll-snap-align: start;
-      }
-    }
-  </style>
+
 
   <style id="els-wa-float-style">
     #elsHelpFloatingButton{
@@ -307,7 +272,7 @@
         <article class="explore-feature feature-airdrop" data-card-href="./airdrop.html" tabindex="0" aria-label="Airdrop ElsGlobal" onclick="if(!event.target.closest('a,button')) window.location.href=this.dataset.cardHref" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();window.location.href=this.dataset.cardHref}"><span class="explore-feature-icon"><i class="fa-solid fa-parachute-box"></i></span><strong data-id="Airdrop ElsGlobal" data-en="ElsGlobal Airdrops">Airdrop ElsGlobal</strong><p data-id="Jelajahi direktori proyek dan informasi airdrop komunitas." data-en="Explore community airdrop projects and directory information.">Jelajahi direktori proyek dan informasi airdrop komunitas.</p><a href="./airdrop.html" class="home-feature-link"><span data-id="Daftar Airdrop" data-en="Airdrop Directory">Daftar Airdrop</span> <i class="fa-solid fa-arrow-right"></i></a></article>
         
         <article class="explore-feature feature-ppob-airdrop" data-card-href="./ppob.html" tabindex="0" aria-label="PPOB dan Layanan Airdrop" onclick="if(!event.target.closest('a,button')) window.location.href=this.dataset.cardHref" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();window.location.href=this.dataset.cardHref}"><span class="explore-feature-icon"><i class="fa-solid fa-bolt"></i></span><strong data-id="PPOB &amp; Layanan Airdrop — Harga dalam Rupiah (IDR)" data-en="PPOB &amp; Airdrop Services — Prices in Indonesian Rupiah (IDR)">PPOB &amp; Layanan Airdrop — Harga dalam Rupiah (IDR)</strong><p data-id="Pulsa, paket data, token listrik, e-wallet, serta informasi harga dan layanan aset airdrop." data-en="Mobile credit, data packages, electricity tokens, e-wallet, and airdrop asset pricing and services.">Pulsa, paket data, token listrik, e-wallet, serta informasi harga dan layanan aset airdrop.</p><button type="button" class="home-feature-link" onclick="window.location.href='./ppob.html'"><span data-id="Lihat layanan" data-en="View services">Lihat layanan</span> <i class="fa-solid fa-arrow-right"></i></button></article>
-        <article class="explore-feature" data-card-href="./history.html" tabindex="0" aria-label="Riwayat Aktivitas" onclick="if(!event.target.closest('a,button')) window.location.href=this.dataset.cardHref" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();window.location.href=this.dataset.cardHref}"><span class="explore-feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong data-id="Riwayat Aktivitas" data-en="Activity History">Riwayat Aktivitas</strong><p data-id="Periksa kembali informasi pesanan dan status aktivitas yang tersimpan." data-en="Review your saved order information and activity status.">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan.</p><button type="button" class="home-feature-link" onclick="window.location.href='./history.html'"><span data-id="Lihat riwayat" data-en="View history">Lihat riwayat</span> <i class="fa-solid fa-arrow-right"></i></button></article>
+
       </div>
       <div class="explore-info-strip"><i class="fa-solid fa-circle-info"></i><span data-id="Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun." data-en="Security: never share your seed phrase, private key, password, or OTP with anyone.">Keamanan: jangan pernah membagikan seed phrase, private key, password, atau kode OTP kepada siapa pun.</span></div>
     </section>
@@ -792,54 +757,7 @@
     });
   })();
 </script>
-  <script>
-  (() => {
-    if (!window.matchMedia("(min-width: 721px)").matches) return;
-    const rail = document.querySelector("body.els-homepage .explore-feature-grid");
-    if (!rail) return;
 
-    let mouseDown = false;
-    let moved = false;
-    let startX = 0;
-    let startScrollLeft = 0;
-
-    rail.addEventListener("mousedown", (event) => {
-      if (event.button !== 0) return;
-      mouseDown = true;
-      moved = false;
-      startX = event.clientX;
-      startScrollLeft = rail.scrollLeft;
-      rail.style.cursor = "grabbing";
-    });
-
-    document.addEventListener("mousemove", (event) => {
-      if (!mouseDown) return;
-      const deltaX = event.clientX - startX;
-      if (Math.abs(deltaX) > 5) moved = true;
-      if (!moved) return;
-      rail.scrollLeft = startScrollLeft - deltaX;
-      event.preventDefault();
-    });
-
-    document.addEventListener("mouseup", () => {
-      if (!mouseDown) return;
-      mouseDown = false;
-      rail.style.cursor = "grab";
-    });
-
-    rail.addEventListener("click", (event) => {
-      if (!moved) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      moved = false;
-    }, true);
-
-    rail.addEventListener("dragstart", (event) => {
-      if (mouseDown) event.preventDefault();
-    });
-  })();
-</script>
   <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
 
 
