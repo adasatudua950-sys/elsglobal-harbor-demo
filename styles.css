@@ -4528,3 +4528,17 @@ body[data-app-view="swap"] #flowStepper .flow-step-item:nth-child(3) .flow-step-
     white-space: nowrap !important;
   }
 }
+
+
+/* Mobile Swap: reduce scroll repaint/compositing glitches on mobile browsers. */
+@media (max-width: 640px) {
+  body[data-app-view="swap"] .mobile-bottom-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body[data-app-view="swap"] #flowStepper .flow-step-item,
+  body[data-app-view="swap"] #flowStepper .flow-step-num {
+    animation: none !important;
+  }
+}
