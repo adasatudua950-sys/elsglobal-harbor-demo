@@ -98,7 +98,7 @@
       .topbar .brand{font-size:9px;letter-spacing:.045em;text-align:center;margin:0;white-space:nowrap}
       .page-language{gap:2px;padding:3px;border-radius:9px}
       .page-language button{min-width:30px;padding:6px 6px;font-size:9px}
-      .wrap{width:min(100% - 24px,560px);margin:22px auto 34px}
+      .wrap{margin:22px auto 34px}
       .hero{margin:0 auto 18px;padding:0 5px}
       .hero-icon{width:50px;height:50px;border-radius:16px;margin-bottom:10px;font-size:21px}
       .hero h1{font-size:clamp(22px,6vw,28px);line-height:1.2;letter-spacing:-.035em;margin-bottom:8px}
@@ -155,7 +155,7 @@
       .topbar{grid-template-columns:auto 1fr auto;padding-inline:9px}
       .topbar>a{font-size:10px}
       .topbar .brand{font-size:8px}
-      .wrap{width:calc(100% - 18px)}
+
       .panel{padding:15px 12px}
       .payment-destinations .payment-account{gap:5px;padding:9px 6px}
       .account-mark{width:33px;height:30px;flex-basis:33px}
@@ -203,7 +203,7 @@
       .topbar{grid-template-columns:minmax(0,1fr) auto;min-height:56px;padding:9px 12px;gap:10px}
       .topbar>a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid rgba(56,189,248,.34);border-radius:10px;background:linear-gradient(135deg,rgba(14,116,180,.2),rgba(15,23,42,.72));font-size:12px}
       .topbar .brand{display:none}
-      .wrap{width:min(100% - 24px,640px);max-width:640px;margin:18px auto 30px}
+      .wrap{margin:18px auto 30px}
       .layout{width:100%;gap:12px}
       .purchase-summary-panel,.service-side-panel,.buy-mec-report{width:100%;min-width:0}
       .purchase-summary-panel{padding:16px 14px;border:1px solid rgba(56,189,248,.34);border-radius:20px;background:linear-gradient(155deg,rgba(18,34,58,.98),rgba(7,15,29,.99));box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(125,211,252,.08)}
@@ -238,16 +238,38 @@
     @media(max-width:520px){.topbar.crypto-topbar{padding:10px 12px;gap:8px}.crypto-back-btn{font-size:12px;gap:6px}.crypto-brand-tag{font-size:9px;padding:3px 7px;gap:4px}.topbar.crypto-topbar .page-language{gap:2px;padding:3px}.topbar.crypto-topbar .page-language button{min-width:29px;padding:5px 6px;font-size:9px}}
     @media(max-width:370px){.crypto-brand-tag{font-size:8px}.crypto-back-btn{font-size:11px}}
 
-    /* Mobile page gutters: keep clear side spacing like PPOB; leave desktop unchanged. */
+    /* Single source of truth for mobile page gutters, matching PPOB .container exactly. */
     @media(max-width:720px){
       .top-status-header{width:100%;padding-left:0!important;padding-right:0!important}
-      .top-status-inner{width:min(100% - 24px,640px)!important;max-width:640px!important;margin-left:auto!important;margin-right:auto!important}
-      main.wrap{display:block;width:min(100% - 24px,640px)!important;max-width:640px!important;box-sizing:border-box;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important}
+      .top-status-inner{
+        width:calc(100% - 24px)!important;
+        max-width:640px!important;
+        margin-left:auto!important;
+        margin-right:auto!important;
+        box-sizing:border-box;
+      }
+      main.wrap{
+        display:block;
+        width:calc(100% - 24px)!important;
+        max-width:640px!important;
+        margin-left:auto!important;
+        margin-right:auto!important;
+        padding-left:0!important;
+        padding-right:0!important;
+        box-sizing:border-box;
+      }
       main.wrap>.hero,
       main.wrap>.layout,
       .layout>.purchase-summary-panel,
       .layout>.service-side-panel,
-      .layout>.buy-mec-report{width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;margin-left:0;margin-right:0}
+      .layout>.buy-mec-report{
+        width:100%!important;
+        max-width:100%!important;
+        min-width:0;
+        box-sizing:border-box;
+        margin-left:0;
+        margin-right:0;
+      }
       .layout{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
     }
     @media(max-width:380px){
