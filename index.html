@@ -123,8 +123,20 @@
         overflow-y: hidden;
         overscroll-behavior-x: contain;
         scroll-snap-type: x proximity;
-        scrollbar-width: thin;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
         padding: 3px 2px 12px;
+      }
+      body.els-homepage .explore-feature-grid::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      body.els-homepage .explore-feature-grid:active {
+        cursor: grabbing;
       }
       body.els-homepage .explore-feature-grid > .explore-feature {
         min-width: 0;
@@ -774,6 +786,42 @@
       const isOpen = point.classList.toggle("is-open");
       toggle.setAttribute("aria-expanded", String(isOpen));
     });
+  })();
+</script>
+  <script>
+  (() => {
+    if (!window.matchMedia("(min-width: 721px) and (pointer: fine)").matches) return;
+    const rail = document.querySelector("body.els-homepage .explore-feature-grid");
+    if (!rail) return;
+    let isDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let dragged = false;
+    rail.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.target.closest("a,button,input,select,textarea")) return;
+      isDown = true;
+      dragged = false;
+      startX = event.clientX;
+      startScrollLeft = rail.scrollLeft;
+    });
+    window.addEventListener("pointerup", () => { isDown = false; });
+    window.addEventListener("pointercancel", () => { isDown = false; });
+    rail.addEventListener("pointerleave", () => { isDown = false; });
+    rail.addEventListener("pointermove", (event) => {
+      if (!isDown) return;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > 4) dragged = true;
+      if (dragged) {
+        rail.scrollLeft = startScrollLeft - delta;
+        event.preventDefault();
+      }
+    });
+    rail.addEventListener("click", (event) => {
+      if (!dragged) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dragged = false;
+    }, true);
   })();
 </script>
   <script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
