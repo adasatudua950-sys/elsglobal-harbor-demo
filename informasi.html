@@ -27,6 +27,20 @@
     .airdrop-directory-info-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2)}
     .airdrop-directory-info-notice{display:block;margin-top:9px;color:var(--muted);font-size:10px;line-height:1.5;text-align:center}
     @media(max-width:640px){.airdrop-directory-info-card{padding:12px}.airdrop-directory-info-icon{width:40px;height:40px;flex-basis:40px}.airdrop-directory-info-copy strong{font-size:14px}}
+    /* Match the homepage social-card layout on phones only; desktop remains unchanged. */
+    @media(max-width:640px){
+      body[data-app-view="account"] .bottom-social-bar{
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:9px;
+        padding:14px 12px 12px;
+        margin-top:16px;
+        border:1px solid rgba(29,211,248,.28);
+        border-radius:18px;
+        background:linear-gradient(145deg,rgba(20,34,58,.98),rgba(9,16,30,.98));
+        box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+      }
+    }
     main.information-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;visibility:visible!important;opacity:1!important;align-items:stretch}
     main.information-grid>.card{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:120px!important;height:auto!important}
     @media(max-width:720px){main.information-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}}
