@@ -26,6 +26,13 @@
     @media(max-width:480px){.history-page-card .lookup-row{align-items:stretch;flex-direction:column}.history-page-card .lookup-row button{width:100%}}
     .history-mec-logo-card{width:48px;height:48px;min-width:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;padding:4px;border:1px solid rgba(126,232,255,.55);border-radius:14px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));box-shadow:0 5px 14px rgba(0,0,0,.32),0 0 12px rgba(75,116,220,.18)}
     .history-mec-logo-card img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+    .history-heading-mec-logo{display:none}
+    @media(min-width:901px){
+      .container .topbar .brand .history-mec-logo-card{display:none}
+      .history-page-card>h2{display:flex;align-items:center;gap:10px}
+      .history-heading-mec-logo{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;margin-left:auto;padding:4px;border:1px solid rgba(126,232,255,.55);border-radius:13px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));box-shadow:0 5px 14px rgba(0,0,0,.32),0 0 12px rgba(75,116,220,.18)}
+      .history-heading-mec-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+    }
   </style>
   <style id="els-wa-float-style">
     #elsHelpFloatingButton{
@@ -139,7 +146,7 @@
 
     <main class="history-page-grid">
       <section class="card history-page-card">
-        <h2><span id="historyPageTitle">Riwayat Aktivitas</span><span class="live-badge" id="historyCountBadge">0 aktivitas</span></h2>
+        <h2><span id="historyPageTitle">Riwayat Aktivitas</span><span class="live-badge" id="historyCountBadge">0 aktivitas</span><span class="history-heading-mec-logo" title="Meta Earth Coin (MEC)"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth Coin MEC" width="44" height="44" loading="eager" decoding="async" /></span></h2>
         <p class="history-page-intro" id="historyPageIntro">Periksa kembali informasi pesanan dan status aktivitas yang tersimpan di perangkat ini.</p>
         <div class="lookup-row">
           <input id="lookupOrderInput" type="text" placeholder="Masukkan Order ID (contoh: ORD-65894260)" autocomplete="off" />
