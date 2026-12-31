@@ -16,14 +16,16 @@
   <link rel="stylesheet" href="./navigation.css?v=20261225-loadfast-v1">
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1">
   <style>
-    .airdrop-directory-info-card{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 15px;border:1px solid rgba(96,165,250,.42);border-radius:14px;background:linear-gradient(115deg,rgba(8,47,73,.92),rgba(49,46,129,.92) 58%,rgba(88,28,135,.9));color:#fff;text-decoration:none;box-shadow:0 8px 20px rgba(30,64,175,.16);transition:transform .18s ease,border-color .18s ease}
-    .airdrop-directory-info-card:hover{transform:translateY(-2px);border-color:rgba(125,211,252,.78)}
-    .airdrop-directory-info-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(255,255,255,.45);border-radius:12px;background:linear-gradient(135deg,#0284c7,#4f46e5 58%,#7e22ce);color:#fff;font-size:21px;text-shadow:0 1px 3px rgba(0,0,0,.4);box-shadow:0 4px 13px rgba(14,165,233,.25)}
+    .airdrop-directory-info-card{display:block;margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));color:var(--text);text-decoration:none;transition:border-color .18s ease,transform .18s ease}
+    .airdrop-directory-info-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.55)}
+    .airdrop-directory-info-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .airdrop-directory-info-icon{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35)}
     .airdrop-directory-info-copy{display:block;flex:1;min-width:0}
-    .airdrop-directory-info-copy strong{display:block;color:#fff;font-size:13px;line-height:1.4}
-    .airdrop-directory-info-copy small{display:block;margin-top:3px;color:#dbeafe;font-size:11px;line-height:1.5}
-    .airdrop-directory-info-arrow{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.13);color:#fff}
-    @media(max-width:640px){.airdrop-directory-info-card{padding:12px;gap:10px}.airdrop-directory-info-copy strong{font-size:12px}.airdrop-directory-info-copy small{font-size:10px}}
+    .airdrop-directory-info-copy strong{display:block;color:var(--text);font-size:15px;line-height:1.4}
+    .airdrop-directory-info-copy small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+    .airdrop-directory-info-description{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
+    .airdrop-directory-info-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2)}
+    @media(max-width:640px){.airdrop-directory-info-card{padding:12px}.airdrop-directory-info-icon{width:40px;height:40px;flex-basis:40px}.airdrop-directory-info-copy strong{font-size:14px}}
     main.information-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;visibility:visible!important;opacity:1!important;align-items:stretch}
     main.information-grid>.card{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:120px!important;height:auto!important}
     @media(max-width:720px){main.information-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}}
@@ -252,14 +254,20 @@
             <span id="mepassRegCta" class="mepass-reg-cta">Daftar <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
           </a>
 
-          <a href="./airdrop.html" class="airdrop-directory-info-card" aria-label="Jelajahi Direktori Airdrop">
-            <span class="airdrop-directory-info-icon"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
-            <span class="airdrop-directory-info-copy">
-              <strong data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Explore the Airdrop Directory</strong>
-              <small data-id="Temukan pilihan aplikasi dan program komunitas dalam satu tempat." data-en="Discover selected apps and community programs in one place.">Discover selected apps and community programs in one place.</small>
-            </span>
-            <span class="airdrop-directory-info-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-          </a>
+          <section class="airdrop-directory-info-card" aria-labelledby="airdropDirectoryInfoTitle">
+            <div class="airdrop-directory-info-heading">
+              <span class="airdrop-directory-info-icon"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
+              <div class="airdrop-directory-info-copy">
+                <strong id="airdropDirectoryInfoTitle" data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Explore the Airdrop Directory</strong>
+                <small data-id="Temukan pilihan aplikasi dan program komunitas dalam satu tempat." data-en="Discover selected apps and community programs in one place.">Discover selected apps and community programs in one place.</small>
+              </div>
+            </div>
+            <a href="./airdrop.html" class="airdrop-directory-info-action" aria-label="Jelajahi Direktori Airdrop">
+              <i class="fa-solid fa-compass" aria-hidden="true"></i>
+              <span data-id="Jelajahi Direktori Airdrop" data-en="Explore the Airdrop Directory">Explore the Airdrop Directory</span>
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </section>
         </div>
       </div>
     </main>
