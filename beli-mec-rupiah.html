@@ -238,6 +238,38 @@
     @media(max-width:520px){.topbar.crypto-topbar{padding:10px 12px;gap:8px}.crypto-back-btn{font-size:12px;gap:6px}.crypto-brand-tag{font-size:9px;padding:3px 7px;gap:4px}.topbar.crypto-topbar .page-language{gap:2px;padding:3px}.topbar.crypto-topbar .page-language button{min-width:29px;padding:5px 6px;font-size:9px}}
     @media(max-width:370px){.crypto-brand-tag{font-size:8px}.crypto-back-btn{font-size:11px}}
 
+    /* Match the complete mobile page width to the shared PPOB container, top to bottom. */
+    @media(max-width:720px){
+      html,body{width:100%;max-width:100%;overflow-x:hidden}
+      .top-status-header{width:100%;padding-left:12px;padding-right:12px}
+      .top-status-inner{width:100%;max-width:640px;margin-inline:auto}
+      main.wrap{display:block;width:calc(100% - 24px);max-width:640px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+      main.wrap>.hero,
+      main.wrap>.layout,
+      .layout>.purchase-summary-panel,
+      .layout>.service-side-panel,
+      .layout>.buy-mec-report{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}
+      .layout{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
+      .purchase-summary-panel,
+      .purchase-summary-panel>.estimate-panel,
+      .purchase-summary-panel>.payment-section,
+      .purchase-summary-panel .payment-destinations,
+      .purchase-summary-panel .payment-groups,
+      .purchase-summary-panel .payment-group,
+      .purchase-summary-panel .payment-account,
+      .service-side-panel,
+      .buy-mec-report{box-sizing:border-box;min-width:0;max-width:100%}
+      .purchase-summary-panel>.form-panel,
+      .purchase-summary-panel>.payment-section,
+      .service-side-panel>*,
+      .buy-mec-report>*{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+      .mobile-bottom-nav{left:0;right:0;width:100%;max-width:100%;box-sizing:border-box}
+    }
+    @media(max-width:380px){
+      main.wrap{width:calc(100% - 18px)}
+      .top-status-header{padding-left:9px;padding-right:9px}
+    }
+
     /* Desktop: show the purchase workflow and service shortcuts in two side-by-side columns. */
     @media(min-width:900px){
       .layout{
