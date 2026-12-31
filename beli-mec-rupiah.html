@@ -240,18 +240,18 @@
 
     /* Mobile page gutters: keep clear side spacing like PPOB; leave desktop unchanged. */
     @media(max-width:720px){
-      .top-status-header{width:100%;padding-left:0;padding-right:0}
-      .top-status-inner{width:min(100% - 24px,640px);max-width:640px;margin-inline:auto}
-      main.wrap{display:block;width:min(100% - 24px,640px);max-width:640px;box-sizing:border-box;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+      .top-status-header{width:100%;padding-left:0!important;padding-right:0!important}
+      .top-status-inner{width:min(100% - 24px,640px)!important;max-width:640px!important;margin-left:auto!important;margin-right:auto!important}
+      main.wrap{display:block;width:min(100% - 24px,640px)!important;max-width:640px!important;box-sizing:border-box;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important}
       main.wrap>.hero,
       main.wrap>.layout,
       .layout>.purchase-summary-panel,
       .layout>.service-side-panel,
-      .layout>.buy-mec-report{width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-left:0;margin-right:0}
+      .layout>.buy-mec-report{width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;margin-left:0;margin-right:0}
       .layout{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
     }
     @media(max-width:380px){
-      .top-status-inner,main.wrap{width:calc(100% - 18px)}
+      .top-status-inner,main.wrap{width:calc(100% - 18px)!important;max-width:none!important}
     }
 
     /* Desktop: show the purchase workflow and service shortcuts in two side-by-side columns. */
