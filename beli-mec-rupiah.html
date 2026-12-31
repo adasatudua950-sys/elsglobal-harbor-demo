@@ -240,6 +240,8 @@
 
     /* Use the same shared .container gutters as index, swap, PPOB, history and information pages. */
     @media(max-width:720px){
+      /* Match the shared site body gutter first, then use the same .container width rule. */
+      body{padding:0 14px 20px}
       .top-status-header{width:100%;padding-left:0!important;padding-right:0!important}
       .top-status-inner{width:min(100% - 24px,640px)!important;max-width:640px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
       main.container{
