@@ -307,8 +307,8 @@
 </head>
 <body>
   <nav class="topbar crypto-topbar">
-    <a href="./ppob.html" class="crypto-back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-buy-mec-id="Kembali" data-buy-mec-en="Back">Kembali</span></a>
-    <span class="crypto-brand-tag"><i class="fa-solid fa-bolt"></i><span data-buy-mec-id="ELS × MEC · Beli MEC Rupiah" data-buy-mec-en="ELS × MEC · Buy MEC with IDR">ELS × MEC · Beli MEC Rupiah</span></span>
+    
+    
     <div class="page-language" role="group" aria-label="Language / Bahasa"><button type="button" id="buyMecLangId" onclick="setBuyMecLanguage('id')">ID</button><button type="button" id="buyMecLangEn" onclick="setBuyMecLanguage('en')">EN</button></div>
   </nav>
   <main class="wrap">
@@ -471,7 +471,7 @@
       </section>
 
     </div>
-    <div class="foot">ElsGlobal · Harga acuan bukan penawaran final. <a href="./index.html">Kembali ke layanan ElsGlobal</a></div>
+    <div class="foot" data-buy-mec-id="ElsGlobal · Harga acuan bukan penawaran final." data-buy-mec-en="ElsGlobal · Reference price is not a final offer.">ElsGlobal · Harga acuan bukan penawaran final.</div>
   </main>
   <div id="sharedNavigationMount"></div>
   <div class="els-alert-backdrop" id="elsValidationPopup" aria-hidden="true" role="presentation" onclick="if(event.target===this)closeElsValidationPopup()">
@@ -542,7 +542,7 @@
       set(".guide-panel h2","guide");const steps=document.querySelectorAll(".guide-steps li");[["s1","s1d"],["s2","s2d"],["s3","s3d"],["s4","s4d"]].forEach((x,i)=>{if(steps[i]){steps[i].querySelector("strong").textContent=bt(x[0]);steps[i].querySelector("span").textContent=bt(x[1])}});
       const notice=document.querySelector(".notice");notice.querySelector("strong").innerHTML='<i class="fa-solid fa-circle-info"></i> '+bt("verify");const tn=[...notice.childNodes].filter(x=>x.nodeType===3);if(tn.length)tn[tn.length-1].nodeValue=bt("verifyNote");
       set("#buyMecReportPanel h2","report");set("label[for=buyMecLookupInput]","lookup");document.getElementById("buyMecLookupInput").placeholder=bt("lookupPh");document.getElementById("buyMecLookupButton").textContent=bt("check");
-      const foot=document.querySelector(".foot");foot.childNodes[0].nodeValue=bt("foot")+" ";foot.querySelector("a").textContent=bt("footBack");
+      const foot=document.querySelector(".foot");if(foot)foot.textContent=bt("foot");
       document.getElementById("elsValidationTitle").textContent=bt("incomplete");document.getElementById("elsValidationConfirm").textContent=bt("understood");
       if(!document.getElementById("elsValidationPopup").classList.contains("is-visible"))document.getElementById("elsValidationMessage").textContent=en?"Please review the information you entered.":"Mohon periksa kembali data yang dimasukkan.";
       renderQuote();renderBuyMecHistory();if(activeBuyMecOrderId){const r=getBuyMecRecord(activeBuyMecOrderId);if(r)showBuyMecReportWithoutPolling(r)}
