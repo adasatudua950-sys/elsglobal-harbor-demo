@@ -114,32 +114,36 @@
 
   <style id="homepage-desktop-service-carousel-v1">
     @media (min-width: 721px) {
+      /* Use a single flex rail so the fourth card always overflows horizontally. */
       body.els-homepage .explore-feature-grid {
-        display: grid;
-        grid-template-columns: none;
-        grid-auto-flow: column;
-        grid-auto-columns: calc((100% - 28px) / 3);
+        display: flex;
+        flex-flow: row nowrap;
+        gap: 14px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         overflow-x: auto;
         overflow-y: hidden;
         overscroll-behavior-x: contain;
-        scroll-snap-type: x proximity;
+        scroll-snap-type: x mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
         cursor: grab;
         user-select: none;
         -webkit-user-select: none;
         padding: 3px 2px 12px;
+        touch-action: pan-y;
       }
       body.els-homepage .explore-feature-grid::-webkit-scrollbar {
         display: none;
         width: 0;
         height: 0;
       }
-      body.els-homepage .explore-feature-grid:active {
-        cursor: grabbing;
-      }
       body.els-homepage .explore-feature-grid > .explore-feature {
+        flex: 0 0 calc((100% - 28px) / 3);
+        width: calc((100% - 28px) / 3);
         min-width: 0;
+        box-sizing: border-box;
         scroll-snap-align: start;
       }
     }
