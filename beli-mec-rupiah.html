@@ -1367,16 +1367,12 @@ function renderBuyMecHistory() {
       const payment=document.querySelector(".payment-section");
       const method=document.getElementById("paymentMethodField");
       const firstBuyerField=document.getElementById("payerNameField");
-      const recipientField=document.getElementById("recipientAddressField");
-      if(main&&buyer&&form&&payment&&method&&firstBuyerField&&recipientField){
+      if(main&&buyer&&form&&payment&&method&&firstBuyerField){
         main.appendChild(form);
+        form.insertBefore(method,firstBuyerField);
         form.insertBefore(payment,firstBuyerField);
-        // Keep the payment-method selector after all buyer details.
-        form.insertBefore(method,recipientField.nextSibling);
-        buyer.hidden=true;
-      }else if(buyer){
-        buyer.hidden=false;
       }
+      if(buyer)buyer.hidden=true;
     })();
     // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
