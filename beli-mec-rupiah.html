@@ -172,7 +172,7 @@
     .purchase-summary-panel>.estimate-panel{padding:0}
     .purchase-summary-panel>.form-panel{display:flex;flex-direction:column;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}
     .purchase-summary-panel .form-panel h2{margin:0}
-    .buyer-details-panel{display:none!important}
+    .buyer-details-panel[hidden]{display:none!important}
     .purchase-summary-panel .payment-section{margin:0;padding:14px 0 0;border-top:1px solid rgba(148,163,184,.18)}
     .purchase-summary-panel .payment-section h2{margin:0 0 10px}
     .purchase-summary-panel .payment-destinations[hidden]{display:none!important}
@@ -985,12 +985,16 @@ function renderBuyMecHistory() {
       const payment=document.querySelector(".payment-section");
       const method=document.getElementById("paymentMethodField");
       const firstBuyerField=document.getElementById("payerNameField");
-      if(main&&buyer&&form&&payment&&method&&firstBuyerField){
+      const formMoved=!!(main&&buyer&&form&&payment&&method&&firstBuyerField);
+      if(formMoved){
         main.appendChild(form);
         form.insertBefore(method,firstBuyerField);
         form.insertBefore(payment,firstBuyerField);
+        buyer.hidden=true;
+      }else if(buyer){
+        // Keep buyer details visible as a safe fallback if the form cannot be moved.
+        buyer.hidden=false;
       }
-      if(buyer)buyer.hidden=true;
     })();
     // Render immediately with the local fallback so prices never remain on "Memuat...".
     renderQuote();
