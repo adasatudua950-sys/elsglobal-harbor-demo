@@ -15,6 +15,18 @@
 .community-qr-card img{display:block;width:min(100%,360px);height:auto;max-height:560px;object-fit:contain;margin:0 auto;border-radius:12px;background:#05070b}
 .community-qr-note{margin-top:12px;color:#94a3b8;font-size:11px;line-height:1.5}
 @media screen and (max-width:720px){.community-page-intro{margin-top:6px!important}body[data-app-view="account"] .container .community-qr-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%}.community-qr-card{padding:10px;min-width:0}.community-qr-card h2{font-size:13px}.community-qr-card p{font-size:11px;line-height:1.4;min-height:0}.community-qr-card img{width:100%;max-width:none;max-height:none}.community-qr-note{font-size:10px;overflow-wrap:anywhere}}
+
+/* Keep the ME Pass registration card consistent with Information, PPOB and Swap. */
+.mepass-reg-card{display:block;margin:18px 0 0;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));color:var(--text);transition:border-color .18s ease,transform .18s ease}
+.mepass-reg-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.55)}
+.mepass-reg-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mepass-reg-card-icon{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35)}
+.mepass-reg-card-copy{display:block;flex:1;min-width:0}
+.mepass-reg-title{display:block;color:var(--text);font-size:15px;font-weight:800;line-height:1.4}
+.mepass-reg-sub{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.mepass-reg-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;padding:12px 14px;border:1px solid rgba(125,211,252,.45);border-radius:12px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 17px rgba(79,70,229,.2)}
+.mepass-reg-action:hover{filter:brightness(1.08)}
+@media(max-width:640px){.mepass-reg-card{padding:12px}.mepass-reg-title{font-size:14px}}
 </style></head>
 <body data-app-view="account">
 <header class="top-status-header" aria-label="Welcome"><div class="top-status-inner"><div class="greeting-block"><div class="greeting-title" data-id="Komunitas ElsGlobal" data-en="ElsGlobal Community">ElsGlobal Community</div><div class="greeting-sub" data-id="Terhubung dan berkembang bersama komunitas Meta Earth." data-en="Connect and grow with the Meta Earth community.">Connect and grow with the Meta Earth community.</div></div><div class="lang-switch-wrap" role="group" aria-label="Language"><button type="button" id="btnLangId" class="lang-btn" onclick="setLanguage('id')">ID</button><button type="button" id="btnLangEn" class="lang-btn active" onclick="setLanguage('en')">EN</button></div></div></header>
@@ -24,6 +36,20 @@
 <section class="community-qr-grid" aria-label="Community QR codes">
 <article class="community-qr-card"><h2 data-id="Komunitas ME (Indonesia)" data-en="ME Community (IDN)">ME Community (IDN)</h2><p data-id="Gunakan fitur scan di aplikasi ME Pass untuk bergabung ke komunitas dan dapatkan reward MEC sesuai ketentuan komunitas yang berlaku." data-en="Use the scan feature in the ME Pass app to join the community and receive MEC rewards, subject to the community's applicable terms.">Use the scan feature in the ME Pass app to join the community. MEC rewards are subject to the community's applicable terms.</p><img src="./assets/Desain%20Tanpa%20Judul.png" alt="ME Community IDN QR code"><div class="community-qr-note" data-id="Pindai melalui aplikasi ME Pass." data-en="Scan using the ME Pass app.">Scan using the ME Pass app.</div></article>
 <article class="community-qr-card community-add-friend-card"><h2 data-id="Tambahkan ElsGlobal sebagai Teman" data-en="Add ElsGlobal as a Friend">Add ElsGlobal as a Friend</h2><p data-id="Pindai QR ini untuk menambahkan ElsGlobal sebagai teman dan terhubung dengan komunitas ElsGlobal." data-en="Scan this QR code to add ElsGlobal as a friend and connect with the ElsGlobal community.">Scan this QR code to add ElsGlobal as a friend and connect with the ElsGlobal community.</p><img src="./assets/Desain%20Tanpa%20Judul%20(1).png" alt="ElsGlobal add friend QR code"><div class="community-qr-note" data-id="QR khusus untuk menambahkan teman, bukan untuk transfer aset." data-en="This QR is for adding a friend, not for transferring assets.">This QR is for adding a friend, not for transferring assets.</div></article>
-</section><p class="community-benefits-note" style="margin:18px 0 0;color:#cbd5e1;line-height:1.65;text-align:center;font-size:13px" data-id="Tetap terhubung dengan komunitas ElsGlobal untuk mendapatkan informasi terbaru, tips bermanfaat, panduan, dan informasi seputar Meta Earth serta MEC, sekaligus berbagi pengalaman dengan anggota lainnya." data-en="Stay connected with the ElsGlobal community to get the latest updates, useful tips, guides, and information about Meta Earth and MEC, while sharing experiences with other members.">Stay connected with the ElsGlobal community to get the latest updates, useful tips, guides, and information about Meta Earth and MEC, while sharing experiences with other members.</p></main></div>
+</section><p class="community-benefits-note" style="margin:18px 0 0;color:#cbd5e1;line-height:1.65;text-align:center;font-size:13px" data-id="Tetap terhubung dengan komunitas ElsGlobal untuk mendapatkan informasi terbaru, tips bermanfaat, panduan, dan informasi seputar Meta Earth serta MEC, sekaligus berbagi pengalaman dengan anggota lainnya." data-en="Stay connected with the ElsGlobal community to get the latest updates, useful tips, guides, and information about Meta Earth and MEC, while sharing experiences with other members.">Stay connected with the ElsGlobal community to get the latest updates, useful tips, guides, and information about Meta Earth and MEC, while sharing experiences with other members.</p>
+<section class="mepass-reg-card" aria-labelledby="mepassRegTitle">
+<div class="mepass-reg-heading">
+<span class="mepass-reg-card-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+<div class="mepass-reg-card-copy">
+<strong id="mepassRegTitle" class="mepass-reg-title">Daftar Meta Earth ME Pass</strong>
+<small id="mepassRegSub" class="mepass-reg-sub">Belum punya akun ME Pass? Daftar lewat tautan referral resmi</small>
+</div>
+</div>
+<a href="https://i.mec.me/?c=dhtnecap" target="_blank" rel="noopener noreferrer" class="mepass-reg-action" aria-label="Daftar Meta Earth ME Pass">
+<i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+<span id="mepassRegCta">Daftar</span>
+<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+</a>
+</section></main></div>
 <div id="sharedNavigationMount"></div><script src="./navigation.js?v=20261227-history-standalone-v2" defer></script><script src="./information.js?v=20261227-information-greeting-v3" defer></script><script src="./site-update-check.js?v=20261227-light-update-check-v2" defer></script>
 </body></html>
