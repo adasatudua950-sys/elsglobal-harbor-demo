@@ -25,7 +25,7 @@
     .lang-btn{padding:5px 10px;border-radius:999px;background:transparent;color:var(--muted);font:700 11px Poppins,sans-serif;border:0;cursor:pointer;white-space:nowrap;line-height:1.1}
     .lang-btn.active{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#050b14;box-shadow:0 2px 10px rgba(29,211,248,.28)}
     @media(max-width:760px){.top-status-header{padding:10px 12px 4px}.top-status-inner{width:100%}.top-brand{font-size:10px;letter-spacing:.07em}.lang-btn{padding:5px 10px;font-size:11px}}
-    .wrap{width:min(100% - 48px,1320px);max-width:1320px;margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}
+    .container{width:min(100% - 48px,1320px);max-width:1320px;margin:34px auto 60px}.hero{text-align:center;margin-bottom:25px}.hero-icon{width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid var(--line);color:var(--accent);font-size:27px}
     h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin:0 0 8px}.hero p{color:var(--muted);max-width:650px;margin:auto;font-size:13px;line-height:1.8}
     .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.estimate-panel{grid-column:auto}.payment-destinations{margin:0;background:linear-gradient(155deg,rgba(11,29,62,.98),rgba(7,16,33,.98));border:1px solid rgba(56,189,248,.28);border-radius:15px;padding:14px}.payment-groups{display:grid;grid-template-columns:1fr;gap:15px}.payment-group{margin-top:0;min-width:0}.payment-group strong{display:flex;align-items:center;gap:8px;font-size:11px;color:#cbd5e1;margin:0 0 9px;letter-spacing:.04em;text-transform:uppercase}.payment-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 0 9px;border:1px solid rgba(56,189,248,.25);border-radius:12px;background:linear-gradient(120deg,rgba(0,102,255,.2),rgba(14,165,233,.08) 55%,rgba(15,25,48,.94));box-shadow:0 5px 14px rgba(0,0,0,.18);font-size:12px;transition:border-color .18s ease,transform .18s ease}.payment-account:last-child{margin-bottom:0}.payment-account:hover{border-color:rgba(56,189,248,.65);transform:translateY(-1px)}.payment-account>span{display:flex;align-items:center;gap:8px;color:#e2e8f0;font-weight:600;min-width:92px}.account-mark{width:46px;height:38px;flex:0 0 46px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;padding:5px;box-shadow:0 3px 9px rgba(0,0,0,.22)}.account-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}.els-dd-logo{width:46px;height:28px;flex:0 0 46px;object-fit:contain;background:#fff;border-radius:7px;padding:4px}.account-meta{display:flex;flex-direction:column;gap:4px;min-width:0}.account-meta small{font-size:9px;color:#94a3b8;font-weight:500;letter-spacing:.04em}.account-value{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}.account-value b{color:#6ee7b7;font-size:14px;letter-spacing:.035em;white-space:nowrap;font-variant-numeric:tabular-nums}.copy-btn{flex:0 0 auto;border:1px solid rgba(56,189,248,.42);border-radius:8px;background:rgba(56,189,248,.14);color:#7dd3fc;padding:7px 10px;font:600 10px Poppins,sans-serif;cursor:pointer;white-space:nowrap}.copy-btn:hover{background:rgba(56,189,248,.24);border-color:var(--accent)}.copy-status{min-height:16px;margin-top:9px;color:var(--green);font-size:10px}.form-panel h2{margin-bottom:16px}.panel{background:rgba(17,25,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
     .panel h2{font-size:16px;font-weight:700;margin:0 0 18px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:8px}
@@ -38,15 +38,15 @@
     .payment-destinations{background:#0a1222;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:14px;margin:14px 0}.payment-destinations h3{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--accent)}.payment-group{margin-top:10px}.payment-group strong{display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px}.payment-account{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12px}.payment-account:last-child{border:0}.payment-account span{color:var(--muted)}.payment-account b{color:var(--text);text-align:right;overflow-wrap:anywhere}.payment-destinations .payment-group{margin-top:0}.payment-destinations .payment-instruction{margin:0 0 13px;padding:10px 11px;border:1px solid rgba(56,189,248,.2);border-radius:9px;background:rgba(56,189,248,.07);color:#cbd5e1;font-size:10px;line-height:1.6}.payment-destinations .payment-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 0 9px;border:1px solid rgba(56,189,248,.25);border-radius:12px;background:linear-gradient(120deg,rgba(0,102,255,.2),rgba(14,165,233,.08) 55%,rgba(15,25,48,.94));box-shadow:0 5px 14px rgba(0,0,0,.18);font-size:12px}.payment-destinations .payment-account:last-child{margin-bottom:0;border:1px solid rgba(56,189,248,.25)}.payment-destinations .payment-account>span{color:#e2e8f0}.payment-destinations .account-meta small{color:#94a3b8}.payment-destinations .account-value b{color:#6ee7b7;text-align:right;overflow-wrap:normal}
     .guide-steps{padding-left:20px;margin:0}.guide-steps li{padding-left:3px;margin:0 0 15px;color:var(--accent);font-size:12px}.guide-steps li:last-child{margin-bottom:0}.guide-steps strong{display:block;color:var(--text);font-size:12px}.guide-steps span{display:block;color:var(--muted);font-size:11px;line-height:1.65;margin-top:4px}.disabled-btn{width:100%;border:0;border-radius:12px;background:#334155;color:#cbd5e1;padding:13px;font:700 13px Poppins,sans-serif;cursor:not-allowed;margin-top:15px}
     .foot{text-align:center;color:#64748b;font-size:10px;margin-top:22px}.foot a{color:#7dd3fc;text-decoration:none}
-    @media(min-width:721px) and (max-width:1099px){.wrap{width:min(100% - 32px,1240px);max-width:1240px}}
-    @media(min-width:1100px){.wrap{width:min(100% - 48px,1320px);max-width:1320px}.mobile-bottom-nav{width:min(1320px,calc(100% - 48px));max-width:1320px;}}
+    @media(min-width:721px) and (max-width:1099px){.container{width:min(100% - 32px,1240px);max-width:1240px}}
+    @media(min-width:1100px){.container{width:min(100% - 48px,1320px);max-width:1320px}.mobile-bottom-nav{width:min(1320px,calc(100% - 48px));max-width:1320px;}}
     /* Desktop only: make the four main content cards about 2 mm narrower each while keeping the grid centered. */
     @media(min-width:761px){.layout{width:calc(100% - 4mm);margin-inline:auto}}
     /* On desktop keep instructions ahead of the long order report. */
     @media(min-width:761px){.guide-panel{order:1}.buy-mec-report{order:2}}
 
     @media(max-width:1100px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.payment-account{align-items:center;flex-wrap:wrap}.account-value{margin-left:auto}.wrap{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}@media(max-width:420px){.payment-account{align-items:flex-start;flex-direction:column}.payment-account>span{min-width:0}.account-value{width:100%;justify-content:space-between}.account-value b{font-size:13px}}
+    @media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}.estimate-panel{grid-column:auto}.payment-groups{grid-template-columns:1fr}.payment-account{align-items:center;flex-wrap:wrap}.account-value{margin-left:auto}.container{margin-top:24px}.panel{padding:18px}.topbar{padding:12px 14px}}@media(max-width:420px){.payment-account{align-items:flex-start;flex-direction:column}.payment-account>span{min-width:0}.account-value{width:100%;justify-content:space-between}.account-value b{font-size:13px}}
     .payment-method-dropdown{position:relative;isolation:isolate}
     .payment-method-dropdown .els-dd-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;font:500 13px Poppins,sans-serif;cursor:pointer;position:relative;z-index:1}
     .payment-method-dropdown .els-dd-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);width:100%;padding:7px;grid-template-columns:1fr;gap:5px;pointer-events:auto}
@@ -98,7 +98,7 @@
       .topbar .brand{font-size:9px;letter-spacing:.045em;text-align:center;margin:0;white-space:nowrap}
       .page-language{gap:2px;padding:3px;border-radius:9px}
       .page-language button{min-width:30px;padding:6px 6px;font-size:9px}
-      .wrap{margin:22px auto 34px}
+      .container{margin:22px auto 34px}
       .hero{margin:0 auto 18px;padding:0 5px}
       .hero-icon{width:50px;height:50px;border-radius:16px;margin-bottom:10px;font-size:21px}
       .hero h1{font-size:clamp(22px,6vw,28px);line-height:1.2;letter-spacing:-.035em;margin-bottom:8px}
@@ -203,7 +203,7 @@
       .topbar{grid-template-columns:minmax(0,1fr) auto;min-height:56px;padding:9px 12px;gap:10px}
       .topbar>a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid rgba(56,189,248,.34);border-radius:10px;background:linear-gradient(135deg,rgba(14,116,180,.2),rgba(15,23,42,.72));font-size:12px}
       .topbar .brand{display:none}
-      .wrap{margin:18px auto 30px}
+      .container{margin:18px auto 30px}
       .layout{width:100%;gap:12px}
       .purchase-summary-panel,.service-side-panel,.buy-mec-report{width:100%;min-width:0}
       .purchase-summary-panel{padding:16px 14px;border:1px solid rgba(56,189,248,.34);border-radius:20px;background:linear-gradient(155deg,rgba(18,34,58,.98),rgba(7,15,29,.99));box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(125,211,252,.08)}
@@ -238,19 +238,13 @@
     @media(max-width:520px){.topbar.crypto-topbar{padding:10px 12px;gap:8px}.crypto-back-btn{font-size:12px;gap:6px}.crypto-brand-tag{font-size:9px;padding:3px 7px;gap:4px}.topbar.crypto-topbar .page-language{gap:2px;padding:3px}.topbar.crypto-topbar .page-language button{min-width:29px;padding:5px 6px;font-size:9px}}
     @media(max-width:370px){.crypto-brand-tag{font-size:8px}.crypto-back-btn{font-size:11px}}
 
-    /* Single source of truth for mobile page gutters, matching PPOB .container exactly. */
+    /* Use the same shared .container gutters as index, swap, PPOB, history and information pages. */
     @media(max-width:720px){
       .top-status-header{width:100%;padding-left:0!important;padding-right:0!important}
-      .top-status-inner{
-        width:calc(100% - 24px)!important;
-        max-width:640px!important;
-        margin-left:auto!important;
-        margin-right:auto!important;
-        box-sizing:border-box;
-      }
-      main.wrap{
+      .top-status-inner{width:min(100% - 24px,640px)!important;max-width:640px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+      main.container{
         display:block;
-        width:calc(100% - 24px)!important;
+        width:min(100% - 24px,640px)!important;
         max-width:640px!important;
         margin-left:auto!important;
         margin-right:auto!important;
@@ -258,8 +252,8 @@
         padding-right:0!important;
         box-sizing:border-box;
       }
-      main.wrap>.hero,
-      main.wrap>.layout,
+      main.container>.hero,
+      main.container>.layout,
       .layout>.purchase-summary-panel,
       .layout>.service-side-panel,
       .layout>.buy-mec-report{
@@ -273,7 +267,7 @@
       .layout{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
     }
     @media(max-width:380px){
-      .top-status-inner,main.wrap{width:calc(100% - 18px)!important;max-width:none!important}
+      .top-status-inner,main.container{width:calc(100% - 18px)!important;max-width:none!important}
     }
 
     /* Desktop: show the purchase workflow and service shortcuts in two side-by-side columns. */
@@ -361,7 +355,7 @@
       </div>
     </div>
   </header>
-  <main class="wrap">
+  <main class="container">
     <section class="hero">
       <div class="hero-icon"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth" width="42" height="42" loading="eager" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block"></div>
       <h1>Beli MEC dengan Rupiah</h1>
