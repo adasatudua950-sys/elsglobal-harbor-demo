@@ -497,7 +497,13 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
           
         </div>
 
-        <section class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
+        
+
+        
+      </section>
+
+    <div class="ppob-community-cards" aria-label="Pendaftaran Meta Earth dan direktori Airdrop">
+      <section class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
             <div class="mepass-reg-heading">
               <span class="mepass-reg-card-icon"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth" width="34" height="34" style="width:34px;height:34px;object-fit:contain;display:block;border-radius:7px"></span>
               <div class="mepass-reg-card-copy">
@@ -511,7 +517,7 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
             </a>
           </section>
 
-        <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
+      <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
               <span style="width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35);"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
               <div>
@@ -527,8 +533,43 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
             </a>
             <p style="margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.45;" data-id="Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar." data-en="Registration links lead to external sites. Review details and terms before joining.">Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar.</p>
           </section>
-      </section>
     </div>
+    
+
+<style id="ppob-community-cards-grid-layout">
+/* Separate grid item: the community cards sit below the right-side panel on desktop. */
+.ppob-page-container > .ppob-community-cards {
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+  grid-column: 2;
+  grid-row: 4 !important;
+  width: 100%;
+}
+.ppob-page-container > .ppob-community-cards > .mepass-reg-card,
+.ppob-page-container > .ppob-community-cards > .airdrop-directory-card {
+  display: block !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+}
+/* Mobile: one vertical column after the network panel, before social links. */
+@media (max-width: 900px) {
+  .ppob-page-container > .ppob-community-cards {
+    grid-column: 1 !important;
+    grid-row: 5 !important;
+  }
+  .ppob-page-container > .bottom-social-bar {
+    grid-row: 6 !important;
+  }
+  .ppob-page-container > .ppob-mobile-airdrop-directory {
+    display: none !important;
+  }
+}
+</style>
+</div>
 
 
 
@@ -689,32 +730,7 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 })();
 </script>
 
-<style id="ppob-desktop-community-cards-layout">
-/* Keep community cards as direct children of the network panel so they
-   remain visible on mobile independently of the desktop right-stack layout. */
-@media (min-width: 901px) {
-  #accountInfoCard > .right-stack { display: none !important; }
-  #accountInfoCard > .mepass-reg-card,
-  #accountInfoCard > .airdrop-directory-card {
-    display: block !important;
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
-/* Mobile: show both cards vertically below the network information. */
-@media (max-width: 900px) {
-  #accountInfoCard > .right-stack { display: none !important; }
-  #accountInfoCard > .mepass-reg-card,
-  #accountInfoCard > .airdrop-directory-card {
-    display: block !important;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .ppob-page-container > .ppob-mobile-airdrop-directory {
-    display: none !important;
-  }
-}
-</style>
+
 
 </body>
 </html>
