@@ -685,5 +685,35 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
   });
 })();
 </script>
+
+<style id="ppob-desktop-community-cards-layout">
+/* Desktop: place the existing Meta Earth registration and Airdrop directory cards
+   directly below the transaction guide in the right column. */
+@media (min-width: 901px) {
+  #accountInfoCard > .right-stack {
+    display: contents !important;
+  }
+  #accountInfoCard > .right-stack > .security-card,
+  #accountInfoCard > .right-stack > #communityCard,
+  #accountInfoCard > .right-stack > #guideLinkCard,
+  #accountInfoCard > .right-stack > .playstore-note {
+    display: none !important;
+  }
+  #accountInfoCard > .right-stack > .mepass-reg-card,
+  #accountInfoCard > .right-stack > .airdrop-directory-card {
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+/* Mobile already has its own Airdrop directory shortcut below the social links.
+   Keep the Meta Earth registration card in the network panel without duplicating Airdrop. */
+@media (max-width: 900px) {
+  #accountInfoCard > .right-stack > .airdrop-directory-card {
+    display: none !important;
+  }
+}
+</style>
+
 </body>
 </html>
