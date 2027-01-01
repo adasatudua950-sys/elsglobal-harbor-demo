@@ -49,6 +49,28 @@
       }
       .airdrop-directory-info-notice{color:#bfdbfe}
     }
+
+    /* Desktop only: use the same Airdrop directory palette as PPOB and mobile Informasi. */
+    @media(min-width:721px){
+      .airdrop-directory-info-card{
+        border-color:rgba(125,211,252,.48);
+        background:linear-gradient(125deg,rgba(8,47,73,.96),rgba(49,46,129,.96) 58%,rgba(88,28,135,.94));
+        box-shadow:0 8px 22px rgba(30,64,175,.2),inset 0 1px 0 rgba(255,255,255,.08);
+      }
+      .airdrop-directory-info-icon{
+        background:linear-gradient(135deg,#0284c7,#4f46e5 58%,#7e22ce);
+        box-shadow:0 4px 13px rgba(14,165,233,.28);
+      }
+      .airdrop-directory-info-copy strong{color:#fff}
+      .airdrop-directory-info-copy small,
+      .airdrop-directory-info-description{color:#dbeafe}
+      .airdrop-directory-info-action{
+        border-color:rgba(191,219,254,.55);
+        background:linear-gradient(100deg,#2563eb,#6d28d9);
+        box-shadow:0 6px 16px rgba(30,64,175,.28);
+      }
+      .airdrop-directory-info-notice{color:#bfdbfe}
+    }
     /* Match the homepage social-card layout on phones only; desktop remains unchanged. */
     @media(max-width:640px){
       body[data-app-view="account"] .bottom-social-bar{
