@@ -1411,32 +1411,37 @@ function markTxHashAsUsed(hash, networkScope) {
 async function isTxHashAlreadyUsedRemoteOrLocal(rawHash, networkScope) {
   const targetNet = networkScope === "testnet" ? "testnet" : "mainnet";
   const norm = canonicalHashForStorage(rawHash);
-  if (!norm) return false;
+  if (!norm) return null;
   if (getUsedTxHashSet(targetNet).has(norm)) return true;
 
-  if (isSheetsConfigured()) {
+  // Fail-closed: hash hanya boleh dipakai jika server secara eksplisit
+  // mengonfirmasi bahwa hash belum tercatat di Orders.
+  if (!isSheetsConfigured()) return null;
+  try {
+    const checkUrl = `${GOOGLE_SHEETS_WEBHOOK_URL}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const checkUrl = `${GOOGLE_SHEETS_WEBHOOK_URL}?txHash=${encodeURIComponent(norm)}&network=${encodeURIComponent(targetNet)}&_t=${Date.now()}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      try {
-        const res = await fetch(checkUrl, { signal: controller.signal, cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && (data.used === true || data.exists === true || data.duplicate === true)) {
-            const respNet = String(data.network || "").toLowerCase();
-            if (!respNet || respNet === targetNet) {
-              markTxHashAsUsed(norm, targetNet);
-              return true;
-            }
-          }
+      const res = await fetch(checkUrl, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || typeof data !== "object") return null;
+      if (data.used === true || data.exists === true || data.duplicate === true) {
+        const respNet = String(data.network || "").toLowerCase();
+        if (!respNet || respNet === targetNet) {
+          markTxHashAsUsed(norm, targetNet);
+          return true;
         }
-      } finally {
-        clearTimeout(timer);
+        return null;
       }
-    } catch (e) {}
+      if (data.used === false || data.exists === false || data.duplicate === false) return false;
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (e) {
+    return null;
   }
-  return false;
 }
 
 function decodeMecTxAttribute_(value) {
@@ -3361,12 +3366,19 @@ async function processPayment() {
   }
 
   const alreadyUsed = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
-  if (alreadyUsed) {
+  if (alreadyUsed !== false) {
+    const isDuplicate = alreadyUsed === true;
     showElsAlert(
-      currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai",
-      currentLang === "en"
-        ? "This Tx Hash has already been recorded on a previous order. Please send a new MEC transfer and use a Tx Hash that has never been used before."
-        : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.",
+      isDuplicate
+        ? (currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai")
+        : (currentLang === "en" ? "Transaction Check Temporarily Unavailable" : "Pemeriksaan Tx Hash Sementara Tidak Tersedia"),
+      isDuplicate
+        ? (currentLang === "en"
+          ? "This Tx Hash has already been recorded on a previous order. Please send a new MEC transfer and use a Tx Hash that has never been used before."
+          : "Tx Hash ini sudah pernah tercatat pada pesanan sebelumnya, termasuk dari perangkat lain. Kirim transfer MEC baru dan gunakan Tx Hash yang belum pernah dipakai.")
+        : (currentLang === "en"
+          ? "We could not confirm this Tx Hash against the order history. Your order has not been submitted. Please try again in a few moments."
+          : "Riwayat Tx Hash belum dapat diperiksa. Pesanan Anda belum dikirim. Silakan coba kembali beberapa saat lagi."),
       { type: "warning", okLabel: t("modalFixBtn") }
     );
     return;
