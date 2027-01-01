@@ -1419,10 +1419,10 @@
             });
         }
 
-        function nextDetail(idProduk, encodedDesk) {
-            const detailPopup = document.getElementById("detailCanv");
-            detailPopup.classList.remove("detailCanv-bebas", "detailCanv-form-bebas");
-            detailPopup.querySelector(".bg-detail").innerHTML = '<p class="text-center text-white fw-bold" style="font-size: 13px;">Detail Transaksi</p>';
+        function nextDetail(idProduk, encodedDesk) {            const detailPopup = document.getElementById("detailCanv");
+            detailPopup.classList.remove("detailCanv-form-bebas");
+            detailPopup.classList.add("detailCanv-bebas");
+            detailPopup.querySelector(".bg-detail").innerHTML = '<div class="els-bebas-popup-heading"><span class="els-bebas-popup-icon"><i class="fa-solid fa-wallet"></i></span><span><strong>Konfirmasi E-Wallet</strong><small>Periksa kembali rincian transaksi Anda</small></span></div>';
             var v = dataProduk.find(item => String(item.id_produk) === String(idProduk));
             if (!v) return;
 
