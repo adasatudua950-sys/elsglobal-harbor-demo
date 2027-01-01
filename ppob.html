@@ -492,7 +492,12 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
           </a>
 
 
-          <section class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
+          
+
+          
+        </div>
+
+        <section class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
             <div class="mepass-reg-heading">
               <span class="mepass-reg-card-icon"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth" width="34" height="34" style="width:34px;height:34px;object-fit:contain;display:block;border-radius:7px"></span>
               <div class="mepass-reg-card-copy">
@@ -506,7 +511,7 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
             </a>
           </section>
 
-          <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
+        <section class="airdrop-directory-card" aria-labelledby="airdropDirectoryTitle" style="margin-top:12px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:linear-gradient(115deg,rgba(56,189,248,.12),rgba(139,92,246,.12),rgba(251,191,36,.08));">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
               <span style="width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#075985 0%,#2563eb 52%,#6d28d9 100%);color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 5px 16px rgba(37,99,235,.35);"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
               <div>
@@ -522,7 +527,6 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
             </a>
             <p style="margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.45;" data-id="Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar." data-en="Registration links lead to external sites. Review details and terms before joining.">Tautan pendaftaran mengarah ke situs eksternal. Periksa informasi dan ketentuan sebelum mendaftar.</p>
           </section>
-        </div>
       </section>
     </div>
 
@@ -686,40 +690,22 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 </script>
 
 <style id="ppob-desktop-community-cards-layout">
-/* Desktop: place the existing Meta Earth registration and Airdrop directory cards
-   directly below the transaction guide in the right column. */
+/* Keep community cards as direct children of the network panel so they
+   remain visible on mobile independently of the desktop right-stack layout. */
 @media (min-width: 901px) {
-  #accountInfoCard > .right-stack {
-    display: contents !important;
-  }
-  #accountInfoCard > .right-stack > .security-card,
-  #accountInfoCard > .right-stack > #communityCard,
-  #accountInfoCard > .right-stack > #guideLinkCard,
-  #accountInfoCard > .right-stack > .playstore-note {
-    display: none !important;
-  }
-  #accountInfoCard > .right-stack > .mepass-reg-card,
-  #accountInfoCard > .right-stack > .airdrop-directory-card {
+  #accountInfoCard > .right-stack { display: none !important; }
+  #accountInfoCard > .mepass-reg-card,
+  #accountInfoCard > .airdrop-directory-card {
     display: block !important;
     width: 100%;
     box-sizing: border-box;
   }
 }
-/* Mobile: expose the two community cards from inside the right-stack.
-   The wrapper itself was being hidden by the mobile layout, so child visibility
-   alone could not make these cards appear. Keep unrelated right-stack cards hidden. */
+/* Mobile: show both cards vertically below the network information. */
 @media (max-width: 900px) {
-  #accountInfoCard > .right-stack {
-    display: contents !important;
-  }
-  #accountInfoCard > .right-stack > .security-card,
-  #accountInfoCard > .right-stack > #communityCard,
-  #accountInfoCard > .right-stack > #guideLinkCard,
-  #accountInfoCard > .right-stack > .playstore-note {
-    display: none !important;
-  }
-  #accountInfoCard > .right-stack > .mepass-reg-card,
-  #accountInfoCard > .right-stack > .airdrop-directory-card {
+  #accountInfoCard > .right-stack { display: none !important; }
+  #accountInfoCard > .mepass-reg-card,
+  #accountInfoCard > .airdrop-directory-card {
     display: block !important;
     width: 100%;
     box-sizing: border-box;
