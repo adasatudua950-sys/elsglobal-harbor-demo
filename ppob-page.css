@@ -1208,3 +1208,59 @@ body.pi-price-modal-open { overflow: hidden; }
     flex-basis: 42px !important;
   }
 }
+
+
+/* Desktop PPOB: independent left and right stacks prevent the taller network
+   panel from stretching the cashier row and pushing community cards downward. */
+@media (min-width: 901px) {
+  .ppob-page-container > .grid {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+    align-items: start;
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+  }
+  .ppob-page-container > .grid > .ppob-desktop-left-column,
+  .ppob-page-container > .grid > .ppob-desktop-right-column {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+    min-width: 0;
+    width: 100%;
+    gap: 16px;
+  }
+  .ppob-page-container > .grid #kasirCard,
+  .ppob-page-container > .grid #accountInfoCard {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    align-self: flex-start;
+    width: 100%;
+    margin: 0 !important;
+  }
+  .ppob-page-container > .grid #accountInfoCard {
+    height: auto;
+    align-self: flex-start;
+  }
+  .ppob-page-container > .grid .ppob-community-cards {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    margin: 0 !important;
+  }
+  .ppob-page-container > .grid .ppob-airdrop-desktop {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100%;
+    margin: 0 !important;
+  }
+}
+
+/* Tablet and mobile retain the existing single-column grid behavior. */
+@media (max-width: 900px) {
+  .ppob-page-container > .grid { display: contents !important; }
+  .ppob-page-container > .grid > .ppob-desktop-left-column,
+  .ppob-page-container > .grid > .ppob-desktop-right-column { display: contents !important; }
+}
