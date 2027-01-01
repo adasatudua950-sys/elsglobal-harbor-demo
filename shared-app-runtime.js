@@ -3407,8 +3407,9 @@ async function processPayment() {
 
   const hashCheckResult = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
   const duplicateCheckPending = hashCheckResult === null;
-  const allowPendingPpobMainnet = isPpobOrder && isMainnetTx && isValidRealBlockchainTxHash(txHash);
-  if (hashCheckResult === true || (duplicateCheckPending && !allowPendingPpobMainnet)) {
+  // Pemeriksaan global harus berhasil sebelum pesanan boleh diteruskan.
+  // Respons tidak dikenal / koneksi gagal tidak boleh dianggap hash aman.
+  if (hashCheckResult !== false) {
     showElsAlert(
       hashCheckResult === true
         ? (currentLang === "en" ? "Tx Hash Already Used" : "Tx Hash Sudah Pernah Dipakai")
@@ -3436,7 +3437,7 @@ async function processPayment() {
   // Verifikasi sesuai jaringan. Jika lookup Mainnet belum dapat memastikan hash,
   // PPOB tetap boleh mengirim laporan pending untuk diperiksa admin.
   let verifyRes = await verifyTransactionHashUnified(txHash, isMainnetTx);
-  let pendingMainnetVerification = duplicateCheckPending;
+  let pendingMainnetVerification = false;
   const verifyReason = String((verifyRes && verifyRes.reason) || "");
   if (
     isPpobOrder &&
