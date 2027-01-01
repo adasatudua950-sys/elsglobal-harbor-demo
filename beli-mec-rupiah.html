@@ -832,16 +832,44 @@ function renderBuyMecHistory() {
       if ((!done || !String(item.actualSentMec || "").trim()) && !skipPolling) startBuyMecStatusPolling(orderId);
     }
     async function fetchBuyMecRemoteStatus(orderId) {
+      const requestedId = String(orderId || "").trim().toUpperCase();
+      if (!requestedId) return null;
+      const firstValue = (...values) => {
+        for (const value of values) {
+          if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+        }
+        return "";
+      };
       try {
-        const response = await fetch(GOOGLE_SHEETS_ORDER_WEBHOOK+"?orderId="+encodeURIComponent(orderId)+"&_t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(6000)});
+        const response = await fetch(GOOGLE_SHEETS_ORDER_WEBHOOK+"?orderId="+encodeURIComponent(orderId)+"&_t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(8000)});
         if (!response.ok) return null;
         const data = await response.json();
-        const row = Array.isArray(data.orders) ? data.orders.find(r=>String(r.orderId||r.Order_ID||"").trim()===orderId) : (data.order||data);
-        if (!row) return null;
-        const status=String(row.orderStatus||row.status||row.Status||"").trim();
-        const actualSentMec=String(row.actualSentMec||row.mecDikirimAktual||row["MEC Dikirim (Aktual On-chain)"]||"").trim();
-        const txHash=String(row.txHash||row.txHashRef||row["Tx Hash / Ref"]||"").trim();
-        return {found:Boolean(status||actualSentMec||row.orderId||row.Order_ID),status,actualSentMec,txHash,row};
+        if (!data || data.ok === false || data.found === false) return null;
+        const rows = Array.isArray(data.orders) ? data.orders : (Array.isArray(data.items) ? data.items : []);
+        const row = rows.length
+          ? rows.find(item => String(firstValue(item.orderId,item.Order_ID,item.order_id,item["Order ID"],item.idOrder,item["ID Pesanan"])).trim().toUpperCase() === requestedId)
+          : (data.order || data.record || data.item || data);
+        if (!row || typeof row !== "object") return null;
+        const status = String(firstValue(
+          row.orderStatus,row.status,row.Status,row.statusLabel,
+          row.statusVerifikasiPesanan,row.status_verifikasi_pesanan,
+          row["Status Verifikasi/Pesanan"],row["Status Pesanan"]
+        )).trim();
+        const actualSentMec = String(firstValue(
+          row.actualSentMec,row.actual_sent_mec,row.actualMecAmount,row.actual_mec_amount,
+          row.sentMec,row.sent_mec,row.mecDikirimAktualOnchain,row.mec_dikirim_aktual_onchain,
+          row.mecDikirimAktual,row.mec_dikirim_aktual,row.mecDikirim,row.mec_dikirim,
+          row["MEC Dikirim (Aktual On-chain)"]
+        )).trim();
+        const txHash = String(firstValue(
+          row.txHash,row.tx_hash,row.txHashRef,row.paymentReference,row.reference,row.refTx,
+          row["Tx Hash / Ref"],row["Tx Hash/Ref"]
+        )).trim();
+        const returnedId = String(firstValue(row.orderId,row.Order_ID,row.order_id,row["Order ID"],row.idOrder,row["ID Pesanan"],orderId)).trim();
+        return {
+          found: Boolean(data.found || status || actualSentMec || returnedId),
+          status,actualSentMec,txHash,row
+        };
       } catch (_) { return null; }
     }
     function startBuyMecStatusPolling(orderId) {
@@ -852,22 +880,30 @@ function renderBuyMecHistory() {
         busy=true;
         try {
           const remote=await fetchBuyMecRemoteStatus(orderId);
-          if (!remote) return;
+          if (!remote || !remote.found) return;
           const item=getBuyMecRecord(orderId);
           if (!item) return;
           const row=remote.row||{};
-          const updated={...item,orderStatus:remote.status||item.orderStatus,actualSentMec:remote.actualSentMec||item.actualSentMec,txHash:remote.txHash||item.txHash,tokenAmount:String(row.tokenAmount||row.nominalMec||item.tokenAmount),syncText:"Status diperbarui dari laporan admin"};
+          const firstValue=(...values)=>values.find(value=>value!==undefined&&value!==null&&String(value).trim()!=="");
+          const updated={
+            ...item,
+            orderStatus:remote.status||item.orderStatus,
+            actualSentMec:remote.actualSentMec||item.actualSentMec,
+            txHash:remote.txHash||item.txHash,
+            tokenAmount:String(firstValue(row.tokenAmount,row.nominalMec,row.nominal_mec,row.amount,item.tokenAmount)||item.tokenAmount),
+            syncText:"Status diperbarui dari laporan admin"
+          };
           const all=JSON.parse(localStorage.getItem(BUY_MEC_HISTORY_KEY)||"[]");
           const full=Array.isArray(all)?all:[];
-          const merged=[updated,...full.filter(x=>x.orderId!==orderId)].slice(0,15);
+          const merged=[updated,...full.filter(x=>String(x.orderId||"").toUpperCase()!==String(orderId).toUpperCase())].slice(0,15);
           localStorage.setItem(BUY_MEC_HISTORY_KEY,JSON.stringify(merged));
           renderBuyMecHistory();
           if (activeBuyMecOrderId===orderId) showBuyMecReportWithoutPolling(updated);
           if (String(updated.orderStatus).toUpperCase()==="SELESAI" && String(updated.actualSentMec || "").trim()) { clearInterval(buyMecPollTimer); buyMecPollTimer=null; }
         } finally { busy=false; }
       };
-      setTimeout(check,1200);
-      buyMecPollTimer=setInterval(check,10000);
+      setTimeout(check,1500);
+      buyMecPollTimer=setInterval(check,5000);
     }
     function showBuyMecReportWithoutPolling(item) {
       const previous=activeBuyMecOrderId;
