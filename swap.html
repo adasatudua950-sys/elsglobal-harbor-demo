@@ -97,6 +97,29 @@
     .mec-price-brand-logo img{display:block;width:56px;height:56px;object-fit:contain;padding:3px;border:1px solid rgba(126,232,255,.55);border-radius:14px;background:linear-gradient(145deg,rgba(25,42,75,.96),rgba(7,15,30,.96));box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 10px rgba(75,116,220,.16)}
     @media (min-width: 641px){.mec-price-brand-logo{grid-column:1 / -1;margin:0 auto 8px;}}
   </style>
+
+<style id="swap-transaction-guide-info-style">
+#swapTransactionGuideContent .ppob-desktop-guide-intro{margin:4px 0 16px}
+#swapTransactionGuideContent .ppob-desktop-guide-kicker{display:inline-block;margin-bottom:5px;color:#67d8f5;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#swapTransactionGuideContent .ppob-desktop-guide-intro h3{margin:0 0 5px;color:#f3f8ff;font-size:19px;line-height:1.3}
+#swapTransactionGuideContent .ppob-desktop-guide-intro p{margin:0;color:#aebed2;font-size:11px;line-height:1.55}
+#swapTransactionGuideContent .ppob-guide-list{display:grid;gap:9px}
+#swapTransactionGuideContent .ppob-guide-item{overflow:hidden;border:1px solid rgba(94,190,226,.25);border-radius:13px;background:linear-gradient(135deg,rgba(21,42,67,.9),rgba(13,25,44,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#swapTransactionGuideContent .ppob-guide-item[open]{border-color:rgba(73,204,239,.62);background:linear-gradient(135deg,rgba(20,51,79,.96),rgba(20,29,55,.98))}
+#swapTransactionGuideContent .ppob-guide-item summary{display:flex;align-items:center;gap:11px;min-height:65px;padding:10px 12px;cursor:pointer;list-style:none}
+#swapTransactionGuideContent .ppob-guide-item summary::-webkit-details-marker{display:none}
+#swapTransactionGuideContent .ppob-guide-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 37px;width:37px;height:37px;border:1px solid rgba(125,211,252,.35);border-radius:11px;background:linear-gradient(135deg,#075985,#2563eb 58%,#6d28d9);color:#fff;font-size:15px}
+#swapTransactionGuideContent .ppob-guide-label{display:block;flex:1;min-width:0}
+#swapTransactionGuideContent .ppob-guide-label strong{display:block;color:#edf7ff;font-size:12px;line-height:1.35}
+#swapTransactionGuideContent .ppob-guide-label small{display:block;margin-top:3px;color:#9fb4cb;font-size:10px;line-height:1.35}
+#swapTransactionGuideContent .ppob-guide-chevron{color:#6bdcf4;font-size:11px;transition:transform .18s ease}
+#swapTransactionGuideContent .ppob-guide-item[open] .ppob-guide-chevron{transform:rotate(180deg)}
+#swapTransactionGuideContent .ppob-guide-item ol{margin:0;padding:0 18px 5px 43px;color:#c5d5e6;font-size:11px;line-height:1.6}
+#swapTransactionGuideContent .ppob-guide-item li{padding:3px 0 3px 2px}
+#swapTransactionGuideContent .ppob-guide-safety{display:flex;align-items:flex-start;gap:8px;margin:13px 0 0;padding:10px 11px;border:1px solid rgba(56,189,248,.22);border-radius:11px;background:rgba(8,47,73,.25);color:#b9d3e8;font-size:10px;line-height:1.5}
+#swapTransactionGuideContent .ppob-guide-safety i{margin-top:2px;color:#66d9f2}
+@media(max-width:720px){#swapTransactionGuideContent .ppob-guide-item summary{gap:9px;padding:10px}#swapTransactionGuideContent .ppob-guide-item ol{padding-left:39px;padding-right:13px}}
+</style>
 </head>
 <body data-app-view="swap">
   <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Bantuan" data-en="Help">Help</span></a>
@@ -596,10 +619,36 @@
   <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
 </div>
 
-<a href="./panduan-mec.html" target="_blank" rel="noopener noreferrer" class="guide-card" id="guideLinkCard" title="Buka halaman panduan alur tukar MEC ke USDT / USDC">
-  <span id="guideCardText">Pelajari langkah lengkap penukaran <strong>MEC → USDT / USDC</strong> di jaringan <strong>BEP-20</strong> melalui halaman panduan.</span>
-  <span class="guide-card-badge"><i class="fa-solid fa-book-open"></i> <span id="guideCardBadgeLabel">Buka Panduan</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-</a>
+<section id="swapTransactionGuideContent" class="ppob-desktop-guide" aria-label="Panduan transaksi ElsGlobal">
+  <div class="ppob-desktop-guide-intro">
+    <span class="ppob-desktop-guide-kicker" data-id="PUSAT BANTUAN" data-en="HELP CENTER">PUSAT BANTUAN</span>
+    <h3 data-id="Panduan Transaksi ElsGlobal" data-en="ElsGlobal Transaction Guide">Panduan Transaksi ElsGlobal</h3>
+    <p data-id="Pilih panduan di bawah untuk melihat langkah-langkah setiap layanan." data-en="Choose a guide below to see the steps for each service.">Pilih panduan di bawah untuk melihat langkah-langkah setiap layanan.</p>
+  </div>
+  <div class="ppob-guide-list">
+    <details class="ppob-guide-item">
+      <summary><span class="ppob-guide-icon"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></span><span class="ppob-guide-label"><strong data-id="Cara Menjual MEC untuk USDT / USDC" data-en="How to Sell MEC for USDT / USDC">Cara Menjual MEC untuk USDT / USDC</strong><small data-id="Kirim MEC dan terima USDT atau USDC" data-en="Send MEC and receive USDT or USDC">Kirim MEC dan terima USDT atau USDC</small></span><i class="fa-solid fa-chevron-down ppob-guide-chevron" aria-hidden="true"></i></summary>
+      <ol>
+        <li data-id="Buka Tukar MEC, pilih Jual MEC, lalu pilih USDT atau USDC sebagai aset yang ingin diterima." data-en="Open MEC Swap, select Sell MEC, then choose USDT or USDC as the asset to receive.">Buka Tukar MEC, pilih Jual MEC, lalu pilih USDT atau USDC sebagai aset yang ingin diterima.</li>
+        <li data-id="Pilih metode penerimaan: wallet BEP-20 atau Binance UID." data-en="Choose how to receive your payout: a BEP-20 wallet or Binance UID.">Pilih metode penerimaan: wallet BEP-20 atau Binance UID.</li>
+        <li data-id="Masukkan jumlah MEC yang ingin dijual (minimal 0,1 MEC) dan alamat wallet atau Binance UID tujuan sesuai metode yang dipilih." data-en="Enter the MEC amount to sell (minimum 0.1 MEC) and the destination wallet address or Binance UID for the selected method.">Masukkan jumlah MEC yang ingin dijual (minimal 0,1 MEC) dan alamat wallet atau Binance UID tujuan sesuai metode yang dipilih.</li>
+        <li data-id="Ikuti instruksi untuk mengirim MEC ke alamat merchant. Tx Hash dapat terdeteksi otomatis; jika belum muncul, tekan Refresh atau masukkan Tx Hash secara manual." data-en="Follow the instructions to send MEC to the merchant address. The Tx Hash may be detected automatically; if it does not appear, tap Refresh or enter it manually.">Ikuti instruksi untuk mengirim MEC ke alamat merchant. Tx Hash dapat terdeteksi otomatis; jika belum muncul, tekan Refresh atau masukkan Tx Hash secara manual.</li>
+        <li data-id="Periksa rincian transaksi, konfirmasi pesanan, lalu simpan Order ID untuk memantau penerimaan USDT atau USDC." data-en="Review the transaction details, confirm the order, then save the Order ID to track your USDT or USDC payout.">Periksa rincian transaksi, konfirmasi pesanan, lalu simpan Order ID untuk memantau penerimaan USDT atau USDC.</li>
+      </ol>
+    </details>
+    <details class="ppob-guide-item">
+      <summary><span class="ppob-guide-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span><span class="ppob-guide-label"><strong data-id="Cara Membeli MEC dengan USDT / USDC" data-en="How to Buy MEC with USDT / USDC">Cara Membeli MEC dengan USDT / USDC</strong><small data-id="Kirim USDT atau USDC dan terima MEC" data-en="Send USDT or USDC and receive MEC">Kirim USDT atau USDC dan terima MEC</small></span><i class="fa-solid fa-chevron-down ppob-guide-chevron" aria-hidden="true"></i></summary>
+      <ol>
+        <li data-id="Buka Tukar MEC, pilih Beli MEC, lalu pilih USDT atau USDC sebagai aset pembayaran." data-en="Open MEC Swap, select Buy MEC, then choose USDT or USDC as the payment asset.">Buka Tukar MEC, pilih Beli MEC, lalu pilih USDT atau USDC sebagai aset pembayaran.</li>
+        <li data-id="Masukkan jumlah MEC yang ingin dibeli (minimal 0,1 MEC) dan alamat wallet Meta Earth tujuan." data-en="Enter the amount of MEC you want to buy (minimum 0.1 MEC) and your destination Meta Earth wallet address.">Masukkan jumlah MEC yang ingin dibeli (minimal 0,1 MEC) dan alamat wallet Meta Earth tujuan.</li>
+        <li data-id="Pilih metode pembayaran yang tersedia: wallet BEP-20 atau Binance UID." data-en="Choose an available payment method: BEP-20 wallet or Binance UID.">Pilih metode pembayaran yang tersedia: wallet BEP-20 atau Binance UID.</li>
+        <li data-id="Ikuti instruksi pembayaran USDT atau USDC ke ElsGlobal melalui metode yang dipilih. Masukkan Tx Hash jika diminta, lalu periksa kembali rincian pesanan." data-en="Follow the instructions to pay ElsGlobal in USDT or USDC using the selected method. Enter the Tx Hash if requested, then review the order details.">Ikuti instruksi pembayaran USDT atau USDC ke ElsGlobal melalui metode yang dipilih. Masukkan Tx Hash jika diminta, lalu periksa kembali rincian pesanan.</li>
+        <li data-id="Konfirmasi pesanan dan simpan Order ID untuk memantau proses pengiriman MEC ke wallet tujuan." data-en="Confirm the order and save the Order ID to track the MEC delivery to your destination wallet.">Konfirmasi pesanan dan simpan Order ID untuk memantau proses pengiriman MEC ke wallet tujuan.</li>
+      </ol>
+    </details>
+  </div>
+  <p class="ppob-guide-safety"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-id="Selalu periksa alamat, nominal, dan nomor tujuan. ElsGlobal tidak pernah meminta Seed Phrase atau Private Key." data-en="Always verify addresses, amounts, and destination details. ElsGlobal never asks for your Seed Phrase or Private Key.">Selalu periksa alamat, nominal, dan nomor tujuan. ElsGlobal tidak pernah meminta Seed Phrase atau Private Key.</span></p>
+</section>
 
           <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
             <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
