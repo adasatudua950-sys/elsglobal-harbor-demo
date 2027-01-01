@@ -705,9 +705,19 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
     box-sizing: border-box;
   }
 }
-/* Show both community cards in one vertical stack on mobile as well as desktop.
-   Hide the older standalone mobile Airdrop shortcut to avoid showing it twice. */
+/* Mobile: expose the two community cards from inside the right-stack.
+   The wrapper itself was being hidden by the mobile layout, so child visibility
+   alone could not make these cards appear. Keep unrelated right-stack cards hidden. */
 @media (max-width: 900px) {
+  #accountInfoCard > .right-stack {
+    display: contents !important;
+  }
+  #accountInfoCard > .right-stack > .security-card,
+  #accountInfoCard > .right-stack > #communityCard,
+  #accountInfoCard > .right-stack > #guideLinkCard,
+  #accountInfoCard > .right-stack > .playstore-note {
+    display: none !important;
+  }
   #accountInfoCard > .right-stack > .mepass-reg-card,
   #accountInfoCard > .right-stack > .airdrop-directory-card {
     display: block !important;
