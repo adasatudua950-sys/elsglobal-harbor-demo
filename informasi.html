@@ -88,7 +88,55 @@
     main.information-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;visibility:visible!important;opacity:1!important;align-items:stretch}
     main.information-grid>.card{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:120px!important;height:auto!important}
     @media(max-width:720px){main.information-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}}
-  </style>
+  
+    /* Professional information hub: responsive navigation and clearer hierarchy. */
+    .info-hub{
+      position:relative;isolation:isolate;display:grid;gap:16px;margin:0 0 18px;padding:22px;
+      overflow:hidden;border:1px solid rgba(87,174,255,.24);border-radius:20px;
+      background:radial-gradient(ellipse at 92% 0%,rgba(53,111,255,.19),transparent 42%),
+        linear-gradient(135deg,rgba(17,35,66,.98),rgba(8,18,36,.98) 72%);
+      box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(220,245,255,.07);
+    }
+    .info-hub:before{content:"";position:absolute;z-index:-1;top:0;left:8%;width:84%;height:2px;border-radius:0 0 99px 99px;background:linear-gradient(90deg,transparent,#65dfff 25%,#8b9cff 70%,transparent);opacity:.9}
+    .info-hub-intro{max-width:760px}
+    .info-hub-kicker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px;color:#8fe7ff;font-size:10px;font-weight:850;letter-spacing:.13em}
+    .info-hub-kicker>i{font-size:13px}
+    .info-hub-kicker-dot{width:4px;height:4px;border-radius:50%;background:#647b9b}
+    .info-hub-intro h2{margin:0 0 7px;color:#f8fbff;font-size:clamp(20px,2.5vw,27px);line-height:1.2;letter-spacing:-.035em;font-weight:850}
+    .info-hub-intro p{max-width:690px;margin:0;color:#b9cbe2;font-size:13px;line-height:1.65}
+    .info-hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .info-hub-nav>a{display:flex;align-items:center;gap:11px;min-width:0;padding:12px 13px;border:1px solid rgba(126,176,230,.18);border-radius:13px;background:linear-gradient(145deg,rgba(24,45,78,.82),rgba(12,25,47,.88));color:#dff5ff;text-decoration:none;transition:transform .18s ease,border-color .18s ease,background .18s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+    .info-hub-nav>a>i:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(102,207,255,.25);border-radius:10px;background:linear-gradient(145deg,rgba(3,132,199,.25),rgba(79,70,229,.25));color:#82e2ff;font-size:14px}
+    .info-hub-nav>a>span{display:block;min-width:0;flex:1}
+    .info-hub-nav>a b{display:block;color:#f4f8ff;font-size:12px;line-height:1.35}
+    .info-hub-nav>a small{display:block;margin-top:3px;color:#9eb6d1;font-size:10px;line-height:1.35}
+    .info-hub-nav>a .info-hub-arrow{color:#6fa8d8;font-size:10px;opacity:.8}
+    .info-hub-nav>a:hover{transform:translateY(-2px);border-color:rgba(91,207,255,.5);background:linear-gradient(145deg,rgba(27,62,104,.9),rgba(16,34,64,.94))}
+    .info-hub-mobile-menu{display:none}
+    #accountInfoCard,#communityCard,#guideLinkCard,#mepassRegSection,#airdropDirectoryInfoCard,#socialLinksSection{scroll-margin-top:18px}
+    @media(min-width:721px) and (max-width:940px){.info-hub-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){
+      .info-hub{gap:13px;margin-bottom:14px;padding:16px 14px;border-radius:17px}
+      .info-hub-intro h2{font-size:19px;line-height:1.25}
+      .info-hub-intro p{font-size:12px;line-height:1.55}
+      .info-hub-kicker{font-size:9px;letter-spacing:.1em}
+      .info-hub-nav{display:none}
+      .info-hub-mobile-menu{display:block;overflow:hidden;border:1px solid rgba(103,185,240,.28);border-radius:13px;background:rgba(8,20,39,.62)}
+      .info-hub-mobile-menu summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;list-style:none;cursor:pointer}
+      .info-hub-mobile-menu summary::-webkit-details-marker{display:none}
+      .info-hub-mobile-menu summary>span{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:2px;min-width:0}
+      .info-hub-mobile-menu summary>span>i{grid-row:span 2;color:#79ddff;text-align:center}
+      .info-hub-mobile-menu summary b{color:#f1f7ff;font-size:12px}
+      .info-hub-mobile-menu summary small{color:#9eb6d1;font-size:10px}
+      .info-hub-menu-chevron{color:#77dfff;font-size:12px;transition:transform .18s ease}
+      .info-hub-mobile-menu[open] .info-hub-menu-chevron{transform:rotate(180deg)}
+      .info-hub-mobile-menu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 10px}
+      .info-hub-mobile-menu nav a{display:flex;align-items:center;gap:7px;min-width:0;padding:9px;border:1px solid rgba(126,176,230,.15);border-radius:10px;background:rgba(21,43,73,.72);color:#dff5ff;text-decoration:none;font-size:10px;font-weight:750;line-height:1.3}
+      .info-hub-mobile-menu nav a i{flex:0 0 14px;color:#7ddfff;text-align:center}
+      #accountInfoCard,#communityCard,#guideLinkCard,#mepassRegSection,#airdropDirectoryInfoCard,#socialLinksSection{scroll-margin-top:12px}
+    }
+    @media(prefers-reduced-motion:reduce){.info-hub-nav>a,.info-hub-menu-chevron{transition:none}}
+</style>
   <style id="els-wa-float-style">
     #elsHelpFloatingButton{
       position:fixed!important;
@@ -205,6 +253,32 @@
         </div>
       </div>
     </div>
+    <section class="info-hub" aria-label="ElsGlobal information center">
+      <div class="info-hub-intro">
+        <div class="info-hub-kicker"><i class="fa-solid fa-compass" aria-hidden="true"></i><span data-id="PUSAT INFORMASI RESMI" data-en="OFFICIAL INFORMATION CENTER">OFFICIAL INFORMATION CENTER</span><span class="info-hub-kicker-dot"></span><span data-id="ELSGLOBAL × META EARTH" data-en="ELSGLOBAL × META EARTH">ELSGLOBAL × META EARTH</span></div>
+        <h2 data-id="Semua informasi ElsGlobal, dalam satu tempat." data-en="Everything about ElsGlobal, in one place.">Everything about ElsGlobal, in one place.</h2>
+        <p data-id="Jelajahi informasi jaringan, panduan layanan, keamanan transaksi, dan kanal resmi melalui navigasi yang lebih ringkas." data-en="Explore network details, service guides, transaction security, and official channels through one clear navigation.">Explore network details, service guides, transaction security, and official channels through one clear navigation.</p>
+      </div>
+      <nav class="info-hub-nav" aria-label="Quick information navigation">
+        <a href="#accountInfoCard"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span><b data-id="Jaringan & Kurs" data-en="Network & Rates">Network &amp; Rates</b><small data-id="Parameter dan nilai MEC" data-en="Network details and MEC value">Network details and MEC value</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+        <a href="#communityCard"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i><span><b data-id="Tentang Ekosistem" data-en="Our Ecosystem">Our Ecosystem</b><small data-id="Komitmen komunitas" data-en="Community commitment">Community commitment</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+        <a href="#guideLinkCard"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span><b data-id="Panduan MEC" data-en="MEC Guide">MEC Guide</b><small data-id="Langkah penukaran MEC" data-en="MEC exchange steps">MEC exchange steps</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+        <a href="#mepassRegSection"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span><b data-id="Registrasi ME Pass" data-en="ME Pass Registration">ME Pass Registration</b><small data-id="Akses referral resmi" data-en="Official referral access">Official referral access</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+        <a href="#airdropDirectoryInfoCard"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i><span><b data-id="Direktori Airdrop" data-en="Airdrop Directory">Airdrop Directory</b><small data-id="Jelajahi program komunitas" data-en="Explore community programs">Explore community programs</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+        <a href="#socialLinksSection"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span><b data-id="Kanal Resmi" data-en="Official Channels">Official Channels</b><small data-id="Terhubung dengan ElsGlobal" data-en="Connect with ElsGlobal">Connect with ElsGlobal</small></span><i class="fa-solid fa-arrow-up-right-from-square info-hub-arrow" aria-hidden="true"></i></a>
+      </nav>
+      <details class="info-hub-mobile-menu">
+        <summary><span><i class="fa-solid fa-compass" aria-hidden="true"></i><b data-id="Jelajahi Informasi" data-en="Explore Information">Explore Information</b><small data-id="Pilih bagian yang ingin Anda lihat" data-en="Choose a section to explore">Choose a section to explore</small></span><i class="fa-solid fa-chevron-down info-hub-menu-chevron" aria-hidden="true"></i></summary>
+        <nav aria-label="Information menu">
+          <a href="#accountInfoCard"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span data-id="Jaringan & Kurs" data-en="Network & Rates">Network &amp; Rates</span></a>
+          <a href="#communityCard"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i><span data-id="Tentang Ekosistem" data-en="Our Ecosystem">Our Ecosystem</span></a>
+          <a href="#guideLinkCard"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span data-id="Panduan MEC" data-en="MEC Guide">MEC Guide</span></a>
+          <a href="#mepassRegSection"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span data-id="Registrasi ME Pass" data-en="ME Pass Registration">ME Pass Registration</span></a>
+          <a href="#airdropDirectoryInfoCard"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i><span data-id="Direktori Airdrop" data-en="Airdrop Directory">Airdrop Directory</span></a>
+          <a href="#socialLinksSection"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span data-id="Kanal Resmi" data-en="Official Channels">Official Channels</span></a>
+        </nav>
+      </details>
+    </section>
     <main class="grid information-grid">
       <div class="card" id="accountInfoCard">
         <h2 id="netParamsHeading">Parameter Jaringan &amp; Kurs</h2>
@@ -314,7 +388,7 @@
 
 
 
-          <section class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
+          <section id="mepassRegSection" class="mepass-reg-card" aria-label="Pendaftaran Meta Earth ME Pass">
             <div class="mepass-reg-heading">
               <span class="mepass-reg-card-icon"><img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth" width="34" height="34" style="width:34px;height:34px;object-fit:contain;display:block;border-radius:7px"></span>
               <div class="mepass-reg-card-copy">
@@ -328,7 +402,7 @@
             </a>
           </section>
 
-          <section class="airdrop-directory-info-card" aria-labelledby="airdropDirectoryInfoTitle">
+          <section id="airdropDirectoryInfoCard" class="airdrop-directory-info-card" aria-labelledby="airdropDirectoryInfoTitle">
             <div class="airdrop-directory-info-heading">
               <span class="airdrop-directory-info-icon"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i></span>
               <div class="airdrop-directory-info-copy">
@@ -347,7 +421,7 @@
         </div>
       </div>
     </main>
-    <nav class="bottom-social-bar" aria-label="Sosial media resmi ElsGlobal">
+    <nav id="socialLinksSection" class="bottom-social-bar" aria-label="Sosial media resmi ElsGlobal">
       <div class="social-mobile-heading"><strong id="socialHeadingTitle">Terhubung dengan ElsGlobal</strong><span id="socialHeadingSubtitle">Ikuti kanal resmi kami</span></div>
       <div class="social-row-top">
         <a href="https://youtube.com/@elsglobalofficial?si=aR6tmEzOcUQ2dpws" target="_blank" rel="noopener noreferrer" class="social-pill social-pill-top-wide is-yt" title="YouTube">
