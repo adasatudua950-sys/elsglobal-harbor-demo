@@ -647,5 +647,20 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 @media (prefers-reduced-motion: reduce) { #ppobDesktopGuide .ppob-guide-chevron { transition: none; } }
 </style>
 
+
+<script id="ppob-desktop-guide-exclusive">
+(() => {
+  const guide = document.getElementById("ppobDesktopGuide");
+  if (!guide) return;
+  guide.querySelectorAll(".ppob-guide-item").forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      guide.querySelectorAll(".ppob-guide-item[open]").forEach((other) => {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
