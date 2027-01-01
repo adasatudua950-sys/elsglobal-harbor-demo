@@ -3406,7 +3406,6 @@ async function processPayment() {
   }
 
   const hashCheckResult = await isTxHashAlreadyUsedRemoteOrLocal(txHash, networkScope);
-  const duplicateCheckPending = hashCheckResult === null;
   // Pemeriksaan global harus berhasil sebelum pesanan boleh diteruskan.
   // Respons tidak dikenal / koneksi gagal tidak boleh dianggap hash aman.
   if (hashCheckResult !== false) {
