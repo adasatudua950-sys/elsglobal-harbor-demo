@@ -1264,3 +1264,20 @@ body.pi-price-modal-open { overflow: hidden; }
   .ppob-page-container > .grid > .ppob-desktop-left-column,
   .ppob-page-container > .grid > .ppob-desktop-right-column { display: contents !important; }
 }
+
+/* Desktop only: make the transaction guide card fill the left column's total height.
+   The mobile/tablet single-column layout remains unchanged. */
+@media (min-width: 901px) {
+  .ppob-page-container > .grid {
+    align-items: stretch !important;
+  }
+  .ppob-page-container > .grid > .ppob-desktop-left-column,
+  .ppob-page-container > .grid > .ppob-desktop-right-column {
+    align-self: stretch !important;
+  }
+  .ppob-page-container > .grid > .ppob-desktop-right-column > #accountInfoCard {
+    flex: 1 1 auto !important;
+    align-self: stretch !important;
+    height: auto !important;
+  }
+}
