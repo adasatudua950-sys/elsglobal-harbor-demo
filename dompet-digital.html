@@ -421,7 +421,144 @@
             min-height: 85vh;
             padding-bottom: 60px;
         }
-            /* Premium ElsGlobal styling: only the E-Wallet Bebas Jumlah confirmation popup. */
+            /* Popup form E-Wallet Bebas Jumlah: modal tengah yang konsisten di HP dan PC. */
+        .offcanvas.offcanvas-bottom.detailCanv-form-bebas {
+            top: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            left: 50% !important;
+            width: min(500px, calc(100vw - 24px)) !important;
+            height: auto !important;
+            max-height: calc(100dvh - 28px) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+            border: 0 !important;
+            border-radius: 18px !important;
+            background: transparent !important;
+            transform: translate(-50%, calc(-50% + 16px)) scale(.985) !important;
+            transition: transform .24s ease, visibility .24s ease !important;
+        }
+        .offcanvas.offcanvas-bottom.detailCanv-form-bebas.show {
+            transform: translate(-50%, -50%) scale(1) !important;
+        }
+        #detailCanv.detailCanv-form-bebas > div:first-child {
+            padding: 0 !important;
+            border: 1px solid rgba(71,174,255,.38);
+            border-bottom: 0;
+            border-radius: 17px 17px 0 0 !important;
+            background: linear-gradient(135deg,#102b4b,#0a1932) !important;
+            box-shadow: 0 14px 34px rgba(0,0,0,.34);
+        }
+        #detailCanv.detailCanv-form-bebas .bg-detail {
+            padding: 15px 17px;
+            border-radius: 17px 17px 0 0;
+            background: radial-gradient(ellipse at 100% 0%,rgba(42,153,255,.22),transparent 55%),linear-gradient(120deg,#102b4b,#10213e) !important;
+        }
+        #detailCanv.detailCanv-form-bebas #bodyCanv {
+            max-height: calc(100dvh - 132px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 16px !important;
+            border: 1px solid rgba(71,174,255,.38) !important;
+            border-top: 0 !important;
+            border-radius: 0 0 17px 17px !important;
+            background: linear-gradient(155deg,#0d1d36,#081528) !important;
+            box-shadow: 0 14px 34px rgba(0,0,0,.34);
+        }
+        .els-bebas-form-card { color: #f8fafc; }
+        .els-bebas-form-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #dcecff;
+            font-size: 11.5px;
+            font-weight: 750;
+        }
+        .els-bebas-form-label span { color: #91aac5; font-size: 10px; font-weight: 500; }
+        .els-bebas-form-select {
+            min-height: 44px;
+            padding: 10px 12px !important;
+            border: 1px solid rgba(112,170,224,.3) !important;
+            border-radius: 10px !important;
+            color: #f8fbff !important;
+            background-color: #102541 !important;
+            font-size: 12px !important;
+        }
+        .els-bebas-form-select option { color: #f8fbff; background: #102541; }
+        .els-bebas-amount-input {
+            display: flex;
+            align-items: center;
+            min-height: 46px;
+            overflow: hidden;
+            border: 1px solid rgba(112,170,224,.3);
+            border-radius: 10px;
+            background: rgba(7,18,35,.9);
+        }
+        .els-bebas-amount-input > span {
+            align-self: stretch;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            border-right: 1px solid rgba(148,163,184,.2);
+            color: #70dfff;
+            background: rgba(6,11,22,.75);
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .els-bebas-amount-input input {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 0;
+            outline: 0;
+            color: #fff;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 650;
+        }
+        .els-bebas-amount-input input::placeholder { color: #7188a3; font-weight: 450; }
+        .els-bebas-quick-amounts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+        .els-bebas-quick-amounts button {
+            padding: 6px 10px;
+            border: 1px solid rgba(56,189,248,.3);
+            border-radius: 8px;
+            color: #8edfff;
+            background: rgba(56,189,248,.1);
+            font-size: 10.5px;
+            font-weight: 750;
+        }
+        .els-bebas-form-summary {
+            padding: 10px 12px;
+            border: 1px solid rgba(112,170,224,.2);
+            border-radius: 11px;
+            background: linear-gradient(145deg,rgba(19,43,75,.78),rgba(9,25,47,.88));
+        }
+        .els-bebas-form-summary > div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(148,178,210,.13);
+            color: #b9cce1;
+            font-size: 11px;
+        }
+        .els-bebas-form-summary > div strong { color: #f5f9ff; font-size: 11.5px; text-align: right; }
+        .els-bebas-form-summary > .els-bebas-form-estimate { padding-bottom: 2px; border-bottom: 0; color: #fff; font-weight: 750; }
+        .els-bebas-form-summary > .els-bebas-form-estimate strong { color: #70dfff; font-size: 13px; }
+        @media(max-width:480px) {
+            .offcanvas.offcanvas-bottom.detailCanv-form-bebas {
+                width: calc(100vw - 20px) !important;
+                max-height: calc(100dvh - 20px) !important;
+            }
+            #detailCanv.detailCanv-form-bebas .bg-detail { padding: 13px 14px; }
+            #detailCanv.detailCanv-form-bebas #bodyCanv {
+                max-height: calc(100dvh - 116px);
+                padding: 13px !important;
+            }
+            .els-bebas-form-label { font-size: 11px; }
+        }
+
+        /* Premium ElsGlobal styling: only the E-Wallet Bebas Jumlah confirmation popup. */
         #detailCanv.detailCanv-bebas { padding: 10px !important; }
         #detailCanv.detailCanv-bebas > div:first-child { padding: 0 !important; border: 1px solid rgba(71,174,255,.38); border-bottom: 0; border-radius: 17px 17px 0 0 !important; background: linear-gradient(135deg,#102b4b,#0a1932) !important; box-shadow: 0 14px 34px rgba(0,0,0,.34); }
         #detailCanv.detailCanv-bebas .bg-detail { padding: 15px 17px; border-radius: 17px 17px 0 0; background: radial-gradient(ellipse at 100% 0%,rgba(42,153,255,.22),transparent 55%),linear-gradient(120deg,#102b4b,#10213e) !important; }
@@ -899,18 +1036,26 @@
            FITUR KHUSUS E-WALLET NOMINAL BEBAS (+ ADMIN RP 1.000 & ESTIMASI MEC)
            ============================================================== */
         function tampilkanFormNominalBebas() {
-            $("#dataProduk").html(`
-                <div class="crypto-card p-3 borad-10 my-shadow animate__animated animate__fadeIn">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="my-bg text-white d-flex align-items-center justify-content-center borad-6 shadow-sm" style="width: 28px; height: 28px;">
-                            <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
-                        </div>
-                        <p class="fw-bold ms-2 text-white" style="font-size: 13px;">Masukkan Nominal Topup</p>
-                    </div>
+            $("#dataProduk").empty();
 
-                    <div class="mb-2">
-                        <label class="fw-semibold mb-1 d-block" style="font-size: 11px; color: var(--text-muted);">Pilih Jenis E-Wallet Tujuan</label>
-                        <select class="form-inp w-100 fw-semibold" id="jenisEwalletBebas" onchange="hitungNominalBebas()">
+            const formPopup = document.getElementById("detailCanv");
+            formPopup.classList.remove("detailCanv-bebas");
+            formPopup.classList.add("detailCanv-form-bebas");
+            formPopup.querySelector(".bg-detail").innerHTML = `
+                <div class="els-bebas-popup-heading">
+                    <span class="els-bebas-popup-icon"><i class="fa-solid fa-wallet"></i></span>
+                    <span>
+                        <strong>Top Up E-Wallet Bebas Jumlah</strong>
+                        <small>Pilih tujuan saldo dan masukkan nominal top up</small>
+                    </span>
+                </div>
+            `;
+
+            $("#bodyCanv").html(`
+                <div class="els-bebas-form-card">
+                    <div class="mb-3">
+                        <label class="els-bebas-form-label" for="jenisEwalletBebas">Pilih Jenis E-Wallet Tujuan</label>
+                        <select class="form-inp w-100 fw-semibold els-bebas-form-select" id="jenisEwalletBebas" onchange="hitungNominalBebas()">
                             <option value="DANA">DANA</option>
                             <option value="GOPAY">GoPay</option>
                             <option value="OVO">OVO</option>
@@ -923,45 +1068,36 @@
                         </select>
                     </div>
 
-                    <div class="mb-2">
-                        <label class="fw-semibold text-white mb-1 d-block" style="font-size: 11px;">Nominal Penukaran (Minimal Rp 10.000)</label>
-                        <div class="d-flex align-items-center form-inp p-0 overflow-hidden">
-                            <span class="px-2.5 py-2 fw-bold" style="font-size: 12px; color: var(--accent-cyan); background: rgba(6, 11, 22, 0.75); border-right: 1px solid rgba(148, 163, 184, 0.2);">Rp</span>
-                            <input type="tel" class="px-2.5 py-2" style="font-size: 12px; font-weight: 600;" id="inputNominalBebas" placeholder="Masukkan nominal atau pilih nominal" oninput="formatInputNominalBebas(this)">
+                    <div class="mb-3">
+                        <label class="els-bebas-form-label" for="inputNominalBebas">Nominal Penukaran <span>(Minimal Rp 10.000)</span></label>
+                        <div class="els-bebas-amount-input">
+                            <span>Rp</span>
+                            <input type="tel" id="inputNominalBebas" inputmode="numeric" placeholder="Masukkan nominal top up" oninput="formatInputNominalBebas(this)">
                         </div>
-                        <div class="d-flex flex-wrap gap-1 mt-1.5">
-                            <span class="badge px-2 py-1" style="cursor:pointer; font-size:10px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);" onclick="setNominalCepat(50000)">50.000</span>
-                            <span class="badge px-2 py-1" style="cursor:pointer; font-size:10px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);" onclick="setNominalCepat(100000)">100.000</span>
-                            <span class="badge px-2 py-1" style="cursor:pointer; font-size:10px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);" onclick="setNominalCepat(250000)">250.000</span>
-                            <span class="badge px-2 py-1" style="cursor:pointer; font-size:10px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);" onclick="setNominalCepat(500000)">500.000</span>
-                        </div>
-                    </div>
-
-                    <div class="p-2.5 borad-8 mt-2.5 mb-2.5" style="background: rgba(9, 17, 34, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);">
-                        <div class="d-flex justify-content-between align-items-center py-1" style="font-size: 11.5px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);">
-                            <span style="color: var(--text-muted);">Nominal Topup :</span>
-                            <span class="fw-bold text-white" id="prevNominalTopup">Rp 0</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center py-1" style="font-size: 11.5px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);">
-                            <span style="color: var(--text-muted);">Biaya Admin :</span>
-                            <span class="fw-bold text-white">${formatRupiah(BIAYA_ADMIN_BEBAS)}</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center py-1" style="font-size: 11.5px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);">
-                            <span style="color: var(--text-muted);">Total Bayar :</span>
-                            <span class="fw-bold text-white" id="prevTotalBayar">Rp 0</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center pt-1.5" style="font-size: 12px;">
-                            <span class="text-white fw-bold">Estimasi Kirim MEC :</span>
-                            <span class="fw-bold" id="prevEstimasiMec" style="font-size: 13.5px; color: #38bdf8;">0 MEC</span>
+                        <div class="els-bebas-quick-amounts">
+                            <button type="button" onclick="setNominalCepat(50000)">50.000</button>
+                            <button type="button" onclick="setNominalCepat(100000)">100.000</button>
+                            <button type="button" onclick="setNominalCepat(250000)">250.000</button>
+                            <button type="button" onclick="setNominalCepat(500000)">500.000</button>
                         </div>
                     </div>
 
-                    <div class="w-100 my-bg p-2 borad-8 text-center text-white shadow-sm fw-bold" style="font-size: 12px; cursor: pointer;" onclick="bukaKonfirmasiBebas()">
-                        <i class="fa-solid fa-coins me-1"></i> Tukar MEC jadi Saldo
+                    <div class="els-bebas-form-summary">
+                        <div><span>Nominal Topup</span><strong id="prevNominalTopup">Rp 0</strong></div>
+                        <div><span>Biaya Admin</span><strong>${formatRupiah(BIAYA_ADMIN_BEBAS)}</strong></div>
+                        <div><span>Total Bayar</span><strong id="prevTotalBayar">Rp 0</strong></div>
+                        <div class="els-bebas-form-estimate"><span>Estimasi Kirim MEC</span><strong id="prevEstimasiMec">0 MEC</strong></div>
                     </div>
+
+                    <button type="button" class="els-bebas-primary-action mt-3" onclick="bukaKonfirmasiBebas()">
+                        <i class="fa-solid fa-coins"></i> Lanjutkan Penukaran
+                    </button>
+                    <button type="button" class="els-bebas-secondary-action mt-2" data-bs-dismiss="offcanvas">Kembali</button>
                 </div>
             `);
+
             hitungNominalBebas();
+            bootstrap.Offcanvas.getOrCreateInstance(formPopup).show();
         }
 
         function setNominalCepat(nilai) {
@@ -1050,6 +1186,7 @@
             let saldoLabel = getEwalletSaldoLabel(jenis, currentKategoriNama);
 
             const bebasPopup = document.getElementById("detailCanv");
+            bebasPopup.classList.remove("detailCanv-form-bebas");
             bebasPopup.classList.add("detailCanv-bebas");
             bebasPopup.querySelector(".bg-detail").innerHTML = '<div class="els-bebas-popup-heading"><span class="els-bebas-popup-icon"><i class="fa-solid fa-wallet"></i></span><span><strong>Konfirmasi E-Wallet</strong><small>Periksa kembali rincian transaksi Anda</small></span></div>';
 
@@ -1168,7 +1305,7 @@
 
         function nextDetail(idProduk, encodedDesk) {
             const detailPopup = document.getElementById("detailCanv");
-            detailPopup.classList.remove("detailCanv-bebas");
+            detailPopup.classList.remove("detailCanv-bebas", "detailCanv-form-bebas");
             detailPopup.querySelector(".bg-detail").innerHTML = '<p class="text-center text-white fw-bold" style="font-size: 13px;">Detail Transaksi</p>';
             var v = dataProduk.find(item => String(item.id_produk) === String(idProduk));
             if (!v) return;
