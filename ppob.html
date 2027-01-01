@@ -704,7 +704,7 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 
 
 <style id="ppob-community-cards-grid-layout">
-.ppob-page-container > .ppob-community-cards {
+.ppob-page-container > .grid > .ppob-community-cards {
   display: flex !important;
   flex-direction: column;
   gap: 12px;
@@ -712,8 +712,8 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
   box-sizing: border-box;
   width: 100%;
 }
-.ppob-page-container > .ppob-community-cards > .mepass-reg-card,
-.ppob-page-container > .ppob-community-cards > .airdrop-directory-card {
+.ppob-page-container > .grid > .ppob-community-cards > .mepass-reg-card,
+.ppob-page-container > .grid > .ppob-community-cards > .airdrop-directory-card {
   display: block !important;
   width: 100%;
   box-sizing: border-box;
@@ -721,11 +721,11 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 }
 /* Desktop: community cards and special services continue below the six PPOB tiles. */
 @media (min-width: 901px) {
-  .ppob-page-container > .ppob-community-cards {
+  .ppob-page-container > .grid > .ppob-community-cards {
     grid-column: 1 !important;
     grid-row: 4 !important;
   }
-  .ppob-page-container > .ppob-airdrop-desktop {
+  .ppob-page-container > .grid > .ppob-airdrop-desktop {
     grid-column: 1 !important;
     grid-row: 5 !important;
     width: 100%;
@@ -738,7 +738,7 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 }
 /* Keep the existing narrow-screen order and visibility unchanged. */
 @media (max-width: 900px) {
-  .ppob-page-container > .ppob-community-cards {
+  .ppob-page-container > .grid > .ppob-community-cards {
     grid-column: 1 !important;
     grid-row: 5 !important;
   }
