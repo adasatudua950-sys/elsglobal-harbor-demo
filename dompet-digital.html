@@ -719,6 +719,49 @@
             box-shadow: 0 0 0 3px rgba(250, 204, 21, .16), 0 3px 10px rgba(0,0,0,.24);
         }
 
+        /* Professional two-choice E-Wallet category selector. */
+        #pageKategori.ewallet-category-page { max-width: 980px; margin: 0 auto; padding: clamp(20px, 4vw, 38px) clamp(14px, 3vw, 28px) 48px !important; }
+        #pageKategori .ewallet-category-intro { max-width: 660px; margin: 0 auto 24px; text-align: center; }
+        #pageKategori .ewallet-eyebrow { display: inline-flex; align-items: center; color: #7dd3fc; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+        #pageKategori .ewallet-category-intro h1 { margin: 9px 0 7px; color: #f8fafc; font-size: clamp(21px, 3vw, 29px); font-weight: 700; letter-spacing: -.6px; }
+        #pageKategori .ewallet-category-intro p, #pageKategori .ewallet-provider-heading p { margin: 0; color: #9fb0c8; font-size: 12px; line-height: 1.65; }
+        #pageKategori .ewallet-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 820px; margin: 0 auto; }
+        #pageKategori .ewallet-choice-card { position: relative; display: flex; align-items: flex-start; gap: 17px; min-height: 206px; padding: 25px 23px; overflow: hidden; text-align: left; color: #f8fafc; border: 1px solid rgba(125,211,252,.28); border-radius: 19px; background: linear-gradient(145deg,rgba(19,42,76,.98),rgba(8,18,37,.98)); box-shadow: 0 14px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06); cursor: pointer; transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+        #pageKategori .ewallet-choice-card::after { content: ""; position: absolute; width: 170px; height: 170px; right: -65px; top: -78px; border-radius: 50%; background: rgba(56,189,248,.10); pointer-events: none; }
+        #pageKategori .ewallet-choice-card:hover, #pageKategori .ewallet-choice-card:focus-visible { transform: translateY(-4px); border-color: rgba(125,211,252,.78); box-shadow: 0 18px 38px rgba(0,0,0,.34),0 0 0 3px rgba(56,189,248,.10); outline: none; }
+        #pageKategori .ewallet-choice-even { border-color: rgba(250,204,21,.30); background: linear-gradient(145deg,rgba(58,47,25,.97),rgba(20,23,38,.99) 72%); }
+        #pageKategori .ewallet-choice-even::after { background: rgba(250,204,21,.10); }
+        #pageKategori .ewallet-choice-even:hover, #pageKategori .ewallet-choice-even:focus-visible { border-color: rgba(250,204,21,.78); }
+        #pageKategori .ewallet-choice-icon { z-index: 1; display: inline-flex; flex: 0 0 54px; width: 54px; height: 54px; align-items: center; justify-content: center; border: 1px solid rgba(125,211,252,.28); border-radius: 16px; color: #7dd3fc; background: rgba(56,189,248,.12); font-size: 21px; }
+        #pageKategori .ewallet-choice-even .ewallet-choice-icon { color: #fde68a; border-color: rgba(250,204,21,.30); background: rgba(250,204,21,.12); }
+        #pageKategori .ewallet-choice-copy { z-index: 1; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+        #pageKategori .ewallet-choice-kicker { margin: 1px 0 7px; color: #7dd3fc; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; }
+        #pageKategori .ewallet-choice-even .ewallet-choice-kicker { color: #facc15; }
+        #pageKategori .ewallet-choice-copy strong { color: #fff; font-size: 16px; font-weight: 700; line-height: 1.35; }
+        #pageKategori .ewallet-choice-copy small { margin-top: 8px; color: #b6c4d8; font-size: 11px; line-height: 1.6; }
+        #pageKategori .ewallet-choice-cta { display: inline-flex; align-items: center; gap: 9px; margin-top: 20px; color: #7dd3fc; font-size: 11px; font-weight: 700; }
+        #pageKategori .ewallet-choice-even .ewallet-choice-cta { color: #fde68a; }
+        #pageKategori .ewallet-provider-list { max-width: 760px; margin: 0 auto; }
+        #pageKategori .ewallet-provider-heading { margin: 0 0 17px; }
+        #pageKategori .ewallet-provider-heading h2 { margin: 6px 0 4px; color: #f8fafc; font-size: 19px; font-weight: 700; }
+        #pageKategori .ewallet-back-category { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 8px 12px; color: #dbeafe; background: rgba(30,64,112,.42); border: 1px solid rgba(125,211,252,.25); border-radius: 9px; font-size: 11px; font-weight: 600; }
+        #pageKategori .ewallet-provider-card { width: 100%; margin-bottom: 9px; padding: 13px 15px; text-align: left; background: linear-gradient(145deg,rgba(19,34,65,.97),rgba(11,20,40,.98)); border: 1px solid rgba(56,189,248,.20); border-radius: 13px; box-shadow: 0 5px 16px rgba(0,0,0,.18); }
+        #pageKategori .ewallet-provider-card:hover, #pageKategori .ewallet-provider-card:focus-visible { background: linear-gradient(145deg,rgba(23,48,84,.98),rgba(11,24,46,.99)); border-color: rgba(56,189,248,.62); outline: none; }
+        #pageKategori .ewallet-provider-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+        #pageKategori .ewallet-provider-copy strong { color: #f8fafc; font-size: 12px; font-weight: 700; }
+        #pageKategori .ewallet-provider-copy small { color: #9fb0c8; font-size: 10px; line-height: 1.5; }
+        #pageKategori .ewallet-provider-arrow { margin-left: 10px; color: #7dd3fc; font-size: 12px; }
+        @media (max-width: 575.98px) {
+            #pageKategori.ewallet-category-page { padding: 23px 14px 36px !important; }
+            #pageKategori .ewallet-category-intro { margin-bottom: 19px; }
+            #pageKategori .ewallet-category-grid { grid-template-columns: 1fr; gap: 12px; }
+            #pageKategori .ewallet-choice-card { min-height: 160px; padding: 19px 17px; gap: 14px; border-radius: 16px; }
+            #pageKategori .ewallet-choice-icon { flex-basis: 46px; width: 46px; height: 46px; border-radius: 13px; font-size: 18px; }
+            #pageKategori .ewallet-choice-copy strong { font-size: 14px; }
+            #pageKategori .ewallet-choice-copy small { font-size: 10.5px; }
+            #pageKategori .ewallet-choice-cta { margin-top: 14px; }
+            #pageKategori .ewallet-provider-card { padding: 11px 12px; }
+        }
 </style>
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1" />
 </head>
@@ -738,12 +781,17 @@
 
     <div id="hiddenMemberLevel" class="d-none">{{nama_membership}}</div>
 
-    <!-- HALAMAN PILIH KATEGORI E-WALLET -->
-    <section class="p-3" id="pageKategori">
-        <div class="mb-3">
-            <input type="search" class="form-inp" placeholder="Cari Kategori E-Wallet..." id="searchKategori">
+    <!-- PILIH JENIS E-WALLET -->
+    <section class="p-3 ewallet-category-page" id="pageKategori">
+        <div class="ewallet-category-intro">
+            <span class="ewallet-eyebrow"><i class="fa-solid fa-shield-halved me-1"></i> LAYANAN ELSGLOBAL</span>
+            <h1>Pilih Jenis E-Wallet</h1>
+            <p>Pilih layanan yang sesuai dengan kebutuhan top up Anda.</p>
         </div>
-        <div id="listKategoriContainer"></div>
+        <div class="ewallet-provider-search mb-3">
+            <input type="search" class="form-inp d-none" placeholder="Cari E-Wallet..." id="searchKategori">
+        </div>
+        <div id="listKategoriContainer" class="ewallet-category-grid"></div>
     </section>
 
     <!-- HALAMAN UTAMA PRODUK E-WALLET -->
@@ -1017,6 +1065,7 @@
         function gantiKategori() {
             $("#pageProdukUtama").addClass("d-none");
             $("#pageKategori").removeClass("d-none");
+            renderDaftarKategori();
         }
 
         $("#chkSimpanPelanggan").on("change", function () {
@@ -1118,20 +1167,51 @@
         }
 
         function renderDaftarKategori() {
-            $("#listKategoriContainer").html("");
+            $("#searchKategori").val("").addClass("d-none");
+            $("#listKategoriContainer").removeClass("ewallet-provider-list").addClass("ewallet-category-grid").html(`
+                <button type="button" class="ewallet-choice-card ewallet-choice-free" onclick="pilihKategoriBebasJumlah()">
+                    <span class="ewallet-choice-icon"><i class="fa-solid fa-sliders"></i></span>
+                    <span class="ewallet-choice-copy">
+                        <span class="ewallet-choice-kicker">FLEKSIBEL</span>
+                        <strong>E-Wallet Bebas Jumlah</strong>
+                        <small>Masukkan nominal top up sesuai kebutuhan Anda.</small>
+                        <span class="ewallet-choice-cta">Pilih layanan <i class="fa-solid fa-arrow-right"></i></span>
+                    </span>
+                </button>
+                <button type="button" class="ewallet-choice-card ewallet-choice-even" onclick="bukaKategoriJumlahGenap()">
+                    <span class="ewallet-choice-icon"><i class="fa-solid fa-wallet"></i></span>
+                    <span class="ewallet-choice-copy">
+                        <span class="ewallet-choice-kicker">PILIHAN NOMINAL</span>
+                        <strong>E-Wallet Jumlah Genap</strong>
+                        <small>Pilih penyedia e-wallet dan nominal yang tersedia.</small>
+                        <span class="ewallet-choice-cta">Lihat e-wallet <i class="fa-solid fa-arrow-right"></i></span>
+                    </span>
+                </button>
+            `);
+        }
 
-            $.each(daftarKategoriEwallet, function (i, v) {
+        function pilihKategoriBebasJumlah() {
+            const v = daftarKategoriEwallet[0];
+            pilihKategori(0, v.id_kategori, encodeURIComponent(v.desc || ""), v.nama);
+        }
+
+        function bukaKategoriJumlahGenap() {
+            $("#searchKategori").removeClass("d-none").val("");
+            $("#listKategoriContainer").removeClass("ewallet-category-grid").addClass("ewallet-provider-list").html(`
+                <div class="ewallet-provider-heading">
+                    <button type="button" class="ewallet-back-category" onclick="renderDaftarKategori()"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke pilihan</span></button>
+                    <div><span class="ewallet-eyebrow">KATEGORI E-WALLET</span><h2>E-Wallet Jumlah Genap</h2><p>Pilih penyedia layanan untuk melanjutkan.</p></div>
+                </div>
+            `);
+            $.each(daftarKategoriEwallet.slice(1), function (offset, v) {
+                const i = offset + 1;
                 let clickAction = `onclick="pilihKategori('${i}', '${v.id_kategori}', \`${encodeURIComponent(v.desc || '')}\`, '${v.nama}')"`;
-
                 let itemHtml = `
-                    <div class="card-kategori" ${clickAction} style="cursor: pointer;">
-                        <img src="${v.img}" width="36" height="36" class="rounded me-3 object-fit-cover bg-white p-0.5" onerror="this.src='https://cdn-icons-png.flaticon.com/128/2830/2830284.png'">
-                        <div style="flex-grow: 1;">
-                            <div style="font-weight: 600; font-size: 13px; color: #ffffff;">${v.nama}</div>
-                            <div style="font-size: 11px; color: rgba(255,255,255,0.8);">${v.desc}</div>
-                        </div>
-                    </div>
-                `;
+                    <button type="button" class="card-kategori ewallet-provider-card" ${clickAction}>
+                        <img src="${v.img}" width="42" height="42" class="rounded me-3 object-fit-cover bg-white p-1" onerror="this.src='https://cdn-icons-png.flaticon.com/128/2830/2830284.png'">
+                        <span class="ewallet-provider-copy"><strong>${v.nama}</strong><small>${v.desc}</small></span>
+                        <i class="fa-solid fa-chevron-right ewallet-provider-arrow"></i>
+                    </button>`;
                 $("#listKategoriContainer").append(itemHtml);
             });
         }
@@ -1599,7 +1679,7 @@
 
         $("#searchKategori").on("input", function () {
             var value = $(this).val().toLowerCase();
-            $("#listKategoriContainer .card-kategori").filter(function () {
+            $("#listKategoriContainer .ewallet-provider-card").filter(function () {
                 $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
             });
         });
