@@ -201,6 +201,18 @@
     @media(max-width:720px){.me-community-info-card{margin-top:10px;padding:12px;border-radius:13px}.me-community-info-icon{width:38px;height:38px;flex-basis:38px}.me-community-info-copy strong{font-size:13px}.me-community-info-description{font-size:11px;line-height:1.55}.me-community-info-action{padding:11px 12px;font-size:11px}}
     @media(prefers-reduced-motion:reduce){.me-community-info-card{transition:none}}
 
+
+    /* MEC reference price: IDR and USD side by side within Network Parameters. */
+    .mec-dual-price{margin:0 0 15px;padding:14px;border:1px solid rgba(76,190,255,.3);border-radius:15px;background:linear-gradient(135deg,rgba(12,39,70,.92),rgba(12,23,48,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+    .mec-dual-price-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .mec-dual-price-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(125,211,252,.3);border-radius:11px;background:linear-gradient(135deg,#075985,#2563eb 60%,#6d28d9);color:#e0f7ff}
+    .mec-dual-price-heading strong{display:block;color:#f8fbff;font-size:13px;font-weight:850}
+    .mec-dual-price-heading small{display:block;margin-top:3px;color:#9ebbd8;font-size:10px}
+    .mec-dual-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mec-dual-price-cell{min-width:0;padding:11px;border:1px solid rgba(125,180,225,.2);border-radius:11px;background:rgba(5,17,36,.55)}
+    .mec-dual-price-cell label{display:block;margin:0 0 6px;color:#a9c7e4;font-size:10px;font-weight:750;letter-spacing:.02em}
+    .mec-dual-price-cell input{width:100%;min-width:0;padding:9px 8px;border:1px solid rgba(80,170,225,.22);border-radius:8px;background:rgba(15,35,62,.9);color:#8fe5ff;font-size:clamp(13px,1.5vw,17px);font-weight:900;text-align:center;letter-spacing:-.02em}
+    @media(max-width:420px){.mec-dual-price{padding:11px}.mec-dual-price-grid{gap:7px}.mec-dual-price-cell{padding:9px 7px}.mec-dual-price-cell input{padding:8px 3px;font-size:13px}.mec-dual-price-cell label{font-size:9px}}
 </style>
   <style id="els-wa-float-style">
     #elsHelpFloatingButton{
@@ -454,10 +466,25 @@
           Menampilkan parameter resmi <strong>Meta Earth Mainnet (me-chain)</strong> untuk transparansi jaringan dan alur penukaran <strong>MEC</strong>. Kurs <strong>USD–IDR</strong> dan nilai <strong>MEC</strong> diperbarui otomatis setiap 00:00 UTC.
         </p>
 
-        <div class="field">
-          <label id="mecDailyIdrLabel" for="mecDailyIdrValue"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span> (<span id="mecDailyDateLabel">-</span>)</label>
-          <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
-        </div>
+        <section class="mec-dual-price" aria-labelledby="mecDailyIdrLabel">
+          <div class="mec-dual-price-heading">
+            <span class="mec-dual-price-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+            <div>
+              <strong id="mecDailyIdrLabel"><span id="mecDailyIdrPrefix">Harga MEC hari ini</span></strong>
+              <small><span id="mecDailyDateLabel">-</span> · 1 MEC</small>
+            </div>
+          </div>
+          <div class="mec-dual-price-grid">
+            <div class="mec-dual-price-cell">
+              <label for="mecDailyIdrValue" data-id="Harga dalam Rupiah" data-en="Price in Rupiah">Harga dalam Rupiah</label>
+              <input id="mecDailyIdrValue" type="text" value="Memuat..." readonly aria-readonly="true" />
+            </div>
+            <div class="mec-dual-price-cell">
+              <label for="mecDailyUsdValue" data-id="Harga dalam USD" data-en="Price in USD">Harga dalam USD</label>
+              <input id="mecDailyUsdValue" type="text" value="Memuat..." readonly aria-readonly="true" />
+            </div>
+          </div>
+        </section>
 
         <div class="field hidden-ui">
           <label for="merchantAddress">Alamat Wallet Merchant</label>
