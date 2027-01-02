@@ -799,29 +799,51 @@
             line-height: 1.45 !important;
             letter-spacing: .1px;
         }
-        #pageProdukUtama #isiProduk .bg-produk .product-price-box {
-            display: inline-flex;
-            align-items: center;
-            min-height: 29px;
-            padding: 5px 9px;
-            border-radius: 8px;
-            background: rgba(5, 13, 27, .88);
-            border: 1px solid rgba(56, 189, 248, .32);
-            color: #7dd3fc !important;
-            font-size: 13px;
-            font-weight: 700;
-        }
+        #pageProdukUtama #isiProduk .bg-produk .product-price-box,
         #pageProdukUtama #isiProduk .bg-produk .product-mec-pill {
             display: inline-flex;
-            align-items: center;
-            min-height: 25px;
-            padding: 4px 8px;
-            border-radius: 7px;
-            background: rgba(16, 185, 129, .10);
-            border: 1px solid rgba(52, 211, 153, .25);
-            color: #6ee7b7;
-            font-size: 10px;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 2px;
+            white-space: nowrap;
+            line-height: 1.15;
+        }
+        #pageProdukUtama #isiProduk .bg-produk .product-price-box {
+            min-height: 45px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            background: linear-gradient(145deg, rgba(4, 15, 31, .98), rgba(8, 27, 48, .96));
+            border: 1px solid rgba(56, 189, 248, .38);
+            color: #8bd8ff !important;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+        }
+        #pageProdukUtama #isiProduk .bg-produk .product-price-box::before {
+            content: "HARGA RUPIAH";
+            color: #7f9bb5;
+            font-size: 7px;
             font-weight: 700;
+            letter-spacing: .7px;
+        }
+        #pageProdukUtama #isiProduk .bg-produk .product-mec-pill {
+            min-height: 45px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            background: linear-gradient(145deg, rgba(6, 45, 43, .72), rgba(7, 35, 43, .92));
+            border: 1px solid rgba(52, 211, 153, .34);
+            color: #79edc1;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+        }
+        #pageProdukUtama #isiProduk .bg-produk .product-mec-pill::before {
+            content: "ESTIMASI MEC";
+            color: #78bca9;
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: .7px;
         }
         #pageProdukUtama #isiProduk .bg-produk .badge-terlaris-modern,
         #pageProdukUtama #isiProduk .bg-produk .badge-gangguan-box,
@@ -855,8 +877,15 @@
             }
             #pageProdukUtama #isiProduk .bg-produk .d-flex.align-items-center.justify-content-between {
                 align-items: center !important;
-                gap: 7px;
+                gap: 8px;
             }
+            #pageProdukUtama #isiProduk .bg-produk .product-price-box,
+            #pageProdukUtama #isiProduk .bg-produk .product-mec-pill {
+                min-height: 43px;
+                padding: 6px 9px;
+            }
+            #pageProdukUtama #isiProduk .bg-produk .product-price-box { font-size: 13px; }
+            #pageProdukUtama #isiProduk .bg-produk .product-mec-pill { font-size: 12px; }
         }
 
 </style>
