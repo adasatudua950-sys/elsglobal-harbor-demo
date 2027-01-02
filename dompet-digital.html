@@ -722,6 +722,11 @@
         /* Professional two-choice E-Wallet category selector. */
         #pageKategori.ewallet-category-page { max-width: 980px; margin: 0 auto; padding: clamp(20px, 4vw, 38px) clamp(14px, 3vw, 28px) 48px !important; }
         #pageKategori .ewallet-category-intro { max-width: 660px; margin: 0 auto 24px; text-align: center; }
+        #pageKategori .ewallet-meta-earth-brand { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 0 auto 17px; }
+        #pageKategori .ewallet-meta-earth-brand img { display: block; width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 5px 13px rgba(56,189,248,.18)); }
+        #pageKategori .ewallet-meta-earth-brand span { display: inline-flex; align-items: center; gap: 7px; color: #dbeafe; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+        #pageKategori .ewallet-meta-earth-brand i { color: #facc15; font-size: 9px; }
+        #pageKategori .ewallet-category-prompt { display: inline-flex; align-items: center; justify-content: center; margin-top: 15px; padding: 7px 12px; color: #cbd5e1; background: rgba(15,31,56,.72); border: 1px solid rgba(125,211,252,.16); border-radius: 999px; font-size: 10px; font-weight: 600; }
         #pageKategori .ewallet-eyebrow { display: inline-flex; align-items: center; color: #7dd3fc; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
         #pageKategori .ewallet-category-intro h1 { margin: 9px 0 7px; color: #f8fafc; font-size: clamp(21px, 3vw, 29px); font-weight: 700; letter-spacing: -.6px; }
         #pageKategori .ewallet-category-intro p, #pageKategori .ewallet-provider-heading p { margin: 0; color: #9fb0c8; font-size: 12px; line-height: 1.65; }
@@ -784,9 +789,14 @@
     <!-- PILIH JENIS E-WALLET -->
     <section class="p-3 ewallet-category-page" id="pageKategori">
         <div class="ewallet-category-intro">
-            <span class="ewallet-eyebrow"><i class="fa-solid fa-shield-halved me-1"></i> LAYANAN ELSGLOBAL</span>
-            <h1>Pilih Jenis E-Wallet</h1>
-            <p>Pilih layanan yang sesuai dengan kebutuhan top up Anda.</p>
+            <div class="ewallet-meta-earth-brand">
+                <img src="https://assets.coingecko.com/coins/images/102175507/standard/20260806-122214.png" alt="Logo Meta Earth" width="48" height="48" loading="eager" decoding="async">
+                <span>ELSGLOBAL <i class="fa-solid fa-xmark" aria-hidden="true"></i> META EARTH</span>
+            </div>
+            <span class="ewallet-eyebrow"><i class="fa-solid fa-shield-halved me-1"></i> LAYANAN PENUKARAN MEC</span>
+            <h1>Penukaran MEC ke Rupiah</h1>
+            <p>Jual atau tukarkan Meta Earth Coin (MEC) Anda menjadi saldo Rupiah melalui layanan E-Wallet ElsGlobal.</p>
+            <div class="ewallet-category-prompt">Pilih jenis pencairan E-Wallet</div>
         </div>
         <div class="ewallet-provider-search mb-3">
             <input type="search" class="form-inp d-none" placeholder="Cari E-Wallet..." id="searchKategori">
