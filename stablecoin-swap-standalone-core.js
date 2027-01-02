@@ -2475,7 +2475,7 @@ function updateSummary() {
   safeSetText("sumMecDate", formattedToday);
   safeSetText("mecDailyDateLabel", formattedToday);
   safeSetVal("mecDailyIdrValue", formatIdr(mecIdrRate));
-  safeSetVal("mecDailyUsdValue", `USDT ${mecUsd.toFixed(2)} / MEC`);
+  safeSetVal("mecDailyUsdValue", `USDT ${mecUsd.toFixed(2)}`);
   safeSetText("sumMecUsd", `USD ${mecUsd.toFixed(2)}`);
   const desktopRateEl = document.getElementById("sumUsdIdrDesktop");
   const mobileRateEl = document.getElementById("sumUsdIdrMobile");
