@@ -702,6 +702,23 @@
                 letter-spacing: 0;
             }
         }
+
+        /* Kontras tombol "Pilih Lain" pada header E-Wallet */
+        #pageProdukUtama button[onclick="gantiKategori()"] {
+            color: #fff1b8 !important;
+            background: linear-gradient(145deg, #3b2d12, #252033) !important;
+            border-color: rgba(250, 204, 21, .72) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.22);
+        }
+        #pageProdukUtama button[onclick="gantiKategori()"]:hover,
+        #pageProdukUtama button[onclick="gantiKategori()"]:focus-visible {
+            color: #ffffff !important;
+            background: linear-gradient(145deg, #594213, #30263d) !important;
+            border-color: #facc15 !important;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, .16), 0 3px 10px rgba(0,0,0,.24);
+        }
+
 </style>
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1" />
 </head>
