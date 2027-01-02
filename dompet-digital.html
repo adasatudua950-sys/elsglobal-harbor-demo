@@ -861,6 +861,33 @@
             margin-left: auto;
             flex-shrink: 0;
         }
+        /* Ikon pertukaran di ruang antara harga Rupiah dan estimasi MEC. */
+        #pageProdukUtama #isiProduk .bg-produk .d-flex.align-items-center.justify-content-between > div:first-child {
+            position: relative;
+        }
+        #pageProdukUtama #isiProduk .bg-produk .d-flex.align-items-center.justify-content-between > div:first-child::before {
+            content: "⇄";
+            position: absolute;
+            z-index: 2;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(56, 189, 248, .42);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #102b49, #0b1b31);
+            color: #67cfff;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .25), 0 0 12px rgba(56, 189, 248, .10);
+            pointer-events: none;
+        }
+
         #pageProdukUtama #isiProduk .bg-produk .badge-terlaris-modern,
         #pageProdukUtama #isiProduk .bg-produk .badge-gangguan-box,
         #pageProdukUtama #isiProduk .bg-produk .badge-berkualitas-modern {
