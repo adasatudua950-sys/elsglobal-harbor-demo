@@ -1209,8 +1209,7 @@
             $("#searchKategori").removeClass("d-none").val("");
             $("#listKategoriContainer").removeClass("ewallet-category-grid").addClass("ewallet-provider-list").html(`
                 <div class="ewallet-provider-heading">
-                    <button type="button" class="ewallet-back-category" onclick="renderDaftarKategori()"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke pilihan</span></button>
-                    <div><span class="ewallet-eyebrow">KATEGORI E-WALLET</span><h2>E-Wallet Jumlah Genap</h2><p>Pilih penyedia layanan untuk melanjutkan.</p></div>
+                    <div><h2>E-Wallet Jumlah Genap</h2><p>Pilih penyedia layanan untuk melanjutkan.</p></div>
                 </div>
             `);
             $.each(daftarKategoriEwallet.slice(1), function (offset, v) {
