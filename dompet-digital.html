@@ -845,6 +845,22 @@
             font-weight: 700;
             letter-spacing: .7px;
         }
+        /* Hilangkan badge Detikan dan posisikan estimasi MEC di sisi kanan. */
+        #pageProdukUtama #isiProduk .bg-produk .d-flex.align-items-center.justify-content-between > div:has(> .badge-berkualitas-modern) {
+            display: none !important;
+        }
+        #pageProdukUtama #isiProduk .bg-produk .d-flex.align-items-center.justify-content-between > div:first-child {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+        #pageProdukUtama #isiProduk .bg-produk .product-mec-pill {
+            margin-left: auto;
+            flex-shrink: 0;
+        }
         #pageProdukUtama #isiProduk .bg-produk .badge-terlaris-modern,
         #pageProdukUtama #isiProduk .bg-produk .badge-gangguan-box,
         #pageProdukUtama #isiProduk .bg-produk .badge-berkualitas-modern {
