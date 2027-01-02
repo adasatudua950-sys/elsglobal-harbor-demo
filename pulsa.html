@@ -476,6 +476,136 @@
                 letter-spacing: 0;
             }
         }
+    
+        /* ElsGlobal: kartu produk seragam mengikuti desain E-Wallet Jumlah Genap. */
+        #isiProduk .bg-produk {
+            background: linear-gradient(145deg, rgba(19, 34, 65, .97), rgba(8, 19, 38, .98)) !important;
+            padding: 14px 15px 12px;
+            border: 1px solid rgba(56, 189, 248, .25) !important;
+            border-radius: 13px;
+            box-shadow: 0 7px 20px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255,255,255,.035);
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+        #isiProduk .bg-produk:hover {
+            border-color: rgba(56, 189, 248, .68) !important;
+            box-shadow: 0 10px 24px rgba(0, 102, 255, .18);
+            transform: translateY(-2px);
+        }
+        #isiProduk .bg-produk > .text-start > p:first-child {
+            min-height: 34px;
+            margin-bottom: 12px !important;
+            color: #f8fafc !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            line-height: 1.45 !important;
+            letter-spacing: .1px;
+        }
+        #isiProduk .product-card-values {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(148, 163, 184, .18);
+        }
+        #isiProduk .product-price-box,
+        #isiProduk .product-mec-pill {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 2px;
+            min-height: 45px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            white-space: nowrap;
+            line-height: 1.15;
+            flex: 0 1 auto;
+        }
+        #isiProduk .product-price-box {
+            background: linear-gradient(145deg, rgba(4, 15, 31, .98), rgba(8, 27, 48, .96));
+            border: 1px solid rgba(56, 189, 248, .38);
+            color: #8bd8ff !important;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+        }
+        #isiProduk .product-price-box::before {
+            content: "HARGA RUPIAH";
+            color: #7f9bb5;
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+        #isiProduk .product-mec-pill {
+            margin-left: auto;
+            background: linear-gradient(145deg, rgba(6, 45, 43, .72), rgba(7, 35, 43, .92));
+            border: 1px solid rgba(52, 211, 153, .34);
+            color: #79edc1;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+        }
+        #isiProduk .product-mec-pill::before {
+            content: "ESTIMASI MEC";
+            color: #78bca9;
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+        #isiProduk .product-card-values::after {
+            content: "⇄";
+            position: absolute;
+            z-index: 2;
+            left: 50%;
+            top: calc(50% + 5px);
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(56, 189, 248, .42);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #102b49, #0b1b31);
+            color: #67cfff;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .25), 0 0 12px rgba(56, 189, 248, .10);
+            pointer-events: none;
+        }
+        #isiProduk .product-card-notice {
+            margin-top: 8px;
+        }
+        #isiProduk .product-card-notice .badge-gangguan-box,
+        #isiProduk .product-card-notice .badge-wajib-unreg,
+        #isiProduk .product-card-notice .badge-nomor-khusus {
+            white-space: normal;
+            line-height: 1.35;
+        }
+        @media (max-width: 767.98px) {
+            #isiProduk .bg-produk {
+                min-height: 0;
+                padding: 13px 13px 12px;
+                border-radius: 12px;
+            }
+            #isiProduk .bg-produk > .text-start > p:first-child {
+                min-height: 0;
+                margin-bottom: 10px !important;
+                font-size: 12px !important;
+            }
+            #isiProduk .product-card-values { gap: 8px; }
+            #isiProduk .product-price-box,
+            #isiProduk .product-mec-pill {
+                min-height: 43px;
+                padding: 6px 9px;
+            }
+            #isiProduk .product-price-box { font-size: 13px; }
+            #isiProduk .product-mec-pill { font-size: 12px; }
+        }
+
     </style>
   <link rel="stylesheet" href="./blue-earth-site.css?v=20261229-no-decorative-globe-v1" />
 </head>
@@ -842,12 +972,6 @@
             else if (urutanProduk == "A-Z") sortedData.sort((a, b) => a.nama_produk.localeCompare(b.nama_produk));
             else if (urutanProduk == "Z-A") sortedData.sort((a, b) => b.nama_produk.localeCompare(a.nama_produk));
 
-            sortedData.sort((a, b) => {
-                let aTerlaris = daftarProdukTerlaris.includes(String(a.id_produk)) ? -1 : 0;
-                let bTerlaris = daftarProdukTerlaris.includes(String(b.id_produk)) ? -1 : 0;
-                return aTerlaris - bTerlaris;
-            });
-
             dataProduk = sortedData;
             $("#isiProduk").html("");
 
@@ -857,32 +981,21 @@
                 var infoMec = hitungRincianMecProduk(v.harga_produk);
                 let hargaAsli = (v.harga_produk_asli != "0") ? `<span class="text-danger text-decoration-line-through ms-2" style="font-size: 10px;">${v.harga_produk_asli}</span>` : ``;
 
-                var isTerlaris = daftarProdukTerlaris.includes(String(v.id_produk));
                 var isGangguan = daftarProdukGangguan.includes(String(v.id_produk));
-
-                var statusBadgeHtml = "";
-                if (isGangguan) {
-                    statusBadgeHtml = `<span class="badge-gangguan-box"><i class="fa-solid fa-triangle-exclamation me-1"></i>Pulsa Reguler Gangguan</span>`;
-                } else if (isTerlaris) {
-                    statusBadgeHtml = `<span class="badge-terlaris-modern"><i class="fa-solid fa-fire me-1"></i>Pulsa Reguler Terlaris</span>`;
-                } else {
-                    statusBadgeHtml = `<span class="badge-berkualitas-modern"><i class="fa-solid fa-circle-check me-1"></i>Pulsa Reguler Detikan</span>`;
-                }
+                var statusBadgeHtml = isGangguan
+                    ? `<span class="badge-gangguan-box"><i class="fa-solid fa-triangle-exclamation me-1"></i>Pulsa Reguler Gangguan</span>`
+                    : "";
 
                 $("#isiProduk").append(`
                 <div class="bg-produk animate__animated animate__fadeIn" id="bg-prod-${i}" onclick="nextDetail('${v.id_produk}', \`${encodeURIComponent(v.deskripsi_panjang || '')}\`)" data-bs-toggle="offcanvas" data-bs-target="#detailCanv" aria-controls="detailCanv" style="cursor: pointer;">
                     <div class="text-start">
                         <p class="fw-bold text-white mb-2" style="font-size: 12px; line-height: 1.35;">${nama_produk}</p>
 
-                        <div class="d-flex align-items-center justify-content-between pt-1.5" style="border-top: 1px solid rgba(148, 163, 184, 0.14);">
-                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                <div class="product-price-box">${harga_produk} ${hargaAsli}</div>
-                                <span class="product-mec-pill">≈ ${infoMec.mecAmount} MEC</span>
-                            </div>
-                            <div>
-                                ${statusBadgeHtml}
-                            </div>
+                        <div class="product-card-values">
+                            <div class="product-price-box">${harga_produk} ${hargaAsli}</div>
+                            <span class="product-mec-pill">≈ ${infoMec.mecAmount} MEC</span>
                         </div>
+                        ${statusBadgeHtml ? `<div class="product-card-notice">${statusBadgeHtml}</div>` : ""}
                     </div>
                 </div>
                 `);
