@@ -128,6 +128,43 @@
   #mobileSwapGuideLinkCard { display:none !important; }
 }
 </style>
+
+<style id="swap-network-params-desktop-columns">
+@media (min-width: 901px) {
+  #accountInfoCard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 12px;
+    align-content: start;
+  }
+  #accountInfoCard > #netParamsHeading,
+  #accountInfoCard > #netParamsDesc,
+  #accountInfoCard > .net-param-group,
+  #accountInfoCard > .right-stack {
+    grid-column: 1 / -1;
+  }
+  #accountInfoCard > .field {
+    min-width: 0;
+    margin: 0;
+  }
+  #accountInfoCard > .net-param-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 10px;
+  }
+  #accountInfoCard > .net-param-group > .net-param-group-head,
+  #accountInfoCard > .net-param-group > .net-links-inline {
+    grid-column: 1 / -1;
+  }
+  #accountInfoCard > .net-param-group > .field {
+    min-width: 0;
+    margin: 0;
+  }
+}
+</style>
+
 </head>
 <body data-app-view="swap">
   <a id="elsHelpFloatingButton" href="https://wa.me/6282195041517?text=Halo%20ElsGlobal%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20ElsGlobal." target="_blank" rel="noopener noreferrer" aria-label="Hubungi bantuan ElsGlobal melalui WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span data-id="Bantuan" data-en="Help">Help</span></a>
