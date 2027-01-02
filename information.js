@@ -96,7 +96,7 @@
     const now = new Date();
     const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const days = Math.max(0, Math.floor((todayUtc - BASE_UTC_MIDNIGHT) / 86400000));
-    return Number((FIXED_MEC_BASE_USD + days * FIXED_MEC_DAILY_STEP).toFixed(2));
+    return Number((FIXED_MEC_BASE_USD + days * FIXED_MEC_DAILY_STEP).toFixed(4));
   }
   function renderPrice(rate, source, updatedAt) {
     const mecUsd = getMecUsdPrice();
@@ -108,7 +108,7 @@
     const mecEl = byId("mecDailyIdrValue");
     if (mecEl) mecEl.value = formatIdr(mecIdr);
     const mecUsdEl = byId("mecDailyUsdValue");
-    if (mecUsdEl) mecUsdEl.value = "USD " + mecUsd.toFixed(2);
+    if (mecUsdEl) mecUsdEl.value = "USDT " + mecUsd.toFixed(2) + " / MEC";
     const rateEl = byId("usdIdrOverride");
     if (rateEl) rateEl.value = formatIdr(rate);
     const sourceText = source === "BI_CURRENT" || source === "BI_STALE"
