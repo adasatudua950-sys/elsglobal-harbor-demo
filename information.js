@@ -107,6 +107,8 @@
     if (dateEl) dateEl.textContent = dateText;
     const mecEl = byId("mecDailyIdrValue");
     if (mecEl) mecEl.value = formatIdr(mecIdr);
+    const mecUsdEl = byId("mecDailyUsdValue");
+    if (mecUsdEl) mecUsdEl.value = "USD " + mecUsd.toFixed(2);
     const rateEl = byId("usdIdrOverride");
     if (rateEl) rateEl.value = formatIdr(rate);
     const sourceText = source === "BI_CURRENT" || source === "BI_STALE"
