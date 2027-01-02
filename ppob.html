@@ -512,16 +512,27 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
             </ul>
           </div>
 
-          <div id="communityCard" class="community-card">
-  <span id="communityHeading" class="community-heading">Komitmen Ekosistem Jangka Panjang</span>
-  <span id="communityBodyText">Dikembangkan oleh <strong>ElsGlobal</strong> dari operasional nyata layanan &amp; PPOB ElsGlobal serta komunitas pengguna <strong>ME Pass</strong> / pemegang <strong>MEC</strong> untuk <strong>utilitas harian</strong> di jaringan <strong>Meta Earth</strong> agar kebutuhan transaksi digital terasa lebih mudah, cepat, dan berkelanjutan bagi seluruh anggota komunitas, sekaligus mendukung adopsi penggunaan nyata secara bertahap dengan alur layanan yang terus disempurnakan setiap hari.</span>
-</div>
-
 
           <a href="https://play.google.com/store/apps/details?id=com.elsglobal" target="_blank" rel="noopener noreferrer" class="playstore-note" title="Buka aplikasi ELSGLOBAL di Google Play Store">
             <span id="playstoreNoteText">Bagian dari layanan digital &amp; PPOB <strong>ELSGLOBAL</strong> yang berjalan di Android (Play Store) dan jalur referral.</span>
             <span class="playstore-badge"><i class="fa-brands fa-google-play"></i> <span id="playstoreBadgeLabel">ELSGLOBAL di Play Store</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
           </a>
+
+          <section id="ppobMeCommunityCard" class="me-community-info-card" aria-labelledby="ppobMeCommunityTitle">
+            <div class="me-community-info-heading">
+              <span class="me-community-info-icon" aria-hidden="true"><i class="fa-solid fa-people-group"></i></span>
+              <span class="me-community-info-copy">
+                <strong id="ppobMeCommunityTitle" data-id="ME COMMUNITY &amp; REWARD MEC" data-en="ME COMMUNITY &amp; MEC REWARDS">ME COMMUNITY &amp; REWARD MEC</strong>
+                <small data-id="Terhubung dengan komunitas Meta Earth dan ElsGlobal." data-en="Connect with the Meta Earth and ElsGlobal community.">Terhubung dengan komunitas Meta Earth dan ElsGlobal.</small>
+              </span>
+            </div>
+            <p class="me-community-info-description" data-id="Kunjungi halaman ME Community untuk melihat QR bergabung, menambahkan ElsGlobal sebagai teman, dan mengikuti informasi komunitas serta Reward MEC." data-en="Visit the ME Community page to view the joining QR codes, add ElsGlobal as a friend, and explore community updates and MEC rewards.">Kunjungi halaman ME Community untuk melihat QR bergabung, menambahkan ElsGlobal sebagai teman, dan mengikuti informasi komunitas serta Reward MEC.</p>
+            <a href="./me-community.html" class="me-community-info-action" aria-label="Lihat halaman ME Community">
+              <i class="fa-solid fa-users" aria-hidden="true"></i>
+              <span data-id="Lihat ME Community" data-en="Explore ME Community">Lihat ME Community</span>
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </section>
 
 
           
@@ -745,5 +756,21 @@ KE TOKEN LISTRIK" data-en="MEC TO PLN ELECTRICITY TOKEN">TUKAR MEC KE TOKEN LIST
 }
 </style>
 
+<style id="ppob-me-community-link-style">
+.me-community-info-card{display:block;margin-top:12px;padding:15px;border:1px solid rgba(125,211,252,.42);border-radius:15px;background:linear-gradient(125deg,rgba(8,47,73,.96),rgba(49,46,129,.96) 58%,rgba(88,28,135,.94));box-shadow:0 8px 22px rgba(30,64,175,.2),inset 0 1px 0 rgba(255,255,255,.08);color:#fff;text-decoration:none;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.me-community-info-card:hover{transform:translateY(-2px);border-color:rgba(125,211,252,.7);filter:brightness(1.06)}
+.me-community-info-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.me-community-info-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.42);border-radius:12px;background:linear-gradient(135deg,#0284c7,#4f46e5 58%,#7e22ce);color:#fff;font-size:18px;box-shadow:0 4px 13px rgba(14,165,233,.28)}
+.me-community-info-copy{display:block;min-width:0;flex:1}
+.me-community-info-copy strong{display:block;color:#fff;font-size:14px;font-weight:850;line-height:1.4}
+.me-community-info-copy small{display:block;margin-top:2px;color:#dbeafe;font-size:10px;line-height:1.5}
+.me-community-info-description{margin:0 0 12px;color:#dbeafe;font-size:12px;line-height:1.6}
+.me-community-info-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;border:1px solid rgba(191,219,254,.55);border-radius:12px;background:linear-gradient(100deg,#2563eb,#6d28d9);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 6px 16px rgba(30,64,175,.28)}
+.me-community-info-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:720px){.me-community-info-card{margin-top:10px;padding:12px;border-radius:13px}.me-community-info-icon{width:38px;height:38px;flex-basis:38px}.me-community-info-copy strong{font-size:13px}.me-community-info-description{font-size:11px;line-height:1.55}.me-community-info-action{padding:11px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.me-community-info-card{transition:none}}
+</style>
+
 </body>
 </html>
+
